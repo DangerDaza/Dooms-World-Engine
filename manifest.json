@@ -1,0 +1,12 @@
+{
+    "display_name": "Dooms World Engine",
+    "loading_order": 100,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "DangerDaza",
+    "version": "0.1.0",
+    "homePage": "https://github.com/DangerDaza/Dooms-World-Engine",
+    "description": "World-first roleplay for SillyTavern: worlds, campaigns, stories and chapters."
+}

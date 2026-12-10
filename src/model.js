@@ -1,0 +1,173 @@
+/**
+ * The world model: World > Campaign > Story > Chapter.
+ *
+ * Pure data and functions, no SillyTavern, so it runs under `npm test`.
+ * Every record has its own id, never its name, so two things with the
+ * same name never collide. Functions return new objects; nothing is
+ * changed in place.
+ */
+
+export const MODEL_VERSION = 1;
+export const MAX_NAME = 80;
+export const MAX_ABOUT = 2000;
+export const CHAPTER_STATUS = Object.freeze(['open', 'ended']);
+
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const text = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
+const longText = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const time = (v) => (Number.isFinite(v) && v > 0 ? v : 0);
+
+/** A new id with a kind prefix: w_, c_, s_ or ch_. Random enough for one person's library. */
+export function newId(prefix, random = Math.random) {
+    let s = '';
+    for (let i = 0; i < 10; i++) s += Math.floor(random() * 36).toString(36);
+    return `${prefix}_${s}`;
+}
+
+const validId = (v, prefix) => typeof v === 'string' && new RegExp(`^${prefix}_[a-z0-9]{4,32}$`).test(v);
+
+function normalizeList(raw, normalizeOne) {
+    const seen = new Set();
+    const out = [];
+    for (const item of Array.isArray(raw) ? raw : []) {
+        const n = normalizeOne(item);
+        if (!n || seen.has(n.id)) continue;
+        seen.add(n.id);
+        out.push(n);
+    }
+    return out;
+}
+
+export function normalizeChapter(raw) {
+    if (!isObj(raw) || !validId(raw.id, 'ch')) return null;
+    return {
+        id: raw.id,
+        title: text(raw.title, MAX_NAME),
+        status: CHAPTER_STATUS.includes(raw.status) ? raw.status : 'open',
+        players: (Array.isArray(raw.players) ? raw.players : []).map(p => text(p, 60)).filter(Boolean).slice(0, 8),
+        chat: text(raw.chat, 200),
+        recap: longText(raw.recap, MAX_ABOUT),
+        startedAt: time(raw.startedAt),
+        endedAt: time(raw.endedAt),
+    };
+}
+
+export function normalizeStory(raw) {
+    if (!isObj(raw) || !validId(raw.id, 's')) return null;
+    return {
+        id: raw.id,
+        name: text(raw.name, MAX_NAME),
+        about: longText(raw.about, MAX_ABOUT),
+        createdAt: time(raw.createdAt),
+        chapters: normalizeList(raw.chapters, normalizeChapter),
+    };
+}
+
+export function normalizeCampaign(raw) {
+    if (!isObj(raw) || !validId(raw.id, 'c')) return null;
+    return {
+        id: raw.id,
+        name: text(raw.name, MAX_NAME),
+        about: longText(raw.about, MAX_ABOUT),
+        createdAt: time(raw.createdAt),
+        stories: normalizeList(raw.stories, normalizeStory),
+    };
+}
+
+export function normalizeWorld(raw) {
+    if (!isObj(raw) || !validId(raw.id, 'w')) return null;
+    return {
+        v: MODEL_VERSION,
+        id: raw.id,
+        name: text(raw.name, MAX_NAME),
+        about: longText(raw.about, MAX_ABOUT),
+        createdAt: time(raw.createdAt),
+        updatedAt: time(raw.updatedAt),
+        campaigns: normalizeList(raw.campaigns, normalizeCampaign),
+    };
+}
+
+/** What a name-less record is shown as. */
+export const displayName = (rec, fallback) => (rec && rec.name) || (rec && rec.title) || fallback;
+
+// ─── Making things ─────────────────────────────────────────────────────────
+
+export function makeWorld(name, now = Date.now(), random = Math.random) {
+    return normalizeWorld({ id: newId('w', random), name, createdAt: now, updatedAt: now, campaigns: [] });
+}
+
+const touch = (world, now) => ({ ...world, updatedAt: now });
+
+/** The world with a new campaign at the end; { world, campaign }. */
+export function addCampaign(world, name, now = Date.now(), random = Math.random) {
+    const campaign = normalizeCampaign({ id: newId('c', random), name, createdAt: now, stories: [] });
+    return { world: touch({ ...world, campaigns: [...world.campaigns, campaign] }, now), campaign };
+}
+
+/** The world with a new story at the end of a campaign; { world, story }, or null when the campaign isn't there. */
+export function addStory(world, campaignId, name, now = Date.now(), random = Math.random) {
+    if (!findCampaign(world, campaignId)) return null;
+    const story = normalizeStory({ id: newId('s', random), name, createdAt: now, chapters: [] });
+    const campaigns = world.campaigns.map(c => (c.id === campaignId ? { ...c, stories: [...c.stories, story] } : c));
+    return { world: touch({ ...world, campaigns }, now), story };
+}
+
+// ─── Finding things ────────────────────────────────────────────────────────
+
+export const findCampaign = (world, id) => (world ? world.campaigns.find(c => c.id === id) || null : null);
+export const findStory = (campaign, id) => (campaign ? campaign.stories.find(s => s.id === id) || null : null);
+export const findChapter = (story, id) => (story ? story.chapters.find(c => c.id === id) || null : null);
+
+// ─── Renaming and removing ─────────────────────────────────────────────────
+
+/**
+ * Renames whatever `path` points at: [] the world, [campaignId], or
+ * [campaignId, storyId]. The same world back when nothing matched.
+ */
+export function rename(world, path, name, now = Date.now()) {
+    const clean = text(name, MAX_NAME);
+    const [cid, sid] = path;
+    if (!cid) return touch({ ...world, name: clean }, now);
+    let hit = false;
+    const campaigns = world.campaigns.map(c => {
+        if (c.id !== cid) return c;
+        if (!sid) { hit = true; return { ...c, name: clean }; }
+        return { ...c, stories: c.stories.map(s => (s.id === sid ? (hit = true, { ...s, name: clean }) : s)) };
+    });
+    return hit ? touch({ ...world, campaigns }, now) : world;
+}
+
+/** Removes the campaign [campaignId] or the story [campaignId, storyId]. The same world back when nothing matched. */
+export function remove(world, path, now = Date.now()) {
+    const [cid, sid] = path;
+    if (!cid) return world;
+    if (!sid) {
+        const campaigns = world.campaigns.filter(c => c.id !== cid);
+        return campaigns.length === world.campaigns.length ? world : touch({ ...world, campaigns }, now);
+    }
+    let hit = false;
+    const campaigns = world.campaigns.map(c => {
+        if (c.id !== cid) return c;
+        const stories = c.stories.filter(s => s.id !== sid);
+        if (stories.length !== c.stories.length) hit = true;
+        return { ...c, stories };
+    });
+    return hit ? touch({ ...world, campaigns }, now) : world;
+}
+
+// ─── Counting, for lists ───────────────────────────────────────────────────
+
+export function countsOf(world) {
+    let stories = 0;
+    let chapters = 0;
+    for (const c of world.campaigns) {
+        stories += c.stories.length;
+        for (const s of c.stories) chapters += s.chapters.length;
+    }
+    return { campaigns: world.campaigns.length, stories, chapters };
+}
+
+/** The short entry the index keeps for a world, so the Worlds screen never opens every file. */
+export function indexEntryOf(world) {
+    return { id: world.id, name: world.name, updatedAt: world.updatedAt, ...countsOf(world) };
+}
