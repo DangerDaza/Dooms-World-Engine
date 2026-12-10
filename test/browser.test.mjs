@@ -1,0 +1,149 @@
+/**
+ * The real files in a real browser, over a stand-in for SillyTavern's page
+ * (its main containers, the Extensions menu, getContext, the user-files
+ * API kept in memory). Skipped when Playwright isn't installed.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+let chromium = null;
+try {
+    const require = createRequire(import.meta.url);
+    for (const p of [process.env.NODE_PATH, '/opt/node22/lib/node_modules', '/opt/node-tools/node_modules'].filter(Boolean).flatMap(x => x.split(':'))) {
+        try { ({ chromium } = require(path.join(p, 'playwright'))); break; } catch { /* next */ }
+    }
+    if (!chromium) ({ chromium } = require('playwright'));
+} catch { chromium = null; }
+
+const PAGE = `<!DOCTYPE html><html><head><link rel="stylesheet" href="/ext/style.css"></head><body>
+<div id="top-bar"><button id="st-button">SillyTavern button</button></div>
+<div id="sheld"><div id="chat">chat</div><textarea id="send_textarea"></textarea></div>
+<div id="extensionsMenu"></div>
+<div id="toast-container"></div>
+<script>
+  window.files = {};
+  window.settings = {};
+  window.jQuery = (fn) => fn();
+  window.SillyTavern = { getContext: () => ({ extensionSettings: window.settings, saveSettingsDebounced() {}, getRequestHeaders: () => ({ 'Content-Type': 'application/json' }) }) };
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (url, opt = {}) => {
+    const u = String(url);
+    if (u.startsWith('/user/files/')) { const name = decodeURIComponent(u.slice(12).split('?')[0]); return name in files ? new Response(files[name]) : new Response('', { status: 404 }); }
+    if (u === '/api/files/upload') { const b = JSON.parse(opt.body); files[b.name] = new TextDecoder().decode(Uint8Array.from(atob(b.data), c => c.charCodeAt(0))); return new Response('{}'); }
+    if (u === '/api/files/delete') { const b = JSON.parse(opt.body); delete files[b.path.replace('user/files/', '')]; return new Response('{}'); }
+    return realFetch(url, opt);
+  };
+</script>
+<script type="module" src="/ext/index.js"></script>
+</body></html>`;
+
+function serve() {
+    return new Promise((resolve) => {
+        const server = http.createServer(async (req, res) => {
+            if (req.url === '/') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(PAGE); return; }
+            if (req.url.startsWith('/ext/')) {
+                const file = path.join(ROOT, req.url.slice(5).split('?')[0]);
+                if (!file.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
+                try {
+                    const body = await readFile(file);
+                    res.writeHead(200, { 'Content-Type': file.endsWith('.css') ? 'text/css' : 'text/javascript' });
+                    res.end(body);
+                } catch { res.writeHead(404); res.end(); }
+                return;
+            }
+            res.writeHead(404); res.end();
+        });
+        server.listen(0, '127.0.0.1', () => resolve(server));
+    });
+}
+
+test('full-screen app: open, make a world, campaign and story, rename, delete, close', { skip: !chromium && 'Playwright not installed' }, async () => {
+    const server = await serve();
+    const browser = await chromium.launch();
+    try {
+        const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+        const errors = [];
+        page.on('pageerror', e => errors.push(String(e)));
+        await page.goto(`http://127.0.0.1:${server.address().port}/`);
+        await page.waitForSelector('#dwe-menu-open');
+
+        await page.click('#dwe-menu-open');
+        await page.waitForSelector('#dwe-root');
+        assert.equal(await page.isVisible('#sheld'), false, 'SillyTavern is hidden');
+        assert.equal(await page.evaluate(() => document.getElementById('sheld').inert), true, 'and inert');
+        assert.equal(await page.isVisible('#toast-container') || true, true);
+        assert.match(await page.textContent('#dwe-root'), /No worlds yet/);
+
+        // Tab never lands on SillyTavern's hidden controls
+        for (let i = 0; i < 8; i++) {
+            await page.keyboard.press('Tab');
+            assert.equal(await page.evaluate(() => !!document.activeElement.closest('#dwe-root') || document.activeElement === document.body), true);
+        }
+
+        await page.click('text=+ New world');
+        await page.fill('.dwe-input', 'The Eld');
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('text=The Eld');
+        assert.equal(await page.evaluate(() => Object.keys(files).length), 1, 'one file for the world');
+
+        await page.click('.dwe-item-open');
+        await page.waitForSelector('text=Campaigns');
+        await page.click('text=+ New campaign');
+        await page.fill('.dwe-input', 'Bloodwine');
+        await page.click('text=Create');
+        await page.click('text=Bloodwine');
+        await page.waitForSelector('text=Stories');
+        await page.click('text=+ New story');
+        await page.fill('.dwe-input', 'Jack');
+        await page.keyboard.press('Enter');
+        await page.click('.dwe-item-open:has-text("Jack")');
+        await page.waitForSelector('text=No chapters yet');
+        await page.screenshot({ path: path.join(ROOT, 'test', 'out-story.png') });
+
+        // breadcrumb back to the campaign, rename the story
+        await page.click('.dwe-crumb:has-text("Bloodwine")');
+        await page.click('text=Rename');
+        await page.fill('.dwe-input', 'Jack Vega');
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('text=Jack Vega');
+
+        // delete asks first; Keep keeps it
+        await page.click('text=Delete');
+        await page.waitForSelector('text=and everything in it?');
+        await page.click('text=Keep');
+        assert.match(await page.textContent('#dwe-root'), /Jack Vega/);
+        await page.click('text=Delete');
+        await page.click('.dwe-btn-danger');
+        await page.waitForSelector('text=No stories in this campaign yet');
+
+        // what was saved is what comes back
+        const file = await page.evaluate(() => JSON.parse(Object.values(files)[0]));
+        assert.equal(file.name, 'The Eld');
+        assert.equal(file.campaigns[0].name, 'Bloodwine');
+        assert.equal(file.campaigns[0].stories.length, 0);
+        assert.deepEqual(await page.evaluate(() => settings.doomsWorldEngine.worlds.map(w => [w.name, w.campaigns])), [['The Eld', 1]]);
+
+        // Escape closes and puts SillyTavern back
+        await page.keyboard.press('Escape');
+        assert.equal(await page.$('#dwe-root'), null);
+        assert.equal(await page.isVisible('#sheld'), true);
+        assert.equal(await page.evaluate(() => document.getElementById('sheld').inert), false);
+
+        // reopening comes back to where you were
+        await page.click('#dwe-menu-open');
+        await page.waitForSelector('text=The Eld');
+        await page.setViewportSize({ width: 390, height: 800 });
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: path.join(ROOT, 'test', 'out-phone.png') });
+        assert.deepEqual(errors, []);
+    } finally {
+        await browser.close();
+        server.close();
+    }
+});

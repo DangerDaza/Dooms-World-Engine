@@ -1,0 +1,130 @@
+/**
+ * Where worlds are kept: one file per world, in SillyTavern's user files
+ * (data/<user>/user/files/dwe-world-<id>.json). The settings keep only a
+ * short index (id, name, counts, last change) so the Worlds screen never
+ * has to open every file.
+ *
+ * The file side is behind a small "disk" object (read, write, remove), so
+ * tests run the same store against memory. makeSillyTavernDisk() is the
+ * real one.
+ */
+
+import { normalizeWorld, indexEntryOf } from './model.js';
+
+export const SETTINGS_KEY = 'doomsWorldEngine';
+export const fileNameOf = (worldId) => `dwe-world-${worldId}.json`;
+
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/** The index as kept in the settings, made safe. */
+export function normalizeIndex(raw) {
+    const list = isObj(raw) && Array.isArray(raw.worlds) ? raw.worlds : [];
+    const seen = new Set();
+    const worlds = [];
+    for (const w of list) {
+        if (!isObj(w) || typeof w.id !== 'string' || !/^w_[a-z0-9]{4,32}$/.test(w.id) || seen.has(w.id)) continue;
+        seen.add(w.id);
+        worlds.push({
+            id: w.id,
+            name: typeof w.name === 'string' ? w.name.slice(0, 80) : '',
+            updatedAt: Number.isFinite(w.updatedAt) ? w.updatedAt : 0,
+            campaigns: Number.isInteger(w.campaigns) ? w.campaigns : 0,
+            stories: Number.isInteger(w.stories) ? w.stories : 0,
+            chapters: Number.isInteger(w.chapters) ? w.chapters : 0,
+        });
+    }
+    return { v: 1, worlds };
+}
+
+/**
+ * @param {{ read(name: string): Promise<string|null>, write(name: string, text: string): Promise<void>, remove(name: string): Promise<void> }} disk
+ * @param {{ get(): object, set(index: object): void }} settings  the index's home
+ */
+export function makeStore(disk, settings) {
+    const index = () => normalizeIndex(settings.get());
+    const putIndex = (worlds) => settings.set({ v: 1, worlds });
+    const cache = new Map();
+
+    return {
+        /** The worlds, newest change first. */
+        list() {
+            return index().worlds.slice().sort((a, b) => (b.updatedAt - a.updatedAt) || a.name.localeCompare(b.name));
+        },
+
+        /** A world, or null when its file is missing or unreadable. */
+        async load(id) {
+            if (cache.has(id)) return cache.get(id);
+            const raw = await disk.read(fileNameOf(id));
+            if (raw == null) return null;
+            let parsed;
+            try { parsed = JSON.parse(raw); } catch { return null; }
+            const world = normalizeWorld(parsed);
+            if (!world || world.id !== id) return null;
+            cache.set(id, world);
+            return world;
+        },
+
+        /** Writes the world's file first, then its index entry, so the index never names a world with no file. */
+        async save(world) {
+            const clean = normalizeWorld(world);
+            if (!clean) throw new Error('Not a world');
+            await disk.write(fileNameOf(clean.id), JSON.stringify(clean, null, 2));
+            cache.set(clean.id, clean);
+            const others = index().worlds.filter(w => w.id !== clean.id);
+            putIndex([...others, indexEntryOf(clean)]);
+            return clean;
+        },
+
+        /** Takes the world out of the index first, then removes its file. */
+        async remove(id) {
+            putIndex(index().worlds.filter(w => w.id !== id));
+            cache.delete(id);
+            await disk.remove(fileNameOf(id));
+        },
+    };
+}
+
+/** A disk in memory, for tests. */
+export function makeMemoryDisk(files = {}) {
+    const data = new Map(Object.entries(files));
+    return {
+        files: data,
+        async read(name) { return data.has(name) ? data.get(name) : null; },
+        async write(name, text) { data.set(name, text); },
+        async remove(name) { data.delete(name); },
+    };
+}
+
+/** UTF-8 text to base64, which SillyTavern's file upload takes. */
+export function toBase64(textValue) {
+    const bytes = new TextEncoder().encode(textValue);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+}
+
+/**
+ * The real disk: SillyTavern's user files.
+ * @param {() => object} headers  SillyTavern's request headers (getRequestHeaders)
+ */
+export function makeSillyTavernDisk(headers, fetchFn = (...a) => fetch(...a)) {
+    const post = async (url, body) => {
+        const res = await fetchFn(url, { method: 'POST', headers: headers(), body: JSON.stringify(body) });
+        if (!res.ok) throw new Error(`${url} answered ${res.status}`);
+        return res;
+    };
+    return {
+        async read(name) {
+            const res = await fetchFn(`/user/files/${encodeURIComponent(name)}?t=${Date.now()}`, { cache: 'no-store' });
+            if (res.status === 404) return null;
+            if (!res.ok) throw new Error(`Reading ${name} answered ${res.status}`);
+            return res.text();
+        },
+        async write(name, textValue) {
+            await post('/api/files/upload', { name, data: toBase64(textValue) });
+        },
+        async remove(name) {
+            await post('/api/files/delete', { path: `user/files/${name}` });
+        },
+    };
+}
