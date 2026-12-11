@@ -43,7 +43,7 @@ test('blocks: narration paragraphs and spoken lines, one speaker\'s back-to-back
     assert.deepEqual(blocks.slice(4).map(b => b.html), ['<hr class="dwe-rule">', '<strong class="dwe-heading">Later</strong>', '<ul class="dwe-listing"><li>one</li><li>two</li></ul>', '<blockquote class="dwe-aside">aside</blockquote>']);
 });
 
-test('blocks: a tag with no name is still a bubble, a player\'s own text is never read for tags, code is kept as written', () => {
+test('blocks: a tag with no name is still a spoken line, a player\'s own text is never read for tags, code is kept as written', () => {
     assert.deepEqual(blocksOf('<say>"no name"</say> and <say name="">"empty"</say>').map(b => b.kind), ['speech', 'narration', 'speech']);
     const own = blocksOf('I say <say name="X">"hi"</say>', { speech: false });
     assert.equal(own.length, 1);
@@ -59,7 +59,7 @@ test('blocks: a tag with no name is still a bubble, a player\'s own text is neve
 test('blocks while streaming: a half-written tag is held back, an open one runs to the end', () => {
     assert.deepEqual(blocksOf('Rain. <say name="Mara" mood="jo', { streaming: true }).map(b => b.html), ['Rain.']);
     assert.deepEqual(blocksOf('Rain. <', { streaming: true }).map(b => b.html), ['Rain.']);
-    assert.deepEqual(blocksOf('A <font color=#e0707c>', { streaming: true }).map(b => b.html), ['A'], 'no empty bubble for a mark with nothing in it yet');
+    assert.deepEqual(blocksOf('A <font color=#e0707c>', { streaming: true }).map(b => b.html), ['A'], 'no empty line for a mark with nothing in it yet');
     const open = blocksOf('Rain. <say name="Mara" mood="joy">"Hi the', { streaming: true });
     assert.deepEqual(open.map(b => [b.kind, b.name, b.html]), [['narration', '', 'Rain.'], ['speech', 'Mara', '<span class="dwe-q">&quot;Hi the</span>']]);
     assert.equal(blocksOf('Rain. <say name="Mara" mood="joy">"Hi the')[1].html, '&quot;Hi the', 'once finished, an unclosed quote is only a quote mark');

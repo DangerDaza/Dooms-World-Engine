@@ -50,6 +50,18 @@ function markingHome() {
     };
 }
 
+/** How Cast Chat looks ('rows' or 'cards'; src/chapterScreens.js), one choice for the whole app. */
+function lookHome() {
+    return {
+        get() { return (ctx().extensionSettings[SETTINGS_KEY] || {}).look || 'rows'; },
+        set(look) {
+            const c = ctx();
+            c.extensionSettings[SETTINGS_KEY] = { ...(c.extensionSettings[SETTINGS_KEY] || {}), look };
+            c.saveSettingsDebounced();
+        },
+    };
+}
+
 /** A small "Chapter" button over SillyTavern's chat while a chapter is open there: back to the chapter view. */
 function makeBackButton(onClick) {
     let btn = null;
@@ -120,7 +132,7 @@ jQuery(() => {
         if (ref) app.go({ level: 'chapter', ...ref });
     });
     const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome() });
-    const chapter = makeChapterView({ st, play });
+    const chapter = makeChapterView({ st, play, look: lookHome() });
     app = makeApp({ store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st) });
     addMenuEntry(() => app.open());
     st.onChatChanged(() => play.sync());

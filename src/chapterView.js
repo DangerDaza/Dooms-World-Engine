@@ -1,6 +1,7 @@
 /**
- * The chapter view on the page: SillyTavern's chat drawn as bubbles and
- * kept in step with it, and the message box.
+ * The chapter view on the page: SillyTavern's chat drawn as Cast Chat
+ * (narration and each speaker's lines) and kept in step with it, and the
+ * message box.
  *
  * How it stays light:
  * - It draws from SillyTavern's own list of messages and keeps no copy of
@@ -17,7 +18,7 @@
  * - Off the page (another screen, or the app closed) it listens to nothing.
  */
 
-import { chapterFrame, messageHtml, editHtml, partsOf, footHtml, kindOf, ownLook, thoughtsOf, versionsOf, sendingHtml, shownText } from './chapterScreens.js';
+import { chapterFrame, messageHtml, editHtml, partsOf, footHtml, kindOf, ownLook, thoughtsOf, versionsOf, sendingHtml, shownText, LOOKS, normalizeLook } from './chapterScreens.js';
 import { makeCast } from './cast.js';
 
 export const PAGE = 30;      // messages drawn on entering, and more with each "Show earlier"
@@ -36,10 +37,13 @@ const blankUi = () => ({ editing: -1, confirming: -1, open: -1 });
  * @param {object} deps
  * @param {object} deps.st    src/sillytavern.js (its `chat` is the open chat)
  * @param {object} deps.play  src/play.js: the chapter in play
+ * @param {{ get(): string, set(look: string): void }} [deps.look]  where the chosen look of Cast Chat is kept ('rows' or 'cards'); kept here when left out
  * @param {Window} [deps.win]
  */
-export function makeChapterView({ st, play, win = globalThis.window, log = console }) {
+export function makeChapterView({ st, play, look = null, win = globalThis.window, log = console }) {
     const chat = st.chat;
+    let chosenLook = LOOKS[0];
+    const looks = look || { get: () => chosenLook, set: (v) => { chosenLook = v; } };
     const drafts = new Map();    // chapter id → what was left in the message box
 
     let root = null;             // the app's element while this view is on it
@@ -102,7 +106,7 @@ export function makeChapterView({ st, play, win = globalThis.window, log = conso
         const kind = kindOf(m);
         if (kind !== 'own') return `${kind}|${thoughtsOf(m) ? 't' : ''}`;
         const look = ownLook(m, cast);
-        return `own|${look.name}|${look.color}|${look.fill}|${look.ink}|${look.picture}`;
+        return `own|${look.name}|${look.color}|${look.picture}`;
     }
 
     const footState = (i, m, n) => ({ i, kind: kindOf(m), last: i === n - 1, open: ui.open === i, confirming: ui.confirming === i, canSwipe: chat.canSwipe(), versions: versionsOf(m) });
@@ -398,7 +402,15 @@ export function makeChapterView({ st, play, win = globalThis.window, log = conso
 
     /** A choice in the options changed. */
     function change(input) {
-        if (!root || input.dataset.action !== 'chapter-marking' || !input.checked) return false;
+        if (!root || !input.checked) return false;
+        if (input.dataset.action === 'chapter-look') {
+            const chosen = normalizeLook(input.value);
+            looks.set(chosen);
+            for (const one of LOOKS) el.frame.classList.toggle(`dwe-look-${one}`, one === chosen);    // only the styles differ: nothing is drawn again
+            follow();
+            return true;
+        }
+        if (input.dataset.action !== 'chapter-marking') return false;
         play.setMarking(input.value).then(() => { if (root) renew(); });
         return true;
     }
@@ -460,9 +472,9 @@ export function makeChapterView({ st, play, win = globalThis.window, log = conso
         castFrom(current);
         ui = blankUi();
         root.classList.add('dwe-root-chapter');
-        root.innerHTML = chapterFrame(now, { draft: drafts.get(now.chapter.id) || '' });
+        root.innerHTML = chapterFrame(now, { draft: drafts.get(now.chapter.id) || '', look: normalizeLook(looks.get()) });
         el = {
-            scroll: q('.dwe-ch-scroll'), list: q('.dwe-ch-list'), messages: q('.dwe-ch-messages'), earlier: q('.dwe-ch-earlier'), none: q('.dwe-ch-none'),
+            frame: q('.dwe-chapter'), scroll: q('.dwe-ch-scroll'), list: q('.dwe-ch-list'), messages: q('.dwe-ch-messages'), earlier: q('.dwe-ch-earlier'), none: q('.dwe-ch-none'),
             sending: q('.dwe-ch-sending'), waiting: q('.dwe-ch-waiting'), latest: q('.dwe-ch-latest'), error: q('.dwe-ch-error'),
             box: q('.dwe-ch-box'), send: q('.dwe-ch-send'), stop: q('.dwe-ch-stop'), options: q('.dwe-ch-options'), menu: q('.dwe-ch-menu'),
         };

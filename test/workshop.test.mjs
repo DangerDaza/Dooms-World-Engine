@@ -11,7 +11,7 @@ import { renderScreen } from '../src/screens.js';
 let seed = 1;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
-test('a character keeps aliases, bubble colours and only its own mood pictures', () => {
+test('a character keeps aliases, fill colours and only its own mood pictures', () => {
     const r = L.addCharacter(L.emptyLibrary(), { name: 'Jack', kind: 'player' }, 1, rnd);
     const id = r.character.id;
     const lib = L.updateCharacter(r.library, id, {

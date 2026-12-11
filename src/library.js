@@ -61,7 +61,7 @@ function normalizeAliases(list, name) {
 /** Aliases typed as "Jackie, The Courier". */
 export const aliasesFromText = (textValue) => String(textValue || '').split(',').map(a => a.trim()).filter(Boolean);
 
-/** How a character's speech bubbles are coloured. Empty colours mean "work it out from the dialogue colour". */
+/** How a character's lines in Cast Chat are filled (the field is still called `bubble` in saved files). Empty colours mean "work it out from the dialogue colour". */
 function normalizeBubble(raw) {
     const r = isObj(raw) ? raw : {};
     const color = (v) => (COLOR.test(v || '') ? v.toLowerCase() : '');

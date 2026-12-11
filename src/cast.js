@@ -1,6 +1,6 @@
 /**
  * The cast of a chapter, for drawing it: who a spoken line belongs to and
- * how their bubble looks (name, picture, colours). Pure.
+ * how it looks in Cast Chat (name, picture, colours). Pure.
  *
  * A speaker marked by name is found by that name: a character's name or
  * one of their aliases, the chapter's player characters first. When no one
@@ -10,10 +10,10 @@
  * A speaker marked only by colour is found among the characters present
  * in the chapter (its players and everyone its text has named): the one
  * whose colour it is. Two present characters with one colour, or a colour
- * nobody has, and the bubble stays nameless rather than guessed.
+ * nobody has, and the line stays nameless rather than guessed.
  *
- * A speaker the library doesn't know still gets a bubble, with a steady
- * colour worked out from the name. Until worlds have their own cast, the
+ * A speaker the library doesn't know still gets a line of their own, with
+ * a steady colour worked out from the name. Until worlds have their own cast, the
  * whole library is searched.
  */
 
@@ -40,15 +40,27 @@ export function spareColor(name) {
 /** A character's dialogue colour: their own from the Workshop, or a steady spare one. */
 export const colorOf = (character) => (character.color || spareColor(character.name)).toLowerCase();
 
-/** Black or white, whichever reads better on the colour (by its relative luminance). */
+/**
+ * The colour of the words on a line filled with `hex`: the fill's opposite
+ * hue, kept strong, light on a dark fill and dark on a light one. Blue
+ * gives a warm yellow, red gives cyan. (How DES picks it; part of the look
+ * brought over from there.)
+ */
 export function inkOn(hex) {
     if (!HEX.test(hex || '')) return '#ffffff';
-    const channel = (i) => {
-        const v = parseInt(hex.slice(i, i + 2), 16) / 255;
-        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-    };
-    const luminance = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
-    return luminance > 0.36 ? '#000000' : '#ffffff';
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const spread = max - min;
+    let hue = 0;
+    let strength = 0;
+    if (spread) {
+        strength = (max + min) / 2 > 0.5 ? spread / (2 - max - min) : spread / (max + min);
+        hue = (max === r ? (g - b) / spread + (g < b ? 6 : 0) : max === g ? (b - r) / spread + 2 : (r - g) / spread + 4) * 60;
+    }
+    const linear = (v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    const luminance = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+    return `hsl(${Math.round((hue + 180) % 360)} ${Math.round(Math.max(strength * 100, 65))}% ${luminance < 0.36 ? 88 : 16}%)`;
 }
 
 /**
@@ -132,10 +144,10 @@ export function makeCast(library, players = [], present = []) {
     const findByColor = (hex) => byColor.get(String(hex || '').toLowerCase()) || null;
 
     /**
-     * How a speaker's bubble is drawn.
+     * How a speaker's line is drawn.
      * @param {{ name?: string, color?: string, mood?: string }} speaker  as the message marked them
      * @returns {{ id: string, name: string, color: string, fill: string, ink: string, picture: string, initial: string }}
-     *   `name` is '' when only a colour is known. `fill` and `ink` are '' for an outlined bubble.
+     *   `name` is '' when only a colour is known. `fill` and `ink` are '' for a line that isn't filled.
      */
     function lookOf({ name = '', color = '', mood = '' } = {}) {
         const said = String(name ?? '').replace(/\s+/g, ' ').trim();

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { partsOf, messageHtml, footHtml, versionsOf, kindOf, shownText, thoughtsOf, ownLook, editHtml, sendingHtml, optionsHtml, chapterFrame } from '../src/chapterScreens.js';
+import { partsOf, messageHtml, footHtml, versionsOf, kindOf, shownText, thoughtsOf, ownLook, editHtml, sendingHtml, optionsHtml, chapterFrame, LOOKS, normalizeLook } from '../src/chapterScreens.js';
 import { makeCast } from '../src/cast.js';
 import { normalizeLibrary } from '../src/library.js';
 
@@ -12,24 +12,31 @@ const library = normalizeLibrary({ characters: [
 const [jack, mara, eli] = library.characters;
 const cast = makeCast(library, [jack], []);
 
-test('a reply\'s blocks: narration, then each spoken line with its speaker\'s picture, name and colours', () => {
+test('a reply\'s rows: narration under the narrator\'s name, then each spoken line with its speaker\'s picture, name and colours', () => {
     const m = { name: 'Narrator', is_user: false, mes: 'Rain.\n\n<say name="Mara" mood="joy">"Hi."</say>\n\n<say name="Mara" mood="joy">"Again."</say> She turns. <say name="Mara" mood="joy">"Well?"</say> <say name="Mara" mood="anger">"Now."</say>' };
     const parts = partsOf(m, cast);
-    assert.deepEqual(parts.map(p => p.key.split('|')[0]), ['dwe-nar', 'dwe-say dwe-say-filled', 'dwe-nar', 'dwe-say dwe-say-filled', 'dwe-say dwe-say-filled']);
-    assert.equal(parts[1].text, '<span class="dwe-q">&quot;Hi.&quot;</span><br><span class="dwe-q">&quot;Again.&quot;</span>', 'back-to-back lines share one bubble');
-    assert.match(parts[1].html, /^<div class="dwe-say dwe-say-filled" style="--dwe-char:#e0707c;--dwe-fill:#e0707c;--dwe-ink:#ffffff"><img class="dwe-say-pic" src="\/user\/files\/dwe-expr-char_mara0001-joy-2\.png"/);
-    assert.match(parts[1].html, /<span class="dwe-say-name">Mara<\/span><div class="dwe-bubble dwe-txt">/);
-    assert.match(parts[3].html, /dwe-say-name/, 'after narration the speaker is shown again');
-    assert.match(parts[4].html, /dwe-say-initial/, 'a new mood with no picture of its own shows the speaker again, not a blank');
+    assert.deepEqual(parts.map(p => p.key.split('|')[0]), ['dwe-row dwe-nar dwe-row-new', 'dwe-row dwe-say dwe-say-filled dwe-row-new', 'dwe-row dwe-nar dwe-row-new', 'dwe-row dwe-say dwe-say-filled dwe-row-new', 'dwe-row dwe-say dwe-say-filled dwe-row-new']);
+    assert.equal(parts[0].html, '<div class="dwe-row dwe-nar dwe-row-new"><div class="dwe-row-main"><div class="dwe-row-head"><span class="dwe-row-name">Narrator</span></div><div class="dwe-row-text dwe-txt">Rain.</div></div></div>');
+    assert.equal(parts[1].text, '<span class="dwe-q">&quot;Hi.&quot;</span><br><span class="dwe-q">&quot;Again.&quot;</span>', 'back-to-back lines share one row');
+    assert.match(parts[1].html, /^<div class="dwe-row dwe-say dwe-say-filled dwe-row-new" style="--dwe-char:#e0707c;--dwe-fill:#e0707c;--dwe-ink:hsl\(174 65% 88%\)"><div class="dwe-row-main"><span class="dwe-row-pic"><img src="\/user\/files\/dwe-expr-char_mara0001-joy-2\.png" alt="" decoding="async"><\/span>/);
+    assert.match(parts[1].html, /<div class="dwe-row-head"><span class="dwe-row-name">Mara<\/span><span class="dwe-row-role">Speaking<\/span><\/div><div class="dwe-row-text dwe-txt">/);
+    assert.match(parts[3].html, /dwe-row-name">Mara</, 'after narration the speaker is shown again');
+    assert.match(parts[4].html, /<span class="dwe-row-pic"><span class="dwe-row-letter" aria-hidden="true">M<\/span><\/span>/, 'a new mood with no picture of its own shows the speaker again, by their letter');
     for (const p of parts) assert.ok(p.html.includes(p.text), 'the text sits inside the element, so it alone can be replaced');
+    for (const p of parts) assert.equal(p.html.split('dwe-txt').length, 2, 'one place for the text in each row');
 });
 
-test('one speaker carrying on with the same face gets no second picture or name', () => {
+test('one speaker carrying on with the same face gets no second picture or name; a nameless speaker is Unknown', () => {
     const m = { is_user: false, mes: '<say name="Guard" mood="anger">"Halt."</say>\n\n```\nsign\n```\n\n<say name="Guard" mood="anger">"You."</say><say name="Guard" mood="fear">"Oh."</say>' };
     const parts = partsOf(m, cast);
-    assert.deepEqual(parts.map(p => p.key.split('|')[0]), ['dwe-say', 'dwe-nar dwe-nar-code', 'dwe-say', 'dwe-say dwe-say-again']);
-    assert.match(parts[3].html, /dwe-say-nopic/);
-    assert.ok(!/dwe-say-name/.test(parts[3].html));
+    assert.deepEqual(parts.map(p => p.key.split('|')[0]), ['dwe-row dwe-say dwe-row-new', 'dwe-row dwe-nar dwe-nar-code dwe-row-new', 'dwe-row dwe-say dwe-row-new', 'dwe-row dwe-say dwe-row-again']);
+    assert.match(parts[3].html, /^<div class="dwe-row dwe-say dwe-row-again" style="[^"]+"><span class="dwe-row-indent" aria-hidden="true"><\/span><div class="dwe-row-main"><div class="dwe-row-text dwe-txt">/);
+    assert.ok(!/dwe-row-name|dwe-row-pic/.test(parts[3].html));
+    const [rule] = partsOf({ is_user: false, mes: '---' }, cast);
+    assert.ok(/dwe-nar-bare/.test(rule.key) && !/dwe-row-head/.test(rule.html), 'a scene break has no name over it');
+    const [nameless, coloured] = partsOf({ is_user: false, mes: '<say>"Who?"</say> Then: <font color=#22aa66>"Sit."</font>' }, cast).filter(p => /dwe-say/.test(p.key));
+    assert.match(nameless.html, /^<div class="dwe-row dwe-say dwe-say-unknown dwe-row-new"><div class="dwe-row-main"><div class="dwe-row-head"><span class="dwe-row-name">Unknown<\/span>/, 'no name and no colour: nobody\'s colour, and no picture');
+    assert.match(coloured.html, /^<div class="dwe-row dwe-say dwe-say-unknown dwe-row-new" style="--dwe-char:#22aa66"><div class="dwe-row-main"><div class="dwe-row-head"><span class="dwe-row-name">Unknown<\/span>/, 'a colour nobody has keeps the colour');
 });
 
 test('a reply that hasn\'t begun shows it is being written; what the player wrote is never read for speaker tags', () => {
@@ -42,7 +49,7 @@ test('a reply that hasn\'t begun shows it is being written; what the player wrot
     assert.match(own[1].text, /&lt;say/);
 });
 
-test('a whole message: thoughts folded away, a note marked, the player\'s own on their side', () => {
+test('a whole message: thoughts folded away, a note marked, the player\'s own as one row under their name', () => {
     const reply = messageHtml({ is_user: false, mes: 'Rain.', swipes: ['a', 'Rain.'], swipe_id: 1, extra: { reasoning: ' <b>hm</b> ' } }, 3, cast, { last: true, canSwipe: true });
     assert.match(reply, /^<article class="dwe-msg dwe-msg-reply" data-i="3"><details class="dwe-thoughts"><summary>Thoughts<\/summary><div class="dwe-thoughts-text">&lt;b&gt;hm&lt;\/b&gt;<\/div>/);
     assert.match(reply, /aria-label="Version 2 of 2">2\/2</);
@@ -50,9 +57,10 @@ test('a whole message: thoughts folded away, a note marked, the player\'s own on
     const note = messageHtml({ is_user: false, is_system: true, mes: 'A note.' }, 1, cast);
     assert.match(note, /dwe-msg-note/);
     assert.match(note, /Not sent to the AI/);
+    assert.ok(/dwe-nar-bare/.test(note) && !/Narrator/.test(note), 'a note is not the narrator\'s');
     const own = messageHtml({ name: 'Jack', is_user: true, mes: 'I nod.' }, 4, cast, { last: true });
-    assert.match(own, /^<article class="dwe-msg dwe-msg-own" data-i="4" style="--dwe-char:#7fb4ff">/);
-    assert.match(own, /<span class="dwe-say-name">Jack<\/span><div class="dwe-bubble dwe-msg-body"><div class="dwe-par dwe-txt">I nod\.<\/div>/);
+    assert.match(own, /^<article class="dwe-msg dwe-msg-own" data-i="4"><div class="dwe-row dwe-own dwe-row-new" style="--dwe-char:#7fb4ff"><div class="dwe-row-main"><span class="dwe-row-pic"><img /);
+    assert.match(own, /<span class="dwe-row-name">Jack<\/span><span class="dwe-row-role">You<\/span><\/div><div class="dwe-row-text dwe-msg-body"><div class="dwe-par dwe-txt">I nod\.<\/div><\/div><\/div><\/div><div class="dwe-msg-foot">/);
     assert.match(own, /src="\/user\/files\/dwe-portrait-char_jack0001-1\.png"/);
     assert.ok(!/chapter-regenerate/.test(own), 'only a reply can be asked for again');
     assert.deepEqual([kindOf({ is_user: true }), kindOf({ is_system: true }), kindOf({})], ['own', 'note', 'reply']);
@@ -83,7 +91,7 @@ test('a message\'s buttons: Edit and Delete behind ⋯, the rest only on the new
     assert.deepEqual([versionsOf({}), versionsOf({ swipes: ['a', 'b', 'c'], swipe_id: 3 }), versionsOf({ swipes: ['a', 'b', 'c'], swipe_id: 1 })], [{ at: 1, of: 1 }, { at: 3, of: 3 }, { at: 2, of: 3 }]);
 });
 
-test('the edit box holds the text as written; the sending bubble and the options', () => {
+test('the edit box holds the text as written; the message being sent and the options', () => {
     const edit = editHtml({ mes: '<say name="Mara">"x"</say> & more' }, 7);
     assert.match(edit, /<form class="dwe-ch-editform" data-action="chapter-edit-save" data-i="7">/);
     assert.match(edit, /name="text"[^>]*>&lt;say name=&quot;Mara&quot;&gt;&quot;x&quot;&lt;\/say&gt; &amp; more<\/textarea>/);
@@ -91,6 +99,11 @@ test('the edit box holds the text as written; the sending bubble and the options
     const options = optionsHtml('colours');
     assert.match(options, /value="names" data-action="chapter-marking">/);
     assert.match(options, /value="colours" data-action="chapter-marking" checked>/);
+    assert.match(options, /How Cast Chat looks/);
+    assert.match(options, /value="rows" data-action="chapter-look" checked>/, 'rows unless told otherwise');
+    assert.match(optionsHtml('names', 'cards'), /value="cards" data-action="chapter-look" checked>/);
+    assert.ok(!/bubble/i.test(options), 'it is Cast Chat here, not bubble chat');
+    assert.deepEqual([LOOKS, normalizeLook('cards'), normalizeLook('nope'), normalizeLook()], [['rows', 'cards'], 'cards', 'rows', 'rows']);
 });
 
 test('the frame: where you are, the options, the message list and the message box', () => {
@@ -99,6 +112,8 @@ test('the frame: where you are, the options, the message list and the message bo
     const chapter = { id: 'ch_aaaa1111', title: '' };
     const story = { id: 's_aaaa1111', name: 'Jack', chapters: [{ id: 'ch_other111' }, chapter] };
     const html = chapterFrame({ world, campaign, story, chapter, players: [jack, eli], marking: 'names' }, { draft: 'half a <thought>' });
+    assert.match(html, /^<div class="dwe-chapter dwe-look-rows">/);
+    assert.match(chapterFrame({ world, campaign, story, chapter, players: [jack], marking: 'names' }, { look: 'cards' }), /^<div class="dwe-chapter dwe-look-cards">/);
     assert.match(html, /<h1 class="dwe-ch-title">Chapter 2<\/h1>/, 'an untitled chapter goes by its number');
     assert.match(html, /Night &lt;City&gt;/);
     assert.match(html, /data-action="go" data-route="\{&quot;level&quot;:&quot;story&quot;,&quot;worldId&quot;:&quot;w_aaaa1111&quot;,&quot;campaignId&quot;:&quot;c_aaaa1111&quot;,&quot;storyId&quot;:&quot;s_aaaa1111&quot;\}" aria-label="Back to the story"/);

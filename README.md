@@ -23,19 +23,21 @@ Dooms World Engine decides how you find and enter a chat.
   "Narrator" stage card, plays under the player characters' names, and the
   narrator is told the world, campaign and story descriptions.
 - The Workshop (Characters tab): each character has an Identity sheet
-  (aliases, description, example lines, appearance, dialogue and bubble
+  (aliases, description, example lines, appearance, dialogue and fill
   colours), Expressions (a picture per mood), a Voice and Stats (one stat
   list for the whole library). **Import from DES** copies Workshop
   characters over from Doom's Enhancement Suite once, pictures included,
   and never changes DES.
-- Step 2c: the chapter view. A chapter is played in Dooms World Engine's own
-  full-screen view: narration as text, each spoken line as a bubble with its
-  speaker's picture, name and colours, drawn live while the reply streams.
-  Send, stop, regenerate, versions, continue, edit and delete all go through
-  SillyTavern. The narrator marks who is speaking by name (and mood, which
-  picks the mood picture) or, DES-style, by colour; the chapter's ⋯ menu
-  swaps between the two. ✕ shows SillyTavern's own chat screen, where a
-  "Chapter" button comes back.
+- Step 2c: the chapter view and **Cast Chat**. A chapter is played in Dooms
+  World Engine's own full-screen view, as Cast Chat: narration under the
+  narrator's name, each spoken line with its speaker's picture, name and
+  colours, drawn live while the reply streams. It looks as DES's chat did
+  (rows with the speaker's colour down the edge, or cards; the chapter's ⋯
+  menu swaps them). Send, stop, regenerate, versions, continue, edit and
+  delete all go through SillyTavern. The narrator marks who is speaking by
+  name (and mood, which picks the mood picture) or, DES-style, by colour;
+  the ⋯ menu swaps between those two as well. ✕ shows SillyTavern's own
+  chat screen, where a "Chapter" button comes back.
 - Next, side by side: lorebooks as a library beside worlds and characters;
   and replies that keep going when the phone locks.
 

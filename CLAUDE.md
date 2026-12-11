@@ -5,7 +5,8 @@ Enhancement Suite, "DES"). Closed licence: see LICENSE.
 
 - Structure: World > Campaign > Story > Chapter > Chat. Every record has its own id, never its name.
 - Storage: one file per world in SillyTavern's user files (`dwe-world-<id>.json`); the settings (`extensionSettings.doomsWorldEngine`) keep only a short index. See src/store.js.
-- Fresh code only. Never copy files or code from DES or RPG Companion (licence and sole-authorship reasons). DES may be read to learn what a feature should do, then the feature is written anew.
+- Fresh code only. Never copy files or code from DES or RPG Companion (licence and sole-authorship reasons). DES may be read to learn what a feature should do, then the feature is written anew. One exception, by Dazia's word (10 Dec 2026): how DES's chat bubbles look is Dazia's own work and may be brought over. That covers their styling and the colour choices that go with it (now in `chapter.css`, `src/chapterScreens.js` and `inkOn` in `src/cast.js`), nothing else. Before bringing anything further over under it, check in DES's history that the lines are Dazia's (or a Claude session's working for them) and not an outside contributor's or RPG Companion's.
+- Names: what DES called bubble chat is **Cast Chat** here, and what DES called the Present Characters Panel is the **Cast View** (not built yet). Screens and notes use those names; nothing says "bubble". Saved files still call a character's fill settings `bubble`, and the Workshop's form fields are still `bubbleFill…`: leave those, a rename there would need the saved files converted.
 - Leave DES's known problems behind (see the design doc linked in README): no data keyed by names, no swapping global stores, no guessing who is played, no 5,000-line files, one prompt registry, one test command.
 - Pure logic lives in plain modules with no SillyTavern imports, so it runs under Node. SillyTavern is reached through `SillyTavern.getContext()` in index.js only, or through small objects passed in.
 - Tests: `npm test` (Node's test runner; the browser test uses Playwright and skips when it isn't installed). Run it before every push.
@@ -30,10 +31,10 @@ campaign, story or chapter points at the ones it uses by id.
 | `src/app.js` | Which screen is up and what the world screens' buttons do. |
 | `src/workshop.js` | What the Characters screens' buttons do. Gets a small `host` from app.js. |
 | `src/desImport.js`, `src/desImportRun.js` | The one-time import of DES Workshop characters (reads DES's data, never writes it). |
-| `src/chapterView.js`, `src/chapterScreens.js`, `chapter.css` | The chapter view: a chapter's chat as narration and bubbles, kept in step with SillyTavern, and the message box. The screens file is pure markup; the view file is the only one that touches its DOM. |
+| `src/chapterView.js`, `src/chapterScreens.js`, `chapter.css` | The chapter view: a chapter's chat as Cast Chat (narration and each speaker's lines, as rows or cards), kept in step with SillyTavern, and the message box. The screens file is pure markup; the view file is the only one that touches its DOM. |
 | `src/stChat.js` | SillyTavern's open chat for the chapter view, as `st.chat`: its messages, its events, and send, stop, regenerate, swipe, continue, edit, delete. |
 | `src/speech.js`, `src/inline.js` | Reading a message: speaker marks (`<say name mood>` and `<font color>`), blocks, and inline marks to safe HTML. Pure. |
-| `src/cast.js` | Who a spoken line belongs to and how their bubble looks; which characters a chapter's text has named. Pure. |
+| `src/cast.js` | Who a spoken line belongs to and how it looks in Cast Chat; which characters a chapter's text has named. Pure. |
 
 ## Conventions
 

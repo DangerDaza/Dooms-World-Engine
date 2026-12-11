@@ -16,7 +16,7 @@ test('a named speaker is found by name or alias, then by a first name only one c
     const cast = makeCast(library, [jack], [mara]);
     const fixer = cast.lookOf({ name: 'the fixer', mood: 'joy' });
     assert.deepEqual([fixer.id, fixer.name, fixer.color, fixer.picture], [mara.id, 'Mara Voss', '#e0707c', '/user/files/dwe-expr-char_mara0001-joy-2.png']);
-    assert.deepEqual([fixer.fill, fixer.ink], ['#e0707c', '#ffffff'], 'a filled bubble takes the dialogue colour and an ink that reads on it');
+    assert.deepEqual([fixer.fill, fixer.ink], ['#e0707c', 'hsl(174 65% 88%)'], 'a filled line takes the dialogue colour, and for its words the opposite hue, light on a dark fill');
     assert.equal(cast.lookOf({ name: 'Mara Voss', mood: 'grief' }).picture, '/user/files/dwe-portrait-char_mara0001-1.png', 'no picture for the mood: the portrait');
     assert.equal(cast.lookOf({ name: 'Eli' }).id, eli.id);
     const twoMaras = cast.lookOf({ name: 'Mara' });
@@ -24,14 +24,14 @@ test('a named speaker is found by name or alias, then by a first name only one c
     assert.equal(makeCast({ characters: [jack, mara] }, [jack]).lookOf({ name: 'mara' }).id, mara.id);
 });
 
-test('someone the library doesn\'t know still gets a bubble, in a colour that stays theirs', () => {
+test('someone the library doesn\'t know still gets a line of their own, in a colour that stays theirs', () => {
     const cast = makeCast(library, [jack]);
     const guard = cast.lookOf({ name: 'Guard' });
     assert.deepEqual([guard.id, guard.name, guard.initial, guard.picture, guard.fill], ['', 'Guard', 'G', '', '']);
     assert.ok(SPARE_COLORS.includes(guard.color));
     assert.equal(spareColor(' guard '), guard.color);
     assert.equal(colorOf(eli), spareColor('Eli'), 'a character with no colour of their own gets a steady one too');
-    assert.deepEqual([inkOn('#ffffff'), inkOn('#102030'), inkOn('nope')], ['#000000', '#ffffff', '#ffffff']);
+    assert.deepEqual([inkOn('#ffffff'), inkOn('#102030'), inkOn('#4ba6d6'), inkOn('#cc2222'), inkOn('nope')], ['hsl(180 65% 16%)', 'hsl(30 65% 88%)', 'hsl(21 65% 88%)', 'hsl(180 71% 88%)', '#ffffff'], 'the opposite hue: dark on a light fill, light on a dark one; blue gives a warm colour, red gives cyan');
     assert.deepEqual([cast.lookOf({}).name, cast.lookOf({}).initial], ['', '?']);
 });
 

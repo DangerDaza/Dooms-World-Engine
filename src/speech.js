@@ -85,7 +85,7 @@ export function segmentsOf(text) {
         if (m[2].toLowerCase() === SAY_TAG) {
             cut(m);
             const a = closing ? null : attrsOf(m[3]);
-            speaker = a ? { name: clean(a[SAY_NAME], 80), mood: clean(a[SAY_MOOD], 32).toLowerCase(), color: '', by: 'say' } : null;    // a tag with no name is still speech: a bubble without a name
+            speaker = a ? { name: clean(a[SAY_NAME], 80), mood: clean(a[SAY_MOOD], 32).toLowerCase(), color: '', by: 'say' } : null;    // a tag with no name is still speech: a line with no name on it
         } else if (closing) {
             if (speaker && speaker.by === 'font') { cut(m); speaker = null; }
         } else if (!speaker) {

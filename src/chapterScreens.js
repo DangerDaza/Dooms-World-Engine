@@ -1,16 +1,28 @@
 /**
  * The chapter view's markup: the frame (header, options, message list,
- * message box) and the parts of one message. Pure: data in, HTML out.
- * src/chapterView.js puts it on the page and keeps it in step with
- * SillyTavern's chat.
+ * message box) and the parts of one message, drawn as Cast Chat. Pure:
+ * data in, HTML out. src/chapterView.js puts it on the page and keeps it
+ * in step with SillyTavern's chat.
  *
  * One message on the page:
  *
  *     <article class="dwe-msg dwe-msg-reply" data-i="12">
  *         <details class="dwe-thoughts">…</details>      (when the model showed its thinking)
- *         <div class="dwe-msg-body">…one element per block…</div>
+ *         <div class="dwe-msg-body">…one row per block…</div>
  *         <div class="dwe-msg-foot">…its buttons…</div>
  *     </article>
+ *
+ * One row (a spoken line, a paragraph of narration, or what the player
+ * wrote). How rows look is DES's chat presentation, brought over at
+ * Dazia's word; chapter.css has the styles for both looks:
+ *
+ *     <div class="dwe-row dwe-say dwe-row-new" style="--dwe-char:#e0707c">
+ *         <div class="dwe-row-main">
+ *             <span class="dwe-row-pic">…</span>                       (the picture floats; long text runs under it)
+ *             <div class="dwe-row-head"><span class="dwe-row-name">Mara</span>…</div>
+ *             <div class="dwe-row-text dwe-txt">…</div>
+ *         </div>
+ *     </div>
  *
  * A block's text sits in the element marked dwe-txt, so while a reply
  * streams only that element's contents are replaced.
@@ -31,6 +43,21 @@ export const thoughtsOf = (m) => (m.extra && typeof m.extra.reasoning === 'strin
 
 const TYPING = '<div class="dwe-typing" role="status" aria-label="Writing"><i></i><i></i><i></i></div>';
 
+/** The two looks of Cast Chat: rows with the speaker's colour down the edge, or a card for each line. */
+export const LOOKS = Object.freeze(['rows', 'cards']);
+export const normalizeLook = (v) => (LOOKS.includes(v) ? v : LOOKS[0]);
+
+const NARRATOR = 'Narrator';
+const UNKNOWN = 'Unknown';
+
+/** A speaker's picture, or the first letter of their name when they have none. */
+const pictureHtml = (look) => `<span class="dwe-row-pic">${look.picture
+    ? `<img src="${esc(look.picture)}" alt="" decoding="async">`
+    : `<span class="dwe-row-letter" aria-hidden="true">${esc(look.initial)}</span>`}</span>`;
+
+/** The line above a row's words: who it is, and (on a card) what they are doing. */
+const headHtml = (name, role = '') => `<div class="dwe-row-head"><span class="dwe-row-name">${esc(name)}</span>${role ? `<span class="dwe-row-role">${role}</span>` : ''}</div>`;
+
 /**
  * A message's blocks, each ready for the page: { key, html, text }.
  * `key` says what the block's element is (kind, speaker, look), `text` is
@@ -44,32 +71,32 @@ export function partsOf(m, cast, { streaming = false } = {}) {
     const blocks = unwritten ? [] : blocksOf(text, { streaming, speech: kind === 'reply' });
     if (!blocks.length && streaming) return [{ key: 'typing', text: '', html: TYPING }];
     if (!blocks.length && text.trim()) blocks.push({ kind: 'narration', name: '', mood: '', color: '', html: esc(text.trim()) });    // nothing but "…" or a dash is still what was written
-    let before = '';    // who spoke in the block just above, and with which picture; '' after narration
+    let before = '';    // who spoke in the row just above, and with which picture; '' after narration
     return blocks.map(b => {
+        if (kind === 'own') return { key: 'dwe-par', text: b.html, html: `<div class="dwe-par dwe-txt">${b.html}</div>` };    // the player's paragraphs share one row (messageHtml)
         if (b.kind !== 'speech' || kind !== 'reply') {
             before = '';
-            const cls = kind === 'own' ? 'dwe-par' : b.kind === 'code' ? 'dwe-nar dwe-nar-code' : 'dwe-nar';
-            return { key: cls, text: b.html, html: `<div class="${cls} dwe-txt">${b.html}</div>` };
+            const bare = kind !== 'reply' || b.html.startsWith('<hr');    // a note isn't the narrator's, and a scene break needs no name over it
+            const cls = `dwe-row dwe-nar${b.kind === 'code' ? ' dwe-nar-code' : ''}${bare ? ' dwe-nar-bare' : ''} dwe-row-new`;
+            return { key: cls, text: b.html, html: `<div class="${cls}"><div class="dwe-row-main">${bare ? '' : headHtml(NARRATOR)}<div class="dwe-row-text dwe-txt">${b.html}</div></div></div>` };
         }
         const look = cast.lookOf(b);
+        const known = !!look.name;
         const who = `${speakerKey(b.name, b.color)}|${look.picture}`;
         const again = who === before;    // the same speaker carrying on with the same face: no second picture and name
         before = who;
-        const style = `--dwe-char:${look.color}${look.fill ? `;--dwe-fill:${look.fill};--dwe-ink:${look.ink}` : ''}`;
-        const picture = again ? '<span class="dwe-say-pic dwe-say-nopic" aria-hidden="true"></span>'
-            : look.picture ? `<img class="dwe-say-pic" src="${esc(look.picture)}" alt="" decoding="async">`
-                : `<span class="dwe-say-pic dwe-say-initial" aria-hidden="true">${esc(look.initial)}</span>`;
-        const name = again || !look.name ? '' : `<span class="dwe-say-name">${esc(look.name)}</span>`;
-        const cls = `dwe-say${look.fill ? ' dwe-say-filled' : ''}${again ? ' dwe-say-again' : ''}`;
+        const style = known || b.color ? `--dwe-char:${look.color}${look.fill ? `;--dwe-fill:${look.fill};--dwe-ink:${look.ink}` : ''}` : '';    // nobody's colour for a speaker with neither name nor colour
+        const cls = `dwe-row dwe-say${known ? '' : ' dwe-say-unknown'}${look.fill ? ' dwe-say-filled' : ''} ${again ? 'dwe-row-again' : 'dwe-row-new'}`;
+        const lead = again ? '' : `${known ? pictureHtml(look) : ''}${headHtml(known ? look.name : UNKNOWN, 'Speaking')}`;
         return {
-            key: `${cls}|${style}|${picture}|${name}`,
+            key: `${cls}|${style}|${lead}`,
             text: b.html,
-            html: `<div class="${cls}" style="${esc(style)}">${picture}<div class="dwe-say-main">${name}<div class="dwe-bubble dwe-txt">${b.html}</div></div></div>`,
+            html: `<div class="${cls}"${style ? ` style="${esc(style)}"` : ''}>${again ? '<span class="dwe-row-indent" aria-hidden="true"></span>' : ''}<div class="dwe-row-main">${lead}<div class="dwe-row-text dwe-txt">${b.html}</div></div></div>`,
         };
     });
 }
 
-/** How the player's own bubble looks: one player is drawn as themselves, several under their joined names in the first one's colours. */
+/** How the player's own row looks: one player is drawn as themselves, several under their joined names in the first one's colours. */
 export function ownLook(m, cast) {
     const players = cast.players || [];
     const who = cast.find(m.name) || (players.length === 1 ? players[0] : null);
@@ -129,9 +156,7 @@ export function messageHtml(m, i, cast, { streaming = false, last = false, open 
     const at = `data-i="${Number(i)}"`;
     if (kind === 'own') {
         const look = ownLook(m, cast);
-        const picture = look.picture ? `<img class="dwe-say-pic" src="${esc(look.picture)}" alt="" decoding="async">` : `<span class="dwe-say-pic dwe-say-initial" aria-hidden="true">${esc(look.initial)}</span>`;
-        return `<article class="dwe-msg dwe-msg-own${look.fill ? ' dwe-say-filled' : ''}" ${at} style="${esc(`--dwe-char:${look.color}${look.fill ? `;--dwe-fill:${look.fill};--dwe-ink:${look.ink}` : ''}`)}">
-            <div class="dwe-own"><div class="dwe-say-main"><span class="dwe-say-name">${esc(look.name)}</span><div class="dwe-bubble dwe-msg-body">${body}</div></div>${picture}</div>${foot}</article>`;
+        return `<article class="dwe-msg dwe-msg-own" ${at}><div class="dwe-row dwe-own dwe-row-new" style="${esc(`--dwe-char:${look.color}`)}"><div class="dwe-row-main">${pictureHtml(look)}${headHtml(look.name, 'You')}<div class="dwe-row-text dwe-msg-body">${body}</div></div></div>${foot}</article>`;
     }
     const thoughts = thoughtsOf(m);
     const note = kind === 'note' ? '<span class="dwe-note-tag">Not sent to the AI</span>' : '';
@@ -153,14 +178,26 @@ export function sendingHtml(text, name, cast) {
 }
 
 const MARKING_CHOICES = [
-    ['names', 'By name', 'The narrator names each speaker and their mood. Bubbles are exact, and mood pictures show.'],
-    ['colours', 'By colour, as in DES', 'The narrator colours each speaker\'s lines. A speaker is matched to their Workshop dialogue colour; someone new has no name on their bubble until the Workshop knows them.'],
+    ['names', 'By name', 'The narrator names each speaker and their mood. Speakers are exact, and mood pictures show.'],
+    ['colours', 'By colour, as in DES', 'The narrator colours each speaker\'s lines. A speaker is matched to their Workshop dialogue colour; someone new shows as Unknown until the Workshop knows them.'],
 ];
 
-export function optionsHtml(marking) {
-    const choices = MARKING_CHOICES.map(([value, label, about]) => `<label class="dwe-check dwe-opening"><input type="radio" name="marking" value="${value}" data-action="chapter-marking"${marking === value ? ' checked' : ''}>
+const LOOK_CHOICES = [
+    ['rows', 'Rows', 'Each line sits in a row with the speaker\'s colour down its left edge.'],
+    ['cards', 'Cards', 'Each line sits in a card of its own.'],
+];
+
+const choicesHtml = (name, action, choices, chosen) => choices.map(([value, label, about]) => `<label class="dwe-check dwe-opening"><input type="radio" name="${name}" value="${value}" data-action="${action}"${chosen === value ? ' checked' : ''}>
         <span><strong>${label}</strong><span class="dwe-item-meta">${esc(about)}</span></span></label>`).join('');
-    return `<fieldset class="dwe-fieldset"><legend>How replies mark who is speaking</legend><div class="dwe-checks dwe-openings">${choices}</div>
+
+/**
+ * The chapter's options: how Cast Chat looks, and how replies mark who is speaking.
+ * @param {string} marking  'names' or 'colours' (src/speech.js)
+ * @param {string} [look]   'rows' or 'cards'
+ */
+export function optionsHtml(marking, look = LOOKS[0]) {
+    return `<fieldset class="dwe-fieldset"><legend>How Cast Chat looks</legend><div class="dwe-checks dwe-openings">${choicesHtml('look', 'chapter-look', LOOK_CHOICES, normalizeLook(look))}</div></fieldset>
+        <fieldset class="dwe-fieldset"><legend>How replies mark who is speaking</legend><div class="dwe-checks dwe-openings">${choicesHtml('marking', 'chapter-marking', MARKING_CHOICES, marking)}</div>
         <p class="dwe-item-meta">Used from the next reply on. Messages already written keep their marks and still show.</p></fieldset>`;
 }
 
@@ -169,8 +206,9 @@ export function optionsHtml(marking) {
  * @param {object} play  the chapter in play (src/play.js): { world, campaign, story, chapter, players, marking }
  * @param {object} [opt]
  * @param {string} [opt.draft]  what was in the message box last time
+ * @param {string} [opt.look]   'rows' or 'cards'
  */
-export function chapterFrame(play, { draft = '' } = {}) {
+export function chapterFrame(play, { draft = '', look = LOOKS[0] } = {}) {
     const { world, campaign, story, chapter, players } = play;
     const number = story.chapters.findIndex(c => c.id === chapter.id) + 1;
     const title = chapter.title || `Chapter ${number || 1}`;
@@ -179,7 +217,7 @@ export function chapterFrame(play, { draft = '' } = {}) {
     const sep = '<span class="dwe-crumb-sep" aria-hidden="true">›</span>';
     const names = players.map(p => p.name).filter(Boolean);
     const as = names.length ? (names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`) : '';
-    return `<div class="dwe-chapter">
+    return `<div class="dwe-chapter dwe-look-${normalizeLook(look)}">
         <header class="dwe-ch-head">
             <button type="button" class="dwe-ch-back" data-action="go" data-route="${esc(JSON.stringify(storyRoute))}" aria-label="Back to the story" title="Back to the story">‹</button>
             <div class="dwe-ch-titles">
@@ -189,10 +227,10 @@ export function chapterFrame(play, { draft = '' } = {}) {
             <button type="button" class="dwe-ch-menu" data-action="chapter-options" aria-expanded="false" aria-label="Chapter options" title="Chapter options">⋯</button>
             <button type="button" class="dwe-close" data-action="close" title="Back to SillyTavern" aria-label="Back to SillyTavern">✕</button>
         </header>
-        <div class="dwe-ch-options" hidden>${optionsHtml(play.marking)}</div>
+        <div class="dwe-ch-options" hidden>${optionsHtml(play.marking, look)}</div>
         <div class="dwe-ch-main">
             <div class="dwe-ch-scroll" tabindex="-1">
-                <div class="dwe-ch-list" role="log" aria-label="The chapter so far" aria-live="off">
+                <div class="dwe-ch-list" role="log" aria-label="The chapter so far, as Cast Chat" aria-live="off">
                     <button type="button" class="dwe-add dwe-ch-earlier" data-action="chapter-earlier" hidden>Show earlier messages</button>
                     <p class="dwe-empty dwe-ch-none" hidden>Nothing has been written yet. Send the first message, or send an empty one to let the narrator begin.</p>
                     <div class="dwe-ch-messages"></div>

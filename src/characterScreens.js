@@ -101,9 +101,9 @@ function sheetTab(c, ui) {
             <label class="dwe-field"><span>Appearance: how they look, for pictures of them</span><textarea class="dwe-input dwe-textarea dwe-textarea-short" name="appearance" maxlength="2000" rows="4" placeholder="Build, face, hair, what they wear.">${esc(c.appearance)}</textarea></label>
             <fieldset class="dwe-fieldset"><legend>Colours</legend>
                 ${colourField('Dialogue colour', 'color', c.color, '#c9a227', 'colorNone', 'No colour of their own')}
-                <label class="dwe-check"><input type="checkbox" name="bubbleFill"${on(c.bubble.fill)}> Fill their speech bubbles with colour</label>
-                ${colourField('Bubble colour', 'bubbleFillColor', c.bubble.fillColor, c.color || '#c9a227', 'bubbleFillAuto', 'Use the dialogue colour')}
-                ${colourField('Bubble text colour', 'bubbleInkColor', c.bubble.inkColor, '#ffffff', 'bubbleInkAuto', 'Pick one that reads well')}
+                <label class="dwe-check"><input type="checkbox" name="bubbleFill"${on(c.bubble.fill)}> Fill their lines in Cast Chat with colour</label>
+                ${colourField('Fill colour', 'bubbleFillColor', c.bubble.fillColor, c.color || '#c9a227', 'bubbleFillAuto', 'Use the dialogue colour')}
+                ${colourField('Text colour on the fill', 'bubbleInkColor', c.bubble.inkColor, '#ffffff', 'bubbleInkAuto', 'Pick one that reads well')}
             </fieldset>
             <div class="dwe-actions">
                 <button type="submit" class="dwe-btn dwe-btn-main">Save</button>
@@ -255,7 +255,7 @@ export function renderImport(imp, ui, { crumbs, header, errorLine }) {
         <main class="dwe-body">${errorLine(ui)}${body}
         <h2 class="dwe-h2">What comes across</h2>
         <ul class="dwe-plain">
-            <li>Name, aliases, pronouns, description, example lines, appearance, dialogue and bubble colours.</li>
+            <li>Name, aliases, pronouns, description, example lines, appearance, dialogue and fill colours.</li>
             <li>The portrait and every mood picture, copied into Dooms World Engine's own files.</li>
             <li>The voice and its delivery note, and stats with their skills.</li>
             <li>Relationships and the lorebook link, kept as they were until their new homes are built.</li>

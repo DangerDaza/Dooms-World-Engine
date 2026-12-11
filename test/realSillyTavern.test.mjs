@@ -23,7 +23,7 @@ const until = async (check, what, ms = 30000) => {
 };
 const chatOf = (page) => page.evaluate(() => SillyTavern.getContext().chat.map(m => ({ name: m.name, user: !!m.is_user, mes: m.mes, at: m.swipe_id, versions: (m.swipes || []).length })));
 const idle = (page) => page.waitForFunction(() => document.body.dataset.generating !== 'true' && !document.querySelector('.dwe-ch-busy') && !document.querySelector('.dwe-ch-send').hidden, null, { timeout: 60000 });
-const bubbles = (page, sel = '.dwe-ch-messages > .dwe-msg:last-child') => page.evaluate((s) => [...document.querySelectorAll(`${s} .dwe-say`)].map(e => [e.querySelector('.dwe-say-name')?.textContent || '', e.querySelector('.dwe-bubble').textContent, e.style.getPropertyValue('--dwe-char')]), sel);
+const lines = (page, sel = '.dwe-ch-messages > .dwe-msg:last-child') => page.evaluate((s) => [...document.querySelectorAll(`${s} .dwe-say`)].map(e => [e.querySelector('.dwe-row-name')?.textContent || '', e.querySelector('.dwe-row-text').textContent, e.style.getPropertyValue('--dwe-char')]), sel);
 
 /** Does something that makes SillyTavern ask the model, and waits until the reply is finished and drawn. */
 async function answered(page, model, act) {
@@ -75,7 +75,7 @@ test('in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
         await startChapter(page);
 
         await t.test('a chapter opens in the chapter view, over SillyTavern\'s own chat', async () => {
-            assert.deepEqual(await bubbles(page), [['Mara', '"You\'re late, Jack."', '#e0707c']]);
+            assert.deepEqual(await lines(page), [['Mara', '"You\'re late, Jack."', '#e0707c']]);
             const ctx = await page.evaluate(() => { const c = SillyTavern.getContext(); return { name1: c.name1, stage: c.characters.filter(x => x.avatar === 'dooms-world-engine-stage.png').length, chat: c.chat.length, ref: c.chatMetadata.dwe }; });
             assert.deepEqual([ctx.name1, ctx.stage, ctx.chat], ['Jack', 1, 1]);
             assert.match(ctx.ref.chapterId, /^ch_/);
@@ -93,7 +93,7 @@ test('in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
             assert.deepEqual([mid.generating, mid.stop], ['true', true]);
             assert.ok(mid.text < REPLY.length);
             await idle(page);
-            assert.deepEqual((await bubbles(page)).map(b => b.slice(0, 2)), [
+            assert.deepEqual((await lines(page)).map(b => b.slice(0, 2)), [
                 ['Mara', '"Nine days of rain and you pick tonight to grow a conscience?"'],
                 ['Mara', '"The buyer is inside. Don\'t speak unless he asks you something."'],
                 ['Guard', '"That him?"'],
@@ -123,13 +123,13 @@ test('in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
             await page.click('[data-action=chapter-swipe][data-way=left]');
             await page.waitForFunction(() => document.querySelector('.dwe-versions')?.textContent === '1/2');
             await idle(page);
-            assert.deepEqual(await bubbles(page), [['Mara', '"Don\'t."', '#e0707c']]);
+            assert.deepEqual(await lines(page), [['Mara', '"Don\'t."', '#e0707c']]);
 
             model.state.replies.push(' <say name="Mara" mood="neutral">"Inside. Now."</say>');
             await answered(page, model, () => page.click('[data-action=chapter-continue]'));
             chat = await chatOf(page);
             assert.match(chat[2].mes, /^<say name="Mara" mood="anger">"Don't\."<\/say> She turns away\.\s+<say name="Mara" mood="neutral">"Inside\. Now\."<\/say>$/);
-            assert.deepEqual((await bubbles(page)).map(b => b[1]), ['"Don\'t."', '"Inside. Now."']);
+            assert.deepEqual((await lines(page)).map(b => b[1]), ['"Don\'t."', '"Inside. Now."']);
         });
 
         await t.test('edit and stop', async () => {
@@ -178,7 +178,7 @@ test('in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
             assert.match(asked, /Mark who is speaking with colour/);
             assert.match(asked, /- Jack: #7fb4ff\n- Mara: #e0707c/);
             assert.ok(!/inside a say tag/.test(asked));
-            assert.deepEqual(await bubbles(page), [['Mara', '"Good."', '#e0707c'], ['', '"Sit."', '#22aa66']]);
+            assert.deepEqual(await lines(page), [['Mara', '"Good."', '#e0707c'], ['Unknown', '"Sit."', '#22aa66']]);
         });
 
         let saved = null;
@@ -191,7 +191,7 @@ test('in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
             assert.ok(!/<\/?say|<\/?font|name="Mara"/.test(shown), `SillyTavern shows: ${shown}`);
             await page.click('#dwe-back');
             await page.waitForSelector('.dwe-chapter');
-            assert.equal((await bubbles(page)).length, 2);
+            assert.equal((await lines(page)).length, 2);
             saved = await chatOf(page);
             await page.waitForTimeout(1500);    // SillyTavern saves its settings a moment after they change
         });
@@ -205,7 +205,7 @@ test('in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
             await page.waitForSelector('.dwe-chapter', { timeout: 30000 });
             assert.deepEqual(await chatOf(page), saved, 'SillyTavern saved every change');
             assert.equal(await page.isChecked('input[name=marking][value=colours]'), true, 'the choice of marking was kept');
-            assert.deepEqual(await bubbles(page), [['Mara', '"Good."', '#e0707c'], ['', '"Sit."', '#22aa66']]);
+            assert.deepEqual(await lines(page), [['Mara', '"Good."', '#e0707c'], ['Unknown', '"Sit."', '#22aa66']]);
             assert.equal(await page.evaluate(() => SillyTavern.getContext().name1), 'Jack');
         });
 
@@ -220,7 +220,7 @@ test('in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
             assert.deepEqual(chat.map(m => m.mes), saved.filter((m, i) => i !== 1).map(m => m.mes));
             assert.equal(await page.isVisible('.dwe-chapter'), true, 'the view stayed up while SillyTavern read the chat again');
             assert.equal(await page.evaluate(() => SillyTavern.getContext().name1), 'Jack');
-            assert.equal(await page.textContent('.dwe-ch-messages > .dwe-msg[data-i="1"] .dwe-say .dwe-bubble'), '"Don\'t."');
+            assert.equal(await page.textContent('.dwe-ch-messages > .dwe-msg[data-i="1"] .dwe-say .dwe-row-text'), '"Don\'t."');
         });
 
         assert.deepEqual(errors, []);
