@@ -8,7 +8,7 @@ Enhancement Suite, "DES"). Closed licence: see LICENSE.
 - Fresh code only. Never copy files or code from DES or RPG Companion (licence and sole-authorship reasons). DES may be read to learn what a feature should do, then the feature is written anew.
 - Leave DES's known problems behind (see the design doc linked in README): no data keyed by names, no swapping global stores, no guessing who is played, no 5,000-line files, one prompt registry, one test command.
 - Pure logic lives in plain modules with no SillyTavern imports, so it runs under Node. SillyTavern is reached through `SillyTavern.getContext()` in index.js only, or through small objects passed in.
-- Tests: `npm test` (Node's test runner; the browser test uses Playwright and skips when it isn't installed). Run it before every push.
+- Tests: `npm test` (Node's test runner; the browser test uses Playwright and skips when it isn't installed). Run it before every push. `DWE_SILLYTAVERN=/path/to/SillyTavern npm test` also runs `test/sillytavern.test.mjs` in a real SillyTavern (own port, throwaway data, a stand-in model); use it for anything that touches how replies are sent.
 
 ## Where things live
 
@@ -30,6 +30,10 @@ campaign, story or chapter points at the ones it uses by id.
 | `src/app.js` | Which screen is up and what the world screens' buttons do. |
 | `src/workshop.js` | What the Characters screens' buttons do. Gets a small `host` from app.js. |
 | `src/desImport.js`, `src/desImportRun.js` | The one-time import of DES Workshop characters (reads DES's data, never writes it). |
+| `server-plugin/dooms-world-engine.mjs` | The SillyTavern server plugin: runs a reply on the server so it survives the page going away. One file, Node only, no dependencies; also the package's `main`, so SillyTavern can load the whole repo from its `plugins` folder. |
+| `src/keptReplies.js`, `src/pickup.js`, `src/awake.js` | The page's half: `fetch` for SillyTavern's four reply routes goes through the plugin and reconnects after a lost connection; a reply that outlived its page is picked up when its chat opens; the screen is kept awake meanwhile. Pure. |
+| `src/replies.js` | Puts those three together and wires them to SillyTavern and the page (`window.fetch` is replaced here, once). |
+| `src/settingsScreens.js`, `src/settings.js` | The Settings tab and what its buttons do. A new setting gets a section here. |
 
 ## Conventions
 
@@ -37,5 +41,6 @@ campaign, story or chapter points at the ones it uses by id.
 - Ids: `w_`, `c_`, `s_`, `ch_`, `op_`, `char_`, `attr_`, `sk_` + 10 characters (`newId` in model.js). Every loader runs its `normalize…` function, which drops anything malformed; add new fields there.
 - Screens never touch the DOM or the store. Buttons carry `data-action` (and `data-id`); forms carry `data-action` and are read with `FormData`. A new section gets its own screens file and its own controller like `src/workshop.js`, so `app.js` and `screens.js` only gain a route and a line of dispatch.
 - Text shown to the person is plain and says what happened and what to do next. Deleting always asks first.
+- The page and the server plugin speak a small protocol (`PROTOCOL` in both `src/keptReplies.js` and the plugin). Raise both numbers together when a change means an old plugin can't serve a new page; Settings then tells the person to update the plugin. Anything that asks the model for text through SillyTavern's own routes is kept going by the plugin without doing anything; don't add another way of sending.
 - Several threads build in this repo at once. Fetch and merge `main` before every push, and keep changes to the shared files (`index.js`, `src/app.js`, `src/screens.js`, `style.css`, the stand-in page at the top of `test/browser.test.mjs`) small and additive; put the real work in new modules and new test files.
 

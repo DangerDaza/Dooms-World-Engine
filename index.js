@@ -11,6 +11,8 @@ import { makeApp } from './src/app.js';
 import { makeSillyTavern } from './src/sillytavern.js';
 import { makePlay } from './src/play.js';
 import { findDes, readDes } from './src/desImport.js';
+import { makeReplies, pageOf } from './src/replies.js';
+import { makeSettings } from './src/settings.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -35,6 +37,23 @@ function nameBeforeHome() {
             c.saveSettingsDebounced();
         },
     };
+}
+
+/** One named part of Dooms World Engine's settings, kept whole under its key. */
+function settingsPart(key) {
+    return {
+        get() { return (ctx().extensionSettings[SETTINGS_KEY] || {})[key]; },
+        set(value) {
+            const c = ctx();
+            c.extensionSettings[SETTINGS_KEY] = { ...(c.extensionSettings[SETTINGS_KEY] || {}), [key]: value };
+            c.saveSettingsDebounced();
+        },
+    };
+}
+
+/** A short passing notice, through SillyTavern's own toasts. */
+function say(text) {
+    if (globalThis.toastr) globalThis.toastr.info(text, 'Dooms World Engine', { preventDuplicates: true });
 }
 
 /** A small "Back to the story" button over SillyTavern's chat while a chapter is open. */
@@ -107,7 +126,8 @@ jQuery(() => {
         if (ref) app.go({ level: 'story', worldId: ref.worldId, campaignId: ref.campaignId, storyId: ref.storyId });
     });
     const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton });
-    app = makeApp({ store, characters, shell, readPortrait: fileToPortrait, play, des: makeDesSource(st) });
+    const replies = makeReplies({ st, page: pageOf(window), prefs: settingsPart('replies'), say });
+    app = makeApp({ store, characters, shell, readPortrait: fileToPortrait, play, des: makeDesSource(st), settings: makeSettings({ replies }) });
     addMenuEntry(() => app.open());
     st.onChatChanged(() => play.sync());
     st.onGenerationStarted(() => play.beforeGeneration());

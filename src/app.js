@@ -17,8 +17,9 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {(file: Blob) => Promise<{type: string, base64: string}>} [deps.readPortrait]  picture file to portrait
  * @param {object} [deps.play]        starting and entering chapters (src/play.js)
  * @param {object} [deps.des]         reading Doom's Enhancement Suite's characters, for the import (src/workshop.js)
+ * @param {object} [deps.settings]    the Settings screen's controller (src/settings.js)
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, settings = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -31,7 +32,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         const el = root();
         if (!el) return;
         const scroll = el.scrollTop;
-        el.innerHTML = renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), now: now() });
+        el.innerHTML = renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), settings: settings ? settings.view() : null, now: now() });
         el.scrollTop = scroll;
         const focus = el.querySelector('[autofocus]');
         if (focus) focus.focus();
@@ -45,6 +46,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         const top = root();
         if (top) top.scrollTop = 0;
         if (route.level === 'worlds') { world = null; draw(); return; }
+        if (route.level === 'settings') { draw(); if (settings) settings.entered(draw); return; }
         if (LIBRARY_LEVELS.includes(route.level)) {
             if (!library) { draw(); await loadLibrary(); }
             workshop.entered(route);
@@ -231,7 +233,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
             case 'start-open': openStart(); break;
             case 'chapter-enter': enterChapter(id); break;
-            default: workshop.click(btn.dataset.action, btn); break;
+            default: if (!(settings && settings.click(btn.dataset.action, draw))) workshop.click(btn.dataset.action, btn); break;
         }
     }
 

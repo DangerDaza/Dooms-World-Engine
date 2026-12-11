@@ -9,12 +9,14 @@
  *      | { level: 'world', worldId }
  *      | { level: 'campaign', worldId, campaignId }
  *      | { level: 'story', worldId, campaignId, storyId }
+ *      | { level: 'settings' }
  * ui:    { adding: boolean, renaming: id|'', confirming: id|'', error: '' }
  */
 
 import { displayName, findCampaign, findStory } from './model.js';
 import { esc } from './html.js';
 import { renderCharacterList, renderCharacterPage, renderStatList, renderImport } from './characterScreens.js';
+import { renderSettings } from './settingsScreens.js';
 
 export { esc };
 
@@ -44,12 +46,12 @@ function crumbs(route, world, campaign, story) {
     return crumbList(parts);
 }
 
-/** The two top-level tabs, in place of a breadcrumb on the top screens. */
+/** The top-level tabs, in place of a breadcrumb on the top screens. */
 function tabs(here) {
     const tab = (level, label) => (level === here
         ? `<span class="dwe-tab dwe-tab-here" aria-current="page">${label}</span>`
         : `<button type="button" class="dwe-tab" data-action="go" data-route="${esc(JSON.stringify({ level }))}">${label}</button>`);
-    return `<nav class="dwe-tabs" aria-label="Sections">${tab('worlds', 'Worlds')}${tab('characters', 'Characters')}</nav>`;
+    return `<nav class="dwe-tabs" aria-label="Sections">${tab('worlds', 'Worlds')}${tab('characters', 'Characters')}${tab('settings', 'Settings')}</nav>`;
 }
 
 function header(title, sub, crumbHtml) {
@@ -182,9 +184,10 @@ export function renderStory(world, campaign, story, ui, library = null) {
  * The whole screen for a route. `world` is the loaded world for any level
  * below Worlds (null while it loads or when it can't be read).
  */
-export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, importState = null, now = Date.now() } = {}) {
+export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, importState = null, settings = null, now = Date.now() } = {}) {
     const u = { adding: false, renaming: '', confirming: '', error: '', ...ui };
     if (route.level === 'worlds') return renderWorlds(worlds, u, now);
+    if (route.level === 'settings') return renderSettings(settings, { tabs, header });
     if (['characters', 'character', 'stats', 'import'].includes(route.level)) {
         if (!library) return `${header('Characters', '', tabs('characters'))}<main class="dwe-body">${u.error ? errorLine(u) : '<p class="dwe-empty">Loading…</p>'}</main>`;
         const parts = { tabs, header, errorLine, crumbs: crumbList };

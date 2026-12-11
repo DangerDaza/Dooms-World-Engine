@@ -3,6 +3,7 @@
     "private": true,
     "version": "0.1.0",
     "type": "module",
+    "main": "server-plugin/dooms-world-engine.mjs",
     "license": "UNLICENSED",
     "scripts": {
         "test": "node --test \"test/*.test.mjs\""

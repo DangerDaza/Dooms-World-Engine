@@ -60,7 +60,7 @@ const PAGE = `<!DOCTYPE html><html><head><link rel="stylesheet" href="/ext/style
       await stctx.eventSource.emit('chat_id_changed');
     },
     setExtensionPrompt(key, text, where, depth) { prompts[key] = { text, where, depth }; },
-    eventTypes: { CHAT_CHANGED: 'chat_id_changed', GENERATION_STARTED: 'generation_started' },
+    eventTypes: { CHAT_CHANGED: 'chat_id_changed', GENERATION_STARTED: 'generation_started', GENERATE_AFTER_DATA: 'generate_after_data', GENERATION_ENDED: 'generation_ended', GENERATION_STOPPED: 'generation_stopped' },
     eventSource: {
       on(t, fn) { (listeners[t] = listeners[t] || []).push(fn); },
       async emit(t, ...a) { for (const fn of listeners[t] || []) await fn(...a); },
@@ -489,6 +489,43 @@ test('workshop: the sheet\'s extras, mood pictures, voice, stats, and the import
         await page.click('text=Import from DES');
         await page.waitForSelector('text=Everything from DES is already here.');
         assert.equal((await library()).characters.length, 3);
+        assert.deepEqual(errors, []);
+    } finally {
+        await browser.close();
+        server.close();
+    }
+});
+
+test('settings: replies when the phone locks, without the server part and switched off', { skip: !chromium && 'Playwright not installed' }, async () => {
+    const server = await serve();
+    const browser = await chromium.launch();
+    try {
+        const page = await browser.newPage({ viewport: { width: 390, height: 780 } });
+        const errors = [];
+        page.on('pageerror', e => errors.push(String(e)));
+        await page.goto(`http://127.0.0.1:${server.address().port}/`);
+        await page.waitForSelector('#dwe-menu-open');
+        await page.click('#dwe-menu-open');
+        await page.click('.dwe-tab:has-text("Settings")');
+        // This stand-in has no server plugin, as a SillyTavern that hasn't been set up doesn't.
+        await page.waitForSelector('text=Not set up yet');
+        const text = await page.textContent('#dwe-root');
+        assert.match(text, /enableServerPlugins: true/);
+        assert.match(text, /server-plugin\/dooms-world-engine\.mjs/);
+        assert.match(text, /Screen awake/);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'fits a phone\'s width');
+
+        await page.click('[data-action="keep-check"]');
+        await page.waitForSelector('[data-action="keep-check"]:not([disabled])');
+        await page.click('[data-action="keep-toggle"]');
+        await page.waitForSelector('text=Switched off. Replies are sent the way SillyTavern always sends them');
+        assert.deepEqual(await page.evaluate(() => settings.doomsWorldEngine.replies), { keep: false, awake: true });
+        await page.click('[data-action="keep-toggle"]');
+        await page.waitForSelector('text=Not set up yet');
+        assert.equal(await page.evaluate(() => settings.doomsWorldEngine.replies.keep), true);
+
+        await page.click('.dwe-tab:has-text("Worlds")');
+        await page.waitForSelector('text=No worlds yet');
         assert.deepEqual(errors, []);
     } finally {
         await browser.close();

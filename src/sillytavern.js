@@ -8,6 +8,7 @@ import { STAGE_FILE, STAGE_AVATAR, STAGE_NAME, chatLines, refOfMetadata } from '
 import { buildPrompts, REGISTRY } from './prompts.js';
 
 const POSITION = { prompt: 0, chat: 1 };    // SillyTavern's extension_prompt_types IN_PROMPT, IN_CHAT
+const GENERATION_EVENTS = { started: 'GENERATION_STARTED', afterData: 'GENERATE_AFTER_DATA', ended: 'GENERATION_ENDED', stopped: 'GENERATION_STOPPED' };
 const ROLE_SYSTEM = 0;
 
 /**
@@ -77,6 +78,34 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
         applyPrompts(play) {
             const c = ctx();
             for (const p of buildPrompts(play, REGISTRY)) c.setExtensionPrompt(p.key, p.text, POSITION[p.where], p.depth, false, ROLE_SYSTEM);
+        },
+
+        // ─── Replies (src/replies.js) ───────────────────────────────────────
+
+        /** What SillyTavern sends with every request of its own. */
+        headers: () => ctx().getRequestHeaders(),
+
+        /** The open chat: a key that names it, its messages as they stand, and whether it is a group's. */
+        chatNow() {
+            const c = ctx();
+            const id = typeof c.getCurrentChatId === 'function' ? c.getCurrentChatId() : c.chatId;
+            const card = c.groupId ? null : (c.characters || [])[c.characterId];
+            const who = c.groupId ? `g:${c.groupId}` : (card ? `c:${card.avatar}` : '');
+            return { key: id && who ? `${who}|${id}` : '', messages: Array.isArray(c.chat) ? c.chat : [], group: Boolean(c.groupId) };
+        },
+
+        /** SillyTavern's name for the connection in use ('openai', 'textgenerationwebui', ...). */
+        api: () => ctx().mainApi,
+        connected: () => ctx().onlineStatus !== 'no_connection',
+
+        /** Asks for a reply, as the Send button does. */
+        generate: (type, options) => ctx().generate(type, options),
+
+        /** Reply events by plain name: started, afterData (its request is about to leave), ended, stopped. */
+        onGeneration(name, fn) {
+            const c = ctx();
+            const type = c.eventTypes[GENERATION_EVENTS[name]];
+            if (type) c.eventSource.on(type, fn);
         },
 
         /** The mood pictures SillyTavern keeps under a character's name: [{ label, address }]. */
