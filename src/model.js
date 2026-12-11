@@ -17,7 +17,7 @@ const text = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().
 const longText = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const time = (v) => (Number.isFinite(v) && v > 0 ? v : 0);
 
-/** A new id with a kind prefix: w_, c_, s_ or ch_. Random enough for one person's library. */
+/** A new id with a kind prefix, such as w_, c_, s_ or ch_. Random enough for one person's library. */
 export function newId(prefix, random = Math.random) {
     let s = '';
     for (let i = 0; i < 10; i++) s += Math.floor(random() * 36).toString(36);
@@ -25,6 +25,11 @@ export function newId(prefix, random = Math.random) {
 }
 
 const validId = (v, prefix) => typeof v === 'string' && new RegExp(`^${prefix}_[a-z0-9]{4,32}$`).test(v);
+
+export const MAX_BOOK_LINKS = 60;
+
+/** The lorebooks a record links to, by id (src/lorebooks.js): real ids only, each once. */
+export const bookIds = (raw) => [...new Set((Array.isArray(raw) ? raw : []).filter(v => validId(v, 'lb')))].slice(0, MAX_BOOK_LINKS);
 
 function normalizeList(raw, normalizeOne) {
     const seen = new Set();
@@ -58,6 +63,7 @@ export function normalizeStory(raw) {
         id: raw.id,
         name: text(raw.name, MAX_NAME),
         about: longText(raw.about, MAX_ABOUT),
+        lorebooks: bookIds(raw.lorebooks),
         createdAt: time(raw.createdAt),
         chapters: normalizeList(raw.chapters, normalizeChapter),
     };
@@ -69,6 +75,7 @@ export function normalizeCampaign(raw) {
         id: raw.id,
         name: text(raw.name, MAX_NAME),
         about: longText(raw.about, MAX_ABOUT),
+        lorebooks: bookIds(raw.lorebooks),
         createdAt: time(raw.createdAt),
         stories: normalizeList(raw.stories, normalizeStory),
     };
@@ -90,6 +97,7 @@ export function normalizeWorld(raw) {
         id: raw.id,
         name: text(raw.name, MAX_NAME),
         about: longText(raw.about, MAX_ABOUT),
+        lorebooks: bookIds(raw.lorebooks),    // the books every chapter in this world uses
         createdAt: time(raw.createdAt),
         updatedAt: time(raw.updatedAt),
         campaigns: normalizeList(raw.campaigns, normalizeCampaign),
