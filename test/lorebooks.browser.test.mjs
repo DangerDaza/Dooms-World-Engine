@@ -506,3 +506,170 @@ test('lorebooks: in a long book the list stays where it was scrolled, and findin
         server.close();
     }
 });
+
+/** A small library put straight into the stand-in's files: five empty books, a world with a campaign, and a character. */
+const PICK = { world: 'w_pickworld1', campaign: 'c_pickcamp01', mara: 'char_pickmara01' };
+const pickLibrary = (page) => page.evaluate((ids) => {
+    const names = ['Alder', 'Birch', 'Cedar', 'Dogwood', 'Elm'];
+    const books = names.map((name, i) => ({ v: 1, id: `lb_pickbook0${i + 1}`, name, about: '', createdAt: 1, updatedAt: 1, entries: [] }));
+    for (const b of books) files[`dwe-lorebook-${b.id}.json`] = JSON.stringify(b);
+    files['dwe-lorebooks.json'] = JSON.stringify({ v: 1, books: books.map(b => ({ id: b.id, name: b.name, entries: 0, always: 0, off: 0, from: '', updatedAt: 1 })) });
+    files[`dwe-world-${ids.world}.json`] = JSON.stringify({ v: 1, id: ids.world, name: 'The Eld', about: '', lorebooks: [], createdAt: 1, updatedAt: 1, openings: [], campaigns: [{ id: ids.campaign, name: 'Bloodwine', about: '', lorebooks: [], createdAt: 1, stories: [] }] });
+    files['dwe-characters.json'] = JSON.stringify({ v: 1, attributes: [], characters: [{ id: ids.mara, kind: 'player', name: 'Mara', lorebooks: [], createdAt: 1, updatedAt: 1 }] });
+    settings.doomsWorldEngine = { v: 1, worlds: [{ id: ids.world, name: 'The Eld', updatedAt: 1, campaigns: 1, stories: 0, chapters: 0 }] };
+}, PICK);
+const ticked = (page) => page.locator('.dwe-lore-left .dwe-lore-pickrow[aria-checked=true] .dwe-lore-row-name').allTextContents();
+const attachedIn = (page) => page.evaluate((ids) => {
+    const world = JSON.parse(files[`dwe-world-${ids.world}.json`]);
+    const name = (id) => JSON.parse(files[`dwe-lorebook-${id}.json`]).name;
+    return { world: world.lorebooks.map(name), campaign: world.campaigns[0].lorebooks.map(name), mara: JSON.parse(files['dwe-characters.json']).characters[0].lorebooks.map(name) };
+}, PICK);
+
+test('lorebooks: Shift-click ticks a run of books, and Attach and Detach change them together', { skip }, async () => {
+    const server = await serve();
+    const browser = await chromium.launch();
+    try {
+        const { page, errors } = await start(browser, server, { before: pickLibrary });
+        await page.click(TAB);
+        await page.waitForSelector(book('Elm'));
+        assert.equal(await page.locator('.dwe-lore-left .dwe-lore-pickrow').count(), 0);
+
+        // Shift on a book ticks it in place of opening it, and every row becomes a tick box
+        await page.click(book('Birch'), { modifiers: ['Shift'] });
+        await page.waitForSelector('.dwe-lore-pickcount:has-text("1 lorebook selected")');
+        assert.equal(await page.locator('.dwe-lore-left .dwe-lore-pickrow').count(), 5);
+        assert.deepEqual(await ticked(page), ['Birch']);
+        assert.equal(await page.locator('.dwe-lore-mid .dwe-lore-name').count(), 0, 'the book was not opened');
+        assert.match(await page.textContent('.dwe-lore-mid'), /Tick the lorebooks you want/);
+
+        // Shift again takes the run down to that book; the row clicked keeps the keyboard, and no words get marked
+        await page.click(book('Dogwood'), { modifiers: ['Shift'] });
+        await page.waitForSelector('.dwe-lore-pickcount:has-text("3 lorebooks selected")');
+        assert.deepEqual(await ticked(page), ['Birch', 'Cedar', 'Dogwood']);
+        assert.equal(await page.evaluate(() => document.activeElement.textContent.includes('Dogwood')), true, 'the row that was clicked still has the keyboard');
+        assert.equal(await page.evaluate(() => String(window.getSelection())), '');
+        await page.keyboard.press('Space');
+        assert.deepEqual(await ticked(page), ['Birch', 'Cedar'], 'and Space unticks it from there');
+        await page.click(book('Dogwood'));
+        await page.click(book('Cedar'));
+        assert.deepEqual(await ticked(page), ['Birch', 'Dogwood'], 'a plain click ticks or unticks one');
+        await page.click(book('Cedar'));
+        await shot(page, 'lore-select');
+
+        // Attach: one list of places for all three
+        await page.click('.dwe-lore-left [data-action=bulk-open][data-mode=attach]');
+        await page.waitForSelector('form[data-action=bulk-save][data-mode=attach]');
+        assert.match(await page.textContent('.dwe-lore-mid .dwe-lore-name'), /Attach 3 lorebooks/);
+        assert.equal(await page.locator('form[data-action=bulk-save] input[name=place]:checked').count(), 0);
+        await page.click('form[data-action=bulk-save] button[type=submit]');
+        await page.waitForSelector('text=Tick at least one place to attach the lorebooks to.');
+        await page.click('.dwe-lore-left [data-action=bulk-open][data-mode=attach]');
+        await page.check('.dwe-lore-place-world:has-text("The Eld") input');
+        await page.check('.dwe-lore-place-character:has-text("Mara") input');
+        await shot(page, 'lore-select-attach');
+        await page.click('form[data-action=bulk-save] button[type=submit]');
+        await page.waitForSelector('.dwe-lore-said:has-text("Attached 3 lorebooks to 2 places.")');
+        assert.deepEqual(await attachedIn(page), { world: ['Birch', 'Cedar', 'Dogwood'], campaign: [], mara: ['Birch', 'Cedar', 'Dogwood'] });
+        assert.equal(await page.locator('.dwe-lore-left .dwe-lore-pickrow').count(), 0, 'done: the list is a list of books again');
+        assert.match(await page.textContent(book('Cedar')), /World\s*The Eld.*Character\s*Mara/s);
+        assert.match(await page.textContent(book('Alder')), /Not attached/);
+        assert.match(await page.textContent('[data-lore-part=foot]'), /3 attached\s*2 not attached/);
+
+        // With a book open, Shift runs from that book. Detach lists only what has one of them.
+        await page.click(book('Alder'));
+        await page.waitForSelector('.dwe-lore-mid .dwe-lore-name:has-text("Alder")');
+        assert.equal(await page.isVisible('.dwe-lore-said'), false, 'what was done is said once');
+        await page.click(book('Cedar'), { modifiers: ['Shift'] });
+        await page.waitForSelector('.dwe-lore-pickcount:has-text("3 lorebooks selected")');
+        assert.deepEqual(await ticked(page), ['Alder', 'Birch', 'Cedar']);
+        await page.click('.dwe-lore-left [data-action=bulk-open][data-mode=detach]');
+        await page.waitForSelector('form[data-action=bulk-save][data-mode=detach]');
+        assert.equal(await page.locator('form[data-action=bulk-save] input[name=place]').count(), 2);
+        assert.match(await page.textContent('.dwe-lore-place-world'), /The Eld\s*World: has 2 of the 3/);
+        assert.equal(await page.locator('.dwe-lore-mid [data-action=entry-add]').count(), 0, 'the open book\'s entries give way to the list');
+        await page.check('.dwe-lore-place-world input');
+        await page.click('form[data-action=bulk-save] button[type=submit]');
+        await page.waitForSelector('.dwe-lore-said:has-text("Detached 3 lorebooks from 1 place.")');
+        assert.deepEqual(await attachedIn(page), { world: ['Dogwood'], campaign: [], mara: ['Birch', 'Cedar', 'Dogwood'] });
+        assert.equal(await page.locator('.dwe-lore-mid [data-action=entry-add]').count(), 1, 'and are back afterwards');
+        assert.match(await page.textContent(book('Birch')), /Character\s*Mara/);
+        assert.doesNotMatch(await page.textContent(book('Birch')), /World/);
+
+        // Ctrl ticks one; All ticks the lot; Cancel changes nothing; leaving the tab lets go of them
+        await page.click(book('Elm'), { modifiers: ['Control'] });
+        assert.deepEqual(await ticked(page), ['Elm']);
+        await page.click('[data-action=lore-pick-all]');
+        assert.equal((await ticked(page)).length, 5);
+        await page.click('[data-action=lore-pick-cancel]');
+        assert.equal(await page.locator('.dwe-lore-left .dwe-lore-pickrow').count(), 0);
+        await page.click(book('Elm'), { modifiers: ['Shift'] });
+        await page.click('.dwe-tab:has-text("Characters")');
+        await page.click(TAB);
+        await page.waitForSelector(book('Elm'));
+        assert.equal(await page.locator('.dwe-lore-left .dwe-lore-pickrow').count(), 0);
+        assert.deepEqual(await attachedIn(page), { world: ['Dogwood'], campaign: [], mara: ['Birch', 'Cedar', 'Dogwood'] });
+        assert.deepEqual(errors, []);
+    } finally {
+        await browser.close();
+        server.close();
+    }
+});
+
+test('lorebooks: on a phone Select ticks books with a tap, and the list of places is a screen of its own', { skip }, async () => {
+    const server = await serve();
+    const browser = await chromium.launch();
+    try {
+        const { page, errors } = await start(browser, server, { width: 390, height: 800, before: pickLibrary });
+        await page.click(TAB);
+        await page.waitForSelector(book('Elm'));
+        const fits = () => page.evaluate(() => { const r = document.getElementById('dwe-root'); return r.scrollWidth <= r.clientWidth && [...r.querySelectorAll('.dwe-lore *')].every(el => !el.offsetParent || el.getBoundingClientRect().right <= r.clientWidth + 1); });
+        const showing = () => page.evaluate(() => ['left', 'mid', 'right'].filter(n => { const el = document.querySelector(`.dwe-lore-${n}`); return el && el.offsetParent !== null; }));
+
+        await page.click('[data-action=lore-select]');
+        await page.waitForSelector('text=Tick the lorebooks you want');
+        assert.equal(await page.isDisabled('[data-action=bulk-open][data-mode=attach]'), true, 'nothing to attach until a book is ticked');
+        await page.click(book('Birch'));
+        await page.click(book('Elm'));
+        await page.waitForSelector('.dwe-lore-pickcount:has-text("2 lorebooks selected")');
+        assert.deepEqual(await ticked(page), ['Birch', 'Elm']);
+        assert.deepEqual(await showing(), ['left']);
+        assert.equal(await fits(), true, 'the list with its tick boxes and the bar under it are no wider than the phone');
+        const bar = await page.locator('.dwe-lore-left [data-action=bulk-open][data-mode=attach]').boundingBox();
+        assert.ok(bar.y + bar.height <= 800, 'Attach is on screen without scrolling');
+        await shot(page, 'lore-select-phone');
+
+        // The list of places is all the phone shows, with a way back that keeps what is ticked
+        await page.click('[data-action=bulk-open][data-mode=attach]');
+        await page.waitForSelector('form[data-action=bulk-save][data-mode=attach]');
+        assert.deepEqual(await showing(), ['mid']);
+        assert.equal(await fits(), true, 'nor is the list of places');
+        await shot(page, 'lore-select-attach-phone');
+        await page.click('.dwe-lore-mid .dwe-lore-back');
+        await page.waitForSelector('.dwe-lore-pickcount:has-text("2 lorebooks selected")');
+        assert.deepEqual([await showing(), await ticked(page)], [['left'], ['Birch', 'Elm']]);
+
+        await page.click('[data-action=bulk-open][data-mode=attach]');
+        await page.check('.dwe-lore-place-campaign:has-text("Bloodwine") input');
+        await page.click('form[data-action=bulk-save] button[type=submit]');
+        await page.waitForSelector('.dwe-lore-said:has-text("Attached 2 lorebooks to 1 place.")');
+        assert.deepEqual(await showing(), ['left']);
+        assert.deepEqual(await attachedIn(page), { world: [], campaign: ['Birch', 'Elm'], mara: [] });
+        assert.match(await page.textContent(book('Elm')), /Campaign\s*Bloodwine/);
+
+        // Detach one of them again
+        await page.click('[data-action=lore-select]');
+        await page.click(book('Birch'));
+        await page.click('[data-action=bulk-open][data-mode=detach]');
+        await page.waitForSelector('form[data-action=bulk-save][data-mode=detach]');
+        assert.match(await page.textContent('.dwe-lore-place-campaign'), /Bloodwine\s*Campaign, in The Eld: has it/);
+        assert.equal(await fits(), true);
+        await page.check('.dwe-lore-place-campaign input');
+        await page.click('form[data-action=bulk-save] button[type=submit]');
+        await page.waitForSelector('.dwe-lore-said:has-text("Detached 1 lorebook from 1 place.")');
+        assert.deepEqual(await attachedIn(page), { world: [], campaign: ['Elm'], mara: [] });
+        assert.deepEqual(errors, []);
+    } finally {
+        await browser.close();
+        server.close();
+    }
+});

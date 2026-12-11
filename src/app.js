@@ -68,6 +68,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         route = next;
         reading = null;
         ui = { ...BLANK_UI };
+        if (!lore.owns(route.level)) lore.left();    // leaving the Lorebooks tab
         const top = root();
         if (top) top.scrollTop = 0;
         if (route.level === 'worlds') { world = null; draw(); return; }
@@ -329,6 +330,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         const id = btn.dataset.id || '';
         if (chapter && chapter.click(btn.dataset.action, btn)) return;
         if (worlds.click(btn.dataset.action, btn, e)) return;
+        if (lore.held(btn, e)) { e.preventDefault(); return; }    // Shift or Ctrl on a lorebook's row ticks it in place of opening it
         switch (btn.dataset.action) {
             case 'close': shell.hide(); break;
             case 'go': go(JSON.parse(btn.dataset.route)); break;
@@ -341,7 +343,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
             case 'start-open': openStart(); break;
             case 'chapter-enter': enterChapter(id); break;
-            default: if (!campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw)) && !workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn); break;
+            default: if (!campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw)) && !workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
         }
     }
 

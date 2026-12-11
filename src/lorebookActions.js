@@ -13,14 +13,19 @@
  * queue, so an older copy can never land on top of a newer one. While
  * something is being typed nothing is redrawn: only the parts round the
  * box are refreshed (src/lorePage.js).
+ *
+ * Several books can be ticked in the list (Shift or Ctrl with a click, or
+ * the Select button) and attached to, or taken off, the places ticked in
+ * one list. Which books are ticked is kept here, not in the app's `ui`,
+ * so it outlasts opening a book to look inside it.
  */
 
 import { makeBook, updateBook, addEntry, updateEntry, removeEntry, findEntry, keysFromText, entryLabel, roughTokens, indexEntryOf, ENTRY_SORTS } from './lorebooks.js';
-import { setLinked, placesOf, attachedTo, attachBook } from './lorebookLinks.js';
+import { setLinked, placesOf, attachedTo, attachBook, attachBooks, detachBooks } from './lorebookLinks.js';
 import { bookFromSillyTavern, isSillyTavernBook } from './lorebookSillyTavern.js';
 import { updateCharacter } from './library.js';
 import { LORE_LEVELS } from './lorebookScreens.js';
-import { bookRows, entryRows, saveMark, sizeMark, entryName, footLine, SHOWS } from './loreLibraryScreens.js';
+import { bookRows, booksShown, leftFoot, entryRows, saveMark, sizeMark, entryName, footLine, count, SHOWS } from './loreLibraryScreens.js';
 import { makeLorePage } from './lorePage.js';
 
 /** How long after the last keystroke an entry is written, in milliseconds. */
@@ -75,11 +80,16 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
     let timer = null;       // the wait after the last keystroke
     let queue = Promise.resolve();    // writes of books, one after another
 
+    let picking = false;    // books are being ticked in the list, to attach or detach several at once
+    let picked = [];        // the ticked books' ids, in the order they were ticked
+    let anchor = '';        // the book a Shift-click runs from: the last one clicked
+    let said = '';          // what the last attach or detach of several books did, said once
+
     const screen = page || makeLorePage(() => (host.root ? host.root() : null));
     const relist = async () => { index = await books.list(); };
     const bookLevel = (route) => route.level === 'lorebook' || route.level === 'lore-entry';
     const libraryLevel = (route) => route.level === 'lorebooks' || bookLevel(route);
-    const state = () => ({ index, failed, book, bookGone, imp, feeds: feeds ? feeds() : null, view, places, used, missed, save });
+    const state = () => ({ index, failed, book, bookGone, imp, feeds: feeds ? feeds() : null, view, places, used, missed, save, picking, picked, said });
 
     /** Reads the short list once; every screen that names books needs it. Redraws when it arrives. */
     function ensureIndex() {
@@ -192,6 +202,7 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
             await books.remove(id);
             if (book && book.id === id) { book = null; save = ''; }
             await relist();
+            keepPicked();
         });
         if (!ok) return;
         try {
@@ -312,6 +323,95 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
         await host.change(() => attachEverywhere(form.dataset.id || '', keys), 'The book could not be attached to everything you ticked. Nothing was lost; its tags show where it is attached now. Try again.');
     }
 
+    // ─── Several books at once ─────────────────────────────────────────────
+
+    /** The list and the bar under it, refreshed in place: the row that was clicked keeps the keyboard. */
+    function showPicks() {
+        screen.put('books', bookRows(state(), host.route()));
+        screen.put('left-foot', leftFoot(state()));
+    }
+
+    function stopPicking() {
+        picking = false;
+        picked = [];
+        anchor = '';
+    }
+
+    /** Ticked books that have since been deleted are forgotten. */
+    function keepPicked() {
+        if (!index) return;
+        const here = new Set(index.map(b => b.id));
+        picked = picked.filter(id => here.has(id));
+        if (!here.has(anchor)) anchor = '';
+    }
+
+    /**
+     * Ticks or unticks one book. With Shift, ticks every book in the list
+     * from the last one clicked (or, to begin with, the open book) to this one.
+     */
+    function pick(id, shift) {
+        if (!index || !index.some(b => b.id === id)) return;
+        const starting = !picking;
+        if (starting) {
+            picking = true;
+            picked = [];
+            anchor = shift ? host.route().bookId || '' : '';
+        }
+        said = '';
+        const shown = booksShown(state()).map(b => b.id);
+        const from = shown.indexOf(anchor);
+        const to = shown.indexOf(id);
+        if (shift && from >= 0 && to >= 0 && from !== to) {
+            for (const each of shown.slice(Math.min(from, to), Math.max(from, to) + 1)) if (!picked.includes(each)) picked.push(each);
+        } else {
+            picked = picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id];
+            anchor = id;
+        }
+        if (starting) host.setUi({ adding: false, bulk: '' });    // the list changes from rows to tick boxes, and the middle panel says what to do
+        else showPicks();
+    }
+
+    function pickAll() {
+        if (!picking) return;
+        for (const b of booksShown(state())) if (!picked.includes(b.id)) picked.push(b.id);
+        showPicks();
+    }
+
+    /** Attaches the ticked books to the places ticked in the form, or takes them off those places, and writes what changed. */
+    async function saveBulk(form) {
+        if (!places || !picking) return;
+        keepPicked();
+        const detach = form.dataset.mode === 'detach';
+        const keys = readForm(form).getAll('place').map(String);
+        const ids = (index || []).filter(b => picked.includes(b.id)).map(b => b.id);    // in the list's order, whatever order they were ticked in
+        if (!ids.length) return;
+        if (!keys.length) { host.setUi({ error: detach ? 'Tick at least one thing to take the lorebooks off.' : 'Tick at least one place to attach the lorebooks to.' }); return; }
+        let touched = 0;
+        const ok = await host.change(async () => {
+            const changed = (detach ? detachBooks : attachBooks)(everyWorld, host.library(), ids, keys, now());
+            const were = new Map((places || []).map(p => [p.key, p.books]));
+            try {
+                for (const w of changed.worlds) {
+                    const saved = await worlds.save(w);
+                    const open = host.world();
+                    if (open && open.id === saved.id) host.setWorld(saved);
+                }
+                if (changed.library) host.setLibrary(await characters.save(changed.library));
+            } finally {
+                await readPlaces();    // whatever was written, the tags say what is so now
+                touched = (places || []).filter(p => keys.includes(p.key) && (were.get(p.key) || []).join() !== p.books.join()).length;
+            }
+        }, detach
+            ? 'The lorebooks could not be taken off everything you ticked. Nothing was lost; the tags show where each is attached now. Try again.'
+            : 'The lorebooks could not be attached to everything you ticked. Nothing was lost; the tags show where each is attached now. Try again.');
+        if (!ok) return;    // they are still ticked, to try again
+        const books = count(ids.length, 'lorebook');
+        said = !touched ? (detach ? 'Nothing changed: none of those lorebooks was attached there.' : 'Nothing changed: those lorebooks were already attached there.')
+            : detach ? `Detached ${books} from ${count(touched, 'place')}.` : `Attached ${books} to ${count(touched, 'place')}.`;
+        stopPicking();
+        host.draw();
+    }
+
     // ─── Import from SillyTavern ───────────────────────────────────────────
 
     const found = (names) => names.map(name => ({ name, here: (index || []).some(b => b.from === name) }));
@@ -409,9 +509,14 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
         ensureIndex() { write(); return ensureIndex(); },
         state,
 
+        /** Called when a screen outside the Lorebooks tab opens: what was typed is written now, and ticked books are let go. */
+        left() { write(); stopPicking(); said = ''; },
+
         /** Called when a Lorebooks screen is opened. Writes what was typed, clears the last book at once, then loads what the screen needs. */
         entered(route) {
             write();
+            if (!libraryLevel(route)) stopPicking();
+            said = '';    // said once: gone at the next screen
             if (bookLevel(route) && (!book || book.id !== route.bookId)) { book = null; bookGone = false; view = { ...view, entryFind: '' }; }
             if (!unsaved && save !== 'failed') save = '';
             return (async () => {
@@ -427,9 +532,27 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
         input,
         change: input,
 
-        click(action, btn) {
+        /**
+         * A click with Shift or Ctrl held, before anything else acts on it: on a
+         * book's row in the Lorebooks tab it ticks the book in place of opening it.
+         * Answers true when it did.
+         */
+        held(btn, keys) {
+            const id = btn && btn.dataset ? btn.dataset.pick || '' : '';
+            if (!id || !keys || !(keys.shiftKey || keys.ctrlKey || keys.metaKey)) return false;
+            pick(id, !!keys.shiftKey);
+            return true;
+        },
+
+        click(action, btn, keys = null) {
             const id = btn.dataset.id || '';
             switch (action) {
+                case 'lore-select': picking = true; picked = []; anchor = ''; said = ''; host.setUi({ adding: false, bulk: '' }); return true;
+                case 'lore-pick': pick(id, !!(keys && keys.shiftKey)); return true;
+                case 'lore-pick-all': pickAll(); return true;
+                case 'lore-pick-cancel': stopPicking(); host.setUi({ bulk: '' }); return true;
+                case 'bulk-open': keepPicked(); if (picking && picked.length) host.setUi({ bulk: btn.dataset.mode === 'detach' ? 'detach' : 'attach', attaching: false, bookEditing: false, confirming: '', error: '' }); return true;
+                case 'bulk-cancel': host.setUi({ bulk: '', error: '' }); return true;
                 case 'lore-show': view = { ...view, show: SHOWS.includes(btn.dataset.show) ? btn.dataset.show : 'all' }; host.draw(); return true;
                 case 'entry-add': addBlankEntry(); return true;
                 case 'entry-toggle': toggleEntry(id); return true;
@@ -452,6 +575,7 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
                 case 'book-add': { const name = String(readForm(form).get('name') || '').trim(); if (name) addBook(name); return true; }
                 case 'book-save': saveBook(form); return true;
                 case 'book-attach-save': saveAttach(form); return true;
+                case 'bulk-save': saveBulk(form); return true;
                 case 'entry-save': typed(form); if (unsaved) save = 'saving'; write(); showSave(); return true;    // Enter, or "Try again": written now
                 case 'links-save': saveLinks(form); return true;
                 case 'char-books-save': saveCharacterBooks(id, form); return true;
