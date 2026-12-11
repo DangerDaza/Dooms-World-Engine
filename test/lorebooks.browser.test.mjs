@@ -117,6 +117,7 @@ function serve() {
 }
 
 const skip = !chromium && 'Playwright not installed';
+const SCALE = Number(process.env.DWE_SHOT_SCALE) || 1;    // 2 for screenshots meant to be looked at
 const bookFiles = (page) => page.evaluate(() => Object.keys(files).filter(f => f.startsWith('dwe-lorebook-')).map(f => JSON.parse(files[f])));
 const shot = (page, name) => page.screenshot({ path: path.join(ROOT, 'test', `out-${name}.png`), fullPage: false });
 
@@ -124,7 +125,7 @@ test('lorebooks: make a book and an entry, import from SillyTavern, link, and a 
     const server = await serve();
     const browser = await chromium.launch();
     try {
-        const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+        const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: SCALE });
         const errors = [];
         page.on('pageerror', e => errors.push(String(e)));
         await page.goto(`http://127.0.0.1:${server.address().port}/`);
@@ -318,7 +319,7 @@ test('lorebooks: fit a phone, and an old SillyTavern is told plainly', { skip },
     const server = await serve();
     const browser = await chromium.launch();
     try {
-        const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+        const page = await browser.newPage({ viewport: { width: 390, height: 800 }, deviceScaleFactor: SCALE });
         const errors = [];
         page.on('pageerror', e => errors.push(String(e)));
         await page.goto(`http://127.0.0.1:${server.address().port}/?old`);
