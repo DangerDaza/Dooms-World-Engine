@@ -20,6 +20,7 @@ import { renderCharacterList, renderCharacterPage, renderStatList, renderImport 
 import { renderLoreScreen, renderLinks, LORE_LEVELS } from './lorebookScreens.js';
 import { linkedAbove } from './lorebookLinks.js';
 import { renderSettings } from './settingsScreens.js';
+import { renderCampaignCards, campaignFormOpen } from './campaignScreens.js';
 import { renderChapters, continueStrip } from './chapterListScreens.js';
 
 export { esc };
@@ -134,16 +135,8 @@ export function renderWorlds(worlds, ui, now = Date.now()) {
 }
 
 export function renderWorld(world, ui, lore = null) {
-    const rows = world.campaigns.map(c => {
-        const chapters = c.stories.reduce((n, s) => n + s.chapters.length, 0);
-        return itemRow(c, ui, {
-            name: displayName(c, 'Untitled campaign'),
-            meta: `${plural(c.stories.length, 'story', 'stories')} · ${plural(chapters, 'chapter')}`,
-            open: { level: 'campaign', worldId: world.id, campaignId: c.id },
-        });
-    });
     return `${header(displayName(world, 'Untitled world'), 'Campaigns in this world share its map, places and cast.', crumbs({}, world))}
-        <main class="dwe-body">${errorLine(ui)}${aboutBlock(world, ui, 'world')}${links(world, [], world, ui, lore)}<h2 class="dwe-h2">Campaigns</h2>${list(rows, 'No campaigns in this world yet.')}${addRow(ui, 'campaign')}</main>`;
+        <main class="dwe-body">${campaignFormOpen(world, ui) ? '' : errorLine(ui)}${renderCampaignCards(world, ui)}<h2 class="dwe-h2">About this world</h2>${aboutBlock(world, ui, 'world')}${links(world, [], world, ui, lore)}</main>`;
 }
 
 export function renderCampaign(world, campaign, ui, lore = null, now = Date.now()) {

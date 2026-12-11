@@ -6,10 +6,11 @@
 import { makeWorld, addCampaign, addStory, rename, remove, setAbout, findCampaign, locateChapter } from './model.js';
 import { makeWorkshop } from './workshop.js';
 import { makeLorebookActions } from './lorebookActions.js';
+import { makeCampaignActions } from './campaignActions.js';
 import { makeChapterListActions } from './chapterListActions.js';
 import { renderScreen } from './screens.js';
 
-const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved: false, busyPortrait: false, editingAbout: false, starting: false, draft: null, busy: false };
+const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved: false, busyPortrait: false, editingAbout: false, starting: false, draft: null, busy: false, campaignForm: '' };
 
 /**
  * @param {object} deps
@@ -151,6 +152,13 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         setLibrary(next) { library = next; },
     }, { books: lorebooks, worlds: store, characters, source: loreSource, feeds: loreFeeds, now, log });
 
+    const campaigns = makeCampaignActions({
+        world: () => world,
+        setWorld(next) { world = next; },
+        setUi(patch) { ui = { ...ui, ...patch }; draw(); },
+        openUi(patch) { ui = { ...BLANK_UI, ...patch }; draw(); },
+        change,
+    }, { worlds: store, now });
     const chapterList = makeChapterListActions({
         world: () => world,
         setWorld(next) { world = next; },
@@ -324,7 +332,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
             case 'start-open': openStart(); break;
             case 'chapter-enter': enterChapter(id); break;
-            default: if (!chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw)) && !workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn); break;
+            default: if (!campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw)) && !workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn); break;
         }
     }
 
@@ -335,6 +343,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (chapter && chapter.submit(form.dataset.action, form)) return;
         if (form.dataset.action === 'about-save') { saveAbout(String(new FormData(form).get('about') || '')); return; }
         if (form.dataset.action === 'chapter-start') { startChapter(form); return; }
+        if (campaigns.submit(form.dataset.action, form)) return;
         if (chapterList.submit(form.dataset.action, form)) return;
         if (workshop.submit(form.dataset.action, form)) return;
         if (lore.submit(form.dataset.action, form)) return;
@@ -351,7 +360,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     }
 
     function onKey(e) {
-        if (e.key === 'Escape' && e.target.closest && e.target.closest('.dwe-add-form')) {
+        if (e.key === 'Escape' && e.target.closest && e.target.closest('.dwe-add-form, .dwe-cform')) {
             e.preventDefault();
             ui = { ...BLANK_UI };
             draw();

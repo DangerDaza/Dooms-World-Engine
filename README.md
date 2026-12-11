@@ -74,6 +74,15 @@ Dooms World Engine decides how you find and enter a chat.
   slim tab on the edge, so it covers the margin and not the words. Drag it
   up, down or to the other side and it stays there on that device. Settings
   can switch it off, or move it to the other edge without a drag.
+- Campaign cards: inside a world, its campaigns are a row of tall cards,
+  each with a symbol at the top, the name, the start of its description
+  and how many stories and chapters it holds. A card opens the campaign;
+  its **Edit** button changes the name, symbol and description, and is
+  where a campaign is deleted (it asks first). On a phone the row swipes
+  sideways. The symbols were drawn for this project (`src/icons.js`), so
+  they come under this repository's licence and no other; a campaign made
+  before symbols shows a plain banner until one is picked. Your own
+  picture on a card comes later.
 
 ## Install
 
