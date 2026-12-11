@@ -47,6 +47,32 @@ export function makeStore(disk, settings) {
     const putIndex = (worlds) => settings.set({ v: 1, worlds });
     const cache = new Map();
 
+    // One write at a time, in the order asked: two parts of the app can save a world (the screens, and a chapter being played).
+    let last = Promise.resolve();
+    const inTurn = (fn) => { const run = last.then(fn, fn); last = run.catch(() => {}); return run; };
+
+    async function load(id) {
+        if (cache.has(id)) return cache.get(id);
+        const raw = await disk.read(fileNameOf(id));
+        if (raw == null) return null;
+        let parsed;
+        try { parsed = JSON.parse(raw); } catch { return null; }
+        const world = normalizeWorld(parsed);
+        if (!world || world.id !== id) return null;
+        cache.set(id, world);
+        return world;
+    }
+
+    async function write(world) {
+        const clean = normalizeWorld(world);
+        if (!clean) throw new Error('Not a world');
+        await disk.write(fileNameOf(clean.id), JSON.stringify(clean, null, 2));
+        cache.set(clean.id, clean);
+        const others = index().worlds.filter(w => w.id !== clean.id);
+        putIndex([...others, indexEntryOf(clean)]);
+        return clean;
+    }
+
     return {
         /** The worlds, newest change first. */
         list() {
@@ -54,28 +80,24 @@ export function makeStore(disk, settings) {
         },
 
         /** A world, or null when its file is missing or unreadable. */
-        async load(id) {
-            if (cache.has(id)) return cache.get(id);
-            const raw = await disk.read(fileNameOf(id));
-            if (raw == null) return null;
-            let parsed;
-            try { parsed = JSON.parse(raw); } catch { return null; }
-            const world = normalizeWorld(parsed);
-            if (!world || world.id !== id) return null;
-            cache.set(id, world);
-            return world;
-        },
+        load,
 
         /** Writes the world's file first, then its index entry, so the index never names a world with no file. */
-        async save(world) {
-            const clean = normalizeWorld(world);
-            if (!clean) throw new Error('Not a world');
-            await disk.write(fileNameOf(clean.id), JSON.stringify(clean, null, 2));
-            cache.set(clean.id, clean);
-            const others = index().worlds.filter(w => w.id !== clean.id);
-            putIndex([...others, indexEntryOf(clean)]);
-            return clean;
-        },
+        save: (world) => inTurn(() => write(world)),
+
+        /**
+         * Changes a world as it stands when its turn comes: `change(world)`
+         * answers the world to save, or the same one for nothing to do.
+         * For a change made away from the screens, which may hold an older
+         * copy. Answers the world as it stands after, or null when it
+         * can't be read.
+         */
+        update: (id, change) => inTurn(async () => {
+            const world = await load(id);
+            if (!world) return null;
+            const next = change(world);
+            return next && next !== world ? write(next) : world;
+        }),
 
         /** Takes the world out of the index first, then removes its file. */
         async remove(id) {

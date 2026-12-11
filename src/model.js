@@ -10,6 +10,8 @@
 export const MODEL_VERSION = 1;
 export const MAX_NAME = 80;
 export const MAX_ABOUT = 2000;
+export const MAX_SUMMARY = 200;
+/** 'open': the chapter being played. 'ended': finished, kept to read. A campaign has at most one open chapter. */
 export const CHAPTER_STATUS = Object.freeze(['open', 'ended']);
 /** What kind of place a world is. Its sphere on the Worlds screen is drawn from this (src/worldLooks.js). */
 export const WORLD_TYPES = Object.freeze(['planet', 'city', 'realm', 'land', 'station']);
@@ -55,10 +57,26 @@ export function normalizeChapter(raw) {
         status: CHAPTER_STATUS.includes(raw.status) ? raw.status : 'open',
         players: [...new Set((Array.isArray(raw.players) ? raw.players : []).filter(p => typeof p === 'string' && /^char_[a-z0-9]{4,32}$/.test(p)))].slice(0, 8),    // character ids from the library
         chat: text(raw.chat, 200),
+        summary: text(raw.summary, MAX_SUMMARY),    // one line for the chapter list, written by the person
         recap: longText(raw.recap, MAX_ABOUT),
         startedAt: time(raw.startedAt),
         endedAt: time(raw.endedAt),
+        playedAt: time(raw.playedAt) || time(raw.startedAt),    // when it was last played; a chapter from before this was kept counts from its start
     };
+}
+
+/**
+ * A campaign's stories with at most one chapter open, all its stories
+ * counted together: the open chapter played last stays open and any other
+ * is finished. Files from before this rule may hold several.
+ */
+function oneOpen(stories) {
+    let keep = null;
+    for (const s of stories) for (const ch of s.chapters) if (ch.status === 'open' && (!keep || ch.playedAt >= keep.playedAt)) keep = ch;
+    const extra = (ch) => ch.status === 'open' && ch !== keep;
+    return stories.map(s => (s.chapters.some(extra)
+        ? { ...s, chapters: s.chapters.map(ch => (extra(ch) ? { ...ch, status: 'ended', endedAt: ch.endedAt || ch.playedAt } : ch)) }
+        : s));
 }
 
 export function normalizeStory(raw) {
@@ -81,7 +99,7 @@ export function normalizeCampaign(raw) {
         about: longText(raw.about, MAX_ABOUT),
         lorebooks: bookIds(raw.lorebooks),
         createdAt: time(raw.createdAt),
-        stories: normalizeList(raw.stories, normalizeStory),
+        stories: oneOpen(normalizeList(raw.stories, normalizeStory)),
     };
 }
 
@@ -165,14 +183,19 @@ export function addStory(world, campaignId, name, now = Date.now(), random = Mat
 
 /**
  * The world with a new chapter at the end of a story; { world, chapter },
- * or null when the story isn't there.
+ * or null when the story isn't there. The new chapter is the campaign's
+ * open one: a chapter that was open anywhere in the campaign is finished.
  */
 export function addChapter(world, campaignId, storyId, { title = '', players = [], chat = '' } = {}, now = Date.now(), random = Math.random) {
     const story = findStory(findCampaign(world, campaignId), storyId);
     if (!story) return null;
-    const chapter = normalizeChapter({ id: newId('ch', random), title, players, chat, status: 'open', startedAt: now });
+    const chapter = normalizeChapter({ id: newId('ch', random), title, players, chat, status: 'open', startedAt: now, playedAt: now });
+    const finished = (ch) => (ch.status === 'open' ? { ...ch, status: 'ended', endedAt: now } : ch);
     const campaigns = world.campaigns.map(c => (c.id !== campaignId ? c : {
-        ...c, stories: c.stories.map(s => (s.id === storyId ? { ...s, chapters: [...s.chapters, chapter] } : s)),
+        ...c, stories: c.stories.map(s => {
+            const chapters = s.chapters.some(ch => ch.status === 'open') ? s.chapters.map(finished) : s.chapters;
+            return s.id === storyId ? { ...s, chapters: [...chapters, chapter] } : chapters === s.chapters ? s : { ...s, chapters };
+        }),
     }));
     return { world: touch({ ...world, campaigns }, now), chapter };
 }
@@ -230,6 +253,52 @@ export function locateChapter(world, chapterId) {
         }
     }
     return null;
+}
+
+// ─── Open and finished chapters ────────────────────────────────────────────
+
+/** What a chapter is called: its title, or "Chapter 3" by its place in its story (from 1). */
+export const chapterName = (chapter, number) => (chapter && chapter.title) || `Chapter ${number || 1}`;
+
+/**
+ * The campaign's open chapter, the one being played:
+ * { story, chapter, number } (its place in its story, from 1), or null
+ * when every chapter is finished or there are none.
+ */
+export function openChapterOf(campaign) {
+    for (const story of campaign ? campaign.stories : []) {
+        const i = story.chapters.findIndex(ch => ch.status === 'open');
+        if (i >= 0) return { story, chapter: story.chapters[i], number: i + 1 };
+    }
+    return null;
+}
+
+/**
+ * The world with a chapter finished: kept to read, no longer played. A
+ * `summary` given here becomes its line in the chapter list. The same world
+ * back when the chapter isn't there or is finished already.
+ */
+export function finishChapter(world, chapterId, { summary } = {}, now = Date.now()) {
+    const where = locateChapter(world, chapterId);
+    if (!where || where.chapter.status !== 'open') return world;
+    return setChapter(world, chapterId, { status: 'ended', endedAt: now, ...(summary === undefined ? {} : { summary }) }, now);
+}
+
+/**
+ * The world with a finished chapter open again. Only while its campaign
+ * has no open chapter: the same world back otherwise.
+ */
+export function reopenChapter(world, chapterId, now = Date.now()) {
+    const where = locateChapter(world, chapterId);
+    if (!where || where.chapter.status !== 'ended' || openChapterOf(where.campaign)) return world;
+    return setChapter(world, chapterId, { status: 'open', endedAt: 0 }, now);
+}
+
+/** The world with an open chapter marked as played just now. The same world back for a finished or missing one. */
+export function playedChapter(world, chapterId, now = Date.now()) {
+    const where = locateChapter(world, chapterId);
+    if (!where || where.chapter.status !== 'open') return world;
+    return setChapter(world, chapterId, { playedAt: now }, now);
 }
 
 // ─── Finding things ────────────────────────────────────────────────────────

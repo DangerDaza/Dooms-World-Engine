@@ -157,6 +157,16 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
       log.push('save');
     },
     async reloadCurrentChat() { log.push('reload'); await stctx.openCharacterChat(openFile); },
+    /** What SillyTavern's closeCurrentChat does: no chat is open afterwards. Reached through /script.js, as there. */
+    async closeChat() {
+      log.push('close');
+      openFile = '';
+      stctx.chatMetadata = {};
+      chat.length = 0;
+      draw();
+      await emit(T.CHAT_CHANGED, undefined);
+      return true;
+    },
     updateMessageBlock(i) { log.push('redraw ' + i); },
     async deleteMessage(i) {
       log.push('delete ' + i);
@@ -198,6 +208,7 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
     if (u === '/api/files/upload') { const b = JSON.parse(opt.body); files[b.name] = new TextDecoder().decode(Uint8Array.from(atob(b.data), c => c.charCodeAt(0))); return new Response('{}'); }
     if (u === '/api/characters/create') { const b = JSON.parse(opt.body); stctx.characters.push({ name: b.ch_name, avatar: b.file_name + '.png' }); return new Response(b.file_name + '.png'); }
     if (u === '/api/chats/save') { const b = JSON.parse(opt.body); chats[b.file_name] = b.chat; return new Response('{}'); }
+    if (u === '/api/chats/get') { const b = JSON.parse(opt.body); log.push('read ' + b.file_name); return new Response(JSON.stringify(chats[b.file_name] || [])); }
     if (u === '/api/files/delete') { const b = JSON.parse(opt.body); delete files[b.path.replace('user/files/', '')]; return new Response('{}'); }
     return realFetch(url, opt);
   };
@@ -210,7 +221,7 @@ export function serveStandIn(root = ROOT) {
     return new Promise((resolve) => {
         const server = http.createServer(async (req, res) => {
             if (req.url === '/') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(PAGE); return; }
-            if (req.url === '/script.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end('export function setUserName(n) { window.stctx.name1 = n; }'); return; }
+            if (req.url === '/script.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end('export function setUserName(n) { window.stctx.name1 = n; }\nexport function closeCurrentChat() { return window.stctx.closeChat(); }'); return; }
             if (req.url.startsWith('/ext/')) {
                 const file = path.join(root, req.url.slice(5).split('?')[0]);
                 if (!file.startsWith(root)) { res.writeHead(403); res.end(); return; }
