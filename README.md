@@ -38,8 +38,15 @@ Dooms World Engine decides how you find and enter a chat.
   name (and mood, which picks the mood picture) or, DES-style, by colour;
   the ⋯ menu swaps between those two as well. ✕ shows SillyTavern's own
   chat screen, where a "Chapter" button comes back.
-- Next, side by side: lorebooks as a library beside worlds and characters;
-  and replies that keep going when the phone locks.
+- Lorebooks (Lorebooks tab): a third library beside worlds and
+  characters. A world, campaign, story or character links to the books it
+  uses, and a chapter gets all of them: SillyTavern's own lorebook engine
+  is handed the entries for each reply, so keywords, budgets and the rest
+  work as they do in SillyTavern. Needs SillyTavern 1.13.2 or newer.
+  **Import from SillyTavern** copies World Info books over (DES's Lore
+  Library books are these too), can be run again to bring a copy up to
+  date, and never changes SillyTavern.
+- Next: replies that keep going when the phone locks.
 
 ## Install
 

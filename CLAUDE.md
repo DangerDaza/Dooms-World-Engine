@@ -4,7 +4,7 @@ A SillyTavern extension, rebuilt from the ground up (successor to Doom's
 Enhancement Suite, "DES"). Closed licence: see LICENSE.
 
 - Structure: World > Campaign > Story > Chapter > Chat. Every record has its own id, never its name.
-- Storage: one file per world in SillyTavern's user files (`dwe-world-<id>.json`); the settings (`extensionSettings.doomsWorldEngine`) keep only a short index. See src/store.js.
+- Storage: one file per world in SillyTavern's user files (`dwe-world-<id>.json`); the settings (`extensionSettings.doomsWorldEngine`) keep only a short index. See src/store.js. Lorebooks are one file per book with a short list file beside them. See src/lorebookStore.js.
 - Fresh code only. Never copy files or code from DES or RPG Companion (licence and sole-authorship reasons). DES may be read to learn what a feature should do, then the feature is written anew. One exception, by Dazia's word (10 Dec 2026): how DES's chat bubbles look is Dazia's own work and may be brought over. That covers their styling and the colour choices that go with it (now in `chapter.css`, `src/chapterScreens.js` and `inkOn` in `src/cast.js`), nothing else. Before bringing anything further over under it, check in DES's history that the lines are Dazia's (or a Claude session's working for them) and not an outside contributor's or RPG Companion's.
 - Names: what DES called bubble chat is **Cast Chat** here, and what DES called the Present Characters Panel is the **Cast View** (not built yet). Screens and notes use those names; nothing says "bubble". Saved files still call a character's fill settings `bubble`, and the Workshop's form fields are still `bubbleFill…`: leave those, a rename there would need the saved files converted.
 - Leave DES's known problems behind (see the design doc linked in README): no data keyed by names, no swapping global stores, no guessing who is played, no 5,000-line files, one prompt registry, one test command.
@@ -13,7 +13,7 @@ Enhancement Suite, "DES"). Closed licence: see LICENSE.
 
 ## Where things live
 
-Worlds, characters and (soon) lorebooks are three libraries side by side.
+Worlds, characters and lorebooks are three libraries side by side.
 Characters and lorebooks are not owned by a world or a campaign; a world,
 campaign, story or chapter points at the ones it uses by id.
 
@@ -35,15 +35,22 @@ campaign, story or chapter points at the ones it uses by id.
 | `src/stChat.js` | SillyTavern's open chat for the chapter view, as `st.chat`: its messages, its events, and send, stop, regenerate, swipe, continue, edit, delete. |
 | `src/speech.js`, `src/inline.js` | Reading a message: speaker marks (`<say name mood>` and `<font color>`), blocks, and inline marks to safe HTML. Pure. |
 | `src/cast.js` | Who a spoken line belongs to and how it looks in Cast Chat; which characters a chapter's text has named. Pure. |
+| `src/lorebooks.js` | The lorebook library: books, entries, keywords, the short list. Pure. |
+| `src/lorebookStore.js` | Lorebook files: one per book, and the short list. |
+| `src/lorebookLinks.js` | Which books a world, campaign, story or character links to, and which a chapter uses. Pure. |
+| `src/lorebookSillyTavern.js` | Lorebooks to and from SillyTavern's shape: the import, and the entries handed to its lorebook engine. Pure. |
+| `src/lorePlay.js` | Hands the open chapter's books to SillyTavern's lorebook engine before each reply. |
+| `src/lorebookScreens.js`, `src/lorebookActions.js` | The Lorebooks screens and what their buttons do; the "Lorebooks" block on a world, campaign, story and character. |
 
 ## Conventions
 
-- Files in SillyTavern's user files, all flat, all starting `dwe-`: `dwe-world-<id>.json`, `dwe-characters.json`, `dwe-portrait-<charId>-<n>.<ext>`, `dwe-expr-<charId>-<label>-<n>.<ext>`. Names may only use letters, digits, `_`, `-` and `.` (SillyTavern refuses anything else). A new picture gets a new name and the old file is removed, so caches never show a stale one.
-- Ids: `w_`, `c_`, `s_`, `ch_`, `op_`, `char_`, `attr_`, `sk_` + 10 characters (`newId` in model.js). Every loader runs its `normalize…` function, which drops anything malformed; add new fields there.
+- Files in SillyTavern's user files, all flat, all starting `dwe-`: `dwe-world-<id>.json`, `dwe-characters.json`, `dwe-lorebooks.json` (the short list), `dwe-lorebook-<id>.json`, `dwe-portrait-<charId>-<n>.<ext>`, `dwe-expr-<charId>-<label>-<n>.<ext>`. Names may only use letters, digits, `_`, `-` and `.` (SillyTavern refuses anything else). A new picture gets a new name and the old file is removed, so caches never show a stale one.
+- Ids: `w_`, `c_`, `s_`, `ch_`, `op_`, `char_`, `attr_`, `sk_`, `lb_` (lorebook), `le_` (lorebook entry) + 10 characters (`newId` in model.js). Every loader runs its `normalize…` function, which drops anything malformed; add new fields there.
 - Screens never touch the DOM or the store. Buttons carry `data-action` (and `data-id`); forms carry `data-action` and are read with `FormData`. A new section gets its own screens file and its own controller like `src/workshop.js`, so `app.js` and `screens.js` only gain a route and a line of dispatch.
+- Lorebooks: a world, campaign, story and character each keep `lorebooks: [id]`; nothing owns a book. Lorebook text reaches a prompt one way only: `src/lorePlay.js` hands the open chapter's entries to SillyTavern's lorebook engine each time it gathers entries (its `WORLDINFO_ENTRIES_LOADED` moment, SillyTavern 1.13.2 or newer), so SillyTavern does the matching. Never switch books on or off in SillyTavern's own list, and never write its lorebook files. SillyTavern is AGPL: use its field names as a file format, never its code.
 - Text shown to the person is plain and says what happened and what to do next. Deleting always asks first.
 - The chapter view draws from SillyTavern's own `chat` array and never keeps a copy of it. While a reply streams it looks at the newest message once a frame and replaces only the block that changed; anything it does to the chat goes through `st.chat`, which calls SillyTavern's own functions. Keep it that way: no second message store, no redrawing the list on a token.
 - Message text reaches the page only through `src/speech.js` and `src/inline.js`, which escape everything that isn't one of their own marks. The speaker marks are written by `src/prompts.js` and read by `src/speech.js`, nowhere else.
 - Tests that need a browser share `test/support/`: `standIn.mjs` (a stand-in SillyTavern page with a working chat), `realSt.mjs` and `mockModel.mjs` (a real SillyTavern with a stand-in model, used when `DWE_ST_DIR` is set). Never assert on a Playwright element handle (`assert.equal(await page.$(…), null)`): when it fails, Node tries to print the whole browser and runs out of memory. Count with `page.locator(…).count()` instead.
-- Several threads build in this repo at once. Fetch and merge `main` before every push, and keep changes to the shared files (`index.js`, `src/app.js`, `src/screens.js`, `style.css`, the stand-in page at the top of `test/browser.test.mjs`) small and additive; put the real work in new modules and new test files.
+- Several threads build in this repo at once. Fetch and merge `main` before every push, and keep changes to the shared files (`index.js`, `src/app.js`, `src/screens.js`, `style.css`, the stand-in page at the top of `test/browser.test.mjs`) small and additive; put the real work in new modules and new test files. A browser test for a new section can bring its own small stand-in page, as `test/lorebooks.browser.test.mjs` does.
 

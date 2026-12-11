@@ -181,3 +181,22 @@ body.dwe-open [data-dwe-hidden] { display: none !important; }
 .dwe-import-progress { font-size: 1.1em; }
 .dwe-import-go { margin: 14px 0 6px; }
 .dwe-progress { width: 100%; height: 10px; accent-color: var(--dwe-accent); }
+
+/* Lorebooks: linked books as chips, an entry's extra settings, the import's list */
+.dwe-links { margin: 4px 0 8px; display: grid; gap: 8px; justify-items: start; }
+.dwe-links > .dwe-h2 { margin-bottom: 0; }
+.dwe-links > form { justify-self: stretch; }
+.dwe-links > p { margin: 0; }
+.dwe-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.dwe-chip { background: color-mix(in srgb, var(--dwe-text) 8%, transparent); border: 1px solid var(--dwe-line); color: var(--dwe-text); border-radius: 999px; padding: 6px 14px; min-height: 36px; cursor: pointer; font: inherit; }
+.dwe-chip:hover, .dwe-chip:focus-visible { border-color: var(--dwe-accent); }
+.dwe-item-off { opacity: 0.6; }
+.dwe-find { margin: 0 0 10px; }
+.dwe-more { border: 1px solid var(--dwe-line); border-radius: 8px; padding: 8px 12px; min-width: 0; }
+.dwe-more .dwe-field { min-width: 0; }
+.dwe-more select.dwe-input { min-width: 0; width: 100%; }    /* a long choice must not push the page wider than a phone */
+.dwe-more > summary { cursor: pointer; color: var(--dwe-muted); min-height: 32px; display: flex; align-items: center; }
+.dwe-more[open] > summary { margin-bottom: 10px; }
+.dwe-more .dwe-field-short { flex: 0 1 180px; }
+.dwe-more .dwe-field-wide { flex: 3 1 260px; }
+.dwe-picks { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }

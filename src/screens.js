@@ -9,12 +9,15 @@
  *      | { level: 'world', worldId }
  *      | { level: 'campaign', worldId, campaignId }
  *      | { level: 'story', worldId, campaignId, storyId }
+ *      | the Characters routes (src/characterScreens.js) and the Lorebooks routes (src/lorebookScreens.js)
  * ui:    { adding: boolean, renaming: id|'', confirming: id|'', error: '' }
  */
 
 import { displayName, findCampaign, findStory } from './model.js';
 import { esc } from './html.js';
 import { renderCharacterList, renderCharacterPage, renderStatList, renderImport } from './characterScreens.js';
+import { renderLoreScreen, renderLinks, LORE_LEVELS } from './lorebookScreens.js';
+import { linkedAbove } from './lorebookLinks.js';
 
 export { esc };
 
@@ -44,12 +47,12 @@ function crumbs(route, world, campaign, story) {
     return crumbList(parts);
 }
 
-/** The two top-level tabs, in place of a breadcrumb on the top screens. */
+/** The top-level tabs, in place of a breadcrumb on the top screens. */
 function tabs(here) {
     const tab = (level, label) => (level === here
         ? `<span class="dwe-tab dwe-tab-here" aria-current="page">${label}</span>`
         : `<button type="button" class="dwe-tab" data-action="go" data-route="${esc(JSON.stringify({ level }))}">${label}</button>`);
-    return `<nav class="dwe-tabs" aria-label="Sections">${tab('worlds', 'Worlds')}${tab('characters', 'Characters')}</nav>`;
+    return `<nav class="dwe-tabs" aria-label="Sections">${tab('worlds', 'Worlds')}${tab('characters', 'Characters')}${tab('lorebooks', 'Lorebooks')}</nav>`;
 }
 
 function header(title, sub, crumbHtml) {
@@ -105,6 +108,9 @@ function aboutBlock(rec, ui, what) {
     </section>`;
 }
 
+/** The "Lorebooks" block of a world ([]), campaign ([id]) or story ([id, id]); nothing when there is no lorebook library to show. */
+const links = (world, path, rec, ui, lore) => (lore ? renderLinks({ ids: rec.lorebooks || [], above: linkedAbove(world, path), lore, ui, what: ['world', 'campaign', 'story'][path.length] }) : '');
+
 const list = (rows, empty) => (rows.length ? `<ul class="dwe-list">${rows.join('')}</ul>` : `<p class="dwe-empty">${esc(empty)}</p>`);
 const errorLine = (ui) => (ui.error ? `<p class="dwe-error" role="alert">${esc(ui.error)}</p>` : '');
 
@@ -118,7 +124,7 @@ export function renderWorlds(worlds, ui, now = Date.now()) {
         <main class="dwe-body">${errorLine(ui)}${list(rows, 'No worlds yet. Make your first one.')}${addRow(ui, 'world')}</main>`;
 }
 
-export function renderWorld(world, ui) {
+export function renderWorld(world, ui, lore = null) {
     const rows = world.campaigns.map(c => {
         const chapters = c.stories.reduce((n, s) => n + s.chapters.length, 0);
         return itemRow(c, ui, {
@@ -128,17 +134,17 @@ export function renderWorld(world, ui) {
         });
     });
     return `${header(displayName(world, 'Untitled world'), 'Campaigns in this world share its map, places and cast.', crumbs({}, world))}
-        <main class="dwe-body">${errorLine(ui)}${aboutBlock(world, ui, 'world')}<h2 class="dwe-h2">Campaigns</h2>${list(rows, 'No campaigns in this world yet.')}${addRow(ui, 'campaign')}</main>`;
+        <main class="dwe-body">${errorLine(ui)}${aboutBlock(world, ui, 'world')}${links(world, [], world, ui, lore)}<h2 class="dwe-h2">Campaigns</h2>${list(rows, 'No campaigns in this world yet.')}${addRow(ui, 'campaign')}</main>`;
 }
 
-export function renderCampaign(world, campaign, ui) {
+export function renderCampaign(world, campaign, ui, lore = null) {
     const rows = campaign.stories.map(s => itemRow(s, ui, {
         name: displayName(s, 'Untitled story'),
         meta: plural(s.chapters.length, 'chapter'),
         open: { level: 'story', worldId: world.id, campaignId: campaign.id, storyId: s.id },
     }));
     return `${header(displayName(campaign, 'Untitled campaign'), 'A story keeps related chapters together, such as one character\'s run or one arc.', crumbs({}, world, campaign))}
-        <main class="dwe-body">${errorLine(ui)}${aboutBlock(campaign, ui, 'campaign')}<h2 class="dwe-h2">Stories</h2>${list(rows, 'No stories in this campaign yet.')}${addRow(ui, 'story')}</main>`;
+        <main class="dwe-body">${errorLine(ui)}${aboutBlock(campaign, ui, 'campaign')}${links(world, [campaign.id], campaign, ui, lore)}<h2 class="dwe-h2">Stories</h2>${list(rows, 'No stories in this campaign yet.')}${addRow(ui, 'story')}</main>`;
 }
 
 function startForm(world, story, library, ui) {
@@ -167,14 +173,14 @@ function startForm(world, story, library, ui) {
     </form>`;
 }
 
-export function renderStory(world, campaign, story, ui, library = null) {
+export function renderStory(world, campaign, story, ui, library = null, lore = null) {
     const names = (ids) => ids.map(id => ((library && library.characters.find(c => c.id === id)) || {}).name).filter(Boolean);
     const rows = story.chapters.map((ch, i) => `<li class="dwe-item"><button type="button" class="dwe-item-open" data-action="chapter-enter" data-id="${esc(ch.id)}">
         <span class="dwe-item-name">${esc(ch.title || `Chapter ${i + 1}`)}</span>
         <span class="dwe-item-meta">${esc([ch.status === 'ended' ? 'Ended' : 'Open', names(ch.players).length ? `played as ${names(ch.players).join(', ')}` : ''].filter(Boolean).join(' · '))}</span>
     </button></li>`);
     return `${header(displayName(story, 'Untitled story'), '', crumbs({}, world, campaign, story))}
-        <main class="dwe-body">${ui.starting ? '' : errorLine(ui)}${aboutBlock(story, ui, 'story')}<h2 class="dwe-h2">Chapters</h2>${list(rows, 'No chapters yet.')}
+        <main class="dwe-body">${ui.starting ? '' : errorLine(ui)}${aboutBlock(story, ui, 'story')}${links(world, [campaign.id, story.id], story, ui, lore)}<h2 class="dwe-h2">Chapters</h2>${list(rows, 'No chapters yet.')}
         ${ui.starting ? startForm(world, story, library, ui) : '<button type="button" class="dwe-add" data-action="start-open">+ Start chapter</button>'}</main>`;
 }
 
@@ -182,12 +188,13 @@ export function renderStory(world, campaign, story, ui, library = null) {
  * The whole screen for a route. `world` is the loaded world for any level
  * below Worlds (null while it loads or when it can't be read).
  */
-export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, importState = null, now = Date.now() } = {}) {
+export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, importState = null, lore = null, now = Date.now() } = {}) {
     const u = { adding: false, renaming: '', confirming: '', error: '', ...ui };
     if (route.level === 'worlds') return renderWorlds(worlds, u, now);
+    if (LORE_LEVELS.includes(route.level)) return renderLoreScreen(route, lore, u, { tabs, header, errorLine, crumbs: crumbList });
     if (['characters', 'character', 'stats', 'import'].includes(route.level)) {
         if (!library) return `${header('Characters', '', tabs('characters'))}<main class="dwe-body">${u.error ? errorLine(u) : '<p class="dwe-empty">Loading…</p>'}</main>`;
-        const parts = { tabs, header, errorLine, crumbs: crumbList };
+        const parts = { tabs, header, errorLine, crumbs: crumbList, lore };
         if (route.level === 'characters') return renderCharacterList(library, u, parts);
         if (route.level === 'stats') return renderStatList(library, route, u, parts);
         if (route.level === 'import') return renderImport(importState, u, parts);
@@ -196,11 +203,11 @@ export function renderScreen(route, { worlds = [], world = null, library = null,
     if (!world) {
         return `${header('World', '', crumbs({}))}<main class="dwe-body">${u.error ? errorLine(u) : '<p class="dwe-empty">Loading…</p>'}</main>`;
     }
-    if (route.level === 'world') return renderWorld(world, u);
+    if (route.level === 'world') return renderWorld(world, u, lore);
     const campaign = findCampaign(world, route.campaignId);
-    if (!campaign) return renderWorld(world, { ...u, error: 'That campaign is no longer in this world.' });
-    if (route.level === 'campaign') return renderCampaign(world, campaign, u);
+    if (!campaign) return renderWorld(world, { ...u, error: 'That campaign is no longer in this world.' }, lore);
+    if (route.level === 'campaign') return renderCampaign(world, campaign, u, lore);
     const story = findStory(campaign, route.storyId);
-    if (!story) return renderCampaign(world, campaign, { ...u, error: 'That story is no longer in this campaign.' });
-    return renderStory(world, campaign, story, u, library);
+    if (!story) return renderCampaign(world, campaign, { ...u, error: 'That story is no longer in this campaign.' }, lore);
+    return renderStory(world, campaign, story, u, library, lore);
 }

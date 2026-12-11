@@ -5,6 +5,7 @@
 
 import { makeWorld, addCampaign, addStory, rename, remove, setAbout, findCampaign } from './model.js';
 import { makeWorkshop } from './workshop.js';
+import { makeLorebookActions } from './lorebookActions.js';
 import { renderScreen } from './screens.js';
 
 const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved: false, busyPortrait: false, editingAbout: false, starting: false, draft: null, busy: false };
@@ -18,8 +19,11 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {object} [deps.play]        starting and entering chapters (src/play.js)
  * @param {object} [deps.des]         reading Doom's Enhancement Suite's characters, for the import (src/workshop.js)
  * @param {object} [deps.chapter]     the chapter view (src/chapterView.js); it draws the 'chapter' route itself
+ * @param {object} [deps.lorebooks]   the lorebook library (src/lorebookStore.js)
+ * @param {object} [deps.loreSource]  reading SillyTavern's own lorebooks, for the import (src/lorebookActions.js)
+ * @param {() => boolean} [deps.loreFeeds]  whether this SillyTavern can take lorebook entries
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -40,7 +44,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         }
         if (chapter) chapter.unmount();
         const scroll = el.scrollTop;
-        el.innerHTML = renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), now: now() });
+        el.innerHTML = renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), lore: lore.state(), now: now() });
         el.scrollTop = scroll;
         const focus = el.querySelector('[autofocus]');
         if (focus) focus.focus();
@@ -55,6 +59,14 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         const top = root();
         if (top) top.scrollTop = 0;
         if (route.level === 'worlds') { world = null; draw(); return; }
+        if (lore.owns(route.level)) {
+            const ready = lore.entered(route);
+            draw();
+            await ready;
+            draw();
+            return;
+        }
+        lore.ensureIndex();    // the other screens name the books they link to
         if (LIBRARY_LEVELS.includes(route.level)) {
             if (!library) { draw(); await loadLibrary(); }
             workshop.entered(route);
@@ -112,6 +124,19 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         go: (next) => go(next),
         route: () => route,
     }, { characters, readPicture: readPortrait, des, now, log });
+
+    const lore = makeLorebookActions({
+        setUi(patch) { ui = { ...ui, ...patch }; draw(); },
+        draw,
+        change,
+        go: (next) => go(next),
+        route: () => route,
+        world: () => world,
+        setWorld(next) { world = next; },
+        herePath: () => herePath(),
+        library: () => library,
+        setLibrary(next) { library = next; },
+    }, { books: lorebooks, worlds: store, characters, source: loreSource, feeds: loreFeeds, now, log });
 
     /** The path model.js uses for an item on the current screen: [] world, [campaignId], [campaignId, storyId]. */
     const pathOf = (id) => (route.level === 'world' ? [id] : route.level === 'campaign' ? [route.campaignId, id] : []);
@@ -265,7 +290,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
             case 'start-open': openStart(); break;
             case 'chapter-enter': enterChapter(id); break;
-            default: workshop.click(btn.dataset.action, btn); break;
+            default: if (!workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn); break;
         }
     }
 
@@ -277,6 +302,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (form.dataset.action === 'about-save') { saveAbout(String(new FormData(form).get('about') || '')); return; }
         if (form.dataset.action === 'chapter-start') { startChapter(form); return; }
         if (workshop.submit(form.dataset.action, form)) return;
+        if (lore.submit(form.dataset.action, form)) return;
         const name = String(new FormData(form).get('name') || '').trim();
         if (!name) return;
         if (form.dataset.action === 'add-save') add(name, String(new FormData(form).get('kind') || 'npc'));
