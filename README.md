@@ -18,7 +18,13 @@ Dooms World Engine decides how you find and enter a chat.
   screens, with worlds kept in Dooms World Engine's own storage.
 - Step 2a: the character library (Characters tab): player characters and
   NPCs with a picture, pronouns, dialogue colour and description.
-- Next: starting and playing a chapter.
+- Step 2b: starting a chapter. Pick the player characters and write an
+  opening (or reuse a saved one); the chapter's chat opens on a hidden
+  "Narrator" stage card, plays under the player characters' names, and the
+  narrator is told the world, campaign and story descriptions. A "Story"
+  button over the chat goes back to the chapter's story.
+- Next: Dooms World Engine's own full-screen chapter view, with replies
+  drawn live as they stream.
 
 ## Install
 

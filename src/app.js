@@ -3,11 +3,11 @@
  * Talks to the store for worlds and to the shell for the full-screen view.
  */
 
-import { makeWorld, addCampaign, addStory, rename, remove, findCampaign } from './model.js';
+import { makeWorld, addCampaign, addStory, rename, remove, setAbout, findCampaign } from './model.js';
 import { addCharacter, updateCharacter, removeCharacter, findCharacter, portraitFileName } from './library.js';
 import { renderScreen } from './screens.js';
 
-const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved: false, busyPortrait: false };
+const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved: false, busyPortrait: false, editingAbout: false, starting: false, draft: null, busy: false };
 
 /**
  * @param {object} deps
@@ -15,8 +15,9 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {object} deps.characters    the character library (makeLibraryStore)
  * @param {object} deps.shell         the full-screen view (src/shell.js)
  * @param {(file: File) => Promise<{type: string, base64: string}>} [deps.readPortrait]  picture file to portrait
+ * @param {object} [deps.play]        starting and entering chapters (src/play.js)
  */
-export function makeApp({ store, characters, shell, readPortrait, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -38,13 +39,7 @@ export function makeApp({ store, characters, shell, readPortrait, now = () => Da
         ui = { ...BLANK_UI };
         if (route.level === 'worlds') { world = null; draw(); return; }
         if (route.level === 'characters' || route.level === 'character') {
-            if (!library) {
-                draw();
-                try { library = await characters.load(); } catch (err) {
-                    log.error('[Dooms World Engine] loading the character library failed', err);
-                    ui.error = 'The character library could not be loaded. Nothing was changed; try again.';
-                }
-            }
+            if (!library) { draw(); await loadLibrary(); }
             draw();
             return;
         }
@@ -59,7 +54,16 @@ export function makeApp({ store, characters, shell, readPortrait, now = () => Da
                 ui.error = 'This world could not be loaded. Check the connection to SillyTavern and try again.';
             }
         }
+        if (route.level === 'story' && !library) { draw(); await loadLibrary(); }
         draw();
+    }
+
+    async function loadLibrary() {
+        try { library = await characters.load(); return true; } catch (err) {
+            log.error('[Dooms World Engine] loading the character library failed', err);
+            ui.error = 'The character library could not be loaded. Nothing was changed; try again.';
+            return false;
+        }
     }
 
     /** Runs a change to the world (or the list), saves it, and redraws. */
@@ -167,6 +171,75 @@ export function makeApp({ store, characters, shell, readPortrait, now = () => Da
         }
     }
 
+    /** The path setAbout uses for the level on screen. */
+    const herePath = () => (route.level === 'campaign' ? [route.campaignId] : route.level === 'story' ? [route.campaignId, route.storyId] : []);
+
+    async function saveAbout(about) {
+        await change(async () => { world = await store.save(setAbout(world, herePath(), about, now())); });
+    }
+
+    async function openStart() {
+        ui = { ...BLANK_UI, starting: true };
+        if (!library) { draw(); await loadLibrary(); }
+        draw();
+    }
+
+    /** Reads the start form, starts the chapter, and opens its chat. */
+    async function startChapter(form) {
+        if (busy) return;
+        const data = new FormData(form);
+        const draft = {
+            title: String(data.get('title') || '').trim(),
+            players: data.getAll('players').map(String),
+            openingId: String(data.get('openingId') || 'new'),
+            opening: String(data.get('opening') || ''),
+            keepOpening: data.get('keepOpening') != null,
+        };
+        const stay = (error) => { ui = { ...BLANK_UI, starting: true, draft, error }; draw(); };
+        if (!play) { stay('Chapters can only be started inside SillyTavern.'); return; }
+        if (!draft.players.length) { stay('Pick at least one player character.'); return; }
+        const reused = draft.openingId !== 'new' ? world.openings.find(o => o.id === draft.openingId) : null;
+        busy = true;
+        ui = { ...BLANK_UI, starting: true, draft, busy: true };
+        draw();
+        let made = null;
+        try {
+            const r = await play.start(world, route.campaignId, route.storyId, {
+                title: draft.title,
+                playerIds: draft.players,
+                opening: reused ? reused.text : draft.opening,
+                keepOpening: !reused && draft.keepOpening,
+            });
+            world = r.world;
+            made = r.chapter;
+            await play.enter(world, made.id);
+            busy = false;
+            ui = { ...BLANK_UI };
+            shell.hide();
+        } catch (err) {
+            busy = false;
+            log.error('[Dooms World Engine] starting a chapter failed', err);
+            if (made) { ui = { ...BLANK_UI, error: 'The chapter was made, but its chat could not be opened. Tap it below to try again.' }; draw(); } else stay('The chapter could not be started. Nothing was saved; try again.');
+        }
+    }
+
+    async function enterChapter(id) {
+        if (busy) return;
+        if (!play) { ui = { ...BLANK_UI, error: 'Chapters can only be opened inside SillyTavern.' }; draw(); return; }
+        busy = true;
+        try {
+            await play.enter(world, id);
+            ui = { ...BLANK_UI };
+            shell.hide();
+        } catch (err) {
+            log.error('[Dooms World Engine] opening a chapter failed', err);
+            ui = { ...BLANK_UI, error: 'That chapter\'s chat could not be opened. It may have been deleted in SillyTavern.' };
+            draw();
+        } finally {
+            busy = false;
+        }
+    }
+
     function nameOf(id) {
         if (route.level === 'worlds') return (store.list().find(w => w.id === id) || {}).name || '';
         if (route.level === 'world') return (findCampaign(world, id) || {}).name || '';
@@ -188,6 +261,10 @@ export function makeApp({ store, characters, shell, readPortrait, now = () => Da
             case 'delete-yes': deleteItem(id); break;
             case 'char-delete-yes': deleteCharacter(id); break;
             case 'char-portrait-remove': clearPortrait(id); break;
+            case 'about-open': ui = { ...BLANK_UI, editingAbout: true }; draw(); break;
+            case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
+            case 'start-open': openStart(); break;
+            case 'chapter-enter': enterChapter(id); break;
             default: break;
         }
     }
@@ -196,6 +273,8 @@ export function makeApp({ store, characters, shell, readPortrait, now = () => Da
         const form = e.target.closest('form[data-action]');
         if (!form) return;
         e.preventDefault();
+        if (form.dataset.action === 'about-save') { saveAbout(String(new FormData(form).get('about') || '')); return; }
+        if (form.dataset.action === 'chapter-start') { startChapter(form); return; }
         const name = String(new FormData(form).get('name') || '').trim();
         if (!name) return;
         if (form.dataset.action === 'char-save') { saveCharacter(form.dataset.id, form); return; }

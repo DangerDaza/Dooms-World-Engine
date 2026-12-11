@@ -33,11 +33,13 @@ test('each level shows its children and a breadcrumb back up', () => {
 test('chapters show their title, state and who played', () => {
     const { w, c, s } = build();
     const raw = JSON.parse(JSON.stringify(w));
-    raw.campaigns[0].stories[0].chapters = [{ id: 'ch_aaaa1111', title: 'The deal', status: 'ended', players: ['Jack'] }, { id: 'ch_bbbb2222' }];
-    const html = renderScreen({ level: 'story', worldId: w.id, campaignId: c.id, storyId: s.id }, { world: normalizeWorld(raw) });
+    raw.campaigns[0].stories[0].chapters = [{ id: 'ch_aaaa1111', title: 'The deal', status: 'ended', players: ['char_jack0001', 'char_gone0001'] }, { id: 'ch_bbbb2222' }];
+    const library = { characters: [{ id: 'char_jack0001', name: 'Jack', kind: 'player' }] };
+    const html = renderScreen({ level: 'story', worldId: w.id, campaignId: c.id, storyId: s.id }, { world: normalizeWorld(raw), library });
     assert.match(html, /The deal/);
-    assert.match(html, /Ended · played as Jack/);
+    assert.match(html, /Ended · played as Jack</);
     assert.match(html, /Chapter 2/);
+    assert.match(html, /data-action="chapter-enter" data-id="ch_aaaa1111"/);
 });
 
 test('names are escaped', () => {
@@ -58,4 +60,34 @@ test('add, rename and delete-confirm states render their forms', () => {
     assert.match(renderScreen(r, { world: w, ui: { adding: true } }), /data-action="add-save"/);
     assert.match(renderScreen(r, { world: w, ui: { renaming: c.id } }), /value="Escrow"/);
     assert.match(renderScreen(r, { world: w, ui: { confirming: c.id } }), /Delete "Escrow" and everything in it\?/);
+});
+
+test('each level shows its description, or offers to add one', () => {
+    const { w, c } = build();
+    const r = { level: 'world', worldId: w.id };
+    assert.match(renderScreen(r, { world: w }), /No description yet/);
+    assert.match(renderScreen(r, { world: { ...w, about: 'Rain & <neon>' } }), /Rain &amp; &lt;neon&gt;/);
+    assert.match(renderScreen(r, { world: w, ui: { editingAbout: true } }), /data-action="about-save"/);
+    assert.match(renderScreen({ level: 'campaign', worldId: w.id, campaignId: c.id }, { world: w }), /Add description/);
+});
+
+test('the start form lists player characters and saved openings, and keeps a draft', () => {
+    const { w, c, s } = build();
+    const route = { level: 'story', worldId: w.id, campaignId: c.id, storyId: s.id };
+    const none = renderScreen(route, { world: w, library: { characters: [{ id: 'char_ana00001', name: 'Ana', kind: 'npc' }] }, ui: { starting: true } });
+    assert.match(none, /needs at least one player character/);
+    const library = { characters: [{ id: 'char_jack0001', name: 'Jack', kind: 'player' }, { id: 'char_eli00001', name: 'Eli', kind: 'player' }, { id: 'char_ana00001', name: 'Ana', kind: 'npc' }] };
+    const world = { ...w, openings: [{ id: 'op_aaaa1111', title: 'Rain', text: 'It rains.' }] };
+    const html = renderScreen(route, { world, library, ui: { starting: true } });
+    assert.match(html, /data-action="chapter-start"/);
+    assert.match(html, /value="char_jack0001">/);
+    assert.ok(!html.includes('char_ana00001'), 'non-player characters are not offered');
+    assert.match(html, /value="op_aaaa1111">/);
+    assert.match(html, /value="new" checked/);
+    const kept = renderScreen(route, { world, library, ui: { starting: true, error: 'Pick at least one player character.', draft: { title: 'Ch 1', players: ['char_eli00001'], openingId: 'op_aaaa1111', opening: 'draft <text>', keepOpening: true } } });
+    assert.match(kept, /value="Ch 1"/);
+    assert.match(kept, /value="char_eli00001" checked/);
+    assert.match(kept, /value="op_aaaa1111" checked/);
+    assert.match(kept, /draft &lt;text&gt;<\/textarea>/);
+    assert.equal((kept.match(/Pick at least one player character/g) || []).length, 1, 'the error shows once, in the form');
 });

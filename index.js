@@ -8,6 +8,8 @@ import { makeStore, makeLibraryStore, makeSillyTavernDisk, SETTINGS_KEY } from '
 import { fileToPortrait } from './src/images.js';
 import { makeShell } from './src/shell.js';
 import { makeApp } from './src/app.js';
+import { makeSillyTavern } from './src/sillytavern.js';
+import { makePlay } from './src/play.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -19,6 +21,40 @@ function settingsHome() {
             c.extensionSettings[SETTINGS_KEY] = { ...(c.extensionSettings[SETTINGS_KEY] || {}), ...index };
             c.saveSettingsDebounced();
         },
+    };
+}
+
+/** The user's own name, kept in the settings while a chapter has replaced it, so a reload can't lose it. */
+function nameBeforeHome() {
+    return {
+        get() { return (ctx().extensionSettings[SETTINGS_KEY] || {}).nameBefore || ''; },
+        set(name) {
+            const c = ctx();
+            c.extensionSettings[SETTINGS_KEY] = { ...(c.extensionSettings[SETTINGS_KEY] || {}), nameBefore: name };
+            c.saveSettingsDebounced();
+        },
+    };
+}
+
+/** A small "Back to the story" button over SillyTavern's chat while a chapter is open. */
+function makeBackButton(onClick) {
+    let btn = null;
+    let ref = null;
+    return {
+        show(next) {
+            ref = next;
+            if (!btn) {
+                btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = 'dwe-back';
+                btn.innerHTML = '<span class="fa-solid fa-earth-americas" aria-hidden="true"></span> Story';
+                btn.title = 'Back to this chapter\'s story in Dooms World Engine';
+                btn.addEventListener('click', () => onClick(ref));
+                document.body.appendChild(btn);
+            }
+            btn.hidden = false;
+        },
+        hide() { ref = null; if (btn) btn.hidden = true; },
     };
 }
 
@@ -40,7 +76,17 @@ jQuery(() => {
     const store = makeStore(disk, settingsHome());
     const characters = makeLibraryStore(disk);
     const shell = makeShell(document);
-    const app = makeApp({ store, characters, shell, readPortrait: fileToPortrait });
+    const st = makeSillyTavern(ctx);
+    let app = null;
+    const backButton = makeBackButton((ref) => {
+        app.open();
+        if (ref) app.go({ level: 'story', worldId: ref.worldId, campaignId: ref.campaignId, storyId: ref.storyId });
+    });
+    const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton });
+    app = makeApp({ store, characters, shell, readPortrait: fileToPortrait, play });
     addMenuEntry(() => app.open());
+    st.onChatChanged(() => play.sync());
+    st.onGenerationStarted(() => play.beforeGeneration());
+    play.sync();
     console.log('[Dooms World Engine] ready');
 });

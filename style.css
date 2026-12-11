@@ -109,3 +109,43 @@ body.dwe-open [data-dwe-hidden] { display: none !important; }
 .dwe-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .dwe-spacer { flex: 1; }
 .dwe-saved { color: var(--dwe-accent); font-size: 0.9em; }
+
+/* Descriptions (what the narrator is told about each level) */
+.dwe-about { margin: 4px 0 8px; display: grid; gap: 8px; justify-items: start; }
+.dwe-about.dwe-add-form { display: grid; justify-items: stretch; }
+.dwe-about-text { margin: 0; white-space: pre-wrap; line-height: 1.5; max-width: 70ch; }
+
+/* Starting a chapter */
+.dwe-start { margin-top: 12px; border: 1px solid var(--dwe-line); border-radius: 10px; padding: 14px; }
+.dwe-fieldset { border: 1px solid var(--dwe-line); border-radius: 8px; padding: 10px 12px; margin: 0; display: grid; gap: 10px; min-width: 0; }
+.dwe-fieldset legend { color: var(--dwe-muted); font-size: 0.9em; padding: 0 4px; }
+.dwe-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.dwe-openings { flex-direction: column; }
+.dwe-check { display: inline-flex; align-items: flex-start; gap: 8px; cursor: pointer; min-height: 32px; padding-top: 4px; }
+.dwe-check input { margin-top: 3px; accent-color: var(--dwe-accent); }
+.dwe-opening > span { display: grid; gap: 2px; }
+.dwe-btn:disabled { opacity: 0.6; cursor: wait; }
+
+/* Over SillyTavern's chat while a chapter is open: back to its story */
+#dwe-back {
+    position: fixed;
+    top: calc(var(--topBarBlockSize, 50px) + 8px);
+    left: max(8px, env(safe-area-inset-left));
+    z-index: 1000;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.2));
+    background: var(--SmartThemeBlurTintColor, #16181d);
+    color: var(--SmartThemeBodyColor, #e8e6e3);
+    font: inherit;
+    cursor: pointer;
+    opacity: 0.85;
+}
+#dwe-back:hover, #dwe-back:focus-visible { opacity: 1; border-color: var(--SmartThemeQuoteColor, #c9a227); }
+#dwe-back[hidden] { display: none; }
+
+/* The stage card hosts every chapter's chat; it stays out of SillyTavern's character list */
+#rm_print_characters_block .character_select:has(img[src*="dooms-world-engine-stage"]) { display: none !important; }

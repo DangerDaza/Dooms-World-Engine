@@ -49,7 +49,7 @@ test('rename and remove reach worlds, campaigns and stories, and miss quietly', 
 test('normalizeWorld drops bad records and duplicates, and keeps good ones', () => {
     const w = M.normalizeWorld({
         id: 'w_abcd1234', name: 'X', campaigns: [
-            { id: 'c_abcd1234', name: 'A', stories: [{ id: 's_abcd1234', chapters: [{ id: 'ch_abcd1234', status: 'weird', players: ['Jack', 5, ''] }, { id: 'nope' }] }] },
+            { id: 'c_abcd1234', name: 'A', stories: [{ id: 's_abcd1234', chapters: [{ id: 'ch_abcd1234', status: 'weird', players: ['char_jack0001', 'Jack', 5, '', 'char_jack0001'] }, { id: 'nope' }] }] },
             { id: 'c_abcd1234', name: 'dupe' },
             { id: 'bad', name: 'bad' },
             'junk',
@@ -59,7 +59,7 @@ test('normalizeWorld drops bad records and duplicates, and keeps good ones', () 
     const ch = w.campaigns[0].stories[0].chapters;
     assert.equal(ch.length, 1);
     assert.equal(ch[0].status, 'open');
-    assert.deepEqual(ch[0].players, ['Jack']);
+    assert.deepEqual(ch[0].players, ['char_jack0001'], 'players are character ids, once each');
     assert.equal(M.normalizeWorld({ id: 'nope' }), null);
     assert.equal(M.normalizeWorld(null), null);
 });
@@ -70,4 +70,35 @@ test('indexEntryOf counts what a world holds', () => {
     w = M.addStory(w, a.campaign.id, 'S1', 3, rnd).world;
     w = M.addStory(w, a.campaign.id, 'S2', 4, rnd).world;
     assert.deepEqual(M.indexEntryOf(w), { id: w.id, name: 'W', updatedAt: 4, campaigns: 1, stories: 2, chapters: 0 });
+});
+
+test('chapters, openings and descriptions', () => {
+    let w = M.makeWorld('W', 1, rnd);
+    const a = M.addCampaign(w, 'C', 2, rnd); w = a.world;
+    const b = M.addStory(w, a.campaign.id, 'S', 3, rnd); w = b.world;
+    assert.equal(M.addChapter(w, a.campaign.id, 's_nothere00', {}, 4, rnd), null);
+    const r = M.addChapter(w, a.campaign.id, b.story.id, { title: 'One', players: ['char_jack0001'] }, 4, rnd);
+    assert.match(r.chapter.id, /^ch_/);
+    assert.equal(r.chapter.startedAt, 4);
+    const at = M.locateChapter(r.world, r.chapter.id);
+    assert.equal(at.story.id, b.story.id);
+    assert.equal(at.chapter.title, 'One');
+    assert.equal(M.locateChapter(r.world, 'ch_nothere00'), null);
+    const w2 = M.setChapter(r.world, r.chapter.id, { chat: 'One - x', id: 'ch_hijack000', startedAt: 99 }, 5);
+    const ch = M.locateChapter(w2, r.chapter.id).chapter;
+    assert.equal(ch.chat, 'One - x');
+    assert.equal(ch.startedAt, 4, 'id and start time are kept');
+    assert.equal(M.setChapter(w2, 'ch_nothere00', { chat: 'x' }, 6), w2);
+
+    const o = M.saveOpening(w2, { title: 'Rain', text: '  It rains.  ' }, 7, rnd);
+    assert.match(o.opening.id, /^op_/);
+    assert.equal(o.world.openings[0].text, 'It rains.');
+    assert.equal(M.saveOpening(w2, { text: '   ' }, 7, rnd).opening, null);
+    assert.equal(M.removeOpening(o.world, o.opening.id, 8).openings.length, 0);
+    assert.equal(M.normalizeWorld(JSON.parse(JSON.stringify(o.world))).openings.length, 1, 'openings survive a save');
+
+    const d = M.setAbout(w2, [a.campaign.id, b.story.id], 'About S', 9);
+    assert.equal(M.findStory(M.findCampaign(d, a.campaign.id), b.story.id).about, 'About S');
+    assert.equal(M.setAbout(w2, [], 'About W', 9).about, 'About W');
+    assert.equal(M.setAbout(w2, [a.campaign.id], 'About C', 9).campaigns[0].about, 'About C');
 });

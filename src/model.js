@@ -44,7 +44,7 @@ export function normalizeChapter(raw) {
         id: raw.id,
         title: text(raw.title, MAX_NAME),
         status: CHAPTER_STATUS.includes(raw.status) ? raw.status : 'open',
-        players: (Array.isArray(raw.players) ? raw.players : []).map(p => text(p, 60)).filter(Boolean).slice(0, 8),
+        players: [...new Set((Array.isArray(raw.players) ? raw.players : []).filter(p => typeof p === 'string' && /^char_[a-z0-9]{4,32}$/.test(p)))].slice(0, 8),    // character ids from the library
         chat: text(raw.chat, 200),
         recap: longText(raw.recap, MAX_ABOUT),
         startedAt: time(raw.startedAt),
@@ -74,6 +74,15 @@ export function normalizeCampaign(raw) {
     };
 }
 
+export const MAX_OPENING = 6000;
+
+export function normalizeOpening(raw) {
+    if (!isObj(raw) || !validId(raw.id, 'op')) return null;
+    const body = longText(raw.text, MAX_OPENING);
+    if (!body) return null;
+    return { id: raw.id, title: text(raw.title, MAX_NAME), text: body };
+}
+
 export function normalizeWorld(raw) {
     if (!isObj(raw) || !validId(raw.id, 'w')) return null;
     return {
@@ -84,6 +93,7 @@ export function normalizeWorld(raw) {
         createdAt: time(raw.createdAt),
         updatedAt: time(raw.updatedAt),
         campaigns: normalizeList(raw.campaigns, normalizeCampaign),
+        openings: normalizeList(raw.openings, normalizeOpening),    // saved openings, reusable in any chapter of this world
     };
 }
 
@@ -93,7 +103,7 @@ export const displayName = (rec, fallback) => (rec && rec.name) || (rec && rec.t
 // ─── Making things ─────────────────────────────────────────────────────────
 
 export function makeWorld(name, now = Date.now(), random = Math.random) {
-    return normalizeWorld({ id: newId('w', random), name, createdAt: now, updatedAt: now, campaigns: [] });
+    return normalizeWorld({ id: newId('w', random), name, createdAt: now, updatedAt: now, campaigns: [], openings: [] });
 }
 
 const touch = (world, now) => ({ ...world, updatedAt: now });
@@ -110,6 +120,75 @@ export function addStory(world, campaignId, name, now = Date.now(), random = Mat
     const story = normalizeStory({ id: newId('s', random), name, createdAt: now, chapters: [] });
     const campaigns = world.campaigns.map(c => (c.id === campaignId ? { ...c, stories: [...c.stories, story] } : c));
     return { world: touch({ ...world, campaigns }, now), story };
+}
+
+/**
+ * The world with a new chapter at the end of a story; { world, chapter },
+ * or null when the story isn't there.
+ */
+export function addChapter(world, campaignId, storyId, { title = '', players = [], chat = '' } = {}, now = Date.now(), random = Math.random) {
+    const story = findStory(findCampaign(world, campaignId), storyId);
+    if (!story) return null;
+    const chapter = normalizeChapter({ id: newId('ch', random), title, players, chat, status: 'open', startedAt: now });
+    const campaigns = world.campaigns.map(c => (c.id !== campaignId ? c : {
+        ...c, stories: c.stories.map(s => (s.id === storyId ? { ...s, chapters: [...s.chapters, chapter] } : s)),
+    }));
+    return { world: touch({ ...world, campaigns }, now), chapter };
+}
+
+/** The world with an opening saved for reuse; { world, opening }. An empty text saves nothing. */
+export function saveOpening(world, { title = '', text: body = '' }, now = Date.now(), random = Math.random) {
+    const opening = normalizeOpening({ id: newId('op', random), title, text: body });
+    if (!opening) return { world, opening: null };
+    return { world: touch({ ...world, openings: [...world.openings, opening] }, now), opening };
+}
+
+export function removeOpening(world, id, now = Date.now()) {
+    const openings = world.openings.filter(o => o.id !== id);
+    return openings.length === world.openings.length ? world : touch({ ...world, openings }, now);
+}
+
+/** Sets the description ("about") of [] the world, [campaignId] or [campaignId, storyId]. */
+export function setAbout(world, path, about, now = Date.now()) {
+    const clean = longText(about, MAX_ABOUT);
+    const [cid, sid] = path;
+    if (!cid) return touch({ ...world, about: clean }, now);
+    const campaigns = world.campaigns.map(c => {
+        if (c.id !== cid) return c;
+        if (!sid) return { ...c, about: clean };
+        return { ...c, stories: c.stories.map(s => (s.id === sid ? { ...s, about: clean } : s)) };
+    });
+    return touch({ ...world, campaigns }, now);
+}
+
+/** The world with one chapter's fields changed (id and startedAt kept). The same world back when it isn't there. */
+export function setChapter(world, chapterId, patch, now = Date.now()) {
+    let hit = false;
+    const campaigns = world.campaigns.map(c => ({
+        ...c,
+        stories: c.stories.map(s => ({
+            ...s,
+            chapters: s.chapters.map(ch => {
+                if (ch.id !== chapterId) return ch;
+                const next = normalizeChapter({ ...ch, ...patch, id: ch.id, startedAt: ch.startedAt });
+                if (!next) return ch;
+                hit = true;
+                return next;
+            }),
+        })),
+    }));
+    return hit ? touch({ ...world, campaigns }, now) : world;
+}
+
+/** Where a chapter is: { campaign, story, chapter }, or null. */
+export function locateChapter(world, chapterId) {
+    for (const campaign of world ? world.campaigns : []) {
+        for (const story of campaign.stories) {
+            const chapter = story.chapters.find(c => c.id === chapterId);
+            if (chapter) return { campaign, story, chapter };
+        }
+    }
+    return null;
 }
 
 // ─── Finding things ────────────────────────────────────────────────────────

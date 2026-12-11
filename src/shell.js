@@ -20,7 +20,7 @@ export function makeShell(doc = document) {
     const onKey = (e) => {
         if (e.key !== 'Escape' || !open) return;
         if (doc.querySelector('dialog[open]')) return;    // a SillyTavern popup is up: Escape is for it
-        if (e.target && e.target.closest && e.target.closest('.dwe-add-form')) return;    // Escape in a form cancels the form (app.js)
+        if (e.target && e.target.closest && e.target.closest('.dwe-add-form, .dwe-sheet')) return;    // Escape in a form is the form's (app.js), never a lost draft
         e.preventDefault();
         hide();
     };

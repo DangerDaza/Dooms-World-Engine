@@ -1,0 +1,85 @@
+/**
+ * Everything Dooms World Engine asks of SillyTavern, in one place: the
+ * hidden stage card, chapter chats, the player's name and the prompts.
+ * The rest of the code gets this object and never touches SillyTavern.
+ */
+
+import { STAGE_FILE, STAGE_AVATAR, STAGE_NAME, chatLines, refOfMetadata } from './chapters.js';
+import { buildPrompts, REGISTRY } from './prompts.js';
+
+const POSITION = { prompt: 0, chat: 1 };    // SillyTavern's extension_prompt_types IN_PROMPT, IN_CHAT
+const ROLE_SYSTEM = 0;
+
+/**
+ * @param {() => object} ctx  SillyTavern.getContext
+ * @param {object} [opt]
+ * @param {() => Promise<object>} [opt.loadScript]  SillyTavern's script.js, for setting the player's name
+ */
+export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), fetchFn = (...a) => fetch(...a), log = console } = {}) {
+    let script = null;
+    const scriptFns = async () => {
+        if (!script) { try { script = await loadScript(); } catch (err) { log.warn('[Dooms World Engine] script.js not reachable', err); script = {}; } }
+        return script;
+    };
+    const post = async (url, body) => {
+        const res = await fetchFn(url, { method: 'POST', headers: ctx().getRequestHeaders(), body: JSON.stringify(body) });
+        if (!res.ok) throw new Error(`${url} answered ${res.status}`);
+        return res;
+    };
+    const stageIndex = () => ctx().characters.findIndex(c => c && c.avatar === STAGE_AVATAR);
+
+    /** The stage card's index, making the card the first time. */
+    async function ensureStage() {
+        let i = stageIndex();
+        if (i >= 0) return i;
+        await post('/api/characters/create', {
+            ch_name: STAGE_NAME,
+            file_name: STAGE_FILE,
+            description: '',
+            creator_notes: 'Hosts Dooms World Engine chapters. Kept hidden from the character list; please don\'t edit or delete it.',
+            tags: [],
+        });
+        await ctx().getCharacters();
+        i = stageIndex();
+        if (i < 0) throw new Error('The stage card could not be made');
+        return i;
+    }
+
+    /** Sets SillyTavern's name for the user (what {{user}} and the user's messages use). */
+    async function setUserName(name) {
+        const s = await scriptFns();
+        if (typeof s.setUserName === 'function') s.setUserName(name, { toastPersonaNameChange: false });
+    }
+
+    return {
+        ensureStage,
+        setUserName,
+        userName: () => ctx().name1,
+
+        /** Writes a new chapter's chat file on the stage card. */
+        async createChat({ fileName, userName, opening, ref }) {
+            await ensureStage();
+            await post('/api/chats/save', { ch_name: STAGE_NAME, file_name: fileName, chat: chatLines({ userName, opening, ref }), avatar_url: STAGE_AVATAR, force: false });
+        },
+
+        /** Opens a chapter's chat. */
+        async openChat(fileName) {
+            const i = await ensureStage();
+            const c = ctx();
+            if (String(c.characterId) !== String(i) || c.groupId) await c.selectCharacterById(i);
+            await ctx().openCharacterChat(fileName);
+        },
+
+        /** The chapter the open chat belongs to, or null. */
+        currentRef: () => refOfMetadata(ctx().chatMetadata),
+
+        /** Writes every registry prompt for the chapter in play (null clears them all). */
+        applyPrompts(play) {
+            const c = ctx();
+            for (const p of buildPrompts(play, REGISTRY)) c.setExtensionPrompt(p.key, p.text, POSITION[p.where], p.depth, false, ROLE_SYSTEM);
+        },
+
+        onChatChanged(fn) { const c = ctx(); c.eventSource.on(c.eventTypes.CHAT_CHANGED, fn); },
+        onGenerationStarted(fn) { const c = ctx(); c.eventSource.on(c.eventTypes.GENERATION_STARTED, fn); },
+    };
+}

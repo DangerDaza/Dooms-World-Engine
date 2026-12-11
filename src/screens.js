@@ -91,6 +91,20 @@ function itemRow(item, ui, { name, meta, open, canDelete = true }) {
     </li>`;
 }
 
+/** A level's description: shown, or an edit box. It is what the narrator is told about this level. */
+function aboutBlock(rec, ui, what) {
+    if (ui.editingAbout) {
+        return `<form class="dwe-about dwe-add-form" data-action="about-save">
+            <textarea class="dwe-input dwe-textarea" name="about" maxlength="2000" rows="6" autofocus placeholder="What the narrator should know about this ${esc(what)}.">${esc(rec.about)}</textarea>
+            <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main">Save</button><button type="button" class="dwe-btn" data-action="about-cancel">Cancel</button></div>
+        </form>`;
+    }
+    return `<section class="dwe-about">
+        ${rec.about ? `<p class="dwe-about-text">${esc(rec.about)}</p>` : `<p class="dwe-empty">No description yet. The narrator is told this ${esc(what)}'s description in every chapter.</p>`}
+        <button type="button" class="dwe-btn" data-action="about-open">${rec.about ? 'Edit description' : 'Add description'}</button>
+    </section>`;
+}
+
 const list = (rows, empty) => (rows.length ? `<ul class="dwe-list">${rows.join('')}</ul>` : `<p class="dwe-empty">${esc(empty)}</p>`);
 const errorLine = (ui) => (ui.error ? `<p class="dwe-error" role="alert">${esc(ui.error)}</p>` : '');
 
@@ -114,7 +128,7 @@ export function renderWorld(world, ui) {
         });
     });
     return `${header(displayName(world, 'Untitled world'), 'Campaigns in this world share its map, places and cast.', crumbs({}, world))}
-        <main class="dwe-body">${errorLine(ui)}<h2 class="dwe-h2">Campaigns</h2>${list(rows, 'No campaigns in this world yet.')}${addRow(ui, 'campaign')}</main>`;
+        <main class="dwe-body">${errorLine(ui)}${aboutBlock(world, ui, 'world')}<h2 class="dwe-h2">Campaigns</h2>${list(rows, 'No campaigns in this world yet.')}${addRow(ui, 'campaign')}</main>`;
 }
 
 export function renderCampaign(world, campaign, ui) {
@@ -124,17 +138,44 @@ export function renderCampaign(world, campaign, ui) {
         open: { level: 'story', worldId: world.id, campaignId: campaign.id, storyId: s.id },
     }));
     return `${header(displayName(campaign, 'Untitled campaign'), 'A story keeps related chapters together, such as one character\'s run or one arc.', crumbs({}, world, campaign))}
-        <main class="dwe-body">${errorLine(ui)}<h2 class="dwe-h2">Stories</h2>${list(rows, 'No stories in this campaign yet.')}${addRow(ui, 'story')}</main>`;
+        <main class="dwe-body">${errorLine(ui)}${aboutBlock(campaign, ui, 'campaign')}<h2 class="dwe-h2">Stories</h2>${list(rows, 'No stories in this campaign yet.')}${addRow(ui, 'story')}</main>`;
 }
 
-export function renderStory(world, campaign, story, ui) {
-    const rows = story.chapters.map((ch, i) => `<li class="dwe-item"><span class="dwe-item-open dwe-item-static">
+function startForm(world, story, library, ui) {
+    const players = (library ? library.characters : []).filter(c => c.kind === 'player');
+    if (!library) return '<p class="dwe-empty">Loading characters…</p>';
+    if (!players.length) {
+        return `<div class="dwe-start"><p class="dwe-empty">A chapter needs at least one player character. Make one in the Characters tab and set its kind to "Player character".</p>
+            <div class="dwe-actions"><button type="button" class="dwe-btn dwe-btn-main" data-action="go" data-route="${esc(JSON.stringify({ level: 'characters' }))}">Go to Characters</button><button type="button" class="dwe-btn" data-action="start-cancel">Cancel</button></div></div>`;
+    }
+    const d = { title: '', players: players.length === 1 ? [players[0].id] : [], openingId: 'new', opening: '', keepOpening: false, ...(ui.draft || {}) };
+    const on = (yes) => (yes ? ' checked' : '');
+    const pick = players.map(c => `<label class="dwe-check"><input type="checkbox" name="players" value="${esc(c.id)}"${on(d.players.includes(c.id))}> ${esc(c.name || 'Unnamed')}</label>`).join('');
+    const saved = world.openings.map(o => `<label class="dwe-check dwe-opening"><input type="radio" name="openingId" value="${esc(o.id)}"${on(d.openingId === o.id)}>
+        <span><strong>${esc(o.title || 'Saved opening')}</strong><span class="dwe-item-meta">${esc(o.text.slice(0, 140))}${o.text.length > 140 ? '…' : ''}</span></span></label>`).join('');
+    return `<form class="dwe-start dwe-sheet" data-action="chapter-start">${errorLine(ui)}
+        <label class="dwe-field"><span>Chapter title</span><input class="dwe-input" name="title" maxlength="80" placeholder="Chapter ${story.chapters.length + 1}" value="${esc(d.title)}" autofocus></label>
+        <fieldset class="dwe-fieldset"><legend>Who is playing</legend><div class="dwe-checks">${pick}</div></fieldset>
+        <fieldset class="dwe-fieldset"><legend>Opening</legend>
+            ${saved ? `<div class="dwe-checks dwe-openings"><label class="dwe-check"><input type="radio" name="openingId" value="new"${on(d.openingId === 'new' || !world.openings.some(o => o.id === d.openingId))}> Write a new one</label>${saved}</div>` : '<input type="hidden" name="openingId" value="new">'}
+            <textarea class="dwe-input dwe-textarea" name="opening" maxlength="6000" rows="6" placeholder="How the chapter begins. The narrator's first message.">${esc(d.opening)}</textarea>
+            <label class="dwe-check"><input type="checkbox" name="keepOpening"${on(d.keepOpening)}> Save this opening to reuse in this world</label>
+            <p class="dwe-item-meta">An opening generator comes later.</p>
+        </fieldset>
+        <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main"${ui.busy ? ' disabled' : ''}>Start chapter</button><button type="button" class="dwe-btn" data-action="start-cancel">Cancel</button>
+        ${ui.busy ? '<span class="dwe-item-meta" role="status">Starting…</span>' : ''}</div>
+    </form>`;
+}
+
+export function renderStory(world, campaign, story, ui, library = null) {
+    const names = (ids) => ids.map(id => ((library && library.characters.find(c => c.id === id)) || {}).name).filter(Boolean);
+    const rows = story.chapters.map((ch, i) => `<li class="dwe-item"><button type="button" class="dwe-item-open" data-action="chapter-enter" data-id="${esc(ch.id)}">
         <span class="dwe-item-name">${esc(ch.title || `Chapter ${i + 1}`)}</span>
-        <span class="dwe-item-meta">${esc([ch.status === 'ended' ? 'Ended' : 'Open', ch.players.length ? `played as ${ch.players.join(', ')}` : ''].filter(Boolean).join(' · '))}</span>
-    </span></li>`);
+        <span class="dwe-item-meta">${esc([ch.status === 'ended' ? 'Ended' : 'Open', names(ch.players).length ? `played as ${names(ch.players).join(', ')}` : ''].filter(Boolean).join(' · '))}</span>
+    </button></li>`);
     return `${header(displayName(story, 'Untitled story'), '', crumbs({}, world, campaign, story))}
-        <main class="dwe-body">${errorLine(ui)}<h2 class="dwe-h2">Chapters</h2>${list(rows, 'No chapters yet.')}
-        <button type="button" class="dwe-add" disabled title="Coming in step 2">+ Start chapter (coming next)</button></main>`;
+        <main class="dwe-body">${ui.starting ? '' : errorLine(ui)}${aboutBlock(story, ui, 'story')}<h2 class="dwe-h2">Chapters</h2>${list(rows, 'No chapters yet.')}
+        ${ui.starting ? startForm(world, story, library, ui) : '<button type="button" class="dwe-add" data-action="start-open">+ Start chapter</button>'}</main>`;
 }
 
 /**
@@ -158,5 +199,5 @@ export function renderScreen(route, { worlds = [], world = null, library = null,
     if (route.level === 'campaign') return renderCampaign(world, campaign, u);
     const story = findStory(campaign, route.storyId);
     if (!story) return renderCampaign(world, campaign, { ...u, error: 'That story is no longer in this campaign.' });
-    return renderStory(world, campaign, story, u);
+    return renderStory(world, campaign, story, u, library);
 }
