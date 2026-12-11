@@ -19,10 +19,10 @@ test('the Settings screen says where replies stand, and what to do about it', ()
     assert.match(missing, /Not set up yet/);
     assert.match(missing, /enableServerPlugins: true/);
     assert.match(missing, /server-plugin\/dooms-world-engine\.mjs/);
-    assert.match(missing, /Restart SillyTavern, then reload this page/);
+    assert.match(missing, /Close SillyTavern and start it again, then reload this page/);
     assert.match(missing, /data-action="keep-check">Check again/);
 
-    assert.match(renderSettings(view('old'), parts), /don&#39;t match[\s\S]*Copy the file again/);
+    assert.match(renderSettings(view('old'), parts), /don&#39;t match[\s\S]*Run the setup again[\s\S]*setup-windows\.bat/);
     assert.match(renderSettings(view('broken'), parts), /could not reach SillyTavern from the inside/);
     assert.match(renderSettings(view('unknown'), parts), /could not be asked[\s\S]*Check again/);
 
@@ -31,6 +31,28 @@ test('the Settings screen says where replies stand, and what to do about it', ()
     assert.match(off, /data-action="keep-toggle">Switch on/);
 
     assert.match(renderSettings({ ...view('missing'), checking: true }, parts), /disabled>Checking…/);
+});
+
+test('the setup steps name one file to run, exactly where it is once that is known', () => {
+    // Before SillyTavern has said where the extension is: both places it can be.
+    const unsure = renderSettings(view('missing'), parts);
+    assert.match(unsure, /This page can&#39;t do it for you|This page can't do it for you/);
+    assert.match(unsure, /data\/default-user\/extensions\/Dooms-World-Engine\/server-plugin<\/code> \(or <code>public\/scripts\/extensions\/third-party\/Dooms-World-Engine\/server-plugin/);
+    assert.match(unsure, /double-click <code>setup-windows\.bat<\/code>/);
+    assert.match(unsure, /node data\/default-user\/extensions\/Dooms-World-Engine\/server-plugin\/setup\.mjs/);
+    assert.ok(!unsure.includes('setup-copy'), 'a guessed command is not offered for copying');
+    assert.match(unsure, /<details[\s\S]*Do it by hand instead[\s\S]*enableServerPlugins: true[\s\S]*<\/details>/);
+
+    const setup = { place: 'data/dazia/extensions/Dooms-World-Engine', command: 'node data/dazia/extensions/Dooms-World-Engine/server-plugin/setup.mjs', canCopy: true, copied: false };
+    const sure = renderSettings({ ...view('missing'), setup }, parts);
+    assert.match(sure, /go to <code>data\/dazia\/extensions\/Dooms-World-Engine\/server-plugin<\/code>\./);
+    assert.ok(!sure.includes('default-user'));
+    assert.match(sure, /<code class="dwe-command">node data\/dazia\/extensions\/Dooms-World-Engine\/server-plugin\/setup\.mjs<\/code> <button type="button" class="dwe-btn" data-action="setup-copy">Copy<\/button>/);
+    assert.match(renderSettings({ ...view('missing'), setup: { ...setup, copied: true } }, parts), /data-action="setup-copy">Copied</);
+    assert.ok(!renderSettings({ ...view('missing'), setup: { ...setup, canCopy: false } }, parts).includes('setup-copy'), 'no Copy button where the browser can\'t copy');
+    assert.match(renderSettings({ ...view('old'), setup }, parts), /data\/dazia\/extensions/);
+    assert.ok(!renderSettings({ ...view('ready'), setup }, parts).includes('setup.mjs'), 'nothing to set up once it works');
+    assert.match(renderSettings({ ...view('missing'), setup: { place: '<b>', command: 'node <b>', canCopy: true, copied: false } }, parts), /&lt;b&gt;/);
 });
 
 test('the screen-awake switch is only offered where the browser allows it', () => {
@@ -79,7 +101,32 @@ test('the Settings buttons flip the switches and check again', async () => {
 
     const none = makeSettings({ replies: null });
     assert.equal(none.click('keep-toggle', draw), false);
-    assert.deepEqual(none.view(), { replies: null, checking: false });
+    assert.deepEqual(none.view(), { replies: null, checking: false, setup: null });
+});
+
+test('opening Settings finds where the setup file is, and Copy copies its command', async () => {
+    const replies = { view: () => ({ keep: { on: true, state: 'missing' }, awake: { on: true, supported: true } }), async recheck() {} };
+    const did = [];
+    let found = false;
+    const setup = {
+        view: () => ({ place: found ? 'data/dazia/extensions/Dooms-World-Engine' : '', command: found ? 'node x' : '', canCopy: true, copied: did.includes('copy') }),
+        async find() { did.push('find'); found = true; },
+        async copy() { did.push('copy'); return true; },
+    };
+    const settings = makeSettings({ replies, setup });
+    let draws = 0;
+    const draw = () => { draws += 1; };
+    assert.equal(settings.view().setup.place, '');
+    settings.entered(draw);
+    await new Promise(r => setTimeout(r, 0));
+    assert.deepEqual(did, ['find']);
+    assert.equal(settings.view().setup.place, 'data/dazia/extensions/Dooms-World-Engine');
+    const before = draws;
+    assert.equal(settings.click('setup-copy', draw), true);
+    await new Promise(r => setTimeout(r, 0));
+    assert.deepEqual(did, ['find', 'copy']);
+    assert.equal(draws, before + 1, 'drawn again, to say Copied');
+    assert.equal(settings.view().setup.copied, true);
 });
 
 test('both switches are on unless switched off', () => {

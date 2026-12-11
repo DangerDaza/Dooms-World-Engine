@@ -13,14 +13,21 @@
  * locking phone does, then looks at what SillyTavern ended up with and at
  * what the model API saw. The one thing it leaves behind in the
  * SillyTavern folder, plugins/dooms-world-engine.mjs, is removed after.
+ *
+ * The server part is put in place by the setup file itself
+ * (server-plugin/setup.mjs), run the way a person runs it, and a second
+ * test follows the whole one-time setup: Settings saying "Not set up
+ * yet", the setup file, SillyTavern started again, Settings saying
+ * "Working".
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { cp, mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { startModel } from './helpers/modelStandIn.mjs';
@@ -38,31 +45,48 @@ try {
 } catch { chromium = null; }
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-const exists = (p) => stat(p).then(() => true, () => false);
 const freePort = () => new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
 
-/** Starts the SillyTavern in ST_DIR with the plugin and the extension, on its own data folder. */
-async function startSillyTavern() {
-    const home = await mkdtemp(path.join(os.tmpdir(), 'dwe-st-'));
-    const config = (await readFile(path.join(ST_DIR, 'default', 'config.yaml'), 'utf8'))
-        .replace('enableServerPlugins: false', 'enableServerPlugins: true')
-        .replace('enableServerPluginsAutoUpdate: true', 'enableServerPluginsAutoUpdate: false');
-    assert.match(config, /enableServerPlugins: true/, 'this SillyTavern has the server plugin switch');
-    await writeFile(path.join(home, 'config.yaml'), config);
-    const pluginFile = path.join(ST_DIR, 'plugins', 'dooms-world-engine.mjs');
-    const hadPlugin = await exists(pluginFile);
-    await mkdir(path.dirname(pluginFile), { recursive: true });
-    await cp(path.join(ROOT, 'server-plugin', 'dooms-world-engine.mjs'), pluginFile);
+const PLUGIN_AT = path.join(ST_DIR, 'plugins', 'dooms-world-engine.mjs');
+const hadPlugin = Boolean(ST_DIR) && existsSync(PLUGIN_AT);
+const INSTALLED = ['index.js', 'manifest.json', 'style.css', 'theme.css', 'chapter.css', 'src', 'server-plugin'];
 
-    const port = await freePort();
+/** A throwaway home for SillyTavern: its config as SillyTavern makes it, server plugins switched off. */
+async function newHome() {
+    const home = await mkdtemp(path.join(os.tmpdir(), 'dwe-st-'));
+    const config = (await readFile(path.join(ST_DIR, 'default', 'config.yaml'), 'utf8')).replace('enableServerPluginsAutoUpdate: true', 'enableServerPluginsAutoUpdate: false');
+    assert.match(config, /^enableServerPlugins: false$/m, 'this SillyTavern comes with server plugins switched off');
+    await writeFile(path.join(home, 'config.yaml'), config);
+    return home;
+}
+
+/** Runs the setup file the way a person does, on the SillyTavern in ST_DIR whose config is in `home`. Returns what it said. */
+function runSetup(home, from = path.join(ROOT, 'server-plugin')) {
+    return execFileSync(process.execPath, [path.join(from, 'setup.mjs'), ST_DIR, '--config', path.join(home, 'config.yaml')], { cwd: home, encoding: 'utf8' });
+}
+
+/**
+ * Starts the SillyTavern in ST_DIR on its own data folder, with this
+ * extension installed. `setUp` runs the setup file first, so the server
+ * part is there; without it SillyTavern is as it comes. `home` and `port`
+ * carry on from an earlier start.
+ */
+async function startSillyTavern({ home = '', port = 0, setUp = true } = {}) {
+    if (!home) home = await newHome();
+    if (setUp) assert.match(runSetup(home), /Done\. Close SillyTavern and start it again/);
+    const plugins = /^enableServerPlugins: true$/m.test(await readFile(path.join(home, 'config.yaml'), 'utf8'));
+
+    if (!port) port = await freePort();
     const child = spawn(process.execPath, ['server.js', '--configPath', path.join(home, 'config.yaml'), '--dataRoot', path.join(home, 'data'), '--port', String(port), '--browserLaunchEnabled', 'false'], { cwd: ST_DIR, stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '';
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { out += d; });
-    const stop = async () => {
+    /** Stops it. `keep` leaves its home and the server part where they are, for a later start. */
+    const stop = async ({ keep = false } = {}) => {
         child.kill();
         await new Promise(resolve => { child.once('exit', resolve); setTimeout(resolve, 5000); });
-        if (!hadPlugin) await rm(pluginFile, { force: true });
+        if (keep) return;
+        if (!hadPlugin) await rm(PLUGIN_AT, { force: true });
         await rm(home, { recursive: true, force: true });
     };
     try {
@@ -70,12 +94,13 @@ async function startSillyTavern() {
             if (child.exitCode !== null || i > 600) throw new Error(`SillyTavern did not start:\n${out.slice(-2000)}`);
             await sleep(250);
         }
-        assert.match(out, /\[Dooms World Engine\] server plugin ready/, 'SillyTavern loaded the plugin');
+        if (plugins) assert.match(out, /\[Dooms World Engine\] server plugin ready/, 'SillyTavern loaded the plugin');
+        else assert.doesNotMatch(out, /\[Dooms World Engine\]/, 'SillyTavern as it comes loads no plugin');
         const ext = path.join(home, 'data', 'default-user', 'extensions', 'Dooms-World-Engine');
         await mkdir(ext, { recursive: true });
-        for (const name of ['index.js', 'manifest.json', 'style.css', 'theme.css', 'chapter.css', 'src']) await cp(path.join(ROOT, name), path.join(ext, name), { recursive: true });
+        for (const name of INSTALLED) await cp(path.join(ROOT, name), path.join(ext, name), { recursive: true });
     } catch (err) { await stop(); throw err; }
-    return { port, stop, output: () => out };
+    return { home, port, stop, output: () => out };
 }
 
 test('in a real SillyTavern: replies keep going when the page goes away', { skip: !ST_DIR ? 'DWE_SILLYTAVERN is not set' : !chromium && 'Playwright not installed', timeout: 600000 }, async (t) => {
@@ -354,5 +379,77 @@ test('in a real SillyTavern: replies keep going when the page goes away', { skip
         await line.close();
         await st.stop();
         await model.close();
+    }
+});
+
+test('in a real SillyTavern: the setup file takes Settings from "Not set up yet" to "Working"', { skip: !ST_DIR ? 'DWE_SILLYTAVERN is not set' : !chromium && 'Playwright not installed', timeout: 300000 }, async () => {
+    const SETUP = 'node data/default-user/extensions/Dooms-World-Engine/server-plugin/setup.mjs';
+    // SillyTavern as it comes: server plugins switched off, nothing in its plugins folder from us.
+    let st = await startSillyTavern({ setUp: false });
+    const { home, port } = st;
+    const browser = await chromium.launch();
+    try {
+        const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+        await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+        const page = await context.newPage();
+        const errors = [];
+        page.on('pageerror', (e) => { if (/Dooms-World-Engine/.test(`${e.stack || e}`)) errors.push(String(e.stack || e)); });
+        const settings = async () => {
+            await page.waitForFunction(() => window.SillyTavern && document.getElementById('dwe-menu-open') && document.getElementById('send_textarea'), null, { timeout: 120000 });
+            for (let i = 0; i < 5; i += 1) {      // the first-run welcome and the like
+                const ok = page.locator('dialog[open] .popup-button-ok');
+                if (!(await ok.count())) break;
+                await ok.first().click().catch(() => {});
+                await sleep(400);
+            }
+            await page.evaluate(() => document.getElementById('dwe-menu-open').click());
+            await page.waitForSelector('#dwe-root');
+            await page.click('#dwe-root .dwe-tab:has-text("Settings")');
+        };
+        const status = () => page.textContent('.dwe-setting-status');
+
+        await page.goto(`http://127.0.0.1:${port}`);
+        await settings();
+        await page.waitForFunction(() => /Not set up yet/.test(document.querySelector('.dwe-setting-status')?.textContent || ''), null, { timeout: 15000 });
+        // Settings has asked SillyTavern where the extension is, and names the one file to run.
+        await page.waitForFunction(() => /go to data\/default-user\/extensions\/Dooms-World-Engine\/server-plugin\./.test(document.querySelector('.dwe-steps')?.textContent || ''), null, { timeout: 15000 });
+        assert.equal(await page.textContent('.dwe-command'), SETUP);
+        assert.match(await page.textContent('.dwe-steps'), /double-click setup-windows\.bat/);
+        await page.click('[data-action="setup-copy"]');
+        await page.waitForFunction(() => document.querySelector('[data-action="setup-copy"]')?.textContent === 'Copied', null, { timeout: 5000 });
+        assert.equal(await page.evaluate(() => navigator.clipboard.readText()), SETUP, 'Copy put the command on the clipboard');
+        // Asking again changes nothing: only the setup on the computer does.
+        await page.click('[data-action="keep-check"]');
+        await page.waitForFunction(() => !document.querySelector('[data-action="keep-check"]')?.disabled, null, { timeout: 15000 });
+        assert.match(await status(), /Not set up yet/);
+
+        assert.deepEqual(errors, [], 'no page errors before the setup');
+
+        // The person closes SillyTavern and runs the file from where the install put it.
+        await st.stop({ keep: true });
+        const from = path.join(home, 'data', 'default-user', 'extensions', 'Dooms-World-Engine', 'server-plugin');
+        const said = runSetup(home, from);
+        assert.match(said, /Copied the server part into the plugins folder|Brought the server part in the plugins folder up to date/);
+        assert.match(said, /Switched server plugins on in config\.yaml/);
+        assert.match(said, /Done\. Close SillyTavern and start it again, then reload its page\./);
+        assert.equal(existsSync(path.join(home, 'config.yaml.before-dooms-world-engine')), true, 'the config as it was is kept');
+
+        // Started again, and the page reloaded: SillyTavern read the changed config and loaded the server part.
+        st = await startSillyTavern({ home, port, setUp: false });
+        assert.match(st.output(), /\[Dooms World Engine\] server plugin ready/);
+        errors.length = 0;      // while SillyTavern was closed, its own page's requests failed, as they do without this extension
+        await page.reload();
+        await settings();
+        await page.waitForFunction(() => /Working\. A reply now carries on/.test(document.querySelector('.dwe-setting-status')?.textContent || ''), null, { timeout: 15000 });
+        assert.equal(await page.locator('.dwe-steps').count(), 0, 'the steps are gone once it works');
+        assert.deepEqual(errors, [], 'no page errors');
+
+        // Run once more, as after an update: nothing left to do.
+        const again = runSetup(home, from);
+        assert.match(again, /already in the plugins folder, and up to date\./);
+        assert.match(again, /Server plugins were already switched on/);
+    } finally {
+        await browser.close();
+        await st.stop();
     }
 });

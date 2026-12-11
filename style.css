@@ -208,7 +208,7 @@ select.dwe-input { appearance: none; padding-right: 34px; background-image: line
 .dwe-setting { margin: 0 0 14px; padding: 16px 18px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
 .dwe-setting > .dwe-h2 { margin-top: 0; color: var(--dwe-text); font-size: 1.02em; letter-spacing: 0; text-transform: none; }
 .dwe-setting > .dwe-h2::after { content: none; }
-.dwe-setting-status { margin: 0 0 12px; line-height: 1.5; }
+.dwe-setting-status, .dwe-setting-about { margin: 0 0 12px; line-height: 1.5; }    /* -status says how a setting stands now (tests read the first one); -about only says what a setting is */
 .dwe-setting-good::before { content: "\2713\00a0"; color: var(--dwe-good); font-weight: 700; }
 .dwe-steps { margin: 0 0 10px; padding-left: 22px; line-height: 1.6; }
 .dwe-steps li { margin-bottom: 6px; }
