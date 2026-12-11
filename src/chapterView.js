@@ -17,7 +17,7 @@
  * - Off the page (another screen, or the app closed) it listens to nothing.
  */
 
-import { chapterFrame, messageHtml, editHtml, partsOf, footHtml, kindOf, ownLook, thoughtsOf, thoughtsHtml, versionsOf, sendingHtml, shownText } from './chapterScreens.js';
+import { chapterFrame, messageHtml, editHtml, partsOf, footHtml, kindOf, ownLook, thoughtsOf, versionsOf, sendingHtml, shownText } from './chapterScreens.js';
 import { makeCast } from './cast.js';
 
 export const PAGE = 30;      // messages drawn on entering, and more with each "Show earlier"

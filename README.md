@@ -21,17 +21,23 @@ Dooms World Engine decides how you find and enter a chat.
 - Step 2b: starting a chapter. Pick the player characters and write an
   opening (or reuse a saved one); the chapter's chat opens on a hidden
   "Narrator" stage card, plays under the player characters' names, and the
-  narrator is told the world, campaign and story descriptions. A "Story"
-  button over the chat goes back to the chapter's story.
+  narrator is told the world, campaign and story descriptions.
 - The Workshop (Characters tab): each character has an Identity sheet
   (aliases, description, example lines, appearance, dialogue and bubble
   colours), Expressions (a picture per mood), a Voice and Stats (one stat
   list for the whole library). **Import from DES** copies Workshop
   characters over from Doom's Enhancement Suite once, pictures included,
   and never changes DES.
+- Step 2c: the chapter view. A chapter is played in Dooms World Engine's own
+  full-screen view: narration as text, each spoken line as a bubble with its
+  speaker's picture, name and colours, drawn live while the reply streams.
+  Send, stop, regenerate, versions, continue, edit and delete all go through
+  SillyTavern. The narrator marks who is speaking by name (and mood, which
+  picks the mood picture) or, DES-style, by colour; the chapter's ⋯ menu
+  swaps between the two. ✕ shows SillyTavern's own chat screen, where a
+  "Chapter" button comes back.
 - Next, side by side: lorebooks as a library beside worlds and characters;
-  Dooms World Engine's own full-screen chapter view, with replies drawn
-  live as they stream; and replies that keep going when the phone locks.
+  and replies that keep going when the phone locks.
 
 ## Install
 
@@ -43,6 +49,12 @@ Open it from the Extensions menu (the magic wand): **Dooms World Engine**.
 No build step. Tests use Node 20 or newer:
 
     npm test
+
+The browser tests run when Playwright is installed. One test plays a chapter
+inside a real SillyTavern with a stand-in model; it runs when `DWE_ST_DIR`
+names an installed SillyTavern (`test/support/realSt.mjs` says how to get
+one). `node test/support/measure.mjs` times the chapter view against
+SillyTavern's own chat screen on a long chat.
 
 ## Licence
 

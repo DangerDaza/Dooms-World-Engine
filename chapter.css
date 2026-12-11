@@ -116,3 +116,7 @@
 
 /* The button back to the chapter belongs over SillyTavern's chat, not under the open app */
 body.dwe-open #dwe-back { display: none; }
+
+/* A chapter's chat is being opened: the tap was taken, wait a moment */
+#dwe-root.dwe-opening { cursor: progress; }
+#dwe-root.dwe-opening .dwe-body { opacity: 0.55; pointer-events: none; }

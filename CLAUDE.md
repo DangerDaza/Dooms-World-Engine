@@ -30,6 +30,10 @@ campaign, story or chapter points at the ones it uses by id.
 | `src/app.js` | Which screen is up and what the world screens' buttons do. |
 | `src/workshop.js` | What the Characters screens' buttons do. Gets a small `host` from app.js. |
 | `src/desImport.js`, `src/desImportRun.js` | The one-time import of DES Workshop characters (reads DES's data, never writes it). |
+| `src/chapterView.js`, `src/chapterScreens.js`, `chapter.css` | The chapter view: a chapter's chat as narration and bubbles, kept in step with SillyTavern, and the message box. The screens file is pure markup; the view file is the only one that touches its DOM. |
+| `src/stChat.js` | SillyTavern's open chat for the chapter view, as `st.chat`: its messages, its events, and send, stop, regenerate, swipe, continue, edit, delete. |
+| `src/speech.js`, `src/inline.js` | Reading a message: speaker marks (`<say name mood>` and `<font color>`), blocks, and inline marks to safe HTML. Pure. |
+| `src/cast.js` | Who a spoken line belongs to and how their bubble looks; which characters a chapter's text has named. Pure. |
 
 ## Conventions
 
@@ -37,5 +41,8 @@ campaign, story or chapter points at the ones it uses by id.
 - Ids: `w_`, `c_`, `s_`, `ch_`, `op_`, `char_`, `attr_`, `sk_` + 10 characters (`newId` in model.js). Every loader runs its `normalize…` function, which drops anything malformed; add new fields there.
 - Screens never touch the DOM or the store. Buttons carry `data-action` (and `data-id`); forms carry `data-action` and are read with `FormData`. A new section gets its own screens file and its own controller like `src/workshop.js`, so `app.js` and `screens.js` only gain a route and a line of dispatch.
 - Text shown to the person is plain and says what happened and what to do next. Deleting always asks first.
+- The chapter view draws from SillyTavern's own `chat` array and never keeps a copy of it. While a reply streams it looks at the newest message once a frame and replaces only the block that changed; anything it does to the chat goes through `st.chat`, which calls SillyTavern's own functions. Keep it that way: no second message store, no redrawing the list on a token.
+- Message text reaches the page only through `src/speech.js` and `src/inline.js`, which escape everything that isn't one of their own marks. The speaker marks are written by `src/prompts.js` and read by `src/speech.js`, nowhere else.
+- Tests that need a browser share `test/support/`: `standIn.mjs` (a stand-in SillyTavern page with a working chat), `realSt.mjs` and `mockModel.mjs` (a real SillyTavern with a stand-in model, used when `DWE_ST_DIR` is set). Never assert on a Playwright element handle (`assert.equal(await page.$(…), null)`): when it fails, Node tries to print the whole browser and runs out of memory. Count with `page.locator(…).count()` instead.
 - Several threads build in this repo at once. Fetch and merge `main` before every push, and keep changes to the shared files (`index.js`, `src/app.js`, `src/screens.js`, `style.css`, the stand-in page at the top of `test/browser.test.mjs`) small and additive; put the real work in new modules and new test files.
 

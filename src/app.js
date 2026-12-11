@@ -207,6 +207,8 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (!play) { ui = { ...BLANK_UI, error: 'Chapters can only be opened inside SillyTavern.' }; draw(); return; }
         busy = true;
         let opened = false;
+        const el = root();
+        if (el) el.classList.add('dwe-opening');    // a long chat takes SillyTavern a moment to read: show that the tap was taken
         try {
             if (!world || world.id !== next.worldId) world = await store.load(next.worldId);
             if (!world) throw new Error('That world could not be read');
@@ -216,6 +218,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             log.error('[Dooms World Engine] opening a chapter failed', err);
         } finally {
             busy = false;
+            if (el) el.classList.remove('dwe-opening');
         }
         if (opened && chapter) { route = { ...storyOf(next), level: 'chapter', chapterId: next.chapterId }; ui = { ...BLANK_UI }; draw(); return; }
         if (opened) { ui = { ...BLANK_UI }; shell.hide(); return; }
