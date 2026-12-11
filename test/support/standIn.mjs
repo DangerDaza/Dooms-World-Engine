@@ -205,15 +205,15 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
 <script type="module" src="/ext/index.js"></script>
 </body></html>`;
 
-/** Serves the stand-in page at / and the extension's own files under /ext/. */
-export function serveStandIn() {
+/** Serves the stand-in page at / and the extension's own files under /ext/ (from `root`: this checkout unless another is named). */
+export function serveStandIn(root = ROOT) {
     return new Promise((resolve) => {
         const server = http.createServer(async (req, res) => {
             if (req.url === '/') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(PAGE); return; }
             if (req.url === '/script.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end('export function setUserName(n) { window.stctx.name1 = n; }'); return; }
             if (req.url.startsWith('/ext/')) {
-                const file = path.join(ROOT, req.url.slice(5).split('?')[0]);
-                if (!file.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
+                const file = path.join(root, req.url.slice(5).split('?')[0]);
+                if (!file.startsWith(root)) { res.writeHead(403); res.end(); return; }
                 try {
                     const body = await readFile(file);
                     res.writeHead(200, { 'Content-Type': file.endsWith('.css') ? 'text/css' : 'text/javascript' });

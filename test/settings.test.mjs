@@ -101,7 +101,7 @@ test('the Settings buttons flip the switches and check again', async () => {
 
     const none = makeSettings({ replies: null });
     assert.equal(none.click('keep-toggle', draw), false);
-    assert.deepEqual(none.view(), { replies: null, checking: false, setup: null, dButton: null });
+    assert.deepEqual(none.view(), { replies: null, checking: false, setup: null });
 });
 
 test('opening Settings finds where the setup file is, and Copy copies its command', async () => {

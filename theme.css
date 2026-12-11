@@ -1,0 +1,139 @@
+/*
+ * Dooms World Engine: the theme.
+ *
+ * Every colour on every screen is one of the --dwe-… variables set in this
+ * file. style.css and chapter.css never name a colour themselves; they only
+ * say var(--dwe-…), and test/theme.test.mjs fails if one of them does
+ * otherwise.
+ *
+ * Two things can be swapped, and each is a word written on the page (on
+ * its <html>), so a block here can answer to it:
+ *
+ * - The accent, data-dwe-accent: the one colour of the main buttons and
+ *   highlights. Chosen in Settings (src/accent.js keeps the list). Each
+ *   accent is a block further down setting the same eight variables.
+ *
+ * - The theme, data-dwe-theme: everything else. Nothing sets it yet: there
+ *   is one theme, the block below. A new one is one more block like it,
+ *   under its own name, setting whichever variables it wants different:
+ *
+ *       [data-dwe-theme="parchment"] #dwe-root, [data-dwe-theme="parchment"] #dwe-back, [data-dwe-theme="parchment"] #dwe-d {
+ *           color-scheme: light;
+ *           --dwe-bg: #f4efe4;
+ *           …
+ *       }
+ *
+ * `node test/support/shots.mjs` saves a picture of every screen;
+ * `--accent crimson` takes them in another accent, and
+ * `--set "--dwe-bg=#101418"` tries a value without editing this file.
+ *
+ * Not part of a theme: a character's own colours (dialogue, fill and the
+ * words on it), which come from the Workshop and arrive on a line as
+ * --dwe-char, --dwe-fill and --dwe-ink.
+ */
+
+/* ── Dark (the only theme so far, and what a new one starts from) ───────── */
+#dwe-root, #dwe-back, #dwe-d {
+    color-scheme: dark;                 /* what the browser's own parts (lists, scrollbars, pickers) are drawn for */
+
+    /* The page, from the back to the front */
+    --dwe-bg: #0d0f14;                  /* behind everything */
+    --dwe-bar: #12141b;                 /* the top bar, a chapter's header and the strip its message box sits in */
+    --dwe-surface: #161920;             /* cards and panels */
+    --dwe-raised: #1e222c;              /* buttons, chips, the tab that is open, a card under the pointer */
+    --dwe-pressed: #282d3a;             /* a button under the pointer */
+    --dwe-field: #0f1218;               /* boxes that are typed in */
+    --dwe-line: #242935;                /* hairlines and the edges of cards */
+    --dwe-line-strong: #363d4d;         /* the edges of buttons and boxes */
+    --dwe-hover: rgba(232, 234, 240, 0.07);    /* a wash over a quiet thing under the pointer */
+    --dwe-scroll: #363d4d;              /* scrollbars */
+    --dwe-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);    /* under things that float over the page */
+
+    /* Words */
+    --dwe-text: #e8eaf0;
+    --dwe-muted: #9aa2b2;               /* notes, labels, what matters less */
+    --dwe-faint: #697182;               /* hints inside empty boxes, the marks between crumbs */
+
+    /* Signals */
+    --dwe-danger: #ff7b7b;              /* deleting, stopping, something went wrong: as words and edges */
+    --dwe-danger-fill: #d9434b;         /* a delete button under the pointer */
+    --dwe-on-danger: #ffffff;
+    --dwe-danger-soft: rgba(255, 107, 107, 0.1);
+    --dwe-danger-line: rgba(255, 107, 107, 0.4);
+    --dwe-good: #62cf91;                /* saved, working */
+
+    /* Reading */
+    --dwe-code: rgba(232, 234, 240, 0.08);     /* behind code and file names */
+    --dwe-em: currentColor;             /* *leaning words* in a message: the colour of the words round them */
+
+    /* Cast Chat. These are the colours of the look Dazia made for DES's chat, as they were there. */
+    --dwe-cc-narrator: #999999;         /* narration */
+    --dwe-cc-unknown: #aaaaaa;          /* a speaker nobody could name */
+    --dwe-cc-accent: #e94560;           /* the player's edge and name, the tint on narration */
+    --dwe-cc-edge: rgba(255, 255, 255, 0.15);       /* the edge of a line whose speaker has no colour */
+    --dwe-cc-pic: rgba(255, 255, 255, 0.05);        /* behind a speaker's picture */
+    --dwe-cc-letter: #aaaaaa;           /* the letter that stands in for a missing picture */
+    --dwe-cc-divide: rgba(255, 255, 255, 0.04);     /* the line between one speaker and the next, and a card's edge */
+    --dwe-cc-card: rgba(255, 255, 255, 0.03);       /* a card */
+    --dwe-cc-tag: rgba(255, 255, 255, 0.06);        /* the "Speaking" tag on a card */
+    --dwe-cc-tag-text: #888888;
+
+    /* Shape and type. Not colours, but a theme may want its own. */
+    --dwe-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --dwe-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --dwe-radius: 12px;                 /* cards and panels */
+    --dwe-radius-small: 8px;            /* buttons and boxes */
+}
+
+/* ── Accents ───────────────────────────────────────────────────────────────
+   The accent is the one colour that says "this is the thing to press" or
+   "this is the one chosen". Each block sets the same variables:
+
+     --dwe-accent             as words, edges and rings
+     --dwe-accent-fill        as the fill of the main button
+     --dwe-accent-fill-hover  that fill under the pointer
+     --dwe-on-accent          words on that fill
+     --dwe-accent-soft        a wash behind a chosen thing, the glow round a box being typed in
+     --dwe-brand-shade        the dark side of the little world in the top bar
+     --dwe-selection          behind words picked out with the pointer
+     --dwe-quote              "spoken words" in a line nobody was named for
+
+   The last part of each selector lets one thing on a screen wear an accent
+   of its own, whatever the page wears: the choices in Settings do.
+   A new accent is a block here and a line in src/accent.js. */
+
+/* Gold: what the app wears unless another is chosen */
+#dwe-root, #dwe-back, #dwe-d, #dwe-root [data-dwe-accent="gold"] {
+    --dwe-accent: #e6b450;
+    --dwe-accent-fill: #e6b450;
+    --dwe-accent-fill-hover: #f0c66e;
+    --dwe-on-accent: #1a1406;
+    --dwe-accent-soft: rgba(230, 180, 80, 0.12);
+    --dwe-brand-shade: #b7862a;
+    --dwe-selection: rgba(230, 180, 80, 0.3);
+    --dwe-quote: #e6b450;
+}
+
+/* Crimson: the red of Cast Chat's own edge */
+[data-dwe-accent="crimson"] #dwe-root, [data-dwe-accent="crimson"] #dwe-back, [data-dwe-accent="crimson"] #dwe-d, #dwe-root [data-dwe-accent="crimson"] {
+    --dwe-accent: #f0607a;
+    --dwe-accent-fill: #e94560;
+    --dwe-accent-fill-hover: #f0607a;
+    --dwe-on-accent: #ffffff;
+    --dwe-accent-soft: rgba(233, 69, 96, 0.14);
+    --dwe-brand-shade: #b02a44;
+    --dwe-selection: rgba(233, 69, 96, 0.3);
+    --dwe-quote: #f0607a;
+}
+
+/* Violet-blue */
+[data-dwe-accent="violet"] #dwe-root, [data-dwe-accent="violet"] #dwe-back, [data-dwe-accent="violet"] #dwe-d, #dwe-root [data-dwe-accent="violet"] {
+    --dwe-accent: #8f98ff;
+    --dwe-accent-fill: #7c86f8;
+    --dwe-accent-fill-hover: #949dff;
+    --dwe-on-accent: #0c0e1e;
+    --dwe-accent-soft: rgba(124, 134, 248, 0.14);
+    --dwe-brand-shade: #4f58c4;
+    --dwe-selection: rgba(124, 134, 248, 0.32);
+    --dwe-quote: #8f98ff;
+}

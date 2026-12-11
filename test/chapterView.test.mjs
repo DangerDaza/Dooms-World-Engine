@@ -402,7 +402,8 @@ test('chapter view: speakers by name or by colour, swapped from the options', { 
         await page.check('input[name=marking][value=names]');
         await page.waitForFunction(() => /say tag/.test(prompts['dwe-speech'].text));
         assert.equal(await page.evaluate(() => settings.doomsWorldEngine.marking), 'names');
-        assert.deepEqual(await lines(page), [['Mara', '"Good."', '#e0707c'], ['Unknown', '"Sit."', '#22aa66']], 'lines marked by colour still show; without the colour list a known colour is not matched');
+        await page.waitForFunction(() => document.querySelector('.dwe-ch-messages > .dwe-msg:last-child .dwe-say .dwe-row-name').textContent === 'Unknown');    // the view draws the change on its next frame: wait for it, not for luck
+        assert.deepEqual(await lines(page), [['Unknown', '"Good."', '#e0707c'], ['Unknown', '"Sit."', '#22aa66']], 'lines marked by colour still show; without the colour list a known colour is not matched');
         assert.deepEqual(t.errors, []);
     } finally {
         await t.close();

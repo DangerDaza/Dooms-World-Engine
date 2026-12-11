@@ -108,7 +108,7 @@ test('the Settings controller switches the D button and moves it across, with or
         assert.equal(drawn, 4, 'the screen is drawn again each time');
     }
     const without = makeSettings({ replies: null });
-    assert.equal(without.view().dButton, null);
+    assert.equal('dButton' in without.view(), false, 'no button: nothing about it in what the screen is given');
     assert.equal(without.click('d-toggle', () => {}), false, 'no button: the press is someone else\'s');
     assert.equal(without.click('d-side', () => {}), false);
 });

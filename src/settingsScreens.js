@@ -2,8 +2,9 @@
  * The Settings screen. Pure: data in, markup out.
  *
  * view: { replies: { keep: { on, state }, awake: { on, supported } } | null, checking,
- *         setup: { place, command, canCopy, copied } | null,
- *         dButton: { on, side } | null }
+ *         setup: { place, command, canCopy, copied } | null }
+ * and view.accent: { chosen, choices: [{ id, name }] }, when there is an accent to choose
+ * and view.dButton: { on, side }, when there is a D button
  */
 
 import { esc } from './html.js';
@@ -103,6 +104,19 @@ function dButtonBlock({ on, side }) {
     </section>`;
 }
 
+/** The accent colour. Each choice wears its own accent (data-dwe-accent; theme.css), so it shows the colour it would give. */
+function accentBlock({ chosen, choices }) {
+    const buttons = choices.map((c) => {
+        const here = c.id === chosen;
+        return `<button type="button" class="dwe-accent-choice${here ? ' dwe-accent-here' : ''}" data-action="accent-${esc(c.id)}" data-dwe-accent="${esc(c.id)}" aria-pressed="${here}"><span class="dwe-accent-sample" aria-hidden="true">Aa</span><span class="dwe-accent-name">${esc(c.name)}</span></button>`;
+    }).join('');
+    return `<section class="dwe-setting">
+        <h2 class="dwe-h2">Accent colour</h2>
+        <p class="dwe-setting-about">The colour of the main buttons and highlights. It changes as soon as you pick one, and is remembered.</p>
+        <div class="dwe-accent-choices" role="group" aria-label="Accent colour">${buttons}</div>
+    </section>`;
+}
+
 export function renderSettings(view, { tabs, header }) {
     const replies = view && view.replies;
     const dButton = view && view.dButton;
@@ -110,5 +124,6 @@ export function renderSettings(view, { tabs, header }) {
         ? keepBlock(replies.keep, Boolean(view.checking), view.setup || null) + awakeBlock(replies.awake)
         : '<p class="dwe-empty">These settings are only there inside SillyTavern.</p>')
         + (dButton ? dButtonBlock(dButton) : '');
-    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${body}</main>`;
+    const look = view && view.accent ? accentBlock(view.accent) : '';
+    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${body}</main>`;
 }
