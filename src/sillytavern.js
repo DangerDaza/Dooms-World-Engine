@@ -1,6 +1,7 @@
 /**
  * Everything Dooms World Engine asks of SillyTavern, in one place: the
- * hidden stage card, chapter chats, the player's name and the prompts.
+ * hidden stage card, chapter chats, the player's name, the prompts and
+ * its lorebooks.
  * The rest of the code gets this object and never touches SillyTavern.
  */
 
@@ -85,6 +86,38 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
             if (!res.ok) throw new Error(`Listing sprites answered ${res.status}`);
             const list = await res.json();
             return (Array.isArray(list) ? list : []).filter(s => s && typeof s.label === 'string' && typeof s.path === 'string').map(s => ({ label: s.label, address: s.path }));
+        },
+
+        /** Whether this SillyTavern lets an extension add lorebook entries before it scans for a reply (1.13.2 and newer). */
+        takesLoreEntries: () => Boolean((ctx().eventTypes || {}).WORLDINFO_ENTRIES_LOADED),
+
+        /**
+         * Calls fn with the lorebook entries SillyTavern has gathered, each
+         * time it is about to scan them; fn may add to the lists and
+         * SillyTavern waits for it. Answers false when this SillyTavern has
+         * no such moment.
+         */
+        onLoreEntriesLoaded(fn) {
+            const c = ctx();
+            const type = (c.eventTypes || {}).WORLDINFO_ENTRIES_LOADED;
+            if (!type) return false;
+            c.eventSource.on(type, fn);
+            return true;
+        },
+
+        /** The names of SillyTavern's own lorebooks (World Info files). */
+        async lorebookNames() {
+            const c = ctx();
+            if (typeof c.getWorldInfoNames === 'function') return c.getWorldInfoNames();
+            const data = await (await post('/api/settings/get', {})).json();
+            return Array.isArray(data && data.world_names) ? data.world_names : [];
+        },
+
+        /** One of SillyTavern's own lorebooks as its file holds it, or null. Only ever read. */
+        async readLorebook(name) {
+            const c = ctx();
+            if (typeof c.loadWorldInfo === 'function') return (await c.loadWorldInfo(name)) || null;
+            return (await post('/api/worldinfo/get', { name })).json();
         },
 
         onChatChanged(fn) { const c = ctx(); c.eventSource.on(c.eventTypes.CHAT_CHANGED, fn); },

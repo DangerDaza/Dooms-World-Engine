@@ -9,6 +9,7 @@
 
 import { normalizeVoice } from './voices.js';
 import { normalizeAttributes, normalizeSheet, pruneSheet } from './stats.js';
+import { bookIds } from './model.js';
 
 export const KINDS = Object.freeze(['player', 'npc']);
 export const LIBRARY_FILE = 'dwe-characters.json';
@@ -132,6 +133,7 @@ export function normalizeCharacter(raw) {
         expressions: normalizeExpressions(raw.expressions, raw.id),
         voice: normalizeVoice(raw.voice),
         stats: normalizeSheet(raw.stats),
+        lorebooks: bookIds(raw.lorebooks),    // their own books, used in any chapter they play in
         imported: normalizeImported(raw.imported),
         createdAt: time(raw.createdAt),
         updatedAt: time(raw.updatedAt),
