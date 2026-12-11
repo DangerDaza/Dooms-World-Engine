@@ -68,12 +68,21 @@ test('cut the connection again and again, and SillyTavern still gets every byte 
     const st = await startStandIn();
     try {
         let back = 0;
-        const { keeper } = keeperFor(st, { notify: { back() { back += 1; } } });
+        let down = false;       // the phone is locked: nothing of the page's gets out
+        const real = pageFetch(st);
+        const fetchFn = (input, init) => (down ? Promise.reject(new TypeError('Load failed')) : real(input, init));
+        const keeper = makeKeeper({ fetchFn, headers: () => ({ ...HEADERS }), wait: (ms) => sleep(ms / 10), log: quiet, notify: { back() { back += 1; } } });
         const res = await ask(keeper, { stream: true, words: WORDS, gap: 20 });
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let text = decoder.decode((await reader.read()).value, { stream: true });
-        const cutter = setInterval(() => st.cut(), 60);     // the phone locks, and locks, and locks
+        // Locked for a while, long enough for the reply to get ahead of the page.
+        down = true;
+        st.cut();
+        await sleep(120);
+        assert.equal(st.calls[0].aborted, false, 'the reply went on without the page');
+        down = false;
+        const cutter = setInterval(() => st.cut(), 60);     // and then it locks, and locks, and locks
         for (;;) {
             const part = await reader.read();
             if (part.done) break;

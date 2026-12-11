@@ -73,7 +73,7 @@ async function startSillyTavern() {
         assert.match(out, /\[Dooms World Engine\] server plugin ready/, 'SillyTavern loaded the plugin');
         const ext = path.join(home, 'data', 'default-user', 'extensions', 'Dooms-World-Engine');
         await mkdir(ext, { recursive: true });
-        for (const name of ['index.js', 'manifest.json', 'style.css', 'src']) await cp(path.join(ROOT, name), path.join(ext, name), { recursive: true });
+        for (const name of ['index.js', 'manifest.json', 'style.css', 'chapter.css', 'src']) await cp(path.join(ROOT, name), path.join(ext, name), { recursive: true });
     } catch (err) { await stop(); throw err; }
     return { port, stop, output: () => out };
 }
@@ -306,6 +306,47 @@ test('in a real SillyTavern: replies keep going when the page goes away', { skip
             assert.match(await page.textContent('.dwe-setting-status'), /Switched off/);
             assert.deepEqual(await page.evaluate(() => SillyTavern.getContext().extensionSettings.doomsWorldEngine.replies), { keep: false, awake: true });
             await page.click('[data-action="keep-toggle"]');
+            assert.deepEqual(page.errors, [], 'no page errors');
+        });
+
+        await t.test('inside a chapter, in Cast Chat: the page frozen and the connection lost mid-reply, and the chapter view shows the whole reply', async () => {
+            // Through the app's own screens: a player character, a world, a campaign, a story, and a started chapter.
+            const R = '#dwe-root ';
+            await page.click(`${R}.dwe-tab:has-text("Characters")`);
+            await page.click(`${R}>> text=+ New player character`);
+            await page.fill(`${R}.dwe-input`, 'Jack');
+            await page.keyboard.press('Enter');
+            await page.waitForSelector(`${R}form.dwe-sheet`);
+            await page.click(`${R}.dwe-crumb:has-text("Characters")`);
+            await page.click(`${R}.dwe-tab:has-text("Worlds")`);
+            for (const [button, name] of [['+ New world', 'Night City'], ['+ New campaign', 'Escrow'], ['+ New story', 'Jack']]) {
+                await page.click(`${R}>> text=${button}`);
+                await page.fill(`${R}.dwe-input`, name);
+                await page.keyboard.press('Enter');
+                await page.click(`${R}.dwe-item-open:has-text("${name}")`);
+            }
+            await page.click(`${R}>> text=+ Start chapter`);
+            await page.waitForSelector('form[data-action=chapter-start]');
+            await page.fill('input[name=title]', 'The deal');
+            await page.fill('textarea[name=opening]', 'The rain has not stopped in nine days.');
+            await page.click(`${R}>> text=Start chapter`);
+            await page.waitForSelector('.dwe-chapter', { timeout: 30000 });
+
+            model.reset();
+            const start = await page.evaluate(() => SillyTavern.getContext().chat.length);
+            await page.fill('.dwe-ch-box', 'I knock.');
+            await page.click('.dwe-ch-send');
+            await page.waitForFunction((start) => { const m = SillyTavern.getContext().chat[start + 1]; return m && !m.is_user && m.mes.includes('w8'); }, start, { timeout: 30000 });
+            await frozen(page, true);
+            await network(page, false);
+            await sleep(3000);
+            await network(page, true);
+            await frozen(page, false);
+            await page.waitForFunction(() => document.body.dataset.generating !== 'true' && !document.querySelector('.dwe-ch-busy') && !document.querySelector('.dwe-ch-send').hidden, null, { timeout: 60000 });
+            assert.equal(await page.evaluate((start) => SillyTavern.getContext().chat[start + 1].mes, start), model.full, 'SillyTavern has the whole reply');
+            assert.deepEqual(model.saw(), ['stream:finished'], 'asked for once, never stopped');
+            const shown = await page.evaluate(() => document.querySelector('.dwe-ch-messages > .dwe-msg:last-child').textContent.replace(/\s+/g, ' '));
+            assert.ok(shown.includes(model.full), `the chapter view drew it to its end: ${shown.slice(-80)}`);
             assert.deepEqual(page.errors, [], 'no page errors');
         });
     } finally {
