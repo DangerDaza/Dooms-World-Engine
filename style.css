@@ -188,6 +188,8 @@ body.dwe-open [data-dwe-hidden] { display: none !important; }
 .dwe-setting-good::before { content: "✓ "; font-weight: 700; }
 .dwe-steps { margin: 0 0 10px; padding-left: 22px; line-height: 1.6; }
 .dwe-steps li { margin-bottom: 6px; }
+.dwe-setting .dwe-command { display: inline-block; margin: 6px 6px 6px 0; padding: 6px 8px; }
+.dwe-setting .dwe-more { margin: 0 0 12px; }
 .dwe-setting code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; padding: 1px 5px; border-radius: 4px; background: rgba(127, 127, 127, 0.18); overflow-wrap: anywhere; }
 /* Lorebooks: linked books as chips, an entry's extra settings, the import's list */
 .dwe-links { margin: 4px 0 8px; display: grid; gap: 8px; justify-items: start; }

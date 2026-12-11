@@ -54,6 +54,10 @@ export function pageOf(win) {
             } catch { return ''; }
         },
         typing: () => { const box = doc.getElementById('send_textarea'); return Boolean(box && box.value); },
+        /** Puts text on the clipboard; null where the browser doesn't allow a page to (plain http from another device). */
+        copy: win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function'
+            ? (text) => win.navigator.clipboard.writeText(text)
+            : null,
     };
 }
 

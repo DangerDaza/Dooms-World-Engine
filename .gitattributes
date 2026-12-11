@@ -1,0 +1,2 @@
+# The Windows setup file must keep its Windows line endings however the repository is fetched.
+server-plugin/*.bat -text

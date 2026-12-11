@@ -522,6 +522,7 @@ test('settings: replies when the phone locks, without the server part and switch
         const text = await page.textContent('#dwe-root');
         assert.match(text, /enableServerPlugins: true/);
         assert.match(text, /server-plugin\/dooms-world-engine\.mjs/);
+        assert.match(text, /double-click setup-windows\.bat/, 'the setup is one file to run');
         assert.match(text, /Screen awake/);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'fits a phone\'s width');
 
