@@ -10,6 +10,7 @@
  */
 
 import { normalizeWorld, indexEntryOf } from './model.js';
+import { normalizeLibrary, emptyLibrary, LIBRARY_FILE } from './library.js';
 
 export const SETTINGS_KEY = 'doomsWorldEngine';
 export const fileNameOf = (worldId) => `dwe-world-${worldId}.json`;
@@ -84,6 +85,34 @@ export function makeStore(disk, settings) {
     };
 }
 
+/**
+ * The character library: one file. A missing file is an empty library; an
+ * unreadable one is an error, so a bad read never gets saved over the
+ * real library.
+ */
+export function makeLibraryStore(disk) {
+    let cached = null;
+    return {
+        async load() {
+            if (cached) return cached;
+            const raw = await disk.read(LIBRARY_FILE);
+            if (raw == null) { cached = emptyLibrary(); return cached; }
+            let parsed;
+            try { parsed = JSON.parse(raw); } catch { throw new Error('The character library file could not be read'); }
+            cached = normalizeLibrary(parsed);
+            return cached;
+        },
+        async save(library) {
+            const clean = normalizeLibrary(library);
+            await disk.write(LIBRARY_FILE, JSON.stringify(clean, null, 2));
+            cached = clean;
+            return clean;
+        },
+        async savePortrait(name, base64) { await disk.writeBase64(name, base64); },
+        async removeFile(name) { if (name) await disk.remove(name); },
+    };
+}
+
 /** A disk in memory, for tests. */
 export function makeMemoryDisk(files = {}) {
     const data = new Map(Object.entries(files));
@@ -91,6 +120,7 @@ export function makeMemoryDisk(files = {}) {
         files: data,
         async read(name) { return data.has(name) ? data.get(name) : null; },
         async write(name, text) { data.set(name, text); },
+        async writeBase64(name, base64) { data.set(name, `base64:${base64}`); },
         async remove(name) { data.delete(name); },
     };
 }
@@ -122,6 +152,9 @@ export function makeSillyTavernDisk(headers, fetchFn = (...a) => fetch(...a)) {
         },
         async write(name, textValue) {
             await post('/api/files/upload', { name, data: toBase64(textValue) });
+        },
+        async writeBase64(name, base64) {
+            await post('/api/files/upload', { name, data: base64 });
         },
         async remove(name) {
             await post('/api/files/delete', { path: `user/files/${name}` });

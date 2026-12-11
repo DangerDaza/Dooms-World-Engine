@@ -160,3 +160,65 @@ test('full-screen app: open, make a world, campaign and story, rename, delete, c
         server.close();
     }
 });
+
+
+test('characters: make one, fill in the sheet, add and change a picture, delete', { skip: !chromium && 'Playwright not installed' }, async () => {
+    const server = await serve();
+    const browser = await chromium.launch();
+    try {
+        const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+        const errors = [];
+        page.on('pageerror', e => errors.push(String(e)));
+        await page.goto(`http://127.0.0.1:${server.address().port}/`);
+        await page.waitForSelector('#dwe-menu-open');
+        await page.click('#dwe-menu-open');
+        await page.click('.dwe-tab:has-text("Characters")');
+        await page.waitForSelector('text=Player characters');
+        await page.click('text=+ New character');
+        await page.fill('.dwe-input', 'Eli Vega');
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('form.dwe-sheet');
+
+        await page.selectOption('select[name=kind]', 'player');
+        await page.fill('input[name=pronouns]', 'he/him');
+        await page.fill('textarea[name=description]', 'A fixer with a long memory.\nSecond line.');
+        await page.click('text=Save');
+        await page.waitForSelector('.dwe-saved');
+        const lib = await page.evaluate(() => JSON.parse(files['dwe-characters.json']));
+        assert.equal(lib.characters[0].kind, 'player');
+        assert.equal(lib.characters[0].description, 'A fixer with a long memory.\nSecond line.');
+
+        const PNG = await page.screenshot({ clip: { x: 0, y: 0, width: 8, height: 8 } });
+        // a file that isn't a picture is turned down with a plain message
+        await page.setInputFiles('input[data-action=char-portrait]', { name: 'notes.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') });
+        await page.waitForSelector('text=That picture could not be read');
+        await page.setInputFiles('input[data-action=char-portrait]', { name: 'eli.png', mimeType: 'image/png', buffer: PNG });
+        await page.waitForSelector('img.dwe-portrait');
+        const first = await page.evaluate(() => JSON.parse(files['dwe-characters.json']).characters[0].portrait);
+        assert.match(first, /^dwe-portrait-char_[a-z0-9]+-\d+\.(webp|png)$/);
+        assert.ok(await page.evaluate((f) => f in files, first), 'the picture is its own file');
+
+        await page.waitForTimeout(5);
+        await page.setInputFiles('input[data-action=char-portrait]', { name: 'eli2.png', mimeType: 'image/png', buffer: PNG });
+        await page.waitForFunction((f) => JSON.parse(files['dwe-characters.json']).characters[0].portrait !== f, first);
+        await page.waitForFunction((f) => !(f in files), first);
+
+        await page.screenshot({ path: path.join(ROOT, 'test', 'out-character.png') });
+        await page.click('.dwe-crumb:has-text("Characters")');
+        await page.waitForSelector('text=Eli Vega');
+        await page.setViewportSize({ width: 390, height: 800 });
+        await page.screenshot({ path: path.join(ROOT, 'test', 'out-characters-phone.png') });
+        await page.setViewportSize({ width: 1280, height: 800 });
+        assert.match(await page.textContent('#dwe-root'), /he\/him · A fixer with a long memory\./);
+
+        await page.click('text=Eli Vega');
+        await page.click('text=Delete character');
+        await page.click('.dwe-btn-danger');
+        await page.waitForSelector('text=None yet.');
+        assert.equal(await page.evaluate(() => Object.keys(files).filter(f => f.startsWith('dwe-portrait-')).length), 0, 'its picture goes too');
+        assert.deepEqual(errors, []);
+    } finally {
+        await browser.close();
+        server.close();
+    }
+});

@@ -14,9 +14,11 @@ Dooms World Engine decides how you find and enter a chat.
 
 ## Status
 
-Step 1: the full-screen view and the World > Campaign > Story > Chapter
-screens, with worlds kept in Dooms World Engine's own storage. Playing a
-chapter comes in step 2.
+- Step 1: the full-screen view and the World > Campaign > Story > Chapter
+  screens, with worlds kept in Dooms World Engine's own storage.
+- Step 2a: the character library (Characters tab): player characters and
+  NPCs with a picture, pronouns, dialogue colour and description.
+- Next: starting and playing a chapter.
 
 ## Install
 

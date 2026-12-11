@@ -13,9 +13,10 @@
  */
 
 import { displayName, findCampaign, findStory } from './model.js';
+import { esc } from './html.js';
+import { renderCharacterList, renderCharacterPage } from './characterScreens.js';
 
-const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, ch => ESC[ch]);
+export { esc };
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -28,14 +29,27 @@ function when(ms, now) {
     return new Date(ms).toLocaleDateString();
 }
 
+/** A breadcrumb from [{ label, to }]; the last part is where you are. */
+function crumbList(parts) {
+    return `<nav class="dwe-crumbs" aria-label="Where you are">${parts.map((p, i) => (i === parts.length - 1
+        ? `<span class="dwe-crumb dwe-crumb-here" aria-current="page">${esc(p.label)}</span>`
+        : `<button type="button" class="dwe-crumb" data-action="go" data-route="${esc(JSON.stringify(p.to))}">${esc(p.label)}</button><span class="dwe-crumb-sep" aria-hidden="true">›</span>`)).join('')}</nav>`;
+}
+
 function crumbs(route, world, campaign, story) {
     const parts = [{ label: 'Worlds', to: { level: 'worlds' } }];
     if (world) parts.push({ label: displayName(world, 'Untitled world'), to: { level: 'world', worldId: world.id } });
     if (campaign) parts.push({ label: displayName(campaign, 'Untitled campaign'), to: { level: 'campaign', worldId: world.id, campaignId: campaign.id } });
     if (story) parts.push({ label: displayName(story, 'Untitled story'), to: { level: 'story', worldId: world.id, campaignId: campaign.id, storyId: story.id } });
-    return `<nav class="dwe-crumbs" aria-label="Where you are">${parts.map((p, i) => (i === parts.length - 1
-        ? `<span class="dwe-crumb dwe-crumb-here" aria-current="page">${esc(p.label)}</span>`
-        : `<button type="button" class="dwe-crumb" data-action="go" data-route="${esc(JSON.stringify(p.to))}">${esc(p.label)}</button><span class="dwe-crumb-sep" aria-hidden="true">›</span>`)).join('')}</nav>`;
+    return crumbList(parts);
+}
+
+/** The two top-level tabs, in place of a breadcrumb on the top screens. */
+function tabs(here) {
+    const tab = (level, label) => (level === here
+        ? `<span class="dwe-tab dwe-tab-here" aria-current="page">${label}</span>`
+        : `<button type="button" class="dwe-tab" data-action="go" data-route="${esc(JSON.stringify({ level }))}">${label}</button>`);
+    return `<nav class="dwe-tabs" aria-label="Sections">${tab('worlds', 'Worlds')}${tab('characters', 'Characters')}</nav>`;
 }
 
 function header(title, sub, crumbHtml) {
@@ -86,7 +100,7 @@ export function renderWorlds(worlds, ui, now = Date.now()) {
         meta: [plural(w.campaigns, 'campaign'), plural(w.stories, 'story', 'stories'), plural(w.chapters, 'chapter'), when(w.updatedAt, now) && `changed ${when(w.updatedAt, now)}`].filter(Boolean).join(' · '),
         open: { level: 'world', worldId: w.id },
     }));
-    return `${header('Worlds', 'Each world holds its campaigns, their stories and their chapters.', crumbs({ level: 'worlds' }))}
+    return `${header('Worlds', 'Each world holds its campaigns, their stories and their chapters.', tabs('worlds'))}
         <main class="dwe-body">${errorLine(ui)}${list(rows, 'No worlds yet. Make your first one.')}${addRow(ui, 'world')}</main>`;
 }
 
@@ -127,9 +141,14 @@ export function renderStory(world, campaign, story, ui) {
  * The whole screen for a route. `world` is the loaded world for any level
  * below Worlds (null while it loads or when it can't be read).
  */
-export function renderScreen(route, { worlds = [], world = null, ui = {}, now = Date.now() } = {}) {
+export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, now = Date.now() } = {}) {
     const u = { adding: false, renaming: '', confirming: '', error: '', ...ui };
     if (route.level === 'worlds') return renderWorlds(worlds, u, now);
+    if (route.level === 'characters' || route.level === 'character') {
+        if (!library) return `${header('Characters', '', tabs('characters'))}<main class="dwe-body">${u.error ? errorLine(u) : '<p class="dwe-empty">Loading…</p>'}</main>`;
+        const parts = { tabs, header, addRow, errorLine, crumbs: crumbList };
+        return route.level === 'characters' ? renderCharacterList(library, u, parts) : renderCharacterPage(library, route.characterId, u, parts);
+    }
     if (!world) {
         return `${header('World', '', crumbs({}))}<main class="dwe-body">${u.error ? errorLine(u) : '<p class="dwe-empty">Loading…</p>'}</main>`;
     }

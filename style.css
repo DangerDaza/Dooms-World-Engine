@@ -81,3 +81,31 @@ body.dwe-open [data-dwe-hidden] { display: none !important; }
     #dwe-root { animation: dwe-in 0.15s ease-out; }
     @keyframes dwe-in { from { opacity: 0; } to { opacity: 1; } }
 }
+
+/* Tabs on the top screens */
+.dwe-tabs { display: flex; gap: 4px; flex: 1; }
+.dwe-tab { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--dwe-muted); padding: 8px 12px; cursor: pointer; font: inherit; }
+.dwe-tab:hover, .dwe-tab:focus-visible { color: var(--dwe-text); }
+.dwe-tab-here { color: var(--dwe-text); border-bottom-color: var(--dwe-accent); cursor: default; }
+
+/* Characters */
+.dwe-item-row { flex-direction: row; align-items: center; gap: 12px; }
+.dwe-item-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dwe-avatar, .dwe-portrait { flex: none; object-fit: cover; border-radius: 50%; border: 2px solid var(--dwe-char, var(--dwe-line)); background: color-mix(in srgb, var(--dwe-text) 8%, transparent); }
+.dwe-avatar { width: 44px; height: 44px; }
+.dwe-portrait { width: 140px; height: 140px; border-radius: 14px; }
+.dwe-avatar-empty { display: inline-flex; align-items: center; justify-content: center; font-weight: 600; color: var(--dwe-char, var(--dwe-muted)); }
+.dwe-portrait.dwe-avatar-empty { font-size: 3em; }
+.dwe-sheet { display: grid; gap: 14px; }
+.dwe-portrait-block { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.dwe-portrait-tools { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.dwe-file { display: inline-flex; align-items: center; }
+.dwe-field { display: grid; gap: 4px; flex: 1 1 160px; }
+.dwe-field > span { color: var(--dwe-muted); font-size: 0.9em; }
+.dwe-field-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.dwe-field-color { flex: 0 1 140px; }
+.dwe-field-color input { padding: 2px; height: 40px; }
+.dwe-textarea { resize: vertical; min-height: 140px; line-height: 1.45; }
+.dwe-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dwe-spacer { flex: 1; }
+.dwe-saved { color: var(--dwe-accent); font-size: 0.9em; }
