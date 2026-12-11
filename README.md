@@ -56,11 +56,19 @@ Dooms World Engine decides how you find and enter a chat.
   `theme.css`, so further themes can be added later as one block each.
   **Settings > Accent colour** swaps the colour of the main buttons and
   highlights between gold, crimson and violet-blue.
+- The D button: a small D at the edge of the screen, over SillyTavern's own
+  screen and over Dooms World Engine. Tap it to open Dooms World Engine, or
+  to go straight to the Workshop (the Characters screens) or to Settings;
+  from either it leads back to the chapter you were in. On a phone it is a
+  slim tab on the edge, so it covers the margin and not the words. Drag it
+  up, down or to the other side and it stays there on that device. Settings
+  can switch it off, or move it to the other edge without a drag.
 
 ## Install
 
 SillyTavern > Extensions > Install extension, with this repository's URL.
-Open it from the Extensions menu (the magic wand): **Dooms World Engine**.
+Open it with the D at the edge of the screen, or from the Extensions menu
+(the magic wand): **Dooms World Engine**.
 
 ## Replies that keep going when the phone locks
 

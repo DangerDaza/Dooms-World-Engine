@@ -298,3 +298,57 @@ select.dwe-input { appearance: none; padding-right: 34px; background-image: line
 
 /* The stage card hosts every chapter's chat; it stays out of SillyTavern's character list */
 #rm_print_characters_block .character_select:has(img[src*="dooms-world-engine-stage"]) { display: none !important; }
+
+/* The D button (src/dButton.js): floats at an edge of the screen, over SillyTavern's own screen and over the app.
+   It is outside #dwe-root, so theme.css sets its variables on #dwe-d as well.
+   Its place is --dwe-d-y, a part (0 to 1) of the way down it can travel, on the side data-side names. On a wide
+   screen it is a round button in the margin; on a narrow one, where words run to the edge, a slim tab on the edge itself. */
+#dwe-d {
+    --dwe-d-w: 40px;      /* what a finger can hit */
+    --dwe-d-h: 40px;
+    --dwe-d-face: 40px;   /* what is seen of it */
+    --dwe-d-gap: 18px;    /* off the edge, clear of a scrollbar */
+    --dwe-d-y: 0.2;       /* how far down; src/dButton.js writes the real one on the element */
+    position: fixed;
+    z-index: 1000;    /* over SillyTavern's chat and message box, under its drawers, menus and top bar */
+    top: calc(max(6px, env(safe-area-inset-top)) + var(--dwe-d-y) * (100vh - var(--dwe-d-h) - max(6px, env(safe-area-inset-top)) - max(6px, env(safe-area-inset-bottom))));
+    top: calc(max(6px, env(safe-area-inset-top)) + var(--dwe-d-y) * (100dvh - var(--dwe-d-h) - max(6px, env(safe-area-inset-top)) - max(6px, env(safe-area-inset-bottom))));
+    width: var(--dwe-d-w);
+    height: var(--dwe-d-h);
+    font-family: var(--dwe-font);
+    font-size: var(--mainFontSize, 15px);
+    line-height: 1.3;
+    text-align: left;
+    text-shadow: none;
+}
+body.dwe-open #dwe-d { z-index: 3010; }    /* over the app */
+#dwe-d[hidden] { display: none; }
+#dwe-d[data-side="left"] { left: max(var(--dwe-d-gap), env(safe-area-inset-left)); }
+#dwe-d[data-side="right"] { right: max(var(--dwe-d-gap), env(safe-area-inset-right)); }
+#dwe-d[data-dragging] { right: auto; }    /* while it is dragged its left and top are written on it */
+#dwe-d *, #dwe-d *::before, #dwe-d *::after { box-sizing: border-box; text-shadow: none; }
+.dwe-d-button { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; margin: 0; padding: 0; background: none; border: 0; color: var(--dwe-accent); font: inherit; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.dwe-d-button:focus-visible { outline: none; }
+.dwe-d-face { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: var(--dwe-raised); border: 1.5px solid var(--dwe-accent); border-radius: 50%; box-shadow: var(--dwe-shadow); font-size: 17px; font-weight: 800; line-height: 1; opacity: 0.65; transition: opacity 0.15s; }
+.dwe-d-button:focus-visible .dwe-d-face, #dwe-d[data-open] .dwe-d-face, #dwe-d[data-dragging] .dwe-d-face { opacity: 1; }
+@media (hover: hover) { .dwe-d-button:hover .dwe-d-face { opacity: 1; } }    /* only where a pointer can hover: on a touch screen it would stay lit after a tap */
+.dwe-d-button:focus-visible .dwe-d-face { outline: 2px solid var(--dwe-accent); outline-offset: 2px; }
+#dwe-d[data-dragging] .dwe-d-button { cursor: grabbing; }
+.dwe-d-menu { position: absolute; top: 0; display: grid; gap: 2px; width: max-content; min-width: 190px; max-width: calc(100vw - var(--dwe-d-face) - var(--dwe-d-gap) - 24px); padding: 6px; background: var(--dwe-surface); border: 1px solid var(--dwe-line-strong); border-radius: var(--dwe-radius); box-shadow: var(--dwe-shadow); }
+.dwe-d-menu[hidden] { display: none; }
+#dwe-d[data-side="left"] .dwe-d-menu { left: calc(var(--dwe-d-face) + 8px); }
+#dwe-d[data-side="right"] .dwe-d-menu { right: calc(var(--dwe-d-face) + 8px); }
+#dwe-d[data-drop="up"] .dwe-d-menu { top: auto; bottom: 0; }
+.dwe-d-item { display: flex; align-items: center; min-height: 44px; margin: 0; padding: 8px 14px; background: none; border: 0; border-radius: var(--dwe-radius-small); color: var(--dwe-text); font: inherit; text-align: left; cursor: pointer; }
+.dwe-d-item:hover, .dwe-d-item:focus-visible { background: var(--dwe-hover); outline: none; }
+.dwe-d-item:focus-visible { box-shadow: inset 0 0 0 2px var(--dwe-accent); }
+@media (max-width: 960px) {
+    /* Words run close to the edge here, so the button is a slim tab on the edge itself and covers only the margin. The room a finger can hit stays as wide. */
+    #dwe-d { --dwe-d-h: 52px; --dwe-d-face: 24px; --dwe-d-gap: 0px; }
+    .dwe-d-face { width: var(--dwe-d-face); font-size: 15px; opacity: 0.8; }
+    #dwe-d[data-side="left"] .dwe-d-button { justify-content: flex-start; }
+    #dwe-d[data-side="left"] .dwe-d-face { border-left: 0; border-radius: 0 12px 12px 0; }
+    #dwe-d[data-side="right"] .dwe-d-button { justify-content: flex-end; }
+    #dwe-d[data-side="right"] .dwe-d-face { border-right: 0; border-radius: 12px 0 0 12px; }
+    #dwe-d[data-dragging] .dwe-d-face { border: 1.5px solid var(--dwe-accent); border-radius: 12px; }    /* lifted off the edge while it is carried */
+}
