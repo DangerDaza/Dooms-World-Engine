@@ -8,7 +8,8 @@
  * [campaignId, storyId].
  */
 
-import { bookIds, findCampaign, findStory, normalizeWorld } from './model.js';
+import { bookIds, findCampaign, findStory, normalizeWorld, displayName } from './model.js';
+import { sortedCharacters, updateCharacter } from './library.js';
 
 /** The book ids linked at `path`; [] when nothing is there. */
 export function linkedAt(world, path) {
@@ -66,4 +67,70 @@ export function booksInPlay({ world = null, campaign = null, story = null, playe
     if (story) take(story.lorebooks, 'story');
     for (const p of players) if (p) take(p.lorebooks, 'character');
     return out;
+}
+
+// ─── Every place a book can be attached, for the Lorebooks tab ─────────────
+
+/**
+ * Every place a lorebook can be attached, top down: each world, its
+ * campaigns and their stories, then each character.
+ * [{ key, kind: 'world'|'campaign'|'story'|'character', name, inside, books, route, worldId, path, characterId }]
+ * `key` names the place in a form; `inside` says what holds it ("The Eld",
+ * "The Eld › Bloodwine"); `route` is the screen where it is looked after.
+ */
+export function placesOf(worlds = [], library = null) {
+    const out = [];
+    const byName = (a, b) => (a.name || '').localeCompare(b.name || '') || a.id.localeCompare(b.id);
+    for (const w of worlds.filter(Boolean).slice().sort(byName)) {
+        const worldName = displayName(w, 'Untitled world');
+        out.push({ key: w.id, kind: 'world', name: worldName, inside: '', books: w.lorebooks, route: { level: 'world', worldId: w.id }, worldId: w.id, path: [] });
+        for (const c of w.campaigns) {
+            const campaignName = displayName(c, 'Untitled campaign');
+            out.push({ key: `${w.id}/${c.id}`, kind: 'campaign', name: campaignName, inside: worldName, books: c.lorebooks, route: { level: 'campaign', worldId: w.id, campaignId: c.id }, worldId: w.id, path: [c.id] });
+            for (const s of c.stories) {
+                out.push({ key: `${w.id}/${c.id}/${s.id}`, kind: 'story', name: displayName(s, 'Untitled story'), inside: `${worldName} › ${campaignName}`, books: s.lorebooks, route: { level: 'story', worldId: w.id, campaignId: c.id, storyId: s.id }, worldId: w.id, path: [c.id, s.id] });
+            }
+        }
+    }
+    for (const c of library ? sortedCharacters(library) : []) {
+        out.push({ key: c.id, kind: 'character', name: c.name || 'Unnamed', inside: '', books: c.lorebooks || [], route: { level: 'character', characterId: c.id, tab: 'lorebooks' }, characterId: c.id });
+    }
+    return out;
+}
+
+/** Where each book is attached: a Map from a book's id to its places, in the order of placesOf. */
+export function attachedTo(places) {
+    const out = new Map();
+    for (const p of places) {
+        for (const id of p.books) {
+            if (!out.has(id)) out.set(id, []);
+            out.get(id).push(p);
+        }
+    }
+    return out;
+}
+
+/**
+ * Attaches a book to exactly the places named in `keys` and takes it off
+ * every other place. Only what changed comes back, to be saved:
+ * { worlds: [world], library: library|null }.
+ */
+export function attachBook(worlds, library, bookId, keys, now = Date.now()) {
+    const want = new Set(keys);
+    const withOrWithout = (ids, should) => (should ? [...ids.filter(id => id !== bookId), bookId] : ids.filter(id => id !== bookId));
+    const changed = [];
+    for (const world of worlds.filter(Boolean)) {
+        let next = world;
+        for (const p of placesOf([world])) {
+            const should = want.has(p.key);
+            if (p.books.includes(bookId) !== should) next = setLinked(next, p.path, withOrWithout(linkedAt(next, p.path), should), now);
+        }
+        if (next !== world) changed.push(next);
+    }
+    let lib = library;
+    for (const c of library ? library.characters : []) {
+        const should = want.has(c.id);
+        if ((c.lorebooks || []).includes(bookId) !== should) lib = updateCharacter(lib, c.id, { lorebooks: withOrWithout(c.lorebooks || [], should) }, now);
+    }
+    return { worlds: changed, library: lib !== library ? lib : null };
 }

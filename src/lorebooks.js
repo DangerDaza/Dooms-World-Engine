@@ -240,6 +240,22 @@ export function searchEntries(book, query) {
     });
 }
 
+/** Roughly how many tokens a piece of text costs the AI: about four letters to a token. Only ever shown as "about". */
+export const roughTokens = (textValue) => Math.ceil(String(textValue || '').length / 4);
+
+/** The ways a book's entries can be listed. */
+export const ENTRY_SORTS = Object.freeze(['book', 'title', 'order', 'size']);
+
+/** A book's entries in one of ENTRY_SORTS: as the book keeps them, by title, by their order number, or biggest first. */
+export function sortEntries(entries, sort = 'book') {
+    const at = new Map(entries.map((e, i) => [e.id, i]));
+    const kept = (a, b) => at.get(a.id) - at.get(b.id);
+    if (sort === 'title') return entries.slice().sort((a, b) => entryLabel(a).localeCompare(entryLabel(b)) || kept(a, b));
+    if (sort === 'order') return entries.slice().sort((a, b) => (a.order - b.order) || kept(a, b));
+    if (sort === 'size') return entries.slice().sort((a, b) => (b.content.length - a.content.length) || kept(a, b));
+    return entries;
+}
+
 // ─── The short list ────────────────────────────────────────────────────────
 
 /** What the short list keeps for a book. */

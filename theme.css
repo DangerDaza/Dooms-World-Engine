@@ -60,7 +60,9 @@
     --dwe-on-danger: #ffffff;
     --dwe-danger-soft: rgba(255, 107, 107, 0.1);
     --dwe-danger-line: rgba(255, 107, 107, 0.4);
-    --dwe-good: #62cf91;                /* saved, working */
+    --dwe-good: #62cf91;                /* saved, working, a switch that is on */
+    --dwe-info: #6cb0f5;                /* neither good nor bad, only different: a lorebook entry that is always on */
+    --dwe-knob: #f4f6fa;                /* the knob of an on/off switch */
 
     /* Reading */
     --dwe-code: rgba(232, 234, 240, 0.08);     /* behind code and file names */

@@ -1,0 +1,364 @@
+/**
+ * The Lorebooks tab: the whole library on one screen, as three panels side
+ * by side. The books on the left, each with small tags for where it is
+ * attached; the chosen book's entries in the middle, each with its on/off
+ * switch; the chosen entry on the right, saved as it is typed. A phone
+ * shows one panel at a time, deepest first, with a way back.
+ *
+ * The layout follows the Lore Library of Doom's Enhancement Suite. What a
+ * book is attached to is different here: DES filed books into folders and
+ * switched them on and off in SillyTavern; here a world, a campaign, a
+ * story or a character says which books it uses, and the tags show that.
+ *
+ * Pure: data in, markup out. The pieces a keystroke changes (the rows, the
+ * saved mark, the size) are also exported on their own, so the controller
+ * can put a fresh one in place without redrawing the box being typed in.
+ * Each sits in an element marked data-lore-part.
+ *
+ * lore: see src/lorebookScreens.js, and for this screen
+ *   view: { find, show: 'all'|'used'|'unused', entryFind, sort }
+ *   used: Map<bookId, place[]> | null     where each book is attached (null while the worlds are read)
+ *   places: place[] | null                every place a book can be attached (src/lorebookLinks.js placesOf)
+ *   missed: number                        worlds whose file could not be read
+ *   save: ''|'saving'|'saved'|'failed'    how the entry on screen stands
+ */
+
+import { esc } from './html.js';
+import { entryLabel, searchEntries, sortEntries, findEntry, keysToText, sortedBooks, roughTokens, PLACES, ROLES, ALSO_RULES, ENTRY_SORTS, MAX_CONTENT, MAX_TITLE, MAX_BOOK_ABOUT } from './lorebooks.js';
+
+export const MAX_ROWS = 200;
+export const SHOWS = Object.freeze(['all', 'used', 'unused']);
+export const LIST = Object.freeze({ level: 'lorebooks' });
+export const TOO_OLD = 'This SillyTavern is too old to take lorebooks from Dooms World Engine, so attached books will not reach the AI. Update SillyTavern to 1.13.2 or newer.';
+export const NOT_LOADED = 'The lorebook list could not be loaded. Nothing was changed; close Dooms World Engine and open it again.';
+
+export const routeAttr = (route) => esc(JSON.stringify(route));
+export const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export const bookName = (b) => (b && b.name) || 'Untitled lorebook';
+const picked = (yes) => (yes ? ' selected' : '');
+const pressed = (yes) => (yes ? 'true' : 'false');
+
+const VIEW = Object.freeze({ find: '', show: 'all', entryFind: '', sort: 'book' });
+const viewOf = (lore) => ({ ...VIEW, ...((lore && lore.view) || {}) });
+
+// ─── Where a book is attached ──────────────────────────────────────────────
+
+const KIND = Object.freeze({ world: 'World', campaign: 'Campaign', story: 'Story', character: 'Character' });
+const placeTitle = (p) => `${KIND[p.kind]}: ${p.name}${p.inside ? `, in ${p.inside}` : ''}`;
+const tagText = (p) => `<span class="dwe-lore-tag-kind">${KIND[p.kind]}</span> ${esc(p.name)}`;
+
+/** The small tags on a book's row: where it is attached, the first few. Nothing while that is still being read. */
+function rowTags(lore, bookId) {
+    if (!lore.used) return '';
+    const places = lore.used.get(bookId) || [];
+    if (!places.length) return '<span class="dwe-lore-tags"><span class="dwe-lore-tag dwe-lore-tag-none">Not attached</span></span>';
+    const first = places.slice(0, 3).map(p => `<span class="dwe-lore-tag dwe-lore-tag-${p.kind}" title="${esc(placeTitle(p))}">${tagText(p)}</span>`);
+    const rest = places.length - first.length;
+    return `<span class="dwe-lore-tags">${first.join('')}${rest ? `<span class="dwe-lore-tag dwe-lore-tag-none" title="${esc(places.slice(3).map(placeTitle).join('; '))}">+${rest} more</span>` : ''}</span>`;
+}
+
+/** The same, on the open book: every place, each a button to that screen. */
+function whereLine(lore, book) {
+    if (!lore.used) return '<p class="dwe-lore-where dwe-item-meta">Checking where this book is attached…</p>';
+    const places = lore.used.get(book.id) || [];
+    const missed = lore.missed ? ` ${count(lore.missed, 'world')} could not be read, so ${lore.missed === 1 ? 'it is' : 'they are'} not counted.` : '';
+    if (!places.length) return `<p class="dwe-lore-where dwe-item-meta">Not attached to anything yet, so no chapter uses it. Attach it to a world, a campaign or a character.${missed}</p>`;
+    return `<div class="dwe-lore-where"><span class="dwe-item-meta">Attached to</span>
+        ${places.map(p => `<button type="button" class="dwe-lore-tag dwe-lore-tag-${p.kind}" data-action="go" data-route="${routeAttr(p.route)}" title="${esc(`${placeTitle(p)}. Open it.`)}">${tagText(p)}</button>`).join('')}
+        ${missed ? `<span class="dwe-item-meta">${missed.trim()}</span>` : ''}</div>`;
+}
+
+// ─── Left: the books ───────────────────────────────────────────────────────
+
+/** The books the find box and the All / Attached / Not attached choice leave. */
+export function booksShown(lore) {
+    const view = viewOf(lore);
+    const words = view.find.toLowerCase().split(/\s+/).filter(Boolean);
+    return sortedBooks(lore.index || []).filter(b => {
+        if (words.length && !words.every(w => bookName(b).toLowerCase().includes(w))) return false;
+        if (view.show === 'all' || !lore.used) return true;
+        return lore.used.has(b.id) === (view.show === 'used');
+    });
+}
+
+/** The rows of the left panel (the part "books"). */
+export function bookRows(lore, route) {
+    const all = lore.index || [];
+    if (!all.length) return '<li class="dwe-lore-none">No lorebooks yet. Make one below, or bring yours over from SillyTavern with Import.</li>';
+    const shown = booksShown(lore);
+    if (!shown.length) return '<li class="dwe-lore-none">No lorebook matches. Clear the find box, or choose All.</li>';
+    return shown.map(b => {
+        const here = b.id === route.bookId;
+        return `<li class="dwe-lore-row${here ? ' dwe-lore-row-here' : ''}">
+            <button type="button" class="dwe-lore-row-open dwe-lore-book" data-action="go" data-route="${routeAttr({ level: 'lorebook', bookId: b.id })}"${here ? ' aria-current="true"' : ''}>
+                <span class="dwe-lore-row-line"><span class="dwe-lore-row-name">${esc(bookName(b))}</span><span class="dwe-lore-row-count" title="${esc(count(b.entries, 'entry', 'entries'))}">${b.entries}</span></span>
+                ${rowTags(lore, b.id)}
+            </button></li>`;
+    }).join('');
+}
+
+const SHOW_LABEL = Object.freeze({ all: 'All', used: 'Attached', unused: 'Not attached' });
+
+function leftPanel(lore, route, ui) {
+    const view = viewOf(lore);
+    const add = ui.adding
+        ? `<form class="dwe-add-form" data-action="book-add">
+            <input class="dwe-input" name="name" maxlength="80" placeholder="Name of the new lorebook" autofocus required>
+            <button type="submit" class="dwe-btn dwe-btn-main">Create</button>
+            <button type="button" class="dwe-btn" data-action="add-cancel">Cancel</button></form>`
+        : `<button type="button" class="dwe-btn dwe-btn-main" data-action="add-open">+ Lorebook</button>
+           <button type="button" class="dwe-btn" data-action="go" data-route="${routeAttr({ level: 'lore-import' })}">Import</button>`;
+    return `<section class="dwe-lore-panel dwe-lore-left" aria-label="Lorebooks">
+        <div class="dwe-lore-top">
+            <input class="dwe-input dwe-lore-find" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" data-lore-input="find" value="${esc(view.find)}" placeholder="Find a lorebook" aria-label="Find a lorebook">
+            <div class="dwe-lore-pills" role="group" aria-label="Which lorebooks to show">${SHOWS.map(s => `<button type="button" class="dwe-lore-pill" data-action="lore-show" data-show="${s}" aria-pressed="${pressed(view.show === s)}">${SHOW_LABEL[s]}</button>`).join('')}</div>
+        </div>
+        <ul class="dwe-lore-rows" data-lore-part="books" data-keep-scroll="lore-books">${bookRows(lore, route)}</ul>
+        <div class="dwe-lore-foot">${add}</div>
+    </section>`;
+}
+
+// ─── Middle: the chosen book and its entries ───────────────────────────────
+
+const PLACE_SHORT = Object.freeze({ before: 'Before', after: 'After', noteTop: 'Note, above', noteBottom: 'Note, below', depth: 'In chat', examplesTop: 'Examples, above', examplesBottom: 'Examples, below', outlet: 'Outlet' });
+
+/** How an entry comes up, as the dot on its row: always, on its keywords, or never (it has no keywords yet). */
+function entryState(e) {
+    if (e.always) return ['always', 'Always on: told with every reply'];
+    if (e.keys.length) return ['keys', `Comes up on its keywords: ${e.keys.slice(0, 6).join(', ')}${e.keys.length > 6 ? '…' : ''}`];
+    return ['never', 'No keywords yet, so it never comes up'];
+}
+
+/** A switch: on or off at a tap. */
+function entrySwitch(e) {
+    const label = entryLabel(e);
+    return `<button type="button" class="dwe-switch" role="switch" aria-checked="${pressed(e.enabled)}" data-action="entry-toggle" data-id="${esc(e.id)}" aria-label="${esc(e.enabled ? `${label}: switched on. Switch it off.` : `${label}: switched off. Switch it on.`)}" title="${e.enabled ? 'Switched on' : 'Switched off: the AI is not told this'}"></button>`;
+}
+
+/** The entries the middle panel lists: found, then sorted. */
+export function entriesShown(lore) {
+    const view = viewOf(lore);
+    return lore.book ? sortEntries(searchEntries(lore.book, view.entryFind), view.sort) : [];
+}
+
+/** The rows of the middle panel (the part "entries"). */
+export function entryRows(lore, route) {
+    const book = lore.book;
+    if (!book) return '';
+    const view = viewOf(lore);
+    const found = entriesShown(lore);
+    if (!book.entries.length) return '<li class="dwe-lore-none">No entries yet. An entry is something the AI is told: always, or when one of its keywords comes up.</li>';
+    if (!found.length) return `<li class="dwe-lore-none">Nothing in this book matches "${esc(view.entryFind.trim())}".</li>`;
+    const rows = found.slice(0, MAX_ROWS).map(e => {
+        const here = e.id === route.entryId;
+        const [state, says] = entryState(e);
+        const place = `${PLACE_SHORT[e.place]}${e.place === 'depth' ? ` ${e.depth}` : ''}`;
+        return `<li class="dwe-lore-row dwe-lore-entry${here ? ' dwe-lore-row-here' : ''}${e.enabled ? '' : ' dwe-lore-row-off'}">
+            ${entrySwitch(e)}
+            <button type="button" class="dwe-lore-row-open" data-action="go" data-route="${routeAttr({ level: 'lore-entry', bookId: book.id, entryId: e.id })}"${here ? ' aria-current="true"' : ''}>
+                <span class="dwe-lore-dot dwe-lore-dot-${state}" title="${esc(says)}"></span>
+                <span class="dwe-lore-row-name">${esc(entryLabel(e))}</span>
+                <span class="dwe-lore-row-size" title="About ${roughTokens(e.content)} tokens">${roughTokens(e.content)}</span>
+                <span class="dwe-lore-row-place" title="Where it goes in what the AI reads">${esc(place)}</span>
+            </button></li>`;
+    });
+    if (found.length > MAX_ROWS) rows.push(`<li class="dwe-lore-none">Showing the first ${MAX_ROWS} of ${found.length}. Use the find box to narrow them down.</li>`);
+    return rows.join('');
+}
+
+const SORT_LABEL = Object.freeze({ book: 'Book order', title: 'By title', order: 'By order number', size: 'Biggest first' });
+
+/** The places to tick for the open book: worlds with their campaigns under them, then characters. */
+function attachForm(lore, book) {
+    if (!lore.places) return '<p class="dwe-lore-none">Reading the worlds and characters…</p>';
+    const on = (p) => (p.books.includes(book.id) ? ' checked' : '');
+    const tick = (p, note) => `<label class="dwe-check dwe-lore-place dwe-lore-place-${p.kind}"><input type="checkbox" name="place" value="${esc(p.key)}"${on(p)}> <span>${esc(p.name)} <span class="dwe-item-meta">${note}</span></span></label>`;
+    const NOTE = { world: 'World: shared by every campaign in it', campaign: 'Campaign: on top of its world\'s, for what only it knows', story: 'Story: for this story alone' };
+    // A story is only listed when the book is already attached to it: new story links are made on the story's own screen.
+    const worlds = lore.places.filter(p => p.kind === 'world' || p.kind === 'campaign' || (p.kind === 'story' && p.books.includes(book.id)));
+    const people = lore.places.filter(p => p.kind === 'character');
+    const none = !worlds.length && !people.length;
+    return `<form class="dwe-lore-attach dwe-sheet" data-action="book-attach-save" data-id="${esc(book.id)}">
+        <p class="dwe-item-meta">Tick everything that uses "${esc(bookName(book))}". A chapter gets its world's books, its campaign's, and those of the characters playing in it.</p>
+        ${none ? '<p class="dwe-lore-none">There are no worlds or characters yet. Make one first, then attach this book to it.</p>' : ''}
+        ${worlds.length ? `<fieldset class="dwe-fieldset"><legend>Worlds and campaigns</legend><div class="dwe-lore-places">${worlds.map(p => tick(p, NOTE[p.kind])).join('')}</div></fieldset>` : ''}
+        ${people.length ? `<fieldset class="dwe-fieldset"><legend>Characters</legend><p class="dwe-item-meta">A character's books go with them into every chapter they play in, whatever the world or campaign.</p><div class="dwe-lore-places">${people.map(p => tick(p, '')).join('')}</div></fieldset>` : ''}
+        ${lore.missed ? `<p class="dwe-item-meta">${count(lore.missed, 'world')} could not be read and ${lore.missed === 1 ? 'is' : 'are'} left as ${lore.missed === 1 ? 'it is' : 'they are'}.</p>` : ''}
+        <div class="dwe-actions">${none ? '' : '<button type="submit" class="dwe-btn dwe-btn-main">Save</button>'}<button type="button" class="dwe-btn" data-action="book-attach-cancel">Cancel</button></div>
+    </form>`;
+}
+
+function middlePanel(lore, route, ui) {
+    const open = (inside) => `<section class="dwe-lore-panel dwe-lore-mid" aria-label="Entries">${inside}</section>`;
+    const back = `<button type="button" class="dwe-lore-back" data-action="go" data-route="${routeAttr(LIST)}">Lorebooks</button>`;
+    if (!route.bookId) return open('<p class="dwe-lore-pick">Pick a lorebook to see its entries.</p>');
+    const book = lore.book && lore.book.id === route.bookId ? lore.book : null;
+    if (!book) return open(`<div class="dwe-lore-top">${back}</div>${lore.bookGone ? '<p class="dwe-error" role="alert">That lorebook is no longer in the library.</p>' : '<p class="dwe-lore-pick">Loading…</p>'}`);
+    const view = viewOf(lore);
+    const tools = ui.confirming === book.id
+        ? `<span class="dwe-confirm">Delete "${esc(bookName(book))}" and its ${count(book.entries.length, 'entry', 'entries')}? Whatever it is attached to will simply stop using it.</span>
+           <button type="button" class="dwe-btn dwe-btn-danger" data-action="book-delete-yes" data-id="${esc(book.id)}">Delete</button>
+           <button type="button" class="dwe-btn" data-action="delete-no">Keep</button>`
+        : `<button type="button" class="dwe-btn" data-action="book-edit-open">Rename</button>
+           <button type="button" class="dwe-btn" data-action="book-attach-open">Attach</button>
+           <button type="button" class="dwe-btn" data-action="delete-ask" data-id="${esc(book.id)}">Delete</button>`;
+    const edit = ui.bookEditing ? `<form class="dwe-lore-bookform dwe-sheet" data-action="book-save" data-id="${esc(book.id)}">
+            <label class="dwe-field"><span>Name</span><input class="dwe-input" name="name" maxlength="80" value="${esc(book.name)}" autofocus required></label>
+            <label class="dwe-field"><span>What this book is for. A note for you; the AI is not told this.</span><textarea class="dwe-input dwe-textarea dwe-textarea-short" name="about" maxlength="${MAX_BOOK_ABOUT}" rows="3">${esc(book.about)}</textarea></label>
+            <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main">Save</button><button type="button" class="dwe-btn" data-action="book-edit-cancel">Cancel</button></div>
+        </form>` : '';
+    const top = `<div class="dwe-lore-top">${back}
+            <div class="dwe-lore-top-line"><h2 class="dwe-lore-name">${esc(bookName(book))}</h2><span class="dwe-lore-tools">${tools}</span></div>
+            ${edit}
+            ${book.about && !ui.bookEditing ? `<p class="dwe-lore-about">${esc(book.about)}</p>` : ''}
+            ${whereLine(lore, book)}
+            ${book.imported ? `<p class="dwe-item-meta">Copied from the SillyTavern lorebook "${esc(book.imported.name)}". Changes made here stay here; SillyTavern's own book is never touched.</p>` : ''}`;
+    if (ui.attaching) return open(`${top}</div><div class="dwe-lore-scroll" data-keep-scroll="lore-attach">${attachForm(lore, book)}</div>`);
+    return open(`${top}
+            <div class="dwe-lore-bar">
+                <input class="dwe-input dwe-lore-find" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" data-lore-input="entry-find" value="${esc(view.entryFind)}" placeholder="Find an entry by its title, a keyword or its text" aria-label="Find an entry">
+                <select class="dwe-input dwe-lore-sort" data-lore-input="sort" aria-label="How the entries are listed">${ENTRY_SORTS.map(s => `<option value="${s}"${picked(view.sort === s)}>${SORT_LABEL[s]}</option>`).join('')}</select>
+            </div>
+        </div>
+        <ul class="dwe-lore-rows" data-lore-part="entries" data-keep-scroll="lore-entries-${esc(book.id)}">${entryRows(lore, route)}</ul>
+        <div class="dwe-lore-foot"><button type="button" class="dwe-btn dwe-btn-main" data-action="entry-add" data-id="${esc(book.id)}">+ New entry</button></div>`);
+}
+
+// ─── Right: the chosen entry ───────────────────────────────────────────────
+
+const PLACE_LABEL = Object.freeze({
+    before: 'Before the chat, above the character notes',
+    after: 'Before the chat, below the character notes',
+    noteTop: 'Just above the author\'s note',
+    noteBottom: 'Just below the author\'s note',
+    depth: 'Inside the chat',
+    examplesTop: 'Above the example messages',
+    examplesBottom: 'Below the example messages',
+    outlet: 'A named outlet, set up in SillyTavern',
+});
+const ROLE_LABEL = Object.freeze({ system: 'The system', user: 'You', assistant: 'The AI' });
+const RULE_LABEL = Object.freeze({ any: 'any of these', all: 'all of these', none: 'none of these', notAll: 'not all of these' });
+const MORE_LABEL = Object.freeze({
+    vectorized: 'Matched by meaning as well as by keyword',
+    ignoreBudget: 'Kept even when the lorebook budget is full',
+    excludeRecursion: 'Cannot be brought in by another entry',
+    preventRecursion: 'Does not bring in other entries',
+    delayUntilRecursion: 'Waits until another entry brings it in',
+    probability: 'Chance of coming up (%)',
+    useProbability: 'Chance is in use',
+    group: 'Group',
+    groupOverride: 'Wins its group',
+    groupWeight: 'Weight in its group',
+    useGroupScoring: 'Group picks by score',
+    scanDepth: 'Messages looked through',
+    caseSensitive: 'Capital letters matter',
+    matchWholeWords: 'Whole words only',
+    automationId: 'Automation id',
+    sticky: 'Stays for this many messages',
+    cooldown: 'Rests for this many messages',
+    delay: 'Not before this many messages',
+    outletName: 'Outlet name',
+    matchPersonaDescription: 'Also looks in the persona description',
+    matchCharacterDescription: 'Also looks in the character description',
+    matchCharacterPersonality: 'Also looks in the character personality',
+    matchCharacterDepthPrompt: 'Also looks in the character note',
+    matchScenario: 'Also looks in the scenario',
+    matchCreatorNotes: 'Also looks in the creator notes',
+    triggers: 'Only for these kinds of reply',
+});
+const moreValue = (v) => (v === true ? 'yes' : v === false ? 'no' : Array.isArray(v) ? v.join(', ') : String(v));
+
+/** How the entry on screen stands (the part "save"). */
+export function saveMark(lore) {
+    if (lore.save === 'saving') return '<span class="dwe-item-meta" role="status">Saving…</span>';
+    if (lore.save === 'failed') return '<span class="dwe-confirm" role="alert">Not saved yet. Check the connection to SillyTavern; what you typed is still here.</span> <button type="submit" class="dwe-btn">Try again</button>';
+    if (lore.save === 'saved') return '<span class="dwe-saved" role="status">Saved</span>';
+    return '<span class="dwe-item-meta">Changes are saved as you make them.</span>';
+}
+
+/** About how big an entry's text is (the part "size"). */
+export const sizeMark = (entry) => `About ${count(roughTokens(entry ? entry.content : ''), 'token')}`;
+
+/** The entry's name over the right panel (the part "entry-name"). */
+export const entryName = (entry) => esc(entry ? entryLabel(entry) : '');
+
+function rightPanel(lore, route, ui) {
+    const open = (inside) => `<section class="dwe-lore-panel dwe-lore-right" aria-label="Entry">${inside}</section>`;
+    const book = lore.book && lore.book.id === route.bookId ? lore.book : null;
+    if (!route.entryId || !book) return open(`<p class="dwe-lore-pick">${book && book.entries.length ? 'Pick an entry to read or change it.' : ''}</p>`);
+    const bookRoute = { level: 'lorebook', bookId: book.id };
+    const back = `<button type="button" class="dwe-lore-back" data-action="go" data-route="${routeAttr(bookRoute)}">${esc(bookName(book))}</button>`;
+    const e = findEntry(book, route.entryId);
+    if (!e) return open(`<div class="dwe-lore-top">${back}</div><p class="dwe-error" role="alert">That entry is no longer in this lorebook.</p>`);
+    const blank = !e.title && !e.keys.length && !e.content;
+    const places = PLACES.filter(p => p !== 'outlet' || e.place === 'outlet');
+    const kept = Object.entries(e.more);
+    const tools = ui.confirming === e.id
+        ? `<span class="dwe-confirm">Delete this entry from "${esc(bookName(book))}"?</span>
+           <button type="button" class="dwe-btn dwe-btn-danger" data-action="entry-delete-yes" data-id="${esc(e.id)}" data-book="${esc(book.id)}">Delete</button>
+           <button type="button" class="dwe-btn" data-action="delete-no">Keep</button>`
+        : `<button type="button" class="dwe-btn" data-action="delete-ask" data-id="${esc(e.id)}">Delete entry</button>`;
+    return open(`<div class="dwe-lore-top">${back}
+            <div class="dwe-lore-top-line"><h2 class="dwe-lore-name" data-lore-part="entry-name">${entryName(e)}</h2>
+                <span class="dwe-lore-tools">${entrySwitch(e)}<button type="button" class="dwe-lore-x" data-action="go" data-route="${routeAttr(bookRoute)}" title="Close this entry" aria-label="Close this entry">✕</button></span></div>
+            ${e.enabled ? '' : '<p class="dwe-lore-offnote">Switched off: the AI is not told this entry until it is switched on again.</p>'}
+        </div>
+        <form class="dwe-lore-form dwe-sheet" data-action="entry-save" data-id="${esc(e.id)}" data-book="${esc(book.id)}" data-keep-scroll="lore-entry-${esc(e.id)}">
+            <div class="dwe-field-row">
+                <label class="dwe-field dwe-lore-when"><span>When the AI is told</span><select class="dwe-input" name="when"><option value="keys"${picked(!e.always)}>When a keyword comes up</option><option value="always"${picked(e.always)}>Always, with every reply</option></select></label>
+                <label class="dwe-field dwe-lore-title"><span>Title. For finding it again; the AI is not told this.</span><input class="dwe-input" name="title" maxlength="${MAX_TITLE}" value="${esc(e.title)}"${blank ? ' autofocus' : ''}></label>
+            </div>
+            <div class="dwe-lore-keys">
+                <label class="dwe-field"><span>Keywords, with commas between them. Any one of them in the recent chat brings this entry in.</span><textarea class="dwe-input dwe-lore-keybox" name="keys" maxlength="4000" rows="2" placeholder="the Eld, Eldish, old kingdom">${esc(keysToText(e.keys))}</textarea></label>
+                <div class="dwe-field-row">
+                    <label class="dwe-field dwe-lore-rule"><span>It also needs</span><select class="dwe-input" name="alsoRule">${ALSO_RULES.map(r => `<option value="${r}"${picked(e.alsoRule === r)}>${RULE_LABEL[r]}</option>`).join('')}</select></label>
+                    <label class="dwe-field dwe-lore-also"><span>Second keyword list. Leave empty to go by the keywords above alone.</span><input class="dwe-input" name="alsoKeys" maxlength="4000" value="${esc(keysToText(e.alsoKeys))}"></label>
+                </div>
+            </div>
+            <label class="dwe-field"><span>What the AI is told</span><textarea class="dwe-input dwe-textarea" name="content" maxlength="${MAX_CONTENT}" rows="10">${esc(e.content)}</textarea></label>
+            <p class="dwe-lore-size dwe-item-meta" data-lore-part="size">${sizeMark(e)}</p>
+            <label class="dwe-field"><span>Where it goes</span><select class="dwe-input" name="place">${places.map(p => `<option value="${p}"${picked(e.place === p)}>${esc(PLACE_LABEL[p])}</option>`).join('')}</select></label>
+            <div class="dwe-field-row">
+                <label class="dwe-field"><span>Order. A higher number sits later, closer to the reply.</span><input class="dwe-input" type="number" inputmode="numeric" name="order" min="0" max="1000000" value="${e.order}"></label>
+                <label class="dwe-field"><span>Messages from the newest. Only for inside the chat.</span><input class="dwe-input" type="number" inputmode="numeric" name="depth" min="0" max="9999" value="${e.depth}"></label>
+                <label class="dwe-field"><span>Said by. Only for inside the chat.</span><select class="dwe-input" name="role">${ROLES.map(r => `<option value="${r}"${picked(e.role === r)}>${ROLE_LABEL[r]}</option>`).join('')}</select></label>
+            </div>
+            ${kept.length ? `<details class="dwe-more"><summary>Kept from SillyTavern (${kept.length})</summary><div><p class="dwe-item-meta">These settings came with the entry and are still in force:</p><ul class="dwe-plain">${kept.map(([k, v]) => `<li>${esc(MORE_LABEL[k] || k)}: ${esc(moreValue(v))}</li>`).join('')}</ul></div></details>` : ''}
+            <div class="dwe-actions dwe-lore-formfoot"><span class="dwe-lore-save" data-lore-part="save">${saveMark(lore)}</span><span class="dwe-spacer"></span>${tools}</div>
+        </form>`);
+}
+
+// ─── The whole screen ──────────────────────────────────────────────────────
+
+/** The strip along the bottom: how many books, and how many are attached (the part "foot"). */
+export function footLine(lore) {
+    const all = lore.index || [];
+    const entries = all.reduce((n, b) => n + b.entries, 0);
+    const parts = [count(all.length, 'lorebook'), count(entries, 'entry', 'entries')];
+    if (lore.used && all.length) {
+        const used = all.filter(b => lore.used.has(b.id)).length;
+        parts.push(`${used} attached`, `${all.length - used} not attached`);
+    }
+    const late = lore.save === 'failed' ? '<span class="dwe-confirm" role="alert">A change is not saved yet. It is tried again with the next change you make.</span>' : '';
+    return `${parts.map(p => `<span>${esc(p)}</span>`).join('')}${late}`;
+}
+
+/**
+ * The Lorebooks tab for the routes 'lorebooks', 'lorebook' and 'lore-entry':
+ * the same three panels, with more of them filled the deeper the route.
+ */
+export function renderLibrary(lore, route, ui, { tabs, header, errorLine }) {
+    const whole = header('Lorebooks', '', tabs('lorebooks'));
+    if (!lore || !lore.index) {
+        const head = whole;
+        return `${head}<main class="dwe-body">${lore && lore.failed ? `<p class="dwe-error" role="alert">${esc(NOT_LOADED)}</p>` : '<p class="dwe-empty">Loading…</p>'}</main>`;
+    }
+    const head = whole.replace('class="dwe-head"', 'class="dwe-head dwe-head-slim"');    // the title gives its room to the panels (lore.css)
+    const depth = route.level === 'lore-entry' ? 3 : route.level === 'lorebook' ? 2 : 1;
+    const notes = `${errorLine(ui)}${lore.feeds === false ? `<p class="dwe-error" role="alert">${esc(TOO_OLD)}</p>` : ''}`;
+    return `${head}<main class="dwe-lore" data-depth="${depth}">
+        ${notes.trim() ? `<div class="dwe-lore-notes">${notes}</div>` : ''}
+        <div class="dwe-lore-panels">${leftPanel(lore, route, ui)}${middlePanel(lore, route, ui)}${rightPanel(lore, route, ui)}</div>
+        <footer class="dwe-lore-status" data-lore-part="foot">${footLine(lore)}</footer>
+    </main>`;
+}

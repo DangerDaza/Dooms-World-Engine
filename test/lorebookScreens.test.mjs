@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderScreen } from '../src/screens.js';
-import { MAX_ROWS } from '../src/lorebookScreens.js';
+import { MAX_ROWS, bookRows, entryRows, saveMark, sizeMark, footLine } from '../src/loreLibraryScreens.js';
 import * as B from '../src/lorebooks.js';
-import { setLinked } from '../src/lorebookLinks.js';
+import { setLinked, placesOf, attachedTo } from '../src/lorebookLinks.js';
 import { makeWorld, addCampaign, addStory } from '../src/model.js';
 import { emptyLibrary, addCharacter, updateCharacter } from '../src/library.js';
 
@@ -17,7 +17,26 @@ function eldBook() {
     book = B.addEntry(book, { title: 'Orphan', content: 'Never comes up.' }, 4, rnd).book;
     return book;
 }
-const lore = (over = {}) => ({ index: [], failed: false, book: null, bookGone: false, imp: null, feeds: true, ...over });
+const lore = (over = {}) => ({ index: [], failed: false, book: null, bookGone: false, imp: null, feeds: true, view: { find: '', show: 'all', entryFind: '', sort: 'book' }, places: null, used: null, missed: 0, save: '', ...over });
+
+/** A world with a campaign and a story in it, a character, and what the Lorebooks tab makes of where three books are attached. */
+function attached() {
+    const worldBook = B.makeBook('World book', 1, rnd);
+    const campBook = B.makeBook('Campaign <book>', 1, rnd);
+    const spare = B.makeBook('Spare', 1, rnd);
+    let world = makeWorld('The Eld', 1, rnd);
+    const c = addCampaign(world, 'Bloodwine', 2, rnd);
+    const s = addStory(c.world, c.campaign.id, 'Vael', 3, rnd);
+    world = setLinked(s.world, [], [worldBook.id], 4);
+    world = setLinked(world, [c.campaign.id], [campBook.id], 5);
+    world = setLinked(world, [c.campaign.id, s.story.id], [campBook.id], 6);
+    let lib = addCharacter(emptyLibrary(), { name: 'Mara', kind: 'player' }, 1, rnd);
+    const mara = lib.character.id;
+    lib = updateCharacter(lib.library, mara, { lorebooks: [campBook.id] }, 2);
+    const places = placesOf([world], lib);
+    const state = lore({ index: [worldBook, campBook, spare].map(B.indexEntryOf), places, used: attachedTo(places) });
+    return { world, campaign: c.campaign, story: s.story, lib, mara, worldBook, campBook, spare, places, state };
+}
 
 test('the three libraries sit side by side as tabs', () => {
     const html = renderScreen({ level: 'lorebooks' }, { lore: lore() });
@@ -26,71 +45,162 @@ test('the three libraries sit side by side as tabs', () => {
     assert.match(renderScreen({ level: 'worlds' }, { worlds: [] }), /data-route="{&quot;level&quot;:&quot;lorebooks&quot;}">Lorebooks/);
 });
 
-test('the list shows each book with what is in it, and says when it cannot load or cannot be used', () => {
+test('the Lorebooks tab is three panels: the books, the chosen book\'s entries, the chosen entry', () => {
     const book = eldBook();
-    const html = renderScreen({ level: 'lorebooks' }, { lore: lore({ index: [{ ...B.indexEntryOf(book), from: 'Eld Lore' }] }) });
-    assert.match(html, /Eld &lt;lore&gt;/);
-    assert.ok(!html.includes('<lore>'), 'names are escaped');
-    assert.match(html, /3 entries · 1 switched off · copied from SillyTavern/);
-    assert.match(html, /\+ New lorebook/);
-    assert.match(renderScreen({ level: 'lorebooks' }, { lore: lore(), ui: { adding: true } }), /data-action="book-add"/);
+    const state = lore({ index: [B.indexEntryOf(book)], book });
+    const panels = (html) => ['dwe-lore-left', 'dwe-lore-mid', 'dwe-lore-right'].map(c => html.includes(`dwe-lore-panel ${c}`));
+    const depth = (html) => (html.match(/class="dwe-lore" data-depth="(\d)"/) || [])[1];
+
+    const list = renderScreen({ level: 'lorebooks' }, { lore: state });
+    assert.deepEqual([depth(list), panels(list)], ['1', [true, true, true]], 'every panel is always there; the sheet shows as many as fit');
+    assert.match(list, /class="dwe-head dwe-head-slim"/, 'the title gives its room to the panels');
+    assert.match(list, /Pick a lorebook to see its entries\./);
+    assert.match(list, /data-action="add-open">\+ Lorebook[\s\S]*lore-import[^>]*>Import/);
+    assert.match(renderScreen({ level: 'lorebooks' }, { lore: state, ui: { adding: true } }), /data-action="book-add"/);
+
+    const open = renderScreen({ level: 'lorebook', bookId: book.id }, { lore: state });
+    assert.equal(depth(open), '2');
+    assert.match(open, /dwe-lore-row dwe-lore-row-here">\s*<button[^>]*aria-current="true">[\s\S]*Eld &lt;lore&gt;/, 'the open book is marked in the list');
+    assert.match(open, /<h2 class="dwe-lore-name">Eld &lt;lore&gt;<\/h2>/);
+    assert.match(open, /Pick an entry to read or change it\./);
+
+    const entry = renderScreen({ level: 'lore-entry', bookId: book.id, entryId: book.entries[0].id }, { lore: state });
+    assert.equal(depth(entry), '3');
+    assert.match(entry, /data-lore-part="entry-name">The &lt;Eld&gt;<\/h2>/);
+    assert.match(entry, /data-action="entry-save"/);
+    assert.ok(!entry.includes('<lore>') && !entry.includes('<Eld>'), 'names are escaped');
+
     assert.match(renderScreen({ level: 'lorebooks' }, { lore: lore({ index: null }) }), /Loading…/);
     assert.match(renderScreen({ level: 'lorebooks' }, { lore: lore({ index: null, failed: true }) }), /could not be loaded/);
     assert.match(renderScreen({ level: 'lorebooks' }, { lore: lore({ feeds: false }) }), /too old to take lorebooks/);
     assert.ok(!renderScreen({ level: 'lorebooks' }, { lore: lore({ feeds: null }) }).includes('too old'), 'outside SillyTavern there is nothing to warn about');
+    assert.match(renderScreen({ level: 'lorebooks' }, { lore: state, ui: { error: 'This lorebook is full.' } }), /dwe-lore-notes"><p class="dwe-error" role="alert">This lorebook is full\./);
 });
 
-test('a book page lists its entries, finds among them, and asks before deleting', () => {
-    const book = eldBook();
-    const route = { level: 'lorebook', bookId: book.id };
-    const html = renderScreen(route, { lore: lore({ book }) });
-    assert.match(html, /The &lt;Eld&gt;<\/span><span class="dwe-item-meta">Keywords: Eld, Eldish/);
-    assert.match(html, /dwe-item-off[\s\S]*It always rains\.<\/span><span class="dwe-item-meta">Always on · Switched off/);
-    assert.match(html, /Orphan<\/span><span class="dwe-item-meta">No keywords yet, so it never comes up/);
-    assert.match(html, /\+ New entry/);
-    assert.ok(!html.includes('entries-find'), 'a short book needs no search');
-    const found = renderScreen({ ...route, q: 'rains' }, { lore: lore({ book }) });
-    assert.match(found, /value="rains"/);
-    assert.ok(found.includes('It always rains.') && !found.includes('Orphan'));
-    assert.match(renderScreen({ ...route, q: 'dragons' }, { lore: lore({ book }) }), /Nothing in this book matches &quot;dragons&quot;/);
-    assert.match(renderScreen(route, { lore: lore({ book }), ui: { confirming: book.id } }), /Delete "Eld &lt;lore&gt;" and its 3 entries\?[\s\S]*book-delete-yes/);
-    assert.match(renderScreen(route, { lore: lore({ book: { ...book, imported: { from: 'st', name: 'Eld "Lore"', at: 1 } } }) }), /Copied from the SillyTavern lorebook "Eld &quot;Lore&quot;"/);
-    assert.match(renderScreen(route, { lore: lore() }), /Loading…/);
-    assert.match(renderScreen(route, { lore: lore({ bookGone: true }) }), /no longer in the library/);
-    assert.match(renderScreen({ level: 'lorebook', bookId: 'lb_other0000' }, { lore: lore({ book }) }), /Loading…/, 'the last book is never shown under another book\'s address');
+test('each book wears small tags for where it is attached, and the list narrows to a name or to attached or not', () => {
+    const d = attached();
+    const rows = bookRows(d.state, { level: 'lorebooks' });
+    const row = (name) => rows.split('<li').find(r => r.includes(`>${name}<`)) || '';
+    assert.match(row('World book'), /dwe-lore-tag-world" title="World: The Eld"><span class="dwe-lore-tag-kind">World<\/span> The Eld/);
+    assert.match(row('Campaign &lt;book&gt;'), /Campaign<\/span> Bloodwine[\s\S]*title="Story: Vael, in The Eld › Bloodwine"[\s\S]*Character<\/span> Mara/);
+    assert.match(row('Spare'), /dwe-lore-tag-none">Not attached/);
+    assert.ok(!bookRows(lore({ index: d.state.index }), {}).includes('dwe-lore-tag'), 'no tags are guessed at while the worlds are still being read');
+
+    const names = (state) => [...bookRows(state, {}).matchAll(/dwe-lore-row-name">([^<]*)</g)].map(m => m[1]);
+    const view = (over) => ({ ...d.state, view: { ...d.state.view, ...over } });
+    assert.deepEqual(names(d.state), ['Campaign &lt;book&gt;', 'Spare', 'World book'], 'by name');
+    assert.deepEqual(names(view({ show: 'used' })), ['Campaign &lt;book&gt;', 'World book']);
+    assert.deepEqual(names(view({ show: 'unused' })), ['Spare']);
+    assert.deepEqual(names(view({ find: ' BOOK world ' })), ['World book'], 'every word typed, in any order and case');
+    assert.match(bookRows(view({ find: 'dragons' }), {}), /No lorebook matches/);
+
+    const many = { ...d.state, used: new Map([[d.spare.id, d.places.concat(d.places).slice(0, 5)]]) };
+    assert.match(bookRows(many, {}), /\+2 more/, 'a book attached to many places shows the first three');
+
+    const screen = renderScreen({ level: 'lorebooks' }, { lore: view({ show: 'used' }) });
+    assert.match(screen, /data-show="used" aria-pressed="true">Attached/);
+    assert.match(screen, /data-show="all" aria-pressed="false">All/);
+    assert.match(footLine(d.state), /<span>3 lorebooks<\/span><span>0 entries<\/span><span>2 attached<\/span><span>1 not attached<\/span>/);
+    assert.match(footLine({ ...d.state, save: 'failed' }), /A change is not saved yet/);
+});
+
+test('the open book says where it is attached, each place a way there, and can be attached from here', () => {
+    const d = attached();
+    const book = d.campBook;
+    const at = (ui, over = {}) => renderScreen({ level: 'lorebook', bookId: book.id }, { lore: { ...d.state, book, ...over }, ui });
+    const html = at();
+    assert.match(html, /Attached to<\/span>[\s\S]*<button type="button" class="dwe-lore-tag dwe-lore-tag-campaign" data-action="go" data-route="{&quot;level&quot;:&quot;campaign&quot;[^"]*"[^>]*>/);
+    assert.match(html, new RegExp(`data-route="{&quot;level&quot;:&quot;character&quot;,&quot;characterId&quot;:&quot;${d.mara}&quot;,&quot;tab&quot;:&quot;lorebooks&quot;}"`), 'a character\'s tag opens their Lorebooks tab');
+    assert.match(renderScreen({ level: 'lorebook', bookId: d.spare.id }, { lore: { ...d.state, book: d.spare } }), /Not attached to anything yet, so no chapter uses it\./);
+    assert.match(at({}, { used: null, places: null }), /Checking where this book is attached/);
+    assert.match(at({}, { missed: 2 }), /2 worlds could not be read, so they are not counted\./);
+
+    const pick = at({ attaching: true });
+    assert.match(pick, /data-action="book-attach-save"/);
+    assert.match(pick, new RegExp(`dwe-lore-place-world"><input type="checkbox" name="place" value="${d.world.id}"> <span>The Eld <span class="dwe-item-meta">World: shared by every campaign in it`));
+    assert.match(pick, new RegExp(`dwe-lore-place-campaign"><input type="checkbox" name="place" value="${d.world.id}/${d.campaign.id}" checked>`));
+    assert.match(pick, new RegExp(`dwe-lore-place-story"><input type="checkbox" name="place" value="${d.world.id}/${d.campaign.id}/${d.story.id}" checked>`), 'a story it is already on can be unticked here');
+    assert.match(pick, new RegExp(`name="place" value="${d.mara}" checked> <span>Mara`));
+    assert.ok(!pick.includes('data-lore-part="entries"'), 'the places take the entries\' room while they are chosen');
+    const other = renderScreen({ level: 'lorebook', bookId: d.spare.id }, { lore: { ...d.state, book: d.spare }, ui: { attaching: true } });
+    assert.ok(!other.includes('dwe-lore-place-story'), 'a story the book is not on is not offered: that is done on the story\'s own screen');
+    assert.match(at({ attaching: true }, { places: [], used: new Map() }), /There are no worlds or characters yet/);
+
+    assert.match(at({ bookEditing: true }), /data-action="book-save"[\s\S]*name="name"[^>]*value="Campaign &lt;book&gt;"/);
+    assert.match(at({ confirming: book.id }), /Delete "Campaign &lt;book&gt;" and its 0 entries\?[\s\S]*book-delete-yes/);
+    assert.match(renderScreen({ level: 'lorebook', bookId: book.id }, { lore: { ...d.state, book: { ...book, imported: { from: 'st', name: 'Eld "Lore"', at: 1 } } } }), /Copied from the SillyTavern lorebook "Eld &quot;Lore&quot;"/);
+    assert.match(renderScreen({ level: 'lorebook', bookId: book.id }, { lore: d.state }), /Loading…/);
+    assert.match(renderScreen({ level: 'lorebook', bookId: book.id }, { lore: { ...d.state, bookGone: true } }), /no longer in the library/);
+    assert.ok(!renderScreen({ level: 'lorebook', bookId: 'lb_other0000' }, { lore: { ...d.state, book } }).includes('dwe-lore-name'), 'the last book is never shown under another book\'s address');
+});
+
+test('a book\'s entries are rows with a switch, a mark for how each comes up, its size and its place; found and sorted', () => {
+    let book = eldBook();
+    book = B.updateEntry(book, book.entries[0].id, { place: 'depth', depth: 2, order: 300 }, 5);
+    const [eld, rain, orphan] = book.entries;
+    const state = lore({ index: [B.indexEntryOf(book)], book });
+    const rows = entryRows(state, { level: 'lore-entry', bookId: book.id, entryId: rain.id });
+    const row = (e) => rows.split('<li').find(r => r.includes(`data-id="${e.id}"`)) || '';
+    assert.match(row(eld), /role="switch" aria-checked="true" data-action="entry-toggle"[\s\S]*dwe-lore-dot-keys" title="Comes up on its keywords: Eld, Eldish"[\s\S]*The &lt;Eld&gt;[\s\S]*About 4 tokens[\s\S]*>In chat 2</);
+    assert.match(row(rain), /dwe-lore-row-here dwe-lore-row-off">[\s\S]*aria-checked="false"[\s\S]*dwe-lore-dot-always[\s\S]*It always rains\./, 'switched off, and the one that is open');
+    assert.match(row(orphan), /dwe-lore-dot-never" title="No keywords yet, so it never comes up"[\s\S]*>Before</);
+
+    const titles = (view) => [...entryRows({ ...state, view: { ...state.view, ...view } }, {}).matchAll(/dwe-lore-row-name">([^<]*)</g)].map(m => m[1]);
+    assert.deepEqual(titles({}), ['The &lt;Eld&gt;', 'It always rains.', 'Orphan'], 'as the book keeps them');
+    assert.deepEqual(titles({ sort: 'title' }), ['It always rains.', 'Orphan', 'The &lt;Eld&gt;']);
+    assert.deepEqual(titles({ sort: 'order' }), ['It always rains.', 'Orphan', 'The &lt;Eld&gt;']);
+    assert.deepEqual(titles({ sort: 'size' }), ['It always rains.', 'The &lt;Eld&gt;', 'Orphan'], 'the biggest first; equals stay in the book\'s order');
+    assert.deepEqual(titles({ entryFind: 'rains' }), ['It always rains.']);
+    assert.match(entryRows({ ...state, view: { ...state.view, entryFind: ' <dragons> ' } }, {}), /Nothing in this book matches "&lt;dragons&gt;"\./);
+    assert.match(entryRows(lore({ book: B.makeBook('Empty', 1, rnd) }), {}), /No entries yet\./);
+
+    const screen = renderScreen({ level: 'lorebook', bookId: book.id }, { lore: { ...state, view: { ...state.view, entryFind: 'rains', sort: 'size' } } });
+    assert.match(screen, /data-lore-input="entry-find" value="rains"/);
+    assert.match(screen, /<option value="size" selected>Biggest first/);
+    assert.match(screen, /data-action="entry-add"[^>]*>\+ New entry/);
+    assert.match(screen, new RegExp(`data-lore-part="entries" data-keep-scroll="lore-entries-${book.id}"`), 'the rows keep their place through a redraw, and start at the top for another book');
 
     let big = B.makeBook('Big', 1, rnd);
     for (let i = 0; i < MAX_ROWS + 5; i++) big = B.addEntry(big, { title: `Entry ${i}` }, 2, rnd).book;
-    const long = renderScreen({ level: 'lorebook', bookId: big.id }, { lore: lore({ book: big }) });
-    assert.match(long, new RegExp(`Showing the first ${MAX_ROWS} of ${MAX_ROWS + 5}`));
-    assert.match(long, /entries-find/);
+    assert.match(entryRows(lore({ book: big }), {}), new RegExp(`Showing the first ${MAX_ROWS} of ${MAX_ROWS + 5}`));
 });
 
-test('an entry page shows every field, and the SillyTavern settings kept with it', () => {
+test('an entry shows every field, says how it stands, and lists the SillyTavern settings kept with it', () => {
     let book = eldBook();
     book = B.updateEntry(book, book.entries[0].id, { alsoKeys: ['king'], alsoRule: 'all', place: 'depth', depth: 2, role: 'user', order: 7, more: { probability: 40, sticky: 3, caseSensitive: true, triggers: ['normal', 'swipe'] } }, 5);
     const e = book.entries[0];
-    const html = renderScreen({ level: 'lore-entry', bookId: book.id, entryId: e.id }, { lore: lore({ book }) });
+    const at = (id, over = {}, ui) => renderScreen({ level: 'lore-entry', bookId: book.id, entryId: id }, { lore: lore({ index: [B.indexEntryOf(book)], book, ...over }), ui });
+    const html = at(e.id);
     assert.match(html, /name="title"[^>]*value="The &lt;Eld&gt;"/);
-    assert.match(html, /name="keys"[^>]*value="Eld, Eldish"/);
+    assert.match(html, /name="keys"[^>]*>Eld, Eldish<\/textarea>/);
     assert.match(html, /name="content"[^>]*>An old kingdom\.<\/textarea>/);
-    assert.match(html, /name="enabled" checked/);
-    assert.ok(!/name="always" checked/.test(html));
-    assert.match(html, /<details class="dwe-more" open>/);
+    assert.match(html, /<option value="keys" selected>When a keyword comes up/);
     assert.match(html, /<option value="all" selected>all of these/);
+    assert.match(html, /name="alsoKeys"[^>]*value="king"/);
     assert.match(html, /<option value="depth" selected>/);
     assert.match(html, /<option value="user" selected>You/);
     assert.match(html, /name="order"[^>]*value="7"/);
-    assert.match(html, /Chance of coming up \(%\): 40[\s\S]*Capital letters matter: yes[\s\S]*Stays for this many messages: 3[\s\S]*Only for these kinds of reply: normal, swipe/);
+    assert.match(html, /data-lore-part="size">About 4 tokens</);
+    assert.match(html, /Kept from SillyTavern \(4\)[\s\S]*Chance of coming up \(%\): 40[\s\S]*Capital letters matter: yes[\s\S]*Stays for this many messages: 3[\s\S]*Only for these kinds of reply: normal, swipe/);
     assert.ok(!html.includes('A named outlet'), 'the outlet place is only offered to an entry that came with it');
+    assert.ok(!/name="title"[^>]*autofocus/.test(html), 'an entry with something in it is not jumped into');
     assert.match(renderScreen({ level: 'lore-entry', bookId: book.id, entryId: e.id }, { lore: lore({ book: B.updateEntry(book, e.id, { place: 'outlet' }, 6) }) }), /<option value="outlet" selected>/);
-    assert.match(renderScreen({ level: 'lore-entry', bookId: book.id, entryId: e.id }, { lore: lore({ book }), ui: { confirming: e.id } }), /Delete this entry[\s\S]*entry-delete-yes/);
+    assert.match(at(e.id, {}, { confirming: e.id }), /Delete this entry[\s\S]*entry-delete-yes/);
 
-    const fresh = renderScreen({ level: 'lore-entry', bookId: book.id, entryId: 'new' }, { lore: lore({ book }) });
-    assert.match(fresh, /New entry[\s\S]*data-action="entry-save" data-id="new"[\s\S]*Add entry/);
-    assert.match(fresh, /<details class="dwe-more">/, 'the extra settings stay folded until they matter');
-    assert.ok(!fresh.includes('Delete entry'));
-    assert.match(renderScreen({ level: 'lore-entry', bookId: book.id, entryId: 'le_gone0000' }, { lore: lore({ book }) }), /That entry is no longer in this lorebook/);
+    const rain = at(book.entries[1].id);
+    assert.match(rain, /<option value="always" selected>Always, with every reply/);
+    assert.match(rain, /Switched off: the AI is not told this entry/);
+    assert.ok(!rain.includes('Kept from SillyTavern'), 'nothing kept, nothing to fold away');
+
+    assert.match(html, /data-lore-part="save"><span class="dwe-item-meta">Changes are saved as you make them\./);
+    assert.match(saveMark({ save: 'saving' }), /Saving…/);
+    assert.match(saveMark({ save: 'saved' }), /class="dwe-saved" role="status">Saved/);
+    assert.match(saveMark({ save: 'failed' }), /Not saved yet\.[\s\S]*<button type="submit" class="dwe-btn">Try again/);
+    assert.equal(sizeMark({ content: 'x' }), 'About 1 token');
+
+    const blank = B.addEntry(book, {}, 9, rnd);
+    assert.match(renderScreen({ level: 'lore-entry', bookId: book.id, entryId: blank.entry.id }, { lore: lore({ book: blank.book }) }), /name="title"[^>]*autofocus/, 'a new, empty entry starts in its title');
+    assert.match(at('le_gone0000'), /That entry is no longer in this lorebook/);
 });
 
 test('the import screen: looking, nothing there, the list to tick, progress, done', () => {
@@ -114,7 +224,7 @@ test('the import screen: looking, nothing there, the list to tick, progress, don
     assert.match(ready, /Nothing in SillyTavern or DES is changed/);
 });
 
-test('a world, campaign and story each show the books they link to and the ones they get from above', () => {
+test('a world, campaign and story each show their own books and the ones shared from above, as layers', () => {
     const a = B.makeBook('World book', 1, rnd);
     const b = B.makeBook('Story <book>', 1, rnd);
     let world = makeWorld('The Eld', 1, rnd);
@@ -125,17 +235,21 @@ test('a world, campaign and story each show the books they link to and the ones 
     const state = lore({ index: [B.indexEntryOf(a), B.indexEntryOf(b)] });
     const at = (route, ui) => renderScreen(route, { world, lore: state, ui });
     const w = at({ level: 'world', worldId: world.id });
-    assert.match(w, /class="dwe-chip"[^>]*>World book<\/button>/);
-    assert.match(w, /1 linked book is no longer in the library\./);
+    assert.match(w, /Shared by every campaign in this world\./);
+    assert.match(w, /dwe-lore-row">\s*<button[^>]*data-route="{&quot;level&quot;:&quot;lorebook&quot;[^>]*>[\s\S]*World book[\s\S]*dwe-lore-tag-own">This world</);
+    assert.match(w, /1 attached book is no longer in the library\./);
     assert.match(w, /data-action="links-open">Choose lorebooks/);
     const camp = at({ level: 'campaign', worldId: world.id, campaignId: c.campaign.id });
-    assert.match(camp, /None linked here yet\.[\s\S]*From the world: World book\./);
+    assert.match(camp, /On top of what the world shares[^<]*None of its own yet\.[\s\S]*dwe-links-shared">[\s\S]*World book[\s\S]*dwe-lore-tag-none">From the world</);
     const story = at({ level: 'story', worldId: world.id, campaignId: c.campaign.id, storyId: s.story.id });
-    assert.match(story, /class="dwe-chip"[^>]*>Story &lt;book&gt;<\/button>[\s\S]*From the world: World book\./);
+    assert.match(story, /From the world<[\s\S]*Story &lt;book&gt;[\s\S]*dwe-lore-tag-own">This story</, 'what comes from above is listed first, then its own');
     const pick = at({ level: 'story', worldId: world.id, campaignId: c.campaign.id, storyId: s.story.id }, { linking: true });
     assert.match(pick, /data-action="links-save"/);
     assert.match(pick, new RegExp(`name="books" value="${b.id}" checked`));
-    assert.match(pick, new RegExp(`name="books" value="${a.id}">`));
+    assert.match(pick, new RegExp(`name="books" value="${a.id}"> <span>World book <span class="dwe-item-meta">0 entries · already shared by the world`));
+    assert.ok(!pick.includes('pick-find'), 'a short library needs no find box');
+    const many = lore({ index: Array.from({ length: 9 }, (_, i) => B.indexEntryOf(B.makeBook(`Book ${i}`, 1, rnd))) });
+    assert.match(renderScreen({ level: 'world', worldId: world.id }, { world, lore: many, ui: { linking: true } }), /data-lore-input="pick-find"[\s\S]*data-find="book 0"/);
     const none = renderScreen({ level: 'world', worldId: world.id }, { world, lore: lore(), ui: { linking: true } });
     assert.match(none, /The lorebook library is empty[\s\S]*Go to Lorebooks[\s\S]*links-cancel/);
     assert.match(renderScreen({ level: 'world', worldId: world.id }, { world, lore: lore({ index: null }) }), /Loading lorebooks…/);
@@ -151,10 +265,11 @@ test('a character has a Lorebooks tab for books of their own', () => {
     const html = page(lore({ index: [{ ...B.indexEntryOf(a), from: 'Roxy Book' }] }));
     assert.match(html, /dwe-tab-here" aria-current="page">Lorebooks/);
     assert.match(html, /data-action="char-books-save"/);
+    assert.match(html, /They go with Roxy into every chapter they play in, whatever the world or campaign\./);
     assert.match(html, new RegExp(`name="books" value="${a.id}" checked`));
     assert.match(html, /In DES their lorebook was "Roxy Book"\.<\/p>/);
-    assert.match(html, /Until chapters have a cast/, 'an NPC is told its book needs a link elsewhere for now');
-    assert.match(page(lore({ index: [B.indexEntryOf(a)] })), /It is not in the library yet; Import from SillyTavern/);
+    assert.match(html, /Until chapters have a cast/, 'an NPC is told its book needs attaching elsewhere for now');
+    assert.match(page(lore({ index: [B.indexEntryOf(a)] })), /It is not in the library yet; Import in the Lorebooks tab/);
     assert.match(page(lore()), /The lorebook library is empty/);
     assert.match(page(lore({ index: null })), /Loading lorebooks…/);
     assert.match(renderScreen({ level: 'character', characterId: id }, { library: lib }), /data-route="[^"]*lorebooks[^"]*">Lorebooks<\/button>/);

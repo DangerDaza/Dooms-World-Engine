@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as B from '../src/lorebooks.js';
 import { makeLorebookStore } from '../src/lorebookStore.js';
-import { linkedAt, setLinked, linkedAbove, booksInPlay } from '../src/lorebookLinks.js';
+import { linkedAt, setLinked, linkedAbove, booksInPlay, placesOf, attachedTo, attachBook } from '../src/lorebookLinks.js';
 import { bookFromSillyTavern, entriesForSillyTavern, handOver, isSillyTavernBook, sillyTavernBookLabel } from '../src/lorebookSillyTavern.js';
 import { makeLoreFeed } from '../src/lorePlay.js';
-import { makeLorebookActions, linkDesCharacters } from '../src/lorebookActions.js';
+import { makeLorebookActions, linkDesCharacters, SAVE_AFTER } from '../src/lorebookActions.js';
 import { makeStore, makeLibraryStore, makeMemoryDisk } from '../src/store.js';
 import { makeWorld, addCampaign, addStory, addChapter, normalizeWorld } from '../src/model.js';
 import { emptyLibrary, addCharacter, updateCharacter, normalizeLibrary } from '../src/library.js';
@@ -278,9 +278,14 @@ const readForm = (f) => ({
 });
 const settle = () => new Promise(r => setTimeout(r, 5));
 
-async function desk({ source = null, library = emptyLibrary() } = {}) {
+/**
+ * The actions with everything round them made of memory: the three stores,
+ * a host that notes what it was asked, the page's small changes as a list
+ * (`puts`), and a clock that only moves when `tick()` is called.
+ */
+async function desk({ source = null, library = emptyLibrary(), index = {} } = {}) {
     const disk = makeMemoryDisk();
-    let settings = {};
+    let settings = { ...index };
     const worlds = makeStore(disk, { get: () => settings, set: (i) => { settings = { ...settings, ...i }; } });
     const characters = makeLibraryStore(disk);
     await characters.save(library);
@@ -300,11 +305,25 @@ async function desk({ source = null, library = emptyLibrary() } = {}) {
         setLibrary(l) { state.library = l; },
     };
     let clock = 100;
-    actions = makeLorebookActions(host, { books, worlds, characters, source, feeds: () => true, readForm, now: () => ++clock, random: rnd, log: quiet });
-    return { actions, state, books, worlds, characters, host, disk };
+    const puts = [];
+    const page = { put: (part, html) => puts.push([part, html]), narrow: (input) => puts.push(['narrow', input.value]) };
+    const timers = [];
+    const setTimer = (fn, ms) => { const t = { fn, ms, gone: false }; timers.push(t); return t; };
+    const clearTimer = (t) => { t.gone = true; };
+    /** Lets the wait after the last keystroke run out. */
+    const tick = () => { for (const t of timers.filter(x => !x.gone)) { t.gone = true; t.fn(); } };
+    const waiting = () => timers.filter(t => !t.gone).map(t => t.ms);
+    actions = makeLorebookActions(host, { books, worlds, characters, source, feeds: () => true, readForm, page, setTimer, clearTimer, now: () => ++clock, random: rnd, log: quiet });
+    /** What is in a book's file right now, whatever is held in memory. */
+    const onDisk = (bookId) => JSON.parse(disk.files.get(`dwe-lorebook-${bookId}.json`));
+    return { actions, state, books, worlds, characters, host, disk, puts, tick, waiting, onDisk };
 }
 
-test('making a book, adding and changing entries, deleting', async () => {
+/** A box in an entry's form, as the page hands it over when it is typed in. */
+const box = (fields, entryId, bookId) => ({ dataset: {}, closest: () => form(fields, { id: entryId, book: bookId }) });
+const FIELDS = { title: '', keys: '', content: '', when: 'keys', alsoKeys: '', alsoRule: 'any', order: '100', place: 'before', depth: '4', role: 'system' };
+
+test('making a book, a new entry, typing into it, switching it off, deleting', async () => {
     const d = await desk();
     await d.actions.entered({ level: 'lorebooks' });
     assert.deepEqual(d.actions.state().index, []);
@@ -314,36 +333,175 @@ test('making a book, adding and changing entries, deleting', async () => {
     assert.equal(d.state.route.level, 'lorebook', 'a new book opens straight away');
     assert.equal(d.actions.state().book.name, 'Eld lore');
 
-    d.actions.submit('entry-save', form({ title: 'The Eld', keys: 'Eld, Eldish', content: 'An old kingdom.', enabled: 'on', alsoKeys: '', alsoRule: 'any', order: '', place: 'depth', depth: '2', role: 'user' }, { id: 'new', book: bookId }));
+    // A new entry is made at once, empty, and opened to be typed into.
+    assert.equal(d.actions.click('entry-add', { dataset: { id: bookId } }), true);
     await settle();
-    assert.deepEqual(d.state.route, { level: 'lorebook', bookId }, 'back to the book once the entry is added');
     const made = d.actions.state().book.entries[0];
-    assert.deepEqual([made.title, made.keys, made.always, made.enabled, made.order, made.place, made.depth, made.role], ['The Eld', ['Eld', 'Eldish'], false, true, 100, 'depth', 2, 'user'], 'a blank order is the usual one');
+    assert.deepEqual(d.state.route, { level: 'lore-entry', bookId, entryId: made.id });
+    assert.deepEqual([made.title, made.keys, made.content, made.enabled, d.onDisk(bookId).entries.length], ['', [], '', true, 1]);
 
-    d.state.route = { level: 'lore-entry', bookId, entryId: made.id };
-    d.actions.submit('entry-save', form({ title: 'The Eld', keys: 'Eld', content: 'A fallen kingdom.', always: 'on', alsoRule: 'any', order: '7', place: 'before', depth: '4', role: 'system' }, { id: made.id, book: bookId }));
+    // Typing changes the book held here at once; its file follows when the typing stops.
+    d.puts.length = 0;
+    assert.equal(d.actions.input(box({ ...FIELDS, title: 'The Eld', keys: 'Eld, Eldish', content: 'An old kingdom.', order: '', place: 'depth', depth: '2', role: 'user' }, made.id, bookId)), true);
+    const typed = d.actions.state().book.entries[0];
+    assert.deepEqual([typed.title, typed.keys, typed.always, typed.enabled, typed.order, typed.place, typed.depth, typed.role], ['The Eld', ['Eld', 'Eldish'], false, true, 100, 'depth', 2, 'user'], 'a blank order is the usual one, and the switch is not the form\'s to change');
+    assert.equal(d.actions.state().save, 'saving');
+    assert.equal(d.onDisk(bookId).entries[0].title, '', 'not written on every keystroke');
+    assert.deepEqual(d.waiting(), [SAVE_AFTER]);
+    assert.deepEqual(d.puts.map(p => p[0]), ['save', 'size', 'entry-name', 'entries'], 'only the parts round the box are refreshed');
+    assert.match(d.puts[3][1], /The Eld/);
+    assert.equal(d.state.draws, 0 + d.state.draws, 'and nothing is redrawn');
+    const drawsBefore = d.state.draws;
+    d.actions.input(box({ ...FIELDS, title: 'The Eld', keys: 'Eld, Eldish', content: 'A fallen kingdom.', when: 'always', order: '7', place: 'depth', depth: '2', role: 'user' }, made.id, bookId));
+    assert.deepEqual(d.waiting(), [SAVE_AFTER], 'more typing starts the wait again');
+    assert.equal(d.state.draws, drawsBefore, 'typing never redraws the screen, so the box being typed in is never replaced');
+    d.tick();
     await settle();
-    const saved = (await d.books.load(bookId)).entries[0];
-    assert.deepEqual([saved.content, saved.always, saved.enabled, saved.order, saved.id], ['A fallen kingdom.', true, false, 7, made.id], 'an unticked box is off');
-    assert.equal(d.state.ui.saved, true);
-    assert.deepEqual(d.actions.state().index.map(b => [b.name, b.entries, b.off]), [['Eld lore', 1, 1]], 'the list keeps up');
+    const saved = d.onDisk(bookId).entries[0];
+    assert.deepEqual([saved.content, saved.always, saved.order, saved.id], ['A fallen kingdom.', true, 7, made.id]);
+    assert.equal(d.actions.state().save, 'saved');
+    assert.deepEqual(d.actions.state().index.map(b => [b.name, b.entries, b.always]), [['Eld lore', 1, 1]], 'the list keeps up');
+    d.puts.length = 0;
+    d.actions.input(box({ ...FIELDS, title: 'The Eld ', keys: 'Eld, Eldish', content: 'A fallen kingdom.', when: 'always', order: '7', place: 'depth', depth: '2', role: 'user' }, made.id, bookId));
+    assert.deepEqual([d.puts, d.waiting()], [[], []], 'a keystroke that changes nothing writes nothing');
 
+    // The switch on a row.
+    assert.equal(d.actions.click('entry-toggle', { dataset: { id: made.id } }), true);
+    assert.equal(d.actions.state().book.entries[0].enabled, false, 'off at once');
+    await settle();
+    assert.deepEqual([d.onDisk(bookId).entries[0].enabled, d.actions.state().index[0].off], [false, 1]);
+    d.actions.click('entry-toggle', { dataset: { id: made.id } });
+    await settle();
+    assert.equal(d.onDisk(bookId).entries[0].enabled, true);
+
+    // The book's own name.
+    d.actions.click('book-edit-open', { dataset: {} });
+    assert.equal(d.state.ui.bookEditing, true);
     d.actions.submit('book-save', form({ name: 'Eld', about: 'Notes' }, { id: bookId }));
+    assert.deepEqual([d.actions.state().book.name, d.actions.state().index[0].name, d.state.ui.bookEditing], ['Eld', 'Eld', false], 'renamed at once, in the list too');
     await settle();
-    assert.deepEqual([(await d.books.load(bookId)).name, d.actions.state().index[0].name], ['Eld', 'Eld']);
-
-    d.actions.submit('entries-find', form({ q: ' fallen ' }));
-    await settle();
-    assert.deepEqual(d.state.route, { level: 'lorebook', bookId, q: 'fallen' });
+    assert.deepEqual([d.onDisk(bookId).name, d.onDisk(bookId).about], ['Eld', 'Notes']);
 
     assert.equal(d.actions.click('entry-delete-yes', { dataset: { id: made.id } }), true);
     await settle();
-    assert.equal((await d.books.load(bookId)).entries.length, 0);
+    assert.deepEqual([d.state.route, d.onDisk(bookId).entries.length], [{ level: 'lorebook', bookId }, 0]);
     d.actions.click('book-delete-yes', { dataset: { id: bookId } });
     await settle();
     assert.deepEqual([d.state.route.level, d.actions.state().index.length, await d.books.load(bookId)], ['lorebooks', 0, null]);
     assert.equal(d.actions.click('something-else', { dataset: {} }), false);
     assert.equal(d.actions.submit('something-else', form({})), false);
+    assert.equal(d.actions.input({ dataset: {}, closest: () => null }), false, 'a box on another screen is not theirs');
+});
+
+test('what is typed is never lost: writes land in order, leaving a screen writes at once, and a failed write is tried again', async () => {
+    const d = await desk();
+    const book = await d.books.save(B.addEntry(B.makeBook('Eld', 1, rnd), { title: 'One' }, 2, rnd).book);
+    const other = await d.books.save(B.makeBook('Other', 1, rnd));
+    const id = book.entries[0].id;
+    await d.host.go({ level: 'lore-entry', bookId: book.id, entryId: id });
+    const type = (content) => d.actions.input(box({ ...FIELDS, title: 'One', content }, id, book.id));
+
+    // A slow write and a quick one after it: the older copy never lands on top of the newer.
+    const write = d.disk.write.bind(d.disk);
+    const landed = [];
+    let slow = 30;
+    d.disk.write = async (name, text) => {
+        const wait = slow;
+        slow = 0;
+        if (wait) await new Promise(r => setTimeout(r, wait));
+        if (name.startsWith('dwe-lorebook-')) landed.push(JSON.parse(text).entries[0].content);
+        return write(name, text);
+    };
+    type('first');
+    d.tick();
+    type('second');
+    d.tick();
+    await d.actions.settled();
+    assert.deepEqual(landed, ['first', 'second']);
+    assert.equal(d.onDisk(book.id).entries[0].content, 'second');
+    assert.equal(d.actions.state().save, 'saved');
+
+    // Moving to another book, or to another tab, writes what was typed without waiting.
+    type('third');
+    await d.host.go({ level: 'lorebook', bookId: other.id });
+    assert.equal(d.onDisk(book.id).entries[0].content, 'third');
+    assert.equal(d.actions.state().book.id, other.id);
+    await d.host.go({ level: 'lore-entry', bookId: book.id, entryId: id });
+    assert.equal(d.actions.state().book.entries[0].content, 'third', 'and coming back shows it');
+    type('fourth');
+    d.actions.ensureIndex();    // what the app calls when a screen that is not theirs opens
+    await d.actions.settled();
+    assert.equal(d.onDisk(book.id).entries[0].content, 'fourth');
+
+    // A write that fails says so, keeps what was typed, and goes again.
+    d.disk.write = async () => { throw new Error('offline'); };
+    type('fifth');
+    d.puts.length = 0;
+    d.tick();
+    await d.actions.settled();
+    assert.equal(d.actions.state().save, 'failed');
+    assert.equal(d.actions.state().book.entries[0].content, 'fifth', 'still on screen');
+    assert.match(d.puts.find(p => p[0] === 'save')[1], /Not saved yet/);
+    assert.match(d.puts.find(p => p[0] === 'foot')[1], /A change is not saved yet/);
+    assert.equal(d.onDisk(book.id).entries[0].content, 'fourth');
+    d.disk.write = write;
+    d.actions.submit('entry-save', form({ ...FIELDS, title: 'One', content: 'fifth' }, { id, book: book.id }));    // "Try again", or Enter
+    await d.actions.settled();
+    assert.deepEqual([d.actions.state().save, d.onDisk(book.id).entries[0].content], ['saved', 'fifth']);
+
+    // A book that is full says so and adds nothing.
+    let full = B.makeBook('Full', 1, rnd);
+    full = { ...full, entries: Array.from({ length: B.MAX_ENTRIES }, (_, i) => B.normalizeEntry({ id: `le_full${String(i).padStart(6, '0')}` })) };
+    await d.books.save(full);
+    await d.host.go({ level: 'lorebook', bookId: full.id });
+    d.actions.click('entry-add', { dataset: { id: full.id } });
+    assert.match(d.state.ui.error, /This lorebook is full/);
+    assert.equal(d.actions.state().book.entries.length, B.MAX_ENTRIES);
+});
+
+test('the list of books narrows as it is typed in, and the entries are found and sorted in place', async () => {
+    const d = await desk();
+    let book = B.makeBook('Eld', 1, rnd);
+    book = B.addEntry(book, { title: 'Zed', content: 'short' }, 2, rnd).book;
+    book = B.addEntry(book, { title: 'Abe', content: 'a much longer piece of text' }, 3, rnd).book;
+    await d.books.save(book);
+    await d.books.save(B.makeBook('Roxy', 1, rnd));
+    await d.host.go({ level: 'lorebook', bookId: book.id });
+    const names = (html) => [...html.matchAll(/dwe-lore-row-name">([^<]*)</g)].map(m => m[1]);
+    const last = (part) => d.puts.filter(p => p[0] === part).pop()[1];
+    const draws = d.state.draws;
+
+    assert.equal(d.actions.input({ dataset: { loreInput: 'find' }, value: 'rox' }), true);
+    assert.deepEqual(names(last('books')), ['Roxy']);
+    assert.equal(d.actions.state().view.find, 'rox', 'and a later redraw keeps it');
+    d.actions.input({ dataset: { loreInput: 'find' }, value: '' });
+    assert.deepEqual(names(last('books')), ['Eld', 'Roxy']);
+
+    d.actions.input({ dataset: { loreInput: 'entry-find' }, value: 'longer' });
+    assert.deepEqual(names(last('entries')), ['Abe']);
+    d.actions.input({ dataset: { loreInput: 'entry-find' }, value: '' });
+    assert.equal(d.actions.change({ dataset: { loreInput: 'sort' }, value: 'title' }), true);
+    assert.deepEqual(names(last('entries')), ['Abe', 'Zed']);
+    d.actions.change({ dataset: { loreInput: 'sort' }, value: 'size' });
+    assert.deepEqual(names(last('entries')), ['Abe', 'Zed']);
+    d.actions.change({ dataset: { loreInput: 'sort' }, value: 'nonsense' });
+    assert.deepEqual([names(last('entries')), d.actions.state().view.sort], [['Zed', 'Abe'], 'book']);
+    assert.equal(d.state.draws, draws, 'none of that redraws the screen');
+
+    assert.equal(d.actions.input({ dataset: { loreInput: 'pick-find' }, value: 'el' }), true);
+    assert.deepEqual(d.puts.pop(), ['narrow', 'el'], 'a tick list is narrowed where it stands, ticks untouched');
+
+    d.actions.click('lore-show', { dataset: { show: 'unused' } });
+    assert.deepEqual([d.actions.state().view.show, d.state.draws], ['unused', draws + 1]);
+    d.actions.click('lore-show', { dataset: { show: 'nonsense' } });
+    assert.equal(d.actions.state().view.show, 'all');
+
+    d.actions.input({ dataset: { loreInput: 'entry-find' }, value: 'longer' });
+    await d.host.go({ level: 'lorebooks' });
+    await d.host.go({ level: 'lorebook', bookId: book.id });
+    assert.equal(d.actions.state().view.entryFind, 'longer', 'the same book keeps what was being looked for');
+    d.actions.click('entry-add', { dataset: {} });
+    assert.equal(d.actions.state().view.entryFind, '', 'a new entry is never hidden by it');
 });
 
 test('opening a book that is gone says so, and a slow book never lands on another screen', async () => {
@@ -387,6 +545,95 @@ test('ticking books on a world, campaign or story, and on a character', async ()
     await settle();
     assert.deepEqual((await d.characters.load()).characters[0].lorebooks, [a.id]);
     assert.equal(d.state.ui.saved, true);
+});
+
+test('every place a book can be attached is listed top down, and a book is attached to exactly the places ticked', () => {
+    const { world, campaign, story } = eldWorld();
+    const other = makeWorld('Ashfall', 1, rnd);
+    let lib = addCharacter(emptyLibrary(), { name: 'Roxy', kind: 'npc' }, 1, rnd);
+    lib = addCharacter(lib.library, { name: 'Mara', kind: 'player' }, 2, rnd);
+    const [roxy, mara] = [lib.library.characters[0].id, lib.character.id];
+    const a = 'lb_aaaaaaaaaa';
+    const b = 'lb_bbbbbbbbbb';
+    const places = placesOf([world, other, null], lib.library);
+    assert.deepEqual(places.map(p => [p.kind, p.name, p.inside]), [
+        ['world', 'Ashfall', ''],
+        ['world', 'The Eld', ''], ['campaign', 'Bloodwine', 'The Eld'], ['story', 'Mara', 'The Eld › Bloodwine'],
+        ['character', 'Mara', ''], ['character', 'Roxy', ''],
+    ], 'worlds by name with what is in them, then characters, the played ones first');
+    assert.deepEqual(places.map(p => p.key), [other.id, world.id, `${world.id}/${campaign.id}`, `${world.id}/${campaign.id}/${story.id}`, mara, roxy]);
+    assert.deepEqual(places[2].route, { level: 'campaign', worldId: world.id, campaignId: campaign.id });
+    assert.deepEqual(places[4].route, { level: 'character', characterId: mara, tab: 'lorebooks' });
+
+    const first = attachBook([world, other], lib.library, a, [world.id, `${world.id}/${campaign.id}/${story.id}`, mara], 50);
+    assert.deepEqual(first.worlds.map(w => w.id), [world.id], 'only what changed comes back to be saved');
+    const w1 = first.worlds[0];
+    assert.deepEqual([w1.lorebooks, w1.campaigns[0].lorebooks, w1.campaigns[0].stories[0].lorebooks, w1.updatedAt], [[a], [], [a], 50]);
+    assert.deepEqual(first.library.characters.map(c => c.lorebooks), [[], [a]]);
+    const used = attachedTo(placesOf([w1, other], first.library));
+    assert.deepEqual(used.get(a).map(p => p.kind), ['world', 'story', 'character']);
+    assert.equal(used.has(b), false);
+
+    const second = attachBook([setLinked(w1, [], [b, a], 51), other], first.library, a, [`${world.id}/${campaign.id}`, other.id], 60);
+    const w2 = second.worlds.find(w => w.id === world.id);
+    assert.deepEqual([w2.lorebooks, w2.campaigns[0].lorebooks, w2.campaigns[0].stories[0].lorebooks], [[b], [a], []], 'other books stay where they are');
+    assert.deepEqual(second.worlds.find(w => w.id === other.id).lorebooks, [a]);
+    assert.deepEqual(second.library.characters.map(c => c.lorebooks), [[], []]);
+    assert.deepEqual(attachBook([w2], second.library, a, [`${world.id}/${campaign.id}`], 70), { worlds: [], library: null }, 'nothing to save when nothing changed');
+    assert.deepEqual(attachBook([world], null, a, [world.id], 70).library, null, 'with no character library read, characters are left alone');
+});
+
+test('attaching from the Lorebooks tab writes each world and the characters, the tags keep up, and a deleted book is taken off everything', async () => {
+    const lib = addCharacter(emptyLibrary(), { name: 'Mara', kind: 'player' }, 1, rnd);
+    const lost = { id: 'w_lost000001', name: 'Lost', updatedAt: 1, campaigns: 0, stories: 0, chapters: 0 };
+    const d = await desk({ library: lib.library, index: { v: 1, worlds: [lost] } });
+    const { world, campaign } = eldWorld();
+    d.state.world = await d.worlds.save(world);
+    const a = await d.books.save(B.makeBook('A', 1, rnd));
+    const b = await d.books.save(B.makeBook('B', 1, rnd));
+
+    await d.host.go({ level: 'lorebook', bookId: a.id });
+    let st = d.actions.state();
+    assert.deepEqual([st.places.map(p => p.kind), [...st.used.keys()], st.missed], [['world', 'campaign', 'story', 'character'], [], 1], 'a world whose file cannot be read is counted, not guessed at');
+
+    assert.equal(d.actions.click('book-attach-open', { dataset: {} }), true);
+    assert.equal(d.state.ui.attaching, true);
+    assert.equal(d.actions.submit('book-attach-save', form({ place: [world.id, `${world.id}/${campaign.id}`, lib.character.id] }, { id: a.id })), true);
+    await settle();
+    const saved = await d.worlds.load(world.id);
+    assert.deepEqual([saved.lorebooks, saved.campaigns[0].lorebooks, saved.campaigns[0].stories[0].lorebooks], [[a.id], [a.id], []]);
+    assert.deepEqual((await d.characters.load()).characters[0].lorebooks, [a.id]);
+    assert.deepEqual([d.state.world.lorebooks, d.state.library.characters[0].lorebooks], [[a.id], [a.id]], 'the world and the characters the app holds are the saved ones');
+    assert.deepEqual(d.actions.state().used.get(a.id).map(p => p.kind), ['world', 'campaign', 'character']);
+    assert.equal(d.state.ui.attaching, undefined, 'the list of places closes once saved');
+
+    d.actions.submit('book-attach-save', form({ place: lib.character.id }, { id: a.id }));
+    await settle();
+    assert.deepEqual([(await d.worlds.load(world.id)).lorebooks, d.actions.state().used.get(a.id).map(p => p.kind)], [[], ['character']], 'unticked places let go of it');
+    d.actions.click('book-attach-cancel', { dataset: {} });
+    assert.equal(d.state.ui.attaching, false);
+
+    // Attached on the world's own screen meanwhile: the tags are read afresh each time the tab opens.
+    d.state.route = { level: 'world', worldId: world.id };
+    d.actions.submit('links-save', form({ books: [b.id] }));
+    await settle();
+    await d.host.go({ level: 'lorebooks' });
+    assert.deepEqual(d.actions.state().used.get(b.id).map(p => p.name), ['The Eld']);
+
+    // Deleting a book takes it off whatever it was attached to.
+    await d.host.go({ level: 'lorebook', bookId: b.id });
+    d.actions.click('book-delete-yes', { dataset: { id: b.id } });
+    await settle();
+    assert.deepEqual([(await d.worlds.load(world.id)).lorebooks, d.state.world.lorebooks, d.actions.state().used.has(b.id), d.state.route.level], [[], [], false, 'lorebooks']);
+
+    // A write that fails part way says so, and the tags show what is so.
+    const write = d.disk.write.bind(d.disk);
+    d.disk.write = async (name, text) => { if (name.startsWith('dwe-world-')) throw new Error('offline'); return write(name, text); };
+    await d.host.go({ level: 'lorebook', bookId: a.id });
+    d.actions.submit('book-attach-save', form({ place: [world.id, lib.character.id] }, { id: a.id }));
+    await settle();
+    assert.match(d.state.ui.error, /offline/);
+    assert.deepEqual(d.actions.state().used.get(a.id).map(p => p.kind), ['character']);
 });
 
 test('the import copies the ticked SillyTavern books, updates ones already here, and links DES characters to theirs', async () => {

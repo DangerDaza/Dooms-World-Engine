@@ -39,10 +39,17 @@ Dooms World Engine decides how you find and enter a chat.
   the ⋯ menu swaps between those two as well. ✕ shows SillyTavern's own
   chat screen, where a "Chapter" button comes back.
 - Lorebooks (Lorebooks tab): a third library beside worlds and
-  characters. A world, campaign, story or character links to the books it
-  uses, and a chapter gets all of them: SillyTavern's own lorebook engine
-  is handed the entries for each reply, so keywords, budgets and the rest
-  work as they do in SillyTavern. Needs SillyTavern 1.13.2 or newer.
+  characters, laid out as three panels: the books, each with small tags
+  for where it is attached; the picked book's entries, each with an on/off
+  switch; and the picked entry, saved as you type. A phone shows one panel
+  at a time. Books attach in layers: a world's are shared by every
+  campaign in it, a campaign adds its own on top (a story can too), and a
+  character's go with them into any chapter they play in. They are ticked
+  on the world, campaign, story and character screens, or with Attach on
+  the book itself. A chapter gets all of them: SillyTavern's own lorebook
+  engine is handed the entries for each reply, so keywords, budgets and
+  the rest work as they do in SillyTavern. Needs SillyTavern 1.13.2 or
+  newer.
   **Import from SillyTavern** copies World Info books over (DES's Lore
   Library books are these too), can be run again to bring a copy up to
   date, and never changes SillyTavern.

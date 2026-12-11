@@ -20,7 +20,7 @@
  *
  * Not a test: it makes pictures for a person to look at.
  */
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { serveStandIn, ROOT } from './standIn.mjs';
 import { findChromium, startSillyTavern, openSillyTavern } from './realSt.mjs';
@@ -41,7 +41,7 @@ const ids = {
     jackStory: 's_shot0jack1', eliStory: 's_shot00eli1', vael: 's_shot0vael1',
     drop: 'ch_shot0drop1', debt: 'ch_shot0debt1',
     jack: 'char_shotjack1', eli: 'char_shoteli01', mara: 'char_shotmara1', rook: 'char_shotrook1', sable: 'char_shotsabl1', doc: 'char_shotdoc01',
-    cityBook: 'lb_shot0city1', gangs: 'lb_shot0gang1', eldBook: 'lb_shot00eld1',
+    cityBook: 'lb_shot0city1', gangs: 'lb_shot0gang1', eldBook: 'lb_shot00eld1', maraBook: 'lb_shot0mara1', notes: 'lb_shot0note1',
     body: 'attr_shotbody1', cool: 'attr_shotcool1', tech: 'attr_shottech1',
 };
 
@@ -90,10 +90,10 @@ function library() {
     const now = Date.now();
     const chapter = (id, title, extra = {}) => ({ id, title, players: [ids.jack], chat: `${title} - ${id}`, startedAt: now - 3 * day, ...extra });
     const city = {
-        v: 1, id: ids.city, name: 'Night City', about: LOOKS_LONG, lorebooks: [ids.cityBook, ids.gangs], createdAt: now - 40 * day, updatedAt: now,
+        v: 1, id: ids.city, name: 'Night City', about: LOOKS_LONG, lorebooks: [ids.cityBook], createdAt: now - 40 * day, updatedAt: now,
         openings: [{ id: 'op_shot0open1', title: 'Under the overpass', text: 'The rain has not stopped in nine days. Under the overpass on Kessler, a woman checks the time.' }],
         campaigns: [
-            { id: ids.escrow, name: 'Escrow', about: 'A deal gone sideways, and the long way back to even.', lorebooks: [], createdAt: now - 30 * day, stories: [
+            { id: ids.escrow, name: 'Escrow', about: 'A deal gone sideways, and the long way back to even.', lorebooks: [ids.gangs], createdAt: now - 30 * day, stories: [
                 { id: ids.jackStory, name: 'Jack', about: 'Jack\'s run: one package, three people who say it is theirs.', lorebooks: [], createdAt: now - 30 * day, chapters: [
                     chapter(ids.drop, 'The drop', { status: 'ended', endedAt: now - 9 * day }),
                     chapter(ids.debt, 'What is owed'),
@@ -122,7 +122,7 @@ function library() {
             bubble: p.bubble || {}, portrait: portraitOf(p), expressions: Object.fromEntries((p.moods || []).map(m => [m, moodFile(p, m)])),
             voice: p.id === ids.jack ? { source: 'stock', id: 'onyx', note: 'Dry, a little too fast.' } : null,
             stats: p.id === ids.jack ? { scores: { [ids.body]: 9, [ids.cool]: 15, [ids.tech]: 12 }, skills: ['sk_shotblff01', 'sk_shotlock01'], saves: [ids.cool] } : {},
-            lorebooks: [], createdAt: now - 20 * day, updatedAt: now - day,
+            lorebooks: p.id === ids.mara ? [ids.maraBook] : [], createdAt: now - 20 * day, updatedAt: now - day,
         })),
     });
 
@@ -131,13 +131,18 @@ function library() {
         { v: 1, id: ids.cityBook, name: 'Night City', about: 'The districts, the watch and who owns what.', createdAt: now - 30 * day, updatedAt: now - day, entries: [
             entry('le_shot0glen1', 'The Glen', ['the Glen', 'Glen'], 'The Glen is the oldest district still standing: six blocks of market under the Kessler overpass, run by whoever paid the watch last.', { always: true }),
             entry('le_shot0kess1', 'Kessler overpass', ['Kessler', 'overpass'], 'A dead highway. Its underside is the only dry ground in the Glen when it rains, so every deal worth making is made there.'),
-            entry('le_shot0wtch1', 'The watch', ['watch', 'badge'], 'Private security with a public contract. They can be bought, but never by the hour.'),
+            entry('le_shot0wtch1', 'The watch', ['watch', 'badge'], 'Private security with a public contract. They can be bought, but never by the hour.', { place: 'depth', depth: 2 }),
+            entry('le_shot0rain1', '', [], 'It rains nine days in ten, and the tenth is worse.'),
             entry('le_shot0corp1', 'Above the fortieth', ['fortieth floor', 'corporate'], 'Everything above the fortieth floor belongs to somebody with a logo.', { enabled: false }),
         ] },
         { v: 1, id: ids.gangs, name: 'Crews and fixers', about: '', createdAt: now - 20 * day, updatedAt: now - 3 * day, imported: { from: 'st', name: 'NC crews', at: now - 20 * day }, entries: [
             entry('le_shot0fixr1', 'Fixers', ['fixer'], 'A fixer never touches the goods and never forgets a face.'),
         ] },
         { v: 1, id: ids.eldBook, name: 'The Eld', about: '', createdAt: now - 80 * day, updatedAt: now - 10 * day, entries: [] },
+        { v: 1, id: ids.maraBook, name: 'Mara', about: '', createdAt: now - 15 * day, updatedAt: now - 5 * day, entries: [
+            entry('le_shot0mara1', 'What Mara wants', ['Mara', 'the Fixer'], 'Mara is saving for a way out of the Glen, and will not say so.'),
+        ] },
+        { v: 1, id: ids.notes, name: 'Old notes', about: '', createdAt: now - 300 * day, updatedAt: now - 120 * day, entries: [] },
     ];
     for (const b of books) files[`dwe-lorebook-${b.id}.json`] = JSON.stringify(b);
     files['dwe-lorebooks.json'] = JSON.stringify({ v: 1, books: books.map(b => ({ id: b.id, name: b.name, entries: b.entries.length, always: b.entries.filter(e => e.always).length, off: b.entries.filter(e => e.enabled === false).length, from: b.imported ? b.imported.name : '', updatedAt: b.updatedAt })) });
@@ -162,16 +167,17 @@ async function servePictures(page) {
 const R = '#dwe-root ';
 const item = (text) => `${R}.dwe-item-open:has-text("${text}")`;
 const tab = (text) => `${R}.dwe-tab:has-text("${text}")`;
+const row = (text) => `${R}.dwe-lore-row-open:has-text("${text}")`;    // a book or an entry in the Lorebooks tab
 
 /**
  * Each screen: its file name, and how to get there from the screen before
  * it. `w` is the world the pictures are taken in: the stand-in page or a
- * real SillyTavern, each with its own way to forget a file and to say what
+ * real SillyTavern, each with its own way to forget a file, to put it back, and to say what
  * the model answers next.
  */
 const SCREENS = [
     ['worlds', async () => {}],
-    ['world', async (p) => { await p.click(item('Night City')); await p.waitForSelector(`${R}.dwe-chips`); }],
+    ['world', async (p) => { await p.click(item('Night City')); await p.waitForSelector(`${R}.dwe-links-rows`); }],
     ['world-delete', async (p) => { await p.click(`${R}.dwe-item:has-text("Paper Crown") [data-action="delete-ask"]`); }],
     ['campaign', async (p) => { await p.click(`${R}[data-action="delete-no"]`); await p.click(item('Escrow')); }],
     ['story', async (p) => { await p.click(item('Jack')); await p.waitForSelector(item('The drop')); }],
@@ -214,15 +220,19 @@ const SCREENS = [
     ['character-stats', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Jack')); await p.click(tab('Stats')); await p.waitForSelector(`${R}.dwe-stats`); }],
     ['character-voice', async (p) => { await p.click(tab('Voice')); await p.waitForSelector(`${R}form[data-action="voice-save"]`); await p.click(`${R}form[data-action="voice-save"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-saved`); }],
     ['import-des', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(`${R}.dwe-btn:has-text("Import from DES")`); await p.waitForSelector(`${R}.dwe-plain`); }],
-    ['lorebooks', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(tab('Lorebooks')); await p.waitForSelector(item('Crews and fixers')); }],
-    ['lorebook', async (p) => { await p.click(item('Night City')); await p.waitForSelector(item('The Glen')); }],
-    ['lore-entry', async (p) => { await p.click(item('Kessler overpass')); await p.waitForSelector(`${R}form[data-action="entry-save"]`); await p.click(`${R}.dwe-more > summary`); }, { full: true }],
-    ['settings', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Lorebooks")`); await p.click(tab('Settings')); await p.waitForSelector(`${R}.dwe-setting`); await p.waitForFunction(() => !/Checking/.test(document.querySelector('#dwe-root').textContent)); }, { full: true }],
-    ['error', async (p, w) => {
-        await p.click(tab('Worlds'));
+    ['error', async (p, w) => {    // before the Lorebooks tab, which reads every world to say where each book is attached
+        await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(tab('Worlds'));
         await w.forget(p, `dwe-world-${ids.ash}.json`);
         await p.click(item('Ashfall')); await p.waitForSelector(`${R}.dwe-error`);
     }],
+    ['lorebooks', async (p, w) => {
+        await w.putBack(p, `dwe-world-${ids.ash}.json`);    // or every Lorebooks picture would say a world could not be read
+        await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());    // that screen's only crumb is where it already is, and a phone hides the name beside it: pressed from here
+        await p.click(tab('Lorebooks')); await p.waitForSelector(row('Crews and fixers')); await p.waitForSelector(`${R}.dwe-lore-tag-world`); }],
+    ['lorebook', async (p) => { await p.click(row('Night City')); await p.waitForSelector(row('The Glen')); }],
+    ['lore-attach', async (p) => { await p.click(`${R}[data-action="book-attach-open"]`); await p.waitForSelector(`${R}form[data-action="book-attach-save"]`); }, { full: true }],
+    ['lore-entry', async (p) => { await p.click(`${R}[data-action="book-attach-cancel"]`); await p.click(row('Kessler overpass')); await p.waitForSelector(`${R}form[data-action="entry-save"]`); }, { full: true }],
+    ['settings', async (p) => { await p.click(tab('Settings')); await p.waitForSelector(`${R}.dwe-setting`); await p.waitForFunction(() => !/Checking/.test(document.querySelector('#dwe-root').textContent)); }, { full: true }],
 ];
 
 /** The whole of a long screen: the app scrolls inside itself, so it is made as tall as what it holds for the picture. */
@@ -252,7 +262,8 @@ async function standIn() {
             await page.click('#dwe-menu-open');
         },
         answerSlowly: (page, text) => page.evaluate((reply) => { replies.push(reply); pace.ms = 60; pace.chars = 3; }, text),
-        forget: (page, name) => page.evaluate((file) => { delete files[file]; }, name),
+        forget: (page, name) => page.evaluate((file) => { (window.forgotten ||= {})[file] = files[file]; delete files[file]; }, name),
+        putBack: (page, name) => page.evaluate((file) => { if (window.forgotten?.[file] !== undefined) files[file] = window.forgotten[file]; }, name),
         close: async () => server.close(),
     };
 }
@@ -265,13 +276,15 @@ async function realSillyTavern() {
     const folder = path.join(st.dataRoot, 'default-user', 'user', 'files');
     await mkdir(folder, { recursive: true });
     for (const [name, text] of Object.entries(files)) await writeFile(path.join(folder, name), text);
+    const forgotten = new Map();
     return {
         async open(page) {
             await openSillyTavern(page, st.url);
             await page.evaluate(() => document.getElementById('dwe-menu-open').click());
         },
         async answerSlowly(page, text) { model.state.delayMs = 60; model.state.chunk = 3; model.state.replies.push(text); },
-        forget: async (page, name) => { await rm(path.join(folder, name), { force: true }); },
+        forget: async (page, name) => { forgotten.set(name, await readFile(path.join(folder, name))); await rm(path.join(folder, name), { force: true }); },
+        putBack: async (page, name) => { if (forgotten.has(name)) await writeFile(path.join(folder, name), forgotten.get(name)); },
         close: async () => { await st.stop(); await model.close(); },
     };
 }
