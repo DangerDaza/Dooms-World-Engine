@@ -1,0 +1,287 @@
+/**
+ * The D button: a small round D at the edge of the screen, over
+ * SillyTavern's own screen and over Dooms World Engine. Tapping it opens a
+ * short menu: open the app, Settings, back to where you were, back to
+ * SillyTavern. It can be dragged along either edge and stays where it was
+ * left, on this device.
+ *
+ * The first half is pure (what the menu offers, where the button comes to
+ * rest). makeDButton is the only part that touches the page, and it is
+ * handed the document and the window it works on.
+ */
+
+import { esc } from './html.js';
+
+/** Where the button starts: the right edge, a fifth of the way down, clear of the top bars and of the message box. */
+export const DEFAULT_PLACE = Object.freeze({ side: 'right', y: 0.2 });
+
+/** How far the pointer must travel before a press is a drag and not a tap, in pixels. */
+const DRAG_FROM = 8;
+
+const clamp = (n, low = 0, high = 1) => Math.min(high, Math.max(low, n));
+
+/** Where the button sits: which edge, and how far down as a part (0 to 1) of the way it can travel. */
+export function normalizePlace(value) {
+    const v = value && typeof value === 'object' ? value : {};
+    return {
+        side: v.side === 'left' || v.side === 'right' ? v.side : DEFAULT_PLACE.side,
+        y: typeof v.y === 'number' && Number.isFinite(v.y) ? clamp(v.y) : DEFAULT_PLACE.y,
+    };
+}
+
+/** The setting: only whether the button was switched off. */
+export function normalizePrefs(value) {
+    return { hidden: !!value && value.hidden === true };
+}
+
+/**
+ * Where a button that was let go comes to rest: the nearer edge, at the height it was dropped.
+ * @param {{ left: number, top: number, size: number }} box  where it was let go, on the screen
+ * @param {{ width: number, highest: number, lowest: number }} room  the screen's width, and the button's top at y = 0 and at y = 1
+ */
+export function placeAt(box, room) {
+    const travel = room.lowest - room.highest;
+    return {
+        side: box.left + box.size / 2 < room.width / 2 ? 'left' : 'right',
+        y: travel > 0 ? Math.round(clamp((box.top - room.highest) / travel) * 1000) / 1000 : DEFAULT_PLACE.y,
+    };
+}
+
+const BACK_TO = {
+    chapter: 'Back to the chapter',
+    story: 'Back to the story',
+    campaign: 'Back to the campaign',
+    world: 'Back to the world',
+    character: 'Back to the character',
+};
+
+/**
+ * What the menu offers.
+ * @param {object} now
+ * @param {boolean} now.open          whether Dooms World Engine is up
+ * @param {string} now.level          the screen it is on (a route's level)
+ * @param {object|null} now.cameFrom  the route Settings was opened from, when the button opened it from inside the app
+ * @returns {{ do: 'open'|'settings'|'back'|'close', label: string }[]}
+ */
+export function menuFor({ open, level = '', cameFrom = null }) {
+    if (!open) return [{ do: 'open', label: 'Open Dooms World Engine' }, { do: 'settings', label: 'Settings' }];
+    const items = [];
+    if (level !== 'settings') items.push({ do: 'settings', label: 'Settings' });
+    else if (cameFrom) items.push({ do: 'back', label: BACK_TO[cameFrom.level] || 'Back to where you were' });
+    items.push({ do: 'close', label: 'Back to SillyTavern' });
+    return items;
+}
+
+export function menuHtml(items) {
+    return items.map(item => `<button type="button" class="dwe-d-item" role="menuitem" data-do="${esc(item.do)}">${esc(item.label)}</button>`).join('');
+}
+
+const BUTTON = '<button type="button" class="dwe-d-button" aria-haspopup="menu" aria-expanded="false" aria-controls="dwe-d-menu" aria-label="Dooms World Engine" title="Dooms World Engine. Drag it to move it."><span class="dwe-d-face" aria-hidden="true">D</span></button>'
+    + '<div class="dwe-d-menu" id="dwe-d-menu" role="menu" aria-label="Dooms World Engine" hidden></div>';
+
+/**
+ * @param {object} deps
+ * @param {Document} deps.doc
+ * @param {Window} deps.win
+ * @param {{ get(): object|undefined, set(value: object): void }} deps.prefs   the setting, kept with the rest of the settings: { hidden }
+ * @param {{ get(): object|null, set(value: object): void }} deps.place        where it sits, kept on this device only: { side, y }
+ * @param {object} deps.host
+ * @param {() => boolean} deps.host.isOpen   whether Dooms World Engine is up
+ * @param {() => object} deps.host.route     the screen it is on
+ * @param {() => void} deps.host.open        shows it, where it was left
+ * @param {(route: object) => any} deps.host.go     takes it to a screen
+ * @param {() => void} deps.host.close       back to SillyTavern
+ */
+export function makeDButton({ doc, win, prefs, place, host, log = console }) {
+    let wrap = null;
+    let button = null;
+    let menu = null;
+    let spot = normalizePlace(place.get());
+    let cameFrom = null;     // the route the button opened Settings from, so the menu can offer the way back
+    let drag = null;         // a press on the button: { id, x0, y0, dx, dy, moved, at }
+    let skipClick = false;   // the click that ends a drag is not a tap
+
+    const isShown = () => !normalizePrefs(prefs.get()).hidden;
+    const menuOpen = () => !!menu && !menu.hidden;
+    const run = (step) => Promise.resolve(step).catch(err => log.error('[Dooms World Engine] the D button could not do that', err));
+
+    /** Puts the button where `spot` says, leaving the sums to the style sheet so it stays right when the screen changes size. */
+    function settle() {
+        wrap.style.left = '';
+        wrap.style.top = '';
+        wrap.dataset.side = spot.side;
+        wrap.style.setProperty('--dwe-d-y', String(spot.y));
+        delete wrap.dataset.dragging;
+    }
+
+    /** The button's top at the two ends of its travel, as the style sheet works them out on this screen. */
+    function room() {
+        wrap.style.left = '';
+        wrap.style.top = '';
+        wrap.style.setProperty('--dwe-d-y', '0');
+        const highest = wrap.getBoundingClientRect().top;
+        wrap.style.setProperty('--dwe-d-y', '1');
+        const lowest = wrap.getBoundingClientRect().top;
+        return { width: win.innerWidth, highest, lowest };
+    }
+
+    function closeMenu() {
+        if (!menuOpen()) return;
+        menu.hidden = true;
+        menu.innerHTML = '';
+        delete wrap.dataset.open;
+        button.setAttribute('aria-expanded', 'false');
+    }
+
+    function openMenu(byKeyboard) {
+        const open = host.isOpen();
+        const level = (host.route() || {}).level || '';
+        if (!open || level !== 'settings') cameFrom = null;    // they have moved on since: there is nothing to go back to
+        menu.innerHTML = menuHtml(menuFor({ open, level, cameFrom }));
+        const box = button.getBoundingClientRect();
+        wrap.dataset.drop = box.top + box.height / 2 > win.innerHeight / 2 ? 'up' : 'down';    // towards the middle of the screen, where there is room
+        wrap.dataset.open = 'true';
+        menu.hidden = false;
+        button.setAttribute('aria-expanded', 'true');
+        if (byKeyboard) menu.querySelector('button').focus();
+    }
+
+    function act(what) {
+        closeMenu();
+        if (what === 'open') {
+            host.open();
+        } else if (what === 'settings') {
+            const from = host.isOpen() ? host.route() : null;
+            cameFrom = from && from.level !== 'settings' ? from : null;
+            run(host.go({ level: 'settings' }));    // before it is shown, so the screen it was left on doesn't flash by
+            if (!host.isOpen()) host.open();
+        } else if (what === 'back') {
+            const to = cameFrom;
+            cameFrom = null;
+            if (to) run(host.go(to));
+        } else if (what === 'close') {
+            host.close();
+        }
+    }
+
+    function onDown(e) {
+        if (e.button) return;    // the main button or a finger only
+        const box = wrap.getBoundingClientRect();
+        drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: e.clientX - box.left, dy: e.clientY - box.top, size: box.width, moved: false, at: null };
+        skipClick = false;
+        try { button.setPointerCapture(e.pointerId); } catch { /* the press still works without it, as long as the pointer stays on the button */ }
+    }
+
+    function onMove(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (!drag.moved) {
+            if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < DRAG_FROM) return;
+            drag.moved = true;
+            closeMenu();
+            wrap.dataset.dragging = 'true';
+        }
+        drag.at = {
+            left: clamp(e.clientX - drag.dx, 0, Math.max(0, win.innerWidth - drag.size)),
+            top: clamp(e.clientY - drag.dy, 0, Math.max(0, win.innerHeight - drag.size)),
+            size: drag.size,
+        };
+        wrap.style.left = `${drag.at.left}px`;
+        wrap.style.top = `${drag.at.top}px`;
+    }
+
+    function onUp(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        const was = drag;
+        drag = null;
+        try { button.releasePointerCapture(e.pointerId); } catch { /* already let go */ }
+        if (!was.moved) return;    // a tap: the click that follows opens the menu
+        skipClick = e.type === 'pointerup';
+        if (was.at) {
+            spot = placeAt(was.at, room());
+            try { place.set(spot); } catch (err) { log.warn('[Dooms World Engine] the D button\'s place was not kept', err); }
+        }
+        settle();
+    }
+
+    function onClick(e) {
+        if (skipClick) { skipClick = false; return; }
+        if (menuOpen()) closeMenu(); else openMenu(e.detail === 0);
+    }
+
+    function onMenuClick(e) {
+        const item = e.target.closest('[data-do]');
+        if (item) act(item.dataset.do);
+    }
+
+    /** Up and Down walk the menu, as in any menu. */
+    function onMenuKey(e) {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        const items = Array.from(menu.querySelectorAll('button'));
+        const at = items.indexOf(doc.activeElement);
+        e.preventDefault();
+        items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
+    }
+
+    /** A press anywhere else puts the menu away. */
+    function onPagePress(e) {
+        if (menuOpen() && !wrap.contains(e.target)) closeMenu();
+    }
+
+    /** Escape puts the menu away, and only that: the app underneath stays up. */
+    function onPageKey(e) {
+        if (e.key !== 'Escape' || !menuOpen()) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closeMenu();
+        button.focus();
+    }
+
+    /** Shows or hides the button as the setting stands. */
+    function refresh() {
+        if (!wrap) return;
+        const shown = isShown();
+        if (!shown) closeMenu();
+        wrap.hidden = !shown;
+    }
+
+    return {
+        /** Adds the button to the page. Safe to call again. */
+        mount() {
+            if (wrap) return;
+            wrap = doc.createElement('div');
+            wrap.id = 'dwe-d';
+            wrap.innerHTML = BUTTON;
+            button = wrap.querySelector('.dwe-d-button');
+            menu = wrap.querySelector('.dwe-d-menu');
+            button.addEventListener('pointerdown', onDown);
+            button.addEventListener('pointermove', onMove);
+            button.addEventListener('pointerup', onUp);
+            button.addEventListener('pointercancel', onUp);
+            button.addEventListener('lostpointercapture', onUp);    // the browser took the press away: it ends where it was
+            button.addEventListener('click', onClick);
+            menu.addEventListener('click', onMenuClick);
+            menu.addEventListener('keydown', onMenuKey);
+            doc.addEventListener('pointerdown', onPagePress, true);
+            win.addEventListener('keydown', onPageKey, true);    // on the window, so it hears Escape before the app's own listener does
+            settle();
+            refresh();
+            doc.body.appendChild(wrap);
+        },
+        refresh,
+        /** For the Settings screen. */
+        view: () => ({ on: isShown(), side: spot.side }),
+        setShown(shown) {
+            prefs.set({ ...normalizePrefs(prefs.get()), hidden: !shown });
+            refresh();
+        },
+        /**
+         * Moves it to the left or the right edge without a drag. On some phones a swipe
+         * in from the edge of the screen is the system's "back", so a drag across can't be the only way.
+         */
+        setSide(side) {
+            spot = normalizePlace({ ...spot, side });
+            try { place.set(spot); } catch (err) { log.warn('[Dooms World Engine] the D button\'s place was not kept', err); }
+            if (wrap) { closeMenu(); settle(); }
+        },
+    };
+}

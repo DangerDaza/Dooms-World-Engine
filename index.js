@@ -1,7 +1,7 @@
 /**
  * Dooms World Engine: entry point.
- * Adds "Dooms World Engine" to SillyTavern's Extensions menu and opens the
- * full-screen app from it.
+ * Adds "Dooms World Engine" to SillyTavern's Extensions menu and the D
+ * button to the edge of the screen, and opens the full-screen app from them.
  */
 
 import { makeStore, makeLibraryStore, makeSillyTavernDisk, SETTINGS_KEY } from './src/store.js';
@@ -17,6 +17,7 @@ import { findDes, readDes } from './src/desImport.js';
 import { makeReplies, pageOf } from './src/replies.js';
 import { makeSettings } from './src/settings.js';
 import { makeSetupHelp } from './src/setupHelp.js';
+import { makeDButton } from './src/dButton.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -76,6 +77,15 @@ function settingsPart(key) {
             c.extensionSettings[SETTINGS_KEY] = { ...(c.extensionSettings[SETTINGS_KEY] || {}), [key]: value };
             c.saveSettingsDebounced();
         },
+    };
+}
+
+/** Where the D button sits, kept in this browser only: a phone and a desk want different spots. */
+function dPlaceHome() {
+    const KEY = 'dwe-d-place';
+    return {
+        get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
+        set(place) { localStorage.setItem(KEY, JSON.stringify(place)); },
     };
 }
 
@@ -166,14 +176,19 @@ jQuery(() => {
         // Without it replies are sent the way SillyTavern always sends them; the rest must still start.
         console.error('[Dooms World Engine] replies that keep going could not be set up', err);
     }
+    const dButton = makeDButton({
+        doc: document, win: window, prefs: settingsPart('dButton'), place: dPlaceHome(),
+        host: { isOpen: () => shell.isOpen(), route: () => app.state().route, open: () => app.open(), go: (to) => app.go(to), close: () => shell.hide() },
+    });
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup }),
+        settings: makeSettings({ replies, setup, dButton }),
     });
     const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });
     st.onLoreEntriesLoaded((lists) => loreFeed.fill(lists));
     addMenuEntry(() => app.open());
+    dButton.mount();
     st.onChatChanged(() => play.sync());
     st.onGenerationStarted(() => play.beforeGeneration());
     play.sync();

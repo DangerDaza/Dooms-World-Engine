@@ -6,8 +6,9 @@
  * @param {object} deps
  * @param {object|null} deps.replies  src/replies.js, or null outside SillyTavern
  * @param {object|null} [deps.setup]  src/setupHelp.js: where the setup file is, and its command
+ * @param {object|null} [deps.dButton]  src/dButton.js: the D button, to switch it on and off
  */
-export function makeSettings({ replies = null, setup = null }) {
+export function makeSettings({ replies = null, setup = null, dButton = null }) {
     let checking = false;
 
     async function check(draw) {
@@ -18,7 +19,7 @@ export function makeSettings({ replies = null, setup = null }) {
     }
 
     return {
-        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null }),
+        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, dButton: dButton ? dButton.view() : null }),
 
         /** Called when the Settings screen is opened: what it shows may be stale. */
         entered(draw) {
@@ -27,6 +28,8 @@ export function makeSettings({ replies = null, setup = null }) {
         },
 
         click(action, draw) {
+            if (action === 'd-toggle' && dButton) { dButton.setShown(!dButton.view().on); draw(); return true; }
+            if (action === 'd-side' && dButton) { dButton.setSide(dButton.view().side === 'left' ? 'right' : 'left'); draw(); return true; }
             if (!replies) return false;
             switch (action) {
                 case 'keep-toggle': replies.setKeep(!replies.view().keep.on); draw(); return true;

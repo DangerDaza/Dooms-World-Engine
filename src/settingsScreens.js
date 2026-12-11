@@ -2,7 +2,8 @@
  * The Settings screen. Pure: data in, markup out.
  *
  * view: { replies: { keep: { on, state }, awake: { on, supported } } | null, checking,
- *         setup: { place, command, canCopy, copied } | null }
+ *         setup: { place, command, canCopy, copied } | null,
+ *         dButton: { on, side } | null }
  */
 
 import { esc } from './html.js';
@@ -89,10 +90,25 @@ function awakeBlock({ on, supported }) {
     </section>`;
 }
 
+/** The D button (src/dButton.js): on or off, and which edge it is on. How far down it sits is set by dragging it. */
+function dButtonBlock({ on, side }) {
+    const status = on
+        ? 'On. A small D floats at the edge of the screen, here and over SillyTavern. Tap it to open Dooms World Engine or these settings. Drag it up or down to move it. It stays where you leave it on this device.'
+        : 'Switched off. Dooms World Engine still opens from the wand menu beside SillyTavern\'s message box, and Settings is the last tab on the top screens.';
+    const across = on ? `<button type="button" class="dwe-btn" data-action="d-side">Move it to the ${side === 'left' ? 'right' : 'left'} edge</button>` : '';
+    return `<section class="dwe-setting">
+        <h2 class="dwe-h2">The D button</h2>
+        <p class="dwe-setting-status${on ? ' dwe-setting-good' : ''}" role="status">${esc(status)}</p>
+        <div class="dwe-actions">${toggle('d-toggle', on)}${across}</div>
+    </section>`;
+}
+
 export function renderSettings(view, { tabs, header }) {
     const replies = view && view.replies;
-    const body = replies
+    const dButton = view && view.dButton;
+    const body = (replies
         ? keepBlock(replies.keep, Boolean(view.checking), view.setup || null) + awakeBlock(replies.awake)
-        : '<p class="dwe-empty">These settings are only there inside SillyTavern.</p>';
+        : '<p class="dwe-empty">These settings are only there inside SillyTavern.</p>')
+        + (dButton ? dButtonBlock(dButton) : '');
     return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${body}</main>`;
 }
