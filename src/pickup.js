@@ -40,10 +40,19 @@ export function fingerprint(message) {
     return `${message.is_user ? 'u' : 'c'}.${hash(`${message.send_date || ''}|${message.mes || ''}`)}`;
 }
 
-/** The note kept with a reply: its chat, and how the chat stood when the reply was asked for. */
-export function tagOf({ key, type, messages, browser, group = false }) {
-    return { chat: key, type, length: messages.length, last: fingerprint(messages[messages.length - 1]), browser, ...(group ? { group: true } : {}) };
+/**
+ * The note kept with a reply: its chat, how the chat stood when the reply
+ * was asked for, which browser and tab asked, and when (by the page's clock).
+ */
+export function tagOf({ key, type, messages, browser, tab = '', at = NaN, group = false }) {
+    return {
+        chat: key, type, length: messages.length, last: fingerprint(messages[messages.length - 1]), browser,
+        ...(tab ? { tab } : {}), ...(Number.isFinite(at) ? { at } : {}), ...(group ? { group: true } : {}),
+    };
 }
+
+/** When a message was finished being written, by the page's clock, or NaN when it doesn't say. */
+const finishedAt = (message) => (message && message.gen_finished ? new Date(message.gen_finished).getTime() : NaN);
 
 /** The kinds of reply that can be asked for again after a reload. A new swipe can't be yet. */
 const AGAIN = new Set(['normal', 'regenerate', 'continue']);
@@ -52,21 +61,29 @@ const AGAIN = new Set(['normal', 'regenerate', 'continue']);
  * The kept reply that belongs to the open chat, and how to ask for it
  * again, or null. Only a reply this browser asked for, that no page is
  * reading, in a chat that still ends where it did.
+ *
+ * A page that went away can stay counted as reading for a while. When the
+ * reply was asked for in this very tab (`tab`), that page is certainly
+ * gone, since a tab holds one page. `evenIfRead` looks past the count
+ * altogether: to tell whether waiting a little would help.
  */
-export function choose(replies, { key, messages, browser, target }) {
+export function choose(replies, { key, messages, browser, tab = '', target, evenIfRead = false }) {
     if (!key || !browser) return null;
     const last = fingerprint(messages[messages.length - 1]);
     let best = null;
     for (const r of Array.isArray(replies) ? replies : []) {
         const tag = r && r.tag;
-        if (!tag || r.taken || r.attached || (r.state !== 'running' && r.state !== 'done')) continue;
+        if (!tag || r.taken || (r.state !== 'running' && r.state !== 'done')) continue;
+        if (r.attached && !evenIfRead && !(tab && tag.tab === tab)) continue;
         if (tag.chat !== key || tag.browser !== browser || tag.group || r.target !== target || !AGAIN.has(tag.type)) continue;
         let how = '';
         if (tag.length === messages.length && tag.last === last) {
             how = tag.type === 'continue' ? 'continue' : 'normal';
         } else if (tag.type === 'regenerate' && messages.length === tag.length + 1 && messages.length >= 2
-            && fingerprint(messages[messages.length - 2]) === tag.last && !messages[messages.length - 1].is_user) {
-            // The reply being replaced was still in the saved chat: replace it, as was asked.
+            && fingerprint(messages[messages.length - 2]) === tag.last && !messages[messages.length - 1].is_user
+            && Number.isFinite(tag.at) && !(finishedAt(messages[messages.length - 1]) >= tag.at)) {
+            // The reply being replaced was still in the saved chat: replace it, as was asked. Never one
+            // written since this reply was asked for: that is this reply itself, already delivered.
             how = 'regenerate';
         }
         if (how && (!best || r.started > best.reply.started)) best = { reply: r, how };
@@ -94,27 +111,36 @@ export function waitingElsewhere(replies, { key, browser }) {
  * @param {object} deps.st       the SillyTavern side: onGeneration(name, fn), onChatChanged(fn), chatNow(), api(), connected(), generate(type, options)
  * @param {object} deps.keeper   src/keptReplies.js
  * @param {string} deps.browser  this browser's own id
+ * @param {string} [deps.tab]    this tab's own id
  * @param {() => boolean} [deps.typing]   whether a message is being written
  * @param {{ pickedUp?(): void, elsewhere?(chatName: string): void }} [deps.notify]
  */
-export function makePickup({ st, keeper, browser, typing = () => false, notify = {}, wait = (ms) => new Promise(r => setTimeout(r, ms)), settleMs = 800, retryMs = 1500, retries = 20, log = console }) {
-    let asked = null;       // { type } from when a reply is asked for until its request leaves
+export function makePickup({
+    st, keeper, browser, tab = '', typing = () => false, notify = {},
+    wait = (ms) => new Promise(r => setTimeout(r, ms)), now = () => Date.now(),
+    settleMs = 800, retryMs = 1500, retries = 20, preparingMs = 30 * 1000, log = console,
+}) {
+    let asked = null;       // { type, at } from when a reply is asked for until its request leaves
     let ready = false;      // the request is about to leave
-    let generating = false;
+    let generating = false; // a request has left and its reply has not ended
     let looking = false;
     let again = false;      // the chat changed while a look was under way
     const told = new Set();   // replies the person has been told are waiting in another chat
 
     st.onGeneration('started', (type, options, dryRun) => {
         if (dryRun) return;
-        generating = true;
-        asked = { type: type || 'normal' };
+        asked = { type: type || 'normal', at: now() };
         ready = false;
     });
-    st.onGeneration('afterData', (data, dryRun) => { if (!dryRun && asked) ready = true; });
+    // SillyTavern says a reply has ended only once its request has left; one that was started and never
+    // sent (nothing connected, say) ends without a word. So "under way" is counted from here.
+    st.onGeneration('afterData', (data, dryRun) => { if (!dryRun && asked) { ready = true; generating = true; } });
     const done = () => { generating = false; asked = null; ready = false; };
     st.onGeneration('ended', done);
     st.onGeneration('stopped', done);
+
+    /** A reply is being asked for or written. One being got ready counts only for a while, in case it never left. */
+    const busy = () => generating || Boolean(asked && now() - asked.at < preparingMs);
 
     /** Looks for a kept reply for the open chat and picks it up. Says so once when one waits in another chat. */
     async function look() {
@@ -125,7 +151,7 @@ export function makePickup({ st, keeper, browser, typing = () => false, notify =
             await wait(settleMs);
             for (let attempt = 0; attempt <= retries; attempt += 1) {
                 const chat = st.chatNow();
-                if (generating || keeper.following()) return;
+                if (busy() || keeper.following()) return;
                 const waiting = await keeper.waiting();
                 for (const r of waitingElsewhere(waiting, { key: chat.key, browser })) {
                     if (told.has(r.id)) continue;
@@ -133,12 +159,17 @@ export function makePickup({ st, keeper, browser, typing = () => false, notify =
                     if (notify.elsewhere) notify.elsewhere(chatNameOf(r.tag.chat));
                 }
                 if (!chat.key) return;
-                const found = choose(waiting, { key: chat.key, messages: chat.messages, browser, target: targetOfApi(st.api()) });
-                if (!found) return;
+                const fits = { key: chat.key, messages: chat.messages, browser, tab, target: targetOfApi(st.api()) };
+                const found = choose(waiting, fits);
+                if (!found) {
+                    // A page that went away can stay counted as reading it for a little while: look again shortly.
+                    if (choose(waiting, { ...fits, evenIfRead: true })) { await wait(retryMs); continue; }
+                    return;
+                }
                 const same = st.chatNow();
                 if (same.key !== chat.key || same.messages.length !== chat.messages.length) return;
                 if (!st.connected() || typing()) { await wait(retryMs); continue; }
-                if (generating || keeper.following()) return;
+                if (busy() || keeper.following()) return;
                 keeper.arm(found.reply);
                 if (notify.pickedUp) notify.pickedUp();
                 try {
@@ -169,7 +200,7 @@ export function makePickup({ st, keeper, browser, typing = () => false, notify =
             ready = false;
             if (type === 'quiet' || type === 'impersonate') return null;
             const chat = st.chatNow();
-            return chat.key ? tagOf({ key: chat.key, type, messages: chat.messages, browser, group: chat.group }) : null;
+            return chat.key ? tagOf({ key: chat.key, type, messages: chat.messages, browser, tab, at: now(), group: chat.group }) : null;
         },
     };
 }

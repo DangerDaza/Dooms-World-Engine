@@ -89,11 +89,16 @@ same computer.
   when its chat is next opened in the same browser. A notice says which
   chat. This works for a new reply, a regenerate and a continue; not yet
   for a new swipe or in group chats.
-- The Stop button still stops the reply for real. So does reloading or
-  closing the page yourself, as SillyTavern has always done.
-- A finished reply waits up to 30 minutes. Waiting replies are kept in
+- The Stop button still stops the reply for real. Reloading or closing
+  the page yourself while a reply is streaming stops it too: SillyTavern
+  does that itself, as it always has. A reply that isn't streamed carries
+  on through a reload and is picked up when its chat is opened.
+- A finished reply waits up to 12 hours. Waiting replies are kept in
   memory only: nothing is written to disk, and restarting SillyTavern
   forgets them.
+- A reply is never asked of the model twice behind your back. If the
+  connection is so bad that the page can't tell whether a reply started,
+  SillyTavern shows its usual connection error instead of sending again.
 - While a reply is being written the screen is kept awake, where the
   browser allows it (https pages, or SillyTavern on the same device), so
   the phone doesn't lock by itself halfway.

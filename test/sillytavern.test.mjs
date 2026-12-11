@@ -94,6 +94,11 @@ test('in a real SillyTavern: replies keep going when the page goes away', { skip
         page.on('pageerror', (e) => { if (/Dooms-World-Engine/.test(`${e.stack || e}`)) errors.push(String(e.stack || e)); });
         page.errors = errors;
         await page.goto(address);
+        await loaded(page);
+        return page;
+    }
+    /** SillyTavern and this extension have started in the page. */
+    async function loaded(page) {
         await page.waitForFunction(() => window.SillyTavern && document.getElementById('dwe-menu-open') && document.getElementById('send_textarea'), null, { timeout: 120000 });
         for (let i = 0; i < 5; i += 1) {      // the first-run welcome and the like
             const ok = await page.$('dialog[open] .popup-button-ok');
@@ -101,8 +106,13 @@ test('in a real SillyTavern: replies keep going when the page goes away', { skip
             await ok.click().catch(() => {});
             await sleep(400);
         }
-        return page;
     }
+    /** Back in the chat after the page was loaded anew, connected to the model again. */
+    async function backInChat(page) {
+        await page.evaluate(() => { const $ = window.jQuery; if (SillyTavern.getContext().onlineStatus === 'no_connection') $('#api_button_openai').trigger('click'); });
+        await openChat(page);
+    }
+    const keptNow = (page) => page.evaluate(async () => (await (await fetch('/api/plugins/dooms-world-engine/replies', { headers: SillyTavern.getContext().getRequestHeaders() })).json()).replies.map(r => r.state));
     /** Connected to the stand-in model, streaming, in a chat with the stock character. */
     async function ready(page) {
         await page.evaluate((url) => {
@@ -237,8 +247,7 @@ test('in a real SillyTavern: replies keep going when the page goes away', { skip
             page = await open();
             await page.waitForSelector('#toast-container .toast-message', { timeout: 30000 });
             assert.match(await page.textContent('#toast-container'), /A reply was still being written while you were away\. Open the chat/);
-            await page.evaluate(() => { const $ = window.jQuery; if (SillyTavern.getContext().onlineStatus === 'no_connection') $('#api_button_openai').trigger('click'); });
-            await openChat(page);
+            await backInChat(page);
             await page.waitForFunction(([full, before]) => { const c = SillyTavern.getContext(); const m = c.chat[before + 1]; return c.chat.length === before + 2 && m && !m.is_user && m.mes === full && !document.body.dataset.generating; }, [model.full, before], { timeout: 60000 });
             assert.deepEqual(model.saw(), ['stream:finished'], 'and the model was not asked again');
             await sleep(2500);
@@ -250,8 +259,42 @@ test('in a real SillyTavern: replies keep going when the page goes away', { skip
                 return lines[lines.length - 1].mes;
             });
             assert.equal(saved, model.full, 'the reply is in the saved chat');
-            const left = await page.evaluate(async () => (await (await fetch('/api/plugins/dooms-world-engine/replies', { headers: SillyTavern.getContext().getRequestHeaders() })).json()).replies.length);
-            assert.equal(left, 0, 'and the plugin has let go of it');
+            assert.deepEqual(await keptNow(page), [], 'and the plugin has let go of it');
+        });
+
+        await t.test('the page reloaded by hand while a reply streams: SillyTavern stops the reply itself, and nothing stray comes back', async () => {
+            await send(page, 'Seven.');
+            await streamedPast(page, 'w8');
+            await page.reload();
+            await loaded(page);
+            await sleep(1500);
+            assert.match(model.saw().join(), /^stream:aborted after \d+$/, 'the model was stopped, as SillyTavern has always done on a reload');
+            await backInChat(page);
+            await sleep(5000);
+            assert.equal(await page.evaluate(() => document.body.dataset.generating || ''), '', 'nothing is asked for again');
+            assert.match(model.saw().join(), /^stream:aborted after \d+$/);
+            assert.deepEqual((await keptNow(page)).filter(state => state === 'running' || state === 'done'), [], 'and no reply is left waiting');
+        });
+
+        await t.test('a reply that is not streamed, the page reloaded by hand while waiting: it carries on and is picked up', async () => {
+            await setStream(page, false);
+            try {
+                await page.evaluate(() => SillyTavern.getContext().saveSettingsDebounced());
+                await sleep(2000);
+                await send(page, 'Eight.');
+                await sleep(2500);
+                await page.reload();
+                await loaded(page);
+                await backInChat(page);
+                await page.waitForFunction(([full, before]) => { const c = SillyTavern.getContext(); const m = c.chat[before + 1]; return c.chat.length === before + 2 && m && !m.is_user && m.mes === full && !document.body.dataset.generating; }, [model.full, before], { timeout: 60000 });
+                assert.deepEqual(model.saw(), ['whole:finished'], 'the model was asked once, and never stopped');
+                await sleep(2500);
+                assert.deepEqual(await keptNow(page), [], 'and the plugin has let go of it');
+            } finally {
+                await setStream(page, true);
+                await page.evaluate(() => SillyTavern.getContext().saveSettingsDebounced());
+                await sleep(1500);
+            }
         });
 
         await t.test('the Settings screen shows it working, and the switch is kept', async () => {

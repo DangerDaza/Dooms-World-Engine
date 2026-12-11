@@ -109,6 +109,7 @@ test('put together: the page\'s fetch is replaced, events are wired, and the swi
         visible: () => true,
         onBack(fn) { page.back = fn; },
         browserId: () => 'b1',
+        tabId: () => 't1',
         typing: () => false,
     };
     const replies = makeReplies({ st, page, prefs: { get: () => saved, set(v) { saved = v; } }, log: { log() {}, warn() {}, debug() {} } });
@@ -119,10 +120,14 @@ test('put together: the page\'s fetch is replaced, events are wired, and the swi
 
     for (const fn of handlers.started) fn('normal', {}, false);
     await new Promise(r => setTimeout(r, 0));
-    assert.equal(locks.length, 1, 'the screen is held while a reply is written');
+    assert.equal(locks.length, 0, 'not yet: a reply that is started and never sent has no end to let the screen go at');
+    for (const fn of handlers.afterData) fn({}, false);
+    await new Promise(r => setTimeout(r, 0));
+    assert.equal(locks.length, 1, 'the screen is held from when the request leaves');
     for (const fn of handlers.ended) fn();
     assert.equal(locks[0].released, true);
     for (const fn of handlers.started) fn('normal', {}, true);
+    for (const fn of handlers.afterData) fn({}, true);
     await new Promise(r => setTimeout(r, 0));
     assert.equal(locks.length, 1, 'not for a dry run');
 

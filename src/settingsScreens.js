@@ -34,7 +34,7 @@ function keepBlock({ on, state }, checking) {
         more = STEPS;
         tools = again + tools;
     } else if (state === 'broken') {
-        status = 'The server part is installed, but it could not reach SillyTavern from the inside, so replies are being sent the usual way and stop if the phone locks. Reload the page to try again. If it keeps happening, SillyTavern\'s console says why.';
+        status = 'The server part is installed, but it could not reach SillyTavern from the inside, so replies are being sent the usual way and stop if the phone locks. It is tried again with every reply. If it keeps happening, SillyTavern\'s console says why.';
         tools = again + tools;
     } else {
         status = 'SillyTavern could not be asked whether the server part is installed. Check the connection, then check again.';

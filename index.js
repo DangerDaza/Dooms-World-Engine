@@ -126,7 +126,13 @@ jQuery(() => {
         if (ref) app.go({ level: 'story', worldId: ref.worldId, campaignId: ref.campaignId, storyId: ref.storyId });
     });
     const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton });
-    const replies = makeReplies({ st, page: pageOf(window), prefs: settingsPart('replies'), say });
+    let replies = null;
+    try {
+        replies = makeReplies({ st, page: pageOf(window), prefs: settingsPart('replies'), say });
+    } catch (err) {
+        // Without it replies are sent the way SillyTavern always sends them; the rest must still start.
+        console.error('[Dooms World Engine] replies that keep going could not be set up', err);
+    }
     app = makeApp({ store, characters, shell, readPortrait: fileToPortrait, play, des: makeDesSource(st), settings: makeSettings({ replies }) });
     addMenuEntry(() => app.open());
     st.onChatChanged(() => play.sync());

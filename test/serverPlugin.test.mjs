@@ -10,7 +10,7 @@ import { readTag, info, TARGETS } from '../server-plugin/dooms-world-engine.mjs'
 const CHAT = '/api/backends/chat-completions/generate';
 const WORDS = ['The ', 'rain ', 'had ', 'not ', 'stopped ', 'for ', 'three ', 'days.'];
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-const until = async (fn, ms = 3000) => { const end = Date.now() + ms; while (!fn()) { if (Date.now() > end) throw new Error('timed out waiting'); await sleep(10); } };
+const until = async (fn, ms = 3000) => { const end = Date.now() + ms; while (!(await fn())) { if (Date.now() > end) throw new Error('timed out waiting'); await sleep(10); } };
 
 const startReply = (st, id, body, extra = {}) => fetch(`${st.url}${st.prefix}/replies?to=chat-completions&id=${id}`, { method: 'POST', headers: { ...HEADERS, ...extra }, body: JSON.stringify(body) });
 const statusOf = async (st, id, extra = {}) => (await fetch(`${st.url}${st.prefix}/replies/${id}`, { headers: { ...HEADERS, ...extra } })).json();
@@ -48,11 +48,14 @@ test('SillyTavern alone gives up a reply when the page\'s connection closes', as
 test('a reply started through the plugin streams in full, with SillyTavern\'s own status', async () => {
     const st = await startStandIn();
     try {
-        assert.deepEqual(await (await fetch(`${st.url}${st.prefix}/status`, { headers: HEADERS })).json(), { ok: true, name: info.name, protocol: 1 });
+        const status = await fetch(`${st.url}${st.prefix}/status`, { headers: HEADERS });
+        assert.deepEqual(await status.json(), { ok: true, name: info.name, protocol: 1, inside: true });
+        assert.equal(status.headers.get('x-dwe'), '1', 'every answer of the plugin\'s is marked as its own');
         assert.equal((await startReply(st, 'reply-aaaa-0001', { stream: true, words: WORDS, gap: 5 })).status, 200);
         const got = await readStream(st, 'reply-aaaa-0001').done;
         assert.equal(got.status, 200);
         assert.equal(got.headers['x-dwe-status'], '200');
+        assert.equal(got.headers['x-dwe'], '1');
         assert.equal(got.headers['content-type'], undefined, 'no type, like SillyTavern\'s own streams, so nothing holds the bytes back');
         assert.equal(got.text, streamed(WORDS));
         assert.equal(st.calls.length, 1);
@@ -169,37 +172,96 @@ test('a new reply for a chat drops the older ones kept for it', async () => {
     try {
         const tag = (extra) => ({ 'x-dwe-tag': encodeURIComponent(JSON.stringify({ chat: 'c:stage.png|Chapter 1', type: 'normal', length: 3, last: 'u.abc', browser: 'b1', ...extra })) });
         await startReply(st, 'reply-aaaa-0009', { stream: true, words: WORDS, gap: 40 }, tag());
+        await until(() => st.calls.length === 1);
         await startReply(st, 'reply-aaaa-0010', { stream: true, words: WORDS, gap: 5 }, tag({ length: 4 }));
         await until(() => st.calls[0].aborted);
         const list = (await (await fetch(`${st.url}${st.prefix}/replies`, { headers: HEADERS })).json()).replies;
         assert.deepEqual(list.map(r => r.id), ['reply-aaaa-0010']);
         assert.deepEqual(list[0].tag, { chat: 'c:stage.png|Chapter 1', type: 'normal', last: 'u.abc', browser: 'b1', length: 4 });
         assert.equal(list[0].target, 'chat-completions');
+
+        // Also when the older one is dropped the moment it was started: nothing of it is left running.
+        await startReply(st, 'reply-aaaa-0020', { stream: true, words: WORDS, gap: 40 }, tag({ length: 5 }));
+        await startReply(st, 'reply-aaaa-0021', { stream: true, words: WORDS, gap: 5 }, tag({ length: 6 }));
+        await readStream(st, 'reply-aaaa-0021').done;
+        await until(() => st.calls.every(c => c.aborted || c.finished));
+        assert.deepEqual((await (await fetch(`${st.url}${st.prefix}/replies`, { headers: HEADERS })).json()).replies.map(r => r.id), ['reply-aaaa-0021']);
     } finally { await st.close(); }
 });
 
-test('finished replies are forgotten after a while, sooner once collected, and at once when the page says so', async () => {
-    const st = await startStandIn({ limits: { keepMs: 150, takenKeepMs: 20, sweepMs: 10 } });
+test('finished replies are forgotten after a while, stopped ones sooner, and at once when the page says so', async () => {
+    const st = await startStandIn({ limits: { keepMs: 150, endedKeepMs: 20, sweepMs: 10 } });
     try {
-        for (const id of ['reply-aaaa-0011', 'reply-aaaa-0012', 'reply-aaaa-0013']) {
+        for (const id of ['reply-aaaa-0011', 'reply-aaaa-0013']) {
             await startReply(st, id, { stream: true, words: ['a'], gap: 1 });
             await readStream(st, id).done;
         }
-        await fetch(`${st.url}${st.prefix}/replies/reply-aaaa-0012/taken`, { method: 'POST', headers: HEADERS });
+        await startReply(st, 'reply-aaaa-0012', { stream: true, words: WORDS, gap: 50 });
+        await fetch(`${st.url}${st.prefix}/replies/reply-aaaa-0012/stop`, { method: 'POST', headers: HEADERS });
         await fetch(`${st.url}${st.prefix}/replies/reply-aaaa-0013`, { method: 'DELETE', headers: HEADERS });
         assert.equal((await fetch(`${st.url}${st.prefix}/replies/reply-aaaa-0013`, { headers: HEADERS })).status, 404);
         await sleep(80);
-        assert.equal((await fetch(`${st.url}${st.prefix}/replies/reply-aaaa-0012`, { headers: HEADERS })).status, 404, 'collected: forgotten soon');
-        assert.equal((await fetch(`${st.url}${st.prefix}/replies/reply-aaaa-0011`, { headers: HEADERS })).status, 200, 'not collected: still waiting');
+        assert.equal((await fetch(`${st.url}${st.prefix}/replies/reply-aaaa-0012`, { headers: HEADERS })).status, 404, 'stopped: forgotten soon');
+        assert.equal((await fetch(`${st.url}${st.prefix}/replies/reply-aaaa-0011`, { headers: HEADERS })).status, 200, 'finished and not collected: still waiting');
         await sleep(200);
         assert.equal((await fetch(`${st.url}${st.prefix}/replies/reply-aaaa-0011`, { headers: HEADERS })).status, 404);
+    } finally { await st.close(); }
+});
+
+test('a reply a page picked up is that page\'s while it reads and for a while after, then anyone\'s again', async () => {
+    const st = await startStandIn({ limits: { takenMs: 80 } });
+    try {
+        await startReply(st, 'reply-aaaa-0014', { stream: true, words: WORDS, gap: 40 });
+        assert.equal((await statusOf(st, 'reply-aaaa-0014')).taken, false);
+        const res = await fetch(`${st.url}${st.prefix}/replies/reply-aaaa-0014/taken`, { method: 'POST', headers: HEADERS });
+        assert.equal((await res.json()).taken, true);
+        const reading = readStream(st, 'reply-aaaa-0014');
+        await sleep(160);
+        const during = await statusOf(st, 'reply-aaaa-0014');
+        assert.equal(during.attached, 1);
+        assert.equal(during.taken, true, 'still its own long after picking it up, because it is still reading');
+        reading.req.destroy();          // that page goes away too, before it had it all
+        await reading.done;
+        await until(async () => (await statusOf(st, 'reply-aaaa-0014')).attached === 0);
+        assert.equal((await statusOf(st, 'reply-aaaa-0014')).taken, true, 'it may only have lost its connection');
+        await sleep(140);
+        assert.equal((await statusOf(st, 'reply-aaaa-0014')).taken, false, 'gone long enough: offered again');
+        await until(async () => (await statusOf(st, 'reply-aaaa-0014')).state !== 'running');
+        assert.equal((await statusOf(st, 'reply-aaaa-0014')).state, 'done', 'and it was never stopped');
+    } finally { await st.close(); }
+});
+
+test('it finds its own way to SillyTavern from the inside, and says so when there is none', async () => {
+    const st = await startStandIn({ limits: { port: 1 } });      // nothing listens there
+    try {
+        assert.equal((await (await fetch(`${st.url}${st.prefix}/status`, { headers: HEADERS })).json()).inside, false);
+        assert.equal((await startReply(st, 'reply-aaaa-0015', { stream: true, words: WORDS })).status, 200);
+        const got = await readStream(st, 'reply-aaaa-0015').done;
+        assert.equal(got.status, 502);
+        assert.equal(got.headers['x-dwe'], '1');
+        assert.deepEqual(JSON.parse(got.text), { error: 'no-route', state: 'failed' });
+        assert.equal(st.calls.length, 0, 'SillyTavern never heard of it, so the page may ask the usual way');
+    } finally { await st.close(); }
+});
+
+test('a reply cut off inside SillyTavern is not mistaken for one that never started', async () => {
+    const st = await startStandIn();
+    try {
+        await startReply(st, 'reply-aaaa-0016', { stream: true, words: WORDS, gap: 5, dieAfter: 3 });
+        const got = await readStream(st, 'reply-aaaa-0016').done;
+        assert.equal(got.status, 200);
+        assert.ok(got.text.length > 0 && got.text.length < streamed(WORDS).length);
+        const info1 = await statusOf(st, 'reply-aaaa-0016');
+        assert.equal(info1.state, 'failed');
+        assert.match(info1.error, /^cut/, 'the model was asked: the page must not ask it again by itself');
     } finally { await st.close(); }
 });
 
 test('the note kept with a reply is cut down to short plain values', () => {
     const enc = (v) => encodeURIComponent(JSON.stringify(v));
     assert.deepEqual(readTag(enc({ chat: 'k', type: 'normal', length: 2, last: 'u.1', browser: 'b', group: true, extra: 'x', nested: { a: 1 } })), { chat: 'k', type: 'normal', last: 'u.1', browser: 'b', length: 2, group: true });
-    assert.deepEqual(readTag(enc({ chat: 'x'.repeat(500), length: -1, type: 5 })), {});
+    assert.deepEqual(readTag(enc({ chat: 'k', tab: 't1', at: 1765400000000 })), { chat: 'k', tab: 't1', at: 1765400000000 });
+    assert.deepEqual(readTag(enc({ chat: 'x'.repeat(500), length: -1, type: 5, at: 'now', tab: 7 })), {});
     assert.deepEqual(readTag('%%%'), {});
     assert.deepEqual(readTag(undefined), {});
     assert.deepEqual(readTag(enc([1, 2])), {});

@@ -45,6 +45,14 @@ export function pageOf(win) {
                 return id;
             } catch { return make(); }
         },
+        /** An id for this tab that outlives a reload of it, so a page can tell a reply was asked for by the page it replaced. */
+        tabId() {
+            try {
+                let id = win.sessionStorage.getItem('dwe-tab');
+                if (!id) { id = Array.from(win.crypto.getRandomValues(new Uint8Array(9)), b => b.toString(36).padStart(2, '0')).join(''); win.sessionStorage.setItem('dwe-tab', id); }
+                return id;
+            } catch { return ''; }
+        },
         typing: () => { const box = doc.getElementById('send_textarea'); return Boolean(box && box.value); },
     };
 }
@@ -73,7 +81,7 @@ export function makeReplies({ st, page, prefs, say = () => {}, log = console }) 
         log,
     });
     pickup = makePickup({
-        st, keeper, browser: page.browserId(), typing: page.typing, log,
+        st, keeper, browser: page.browserId(), tab: typeof page.tabId === 'function' ? page.tabId() : '', typing: page.typing, log,
         notify: {
             pickedUp: () => say('A reply was still being written while you were away. Picking it up.'),
             elsewhere: (chatName) => say(`A reply was still being written while you were away. Open the chat "${chatName}" to pick it up.`),
@@ -82,7 +90,9 @@ export function makeReplies({ st, page, prefs, say = () => {}, log = console }) 
     const awake = makeAwake({ wakeLock: page.wakeLock, visible: page.visible, on: () => read().awake, log });
 
     page.setFetch(keeper.fetch);
-    st.onGeneration('started', (type, options, dryRun) => { if (!dryRun) awake.hold(); });
+    // From when the request leaves, not from when the reply is first asked for: SillyTavern says a reply
+    // has ended only once its request has left, and the screen must not be held awake for one that never did.
+    st.onGeneration('afterData', (data, dryRun) => { if (!dryRun) awake.hold(); });
     st.onGeneration('ended', () => awake.letGo());
     st.onGeneration('stopped', () => awake.letGo());
     page.onBack(() => { keeper.wake(); awake.shown(); });

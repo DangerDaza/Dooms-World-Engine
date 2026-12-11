@@ -52,6 +52,13 @@ function defaultId() {
 const decode = (text) => { try { return decodeURIComponent(text || ''); } catch { return ''; } };
 
 /**
+ * Whether an answer is the plugin's own. Every answer of the plugin's carries
+ * this header. One without it came from something on the way (a tunnel's or a
+ * proxy's error page, a sign-in page) and says nothing about the reply.
+ */
+const ours = (res) => Boolean(res && res.headers && res.headers.get('X-Dwe') !== null);
+
+/**
  * @param {object} deps
  * @param {typeof fetch} deps.fetchFn        the page's real fetch
  * @param {() => object} deps.headers        SillyTavern's request headers
@@ -64,31 +71,48 @@ export function makeKeeper({
     fetchFn, headers = () => ({}), on = () => true, tag = () => null, origin = '', notify = {},
     wait = (ms) => new Promise(resolve => setTimeout(resolve, ms)),
     newId = defaultId, now = () => Date.now(), log = console,
-    patienceMs = 5 * 60 * 1000, probeMs = 1500, armMs = 20 * 1000, base = PLUGIN_BASE,
+    patienceMs = 5 * 60 * 1000, startPatienceMs = 60 * 1000, probeMs = 1500, armMs = 20 * 1000, base = PLUGIN_BASE,
 }) {
-    let plugin = null;      // Promise of 'ready' | 'missing' | 'old' | 'unknown'
+    let plugin = null;      // Promise of 'ready' | 'missing' | 'old' | 'unknown' | 'broken'
     let known = 'unknown';
-    let broken = '';        // why the plugin can't be used, once found out
-    let armed = null;       // a waiting reply the next request should pick up: { id, target, until }
+    let grumbled = false;   // the person has been told the plugin can't be used
+    let armed = null;       // a waiting reply the next request should pick up: { id, target, chat, until }
     const active = new Map();   // replies being followed by this page, by id
 
     async function look() {
         try {
             const res = await fetchFn(`${base}/status`, { headers: headers(), cache: 'no-store' });
-            if (res.status === 404) return 'missing';
+            if (!ours(res)) return res.status === 404 ? 'missing' : 'unknown';
             if (!res.ok) return 'unknown';
             const body = await res.json();
-            return body && body.protocol === PROTOCOL ? 'ready' : 'old';
+            if (!body || body.protocol !== PROTOCOL) return 'old';
+            // Installed, but it can't reach SillyTavern from the inside, so it can't ask for replies.
+            return body.inside === false ? 'broken' : 'ready';
         } catch { return 'unknown'; }
     }
 
-    /** Whether the server plugin is there. Asked once, and again after an answer that settled nothing. */
+    /** The plugin is there but can't be used. Said once, until it works again. */
+    function grumble(reason) {
+        known = 'broken';
+        plugin = null;
+        if (grumbled) return;
+        grumbled = true;
+        log.warn('[Dooms World Engine] the server plugin could not reach SillyTavern from the inside; replies go the usual way meanwhile');
+        if (notify.broken) notify.broken(reason);
+    }
+
+    /**
+     * Whether the server plugin is there and can be used. Asked once. Asked
+     * again after an answer that settled nothing, and each time while it can't
+     * be used, so it is taken up again as soon as it can.
+     */
     function check(again = false) {
-        if (again) { plugin = null; broken = ''; }
+        if (again) plugin = null;
         if (!plugin) {
             const mine = look().then((state) => {
                 known = state;
                 if (state === 'unknown' && plugin === mine) plugin = null;
+                if (state === 'broken') grumble('no-route'); else if (state === 'ready') grumbled = false;
                 return state;
             });
             plugin = mine;
@@ -98,31 +122,49 @@ export function makeKeeper({
 
     const quietly = (path, method) => fetchFn(`${base}${path}`, { method, headers: headers(), keepalive: true }).catch(() => {});
 
-    /** Starts a reply on the plugin. Answers whether the plugin has it. */
-    async function start(id, target, init) {
-        const own = Object.fromEntries(new Headers(init.headers || {}).entries());
-        const note = tag(target);
-        if (note) own['x-dwe-tag'] = encodeURIComponent(JSON.stringify(note));
-        let res = null;
-        try {
-            res = await fetchFn(`${base}/replies?to=${target}&id=${id}`, { method: 'POST', headers: own, body: init.body, signal: init.signal });
-        } catch { res = null; }
-        if (init.signal && init.signal.aborted) { quietly(`/replies/${id}/stop`, 'POST'); throw abortReason(init.signal); }
-        if (res) {
-            if (res.status === 404) { known = 'missing'; plugin = Promise.resolve('missing'); }
-            return res.ok;
-        }
-        // No answer at all: the request may still have arrived (the phone locked as it left). Ask.
-        for (let i = 0; i < 8; i += 1) {
-            await wait(Math.min(300 * 2 ** i, 4000));
-            if (init.signal && init.signal.aborted) { quietly(`/replies/${id}/stop`, 'POST'); throw abortReason(init.signal); }
+    /** Tells the plugin the page has all of a reply. Tried a few times: one left behind could be offered again later. */
+    async function forget(id) {
+        for (let i = 0; i < 4; i += 1) {
             try {
-                const seen = await fetchFn(`${base}/replies/${id}`, { headers: headers(), cache: 'no-store' });
-                if (seen.ok) return true;
-                if (seen.status === 404) return false;
-            } catch { /* still no connection */ }
+                const res = await fetchFn(`${base}/replies/${id}`, { method: 'DELETE', headers: headers(), keepalive: true });
+                if (ours(res) || res.status === 404) return;
+            } catch { /* try again */ }
+            await wait(1000 * 2 ** i);
         }
-        return false;
+    }
+
+    /**
+     * Starts a reply on the plugin. True when the plugin has it, false when it
+     * certainly doesn't (so asking SillyTavern the usual way asks the model
+     * once). Throws, as a lost connection does, when that can't be found out:
+     * better an error the person sees than the model asked twice.
+     */
+    async function start(id, target, init, note) {
+        const own = Object.fromEntries(new Headers(init.headers || {}).entries());
+        if (note) own['x-dwe-tag'] = encodeURIComponent(JSON.stringify(note));
+        const signal = init.signal || null;
+        const stopped = () => { quietly(`/replies/${id}/stop`, 'POST'); return abortReason(signal); };
+        let waited = 0;
+        for (let tries = 0; ; tries += 1) {
+            let res = null;
+            try {
+                res = await fetchFn(`${base}/replies?to=${target}&id=${id}`, { method: 'POST', headers: own, body: init.body, signal });
+            } catch { res = null; }
+            if (signal && signal.aborted) throw stopped();
+            if (ours(res)) return res.ok;
+            if (res && [401, 403, 404].includes(res.status)) {
+                // Turned away before the plugin saw it: by SillyTavern itself, or the plugin is not there after all.
+                if (res.status === 404) { known = 'missing'; plugin = Promise.resolve('missing'); }
+                return false;
+            }
+            // No answer, or one from something on the way: the request may still have arrived (the phone locked
+            // as it left). Sent again it starts nothing new, because the plugin knows the reply by its id.
+            if (waited >= startPatienceMs) throw new TypeError('Failed to fetch');
+            const ms = Math.min(300 * 2 ** Math.min(tries, 4), 4000);
+            waited += ms;
+            await wait(ms);
+            if (signal && signal.aborted) throw stopped();
+        }
     }
 
     /** Follows one reply on the plugin, from its first byte to its last, through any number of lost connections. */
@@ -136,20 +178,35 @@ export function makeKeeper({
 
         const sleep = (ms) => new Promise((resolve) => { wake = resolve; wait(ms).then(resolve); });
 
-        async function ask(path) {
+        /**
+         * Asks the plugin about this reply until the plugin itself answers.
+         * Only the plugin's own word ends the asking; no answer, or an error
+         * page from something on the way, is waited out. With `whole`, the
+         * answer is read here too, so one cut short is asked for again.
+         */
+        async function ask(path, whole = false) {
+            let refused = 0;
             for (let tries = 0; ; tries += 1) {
                 if (signal && signal.aborted) throw abortReason(signal);
                 const control = new AbortController();
                 cut = () => control.abort();
                 let res = null;
-                try { res = await fetchFn(`${base}/replies/${id}${path}`, { headers: headers(), cache: 'no-store', signal: control.signal }); } catch { res = null; }
+                let body = null;
+                try {
+                    res = await fetchFn(`${base}/replies/${id}${path}`, { headers: headers(), cache: 'no-store', signal: control.signal });
+                    if (ours(res) && (whole || !res.ok)) body = await res.json();
+                } catch { res = null; }
                 if (signal && signal.aborted) throw abortReason(signal);
                 if (over) throw new Lost('closed');
-                if (res && res.ok) { waited = 0; return res; }
-                if (res && [401, 403, 404, 409, 410].includes(res.status)) throw new Lost('gone');
-                if (res && res.status === 502) {
-                    const why = await res.json().catch(() => ({}));
-                    throw new Lost(String((why && why.error) || 'failed'));
+                if (ours(res)) {
+                    if (res.ok && (!whole || body)) { waited = 0; return whole ? body : res; }
+                    if (res.status === 502) throw new Lost(String((body && body.error) || 'failed'));
+                    if (!res.ok) throw new Lost('gone');
+                } else if (res && res.status === 404) {
+                    throw new Lost('gone');     // the plugin itself is no longer there
+                } else if (res && [401, 403].includes(res.status)) {
+                    refused += 1;               // signed out, most likely; a few tries in case it was something on the way
+                    if (refused >= 3) throw new Lost('gone');
                 }
                 if (waited >= patienceMs) throw new Lost('unreachable');
                 const ms = Math.min(250 * 2 ** Math.min(tries, 5), 5000);
@@ -201,12 +258,12 @@ export function makeKeeper({
                     if (signal && signal.aborted) throw abortReason(signal);
                     if (chunk) { received += chunk.byteLength; controller.enqueue(chunk); continue; }
                     // The connection ended. Either the reply is finished, or the connection was lost on the way.
-                    const info = await (await ask('')).json();
+                    const info = await ask('', true);
                     if (info.state !== 'running' && info.size <= received) {
                         if (info.state !== 'done') throw new Lost(info.state);
                         close();
                         controller.close();
-                        quietly(`/replies/${id}`, 'DELETE');
+                        forget(id);
                         return;
                     }
                     if (info.size > received && notify.back) notify.back();
@@ -247,20 +304,23 @@ export function makeKeeper({
     /** `fetch`, with SillyTavern's reply routes sent through the plugin. */
     async function keptFetch(input, init) {
         const target = targetOf(input, init, origin);
-        if (!target || broken || !on()) return fetchFn(input, init);
+        if (!target || !on()) return fetchFn(input, init);
         const signal = init.signal || null;
         if (signal && signal.aborted) return fetchFn(input, init);
+        const note = tag(target);   // asked for once: the asking uses it up
 
         let id = '';
-        const waiting = armed && armed.target === target && armed.until > now() ? armed : null;
+        // A waiting reply answers only the request it was meant for: the same kind of reply, for the same chat.
+        const waiting = armed && armed.until > now() && armed.target === target && note && note.chat === armed.chat ? armed : null;
         if (waiting) {
             armed = null;
             id = waiting.id;
             await quietly(`/replies/${id}/taken`, 'POST');
+            if (signal && signal.aborted) { quietly(`/replies/${id}/stop`, 'POST'); throw abortReason(signal); }
         } else {
             if ((await check()) !== 'ready') return fetchFn(input, init);
             id = newId();
-            if (!(await start(id, target, init))) return fetchFn(input, init);
+            if (!(await start(id, target, init, note))) return fetchFn(input, init);
         }
 
         const reply = follow(id, signal);
@@ -271,9 +331,7 @@ export function makeKeeper({
             reply.close();
             if (err instanceof Lost && err.reason === 'no-route' && !waiting) {
                 // The plugin could not reach SillyTavern from the inside, so nothing was asked of the model yet.
-                broken = 'no-route';
-                log.warn('[Dooms World Engine] the server plugin could not reach SillyTavern; replies go the usual way until the page is reloaded');
-                if (notify.broken) notify.broken(broken);
+                grumble('no-route');
                 return fetchFn(input, init);
             }
             throw err instanceof Lost ? new TypeError('Failed to fetch') : err;
@@ -286,7 +344,7 @@ export function makeKeeper({
         check,
 
         /** 'ready' | 'missing' | 'old' | 'unknown' | 'broken', as last found out. */
-        state: () => (broken ? 'broken' : known),
+        state: () => known,
 
         /** Replies this page is following right now. */
         following: () => active.size,
@@ -296,16 +354,16 @@ export function makeKeeper({
 
         /** This user's kept replies, as the plugin lists them; [] when it can't be asked. */
         async waiting() {
-            if (broken || !on() || (await check()) !== 'ready') return [];
+            if (!on() || (await check()) !== 'ready') return [];
             try {
                 const res = await fetchFn(`${base}/replies`, { headers: headers(), cache: 'no-store' });
-                const body = res.ok ? await res.json() : null;
+                const body = res.ok && ours(res) ? await res.json() : null;
                 return body && Array.isArray(body.replies) ? body.replies : [];
             } catch { return []; }
         },
 
-        /** The next request for this kind of reply picks this waiting one up instead of asking anew. */
-        arm(reply) { armed = { id: reply.id, target: reply.target, until: now() + armMs }; },
+        /** The next request for this kind of reply in this reply's chat picks it up instead of asking anew. */
+        arm(reply) { armed = { id: reply.id, target: reply.target, chat: (reply.tag && reply.tag.chat) || '', until: now() + armMs }; },
         disarm(id) { if (armed && armed.id === id) armed = null; },
     };
 }

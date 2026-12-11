@@ -18,6 +18,8 @@ test('a fingerprint tells messages apart without keeping their words', () => {
     assert.equal(hash('abc'), hash('abc'));
     assert.deepEqual(tagOf({ key: KEY, type: 'normal', messages: [char('Opening'), user('I knock.')], browser: 'b1' }),
         { chat: KEY, type: 'normal', length: 2, last: fingerprint(user('I knock.')), browser: 'b1' });
+    assert.deepEqual(tagOf({ key: KEY, type: 'normal', messages: [user('I knock.')], browser: 'b1', tab: 't1', at: 5000, group: true }),
+        { chat: KEY, type: 'normal', length: 1, last: fingerprint(user('I knock.')), browser: 'b1', tab: 't1', at: 5000, group: true });
     assert.equal(targetOfApi('openai'), 'chat-completions');
     assert.equal(targetOfApi('textgenerationwebui'), 'text-completions');
     assert.equal(targetOfApi('koboldhorde'), '');
@@ -42,6 +44,8 @@ test('it is left alone when anything about it doesn\'t fit', () => {
     assert.equal(choose([kept(tag)], here(chat, { target: 'text-completions' })), null, 'the connection in use has changed');
     assert.equal(choose([kept(tag, { taken: true })], here(chat)), null, 'already picked up');
     assert.equal(choose([kept(tag, { attached: 1 })], here(chat)), null, 'a page is reading it now');
+    assert.equal(choose([kept({ ...tag, tab: 't1' }, { attached: 1 })], here(chat, { tab: 't2' })), null, 'a page in another tab is reading it now');
+    assert.equal(choose([kept({ ...tag, tab: 't1' }, { attached: 1, taken: true })], here(chat, { tab: 't1' })), null, 'picked up by a page since');
     assert.equal(choose([kept(tag, { state: 'failed' })], here(chat)), null);
     assert.equal(choose([kept(tag, { state: 'stopped' })], here(chat)), null);
     assert.equal(choose([kept({ ...tag, type: 'swipe' })], here(chat)), null, 'a new swipe can\'t be asked for again yet');
@@ -54,11 +58,38 @@ test('it is left alone when anything about it doesn\'t fit', () => {
 
 test('a regenerate whose old reply is still in the saved chat replaces it, as was asked', () => {
     const before = [char('Opening'), user('I knock.')];
-    const tag = tagOf({ key: KEY, type: 'regenerate', messages: before, browser: 'b1' });
-    assert.equal(choose([kept(tag)], here([...before, char('The old reply.')])).how, 'regenerate');
-    assert.equal(choose([kept({ ...tag, type: 'normal' })], here([...before, char('A reply.')])), null, 'only for a regenerate');
+    const AT = Date.parse('2026-12-11T10:00:00.000Z');
+    const tag = tagOf({ key: KEY, type: 'regenerate', messages: before, browser: 'b1', at: AT });
+    const old = { ...char('The old reply.'), gen_finished: '2026-12-11T09:58:00.000Z' };
+    assert.equal(choose([kept(tag)], here([...before, old])).how, 'regenerate');
+    assert.equal(choose([kept(tag)], here([...before, char('A greeting that never says when it was written.')])).how, 'regenerate');
+    assert.equal(choose([kept({ ...tag, type: 'normal' })], here([...before, old])), null, 'only for a regenerate');
     assert.equal(choose([kept(tag)], here([...before, user('Another message.')])), null, 'never removes the person\'s own message');
-    assert.equal(choose([kept(tag)], here([char('Opening'), user('Changed.'), char('The old reply.')])), null);
+    assert.equal(choose([kept(tag)], here([char('Opening'), user('Changed.'), old])), null);
+});
+
+test('a regenerate never removes a reply written since it was asked for', () => {
+    const before = [char('Opening'), user('I knock.')];
+    const AT = Date.parse('2026-12-11T10:00:00.000Z');
+    const tag = tagOf({ key: KEY, type: 'regenerate', messages: before, browser: 'b1', at: AT });
+    // The new reply arrived and was saved, but the plugin was never told, so it still holds its copy.
+    const delivered = { ...char('The new reply.'), gen_finished: '2026-12-11T10:00:41.000Z' };
+    assert.equal(choose([kept(tag)], here([...before, delivered])), null, 'that is this very reply');
+    assert.equal(choose([kept(tag)], here([...before, { ...delivered, gen_finished: new Date(AT + 41000) }])), null, 'also before the chat was saved, when the time is still a date');
+    assert.equal(choose([kept(tag)], here([...before, { ...delivered, gen_finished: new Date(AT) }])), null);
+    const { at, ...unsure } = tag;
+    assert.equal(choose([kept(unsure)], here([...before, { ...char('The old reply.'), gen_finished: '2026-12-11T09:58:00.000Z' }])), null, 'nor when the reply doesn\'t say when it was asked for');
+});
+
+test('a page that went away may still be counted as reading; the tab it was in knows better', () => {
+    const chat = [char('Opening'), user('I knock.')];
+    const tag = tagOf({ key: KEY, type: 'normal', messages: chat, browser: 'b1', tab: 't1' });
+    const read = kept(tag, { state: 'running', attached: 1 });
+    assert.equal(choose([read], here(chat, { tab: 't1' })).how, 'normal', 'asked for in this very tab: that page is gone, whatever the count says');
+    assert.equal(choose([read], here(chat, { tab: 't2' })), null);
+    assert.equal(choose([read], here(chat)), null);
+    assert.equal(choose([read], here(chat, { tab: 't2', evenIfRead: true })).how, 'normal', 'it would fit, were nobody reading');
+    assert.equal(choose([kept(tagOf({ key: KEY, type: 'normal', messages: chat, browser: 'b1' }), { attached: 1 })], here(chat, { tab: '' })), null, 'no tab id on either side proves nothing');
 });
 
 test('the newest fitting reply wins', () => {
@@ -71,7 +102,7 @@ test('the newest fitting reply wins', () => {
 function world({ chat, waiting = [], connected = true, api = 'openai' }) {
     const handlers = {};
     const w = {
-        chat, waiting, connected, api, generated: [], armed: [], disarmed: [], following: 0, typing: false, told: 0, elsewhere: [],
+        chat, waiting, connected, api, generated: [], armed: [], disarmed: [], following: 0, typing: false, told: 0, elsewhere: [], now: 1000,
         st: {
             onGeneration(name, fn) { handlers[name] = fn; },
             onChatChanged(fn) { handlers.chat = fn; },
@@ -88,7 +119,7 @@ function world({ chat, waiting = [], connected = true, api = 'openai' }) {
         },
         emit: (name, ...args) => handlers[name](...args),
     };
-    w.pickup = makePickup({ st: w.st, keeper: w.keeper, browser: 'b1', typing: () => w.typing, notify: { pickedUp() { w.told += 1; }, elsewhere(name) { w.elsewhere.push(name); } }, wait: async () => { if (w.onWait) w.onWait(); }, log: { warn() {} } });
+    w.pickup = makePickup({ st: w.st, keeper: w.keeper, browser: 'b1', tab: 't1', now: () => w.now, typing: () => w.typing, notify: { pickedUp() { w.told += 1; }, elsewhere(name) { w.elsewhere.push(name); } }, wait: async () => { if (w.onWait) w.onWait(); }, log: { warn() {} } });
     return w;
 }
 
@@ -98,7 +129,7 @@ test('each reply in a chat leaves with a note saying where the chat stood', () =
     w.emit('started', 'normal', {}, false);
     assert.equal(w.pickup.take(), null, 'its request isn\'t leaving yet (something else\'s is)');
     w.emit('afterData', {}, false);
-    assert.deepEqual(w.pickup.take(), tagOf({ key: KEY, type: 'normal', messages: w.chat, browser: 'b1' }));
+    assert.deepEqual(w.pickup.take(), tagOf({ key: KEY, type: 'normal', messages: w.chat, browser: 'b1', tab: 't1', at: 1000 }));
     assert.equal(w.pickup.take(), null, 'one note per reply: a later background request gets none');
 
     w.emit('started', undefined, {}, false);
@@ -140,7 +171,7 @@ test('a continue and a regenerate are asked for as what they were', async () => 
     const a = world({ chat, waiting: [kept(tagOf({ key: KEY, type: 'continue', messages: chat, browser: 'b1' }))] });
     await a.pickup.look();
     assert.deepEqual(a.generated, [['continue', {}]]);
-    const b = world({ chat, waiting: [kept(tagOf({ key: KEY, type: 'regenerate', messages: chat.slice(0, 2), browser: 'b1' }))] });
+    const b = world({ chat, waiting: [kept(tagOf({ key: KEY, type: 'regenerate', messages: chat.slice(0, 2), browser: 'b1', at: 900 }))] });
     await b.pickup.look();
     assert.deepEqual(b.generated, [['regenerate', {}]]);
 });
@@ -160,6 +191,64 @@ test('nothing is asked for when no reply fits, when a reply is under way, or out
     outside.key = '';
     await outside.pickup.look();
     for (const w of [none, busy, writing, outside]) { assert.deepEqual(w.generated, []); assert.deepEqual(w.armed, []); }
+});
+
+test('a reply counts as under way from when its request leaves until SillyTavern says it ended', async () => {
+    const chat = [char('Opening'), user('I knock.')];
+    const fitting = [kept(tagOf({ key: KEY, type: 'normal', messages: chat, browser: 'b1' }))];
+
+    // Started and never sent (nothing connected, say): SillyTavern never says it ended. It only counts for a while.
+    const stuck = world({ chat, waiting: fitting });
+    stuck.emit('started', 'normal', {}, false);
+    stuck.now += 29000;
+    await stuck.pickup.look();
+    assert.deepEqual(stuck.generated, [], 'it may still be getting ready');
+    stuck.now += 2000;
+    await stuck.pickup.look();
+    assert.equal(stuck.generated.length, 1, 'it never left: nothing is under way');
+
+    // Sent: under way however long it takes, until it ends.
+    const sent = world({ chat, waiting: fitting });
+    sent.emit('started', 'normal', {}, false);
+    sent.emit('afterData', {}, false);
+    sent.now += 20 * 60 * 1000;
+    await sent.pickup.look();
+    assert.deepEqual(sent.generated, []);
+    sent.emit('ended');
+    await sent.pickup.look();
+    assert.equal(sent.generated.length, 1);
+
+    // A dry run (SillyTavern counting words) is nothing under way.
+    const dry = world({ chat, waiting: fitting });
+    dry.emit('started', 'normal', {}, true);
+    dry.emit('afterData', {}, true);
+    await dry.pickup.look();
+    assert.equal(dry.generated.length, 1);
+});
+
+test('a reply a vanished page is still counted as reading is waited for, a little', async () => {
+    const chat = [char('Opening'), user('I knock.')];
+    const tag = tagOf({ key: KEY, type: 'normal', messages: chat, browser: 'b1', tab: 'another-tab' });
+    const w = world({ chat, waiting: [kept(tag, { state: 'running', attached: 1 })] });
+    let waits = 0;
+    w.onWait = () => { waits += 1; if (waits === 4) w.waiting = [kept(tag, { state: 'running', attached: 0 })]; };
+    await w.pickup.look();
+    assert.equal(waits, 4, 'the settling wait, then three looks');
+    assert.deepEqual(w.armed, ['r1']);
+
+    const live = world({ chat, waiting: [kept(tag, { state: 'running', attached: 1 })] });
+    let looks = 0;
+    live.onWait = () => { looks += 1; };
+    await live.pickup.look();
+    assert.deepEqual(live.generated, [], 'a page that really is reading it keeps it');
+    assert.ok(looks > 5 && looks < 40, 'and the looking ends');
+
+    const mine = world({ chat, waiting: [kept({ ...tag, tab: 't1' }, { state: 'running', attached: 1 })] });
+    let none = 0;
+    mine.onWait = () => { none += 1; };
+    await mine.pickup.look();
+    assert.deepEqual(mine.armed, ['r1']);
+    assert.equal(none, 1, 'asked for in this very tab: no waiting needed');
 });
 
 test('it waits for the connection to the model, and for the person to stop typing', async () => {

@@ -153,19 +153,138 @@ test('without the plugin, switched off, or for other requests, everything goes a
     } finally { await bare.close(); await st.close(); }
 });
 
+/** An answer shaped like the plugin's own. */
+const fromPlugin = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'X-Dwe': '1', 'Content-Type': 'application/json' } });
+/** An error page put in by something between the page and SillyTavern, such as a tunnel. */
+const errorPage = (status = 502) => new Response('<html><body>Bad gateway</body></html>', { status, headers: { 'Content-Type': 'text/html' } });
+
 test('when the plugin can\'t reach SillyTavern from the inside, replies go the usual way and nothing is lost', async () => {
     const st = await startStandIn({ limits: { port: 1 } });
     try {
-        let told = '';
-        const { keeper, seen } = keeperFor(st, { notify: { broken(why) { told = why; } } });
+        const told = [];
+        const { keeper, seen } = keeperFor(st, { notify: { broken(why) { told.push(why); } } });
         assert.equal(await (await ask(keeper, { stream: true, words: WORDS })).text(), streamed(WORDS));
         assert.equal(st.calls.length, 1);
         assert.equal(st.calls[0].viaPlugin, false);
         assert.equal(keeper.state(), 'broken');
-        assert.equal(told, 'no-route');
         const before = seen.length;
         await (await ask(keeper, { stream: true, words: WORDS })).text();
-        assert.deepEqual(seen.slice(before), [`POST ${CHAT}`], 'and it stops trying the plugin');
+        assert.deepEqual(seen.slice(before), [`GET ${st.prefix}/status`, `POST ${CHAT}`], 'it asks whether that has mended, and starts nothing on the plugin meanwhile');
+        assert.deepEqual(told, ['no-route'], 'the person is told once');
+        assert.deepEqual(await keeper.waiting(), []);
+    } finally { await st.close(); }
+});
+
+test('and the plugin is taken up again as soon as it can reach SillyTavern', async () => {
+    const st = await startStandIn();
+    try {
+        const real = pageFetch(st);
+        let mended = false;
+        const fetchFn = (input, init = {}) => (String(input).endsWith('/status') && !mended
+            ? Promise.resolve(fromPlugin({ ok: true, name: 'Dooms World Engine', protocol: 1, inside: false }))
+            : real(input, init));
+        const keeper = makeKeeper({ fetchFn, headers: () => ({ ...HEADERS }), wait: (ms) => sleep(ms / 10), log: quiet });
+        assert.equal(await (await ask(keeper, { stream: true, words: WORDS })).text(), streamed(WORDS));
+        assert.equal(st.calls[0].viaPlugin, false);
+        assert.equal(keeper.state(), 'broken');
+        mended = true;
+        assert.equal(await (await ask(keeper, { stream: true, words: WORDS })).text(), streamed(WORDS));
+        assert.equal(st.calls[1].viaPlugin, true);
+        assert.equal(keeper.state(), 'ready');
+    } finally { await st.close(); }
+});
+
+test('a reply the plugin could not even start is asked for the usual way, once', async () => {
+    const st = await startStandIn({ limits: { port: 1 } });
+    try {
+        const real = pageFetch(st);
+        // The plugin found its way in a moment ago, and it is gone by the time the reply is asked for.
+        const fetchFn = (input, init = {}) => (String(input).endsWith('/status')
+            ? Promise.resolve(fromPlugin({ ok: true, name: 'Dooms World Engine', protocol: 1, inside: true }))
+            : real(input, init));
+        const told = [];
+        const keeper = makeKeeper({ fetchFn, headers: () => ({ ...HEADERS }), wait: (ms) => sleep(ms / 10), log: quiet, notify: { broken(why) { told.push(why); } } });
+        assert.equal(await (await ask(keeper, { stream: true, words: WORDS })).text(), streamed(WORDS));
+        assert.equal(st.calls.length, 1);
+        assert.equal(st.calls[0].viaPlugin, false);
+        assert.equal(keeper.state(), 'broken');
+        assert.deepEqual(told, ['no-route']);
+    } finally { await st.close(); }
+});
+
+test('a reply cut off inside SillyTavern ends as a lost connection; the model is not asked again behind the person\'s back', async () => {
+    const st = await startStandIn();
+    try {
+        const { keeper } = keeperFor(st);
+        const res = await ask(keeper, { stream: true, words: WORDS, gap: 5, dieAfter: 3 });
+        await assert.rejects(res.text(), TypeError);
+        assert.equal(st.calls.length, 1);
+        assert.equal(keeper.state(), 'ready');
+    } finally { await st.close(); }
+});
+
+test('an error page from something on the way is never taken for the plugin\'s answer', async () => {
+    const st = await startStandIn();
+    try {
+        const real = pageFetch(st);
+        const pages = { start: 0, stream: 0, status: 0 };
+        const fetchFn = async (input, init = {}) => {
+            const url = String(input);
+            // The start arrives, and its answer is replaced by a gateway error on the way back.
+            if (init.method === 'POST' && url.includes('/replies?') && pages.start < 1) { pages.start += 1; await real(input, init); return errorPage(502); }
+            // Reads of the reply meet a timeout page, a sign-in page that answers 200, and a refusal, before getting through.
+            // Asked where the reply stands, it gets an error page and then the plugin's own answer cut short.
+            if (url.includes('/stream?') && pages.stream < 3) { pages.stream += 1; return [errorPage(524), errorPage(200), errorPage(403)][pages.stream - 1]; }
+            if (/\/replies\/[^/?]+$/.test(url) && (init.method || 'GET') === 'GET' && pages.status < 2) { pages.status += 1; return pages.status === 1 ? errorPage(520) : new Response('{"state":"do', { status: 200, headers: { 'X-Dwe': '1' } }); }
+            return real(input, init);
+        };
+        const keeper = makeKeeper({ fetchFn, headers: () => ({ ...HEADERS }), wait: (ms) => sleep(ms / 10), log: quiet });
+        assert.equal(await (await ask(keeper, { stream: true, words: WORDS, gap: 3 })).text(), streamed(WORDS));
+        assert.deepEqual(pages, { start: 1, stream: 3, status: 2 }, 'each was met, and waited out');
+        assert.equal(st.calls.length, 1, 'the model was asked once');
+        assert.equal(st.calls[0].viaPlugin, true);
+        await until(async () => (await kept(st)).length === 0);
+    } finally { await st.close(); }
+});
+
+test('when it can\'t be found out whether a reply started, the person gets an error, not a second reply', async () => {
+    const st = await startStandIn();
+    try {
+        const real = pageFetch(st);
+        let starts = 0;
+        const fetchFn = (input, init = {}) => {
+            if (init.method === 'POST' && String(input).includes('/replies?')) { starts += 1; return Promise.resolve(errorPage(502)); }
+            return real(input, init);
+        };
+        const keeper = makeKeeper({ fetchFn, headers: () => ({ ...HEADERS }), wait: (ms) => sleep(ms / 50), log: quiet, startPatienceMs: 3000 });
+        await assert.rejects(ask(keeper, { stream: true, words: WORDS }), (err) => err instanceof TypeError && err.message === 'Failed to fetch');
+        assert.ok(starts > 2, 'it kept trying for a while first');
+        assert.equal(st.calls.length, 0, 'and never asked SillyTavern the usual way on top');
+
+        // SillyTavern's own refusal (signed out) is different: the plugin never saw the request, so it goes the usual way.
+        const refused = makeKeeper({
+            fetchFn: (input, init = {}) => (init.method === 'POST' && String(input).includes('/replies?') ? Promise.resolve(errorPage(403)) : real(input, init)),
+            headers: () => ({ ...HEADERS }), wait: (ms) => sleep(ms / 10), log: quiet,
+        });
+        assert.equal(await (await ask(refused, { stream: true, words: WORDS })).text(), streamed(WORDS));
+        assert.equal(st.calls.length, 1);
+        assert.equal(st.calls[0].viaPlugin, false);
+    } finally { await st.close(); }
+});
+
+test('the plugin is told the page has it all, even when the first telling is lost', async () => {
+    const st = await startStandIn();
+    try {
+        const real = pageFetch(st);
+        let lost = 0;
+        const fetchFn = (input, init = {}) => {
+            if (init.method === 'DELETE' && lost < 2) { lost += 1; return Promise.reject(new TypeError('Load failed')); }
+            return real(input, init);
+        };
+        const keeper = makeKeeper({ fetchFn, headers: () => ({ ...HEADERS }), wait: (ms) => sleep(ms / 100), log: quiet });
+        assert.equal(await (await ask(keeper, { stream: true, words: WORDS, gap: 2 })).text(), streamed(WORDS));
+        await until(async () => (await kept(st)).length === 0);
+        assert.equal(lost, 2);
     } finally { await st.close(); }
 });
 
@@ -245,17 +364,50 @@ test('after a reload, a waiting reply is picked up by the next request instead o
         st.cut();
 
         // The page after the reload.
-        const { keeper } = keeperFor(st, { patienceMs: 0 });
+        let note = { chat: 'c:stage.png|Chapter 1', type: 'normal', length: 3, last: 'u.abc', browser: 'b1' };
+        const { keeper } = keeperFor(st, { patienceMs: 0, tag: () => note });
         await until(async () => (await keeper.waiting()).some(r => !r.attached));
         const [waiting] = await keeper.waiting();
         assert.equal(waiting.attached, 0, 'no page is reading it');
         assert.equal(waiting.tag.chat, 'c:stage.png|Chapter 1');
         assert.equal(waiting.target, 'chat-completions');
         keeper.arm(waiting);
+
+        // Something else asks first: a background request with no chat to its name, and one for another chat.
+        note = null;
+        assert.equal(await (await ask(keeper, { stream: true, words: ['a ', 'summary'] })).text(), streamed(['a ', 'summary']), 'not answered from the waiting reply');
+        note = { chat: 'c:other.png|Another chat', type: 'normal', length: 1, last: 'u.x', browser: 'b1' };
+        assert.equal(await (await ask(keeper, { stream: true, words: ['elsewhere'] })).text(), streamed(['elsewhere']));
+        assert.equal(st.calls.length, 3);
+
+        note = { chat: 'c:stage.png|Chapter 1', type: 'normal', length: 3, last: 'u.abc', browser: 'b1' };
+        keeper.arm((await keeper.waiting()).find(r => r.id === waiting.id));
         const again = await ask(keeper, { stream: true, words: ['a ', 'different ', 'request'] });
         assert.equal(await again.text(), streamed(WORDS), 'the kept reply, from its first byte');
-        assert.equal(st.calls.length, 1, 'the model was asked once');
+        assert.equal(st.calls.length, 3, 'the model was not asked for it again');
+        note = { ...note, length: 4 };
         const next = await ask(keeper, { stream: true, words: ['fresh'] });
         assert.equal(await next.text(), streamed(['fresh']), 'and only that one request is answered from it');
+    } finally { await st.close(); }
+});
+
+test('Stop pressed just as a waiting reply is picked up stops it', async () => {
+    const st = await startStandIn();
+    try {
+        const note = { chat: 'c:stage.png|Chapter 2', type: 'normal', length: 3, last: 'u.abc', browser: 'b1' };
+        const real = pageFetch(st);
+        await real(`${st.prefix}/replies?to=chat-completions&id=reply-left-behind`, { method: 'POST', headers: { ...HEADERS, 'x-dwe-tag': encodeURIComponent(JSON.stringify(note)) }, body: JSON.stringify({ stream: true, words: WORDS, gap: 40 }) });
+        const control = new AbortController();
+        const fetchFn = async (input, init = {}) => {
+            const res = await real(input, init);
+            if (String(input).endsWith('/taken')) control.abort('Clicked stop button');
+            return res;
+        };
+        const keeper = makeKeeper({ fetchFn, headers: () => ({ ...HEADERS }), wait: (ms) => sleep(ms / 10), log: quiet, tag: () => note });
+        keeper.arm((await keeper.waiting())[0]);
+        await assert.rejects(ask(keeper, { stream: true, words: ['x'] }, { signal: control.signal }), (err) => err === 'Clicked stop button');
+        await until(() => st.calls.length === 1 && st.calls[0].aborted);
+        assert.equal(st.calls.length, 1);
+        assert.equal(keeper.following(), 0);
     } finally { await st.close(); }
 });

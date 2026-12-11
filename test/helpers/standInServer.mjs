@@ -84,6 +84,8 @@ export async function startStandIn({ plugin = true, limits = {} } = {}) {
         let i = 0;
         const next = () => {
             if (call.aborted) return;
+            // `dieAfter`: SillyTavern itself goes down partway through, taking its connection with it.
+            if (body.dieAfter && i >= body.dieAfter) { call.finished = true; req.socket.destroy(); return; }
             if (i < words.length) { res.write(line(words[i])); i += 1; timer = setTimeout(next, gap); return; }
             call.finished = true;
             res.end(DONE);
