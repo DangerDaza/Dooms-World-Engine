@@ -16,7 +16,7 @@ function avatar(c, size = 'dwe-avatar') {
     return `<span class="${size} dwe-avatar-empty"${style} aria-hidden="true">${esc(initial)}</span>`;
 }
 
-export function renderCharacterList(library, ui, { tabs, header, addRow, errorLine }) {
+export function renderCharacterList(library, ui, { tabs, header, errorLine }) {
     const groups = KINDS.map(kind => {
         const rows = sortedCharacters(library).filter(c => c.kind === kind).map(c => `<li class="dwe-item">
             <button type="button" class="dwe-item-open dwe-item-row" data-action="go" data-route="${esc(JSON.stringify({ level: 'character', characterId: c.id }))}">
@@ -24,10 +24,18 @@ export function renderCharacterList(library, ui, { tabs, header, addRow, errorLi
                 <span class="dwe-item-meta">${esc([c.pronouns, c.description.split('\n')[0].slice(0, 90)].filter(Boolean).join(' · '))}</span></span>
             </button></li>`);
         const title = kind === 'player' ? 'Player characters' : 'NPCs';
-        return `<h2 class="dwe-h2">${title}</h2>${rows.length ? `<ul class="dwe-list">${rows.join('')}</ul>` : `<p class="dwe-empty">None yet.</p>`}`;
+        const one = kind === 'player' ? 'player character' : 'NPC';
+        const empty = kind === 'player' ? 'None yet. Player characters are the ones you play; a chapter needs at least one.' : 'None yet.';
+        const add = ui.adding === kind
+            ? `<form class="dwe-add-form" data-action="add-save"><input type="hidden" name="kind" value="${kind}">
+                <input class="dwe-input" name="name" maxlength="80" placeholder="Name of the new ${one}" autofocus required>
+                <button type="submit" class="dwe-btn dwe-btn-main">Create</button>
+                <button type="button" class="dwe-btn" data-action="add-cancel">Cancel</button></form>`
+            : `<button type="button" class="dwe-add" data-action="add-open" data-kind="${kind}">+ New ${one}</button>`;
+        return `<h2 class="dwe-h2">${title}</h2>${rows.length ? `<ul class="dwe-list">${rows.join('')}</ul>` : `<p class="dwe-empty">${empty}</p>`}${add}`;
     }).join('');
     return `${header('Characters', 'One library for every world. Add a character to a world\'s cast from here later.', tabs('characters'))}
-        <main class="dwe-body">${errorLine(ui)}${groups}${addRow(ui, 'character')}</main>`;
+        <main class="dwe-body">${errorLine(ui)}${groups}</main>`;
 }
 
 export function renderCharacterPage(library, characterId, ui, { crumbs, header, errorLine }) {

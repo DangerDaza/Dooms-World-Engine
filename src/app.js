@@ -85,11 +85,11 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, n
     /** The path model.js uses for an item on the current screen: [] world, [campaignId], [campaignId, storyId]. */
     const pathOf = (id) => (route.level === 'world' ? [id] : route.level === 'campaign' ? [route.campaignId, id] : []);
 
-    async function add(name) {
+    async function add(name, kind = 'npc') {
         if (route.level === 'characters') {
             let made = null;
             await change(async () => {
-                const r = addCharacter(library, { name, kind: 'npc' }, now());
+                const r = addCharacter(library, { name, kind }, now());
                 library = await characters.save(r.library);
                 made = r.character;
             });
@@ -254,7 +254,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, n
         switch (btn.dataset.action) {
             case 'close': shell.hide(); break;
             case 'go': go(JSON.parse(btn.dataset.route)); break;
-            case 'add-open': ui = { ...BLANK_UI, adding: true }; draw(); break;
+            case 'add-open': ui = { ...BLANK_UI, adding: btn.dataset.kind || true }; draw(); break;
             case 'add-cancel': case 'rename-cancel': case 'delete-no': ui = { ...BLANK_UI }; draw(); break;
             case 'rename-open': ui = { ...BLANK_UI, renaming: id }; draw(); break;
             case 'delete-ask': ui = { ...BLANK_UI, confirming: id }; draw(); break;
@@ -278,7 +278,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, n
         const name = String(new FormData(form).get('name') || '').trim();
         if (!name) return;
         if (form.dataset.action === 'char-save') { saveCharacter(form.dataset.id, form); return; }
-        if (form.dataset.action === 'add-save') add(name);
+        if (form.dataset.action === 'add-save') add(name, String(new FormData(form).get('kind') || 'npc'));
         else if (form.dataset.action === 'rename-save') renameItem(form.dataset.id, name);
     }
 

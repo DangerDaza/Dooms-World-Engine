@@ -205,7 +205,7 @@ test('characters: make one, fill in the sheet, add and change a picture, delete'
         await page.click('#dwe-menu-open');
         await page.click('.dwe-tab:has-text("Characters")');
         await page.waitForSelector('text=Player characters');
-        await page.click('text=+ New character');
+        await page.click('text=+ New NPC');
         await page.fill('.dwe-input', 'Eli Vega');
         await page.keyboard.press('Enter');
         await page.waitForSelector('form.dwe-sheet');
@@ -268,11 +268,12 @@ test('chapters: start one with a player and an opening, play it, come back, ente
 
         // a player character
         await page.click('.dwe-tab:has-text("Characters")');
-        await page.click('text=+ New character');
+        assert.match(await page.textContent('#dwe-root'), /a chapter needs at least one/);
+        await page.click('text=+ New player character');
         await page.fill('.dwe-input', 'Jack');
         await page.keyboard.press('Enter');
         await page.waitForSelector('form.dwe-sheet');
-        await page.selectOption('select[name=kind]', 'player');
+        assert.equal(await page.inputValue('select[name=kind]'), 'player', 'made as a player character');
         await page.fill('textarea[name=description]', 'A courier who owes everyone.');
         await page.click('text=Save');
         await page.waitForSelector('.dwe-saved');
