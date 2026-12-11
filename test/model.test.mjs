@@ -69,7 +69,7 @@ test('indexEntryOf counts what a world holds', () => {
     const a = M.addCampaign(w, 'C', 2, rnd); w = a.world;
     w = M.addStory(w, a.campaign.id, 'S1', 3, rnd).world;
     w = M.addStory(w, a.campaign.id, 'S2', 4, rnd).world;
-    assert.deepEqual(M.indexEntryOf(w), { id: w.id, name: 'W', updatedAt: 4, campaigns: 1, stories: 2, chapters: 0 });
+    assert.deepEqual(M.indexEntryOf(w), { id: w.id, name: 'W', updatedAt: 4, campaigns: 1, stories: 2, chapters: 0, type: 'planet', colours: '', seed: M.seedOf(w.id) });
 });
 
 test('chapters, openings and descriptions', () => {
@@ -101,4 +101,40 @@ test('chapters, openings and descriptions', () => {
     assert.equal(M.findStory(M.findCampaign(d, a.campaign.id), b.story.id).about, 'About S');
     assert.equal(M.setAbout(w2, [], 'About W', 9).about, 'About W');
     assert.equal(M.setAbout(w2, [a.campaign.id], 'About C', 9).campaigns[0].about, 'About C');
+});
+
+test('a world has a kind, colours and a seed; one saved before there were kinds is a planet', () => {
+    const old = M.normalizeWorld({ id: 'w_aaaa1111', name: 'The Eld', campaigns: [] });
+    assert.equal(old.type, 'planet');
+    assert.equal(old.colours, '');
+    assert.equal(old.seed, M.seedOf('w_aaaa1111'));
+    assert.equal(M.normalizeWorld({ id: 'w_aaaa1111' }).seed, old.seed, 'the same every time it is read');
+    assert.notEqual(M.seedOf('w_aaaa1111'), M.seedOf('w_aaaa1112'));
+    assert.ok(Number.isInteger(old.seed) && old.seed >= 0 && old.seed < M.MAX_SEED);
+
+    const city = M.makeWorld('Night City', 1, rnd, { type: 'city', colours: 'neon', seed: 12 });
+    assert.deepEqual([city.type, city.colours, city.seed], ['city', 'neon', 12]);
+    assert.equal(M.makeWorld('Plain', 1, rnd).type, 'planet');
+    assert.match(M.makeWorld('Named', 1, rnd, { id: 'w_notmine000', name: 'x' }).id, /^w_[a-z0-9]{10}$/, 'a look never brings an id or a name with it');
+    assert.equal(M.makeWorld('Named', 1, rnd, { name: 'x' }).name, 'Named');
+
+    for (const bad of [{ type: 'moon' }, { type: 7 }, { colours: 'Two Words' }, { colours: '<b>' }, { seed: -1 }, { seed: 1.5 }, { seed: '12' }]) {
+        const w = M.normalizeWorld({ id: 'w_aaaa1111', type: 'city', colours: 'neon', seed: 12, ...bad });
+        if ('type' in bad) assert.equal(w.type, 'planet', JSON.stringify(bad));
+        if ('colours' in bad) assert.equal(w.colours, '', JSON.stringify(bad));
+        if ('seed' in bad) assert.equal(w.seed, M.seedOf('w_aaaa1111'), JSON.stringify(bad));
+    }
+    assert.equal(M.normalizeWorld({ id: 'w_aaaa1111', seed: M.MAX_SEED + 5 }).seed, 5);
+});
+
+test('setLook changes only what it is given, and the index entry carries the look', () => {
+    const w = M.makeWorld('Night City', 1, rnd, { type: 'city', colours: 'neon', seed: 12 });
+    const realm = M.setLook(w, { type: 'realm' }, 5);
+    assert.deepEqual([realm.type, realm.colours, realm.seed, realm.updatedAt], ['realm', 'neon', 12, 5]);
+    assert.equal(w.type, 'city', 'the world is not changed in place');
+    assert.deepEqual(M.setLook(w, { type: 'nowhere', seed: 3 }, 5).type, 'planet');
+    assert.equal(M.setLook(w, {}, 5).seed, 12);
+    const e = M.indexEntryOf(realm);
+    assert.deepEqual([e.type, e.colours, e.seed], ['realm', 'neon', 12]);
+    assert.deepEqual(M.WORLD_TYPES, ['planet', 'city', 'realm', 'land', 'station']);
 });

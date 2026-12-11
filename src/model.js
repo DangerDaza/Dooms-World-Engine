@@ -13,6 +13,10 @@ export const MAX_ABOUT = 2000;
 export const MAX_SUMMARY = 200;
 /** 'open': the chapter being played. 'ended': finished, kept to read. A campaign has at most one open chapter. */
 export const CHAPTER_STATUS = Object.freeze(['open', 'ended']);
+/** What kind of place a world is. Its sphere on the Worlds screen is drawn from this (src/worldLooks.js). */
+export const WORLD_TYPES = Object.freeze(['planet', 'city', 'realm', 'land', 'station']);
+export const DEFAULT_WORLD_TYPE = 'planet';    // what a world saved before there were kinds is taken to be
+export const MAX_SEED = 100000;
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
@@ -115,12 +119,35 @@ export function normalizeOpening(raw) {
     return { id: raw.id, title: text(raw.title, MAX_NAME), text: body };
 }
 
+/** A number from an id, the same every time: what a world's shapes are drawn from until it is given a seed of its own. */
+export function seedOf(id) {
+    let h = 2166136261;
+    for (const ch of String(id || '')) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+    return (h >>> 0) % MAX_SEED;
+}
+
+/**
+ * How a world's sphere is drawn: its kind, its colours (one of that kind's
+ * sets by name, or '' to leave the choice to the seed) and the seed its
+ * shapes come from. The same three fields sit on a world and on its entry
+ * in the index.
+ */
+export function normalizeLook(raw, id) {
+    const r = isObj(raw) ? raw : {};
+    return {
+        type: WORLD_TYPES.includes(r.type) ? r.type : DEFAULT_WORLD_TYPE,
+        colours: typeof r.colours === 'string' && /^[a-z]{1,20}$/.test(r.colours) ? r.colours : '',
+        seed: Number.isInteger(r.seed) && r.seed >= 0 ? r.seed % MAX_SEED : seedOf(id),
+    };
+}
+
 export function normalizeWorld(raw) {
     if (!isObj(raw) || !validId(raw.id, 'w')) return null;
     return {
         v: MODEL_VERSION,
         id: raw.id,
         name: text(raw.name, MAX_NAME),
+        ...normalizeLook(raw, raw.id),
         about: longText(raw.about, MAX_ABOUT),
         lorebooks: bookIds(raw.lorebooks),    // the books every chapter in this world uses
         createdAt: time(raw.createdAt),
@@ -135,8 +162,14 @@ export const displayName = (rec, fallback) => (rec && rec.name) || (rec && rec.t
 
 // ─── Making things ─────────────────────────────────────────────────────────
 
-export function makeWorld(name, now = Date.now(), random = Math.random) {
-    return normalizeWorld({ id: newId('w', random), name, createdAt: now, updatedAt: now, campaigns: [], openings: [] });
+/** A new world. `look` may name its kind, colours and seed (normalizeLook); left out, it is a planet. */
+export function makeWorld(name, now = Date.now(), random = Math.random, look = {}) {
+    return normalizeWorld({ ...look, id: newId('w', random), name, createdAt: now, updatedAt: now, campaigns: [], openings: [] });
+}
+
+/** The world drawn another way: any of { type, colours, seed }; what is left out stays. */
+export function setLook(world, look, now = Date.now()) {
+    return touch({ ...world, ...normalizeLook({ type: world.type, colours: world.colours, seed: world.seed, ...look }, world.id) }, now);
 }
 
 const touch = (world, now) => ({ ...world, updatedAt: now });
@@ -346,5 +379,5 @@ export function countsOf(world) {
 
 /** The short entry the index keeps for a world, so the Worlds screen never opens every file. */
 export function indexEntryOf(world) {
-    return { id: world.id, name: world.name, updatedAt: world.updatedAt, ...countsOf(world) };
+    return { id: world.id, name: world.name, updatedAt: world.updatedAt, ...countsOf(world), type: world.type, colours: world.colours, seed: world.seed };
 }

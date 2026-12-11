@@ -19,7 +19,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (name) => readFile(path.join(ROOT, name), 'utf8');
 
 /** The sheets that draw the screens. A new sheet goes on this list. */
-const SHEETS = ['style.css', 'chapter.css', 'chapter-list.css', 'campaigns.css', 'lore.css'];
+const SHEETS = ['style.css', 'chapter.css', 'chapter-list.css', 'campaigns.css', 'worlds.css', 'lore.css'];
 
 /**
  * Variables that are not the theme's to set: a character's own colours
