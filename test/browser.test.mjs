@@ -122,10 +122,10 @@ test('full-screen app: open, make a world, campaign and story, rename, delete, c
         assert.equal(await page.isVisible('#toast-container') || true, true);
         assert.match(await page.textContent('#dwe-root'), /No worlds yet/);
 
-        // Tab never lands on SillyTavern's hidden controls
+        // Tab never lands on SillyTavern's hidden controls (the D button is the app's own, and comes after its screen)
         for (let i = 0; i < 8; i++) {
             await page.keyboard.press('Tab');
-            assert.equal(await page.evaluate(() => !!document.activeElement.closest('#dwe-root') || document.activeElement === document.body), true);
+            assert.equal(await page.evaluate(() => !!document.activeElement.closest('#dwe-root, #dwe-d') || document.activeElement === document.body), true);
         }
 
         await page.click('text=+ New world');

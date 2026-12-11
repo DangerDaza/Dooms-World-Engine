@@ -290,7 +290,7 @@ async function run(browser, world, kind) {
     await servePictures(page);
     await world.open(page, phone);
     await page.waitForSelector(item('Night City'));
-    if (SET.length) await page.addStyleTag({ content: `#dwe-root, #dwe-back { ${SET.map(([k, v]) => `${k}: ${v} !important;`).join(' ')} }` });
+    if (SET.length) await page.addStyleTag({ content: `#dwe-root, #dwe-back, #dwe-d { ${SET.map(([k, v]) => `${k}: ${v} !important;`).join(' ')} }` });
     for (const [name, reach, opt = {}] of SCREENS) {
         try {
             await reach(page, world);
