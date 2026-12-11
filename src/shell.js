@@ -5,12 +5,12 @@
  * the browser doesn't lay it out or draw it) and made inert (so the Tab key
  * and screen readers skip it). Things SillyTavern adds to the page while
  * the view is open, such as popups and toasts, are left alone and show on
- * top. Closing puts everything back exactly as it was.
+ * top, and so is the D button. Closing puts everything back exactly as it was.
  */
 
 const HIDDEN = 'data-dwe-hidden';
 const KEEP = new Set(['SCRIPT', 'STYLE', 'LINK', 'TEMPLATE', 'DIALOG']);
-const KEEP_IDS = new Set(['toast-container']);
+const KEEP_IDS = new Set(['toast-container', 'dwe-d']);    // SillyTavern's toasts, and the D button (src/dButton.js)
 
 export function makeShell(doc = document) {
     let root = null;
@@ -52,7 +52,7 @@ export function makeShell(doc = document) {
             root.setAttribute('role', 'application');
             root.setAttribute('aria-label', 'Dooms World Engine');
         }
-        doc.body.appendChild(root);
+        doc.body.insertBefore(root, doc.getElementById('dwe-d'));    // last, but before the D button, so the Tab key reaches the screen first
         hideSillyTavern();
         open = true;
         doc.addEventListener('keydown', onKey, true);

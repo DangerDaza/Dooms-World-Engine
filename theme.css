@@ -17,7 +17,7 @@
  *   is one theme, the block below. A new one is one more block like it,
  *   under its own name, setting whichever variables it wants different:
  *
- *       [data-dwe-theme="parchment"] #dwe-root, [data-dwe-theme="parchment"] #dwe-back {
+ *       [data-dwe-theme="parchment"] #dwe-root, [data-dwe-theme="parchment"] #dwe-back, [data-dwe-theme="parchment"] #dwe-d {
  *           color-scheme: light;
  *           --dwe-bg: #f4efe4;
  *           …
@@ -33,7 +33,7 @@
  */
 
 /* ── Dark (the only theme so far, and what a new one starts from) ───────── */
-#dwe-root, #dwe-back {
+#dwe-root, #dwe-back, #dwe-d {
     color-scheme: dark;                 /* what the browser's own parts (lists, scrollbars, pickers) are drawn for */
 
     /* The page, from the back to the front */
@@ -103,7 +103,7 @@
    A new accent is a block here and a line in src/accent.js. */
 
 /* Gold: what the app wears unless another is chosen */
-#dwe-root, #dwe-back, #dwe-root [data-dwe-accent="gold"] {
+#dwe-root, #dwe-back, #dwe-d, #dwe-root [data-dwe-accent="gold"] {
     --dwe-accent: #e6b450;
     --dwe-accent-fill: #e6b450;
     --dwe-accent-fill-hover: #f0c66e;
@@ -115,7 +115,7 @@
 }
 
 /* Crimson: the red of Cast Chat's own edge */
-[data-dwe-accent="crimson"] #dwe-root, [data-dwe-accent="crimson"] #dwe-back, #dwe-root [data-dwe-accent="crimson"] {
+[data-dwe-accent="crimson"] #dwe-root, [data-dwe-accent="crimson"] #dwe-back, [data-dwe-accent="crimson"] #dwe-d, #dwe-root [data-dwe-accent="crimson"] {
     --dwe-accent: #f0607a;
     --dwe-accent-fill: #e94560;
     --dwe-accent-fill-hover: #f0607a;
@@ -127,7 +127,7 @@
 }
 
 /* Violet-blue */
-[data-dwe-accent="violet"] #dwe-root, [data-dwe-accent="violet"] #dwe-back, #dwe-root [data-dwe-accent="violet"] {
+[data-dwe-accent="violet"] #dwe-root, [data-dwe-accent="violet"] #dwe-back, [data-dwe-accent="violet"] #dwe-d, #dwe-root [data-dwe-accent="violet"] {
     --dwe-accent: #8f98ff;
     --dwe-accent-fill: #7c86f8;
     --dwe-accent-fill-hover: #949dff;

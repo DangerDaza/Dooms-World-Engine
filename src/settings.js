@@ -7,8 +7,9 @@
  * @param {object|null} deps.replies  src/replies.js, or null outside SillyTavern
  * @param {object|null} [deps.setup]  src/setupHelp.js: where the setup file is, and its command
  * @param {object|null} [deps.accent] src/accent.js: the accent colour and its choices
+ * @param {object|null} [deps.dButton]  src/dButton.js: the D button, to switch it on and off and move it across
  */
-export function makeSettings({ replies = null, setup = null, accent = null }) {
+export function makeSettings({ replies = null, setup = null, accent = null, dButton = null }) {
     let checking = false;
 
     async function check(draw) {
@@ -19,7 +20,7 @@ export function makeSettings({ replies = null, setup = null, accent = null }) {
     }
 
     return {
-        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}) }),
+        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}) }),
 
         /** Called when the Settings screen is opened: what it shows may be stale. */
         entered(draw) {
@@ -29,6 +30,8 @@ export function makeSettings({ replies = null, setup = null, accent = null }) {
 
         click(action, draw) {
             if (accent && action.startsWith('accent-') && accent.choose(action.slice('accent-'.length))) { draw(); return true; }
+            if (action === 'd-toggle' && dButton) { dButton.setShown(!dButton.view().on); draw(); return true; }
+            if (action === 'd-side' && dButton) { dButton.setSide(dButton.view().side === 'left' ? 'right' : 'left'); draw(); return true; }
             if (!replies) return false;
             switch (action) {
                 case 'keep-toggle': replies.setKeep(!replies.view().keep.on); draw(); return true;
