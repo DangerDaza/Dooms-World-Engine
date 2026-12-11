@@ -16,6 +16,7 @@ import { makeChapterView } from './src/chapterView.js';
 import { findDes, readDes } from './src/desImport.js';
 import { makeReplies, pageOf } from './src/replies.js';
 import { makeSettings } from './src/settings.js';
+import { makeSetupHelp } from './src/setupHelp.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -156,8 +157,11 @@ jQuery(() => {
     const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome() });
     const chapter = makeChapterView({ st, play, look: lookHome() });
     let replies = null;
+    let setup = null;
     try {
-        replies = makeReplies({ st, page: pageOf(window), prefs: settingsPart('replies'), say });
+        const page = pageOf(window);
+        replies = makeReplies({ st, page, prefs: settingsPart('replies'), say });
+        setup = makeSetupHelp({ fetchFn: page.fetch, headers: () => st.headers(), moduleUrl: import.meta.url, copy: page.copy });
     } catch (err) {
         // Without it replies are sent the way SillyTavern always sends them; the rest must still start.
         console.error('[Dooms World Engine] replies that keep going could not be set up', err);
@@ -165,7 +169,7 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies }),
+        settings: makeSettings({ replies, setup }),
     });
     const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });
     st.onLoreEntriesLoaded((lists) => loreFeed.fill(lists));

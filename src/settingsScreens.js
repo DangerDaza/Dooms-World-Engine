@@ -1,22 +1,46 @@
 /**
  * The Settings screen. Pure: data in, markup out.
  *
- * view: { replies: { keep: { on, state }, awake: { on, supported } } | null, checking }
+ * view: { replies: { keep: { on, state }, awake: { on, supported } } | null, checking,
+ *         setup: { place, command, canCopy, copied } | null }
  */
 
 import { esc } from './html.js';
 
 const toggle = (action, on) => `<button type="button" class="dwe-btn" data-action="${action}">${on ? 'Switch off' : 'Switch on'}</button>`;
 
-/** The one-time setup on the SillyTavern computer. Also in README.md. */
-const STEPS = `<ol class="dwe-steps">
-    <li>On the computer SillyTavern runs on, open <code>config.yaml</code> in the SillyTavern folder and change <code>enableServerPlugins: false</code> to <code>enableServerPlugins: true</code>.</li>
-    <li>Copy the file <code>server-plugin/dooms-world-engine.mjs</code> from Dooms World Engine's folder into SillyTavern's <code>plugins</code> folder.</li>
-    <li>Restart SillyTavern, then reload this page.</li>
-</ol>
-<p class="dwe-item-meta">Dooms World Engine's folder is inside SillyTavern, under <code>data/default-user/extensions</code> (or <code>public/scripts/extensions/third-party</code> if it was installed for everyone). The README has the steps in full.</p>`;
+const FOLDER = 'Dooms-World-Engine';
 
-function keepBlock({ on, state }, checking) {
+/**
+ * The one-time setup on the SillyTavern computer. Also in README.md.
+ * `setup` names the folder and the command exactly, once SillyTavern has
+ * been asked where the extension is; until then both places it can be are named.
+ */
+function steps(setup) {
+    const place = setup && setup.place;
+    const where = place
+        ? `<code>${esc(place)}/server-plugin</code>`
+        : `<code>data/default-user/extensions/${FOLDER}/server-plugin</code> (or <code>public/scripts/extensions/third-party/${FOLDER}/server-plugin</code> if it was installed for everyone)`;
+    const command = (setup && setup.command) || `node data/default-user/extensions/${FOLDER}/server-plugin/setup.mjs`;
+    const copy = setup && setup.command && setup.canCopy
+        ? ` <button type="button" class="dwe-btn" data-action="setup-copy">${setup.copied ? 'Copied' : 'Copy'}</button>`
+        : '';
+    return `<p class="dwe-item-meta">This page can't do it for you: SillyTavern only lets a server part be added from the computer it runs on. One file there does it.</p>
+<ol class="dwe-steps">
+    <li>On the computer SillyTavern runs on, open SillyTavern's folder and go to ${where}.</li>
+    <li>On Windows, double-click <code>setup-windows.bat</code>. On a Mac or Linux, open a terminal in SillyTavern's folder and run:<br><code class="dwe-command">${esc(command)}</code>${copy}<br>It switches server plugins on in <code>config.yaml</code>, keeping a copy of the file as it was, and puts the server part in SillyTavern's <code>plugins</code> folder.</li>
+    <li>Close SillyTavern and start it again, then reload this page.</li>
+</ol>
+<details class="dwe-more"><summary>Do it by hand instead</summary>
+<ol class="dwe-steps">
+    <li>Open <code>config.yaml</code> in SillyTavern's folder and change <code>enableServerPlugins: false</code> to <code>enableServerPlugins: true</code>.</li>
+    <li>Copy the file <code>server-plugin/dooms-world-engine.mjs</code> from Dooms World Engine's folder into SillyTavern's <code>plugins</code> folder.</li>
+    <li>Close SillyTavern and start it again, then reload this page.</li>
+</ol>
+</details>`;
+}
+
+function keepBlock({ on, state }, checking, setup) {
     const again = `<button type="button" class="dwe-btn" data-action="keep-check"${checking ? ' disabled' : ''}>${checking ? 'Checking…' : 'Check again'}</button>`;
     let status = '';
     let more = '';
@@ -26,12 +50,12 @@ function keepBlock({ on, state }, checking) {
     } else if (state === 'ready') {
         status = 'Working. A reply now carries on being written on the SillyTavern computer when this page goes away, such as when the phone locks, and is waiting when you come back.';
     } else if (state === 'missing') {
-        status = 'Not set up yet. Until it is, SillyTavern drops a reply when the phone locks. It needs a small server part added to SillyTavern, once:';
-        more = STEPS;
+        status = 'Not set up yet. Until it is, SillyTavern drops a reply when the phone locks. It needs a small server part added to SillyTavern, once.';
+        more = steps(setup);
         tools = again + tools;
     } else if (state === 'old') {
-        status = 'The server part and this version of Dooms World Engine don\'t match, so replies are being sent the usual way. Copy the file again (step 2), restart SillyTavern and reload this page.';
-        more = STEPS;
+        status = 'The server part and this version of Dooms World Engine don\'t match, so replies are being sent the usual way. Run the setup again (step 2), then close SillyTavern, start it again and reload this page.';
+        more = steps(setup);
         tools = again + tools;
     } else if (state === 'broken') {
         status = 'The server part is installed, but it could not reach SillyTavern from the inside, so replies are being sent the usual way and stop if the phone locks. It is tried again with every reply. If it keeps happening, SillyTavern\'s console says why.';
@@ -68,7 +92,7 @@ function awakeBlock({ on, supported }) {
 export function renderSettings(view, { tabs, header }) {
     const replies = view && view.replies;
     const body = replies
-        ? keepBlock(replies.keep, Boolean(view.checking)) + awakeBlock(replies.awake)
+        ? keepBlock(replies.keep, Boolean(view.checking), view.setup || null) + awakeBlock(replies.awake)
         : '<p class="dwe-empty">These settings are only there inside SillyTavern.</p>';
     return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${body}</main>`;
 }

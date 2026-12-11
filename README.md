@@ -67,7 +67,48 @@ chapters, streamed or not.
 
 ### Setting it up
 
-Once, on the computer SillyTavern runs on:
+Once, on the computer SillyTavern runs on. The Settings tab can't do this
+for you from the page: SillyTavern only lets its config be changed and a
+server part be added from the computer itself, on purpose, because a
+server plugin runs on that computer with full rights. So it is one file
+to run there:
+
+1. Open SillyTavern's folder and go to Dooms World Engine's `server-plugin`
+   folder inside it:
+   `data/default-user/extensions/Dooms-World-Engine/server-plugin` (your
+   user name in place of `default-user` if you use accounts), or
+   `public/scripts/extensions/third-party/Dooms-World-Engine/server-plugin`
+   if it was installed for all users. **Dooms World Engine > Settings**
+   names the exact folder.
+2. Run the setup:
+   - **Windows:** double-click `setup-windows.bat`.
+   - **Mac or Linux:** open a terminal in SillyTavern's folder and run
+     `node data/default-user/extensions/Dooms-World-Engine/server-plugin/setup.mjs`
+     (Settings shows this line with the right folder, and a Copy button).
+
+   It switches server plugins on in `config.yaml` (the file as it was is
+   kept beside it, as `config.yaml.before-dooms-world-engine`), copies the
+   server part into SillyTavern's `plugins` folder, and says what it did.
+   It changes nothing else, and running it again is harmless.
+3. Close SillyTavern and start it again. Its console window should say
+   `[Dooms World Engine] server plugin ready`.
+4. Reload the SillyTavern page on the phone. **Dooms World Engine >
+   Settings** now says "Working".
+
+If the setup says it can't find SillyTavern (its data folder was moved
+somewhere else, for instance), name the folder, and the config file if
+that is kept elsewhere too:
+`node setup.mjs "C:\path\to\SillyTavern" --config "C:\path\to\config.yaml"`.
+
+Switching server plugins on makes SillyTavern load everything in its
+`plugins` folder, not only this. The setup lists what else is there.
+
+Nothing changes in how the phone reaches SillyTavern (a Cloudflare Tunnel,
+Tailscale, the home network): the server part talks to SillyTavern on the
+same computer.
+
+<details>
+<summary>Doing it by hand instead</summary>
 
 1. Close SillyTavern.
 2. In the SillyTavern folder, open `config.yaml` in a text editor. Find
@@ -76,23 +117,13 @@ Once, on the computer SillyTavern runs on:
 3. Add the server part, either way:
    - **Copy one file.** Copy `server-plugin/dooms-world-engine.mjs` from
      Dooms World Engine's folder into SillyTavern's `plugins` folder.
-     Dooms World Engine's folder is inside SillyTavern:
-     `data/default-user/extensions/Dooms-World-Engine` (your user name in
-     place of `default-user` if you use accounts), or
-     `public/scripts/extensions/third-party/Dooms-World-Engine` if it was
-     installed for all users.
    - **Or have SillyTavern fetch it**, which also keeps it up to date. In
      a terminal in the SillyTavern folder:
      `node plugins.js install https://github.com/DangerDaza/Dooms-World-Engine`
      (git on that computer has to be able to read this repository).
-4. Start SillyTavern. Its console window should say
-   `[Dooms World Engine] server plugin ready`.
-5. Reload the SillyTavern page on the phone. **Dooms World Engine >
-   Settings** now says "Working".
+4. Start SillyTavern, and reload its page on the phone.
 
-Nothing changes in how the phone reaches SillyTavern (a Cloudflare Tunnel,
-Tailscale, the home network): the server part talks to SillyTavern on the
-same computer.
+</details>
 
 ### What to expect
 
@@ -118,8 +149,9 @@ same computer.
   the phone doesn't lock by itself halfway.
 - Both parts have a switch in Settings. Without the server part, or
   switched off, SillyTavern sends replies exactly as it always has.
-- If you copied the file: after an update, Settings says so when the two
-  parts no longer match. Copy the file again and restart SillyTavern.
+- After an update, Settings says so when the two parts no longer match.
+  Run the setup again (it brings the server part up to date) and restart
+  SillyTavern.
 
 ## Development
 
