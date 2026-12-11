@@ -38,6 +38,17 @@ Dooms World Engine decides how you find and enter a chat.
   name (and mood, which picks the mood picture) or, DES-style, by colour;
   the ⋯ menu swaps between those two as well. ✕ shows SillyTavern's own
   chat screen, where a "Chapter" button comes back.
+- The chapter list: a story's chapters are rows in order, like a table of
+  contents, each with its number, name, a one-line summary and when it was
+  last played. A campaign has one open chapter at a time, across all its
+  stories: its row glows and says **Continue**, and the campaign's screen
+  has the same button. Starting a new chapter finishes the open one (the
+  form says so), and **Finish** does it by hand, asking first. A finished
+  chapter carries a lock and opens to read, from its first message, with
+  no message box: nothing can be added to it or changed. While no chapter
+  is open, **Reopen** puts a finished one back in play. A campaign is not
+  tied to a character: each chapter is played by whoever is picked when it
+  starts.
 - Lorebooks (Lorebooks tab): a third library beside worlds and
   characters. A world, campaign, story or character links to the books it
   uses, and a chapter gets all of them: SillyTavern's own lorebook engine

@@ -223,6 +223,86 @@ test('in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
             assert.equal(await page.textContent('.dwe-ch-messages > .dwe-msg[data-i="1"] .dwe-say .dwe-row-text'), '"Don\'t."');
         });
 
+        const stNow = () => page.evaluate(() => { const c = SillyTavern.getContext(); return { name1: c.name1, character: c.characterId ?? null, chat: c.chat.filter(m => !m.is_system).map(m => m.mes), ref: (c.chatMetadata.dwe || {}).chapterId || null }; });
+        const rowsOf = () => page.evaluate(() => [...document.querySelectorAll('#dwe-root .dwe-toc-row')].map(r => [r.classList.contains('dwe-toc-here') ? 'open' : 'finished', r.querySelector('.dwe-item-name').textContent, [...r.querySelectorAll('.dwe-item-tools button')].map(b => b.textContent).join(' ')]));
+        let told = null;
+
+        await t.test('finishing a chapter closes its chat in SillyTavern, and it then opens only to read', async () => {
+            told = await chatOf(page);
+            const spoken = await lines(page);
+            const asked = model.state.requests.length;
+            await page.click('.dwe-ch-back');
+            await page.waitForSelector(`${R}.dwe-toc-here`);
+            assert.match(await page.textContent(`${R}.dwe-toc-here`), /The deal[\s\S]*Last played today · as Jack[\s\S]*Continue/);
+            await page.click(`${R}.dwe-toc-here >> text=Finish`);
+            await page.fill('form[data-action=toc-finish-save] input[name=summary]', 'Jack meets the buyer.');
+            await page.click(`${R}>> text=Finish chapter`);
+            await page.waitForSelector(`${R}.dwe-toc-done`);
+            assert.deepEqual(await rowsOf(), [['finished', 'The deal', 'Edit Reopen']]);
+            assert.match(await page.textContent(`${R}.dwe-toc-done`), /Finished[\s\S]*Jack meets the buyer\./);
+            // SillyTavern is on its welcome page: no character, no chapter, and none of the chapter's messages (it may put a greeting of its own there)
+            const closed = (now) => [now.character, now.ref, told.some(m => now.chat.includes(m.mes))];
+            let now = await stNow();
+            assert.deepEqual(closed(now), [null, null, false], 'SillyTavern has no chat open');
+            assert.notEqual(now.name1, 'Jack', 'and the person has their own name back');
+
+            await page.click(`${R}.dwe-toc-done .dwe-toc-main`);
+            await page.waitForSelector('.dwe-chapter.dwe-ch-reading', { timeout: 30000 });
+            assert.match(await page.textContent('.dwe-ch-title'), /The deal\s*Finished/);
+            assert.equal(await page.locator('.dwe-ch-messages > .dwe-msg').count(), told.length, 'every message of the chapter, from its file');
+            assert.equal(await page.textContent('.dwe-ch-messages > .dwe-msg[data-i="0"] .dwe-say .dwe-row-text'), '"You\'re late, Jack."');
+            assert.deepEqual(await lines(page), spoken, 'drawn as it was when it was played');
+            assert.equal(await page.locator('.dwe-ch-box').count(), 0, 'no message box');
+            assert.equal(await page.locator('.dwe-msg-foot button:visible').count(), 0, 'nothing to change a message with');
+            assert.match(await page.textContent('.dwe-ch-closed'), /This chapter is finished/);
+            now = await stNow();
+            assert.deepEqual(closed(now), [null, null, false], 'reading it opened nothing in SillyTavern');
+            assert.equal(model.state.requests.length, asked, 'and asked the model nothing');
+            await page.click('.dwe-ch-closed >> text=Back to the chapters');
+            await page.waitForSelector(`${R}.dwe-toc-done`);
+        });
+
+        await t.test('reopened, the chapter is played on from where it ended', async () => {
+            await page.click(`${R}.dwe-toc-done >> text=Reopen`);
+            await page.waitForSelector(`${R}.dwe-toc-here`);
+            await page.click(`${R}.dwe-toc-here .dwe-toc-main`);
+            await page.waitForSelector('.dwe-chapter .dwe-ch-box', { timeout: 30000 });
+            assert.deepEqual(await chatOf(page), told);
+            assert.equal((await stNow()).name1, 'Jack');
+            model.state.replies.push('Mara looks up. <font color=#e0707c>"Again?"</font>');
+            await answered(page, model, async () => { await page.fill('.dwe-ch-box', 'I come back in.'); await page.click('.dwe-ch-send'); });
+            assert.deepEqual((await chatOf(page)).slice(told.length).map(m => m.mes), ['I come back in.', 'Mara looks up. <font color=#e0707c>"Again?"</font>']);
+            assert.match(model.textOf(model.state.requests.at(-1)), /World: Night City/, 'with the chapter\'s prompts again');
+        });
+
+        await t.test('starting another chapter finishes the open one', async () => {
+            await page.click('.dwe-ch-back');
+            await page.click(`${R}>> text=+ Start chapter`);
+            await page.waitForSelector('form[data-action=chapter-start]');
+            assert.match(await page.textContent(`${R}.dwe-toc-note`), /This finishes "The deal", the chapter open now\./);
+            await page.fill('input[name=title]', 'Owed');
+            await page.fill('textarea[name=opening]', 'Morning, and the rain again.');
+            await page.click(`${R}form[data-action=chapter-start] >> text=Start chapter`);
+            await page.waitForFunction(() => document.querySelector('.dwe-chapter .dwe-ch-title')?.textContent === 'Owed', null, { timeout: 30000 });
+            assert.deepEqual((await stNow()).chat, ['Morning, and the rain again.']);
+            await page.click('.dwe-ch-back');
+            await page.waitForSelector(`${R}.dwe-toc-here`);
+            assert.deepEqual(await rowsOf(), [['finished', 'The deal', 'Edit'], ['open', 'Owed', 'Edit Finish']]);
+
+            // the finished one is read while the new one stays SillyTavern's chat
+            await page.click(`${R}.dwe-toc-done .dwe-toc-main`);
+            await page.waitForSelector('.dwe-chapter.dwe-ch-reading', { timeout: 30000 });
+            assert.equal(await page.locator('.dwe-ch-messages > .dwe-msg').count(), told.length + 2);
+            assert.equal(await page.textContent('.dwe-ch-messages > .dwe-msg:last-child .dwe-say .dwe-row-text'), '"Again?"');
+            const now = await stNow();
+            assert.deepEqual([now.name1, now.chat], ['Jack', ['Morning, and the rain again.']]);
+            await page.click('.dwe-ch-back');
+            await page.waitForSelector(`${R}.dwe-toc-here`);
+            await page.click(`${R}.dwe-toc-here .dwe-toc-main`);
+            await page.waitForSelector('.dwe-chapter .dwe-ch-box', { timeout: 30000 });
+            assert.equal(await page.textContent('.dwe-ch-title'), 'Owed');
+        });
+
         assert.deepEqual(errors, []);
     } finally {
         await browser.close();

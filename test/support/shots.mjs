@@ -88,15 +88,15 @@ const LOOKS_LONG = 'Rain, neon and debt. Night City never forgets what it is owe
 function library() {
     const day = 86400000;
     const now = Date.now();
-    const chapter = (id, title, extra = {}) => ({ id, title, players: [ids.jack], chat: `${title} - ${id}`, startedAt: now - 3 * day, ...extra });
+    const chapter = (id, title, extra = {}) => ({ id, title, players: [ids.jack], chat: `${title} - ${id}`, startedAt: now - 3 * day, playedAt: now - day, ...extra });
     const city = {
         v: 1, id: ids.city, name: 'Night City', about: LOOKS_LONG, lorebooks: [ids.cityBook, ids.gangs], createdAt: now - 40 * day, updatedAt: now,
         openings: [{ id: 'op_shot0open1', title: 'Under the overpass', text: 'The rain has not stopped in nine days. Under the overpass on Kessler, a woman checks the time.' }],
         campaigns: [
             { id: ids.escrow, name: 'Escrow', icon: 'briefcase', about: 'A deal gone sideways, and the long way back to even.', lorebooks: [], createdAt: now - 30 * day, stories: [
                 { id: ids.jackStory, name: 'Jack', about: 'Jack\'s run: one package, three people who say it is theirs.', lorebooks: [], createdAt: now - 30 * day, chapters: [
-                    chapter(ids.drop, 'The drop', { status: 'ended', endedAt: now - 9 * day }),
-                    chapter(ids.debt, 'What is owed'),
+                    chapter(ids.drop, 'The drop', { status: 'ended', startedAt: now - 14 * day, playedAt: now - 9 * day, endedAt: now - 9 * day, summary: 'Jack carries a sealed case across the Glen and learns three people think it is theirs.' }),
+                    chapter(ids.debt, 'What is owed', { summary: 'Mara calls in the favour. The buyer wants a meeting under the overpass.' }),
                 ] },
                 { id: ids.eliStory, name: 'Eli Vega', about: '', lorebooks: [], createdAt: now - 12 * day, chapters: [] },
             ] },
@@ -143,7 +143,11 @@ function library() {
     for (const b of books) files[`dwe-lorebook-${b.id}.json`] = JSON.stringify(b);
     files['dwe-lorebooks.json'] = JSON.stringify({ v: 1, books: books.map(b => ({ id: b.id, name: b.name, entries: b.entries.length, always: b.entries.filter(e => e.always).length, off: b.entries.filter(e => e.enabled === false).length, from: b.imported ? b.imported.name : '', updatedAt: b.updatedAt })) });
 
-    return { files, index: { v: 1, worlds: [city, eld, ash].map(w => ({ id: w.id, name: w.name, updatedAt: w.updatedAt, ...count(w) })), ...(ACCENT ? { accent: ACCENT } : {}) } };
+    // The finished chapter's chat, as its file holds it: what is read when that chapter is opened.
+    const ref = { worldId: ids.city, campaignId: ids.escrow, storyId: ids.jackStory, chapterId: ids.drop };
+    const chats = { [`The drop - ${ids.drop}`]: [{ user_name: 'Jack', character_name: 'Narrator', chat_metadata: { dwe: ref } }, ...CHAT.slice(0, 4).map(m => ({ is_system: false, extra: {}, ...m }))] };
+
+    return { files, chats, index: { v: 1, worlds: [city, eld, ash].map(w => ({ id: w.id, name: w.name, updatedAt: w.updatedAt, ...count(w) })), ...(ACCENT ? { accent: ACCENT } : {}) } };
 }
 
 /** The stand-in portraits are served to the page as if they were the saved picture files. */
@@ -208,10 +212,15 @@ const SCREENS = [
         await p.click(`${R}.dwe-ch-send`);
         await p.waitForFunction(() => document.querySelectorAll('#dwe-root .dwe-ch-messages > .dwe-msg:last-child .dwe-say').length >= 1 && !document.querySelector('#dwe-root .dwe-ch-stop').hidden, null, { timeout: 30000 });
     }],
-    ['characters', async (p) => {
+    ['story-chapters', async (p) => {    // the chapter list once a third chapter is started: two finished, one open
         await p.waitForFunction(() => document.querySelector('#dwe-root .dwe-ch-stop').hidden, null, { timeout: 60000 });
-        await p.click(`${R}.dwe-ch-back`); await p.click(`${R}.dwe-crumb:has-text("Worlds")`); await p.click(tab('Characters')); await p.waitForSelector(item('Mara'));
+        await p.click(`${R}.dwe-ch-back`); await p.waitForSelector(item('The deal'));
     }],
+    ['story-finish', async (p) => { await p.click(`${R}[data-action="toc-finish-ask"]`); await p.waitForSelector(`${R}form[data-action="toc-finish-save"]`); }],
+    ['story-edit', async (p) => { await p.click(`${R}[data-action="toc-cancel"]`); await p.click(`${R}.dwe-toc-row:has-text("The drop") [data-action="toc-edit-open"]`); await p.waitForSelector(`${R}form[data-action="toc-edit-save"]`); }],
+    ['chapter-finished', async (p) => { await p.click(`${R}[data-action="toc-cancel"]`); await p.click(item('The drop')); await p.waitForSelector(`${R}.dwe-ch-reading .dwe-msg`, { timeout: 30000 }); }],
+    ['campaign-continue', async (p) => { await p.click(`${R}.dwe-ch-where .dwe-crumb:has-text("Escrow")`); await p.waitForSelector(`${R}.dwe-toc-continue`); }],
+    ['characters', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Worlds")`); await p.click(tab('Characters')); await p.waitForSelector(item('Mara')); }],
     ['character', async (p) => { await p.click(item('Jack')); await p.waitForSelector(`${R}form[data-action="char-save"]`); }, { full: true }],
     ['character-moods', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Mara')); await p.click(tab('Expressions')); await p.waitForSelector(`${R}.dwe-expr-grid`); }],
     ['character-stats', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Jack')); await p.click(tab('Stats')); await p.waitForSelector(`${R}.dwe-stats`); }],
@@ -246,12 +255,13 @@ async function standIn() {
             await page.goto(server.url);
             await page.waitForSelector('#dwe-menu-open');
             if (phone) await page.evaluate(() => document.body.classList.add('phone'));
-            const { files, index } = library();
-            await page.evaluate(({ files, index, accent }) => {
+            const { files, chats, index } = library();
+            await page.evaluate(({ files, chats, index, accent }) => {
                 Object.assign(window.files, files);
+                Object.assign(window.chats, chats);
                 settings.doomsWorldEngine = index;
                 if (accent) document.documentElement.dataset.dweAccent = accent;    // a real start reads the saved choice; here the settings arrive after it
-            }, { files, index, accent: ACCENT });
+            }, { files, chats, index, accent: ACCENT });
             await page.click('#dwe-menu-open');
         },
         answerSlowly: (page, text) => page.evaluate((reply) => { replies.push(reply); pace.ms = 60; pace.chars = 3; }, text),
@@ -263,11 +273,14 @@ async function standIn() {
 /** A real SillyTavern, started for this: the library goes into its user files on disk, and the stand-in model answers. */
 async function realSillyTavern() {
     const model = await makeMockModel({ delayMs: 10, chunk: 6 });
-    const { files, index } = library();
+    const { files, chats, index } = library();
     const st = await startSillyTavern({ modelUrl: model.url, settings: (s) => { s.extension_settings = { ...s.extension_settings, doomsWorldEngine: index }; } });
     const folder = path.join(st.dataRoot, 'default-user', 'user', 'files');
     await mkdir(folder, { recursive: true });
     for (const [name, text] of Object.entries(files)) await writeFile(path.join(folder, name), text);
+    const stage = path.join(st.dataRoot, 'default-user', 'chats', 'dooms-world-engine-stage');    // where SillyTavern keeps the stage card's chats
+    await mkdir(stage, { recursive: true });
+    for (const [name, lines] of Object.entries(chats)) await writeFile(path.join(stage, `${name}.jsonl`), lines.map(l => JSON.stringify(l)).join('\n'));
     return {
         async open(page) {
             await openSillyTavern(page, st.url);
