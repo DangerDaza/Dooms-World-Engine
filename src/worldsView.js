@@ -120,7 +120,7 @@ export function makeWorldsView(host, { store, now = () => Date.now(), random = M
     function onKey(e) {
         if (!row || !row.isConnected || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
         const t = e.target;
-        if (t && t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+        if (t && t.closest && t.closest('input, textarea, select, [contenteditable], [role="menu"]')) return;    // the D button's menu has the arrow keys while it is open
         if (row.ownerDocument.querySelector('dialog[open]')) return;
         const by = { ArrowLeft: -1, ArrowRight: 1, Home: -slides.length, End: slides.length }[e.key];
         if (!by) return;

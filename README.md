@@ -16,6 +16,12 @@ Dooms World Engine decides how you find and enter a chat.
 
 - Step 1: the full-screen view and the World > Campaign > Story > Chapter
   screens, with worlds kept in Dooms World Engine's own storage.
+- The Worlds screen is a row of spheres, one per world. A world has a kind
+  (planet, city, realm, land or station) and colours, chosen when it is
+  made or edited, and its sphere is drawn from them: a globe for a planet,
+  a snow globe with a skyline for a city, and so on. Arrows at the sides,
+  a swipe, the arrow keys or the mouse wheel move along the row; the
+  sphere in the middle opens its world.
 - Step 2a: the character library (Characters tab): player characters and
   NPCs with a picture, pronouns, dialogue colour and description.
 - Step 2b: starting a chapter. Pick the player characters and write an
