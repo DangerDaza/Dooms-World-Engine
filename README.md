@@ -23,8 +23,15 @@ Dooms World Engine decides how you find and enter a chat.
   "Narrator" stage card, plays under the player characters' names, and the
   narrator is told the world, campaign and story descriptions. A "Story"
   button over the chat goes back to the chapter's story.
-- Next: Dooms World Engine's own full-screen chapter view, with replies
-  drawn live as they stream.
+- The Workshop (Characters tab): each character has an Identity sheet
+  (aliases, description, example lines, appearance, dialogue and bubble
+  colours), Expressions (a picture per mood), a Voice and Stats (one stat
+  list for the whole library). **Import from DES** copies Workshop
+  characters over from Doom's Enhancement Suite once, pictures included,
+  and never changes DES.
+- Next, side by side: lorebooks as a library beside worlds and characters;
+  Dooms World Engine's own full-screen chapter view, with replies drawn
+  live as they stream; and replies that keep going when the phone locks.
 
 ## Install
 

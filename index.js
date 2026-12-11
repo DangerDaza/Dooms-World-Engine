@@ -10,6 +10,7 @@ import { makeShell } from './src/shell.js';
 import { makeApp } from './src/app.js';
 import { makeSillyTavern } from './src/sillytavern.js';
 import { makePlay } from './src/play.js';
+import { findDes, readDes } from './src/desImport.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -58,6 +59,29 @@ function makeBackButton(onClick) {
     };
 }
 
+/** Reading Doom's Enhancement Suite's characters out of this SillyTavern, for the one-time import. Never writes to it. */
+function makeDesSource(st) {
+    return {
+        read() {
+            const c = ctx();
+            const des = findDes(c.extensionSettings, SETTINGS_KEY);
+            return des ? readDes(des.settings, c.chatMetadata) : null;
+        },
+        async loadPicture(address) {
+            const res = await fetch(address);
+            if (!res.ok) throw new Error(`${address.slice(0, 80)} answered ${res.status}`);
+            return fileToPortrait(await res.blob());
+        },
+        listSprites: (name) => st.sprites(name),
+        /** Keeps the screen on while pictures copy, where the browser can. */
+        async keepAwake() {
+            if (!navigator.wakeLock) return null;
+            const lock = await navigator.wakeLock.request('screen');
+            return () => lock.release();
+        },
+    };
+}
+
 function addMenuEntry(open) {
     const menu = document.getElementById('extensionsMenu');
     if (!menu || document.getElementById('dwe-menu-open')) return;
@@ -83,7 +107,7 @@ jQuery(() => {
         if (ref) app.go({ level: 'story', worldId: ref.worldId, campaignId: ref.campaignId, storyId: ref.storyId });
     });
     const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton });
-    app = makeApp({ store, characters, shell, readPortrait: fileToPortrait, play });
+    app = makeApp({ store, characters, shell, readPortrait: fileToPortrait, play, des: makeDesSource(st) });
     addMenuEntry(() => app.open());
     st.onChatChanged(() => play.sync());
     st.onGenerationStarted(() => play.beforeGeneration());

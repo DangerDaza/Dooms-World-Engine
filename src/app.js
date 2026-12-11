@@ -4,7 +4,7 @@
  */
 
 import { makeWorld, addCampaign, addStory, rename, remove, setAbout, findCampaign } from './model.js';
-import { addCharacter, updateCharacter, removeCharacter, findCharacter, portraitFileName } from './library.js';
+import { makeWorkshop } from './workshop.js';
 import { renderScreen } from './screens.js';
 
 const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved: false, busyPortrait: false, editingAbout: false, starting: false, draft: null, busy: false };
@@ -14,10 +14,11 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {object} deps.store         worlds (src/store.js makeStore)
  * @param {object} deps.characters    the character library (makeLibraryStore)
  * @param {object} deps.shell         the full-screen view (src/shell.js)
- * @param {(file: File) => Promise<{type: string, base64: string}>} [deps.readPortrait]  picture file to portrait
+ * @param {(file: Blob) => Promise<{type: string, base64: string}>} [deps.readPortrait]  picture file to portrait
  * @param {object} [deps.play]        starting and entering chapters (src/play.js)
+ * @param {object} [deps.des]         reading Doom's Enhancement Suite's characters, for the import (src/workshop.js)
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -29,17 +30,24 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, n
     function draw() {
         const el = root();
         if (!el) return;
-        el.innerHTML = renderScreen(route, { worlds: store.list(), world, library, ui, now: now() });
+        const scroll = el.scrollTop;
+        el.innerHTML = renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), now: now() });
+        el.scrollTop = scroll;
         const focus = el.querySelector('[autofocus]');
         if (focus) focus.focus();
     }
 
+    const LIBRARY_LEVELS = ['characters', 'character', 'stats', 'import'];
+
     async function go(next) {
         route = next;
         ui = { ...BLANK_UI };
+        const top = root();
+        if (top) top.scrollTop = 0;
         if (route.level === 'worlds') { world = null; draw(); return; }
-        if (route.level === 'characters' || route.level === 'character') {
+        if (LIBRARY_LEVELS.includes(route.level)) {
             if (!library) { draw(); await loadLibrary(); }
+            workshop.entered(route);
             draw();
             return;
         }
@@ -66,36 +74,40 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, n
         }
     }
 
-    /** Runs a change to the world (or the list), saves it, and redraws. */
+    /** Runs a change to the world, the list or the library, saves it, and redraws. Answers whether it worked. */
     async function change(fn, failMessage = 'That change could not be saved. Nothing was lost; try again.') {
-        if (busy) return;
+        if (busy) return false;
         busy = true;
+        let ok = true;
         try {
             await fn();
             ui = { ...BLANK_UI };
         } catch (err) {
+            ok = false;
             log.error('[Dooms World Engine] saving failed', err);
             ui = { ...BLANK_UI, error: err && err.pictureError ? 'That picture could not be read. Try a PNG, JPEG or WebP file.' : failMessage };
         } finally {
             busy = false;
             draw();
         }
+        return ok;
     }
+
+    const workshop = makeWorkshop({
+        library: () => library,
+        setLibrary(next) { library = next; },
+        setUi(patch) { ui = { ...ui, ...patch }; draw(); },
+        draw,
+        change,
+        go: (next) => go(next),
+        route: () => route,
+    }, { characters, readPicture: readPortrait, des, now, log });
 
     /** The path model.js uses for an item on the current screen: [] world, [campaignId], [campaignId, storyId]. */
     const pathOf = (id) => (route.level === 'world' ? [id] : route.level === 'campaign' ? [route.campaignId, id] : []);
 
     async function add(name, kind = 'npc') {
-        if (route.level === 'characters') {
-            let made = null;
-            await change(async () => {
-                const r = addCharacter(library, { name, kind }, now());
-                library = await characters.save(r.library);
-                made = r.character;
-            });
-            if (made) go({ level: 'character', characterId: made.id });
-            return;
-        }
+        if (route.level === 'characters') { await workshop.add(name, kind); return; }
         await change(async () => {
             if (route.level === 'worlds') {
                 const made = makeWorld(name, now());
@@ -125,50 +137,6 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, n
             if (route.level === 'worlds') await store.remove(id);
             else world = await store.save(remove(world, pathOf(id), now()));
         });
-    }
-
-    async function saveCharacter(id, form) {
-        const data = new FormData(form);
-        await change(async () => {
-            library = await characters.save(updateCharacter(library, id, {
-                name: String(data.get('name') || ''),
-                kind: String(data.get('kind') || 'npc'),
-                pronouns: String(data.get('pronouns') || ''),
-                color: String(data.get('color') || ''),
-                description: String(data.get('description') || ''),
-            }, now()));
-        });
-        if (!ui.error) { ui.saved = true; draw(); }
-    }
-
-    async function setPortrait(id, file) {
-        const old = (findCharacter(library, id) || {}).portrait || '';
-        ui = { ...BLANK_UI, busyPortrait: true };
-        draw();
-        await change(async () => {
-            let pic;
-            try { pic = await readPortrait(file); } catch (err) { err.pictureError = true; throw err; }
-            const name = portraitFileName(id, pic.type, now());
-            if (!name) throw new Error('Unsupported picture type');
-            await characters.savePortrait(name, pic.base64);
-            library = await characters.save(updateCharacter(library, id, { portrait: name }, now()));
-        });
-        if (!ui.error && old) characters.removeFile(old).catch(err => log.warn('[Dooms World Engine] old portrait not removed', err));
-    }
-
-    async function clearPortrait(id) {
-        const old = (findCharacter(library, id) || {}).portrait || '';
-        await change(async () => { library = await characters.save(updateCharacter(library, id, { portrait: '' }, now())); });
-        if (!ui.error && old) characters.removeFile(old).catch(err => log.warn('[Dooms World Engine] old portrait not removed', err));
-    }
-
-    async function deleteCharacter(id) {
-        const old = (findCharacter(library, id) || {}).portrait || '';
-        await change(async () => { library = await characters.save(removeCharacter(library, id)); });
-        if (!ui.error) {
-            if (old) characters.removeFile(old).catch(err => log.warn('[Dooms World Engine] portrait not removed', err));
-            go({ level: 'characters' });
-        }
     }
 
     /** The path setAbout uses for the level on screen. */
@@ -259,13 +227,11 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, n
             case 'rename-open': ui = { ...BLANK_UI, renaming: id }; draw(); break;
             case 'delete-ask': ui = { ...BLANK_UI, confirming: id }; draw(); break;
             case 'delete-yes': deleteItem(id); break;
-            case 'char-delete-yes': deleteCharacter(id); break;
-            case 'char-portrait-remove': clearPortrait(id); break;
             case 'about-open': ui = { ...BLANK_UI, editingAbout: true }; draw(); break;
             case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
             case 'start-open': openStart(); break;
             case 'chapter-enter': enterChapter(id); break;
-            default: break;
+            default: workshop.click(btn.dataset.action, btn); break;
         }
     }
 
@@ -275,16 +241,16 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, n
         e.preventDefault();
         if (form.dataset.action === 'about-save') { saveAbout(String(new FormData(form).get('about') || '')); return; }
         if (form.dataset.action === 'chapter-start') { startChapter(form); return; }
+        if (workshop.submit(form.dataset.action, form)) return;
         const name = String(new FormData(form).get('name') || '').trim();
         if (!name) return;
-        if (form.dataset.action === 'char-save') { saveCharacter(form.dataset.id, form); return; }
         if (form.dataset.action === 'add-save') add(name, String(new FormData(form).get('kind') || 'npc'));
         else if (form.dataset.action === 'rename-save') renameItem(form.dataset.id, name);
     }
 
     function onChange(e) {
-        const input = e.target.closest('input[type=file][data-action="char-portrait"]');
-        if (input && input.files && input.files[0]) setPortrait(input.dataset.id, input.files[0]);
+        const input = e.target.closest('input[type=file][data-action]');
+        if (input) workshop.change(input);
     }
 
     function onKey(e) {

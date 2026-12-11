@@ -149,3 +149,33 @@ body.dwe-open [data-dwe-hidden] { display: none !important; }
 
 /* The stage card hosts every chapter's chat; it stays out of SillyTavern's character list */
 #rm_print_characters_block .character_select:has(img[src*="dooms-world-engine-stage"]) { display: none !important; }
+
+/* A character's page: its tabs, sheet extras, mood pictures, stats */
+.dwe-subtabs { margin: 4px 0 14px; border-bottom: 1px solid var(--dwe-line); flex-wrap: wrap; }
+.dwe-textarea-short { min-height: 84px; }
+.dwe-colour-row { align-items: flex-end; }
+.dwe-plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; line-height: 1.45; }
+.dwe-imported { margin-top: 20px; }
+.dwe-sheet > .dwe-sub { margin: 0; }
+
+.dwe-expr-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.dwe-expr { border: 1px solid var(--dwe-line); border-radius: 10px; padding: 8px; display: grid; gap: 6px; justify-items: center; text-align: center; }
+.dwe-expr-pic { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: top; border-radius: 6px; background: color-mix(in srgb, var(--dwe-text) 6%, transparent); display: block; }
+.dwe-expr-empty { border: 1px dashed var(--dwe-line); aspect-ratio: 2 / 1; }
+.dwe-expr-label { font-weight: 600; text-transform: capitalize; }
+.dwe-expr:not(.dwe-expr-has) .dwe-expr-label { color: var(--dwe-muted); font-weight: 400; }
+.dwe-expr-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.dwe-expr-tools .dwe-btn { padding: 4px 8px; min-height: 32px; font-size: 0.9em; }
+
+.dwe-stats, .dwe-statdefs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.dwe-stat, .dwe-statdef { border: 1px solid var(--dwe-line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; }
+.dwe-stat-score { display: flex; align-items: center; gap: 10px; }
+.dwe-stat-name { flex: 1; font-weight: 600; }
+.dwe-stat-input { flex: 0 0 84px; text-align: center; }
+.dwe-stat-mod { flex: 0 0 40px; text-align: right; color: var(--dwe-accent); font-variant-numeric: tabular-nums; }
+.dwe-statdef { grid-template-columns: minmax(120px, 2fr) minmax(70px, 1fr); }
+.dwe-statdef .dwe-field-wide, .dwe-statdef .dwe-check { grid-column: 1 / -1; }
+
+.dwe-import-progress { font-size: 1.1em; }
+.dwe-import-go { margin: 14px 0 6px; }
+.dwe-progress { width: 100%; height: 10px; accent-color: var(--dwe-accent); }

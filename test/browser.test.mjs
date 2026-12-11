@@ -74,6 +74,7 @@ const PAGE = `<!DOCTYPE html><html><head><link rel="stylesheet" href="/ext/style
     if (u === '/api/files/upload') { const b = JSON.parse(opt.body); files[b.name] = new TextDecoder().decode(Uint8Array.from(atob(b.data), c => c.charCodeAt(0))); return new Response('{}'); }
     if (u === '/api/characters/create') { const b = JSON.parse(opt.body); stctx.characters.push({ name: b.ch_name, avatar: b.file_name + '.png' }); return new Response(b.file_name + '.png'); }
     if (u === '/api/chats/save') { const b = JSON.parse(opt.body); if (b.avatar_url !== 'dooms-world-engine-stage.png') return new Response('', { status: 400 }); chats[b.file_name] = b.chat; return new Response('{}'); }
+    if (u.startsWith('/api/sprites/get')) { const name = new URL(u, location.href).searchParams.get('name'); return new Response(JSON.stringify((window.sprites || {})[name] || [])); }
     if (u === '/api/files/delete') { const b = JSON.parse(opt.body); delete files[b.path.replace('user/files/', '')]; return new Response('{}'); }
     return realFetch(url, opt);
   };
@@ -350,6 +351,144 @@ test('chapters: start one with a player and an opening, play it, come back, ente
         await page.click('.dwe-item-open:has-text("The deal")');
         await page.waitForSelector('#dwe-root', { state: 'detached' });
         assert.equal(await page.evaluate(() => stctx.name1), 'Jack');
+        assert.deepEqual(errors, []);
+    } finally {
+        await browser.close();
+        server.close();
+    }
+});
+
+
+test('workshop: the sheet\'s extras, mood pictures, voice, stats, and the import from DES', { skip: !chromium && 'Playwright not installed' }, async () => {
+    const server = await serve();
+    const browser = await chromium.launch();
+    try {
+        const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+        const errors = [];
+        page.on('pageerror', e => errors.push(String(e)));
+        await page.goto(`http://127.0.0.1:${server.address().port}/`);
+        await page.waitForSelector('#dwe-menu-open');
+        await page.click('#dwe-menu-open');
+        await page.click('.dwe-tab:has-text("Characters")');
+        await page.click('text=+ New NPC');
+        await page.fill('.dwe-input', 'Roxy Hand');
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('form[data-action=char-save]');
+        const library = () => page.evaluate(() => JSON.parse(files['dwe-characters.json']));
+        const saved = async () => { await page.click('button[type=submit]:has-text("Save")'); await page.waitForSelector('.dwe-saved'); return library(); };
+
+        // the sheet
+        await page.fill('input[name=aliases]', 'Rox, Roxanne, rox');
+        await page.fill('textarea[name=dialogue]', '"You\'re late."');
+        await page.fill('textarea[name=appearance]', 'Tall, silver hair.');
+        let lib = await saved();
+        assert.deepEqual(lib.characters[0].aliases, ['Rox', 'Roxanne']);
+        assert.equal(lib.characters[0].color, '', 'no colour until one is chosen');
+        await page.uncheck('input[name=colorNone]');
+        await page.check('input[name=bubbleFill]');
+        await page.uncheck('input[name=bubbleInkAuto]');
+        lib = await saved();
+        assert.equal(lib.characters[0].color, '#c9a227');
+        assert.deepEqual(lib.characters[0].bubble, { fill: true, fillColor: '', inkColor: '#ffffff' });
+        await page.screenshot({ path: path.join(ROOT, 'test', 'out-sheet.png'), fullPage: true });
+        const id = lib.characters[0].id;
+
+        // mood pictures: one, then several by file name
+        const PNG = await page.screenshot({ clip: { x: 0, y: 0, width: 12, height: 16 } });
+        const pic = (name) => ({ name, mimeType: 'image/png', buffer: PNG });
+        await page.click('.dwe-tab:has-text("Expressions")');
+        await page.setInputFiles('input[data-action=expr-upload][data-label=joy]', pic('whatever.png'));
+        await page.waitForSelector('.dwe-expr-has');
+        lib = await library();
+        const joy = lib.characters[0].expressions.joy;
+        assert.match(joy, new RegExp(`^dwe-expr-${id}-joy-\\d+\\.(webp|png)$`));
+        await page.setInputFiles('input[data-action=expr-bulk]', [pic('anger.png'), pic('Smug Grin.png'), { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hi') }]);
+        await page.waitForSelector('text=1 of 3 files could not be used');
+        lib = await library();
+        assert.deepEqual(Object.keys(lib.characters[0].expressions).sort(), ['anger', 'joy', 'smug_grin']);
+        assert.equal(await page.locator('.dwe-expr-has').count(), 3);
+        await page.fill('form[data-action=expr-custom] input[name=label]', 'Battle Ready');
+        await page.setInputFiles('form[data-action=expr-custom] input[name=picture]', pic('x.png'));
+        await page.click('text=Add mood');
+        await page.waitForFunction(() => 'battle_ready' in JSON.parse(files['dwe-characters.json']).characters[0].expressions);
+        await page.click('button[data-action=expr-remove][data-label=joy]');
+        await page.waitForFunction((f) => !(f in files), joy);
+        assert.equal((await library()).characters[0].expressions.joy, undefined);
+        await page.setViewportSize({ width: 390, height: 800 });
+        await page.screenshot({ path: path.join(ROOT, 'test', 'out-expressions-phone.png') });
+        await page.setViewportSize({ width: 1280, height: 800 });
+
+        // voice
+        await page.click('.dwe-tab:has-text("Voice")');
+        await page.selectOption('select[name=voice]', 'stock:Kore');
+        await page.fill('textarea[name=note]', 'Low and unhurried.');
+        lib = await saved();
+        assert.deepEqual(lib.characters[0].voice, { source: 'stock', id: 'Kore', label: '', provider: '', note: 'Low and unhurried.' });
+
+        // stats: set up the list, then the sheet
+        await page.click('.dwe-tab:has-text("Stats")');
+        await page.click('text=Edit the stat list');
+        await page.click('text=Start with the classic six');
+        await page.waitForSelector('input[name=name][value=Charisma]');
+        await page.click('.dwe-crumb:has-text("Roxy Hand")');
+        await page.waitForSelector('form[data-action=stats-save]');
+        lib = await library();
+        const dex = lib.attributes.find(a => a.name === 'Dexterity');
+        await page.fill(`input[name="score:${dex.id}"]`, '16');
+        await page.check(`input[name=skill][value=${dex.skills[2].id}]`);
+        await page.check(`input[name=save][value=${dex.id}]`);
+        lib = await saved();
+        assert.deepEqual(lib.characters[0].stats, { scores: { [dex.id]: 16 }, skills: [dex.skills[2].id], saves: [dex.id] });
+        assert.match(await page.textContent('.dwe-stats'), /\+3/);
+        await page.screenshot({ path: path.join(ROOT, 'test', 'out-stats.png'), fullPage: true });
+
+        // import from DES: nothing found, then two characters with pictures
+        await page.click('.dwe-crumb:has-text("Characters")');
+        await page.click('text=Import from DES');
+        await page.waitForSelector('text=No Doom\'s Enhancement Suite characters were found');
+        const dataUrl = `data:image/png;base64,${PNG.toString('base64')}`;
+        await page.evaluate((url) => {
+            settings['third-party/Dooms-Enhancement-Suite'] = {
+                userCharacters: { Jack: { color: '#ff0000', avatarFullRes: url, pronouns: 'he/him', injection: { description: 'A courier.' }, voice: { source: 'stock', id: 'Puck' } } },
+                characterInjection: { Vex: { description: 'A fixer.', lorebook: 'Vex Book' } },
+                npcAvatars: { Vex: '/missing/vex.png' },
+                characterRelationships: { Vex: 'Rival' },
+                knownCharacters: { Vex: {}, Rando: {} },
+                attributes: { enabled: true, list: [{ id: 'cool', name: 'Cool', abbr: 'COOL', enabled: true, skills: ['Bluff'] }] },
+                characterAttributes: { 'npc:Vex': { cool: 14, _prof: ['cool:bluff'] } },
+            };
+            stctx.chatMetadata = { dooms_tracker: { characterColors: { Vex: '#00aaff' } } };
+            window.sprites = { Vex: [{ label: 'joy', path: url }, { label: 'anger', path: url }] };
+        }, dataUrl);
+        await page.click('.dwe-crumb:has-text("Characters")');
+        await page.click('text=Import from DES');
+        await page.waitForSelector('text=Found 2 characters in DES.');
+        assert.match(await page.textContent('#dwe-root'), /2 are new: 1 player character and 1 NPC/);
+        await page.screenshot({ path: path.join(ROOT, 'test', 'out-import.png'), fullPage: true });
+        await page.click('text=Bring over 2 characters');
+        await page.waitForSelector('text=Done. Brought over 2 characters, with 1 portrait and 2 mood pictures.');
+        assert.match(await page.textContent('#dwe-root'), /could not be copied for: Vex/);
+        lib = await library();
+        const jack = lib.characters.find(c => c.name === 'Jack');
+        const vex = lib.characters.find(c => c.name === 'Vex');
+        assert.equal(jack.kind, 'player');
+        assert.ok(await page.evaluate((f) => f in files, jack.portrait), 'the portrait was copied into a file of its own');
+        assert.deepEqual(Object.keys(vex.expressions), ['anger', 'joy']);
+        assert.equal(vex.color, '#00aaff');
+        assert.equal(vex.imported.relationship, 'Rival');
+        const cool = lib.attributes.find(a => a.name === 'Cool');
+        assert.deepEqual(vex.stats, { scores: { [cool.id]: 14 }, skills: [cool.skills[0].id], saves: [] });
+        assert.equal(lib.attributes.length, 7, 'DES\'s stat joins the list');
+        assert.equal(JSON.stringify(await page.evaluate(() => settings['third-party/Dooms-Enhancement-Suite'])).includes('dwe'), false, 'DES is left untouched');
+
+        await page.click('text=See the characters');
+        await page.waitForSelector('.dwe-item-open:has-text("Vex")');
+        await page.click('.dwe-item-open:has-text("Vex")');
+        assert.match(await page.textContent('#dwe-root'), /Brought over from DES[\s\S]*Relationship: Rival[\s\S]*Lorebook: Vex Book/);
+        await page.click('.dwe-crumb:has-text("Characters")');
+        await page.click('text=Import from DES');
+        await page.waitForSelector('text=Everything from DES is already here.');
+        assert.equal((await library()).characters.length, 3);
         assert.deepEqual(errors, []);
     } finally {
         await browser.close();

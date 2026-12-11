@@ -79,6 +79,14 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
             for (const p of buildPrompts(play, REGISTRY)) c.setExtensionPrompt(p.key, p.text, POSITION[p.where], p.depth, false, ROLE_SYSTEM);
         },
 
+        /** The mood pictures SillyTavern keeps under a character's name: [{ label, address }]. */
+        async sprites(name) {
+            const res = await fetchFn(`/api/sprites/get?name=${encodeURIComponent(name)}`, { headers: ctx().getRequestHeaders() });
+            if (!res.ok) throw new Error(`Listing sprites answered ${res.status}`);
+            const list = await res.json();
+            return (Array.isArray(list) ? list : []).filter(s => s && typeof s.label === 'string' && typeof s.path === 'string').map(s => ({ label: s.label, address: s.path }));
+        },
+
         onChatChanged(fn) { const c = ctx(); c.eventSource.on(c.eventTypes.CHAT_CHANGED, fn); },
         onGenerationStarted(fn) { const c = ctx(); c.eventSource.on(c.eventTypes.GENERATION_STARTED, fn); },
     };
