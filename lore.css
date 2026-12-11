@@ -69,6 +69,20 @@
 .dwe-lore-row-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dwe-lore-book .dwe-lore-row-name { font-weight: 600; }
 .dwe-lore-row-off .dwe-lore-row-open { opacity: 0.5; }
+
+/* ── Ticking several books, to attach or detach them together ───────────── */
+.dwe-lore-left .dwe-lore-book { user-select: none; -webkit-user-select: none; }    /* a Shift-click ticks a run of books; it must not also mark their words */
+.dwe-lore-pickrow { flex-direction: row; align-items: center; gap: 11px; }
+.dwe-lore-pickbody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.dwe-lore-tick { flex: none; display: inline-grid; place-content: center; width: 18px; height: 18px; background: var(--dwe-field); border: 1px solid var(--dwe-line-strong); border-radius: 5px; }    /* drawn like the app's own tick boxes */
+.dwe-lore-tick::before { content: ""; width: 6px; height: 10px; margin-top: -2px; border: solid var(--dwe-on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); }
+.dwe-lore-pickrow[aria-checked="true"] .dwe-lore-tick { background: var(--dwe-accent-fill); border-color: var(--dwe-accent-fill); }
+.dwe-lore-pickrow[aria-checked="true"] .dwe-lore-tick::before { transform: rotate(45deg) scale(1); }
+.dwe-lore-row-picked, .dwe-lore-row-picked:hover { background: var(--dwe-accent-soft); }
+.dwe-lore-pickbar { flex: 1 0 100%; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.dwe-lore-pickcount { flex: 1; min-width: 0; color: var(--dwe-text); font-weight: 600; }
+.dwe-lore-bulknames { max-height: 5.6em; overflow-y: auto; }
+.dwe-lore-notes > .dwe-lore-said { margin: 0 0 12px; }
 .dwe-lore-row-count, .dwe-lore-row-size { flex: none; color: var(--dwe-faint); font-size: 0.84em; font-variant-numeric: tabular-nums; }
 .dwe-lore-row-place { flex: none; padding: 1px 7px; background: var(--dwe-raised); border-radius: 5px; color: var(--dwe-muted); font-size: 0.76em; white-space: nowrap; }
 .dwe-lore-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }

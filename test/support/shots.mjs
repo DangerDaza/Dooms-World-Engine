@@ -243,7 +243,13 @@ const SCREENS = [
         await w.putBack(p, `dwe-world-${ids.ash}.json`);    // or every Lorebooks picture would say a world could not be read
         await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());    // that screen's only crumb is where it already is, and a phone hides the name beside it: pressed from here
         await p.click(tab('Lorebooks')); await p.waitForSelector(row('Crews and fixers')); await p.waitForSelector(`${R}.dwe-lore-tag-world`); }],
-    ['lorebook', async (p) => { await p.click(row('Night City')); await p.waitForSelector(row('The Glen')); }],
+    ['lore-select', async (p) => {    // three books ticked: one tapped, then Shift held for the run down to another
+        await p.click(`${R}[data-action="lore-select"]`); await p.click(row('Crews and fixers')); await p.click(row('Night City'), { modifiers: ['Shift'] });
+        await p.waitForSelector(`${R}.dwe-lore-pickcount:has-text("3 lorebooks selected")`);
+    }],
+    ['lore-select-attach', async (p) => { await p.click(`${R}[data-action="bulk-open"][data-mode="attach"]`); await p.waitForSelector(`${R}form[data-action="bulk-save"][data-mode="attach"]`); }, { full: true }],
+    ['lore-select-detach', async (p) => { await p.click(`${R}.dwe-btn[data-action="bulk-cancel"]`); await p.click(`${R}[data-action="bulk-open"][data-mode="detach"]`); await p.waitForSelector(`${R}form[data-action="bulk-save"][data-mode="detach"]`); }, { full: true }],
+    ['lorebook', async (p) => { await p.click(`${R}.dwe-btn[data-action="bulk-cancel"]`); await p.click(`${R}[data-action="lore-pick-cancel"]`); await p.click(row('Night City')); await p.waitForSelector(row('The Glen')); }],
     ['lore-attach', async (p) => { await p.click(`${R}[data-action="book-attach-open"]`); await p.waitForSelector(`${R}form[data-action="book-attach-save"]`); }, { full: true }],
     ['lore-entry', async (p) => { await p.click(`${R}[data-action="book-attach-cancel"]`); await p.click(row('Kessler overpass')); await p.waitForSelector(`${R}form[data-action="entry-save"]`); }, { full: true }],
     ['settings', async (p) => { await p.click(tab('Settings')); await p.waitForSelector(`${R}.dwe-setting`); await p.waitForFunction(() => !/Checking/.test(document.querySelector('#dwe-root').textContent)); }, { full: true }],

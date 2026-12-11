@@ -16,10 +16,22 @@ export function makeLorePage(root) {
         return el ? el.querySelector(selector) : null;
     };
     return {
-        /** Puts fresh markup into the part of the screen marked data-lore-part="part". Nothing when it isn't on screen. */
+        /**
+         * Puts fresh markup into the part of the screen marked data-lore-part="part".
+         * Nothing when it isn't on screen. A button in that part that had the keyboard
+         * gets it back, found again by what it does (its action, id and mode).
+         */
         put(part, html) {
             const el = within(`[data-lore-part="${part}"]`);
-            if (el) el.innerHTML = html;
+            if (!el) return;
+            const had = el.ownerDocument.activeElement;
+            const data = had && el.contains(had) ? had.dataset : null;
+            const again = data && data.action && !/["\\]/.test(`${data.action}${data.id || ''}${data.mode || ''}`)
+                ? `[data-action="${data.action}"]${data.id ? `[data-id="${data.id}"]` : ''}${data.mode ? `[data-mode="${data.mode}"]` : ''}`
+                : '';
+            el.innerHTML = html;
+            const same = again ? el.querySelector(again) : null;
+            if (same) same.focus();
         },
 
         /** Narrows the tick list beside a find box to the books whose name holds every word typed. Ticks are left as they are. */

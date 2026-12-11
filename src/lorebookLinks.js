@@ -134,3 +134,40 @@ export function attachBook(worlds, library, bookId, keys, now = Date.now()) {
     }
     return { worlds: changed, library: lib !== library ? lib : null };
 }
+
+/**
+ * Several books at once: puts each of them on every place named in `keys`
+ * (`add` true), or takes each of them off those places. A place that is
+ * not named and a book that is not named stay as they are. Only what
+ * changed comes back, to be saved: { worlds: [world], library: library|null }.
+ */
+function moveBooks(worlds, library, bookIds, keys, add, now) {
+    const want = new Set(keys);
+    const ids = [...new Set(bookIds)];
+    const after = (had) => (add ? [...had, ...ids.filter(id => !had.includes(id))] : had.filter(id => !ids.includes(id)));
+    const changed = [];
+    for (const world of worlds.filter(Boolean)) {
+        let next = world;
+        for (const p of placesOf([world])) {
+            if (!want.has(p.key)) continue;
+            const had = linkedAt(next, p.path);
+            const then = after(had);
+            if (then.length !== had.length) next = setLinked(next, p.path, then, now);
+        }
+        if (next !== world) changed.push(next);
+    }
+    let lib = library;
+    for (const c of library ? library.characters : []) {
+        if (!want.has(c.id)) continue;
+        const had = c.lorebooks || [];
+        const then = after(had);
+        if (then.length !== had.length) lib = updateCharacter(lib, c.id, { lorebooks: then }, now);
+    }
+    return { worlds: changed, library: lib !== library ? lib : null };
+}
+
+/** Attaches every book in `bookIds` to every place named in `keys`, on top of what is there. */
+export const attachBooks = (worlds, library, bookIds, keys, now = Date.now()) => moveBooks(worlds, library, bookIds, keys, true, now);
+
+/** Takes every book in `bookIds` off every place named in `keys`. The books themselves are untouched. */
+export const detachBooks = (worlds, library, bookIds, keys, now = Date.now()) => moveBooks(worlds, library, bookIds, keys, false, now);

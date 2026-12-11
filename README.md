@@ -63,7 +63,10 @@ Dooms World Engine decides how you find and enter a chat.
   campaign in it, a campaign adds its own on top (a story can too), and a
   character's go with them into any chapter they play in. They are ticked
   on the world, campaign, story and character screens, or with Attach on
-  the book itself. A chapter gets all of them: SillyTavern's own lorebook
+  the book itself. Several books can be attached or detached together:
+  hold Shift and click books in the list (or press Select and tap them),
+  then Attach or Detach opens one list of places to tick. A chapter gets
+  all of them: SillyTavern's own lorebook
   engine is handed the entries for each reply, so keywords, budgets and
   the rest work as they do in SillyTavern. Needs SillyTavern 1.13.2 or
   newer.

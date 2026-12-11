@@ -21,6 +21,12 @@
  *   places: place[] | null                every place a book can be attached (src/lorebookLinks.js placesOf)
  *   missed: number                        worlds whose file could not be read
  *   save: ''|'saving'|'saved'|'failed'    how the entry on screen stands
+ *   picking: boolean                      books are being ticked, to attach or detach several at once
+ *   picked: string[]                      the ticked books' ids
+ *   said: string                          what the last attach or detach of several books did, said once
+ *
+ * ui (for this screen): adding, bookEditing, attaching, confirming, and
+ *   bulk: ''|'attach'|'detach'            the list of places for the ticked books is open
  */
 
 import { esc } from './html.js';
@@ -87,34 +93,65 @@ export function bookRows(lore, route) {
     if (!all.length) return '<li class="dwe-lore-none">No lorebooks yet. Make one below, or bring yours over from SillyTavern with Import.</li>';
     const shown = booksShown(lore);
     if (!shown.length) return '<li class="dwe-lore-none">No lorebook matches. Clear the find box, or choose All.</li>';
+    const picked = new Set(lore.picking ? lore.picked || [] : []);
     return shown.map(b => {
         const here = b.id === route.bookId;
+        const inside = `<span class="dwe-lore-row-line"><span class="dwe-lore-row-name">${esc(bookName(b))}</span><span class="dwe-lore-row-count" title="${esc(count(b.entries, 'entry', 'entries'))}">${b.entries}</span></span>
+                ${rowTags(lore, b.id)}`;
+        // While books are being ticked a row is a tick box; otherwise it opens its book, and Shift or Ctrl with the click ticks it instead (data-pick).
+        if (lore.picking) {
+            return `<li class="dwe-lore-row${here ? ' dwe-lore-row-here' : ''}${picked.has(b.id) ? ' dwe-lore-row-picked' : ''}">
+            <button type="button" class="dwe-lore-row-open dwe-lore-book dwe-lore-pickrow" role="checkbox" aria-checked="${pressed(picked.has(b.id))}" data-action="lore-pick" data-id="${esc(b.id)}">
+                <span class="dwe-lore-tick" aria-hidden="true"></span>
+                <span class="dwe-lore-pickbody">${inside}</span>
+            </button></li>`;
+        }
         return `<li class="dwe-lore-row${here ? ' dwe-lore-row-here' : ''}">
-            <button type="button" class="dwe-lore-row-open dwe-lore-book" data-action="go" data-route="${routeAttr({ level: 'lorebook', bookId: b.id })}"${here ? ' aria-current="true"' : ''}>
-                <span class="dwe-lore-row-line"><span class="dwe-lore-row-name">${esc(bookName(b))}</span><span class="dwe-lore-row-count" title="${esc(count(b.entries, 'entry', 'entries'))}">${b.entries}</span></span>
-                ${rowTags(lore, b.id)}
+            <button type="button" class="dwe-lore-row-open dwe-lore-book" data-action="go" data-route="${routeAttr({ level: 'lorebook', bookId: b.id })}" data-pick="${esc(b.id)}"${here ? ' aria-current="true"' : ''}>
+                ${inside}
             </button></li>`;
     }).join('');
 }
 
 const SHOW_LABEL = Object.freeze({ all: 'All', used: 'Attached', unused: 'Not attached' });
 
-function leftPanel(lore, route, ui) {
-    const view = viewOf(lore);
-    const add = ui.adding
-        ? `<form class="dwe-add-form" data-action="book-add">
+/**
+ * Under the list of books (the part "left-foot"): the buttons that make or
+ * import a book, or, while books are being ticked, how many are ticked and
+ * what can be done with them.
+ */
+export function leftFoot(lore, ui = {}) {
+    if (lore.picking) {
+        const n = (lore.picked || []).length;
+        const off = n ? '' : ' disabled';
+        return `<div class="dwe-lore-pickbar">
+            <span class="dwe-lore-pickcount" role="status">${n ? `${count(n, 'lorebook')} selected` : 'Tick the lorebooks you want'}</span>
+            <button type="button" class="dwe-lore-pill" data-action="lore-pick-all" title="Tick every lorebook in the list">All</button>
+            <button type="button" class="dwe-lore-pill" data-action="lore-pick-cancel" title="Stop selecting; nothing is changed">Cancel</button>
+        </div>
+        <button type="button" class="dwe-btn dwe-btn-main" data-action="bulk-open" data-mode="attach"${off}>Attach</button>
+        <button type="button" class="dwe-btn" data-action="bulk-open" data-mode="detach"${off}>Detach</button>`;
+    }
+    if (ui.adding) {
+        return `<form class="dwe-add-form" data-action="book-add">
             <input class="dwe-input" name="name" maxlength="80" placeholder="Name of the new lorebook" autofocus required>
             <button type="submit" class="dwe-btn dwe-btn-main">Create</button>
-            <button type="button" class="dwe-btn" data-action="add-cancel">Cancel</button></form>`
-        : `<button type="button" class="dwe-btn dwe-btn-main" data-action="add-open">+ Lorebook</button>
-           <button type="button" class="dwe-btn" data-action="go" data-route="${routeAttr({ level: 'lore-import' })}">Import</button>`;
+            <button type="button" class="dwe-btn" data-action="add-cancel">Cancel</button></form>`;
+    }
+    return `<button type="button" class="dwe-btn dwe-btn-main" data-action="add-open">+ Lorebook</button>
+           <button type="button" class="dwe-btn" data-action="go" data-route="${routeAttr({ level: 'lore-import' })}">Import</button>
+           ${(lore.index || []).length ? '<button type="button" class="dwe-btn" data-action="lore-select" title="Select several lorebooks, to attach or detach them together. With a keyboard: hold Shift and click a lorebook.">Select</button>' : ''}`;
+}
+
+function leftPanel(lore, route, ui) {
+    const view = viewOf(lore);
     return `<section class="dwe-lore-panel dwe-lore-left" aria-label="Lorebooks">
         <div class="dwe-lore-top">
             <input class="dwe-input dwe-lore-find" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" data-lore-input="find" value="${esc(view.find)}" placeholder="Find a lorebook" aria-label="Find a lorebook">
             <div class="dwe-lore-pills" role="group" aria-label="Which lorebooks to show">${SHOWS.map(s => `<button type="button" class="dwe-lore-pill" data-action="lore-show" data-show="${s}" aria-pressed="${pressed(view.show === s)}">${SHOW_LABEL[s]}</button>`).join('')}</div>
         </div>
         <ul class="dwe-lore-rows" data-lore-part="books" data-keep-scroll="lore-books">${bookRows(lore, route)}</ul>
-        <div class="dwe-lore-foot">${add}</div>
+        <div class="dwe-lore-foot" data-lore-part="left-foot">${leftFoot(lore, ui)}</div>
     </section>`;
 }
 
@@ -188,10 +225,64 @@ function attachForm(lore, book) {
     </form>`;
 }
 
+/** Whether the list of places for the ticked books is what the middle panel shows. */
+const bulkOpen = (lore, ui) => !!(lore.picking && (ui.bulk === 'attach' || ui.bulk === 'detach'));
+
+/**
+ * The places to tick for several books at once. Attaching adds the books
+ * to each place ticked; detaching takes them off each place ticked, and
+ * lists only the places that have one of them. Nothing else is changed.
+ */
+function bulkPanel(lore, ui) {
+    const detach = ui.bulk === 'detach';
+    const picked = new Set(lore.picked || []);
+    const books = sortedBooks(lore.index || []).filter(b => picked.has(b.id));    // in the list's order, whatever order they were ticked in
+    const n = books.length;
+    const verb = detach ? 'Detach' : 'Attach';
+    const head = `<div class="dwe-lore-top"><button type="button" class="dwe-lore-back" data-action="bulk-cancel">Lorebooks</button>
+            <div class="dwe-lore-top-line"><h2 class="dwe-lore-name">${verb} ${count(n, 'lorebook')}</h2></div>
+            <div class="dwe-lore-tags dwe-lore-bulknames">${books.map(b => `<span class="dwe-lore-tag">${esc(bookName(b))}</span>`).join('')}</div>
+        </div>`;
+    const wrap = (inside) => `<section class="dwe-lore-panel dwe-lore-mid" aria-label="${verb} the selected lorebooks">${head}<div class="dwe-lore-scroll" data-keep-scroll="lore-bulk">${inside}</div></section>`;
+    if (!lore.places) return wrap('<p class="dwe-lore-none">Reading the worlds and characters…</p>');
+    const has = (p) => books.filter(b => p.books.includes(b.id)).length;
+    const some = (k) => (n === 1 ? 'it' : k === n ? `all ${n}` : `${k} of the ${n}`);
+    const cancel = '<button type="button" class="dwe-btn" data-action="bulk-cancel">Cancel</button>';
+    const missed = lore.missed ? `<p class="dwe-item-meta">${count(lore.missed, 'world')} could not be read and ${lore.missed === 1 ? 'is' : 'are'} left as ${lore.missed === 1 ? 'it is' : 'they are'}.</p>` : '';
+    const group = (legend, rows, note = '') => (rows.length ? `<fieldset class="dwe-fieldset"><legend>${legend}</legend>${note}<div class="dwe-lore-places">${rows.join('')}</div></fieldset>` : '');
+    const tick = (p, note, off = false) => `<label class="dwe-check dwe-lore-place dwe-lore-place-${p.kind}"><input type="checkbox" name="place" value="${esc(p.key)}"${off ? ' checked disabled' : ''}> <span>${esc(p.name)} <span class="dwe-item-meta">${esc(note)}</span></span></label>`;
+    const form = (inside, button) => wrap(`<form class="dwe-lore-attach dwe-sheet" data-action="bulk-save" data-mode="${detach ? 'detach' : 'attach'}">${inside}${missed}
+        <div class="dwe-actions">${button}${cancel}</div></form>`);
+
+    if (detach) {
+        const held = lore.places.filter(p => has(p) > 0);
+        if (!held.length) return wrap(`<p class="dwe-lore-none">${n === 1 ? 'This lorebook is not' : 'None of these lorebooks is'} attached to anything, so there is nothing to detach.</p>${missed}<div class="dwe-actions">${cancel}</div>`);
+        const row = (p) => tick(p, `${KIND[p.kind]}${p.inside ? `, in ${p.inside}` : ''}: has ${some(has(p))}`);
+        return form(`<p class="dwe-item-meta">Tick what ${n === 1 ? 'this lorebook' : 'these lorebooks'} should come off. Only what has ${n === 1 ? 'it' : 'at least one of them'} is listed. ${n === 1 ? 'The lorebook itself stays' : 'The lorebooks themselves stay'} in the library.</p>
+            ${group('Worlds, campaigns and stories', held.filter(p => p.kind !== 'character').map(row))}
+            ${group('Characters', held.filter(p => p.kind === 'character').map(row))}`,
+        `<button type="submit" class="dwe-btn dwe-btn-main">Detach</button>`);
+    }
+
+    const NOTE = { world: 'World: shared by every campaign in it', campaign: 'Campaign: on top of its world\'s, for what only it knows' };
+    const row = (p) => {
+        const k = has(p);
+        return tick(p, [NOTE[p.kind] || '', k ? `has ${some(k)} already` : ''].filter(Boolean).join(' · '), k === n);
+    };
+    const worlds = lore.places.filter(p => p.kind === 'world' || p.kind === 'campaign');
+    const people = lore.places.filter(p => p.kind === 'character');
+    if (!worlds.length && !people.length) return wrap(`<p class="dwe-lore-none">There are no worlds or characters yet. Make one first, then attach ${n === 1 ? 'this lorebook' : 'these lorebooks'} to it.</p><div class="dwe-actions">${cancel}</div>`);
+    return form(`<p class="dwe-item-meta">Tick where ${n === 1 ? 'this lorebook' : 'these lorebooks'} should go. ${n === 1 ? 'It is' : 'They are'} added there; nothing that is already attached anywhere is taken off.</p>
+            ${group('Worlds and campaigns', worlds.map(row))}
+            ${group('Characters', people.map(row), '<p class="dwe-item-meta">A character\'s books go with them into every chapter they play in, whatever the world or campaign.</p>')}`,
+    `<button type="submit" class="dwe-btn dwe-btn-main">Attach</button>`);
+}
+
 function middlePanel(lore, route, ui) {
+    if (bulkOpen(lore, ui)) return bulkPanel(lore, ui);
     const open = (inside) => `<section class="dwe-lore-panel dwe-lore-mid" aria-label="Entries">${inside}</section>`;
     const back = `<button type="button" class="dwe-lore-back" data-action="go" data-route="${routeAttr(LIST)}">Lorebooks</button>`;
-    if (!route.bookId) return open('<p class="dwe-lore-pick">Pick a lorebook to see its entries.</p>');
+    if (!route.bookId) return open(`<p class="dwe-lore-pick">${lore.picking ? 'Tick the lorebooks you want, then press Attach or Detach under the list. Hold Shift and click to tick a whole run.' : 'Pick a lorebook to see its entries.'}</p>`);
     const book = lore.book && lore.book.id === route.bookId ? lore.book : null;
     if (!book) return open(`<div class="dwe-lore-top">${back}</div>${lore.bookGone ? '<p class="dwe-error" role="alert">That lorebook is no longer in the library.</p>' : '<p class="dwe-lore-pick">Loading…</p>'}`);
     const view = viewOf(lore);
@@ -285,6 +376,7 @@ export const entryName = (entry) => esc(entry ? entryLabel(entry) : '');
 function rightPanel(lore, route, ui) {
     const open = (inside) => `<section class="dwe-lore-panel dwe-lore-right" aria-label="Entry">${inside}</section>`;
     const book = lore.book && lore.book.id === route.bookId ? lore.book : null;
+    if (bulkOpen(lore, ui)) return open('');
     if (!route.entryId || !book) return open(`<p class="dwe-lore-pick">${book && book.entries.length ? 'Pick an entry to read or change it.' : ''}</p>`);
     const bookRoute = { level: 'lorebook', bookId: book.id };
     const back = `<button type="button" class="dwe-lore-back" data-action="go" data-route="${routeAttr(bookRoute)}">${esc(bookName(book))}</button>`;
@@ -354,8 +446,8 @@ export function renderLibrary(lore, route, ui, { tabs, header, errorLine }) {
         return `${head}<main class="dwe-body">${lore && lore.failed ? `<p class="dwe-error" role="alert">${esc(NOT_LOADED)}</p>` : '<p class="dwe-empty">Loading…</p>'}</main>`;
     }
     const head = whole.replace('class="dwe-head"', 'class="dwe-head dwe-head-slim"');    // the title gives its room to the panels (lore.css)
-    const depth = route.level === 'lore-entry' ? 3 : route.level === 'lorebook' ? 2 : 1;
-    const notes = `${errorLine(ui)}${lore.feeds === false ? `<p class="dwe-error" role="alert">${esc(TOO_OLD)}</p>` : ''}`;
+    const depth = bulkOpen(lore, ui) ? 2 : route.level === 'lore-entry' ? 3 : route.level === 'lorebook' ? 2 : 1;    // the places for the ticked books take the middle panel
+    const notes = `${errorLine(ui)}${lore.said ? `<p class="dwe-lore-said" role="status"><span class="dwe-saved">${esc(lore.said)}</span></p>` : ''}${lore.feeds === false ? `<p class="dwe-error" role="alert">${esc(TOO_OLD)}</p>` : ''}`;
     return `${head}<main class="dwe-lore" data-depth="${depth}">
         ${notes.trim() ? `<div class="dwe-lore-notes">${notes}</div>` : ''}
         <div class="dwe-lore-panels">${leftPanel(lore, route, ui)}${middlePanel(lore, route, ui)}${rightPanel(lore, route, ui)}</div>

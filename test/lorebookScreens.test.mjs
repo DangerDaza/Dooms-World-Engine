@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderScreen } from '../src/screens.js';
-import { MAX_ROWS, bookRows, entryRows, saveMark, sizeMark, footLine } from '../src/loreLibraryScreens.js';
+import { MAX_ROWS, bookRows, entryRows, saveMark, sizeMark, footLine, leftFoot } from '../src/loreLibraryScreens.js';
 import * as B from '../src/lorebooks.js';
 import { setLinked, placesOf, attachedTo } from '../src/lorebookLinks.js';
 import { makeWorld, addCampaign, addStory } from '../src/model.js';
@@ -132,6 +132,83 @@ test('the open book says where it is attached, each place a way there, and can b
     assert.match(renderScreen({ level: 'lorebook', bookId: book.id }, { lore: d.state }), /Loading…/);
     assert.match(renderScreen({ level: 'lorebook', bookId: book.id }, { lore: { ...d.state, bookGone: true } }), /no longer in the library/);
     assert.ok(!renderScreen({ level: 'lorebook', bookId: 'lb_other0000' }, { lore: { ...d.state, book } }).includes('dwe-lore-name'), 'the last book is never shown under another book\'s address');
+});
+
+test('several books are ticked in the list, and one list of places attaches or detaches them all', () => {
+    const { world, campaign, story, mara, worldBook, campBook, spare, state } = attached();
+    const camp = `${world.id}/${campaign.id}`;
+    const depth = (html) => (html.match(/class="dwe-lore" data-depth="(\d)"/) || [])[1];
+
+    // Not ticking: a row opens its book and says which book a Shift-click would tick; Select starts ticking.
+    const plain = renderScreen({ level: 'lorebooks' }, { lore: state });
+    assert.match(plain, new RegExp(`data-action="go" data-route="[^"]*${spare.id}[^"]*" data-pick="${spare.id}"`));
+    assert.match(plain, /data-action="lore-select"[^>]*>Select</);
+    assert.doesNotMatch(plain, /data-action="lore-pick"/);
+    assert.doesNotMatch(leftFoot({ index: [] }), /lore-select/, 'nothing to select in an empty library');
+    assert.doesNotMatch(renderScreen({ level: 'world', worldId: world.id }, { world, lore: state }), /data-pick=/, 'rows outside the Lorebooks tab are never ticked');
+
+    // Ticking: every row is a tick box, the bar says how many, and nothing can be attached until one is ticked.
+    const none = renderScreen({ level: 'lorebooks' }, { lore: { ...state, picking: true, picked: [] } });
+    assert.equal((none.match(/role="checkbox" aria-checked="false" data-action="lore-pick"/g) || []).length, 3);
+    assert.doesNotMatch(none, /data-pick=|data-action="go" data-route="[^"]*lorebook&quot;/, 'a tap ticks; it does not open the book');
+    assert.match(none, /Tick the lorebooks you want<\/span>/);
+    assert.match(none, /data-action="bulk-open" data-mode="attach" disabled>Attach<[\s\S]*data-mode="detach" disabled>Detach</);
+    assert.match(none, /Tick the lorebooks you want, then press Attach or Detach under the list\./);
+    assert.doesNotMatch(none, /add-open|lore-import|lore-select/, 'the bar takes the place of the buttons that make a book');
+
+    const picked = { ...state, picking: true, picked: [campBook.id, spare.id] };
+    const rows = bookRows(picked, { level: 'lorebooks' });
+    assert.match(rows, new RegExp(`dwe-lore-row-picked">\\s*<button[^>]*aria-checked="true" data-action="lore-pick" data-id="${campBook.id}"`));
+    assert.match(rows, new RegExp(`aria-checked="false" data-action="lore-pick" data-id="${worldBook.id}"`));
+    assert.match(rows, /Campaign &lt;book&gt;[\s\S]*dwe-lore-tag-campaign/, 'the tags stay on a row that is a tick box');
+    const bar = leftFoot(picked);
+    assert.match(bar, /role="status">2 lorebooks selected</);
+    assert.match(bar, /data-action="lore-pick-all"[\s\S]*data-action="lore-pick-cancel"[\s\S]*data-mode="attach">Attach<[\s\S]*data-mode="detach">Detach</);
+    assert.match(leftFoot({ ...picked, picked: [spare.id] }), /1 lorebook selected/);
+    assert.equal(depth(renderScreen({ level: 'lorebooks' }, { lore: picked })), '1');
+
+    // Attach: worlds, campaigns and characters to tick; what already has them all is ticked and cannot be changed here.
+    const on = renderScreen({ level: 'lorebooks' }, { lore: picked, ui: { bulk: 'attach' } });
+    assert.equal(depth(on), '2', 'the list of places takes the middle panel, which is all a phone shows');
+    assert.match(on, /<h2 class="dwe-lore-name">Attach 2 lorebooks<\/h2>/);
+    assert.match(on, /dwe-lore-bulknames">.*Campaign &lt;book&gt;.*Spare/);
+    assert.match(on, /data-action="bulk-save" data-mode="attach"/);
+    assert.match(on, /They are added there; nothing that is already attached anywhere is taken off\./);
+    assert.match(on, new RegExp(`name="place" value="${world.id}"> <span>The Eld <span class="dwe-item-meta">World: shared by every campaign in it</span>`));
+    assert.match(on, new RegExp(`name="place" value="${camp}"> <span>Bloodwine <span class="dwe-item-meta">Campaign: on top of its world&#39;s, for what only it knows · has 1 of the 2 already</span>`));
+    assert.match(on, new RegExp(`name="place" value="${mara}"> <span>Mara <span class="dwe-item-meta">has 1 of the 2 already</span>`));
+    assert.doesNotMatch(on, new RegExp(`value="${camp}/${story.id}"`), 'stories are attached on their own screen');
+    assert.match(on, /<button type="submit" class="dwe-btn dwe-btn-main">Attach<\/button><button type="button" class="dwe-btn" data-action="bulk-cancel">Cancel/);
+    const all = renderScreen({ level: 'lorebooks' }, { lore: { ...picked, picked: [campBook.id] }, ui: { bulk: 'attach' } });
+    assert.match(all, /Attach 1 lorebook</);
+    assert.match(all, new RegExp(`value="${camp}" checked disabled> <span>Bloodwine <span class="dwe-item-meta">[^<]* · has it already`));
+    assert.match(all, /Tick where this lorebook should go\. It is added there/);
+
+    // Detach: only what has one of them, stories too, each saying how many it has.
+    const off = renderScreen({ level: 'lorebooks' }, { lore: { ...picked, picked: [campBook.id, worldBook.id, spare.id] }, ui: { bulk: 'detach' } });
+    assert.match(off, /Detach 3 lorebooks</);
+    assert.match(off, /data-action="bulk-save" data-mode="detach"/);
+    assert.match(off, new RegExp(`value="${world.id}"> <span>The Eld <span class="dwe-item-meta">World: has 1 of the 3</span>`));
+    assert.match(off, new RegExp(`value="${camp}/${story.id}"> <span>Vael <span class="dwe-item-meta">Story, in The Eld › Bloodwine: has 1 of the 3</span>`));
+    assert.match(off, new RegExp(`value="${mara}"> <span>Mara <span class="dwe-item-meta">Character: has 1 of the 3</span>`));
+    assert.match(off, /Only what has at least one of them is listed\. The lorebooks themselves stay in the library\./);
+    assert.match(off, /class="dwe-btn dwe-btn-main">Detach</);
+    const nothing = renderScreen({ level: 'lorebooks' }, { lore: { ...picked, picked: [spare.id] }, ui: { bulk: 'detach' } });
+    assert.match(nothing, /This lorebook is not attached to anything, so there is nothing to detach\./);
+    assert.match(renderScreen({ level: 'lorebooks' }, { lore: { ...state, picking: true, picked: [spare.id, 'lb_gone000000'] }, ui: { bulk: 'detach' } }), /Detach 1 lorebook</, 'a ticked book that is no longer in the library is not counted');
+    assert.doesNotMatch(nothing, /data-action="bulk-save"/);
+
+    // The list of places only shows while books are ticked, waits for the worlds to be read, and what was done is said once.
+    assert.equal(depth(renderScreen({ level: 'lorebooks' }, { lore: state, ui: { bulk: 'attach' } })), '1');
+    assert.match(renderScreen({ level: 'lorebooks' }, { lore: { ...picked, places: null }, ui: { bulk: 'attach' } }), /Reading the worlds and characters/);
+    assert.match(renderScreen({ level: 'lorebooks' }, { lore: { ...state, said: 'Attached 2 lorebooks to 1 place.' } }), /dwe-lore-said" role="status"><span class="dwe-saved">Attached 2 lorebooks to 1 place\.</);
+
+    // With a book open, its entries give way to the list of places and come back when it closes.
+    const book = { ...B.makeBook('World book', 1, rnd), id: worldBook.id };
+    const open = renderScreen({ level: 'lorebook', bookId: worldBook.id }, { lore: { ...picked, book }, ui: { bulk: 'attach' } });
+    assert.match(open, /Attach 2 lorebooks/);
+    assert.doesNotMatch(open, /data-action="entry-add"/);
+    assert.match(renderScreen({ level: 'lorebook', bookId: worldBook.id }, { lore: { ...picked, book } }), /data-action="entry-add"/);
 });
 
 test('a book\'s entries are rows with a switch, a mark for how each comes up, its size and its place; found and sorted', () => {

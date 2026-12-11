@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as B from '../src/lorebooks.js';
 import { makeLorebookStore } from '../src/lorebookStore.js';
-import { linkedAt, setLinked, linkedAbove, booksInPlay, placesOf, attachedTo, attachBook } from '../src/lorebookLinks.js';
+import { linkedAt, setLinked, linkedAbove, booksInPlay, placesOf, attachedTo, attachBook, attachBooks, detachBooks } from '../src/lorebookLinks.js';
 import { bookFromSillyTavern, entriesForSillyTavern, handOver, isSillyTavernBook, sillyTavernBookLabel } from '../src/lorebookSillyTavern.js';
 import { makeLoreFeed } from '../src/lorePlay.js';
 import { makeLorebookActions, linkDesCharacters, SAVE_AFTER } from '../src/lorebookActions.js';
@@ -296,7 +296,7 @@ async function desk({ source = null, library = emptyLibrary(), index = {} } = {}
         setUi(patch) { state.ui = { ...state.ui, ...patch }; state.draws++; },
         draw() { state.draws++; },
         async change(fn) { try { await fn(); state.ui = {}; return true; } catch (err) { state.ui = { error: String(err.message) }; return false; } },
-        async go(route) { state.route = route; state.ui = {}; state.went.push(route); if (actions.owns(route.level)) await actions.entered(route); },
+        async go(route) { state.route = route; state.ui = {}; state.went.push(route); if (actions.owns(route.level)) await actions.entered(route); else actions.left(); },
         route: () => state.route,
         world: () => state.world,
         setWorld(w) { state.world = w; },
@@ -634,6 +634,160 @@ test('attaching from the Lorebooks tab writes each world and the characters, the
     await settle();
     assert.match(d.state.ui.error, /offline/);
     assert.deepEqual(d.actions.state().used.get(a.id).map(p => p.kind), ['character']);
+});
+
+test('several books go onto every place ticked, or come off it, and nothing else moves', () => {
+    const { world, campaign, story } = eldWorld();
+    const other = makeWorld('Ashfall', 1, rnd);
+    let lib = addCharacter(emptyLibrary(), { name: 'Mara', kind: 'player' }, 1, rnd);
+    const mara = lib.character.id;
+    lib = addCharacter(lib.library, { name: 'Roxy', kind: 'npc' }, 2, rnd);
+    const roxy = lib.character.id;
+    const [a, b, c] = ['lb_aaaaaaaaaa', 'lb_bbbbbbbbbb', 'lb_cccccccccc'];
+    const camp = `${world.id}/${campaign.id}`;
+    const start = setLinked(setLinked(world, [], [c, a], 5), [campaign.id, story.id], [c], 6);
+
+    const on = attachBooks([start, other, null], lib.library, [a, b, a], [world.id, camp, mara, 'w_nosuch0000'], 50);
+    assert.deepEqual(on.worlds.map(w => w.id), [world.id], 'only what changed comes back to be saved');
+    const w1 = on.worlds[0];
+    assert.deepEqual([w1.lorebooks, w1.campaigns[0].lorebooks, w1.campaigns[0].stories[0].lorebooks, w1.updatedAt], [[c, a, b], [a, b], [c], 50], 'added after what was there, none doubled, and the story was not ticked');
+    assert.deepEqual(on.library.characters.map(ch => ch.lorebooks), [[a, b], []]);
+    assert.deepEqual(attachBooks([w1], on.library, [a, b], [world.id, camp, mara], 60), { worlds: [], library: null }, 'nothing to save when they are all there already');
+
+    const off = detachBooks([w1, other], on.library, [a, c], [world.id, `${camp}/${story.id}`, mara, roxy], 70);
+    assert.deepEqual(off.worlds.map(w => w.id), [world.id]);
+    const w2 = off.worlds[0];
+    assert.deepEqual([w2.lorebooks, w2.campaigns[0].lorebooks, w2.campaigns[0].stories[0].lorebooks, w2.updatedAt], [[b], [a, b], [], 70], 'the campaign was not ticked, so it keeps both');
+    assert.deepEqual(off.library.characters.map(ch => ch.lorebooks), [[b], []], 'a character with none of them is left alone');
+    assert.deepEqual(detachBooks([w2], off.library, [a, c], [world.id, mara], 80), { worlds: [], library: null });
+    assert.deepEqual(attachBooks([world], null, [a], [world.id, mara], 90).library, null, 'with no character library read, characters are left alone');
+    assert.deepEqual(attachBooks([world], lib.library, [], [world.id], 90), { worlds: [], library: null });
+});
+
+test('ticking several books: Shift takes the run, Attach adds them to every place ticked, Detach takes them off', async () => {
+    const lib = addCharacter(emptyLibrary(), { name: 'Mara', kind: 'player' }, 1, rnd);
+    const mara = lib.character.id;
+    const d = await desk({ library: lib.library });
+    const { world, campaign } = eldWorld();
+    d.state.world = await d.worlds.save(world);
+    const camp = `${world.id}/${campaign.id}`;
+    const made = [];
+    for (const name of ['Alder', 'Birch', 'Cedar', 'Dogwood', 'Elm']) made.push((await d.books.save(B.makeBook(name, 1, rnd))).id);
+    const [alder, birch, cedar, dogwood, elm] = made;
+    await d.host.go({ level: 'lorebooks' });
+    const row = (id) => ({ dataset: { pick: id } });      // a book's row while nothing is being ticked
+    const box = (id) => ({ dataset: { id } });            // the same row as a tick box
+    const st = () => d.actions.state();
+
+    // A plain click is not ours. Shift or Ctrl on a book's row starts ticking in place of opening it.
+    assert.equal(d.actions.held(row(birch), {}), false);
+    assert.equal(d.actions.held({ dataset: {} }, { shiftKey: true }), false, 'only on a book\'s row');
+    assert.equal(st().picking, false);
+    assert.equal(d.actions.held(row(birch), { ctrlKey: true }), true);
+    assert.deepEqual([st().picking, st().picked, d.state.ui.bulk], [true, [birch], '']);
+
+    // From here every click ticks; Shift takes the whole run from the last one clicked, in place, with no redraw.
+    d.puts.length = 0;
+    const draws = d.state.draws;
+    assert.equal(d.actions.click('lore-pick', box(dogwood), { shiftKey: true }), true);
+    assert.deepEqual(st().picked, [birch, cedar, dogwood]);
+    assert.deepEqual([d.puts.map(p => p[0]), d.state.draws], [['books', 'left-foot'], draws]);
+    assert.match(d.puts[0][1], new RegExp(`aria-checked="true" data-action="lore-pick" data-id="${cedar}"`));
+    assert.match(d.puts[1][1], /3 lorebooks selected/);
+    d.actions.click('lore-pick', box(cedar));
+    d.actions.click('lore-pick', box(alder), {});
+    assert.deepEqual(st().picked, [birch, dogwood, alder], 'a plain click unticks one or ticks one');
+    d.actions.click('lore-pick', box(cedar), { shiftKey: true });
+    assert.deepEqual(st().picked, [birch, dogwood, alder, cedar], 'a run upward or downward, and what was ticked stays ticked');
+
+    // A run is made of the books the list shows.
+    d.actions.click('lore-pick-cancel', { dataset: {} });
+    assert.deepEqual([st().picking, st().picked], [false, []]);
+    d.actions.input({ dataset: { loreInput: 'find' }, value: 'd' });    // Alder, Cedar, Dogwood
+    d.actions.held(row(alder), { shiftKey: true });
+    d.actions.click('lore-pick', box(dogwood), { shiftKey: true });
+    assert.deepEqual(st().picked, [alder, cedar, dogwood], 'Birch is not in the list, so not in the run');
+    d.actions.input({ dataset: { loreInput: 'find' }, value: '' });
+    d.actions.click('lore-pick-all', { dataset: {} });
+    assert.deepEqual(st().picked, [alder, cedar, dogwood, birch, elm]);
+    d.actions.click('lore-pick-cancel', { dataset: {} });
+
+    // Shift with a book open: the run starts at the open book.
+    await d.host.go({ level: 'lorebook', bookId: cedar });
+    d.actions.held(row(elm), { shiftKey: true });
+    assert.deepEqual(st().picked, [cedar, dogwood, elm]);
+
+    // Attach: nothing ticked is not a change; the ticked places each gain all three.
+    d.actions.click('bulk-open', { dataset: { mode: 'attach' } });
+    assert.equal(d.state.ui.bulk, 'attach');
+    d.actions.submit('bulk-save', form({}, { mode: 'attach' }));
+    await settle();
+    assert.match(d.state.ui.error, /Tick at least one place/);
+    assert.equal(st().picked.length, 3);
+    assert.equal(d.actions.submit('bulk-save', form({ place: [world.id, camp, mara] }, { mode: 'attach' })), true);
+    await settle();
+    let saved = await d.worlds.load(world.id);
+    assert.deepEqual([saved.lorebooks, saved.campaigns[0].lorebooks, saved.campaigns[0].stories[0].lorebooks], [[cedar, dogwood, elm], [cedar, dogwood, elm], []]);
+    assert.deepEqual((await d.characters.load()).characters[0].lorebooks, [cedar, dogwood, elm]);
+    assert.deepEqual([d.state.world.lorebooks.length, d.state.library.characters[0].lorebooks.length], [3, 3], 'the world and the characters the app holds are the saved ones');
+    assert.deepEqual([st().picking, st().picked, st().said, d.state.ui.bulk], [false, [], 'Attached 3 lorebooks to 3 places.', undefined]);
+    assert.deepEqual(st().used.get(elm).map(p => p.kind), ['world', 'campaign', 'character']);
+
+    // Again where two of them already are: only the place that changed is counted.
+    assert.equal(d.actions.click('lore-select', { dataset: {} }), true);
+    assert.deepEqual([st().picking, st().picked, st().said], [true, [], '']);
+    d.actions.click('bulk-open', { dataset: { mode: 'attach' } });
+    assert.equal(d.state.ui.bulk, '', 'nothing ticked, nothing to attach');
+    d.actions.click('lore-pick', box(elm));
+    d.actions.click('lore-pick', box(alder));
+    d.actions.click('bulk-open', { dataset: { mode: 'attach' } });
+    d.actions.submit('bulk-save', form({ place: [world.id] }, { mode: 'attach' }));
+    await settle();
+    assert.deepEqual([(await d.worlds.load(world.id)).lorebooks, st().said], [[cedar, dogwood, elm, alder], 'Attached 2 lorebooks to 1 place.']);
+    d.actions.click('lore-select', { dataset: {} });
+    d.actions.click('lore-pick', box(elm));
+    d.actions.click('bulk-open', { dataset: { mode: 'attach' } });
+    d.actions.submit('bulk-save', form({ place: [world.id] }, { mode: 'attach' }));
+    await settle();
+    assert.equal(st().said, 'Nothing changed: those lorebooks were already attached there.');
+
+    // Detach: the ticked books come off the ticked places and stay everywhere else.
+    d.actions.click('lore-select', { dataset: {} });
+    d.actions.click('lore-pick', box(cedar));
+    d.actions.click('lore-pick', box(elm));
+    d.actions.click('bulk-open', { dataset: { mode: 'detach' } });
+    assert.equal(d.state.ui.bulk, 'detach');
+    d.actions.submit('bulk-save', form({ place: [world.id, mara] }, { mode: 'detach' }));
+    await settle();
+    saved = await d.worlds.load(world.id);
+    assert.deepEqual([saved.lorebooks, saved.campaigns[0].lorebooks, (await d.characters.load()).characters[0].lorebooks], [[dogwood, alder], [cedar, dogwood, elm], [dogwood]]);
+    assert.deepEqual([st().picking, st().said], [false, 'Detached 2 lorebooks from 2 places.']);
+    assert.deepEqual(st().used.get(cedar).map(p => p.kind), ['campaign']);
+    await d.host.go({ level: 'lorebooks' });
+    assert.equal(st().said, '', 'said once: gone at the next screen');
+
+    // A write that fails says so and leaves the books ticked, to try again.
+    d.actions.click('lore-select', { dataset: {} });
+    d.actions.click('lore-pick', box(birch));
+    d.actions.click('bulk-open', { dataset: { mode: 'attach' } });
+    const write = d.disk.write.bind(d.disk);
+    d.disk.write = async (name, text) => { if (name.startsWith('dwe-world-')) throw new Error('offline'); return write(name, text); };
+    d.actions.submit('bulk-save', form({ place: [world.id, mara] }, { mode: 'attach' }));
+    await settle();
+    assert.match(d.state.ui.error, /offline/);
+    assert.deepEqual([st().picking, st().picked, st().said], [true, [birch], '']);
+    assert.equal(st().used.has(birch), false, 'and the tags show what is so');
+    d.disk.write = write;
+
+    // A ticked book that is deleted is no longer ticked; leaving the tab lets go of the rest.
+    d.actions.click('lore-pick', box(alder));
+    await d.host.go({ level: 'lorebook', bookId: birch });
+    assert.deepEqual(st().picked, [birch, alder], 'opening a book to look inside keeps what is ticked');
+    d.actions.click('book-delete-yes', { dataset: { id: birch } });
+    await settle();
+    assert.deepEqual([st().picking, st().picked], [true, [alder]]);
+    await d.host.go({ level: 'characters' });
+    assert.deepEqual([st().picking, st().picked], [false, []]);
 });
 
 test('the import copies the ticked SillyTavern books, updates ones already here, and links DES characters to theirs', async () => {
