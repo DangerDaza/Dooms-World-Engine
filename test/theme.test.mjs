@@ -1,9 +1,10 @@
 /**
  * The theme: every colour is a variable in theme.css, and the other two
  * style sheets only ever point at those variables. These checks read the
- * files as text, so they run anywhere; the last one opens a browser (and
- * is skipped when Playwright isn't installed) to see that changing a
- * variable really re-colours the page.
+ * files as text, so they run anywhere; the last two open a browser (and
+ * are skipped when Playwright isn't installed) to see that changing a
+ * variable really re-colours the page, and that the accent chosen in
+ * Settings does.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { serveStandIn } from './support/standIn.mjs';
+import { ACCENTS, DEFAULT_ACCENT } from '../src/accent.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (name) => readFile(path.join(ROOT, name), 'utf8');
@@ -42,16 +44,18 @@ snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white 
 
 const withoutComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
-/** Every `property: value` of a sheet, with the selector it sits under. Quoted text and url(…) are blanked first, so nothing inside them is read as a colour. */
+/** Every `property: value` of a sheet, with the selector it sits under. Quoted text and url(…) in a value are blanked, so nothing inside them is read as a colour. */
 function declarations(css) {
-    const text = withoutComments(css).replace(/"[^"]*"|'[^']*'/g, '""').replace(/url\([^)]*\)/g, 'url()');
+    const quoted = [];    // set aside while the braces are read, so a brace or a semicolon inside one can't mislead
+    const text = withoutComments(css).replace(/"[^"]*"|'[^']*'/g, (q) => `"\u0000${quoted.push(q) - 1}\u0000"`).replace(/url\([^)]*\)/g, 'url()');
+    const back = (part, keep) => part.replace(/"\u0000(\d+)\u0000"/g, (_, i) => (keep ? quoted[Number(i)] : '""'));
     const out = [];
     for (const m of text.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
-        const selector = m[1].trim().replace(/\s+/g, ' ');
+        const selector = back(m[1], true).trim().replace(/\s+/g, ' ');
         for (const part of m[2].split(';')) {
             const at = part.indexOf(':');
             if (at < 0) continue;
-            out.push({ selector, property: part.slice(0, at).trim(), value: part.slice(at + 1).trim().replace(/\s+/g, ' ') });
+            out.push({ selector, property: part.slice(0, at).trim(), value: back(part.slice(at + 1), false).trim().replace(/\s+/g, ' ') });
         }
     }
     return out;
@@ -101,25 +105,42 @@ test('theme: every variable a sheet points at exists', async () => {
     }
 });
 
-test('theme: one block holds the look, and nothing in it is left over', async () => {
+const THEME = '#dwe-root, #dwe-back';
+/** The accent a block of theme.css is for, or '' when it isn't an accent's. */
+const accentOfBlock = (selector) => (selector.match(/\[data-dwe-accent="([\w-]+)"\]/) || [])[1] || '';
+
+test('theme: one block holds the look, each accent is a block of the same variables, and nothing is left over', async () => {
     const css = await read('theme.css');
     const all = declarations(css).filter(d => d.property.startsWith('--'));
-    const standard = all.filter(d => d.selector === '#dwe-root, #dwe-back');
+    const standard = all.filter(d => d.selector === THEME);
     assert.ok(standard.length > 30, 'the standard look is the block on #dwe-root and #dwe-back');
     const names = standard.map(d => d.property);
     assert.equal(new Set(names).size, names.length, 'no variable is set twice in the standard look');
 
-    // a further theme may only change what the standard look has; a new variable starts in the standard block
-    const known = new Set(names);
-    const strangers = all.filter(d => d.selector !== '#dwe-root, #dwe-back' && !known.has(d.property)).map(d => `${d.selector} { ${d.property} }`);
-    assert.deepEqual(strangers, []);
-    for (const d of all.filter(x => x.selector !== '#dwe-root, #dwe-back')) {
-        assert.match(d.selector, /\[data-dwe-theme=/, `${d.selector}: a further theme is a block on [data-dwe-theme="its name"]`);
+    // the accents: one block for each in src/accent.js, all setting the same variables
+    const accents = {};
+    for (const d of all) { const id = accentOfBlock(d.selector); if (id) (accents[id] = accents[id] || []).push(d); }
+    assert.deepEqual(Object.keys(accents).sort(), ACCENTS.map(a => a.id).sort(), 'theme.css has a block for each accent in src/accent.js, and no other');
+    const first = accents[DEFAULT_ACCENT].map(d => d.property).sort();
+    assert.ok(first.length >= 6);
+    for (const [id, list] of Object.entries(accents)) {
+        assert.deepEqual(list.map(d => d.property).sort(), first, `${id} sets the same variables as ${DEFAULT_ACCENT}`);
+        const selector = list[0].selector;
+        assert.ok(selector.includes(`#dwe-root [data-dwe-accent="${id}"]`), `${id} can be worn by one thing on a screen (the choices in Settings)`);
+        if (id === DEFAULT_ACCENT) assert.ok(selector.startsWith(`${THEME},`), `${id} is what the app wears when nothing is chosen`);
+        else assert.ok(selector.startsWith(`[data-dwe-accent="${id}"] #dwe-root, [data-dwe-accent="${id}"] #dwe-back,`), `${id} is worn when the page says so`);
     }
+    assert.deepEqual(first.filter(v => names.includes(v)), [], 'an accent\'s variables are set by the accents alone');
+
+    // a further theme may only change what there already is; a new variable starts in the standard block
+    const known = new Set([...names, ...first]);
+    const others = all.filter(d => d.selector !== THEME && !accentOfBlock(d.selector));
+    assert.deepEqual(others.filter(d => !known.has(d.property)).map(d => `${d.selector} { ${d.property} }`), []);
+    for (const d of others) assert.match(d.selector, /\[data-dwe-theme=/, `${d.selector}: a further theme is a block on [data-dwe-theme="its name"]`);
 
     const pointedAt = new Set();
     for (const name of [...SHEETS, 'theme.css']) for (const v of used(await read(name))) pointedAt.add(v);
-    assert.deepEqual(names.filter(v => !pointedAt.has(v)), [], 'every variable of the theme is used somewhere');
+    assert.deepEqual([...known].filter(v => !pointedAt.has(v)), [], 'every variable of the theme is used somewhere');
 
     const sheet = await read('style.css');
     assert.ok(sheet.indexOf('@import url("theme.css")') >= 0 && sheet.indexOf('@import url("theme.css")') < sheet.indexOf('@import url("chapter.css")'), 'style.css brings the theme in first');
@@ -162,12 +183,64 @@ test('theme: the page wears it, and changing a variable re-colours the page', { 
         assert.deepEqual(standard, { page: 'rgb(13, 15, 20)', words: 'rgb(232, 234, 240)', bar: 'rgb(18, 20, 27)', mark: 'rgb(230, 180, 80)', scheme: 'dark' }, 'the standard look is dark');
 
         // what a further theme does: the same variables, other values
-        await page.addStyleTag({ content: '#dwe-root[data-dwe-theme="test"] { --dwe-bg: rgb(250, 250, 250); --dwe-text: rgb(20, 20, 20); --dwe-bar: rgb(240, 240, 240); --dwe-accent-fill: rgb(0, 90, 200); }' });
-        await page.evaluate(() => { document.getElementById('dwe-root').dataset.dweTheme = 'test'; });
+        await page.addStyleTag({ content: '[data-dwe-theme="test"] #dwe-root { --dwe-bg: rgb(250, 250, 250); --dwe-text: rgb(20, 20, 20); --dwe-bar: rgb(240, 240, 240); } [data-dwe-theme="test"][data-dwe-accent] #dwe-root { --dwe-accent-fill: rgb(0, 90, 200); }' });
+        await page.evaluate(() => { document.documentElement.dataset.dweTheme = 'test'; });
         assert.deepEqual(await look(), { page: 'rgb(250, 250, 250)', words: 'rgb(20, 20, 20)', bar: 'rgb(240, 240, 240)', mark: 'rgb(0, 90, 200)', scheme: 'dark' });
 
-        await page.evaluate(() => { delete document.getElementById('dwe-root').dataset.dweTheme; });
+        await page.evaluate(() => { delete document.documentElement.dataset.dweTheme; });
         assert.deepEqual(await look(), standard);
+        assert.deepEqual(errors, []);
+    } finally {
+        await browser.close();
+        server.close();
+    }
+});
+
+test('theme: the accent chosen in Settings re-colours the app at once and is remembered', { skip: !chromium && 'Playwright is not installed' }, async () => {
+    const server = await serveStandIn();
+    const browser = await chromium.launch();
+    try {
+        const page = await browser.newPage({ viewport: { width: 1100, height: 760 } });
+        const errors = [];
+        page.on('pageerror', e => errors.push(String(e)));
+        await page.goto(server.url);
+        await page.waitForSelector('#dwe-menu-open');
+        assert.equal(await page.evaluate(() => document.documentElement.dataset.dweAccent), 'gold', 'gold is worn from the start, before the app is opened');
+        await page.click('#dwe-menu-open');
+        await page.click('#dwe-root .dwe-tab:has-text("Settings")');
+        await page.waitForSelector('#dwe-root .dwe-accent-choice');
+
+        const bg = (sel) => page.evaluate((s) => getComputedStyle(document.querySelector(s)).backgroundColor, sel);
+        const state = () => page.evaluate(() => ({
+            worn: document.documentElement.dataset.dweAccent,
+            saved: (settings.doomsWorldEngine || {}).accent || '',
+            pressed: [...document.querySelectorAll('#dwe-root .dwe-accent-choice')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.textContent.replace('Aa', '').trim()),
+            samples: [...document.querySelectorAll('#dwe-root .dwe-accent-sample')].map(e => getComputedStyle(e).backgroundColor),
+        }));
+        const SAMPLES = ['rgb(230, 180, 80)', 'rgb(233, 69, 96)', 'rgb(124, 134, 248)'];
+
+        assert.deepEqual(await state(), { worn: 'gold', saved: '', pressed: ['Gold'], samples: SAMPLES }, 'each choice shows its own colour');
+        assert.equal(await bg('#dwe-root .dwe-brand-mark'), 'rgb(230, 180, 80)');
+
+        await page.click('#dwe-root .dwe-accent-choice:has-text("Crimson")');
+        assert.deepEqual(await state(), { worn: 'crimson', saved: 'crimson', pressed: ['Crimson'], samples: SAMPLES }, 'the choices keep their own colours whatever is worn');
+        assert.equal(await bg('#dwe-root .dwe-brand-mark'), 'rgb(233, 69, 96)', 'the app changed at once');
+
+        await page.click('#dwe-root .dwe-accent-choice:has-text("Violet-blue")');
+        assert.deepEqual(await state(), { worn: 'violet', saved: 'violet', pressed: ['Violet-blue'], samples: SAMPLES });
+        assert.equal(await bg('#dwe-root .dwe-brand-mark'), 'rgb(124, 134, 248)');
+
+        // it holds on the other screens, and after the app is closed and opened again
+        await page.click('#dwe-root .dwe-tab:has-text("Worlds")');
+        await page.click('#dwe-root .dwe-close');
+        await page.waitForSelector('#dwe-root', { state: 'detached' });
+        await page.click('#dwe-menu-open');
+        await page.waitForSelector('#dwe-root .dwe-brand-mark');
+        assert.equal(await bg('#dwe-root .dwe-brand-mark'), 'rgb(124, 134, 248)');
+
+        await page.click('#dwe-root .dwe-tab:has-text("Settings")');
+        await page.click('#dwe-root .dwe-accent-choice:has-text("Gold")');
+        assert.deepEqual(await state(), { worn: 'gold', saved: 'gold', pressed: ['Gold'], samples: SAMPLES });
         assert.deepEqual(errors, []);
     } finally {
         await browser.close();

@@ -52,6 +52,7 @@ body.dwe-open [data-dwe-hidden] { display: none !important; }
 .dwe-brand { flex: none; display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 10px 4px 8px; background: none; border: 0; border-radius: var(--dwe-radius-small); color: var(--dwe-text); font: inherit; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; cursor: pointer; }
 .dwe-brand:hover { background: var(--dwe-hover); }
 .dwe-brand-mark { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--dwe-accent-fill); box-shadow: inset -5px -4px 0 var(--dwe-brand-shade); }    /* a little world, lit from one side */
+.dwe-brand-stage { margin-left: -2px; padding: 2px 7px; border: 1px solid var(--dwe-accent); border-radius: 999px; background: var(--dwe-accent-soft); color: var(--dwe-accent); font-size: 0.66em; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; }    /* "Alpha": how far along the build is */
 .dwe-brand + .dwe-tabs, .dwe-brand + .dwe-crumbs { padding-left: 12px; border-left: 1px solid var(--dwe-line); }
 
 .dwe-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; flex: 1; min-width: 0; }
@@ -211,6 +212,13 @@ select.dwe-input { appearance: none; padding-right: 34px; background-image: line
 .dwe-setting-good::before { content: "\2713\00a0"; color: var(--dwe-good); font-weight: 700; }
 .dwe-steps { margin: 0 0 10px; padding-left: 22px; line-height: 1.6; }
 .dwe-steps li { margin-bottom: 6px; }
+.dwe-accent-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.dwe-accent-choice { flex: 1 1 150px; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px 8px 8px; background: var(--dwe-field); border: 1px solid var(--dwe-line-strong); border-radius: var(--dwe-radius); color: var(--dwe-text); font: inherit; text-align: left; cursor: pointer; }
+.dwe-accent-choice:hover, .dwe-accent-choice:focus-visible { border-color: var(--dwe-accent); }
+.dwe-accent-here, .dwe-accent-here:hover { background: var(--dwe-accent-soft); border-color: var(--dwe-accent); box-shadow: inset 0 0 0 1px var(--dwe-accent); cursor: default; }
+.dwe-accent-here .dwe-accent-name { font-weight: 600; }
+.dwe-accent-here .dwe-accent-name::after { content: "\00a0\2713"; color: var(--dwe-accent); }
+.dwe-accent-sample { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--dwe-radius-small); background: var(--dwe-accent-fill); color: var(--dwe-on-accent); font-weight: 700; }    /* the main button's fill and the words on it */
 .dwe-setting .dwe-command { display: inline-block; margin: 6px 6px 6px 0; padding: 6px 8px; }
 .dwe-setting .dwe-more { margin: 0 0 12px; }
 

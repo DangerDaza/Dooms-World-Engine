@@ -54,6 +54,8 @@ Dooms World Engine decides how you find and enter a chat.
   that no longer changes with SillyTavern's theme (only the text size
   follows SillyTavern's setting). Every colour is a variable in
   `theme.css`, so further themes can be added later as one block each.
+  **Settings > Accent colour** swaps the colour of the main buttons and
+  highlights between gold, crimson and violet-blue.
 
 ## Install
 

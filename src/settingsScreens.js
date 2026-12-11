@@ -2,6 +2,7 @@
  * The Settings screen. Pure: data in, markup out.
  *
  * view: { replies: { keep: { on, state }, awake: { on, supported } } | null, checking }
+ * and view.accent: { chosen, choices: [{ id, name }] } | null
  */
 
 import { esc } from './html.js';
@@ -65,10 +66,24 @@ function awakeBlock({ on, supported }) {
     </section>`;
 }
 
+/** The accent colour. Each choice wears its own accent (data-dwe-accent; theme.css), so it shows the colour it would give. */
+function accentBlock({ chosen, choices }) {
+    const buttons = choices.map((c) => {
+        const here = c.id === chosen;
+        return `<button type="button" class="dwe-accent-choice${here ? ' dwe-accent-here' : ''}" data-action="accent-${esc(c.id)}" data-dwe-accent="${esc(c.id)}" aria-pressed="${here}"><span class="dwe-accent-sample" aria-hidden="true">Aa</span><span class="dwe-accent-name">${esc(c.name)}</span></button>`;
+    }).join('');
+    return `<section class="dwe-setting">
+        <h2 class="dwe-h2">Accent colour</h2>
+        <p class="dwe-setting-status">The colour of the main buttons and highlights. It changes as soon as you pick one, and is remembered.</p>
+        <div class="dwe-accent-choices" role="group" aria-label="Accent colour">${buttons}</div>
+    </section>`;
+}
+
 export function renderSettings(view, { tabs, header }) {
     const replies = view && view.replies;
     const body = replies
         ? keepBlock(replies.keep, Boolean(view.checking)) + awakeBlock(replies.awake)
         : '<p class="dwe-empty">These settings are only there inside SillyTavern.</p>';
-    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${body}</main>`;
+    const look = view && view.accent ? accentBlock(view.accent) : '';
+    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${body}</main>`;
 }

@@ -4,12 +4,14 @@
  * a chat) is put into the stand-in SillyTavern, and each screen is saved
  * as a PNG, once at desktop size and once at phone size.
  *
- *     node test/support/shots.mjs [--out folder] [--root checkout] [--only desktop|phone] [--set "--dwe-accent=#7c8cf8"]
+ *     node test/support/shots.mjs [--out folder] [--root checkout] [--only desktop|phone] [--accent crimson] [--set "--dwe-bg=#101418"]
  *     DWE_ST_DIR=/path/to/sillytavern node test/support/shots.mjs --st [--out folder] …
  *
  * --out   where the pictures go (test/shots by default, which git ignores)
  * --root  another checkout of this repo whose files are shown instead,
  *         for a "before" set to put beside this one (not with --st)
+ * --accent  the accent colour to wear, as if chosen in Settings (gold,
+ *         crimson or violet; src/accent.js)
  * --set   a theme variable to change for this run (may be given more than
  *         once), for trying a colour without editing theme.css
  * --st    inside a real SillyTavern (see realSt.mjs) instead of the
@@ -30,6 +32,7 @@ const OUT = path.resolve(arg('out', path.join(ROOT, 'test', 'shots')));
 const FROM = path.resolve(arg('root', ROOT));
 const ONLY = arg('only');
 const REAL = process.argv.includes('--st');
+const ACCENT = arg('accent');
 const SET = args('set').map(s => s.split('=')).filter(p => p.length === 2 && p[0].startsWith('--dwe-'));
 
 const ids = {
@@ -139,7 +142,7 @@ function library() {
     for (const b of books) files[`dwe-lorebook-${b.id}.json`] = JSON.stringify(b);
     files['dwe-lorebooks.json'] = JSON.stringify({ v: 1, books: books.map(b => ({ id: b.id, name: b.name, entries: b.entries.length, always: b.entries.filter(e => e.always).length, off: b.entries.filter(e => e.enabled === false).length, from: b.imported ? b.imported.name : '', updatedAt: b.updatedAt })) });
 
-    return { files, index: { v: 1, worlds: [city, eld, ash].map(w => ({ id: w.id, name: w.name, updatedAt: w.updatedAt, ...count(w) })) } };
+    return { files, index: { v: 1, worlds: [city, eld, ash].map(w => ({ id: w.id, name: w.name, updatedAt: w.updatedAt, ...count(w) })), ...(ACCENT ? { accent: ACCENT } : {}) } };
 }
 
 /** The stand-in portraits are served to the page as if they were the saved picture files. */
@@ -241,10 +244,11 @@ async function standIn() {
             await page.waitForSelector('#dwe-menu-open');
             if (phone) await page.evaluate(() => document.body.classList.add('phone'));
             const { files, index } = library();
-            await page.evaluate(({ files, index }) => {
+            await page.evaluate(({ files, index, accent }) => {
                 Object.assign(window.files, files);
                 settings.doomsWorldEngine = index;
-            }, { files, index });
+                if (accent) document.documentElement.dataset.dweAccent = accent;    // a real start reads the saved choice; here the settings arrive after it
+            }, { files, index, accent: ACCENT });
             await page.click('#dwe-menu-open');
         },
         answerSlowly: (page, text) => page.evaluate((reply) => { replies.push(reply); pace.ms = 60; pace.chars = 3; }, text),

@@ -57,8 +57,11 @@ function tabs(here) {
     return `<nav class="dwe-tabs" aria-label="Sections">${tab('worlds', 'Worlds')}${tab('characters', 'Characters')}${tab('lorebooks', 'Lorebooks')}${tab('settings', 'Settings')}</nav>`;
 }
 
+/** How far along the build is, shown as a small tag beside the name. Empty for no tag. */
+export const STAGE = 'Alpha';
+
 /** The little world and the name at the start of the top bar; pressing it goes to Worlds. */
-const BRAND = `<button type="button" class="dwe-brand" data-action="go" data-route="${esc(JSON.stringify({ level: 'worlds' }))}" title="All worlds"><span class="dwe-brand-mark" aria-hidden="true"></span><span class="dwe-brand-name">Dooms World Engine</span></button>`;
+const BRAND = `<button type="button" class="dwe-brand" data-action="go" data-route="${esc(JSON.stringify({ level: 'worlds' }))}" title="All worlds"><span class="dwe-brand-mark" aria-hidden="true"></span><span class="dwe-brand-name">Dooms World Engine</span>${STAGE ? `<span class="dwe-brand-stage">${esc(STAGE)}</span>` : ''}</button>`;
 
 function header(title, sub, crumbHtml) {
     return `<header class="dwe-head">
