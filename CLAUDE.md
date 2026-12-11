@@ -9,7 +9,7 @@ Enhancement Suite, "DES"). Closed licence: see LICENSE.
 - Names: what DES called bubble chat is **Cast Chat** here, and what DES called the Present Characters Panel is the **Cast View** (not built yet). Screens and notes use those names; nothing says "bubble". Saved files still call a character's fill settings `bubble`, and the Workshop's form fields are still `bubbleFill…`: leave those, a rename there would need the saved files converted.
 - Leave DES's known problems behind (see the design doc linked in README): no data keyed by names, no swapping global stores, no guessing who is played, no 5,000-line files, one prompt registry, one test command.
 - Pure logic lives in plain modules with no SillyTavern imports, so it runs under Node. SillyTavern is reached through `SillyTavern.getContext()` in index.js only, or through small objects passed in.
-- Tests: `npm test` (Node's test runner; the browser test uses Playwright and skips when it isn't installed). Run it before every push.
+- Tests: `npm test` (Node's test runner; the browser test uses Playwright and skips when it isn't installed). Run it before every push. `DWE_SILLYTAVERN=/path/to/SillyTavern npm test` also runs `test/sillytavern.test.mjs` in a real SillyTavern (own port, throwaway data, a stand-in model); use it for anything that touches how replies are sent.
 
 ## Where things live
 
@@ -41,6 +41,10 @@ campaign, story or chapter points at the ones it uses by id.
 | `src/lorebookSillyTavern.js` | Lorebooks to and from SillyTavern's shape: the import, and the entries handed to its lorebook engine. Pure. |
 | `src/lorePlay.js` | Hands the open chapter's books to SillyTavern's lorebook engine before each reply. |
 | `src/lorebookScreens.js`, `src/lorebookActions.js` | The Lorebooks screens and what their buttons do; the "Lorebooks" block on a world, campaign, story and character. |
+| `server-plugin/dooms-world-engine.mjs` | The SillyTavern server plugin: runs a reply on the server so it survives the page going away. One file, Node only, no dependencies; also the package's `main`, so SillyTavern can load the whole repo from its `plugins` folder. |
+| `src/keptReplies.js`, `src/pickup.js`, `src/awake.js` | The page's half: `fetch` for SillyTavern's four reply routes goes through the plugin and reconnects after a lost connection; a reply that outlived its page is picked up when its chat opens; the screen is kept awake meanwhile. Pure. |
+| `src/replies.js` | Puts those three together and wires them to SillyTavern and the page (`window.fetch` is replaced here, once). |
+| `src/settingsScreens.js`, `src/settings.js` | The Settings tab and what its buttons do. A new setting gets a section here. |
 
 ## Conventions
 
@@ -49,6 +53,7 @@ campaign, story or chapter points at the ones it uses by id.
 - Screens never touch the DOM or the store. Buttons carry `data-action` (and `data-id`); forms carry `data-action` and are read with `FormData`. A new section gets its own screens file and its own controller like `src/workshop.js`, so `app.js` and `screens.js` only gain a route and a line of dispatch.
 - Lorebooks: a world, campaign, story and character each keep `lorebooks: [id]`; nothing owns a book. Lorebook text reaches a prompt one way only: `src/lorePlay.js` hands the open chapter's entries to SillyTavern's lorebook engine each time it gathers entries (its `WORLDINFO_ENTRIES_LOADED` moment, SillyTavern 1.13.2 or newer), so SillyTavern does the matching. Never switch books on or off in SillyTavern's own list, and never write its lorebook files. SillyTavern is AGPL: use its field names as a file format, never its code.
 - Text shown to the person is plain and says what happened and what to do next. Deleting always asks first.
+- The page and the server plugin speak a small protocol (`PROTOCOL` in both `src/keptReplies.js` and the plugin). Raise both numbers together when a change means an old plugin can't serve a new page; Settings then tells the person to update the plugin. Every answer of the plugin's carries the `X-Dwe` header, and the page believes only answers that do: an error page from a tunnel or proxy must never be read as the plugin's word, and the model must never be asked twice for one reply. Anything that asks the model for text through SillyTavern's own routes is kept going by the plugin without doing anything; don't add another way of sending.
 - The chapter view draws from SillyTavern's own `chat` array and never keeps a copy of it. While a reply streams it looks at the newest message once a frame and replaces only the block that changed; anything it does to the chat goes through `st.chat`, which calls SillyTavern's own functions. Keep it that way: no second message store, no redrawing the list on a token.
 - Message text reaches the page only through `src/speech.js` and `src/inline.js`, which escape everything that isn't one of their own marks. The speaker marks are written by `src/prompts.js` and read by `src/speech.js`, nowhere else.
 - Tests that need a browser share `test/support/`: `standIn.mjs` (a stand-in SillyTavern page with a working chat), `realSt.mjs` and `mockModel.mjs` (a real SillyTavern with a stand-in model, used when `DWE_ST_DIR` is set). Never assert on a Playwright element handle (`assert.equal(await page.$(…), null)`): when it fails, Node tries to print the whole browser and runs out of memory. Count with `page.locator(…).count()` instead.

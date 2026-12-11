@@ -1,0 +1,358 @@
+/**
+ * Replies that keep going, in a real SillyTavern.
+ *
+ * Skipped unless DWE_SILLYTAVERN names a SillyTavern folder with its
+ * dependencies installed (and Playwright is there):
+ *
+ *     DWE_SILLYTAVERN=/path/to/SillyTavern npm test
+ *
+ * It starts that SillyTavern on a spare port with its own throwaway data
+ * folder and settings, with the server plugin and this extension
+ * installed, a stand-in model API, and Chromium reaching it over a line
+ * that can be cut. Each case sends a message and does to the page what a
+ * locking phone does, then looks at what SillyTavern ended up with and at
+ * what the model API saw. The one thing it leaves behind in the
+ * SillyTavern folder, plugins/dooms-world-engine.mjs, is removed after.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { cp, mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { startModel } from './helpers/modelStandIn.mjs';
+import { startLine } from './helpers/cuttableLine.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ST_DIR = process.env.DWE_SILLYTAVERN || '';
+let chromium = null;
+try {
+    const require = createRequire(import.meta.url);
+    for (const p of [process.env.NODE_PATH, '/opt/node22/lib/node_modules', '/opt/node-tools/node_modules'].filter(Boolean).flatMap(x => x.split(':'))) {
+        try { ({ chromium } = require(path.join(p, 'playwright'))); break; } catch { /* next */ }
+    }
+    if (!chromium) ({ chromium } = require('playwright'));
+} catch { chromium = null; }
+
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const exists = (p) => stat(p).then(() => true, () => false);
+const freePort = () => new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
+
+/** Starts the SillyTavern in ST_DIR with the plugin and the extension, on its own data folder. */
+async function startSillyTavern() {
+    const home = await mkdtemp(path.join(os.tmpdir(), 'dwe-st-'));
+    const config = (await readFile(path.join(ST_DIR, 'default', 'config.yaml'), 'utf8'))
+        .replace('enableServerPlugins: false', 'enableServerPlugins: true')
+        .replace('enableServerPluginsAutoUpdate: true', 'enableServerPluginsAutoUpdate: false');
+    assert.match(config, /enableServerPlugins: true/, 'this SillyTavern has the server plugin switch');
+    await writeFile(path.join(home, 'config.yaml'), config);
+    const pluginFile = path.join(ST_DIR, 'plugins', 'dooms-world-engine.mjs');
+    const hadPlugin = await exists(pluginFile);
+    await mkdir(path.dirname(pluginFile), { recursive: true });
+    await cp(path.join(ROOT, 'server-plugin', 'dooms-world-engine.mjs'), pluginFile);
+
+    const port = await freePort();
+    const child = spawn(process.execPath, ['server.js', '--configPath', path.join(home, 'config.yaml'), '--dataRoot', path.join(home, 'data'), '--port', String(port), '--browserLaunchEnabled', 'false'], { cwd: ST_DIR, stdio: ['ignore', 'pipe', 'pipe'] });
+    let out = '';
+    child.stdout.on('data', (d) => { out += d; });
+    child.stderr.on('data', (d) => { out += d; });
+    const stop = async () => {
+        child.kill();
+        await new Promise(resolve => { child.once('exit', resolve); setTimeout(resolve, 5000); });
+        if (!hadPlugin) await rm(pluginFile, { force: true });
+        await rm(home, { recursive: true, force: true });
+    };
+    try {
+        for (let i = 0; !/is listening on/.test(out); i += 1) {
+            if (child.exitCode !== null || i > 600) throw new Error(`SillyTavern did not start:\n${out.slice(-2000)}`);
+            await sleep(250);
+        }
+        assert.match(out, /\[Dooms World Engine\] server plugin ready/, 'SillyTavern loaded the plugin');
+        const ext = path.join(home, 'data', 'default-user', 'extensions', 'Dooms-World-Engine');
+        await mkdir(ext, { recursive: true });
+        for (const name of ['index.js', 'manifest.json', 'style.css', 'chapter.css', 'src']) await cp(path.join(ROOT, name), path.join(ext, name), { recursive: true });
+    } catch (err) { await stop(); throw err; }
+    return { port, stop, output: () => out };
+}
+
+test('in a real SillyTavern: replies keep going when the page goes away', { skip: !ST_DIR ? 'DWE_SILLYTAVERN is not set' : !chromium && 'Playwright not installed', timeout: 600000 }, async (t) => {
+    const model = await startModel({ words: 60, gap: 150 });
+    const st = await startSillyTavern();
+    const line = await startLine(st.port);
+    const browser = await chromium.launch();
+    const address = `http://127.0.0.1:${line.port}`;
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    let before = 0;     // how many messages the chat had when the last message was sent
+
+    async function open() {
+        const page = await context.newPage();
+        const errors = [];
+        // Only this extension's own errors: a fresh SillyTavern with no internet has a few of its own.
+        page.on('pageerror', (e) => { if (/Dooms-World-Engine/.test(`${e.stack || e}`)) errors.push(String(e.stack || e)); });
+        page.errors = errors;
+        await page.goto(address);
+        await loaded(page);
+        return page;
+    }
+    /** SillyTavern and this extension have started in the page. */
+    async function loaded(page) {
+        await page.waitForFunction(() => window.SillyTavern && document.getElementById('dwe-menu-open') && document.getElementById('send_textarea'), null, { timeout: 120000 });
+        for (let i = 0; i < 5; i += 1) {      // the first-run welcome and the like
+            const ok = await page.$('dialog[open] .popup-button-ok');
+            if (!ok) break;
+            await ok.click().catch(() => {});
+            await sleep(400);
+        }
+    }
+    /** Back in the chat after the page was loaded anew, connected to the model again. */
+    async function backInChat(page) {
+        await page.evaluate(() => { const $ = window.jQuery; if (SillyTavern.getContext().onlineStatus === 'no_connection') $('#api_button_openai').trigger('click'); });
+        await openChat(page);
+    }
+    const keptNow = (page) => page.evaluate(async () => (await (await fetch('/api/plugins/dooms-world-engine/replies', { headers: SillyTavern.getContext().getRequestHeaders() })).json()).replies.map(r => r.state));
+    /** Connected to the stand-in model, streaming, in a chat with the stock character. */
+    async function ready(page) {
+        await page.evaluate((url) => {
+            const $ = window.jQuery;
+            if (SillyTavern.getContext().onlineStatus !== 'no_connection') return;
+            $('#main_api').val('openai').trigger('change');
+            $('#chat_completion_source').val('custom').trigger('change');
+            $('#custom_api_url_text').val(url).trigger('input');
+            $('#custom_model_id').val('trial-model').trigger('input');
+            $('#stream_toggle').prop('checked', true).trigger('input').trigger('change');
+            $('#api_button_openai').trigger('click');
+        }, `http://127.0.0.1:${model.port}/v1`);
+        await page.waitForFunction(() => SillyTavern.getContext().onlineStatus === 'Valid', null, { timeout: 30000 });
+        await openChat(page);
+        await sleep(1500);
+    }
+    async function openChat(page) {
+        await page.evaluate(async () => { const c = SillyTavern.getContext(); if (!c.getCurrentChatId()) await c.selectCharacterById(0); });
+        await page.waitForFunction(() => SillyTavern.getContext().getCurrentChatId() && SillyTavern.getContext().chat.length > 0, null, { timeout: 30000 });
+    }
+    const setKeep = (page, keep) => page.evaluate((keep) => { const c = SillyTavern.getContext(); c.extensionSettings.doomsWorldEngine = { ...(c.extensionSettings.doomsWorldEngine || {}), replies: { keep, awake: true } }; }, keep);
+    const setStream = (page, on) => page.evaluate((on) => window.jQuery('#stream_toggle').prop('checked', on).trigger('input').trigger('change'), on);
+    /** Sends a message as the Send button does. SillyTavern ignores Send for a moment after a reply ends, so it is pressed until it takes. */
+    async function send(page, text) {
+        model.reset();
+        before = await page.evaluate(() => SillyTavern.getContext().chat.length);
+        await page.fill('#send_textarea', text);
+        for (let i = 0; i < 10; i += 1) {
+            await page.evaluate(() => window.jQuery('#send_but').trigger('click'));
+            const taken = await page.waitForFunction((before) => SillyTavern.getContext().chat.length > before, before, { timeout: 1500 }).then(() => true, () => false);
+            if (taken) return;
+        }
+        throw new Error('SillyTavern never took the message');
+    }
+    /** Waits until the reply to the message just sent has streamed past `word`. */
+    const streamedPast = async (page, word) => {
+        try {
+            await page.waitForFunction(([word, before]) => { const c = SillyTavern.getContext(); const m = c.chat[before + 1]; return m && !m.is_user && m.mes.includes(word); }, [word, before], { timeout: 30000 });
+        } catch (err) {
+            // Say what SillyTavern was doing instead, so a failure here can be understood from the report.
+            const seen = await page.evaluate((before) => { const c = SillyTavern.getContext(); return { tail: c.chat.slice(before).map(m => `${m.is_user ? 'user' : 'char'}:${m.mes.slice(0, 30)}`), generating: document.body.dataset.generating || '', box: document.getElementById('send_textarea').value, toasts: document.getElementById('toast-container')?.textContent || '' }; }, before).catch(e => String(e));
+            throw new Error(`the reply never streamed past ${word}: ${JSON.stringify(seen)}; the model saw ${JSON.stringify(model.saw())}; page errors ${JSON.stringify(page.errors)}`, { cause: err });
+        }
+    };
+    const idle = (page) => page.waitForFunction(() => !document.body.dataset.generating, null, { timeout: 60000 });
+    const reply = (page) => page.evaluate((before) => { const m = SillyTavern.getContext().chat[before + 1]; return m && !m.is_user ? m.mes : ''; }, before);
+    const wordsOf = (text) => (text ? text.split(' ').length : 0);
+    /** The phone's network going away and coming back. */
+    async function network(page, up) { line.cut(!up); await context.setOffline(!up); }
+    async function frozen(page, yes) { const cdp = await context.newCDPSession(page); await cdp.send('Page.setWebLifecycleState', { state: yes ? 'frozen' : 'active' }); await cdp.detach(); }
+
+    try {
+        let page = await open();
+        await ready(page);
+
+        await t.test('SillyTavern by itself: the connection is lost mid-reply and the reply dies', async () => {
+            await setKeep(page, false);
+            await send(page, 'One.');
+            await streamedPast(page, 'w8');
+            await network(page, false);
+            await sleep(3000);
+            await network(page, true);
+            await idle(page);
+            await sleep(1000);
+            assert.match(model.saw().join(), /^stream:aborted after \d+$/, 'the model was cut off');
+            assert.ok(wordsOf(await reply(page)) < 30, 'and the reply stays cut short');
+        });
+
+        await t.test('with the plugin: the same loss, and the whole reply arrives, asked for once', async () => {
+            await setKeep(page, true);
+            await send(page, 'Two.');
+            await streamedPast(page, 'w8');
+            await network(page, false);
+            await sleep(3000);
+            const during = wordsOf(await reply(page));
+            await network(page, true);
+            await idle(page);
+            assert.ok(during < 30, 'nothing reached the page while the line was down');
+            assert.equal(await reply(page), model.full);
+            assert.deepEqual(model.saw(), ['stream:finished']);
+        });
+
+        await t.test('the page frozen and the connection lost, twice in one reply', async () => {
+            await send(page, 'Three.');
+            await streamedPast(page, 'w6');
+            for (let i = 0; i < 2; i += 1) {
+                await frozen(page, true);
+                await network(page, false);
+                await sleep(2000);
+                await network(page, true);
+                await frozen(page, false);
+                await sleep(1000);
+            }
+            await idle(page);
+            assert.equal(await reply(page), model.full);
+            assert.deepEqual(model.saw(), ['stream:finished']);
+        });
+
+        await t.test('a reply that is not streamed, lost while waiting for it', async () => {
+            await setStream(page, false);
+            try {
+                await send(page, 'Four.');
+                await sleep(2500);
+                await network(page, false);
+                await sleep(2500);
+                await network(page, true);
+                await idle(page);
+                assert.equal(await reply(page), model.full);
+                assert.deepEqual(model.saw(), ['whole:finished']);
+            } finally { await setStream(page, true); }
+        });
+
+        await t.test('the Stop button still stops the model', async () => {
+            await send(page, 'Five.');
+            await streamedPast(page, 'w8');
+            await page.evaluate(() => window.jQuery('#mes_stop').trigger('click'));
+            await idle(page);
+            await sleep(1000);
+            assert.match(model.saw().join(), /^stream:aborted after \d+$/);
+            assert.ok(wordsOf(await reply(page)) < 30);
+        });
+
+        await t.test('the tab gone without warning mid-reply: the reply finishes alone and is picked up on return', async () => {
+            await page.evaluate(() => SillyTavern.getContext().saveSettingsDebounced());
+            await sleep(2000);
+            await send(page, 'Six.');
+            await streamedPast(page, 'w8');
+            await page.close();     // no unload handlers run: what a phone does when it throws a tab away
+            await sleep(60 * 150 + 2000);
+            assert.deepEqual(model.saw(), ['stream:finished'], 'the reply finished with no page anywhere');
+
+            page = await open();
+            await page.waitForSelector('#toast-container .toast-message', { timeout: 30000 });
+            assert.match(await page.textContent('#toast-container'), /A reply was still being written while you were away\. Open the chat/);
+            await backInChat(page);
+            await page.waitForFunction(([full, before]) => { const c = SillyTavern.getContext(); const m = c.chat[before + 1]; return c.chat.length === before + 2 && m && !m.is_user && m.mes === full && !document.body.dataset.generating; }, [model.full, before], { timeout: 60000 });
+            assert.deepEqual(model.saw(), ['stream:finished'], 'and the model was not asked again');
+            await sleep(2500);
+            const saved = await page.evaluate(async () => {
+                const c = SillyTavern.getContext();
+                const card = c.characters[c.characterId];
+                const res = await fetch('/api/chats/get', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({ ch_name: card.name, file_name: c.getCurrentChatId(), avatar_url: card.avatar }) });
+                const lines = await res.json();
+                return lines[lines.length - 1].mes;
+            });
+            assert.equal(saved, model.full, 'the reply is in the saved chat');
+            assert.deepEqual(await keptNow(page), [], 'and the plugin has let go of it');
+        });
+
+        await t.test('the page reloaded by hand while a reply streams: SillyTavern stops the reply itself, and nothing stray comes back', async () => {
+            await send(page, 'Seven.');
+            await streamedPast(page, 'w8');
+            await page.reload();
+            await loaded(page);
+            await sleep(1500);
+            assert.match(model.saw().join(), /^stream:aborted after \d+$/, 'the model was stopped, as SillyTavern has always done on a reload');
+            await backInChat(page);
+            await sleep(5000);
+            assert.equal(await page.evaluate(() => document.body.dataset.generating || ''), '', 'nothing is asked for again');
+            assert.match(model.saw().join(), /^stream:aborted after \d+$/);
+            assert.deepEqual((await keptNow(page)).filter(state => state === 'running' || state === 'done'), [], 'and no reply is left waiting');
+        });
+
+        await t.test('a reply that is not streamed, the page reloaded by hand while waiting: it carries on and is picked up', async () => {
+            await setStream(page, false);
+            try {
+                await page.evaluate(() => SillyTavern.getContext().saveSettingsDebounced());
+                await sleep(2000);
+                await send(page, 'Eight.');
+                await sleep(2500);
+                await page.reload();
+                await loaded(page);
+                await backInChat(page);
+                await page.waitForFunction(([full, before]) => { const c = SillyTavern.getContext(); const m = c.chat[before + 1]; return c.chat.length === before + 2 && m && !m.is_user && m.mes === full && !document.body.dataset.generating; }, [model.full, before], { timeout: 60000 });
+                assert.deepEqual(model.saw(), ['whole:finished'], 'the model was asked once, and never stopped');
+                await sleep(2500);
+                assert.deepEqual(await keptNow(page), [], 'and the plugin has let go of it');
+            } finally {
+                await setStream(page, true);
+                await page.evaluate(() => SillyTavern.getContext().saveSettingsDebounced());
+                await sleep(1500);
+            }
+        });
+
+        await t.test('the Settings screen shows it working, and the switch is kept', async () => {
+            await page.evaluate(() => document.getElementById('dwe-menu-open').click());
+            await page.waitForSelector('#dwe-root');
+            await page.click('#dwe-root .dwe-tab:has-text("Settings")');
+            await page.waitForFunction(() => /Working\. A reply now carries on/.test(document.querySelector('.dwe-setting-status')?.textContent || ''), null, { timeout: 15000 });
+            await page.click('[data-action="keep-toggle"]');
+            assert.match(await page.textContent('.dwe-setting-status'), /Switched off/);
+            assert.deepEqual(await page.evaluate(() => SillyTavern.getContext().extensionSettings.doomsWorldEngine.replies), { keep: false, awake: true });
+            await page.click('[data-action="keep-toggle"]');
+            assert.deepEqual(page.errors, [], 'no page errors');
+        });
+
+        await t.test('inside a chapter, in Cast Chat: the page frozen and the connection lost mid-reply, and the chapter view shows the whole reply', async () => {
+            // Through the app's own screens: a player character, a world, a campaign, a story, and a started chapter.
+            const R = '#dwe-root ';
+            await page.click(`${R}.dwe-tab:has-text("Characters")`);
+            await page.click(`${R}>> text=+ New player character`);
+            await page.fill(`${R}.dwe-input`, 'Jack');
+            await page.keyboard.press('Enter');
+            await page.waitForSelector(`${R}form.dwe-sheet`);
+            await page.click(`${R}.dwe-crumb:has-text("Characters")`);
+            await page.click(`${R}.dwe-tab:has-text("Worlds")`);
+            for (const [button, name] of [['+ New world', 'Night City'], ['+ New campaign', 'Escrow'], ['+ New story', 'Jack']]) {
+                await page.click(`${R}>> text=${button}`);
+                await page.fill(`${R}.dwe-input`, name);
+                await page.keyboard.press('Enter');
+                await page.click(`${R}.dwe-item-open:has-text("${name}")`);
+            }
+            await page.click(`${R}>> text=+ Start chapter`);
+            await page.waitForSelector('form[data-action=chapter-start]');
+            await page.fill('input[name=title]', 'The deal');
+            await page.fill('textarea[name=opening]', 'The rain has not stopped in nine days.');
+            await page.click(`${R}>> text=Start chapter`);
+            await page.waitForSelector('.dwe-chapter', { timeout: 30000 });
+
+            model.reset();
+            const start = await page.evaluate(() => SillyTavern.getContext().chat.length);
+            await page.fill('.dwe-ch-box', 'I knock.');
+            await page.click('.dwe-ch-send');
+            await page.waitForFunction((start) => { const m = SillyTavern.getContext().chat[start + 1]; return m && !m.is_user && m.mes.includes('w8'); }, start, { timeout: 30000 });
+            await frozen(page, true);
+            await network(page, false);
+            await sleep(3000);
+            await network(page, true);
+            await frozen(page, false);
+            await page.waitForFunction(() => document.body.dataset.generating !== 'true' && !document.querySelector('.dwe-ch-busy') && !document.querySelector('.dwe-ch-send').hidden, null, { timeout: 60000 });
+            assert.equal(await page.evaluate((start) => SillyTavern.getContext().chat[start + 1].mes, start), model.full, 'SillyTavern has the whole reply');
+            assert.deepEqual(model.saw(), ['stream:finished'], 'asked for once, never stopped');
+            const shown = await page.evaluate(() => document.querySelector('.dwe-ch-messages > .dwe-msg:last-child').textContent.replace(/\s+/g, ' '));
+            assert.ok(shown.includes(model.full), `the chapter view drew it to its end: ${shown.slice(-80)}`);
+            assert.deepEqual(page.errors, [], 'no page errors');
+        });
+    } finally {
+        await browser.close();
+        await line.close();
+        await st.stop();
+        await model.close();
+    }
+});

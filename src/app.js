@@ -22,8 +22,9 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {object} [deps.lorebooks]   the lorebook library (src/lorebookStore.js)
  * @param {object} [deps.loreSource]  reading SillyTavern's own lorebooks, for the import (src/lorebookActions.js)
  * @param {() => boolean} [deps.loreFeeds]  whether this SillyTavern can take lorebook entries
+ * @param {object} [deps.settings]    the Settings screen's controller (src/settings.js)
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -44,7 +45,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         }
         if (chapter) chapter.unmount();
         const scroll = el.scrollTop;
-        el.innerHTML = renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), lore: lore.state(), now: now() });
+        el.innerHTML = renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), lore: lore.state(), settings: settings ? settings.view() : null, now: now() });
         el.scrollTop = scroll;
         const focus = el.querySelector('[autofocus]');
         if (focus) focus.focus();
@@ -59,6 +60,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         const top = root();
         if (top) top.scrollTop = 0;
         if (route.level === 'worlds') { world = null; draw(); return; }
+        if (route.level === 'settings') { draw(); if (settings) settings.entered(draw); return; }
         if (lore.owns(route.level)) {
             const ready = lore.entered(route);
             draw();
@@ -290,7 +292,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
             case 'start-open': openStart(); break;
             case 'chapter-enter': enterChapter(id); break;
-            default: if (!workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn); break;
+            default: if (!(settings && settings.click(btn.dataset.action, draw)) && !workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn); break;
         }
     }
 

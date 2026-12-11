@@ -46,18 +46,93 @@ Dooms World Engine decides how you find and enter a chat.
   **Import from SillyTavern** copies World Info books over (DES's Lore
   Library books are these too), can be run again to bring a copy up to
   date, and never changes SillyTavern.
-- Next: replies that keep going when the phone locks.
+- Replies that keep going when the phone locks: with the small server part
+  below installed, a reply carries on being written on the SillyTavern
+  computer when the page goes away, and is waiting when you come back.
+  Settings (the last tab) shows whether it is working.
 
 ## Install
 
 SillyTavern > Extensions > Install extension, with this repository's URL.
 Open it from the Extensions menu (the magic wand): **Dooms World Engine**.
 
+## Replies that keep going when the phone locks
+
+SillyTavern stops writing a reply the moment the page's connection drops,
+and a locking phone drops it. The page can't prevent that by itself, so
+Dooms World Engine comes with a small server part (a SillyTavern "server
+plugin") that keeps the reply going on the computer SillyTavern runs on.
+It covers every chat in that SillyTavern, not only Dooms World Engine's
+chapters, streamed or not.
+
+### Setting it up
+
+Once, on the computer SillyTavern runs on:
+
+1. Close SillyTavern.
+2. In the SillyTavern folder, open `config.yaml` in a text editor. Find
+   `enableServerPlugins: false`, change it to `enableServerPlugins: true`,
+   and save.
+3. Add the server part, either way:
+   - **Copy one file.** Copy `server-plugin/dooms-world-engine.mjs` from
+     Dooms World Engine's folder into SillyTavern's `plugins` folder.
+     Dooms World Engine's folder is inside SillyTavern:
+     `data/default-user/extensions/Dooms-World-Engine` (your user name in
+     place of `default-user` if you use accounts), or
+     `public/scripts/extensions/third-party/Dooms-World-Engine` if it was
+     installed for all users.
+   - **Or have SillyTavern fetch it**, which also keeps it up to date. In
+     a terminal in the SillyTavern folder:
+     `node plugins.js install https://github.com/DangerDaza/Dooms-World-Engine`
+     (git on that computer has to be able to read this repository).
+4. Start SillyTavern. Its console window should say
+   `[Dooms World Engine] server plugin ready`.
+5. Reload the SillyTavern page on the phone. **Dooms World Engine >
+   Settings** now says "Working".
+
+Nothing changes in how the phone reaches SillyTavern (a Cloudflare Tunnel,
+Tailscale, the home network): the server part talks to SillyTavern on the
+same computer.
+
+### What to expect
+
+- Lock the phone or switch apps mid-reply: the reply keeps being written.
+  Unlock, and it carries on from where the page left off, or is already
+  complete.
+- If the browser threw the page away meanwhile, the reply is picked up
+  when its chat is next opened in the same browser. A notice says which
+  chat. This works for a new reply, a regenerate and a continue; not yet
+  for a new swipe or in group chats.
+- The Stop button still stops the reply for real. Reloading or closing
+  the page yourself while a reply is streaming stops it too: SillyTavern
+  does that itself, as it always has. A reply that isn't streamed carries
+  on through a reload and is picked up when its chat is opened.
+- A finished reply waits up to 12 hours. Waiting replies are kept in
+  memory only: nothing is written to disk, and restarting SillyTavern
+  forgets them.
+- A reply is never asked of the model twice behind your back. If the
+  connection is so bad that the page can't tell whether a reply started,
+  SillyTavern shows its usual connection error instead of sending again.
+- While a reply is being written the screen is kept awake, where the
+  browser allows it (https pages, or SillyTavern on the same device), so
+  the phone doesn't lock by itself halfway.
+- Both parts have a switch in Settings. Without the server part, or
+  switched off, SillyTavern sends replies exactly as it always has.
+- If you copied the file: after an update, Settings says so when the two
+  parts no longer match. Copy the file again and restart SillyTavern.
+
 ## Development
 
 No build step. Tests use Node 20 or newer:
 
     npm test
+
+To also try replies that keep going in a real SillyTavern (it is started
+on a spare port with a throwaway data folder, and a stand-in for the
+model), point the same command at a SillyTavern folder that has its
+dependencies installed:
+
+    DWE_SILLYTAVERN=/path/to/SillyTavern npm test
 
 The browser tests run when Playwright is installed. One test plays a chapter
 inside a real SillyTavern with a stand-in model; it runs when `DWE_ST_DIR`
