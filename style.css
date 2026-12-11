@@ -1,3 +1,5 @@
+@import url("chapter.css");    /* the chapter view; must stay the first line */
+
 /* Dooms World Engine. Every class starts with dwe-. Colours follow the
    SillyTavern theme where it sets them. */
 

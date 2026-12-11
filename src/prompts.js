@@ -2,11 +2,17 @@
  * The one prompt registry. Every piece of text Dooms World Engine adds to
  * a prompt is an entry here, with a key, a label and where it goes, so
  * one place writes them all, one place clears them all, and an inspector
- * can list them. Pure: entries build text from the chapter in play.
+ * can list them. Pure: entries build text from the chapter in play
+ * ({ world, campaign, story, chapter, players, marking, present }; see
+ * src/play.js).
  *
  * `where`: 'prompt' (with the character card, before the chat) or 'chat'
  * (inside the chat history at `depth` messages from the end).
  */
+
+import { EXPRESSION_LABELS } from './library.js';
+import { SAY_TAG, SAY_NAME, SAY_MOOD } from './speech.js';
+import { colorOf } from './cast.js';
 
 const lines = (...parts) => parts.filter(p => p && String(p).trim()).join('\n');
 
@@ -22,6 +28,31 @@ function playersBlock(players) {
         const head = p.pronouns ? `${p.name} (${p.pronouns})` : p.name;
         return `- ${head}${p.description ? `: ${p.description.replace(/\n+/g, ' ')}` : ''}`;
     }));
+}
+
+/**
+ * How the narrator marks who is speaking: by name (the usual way) or by
+ * colour alone. src/speech.js reads what this asks for, both ways.
+ */
+function speechRules({ marking, players = [], present = [] }) {
+    if (marking === 'colours') {
+        const taken = [...players, ...present.filter(c => !players.some(p => p.id === c.id))].filter(c => c.name).map(c => `- ${c.name}: ${colorOf(c)}`);
+        return lines(
+            'Mark who is speaking with colour. Wrap every line a character says aloud, quotation marks included, in a font tag with that speaker\'s colour:',
+            '<font color=#5f9ea0>"You\'re late."</font>',
+            taken.length ? 'A speaker keeps one colour for the whole story. These colours are taken:' : 'A speaker keeps one colour for the whole story.',
+            ...taken,
+            'Give anyone else a colour of their own, easy to tell from the others, and keep it for them.',
+            'Narration, actions and thoughts stay outside the tags.',
+        );
+    }
+    return lines(
+        `Mark who is speaking. Put every line a character says aloud, quotation marks included, inside a ${SAY_TAG} tag that names the speaker and gives their mood:`,
+        `<${SAY_TAG} ${SAY_NAME}="Mara" ${SAY_MOOD}="amusement">"You're late."</${SAY_TAG}>`,
+        `- ${SAY_NAME}: the character's name, spelled the same way every time. For someone not named yet, use what the narration calls them, such as "Guard".`,
+        `- ${SAY_MOOD}: one word from this list: ${EXPRESSION_LABELS.join(', ')}.`,
+        `- Narration, actions and thoughts stay outside the tags. One tag holds one speaker's words: close it when the narration cuts in or someone else speaks.`,
+    );
 }
 
 export const REGISTRY = Object.freeze([
@@ -40,6 +71,13 @@ export const REGISTRY = Object.freeze([
             '',
             playersBlock(players),
         ).replace(/\n{3,}/g, '\n\n').trim(),
+    },
+    {
+        key: 'dwe-speech',
+        label: 'Who is speaking',
+        where: 'prompt',
+        depth: 0,
+        build: (play) => speechRules(play),
     },
 ]);
 

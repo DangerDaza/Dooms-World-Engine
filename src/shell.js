@@ -15,6 +15,7 @@ const KEEP_IDS = new Set(['toast-container']);
 export function makeShell(doc = document) {
     let root = null;
     let onClose = null;
+    let onEscape = null;
     let open = false;
 
     const onKey = (e) => {
@@ -22,6 +23,7 @@ export function makeShell(doc = document) {
         if (doc.querySelector('dialog[open]')) return;    // a SillyTavern popup is up: Escape is for it
         if (e.target && e.target.closest && e.target.closest('.dwe-add-form, .dwe-sheet')) return;    // Escape in a form is the form's (app.js), never a lost draft
         e.preventDefault();
+        if (onEscape && onEscape()) return;    // the screen that is up had something nearer to undo
         hide();
     };
 
@@ -72,5 +74,7 @@ export function makeShell(doc = document) {
         isOpen: () => open,
         root: () => root,
         onClose(fn) { onClose = fn; },
+        /** fn() is asked first when Escape is pressed; true means it dealt with it and the view stays open. */
+        onEscape(fn) { onEscape = fn; },
     };
 }
