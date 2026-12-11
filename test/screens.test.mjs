@@ -56,11 +56,11 @@ test('a missing campaign or story falls back one level with a note', () => {
 });
 
 test('add, rename and delete-confirm states render their forms', () => {
-    const { w, c } = build();
-    const r = { level: 'world', worldId: w.id };
+    const { w, c, s } = build();
+    const r = { level: 'campaign', worldId: w.id, campaignId: c.id };    // a world's campaigns are cards with a form of their own: test/campaigns.test.mjs
     assert.match(renderScreen(r, { world: w, ui: { adding: true } }), /data-action="add-save"/);
-    assert.match(renderScreen(r, { world: w, ui: { renaming: c.id } }), /value="Escrow"/);
-    assert.match(renderScreen(r, { world: w, ui: { confirming: c.id } }), /Delete "Escrow" and everything in it\?/);
+    assert.match(renderScreen(r, { world: w, ui: { renaming: s.id } }), /value="Jack"/);
+    assert.match(renderScreen(r, { world: w, ui: { confirming: s.id } }), /Delete "Jack" and everything in it\?/);
 });
 
 test('each level shows its description, or offers to add one', () => {
