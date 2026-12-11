@@ -73,7 +73,7 @@ async function startSillyTavern() {
         assert.match(out, /\[Dooms World Engine\] server plugin ready/, 'SillyTavern loaded the plugin');
         const ext = path.join(home, 'data', 'default-user', 'extensions', 'Dooms-World-Engine');
         await mkdir(ext, { recursive: true });
-        for (const name of ['index.js', 'manifest.json', 'style.css', 'chapter.css', 'src']) await cp(path.join(ROOT, name), path.join(ext, name), { recursive: true });
+        for (const name of ['index.js', 'manifest.json', 'style.css', 'theme.css', 'chapter.css', 'src']) await cp(path.join(ROOT, name), path.join(ext, name), { recursive: true });
     } catch (err) { await stop(); throw err; }
     return { port, stop, output: () => out };
 }

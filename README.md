@@ -50,6 +50,10 @@ Dooms World Engine decides how you find and enter a chat.
   below installed, a reply carries on being written on the SillyTavern
   computer when the page goes away, and is waiting when you come back.
   Settings (the last tab) shows whether it is working.
+- The look: a dark theme of its own on every screen, phone and desktop,
+  that no longer changes with SillyTavern's theme (only the text size
+  follows SillyTavern's setting). Every colour is a variable in
+  `theme.css`, so further themes can be added later as one block each.
 
 ## Install
 

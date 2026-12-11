@@ -57,9 +57,12 @@ function tabs(here) {
     return `<nav class="dwe-tabs" aria-label="Sections">${tab('worlds', 'Worlds')}${tab('characters', 'Characters')}${tab('lorebooks', 'Lorebooks')}${tab('settings', 'Settings')}</nav>`;
 }
 
+/** The little world and the name at the start of the top bar; pressing it goes to Worlds. */
+const BRAND = `<button type="button" class="dwe-brand" data-action="go" data-route="${esc(JSON.stringify({ level: 'worlds' }))}" title="All worlds"><span class="dwe-brand-mark" aria-hidden="true"></span><span class="dwe-brand-name">Dooms World Engine</span></button>`;
+
 function header(title, sub, crumbHtml) {
     return `<header class="dwe-head">
-        <div class="dwe-head-row">${crumbHtml}<button type="button" class="dwe-close" data-action="close" title="Back to SillyTavern (Esc)" aria-label="Back to SillyTavern">✕</button></div>
+        <div class="dwe-head-row">${BRAND}${crumbHtml}<button type="button" class="dwe-close" data-action="close" title="Back to SillyTavern (Esc)" aria-label="Back to SillyTavern">✕</button></div>
         <h1 class="dwe-title">${esc(title)}</h1>${sub ? `<p class="dwe-sub">${esc(sub)}</p>` : ''}
     </header>`;
 }
