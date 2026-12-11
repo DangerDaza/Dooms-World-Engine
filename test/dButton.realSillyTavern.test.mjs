@@ -47,7 +47,7 @@ test('the D button in a real SillyTavern', { skip, timeout: 600000 }, async (t) 
             await shot(page, 'st-desktop');
 
             await page.click(D);
-            assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#dwe-d .dwe-d-item')].map(b => b.textContent)), ['Open Dooms World Engine', 'Settings']);
+            assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#dwe-d .dwe-d-item')].map(b => b.textContent)), ['Open Dooms World Engine', 'Workshop', 'Settings']);
             assert.deepEqual((await look(page)).item, { shadow: 'none', border: '0px' });
             await shot(page, 'st-desktop-menu');
 

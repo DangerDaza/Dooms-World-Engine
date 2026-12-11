@@ -5,25 +5,57 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_PLACE, menuFor, menuHtml, normalizePlace, normalizePrefs, placeAt } from '../src/dButton.js';
+import { DEFAULT_PLACE, LEADS_TO, backAfter, menuFor, menuHtml, normalizePlace, normalizePrefs, placeAt, placeOf } from '../src/dButton.js';
 import { renderSettings } from '../src/settingsScreens.js';
 import { makeSettings } from '../src/settings.js';
 
 const labels = (state) => menuFor(state).map(item => `${item.do}: ${item.label}`);
 
-test('the D button\'s menu: the way in from SillyTavern, Settings from inside, and the way back', () => {
-    assert.deepEqual(labels({ open: false }), ['open: Open Dooms World Engine', 'settings: Settings']);
-    assert.deepEqual(labels({ open: false, level: 'settings', cameFrom: { level: 'chapter' } }), ['open: Open Dooms World Engine', 'settings: Settings'], 'closed is closed, wherever it was left');
+test('the D button\'s menu: the way in from SillyTavern, the Workshop and Settings from anywhere, and the way back', () => {
+    assert.deepEqual(labels({ open: false }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings']);
+    assert.deepEqual(labels({ open: false, level: 'settings', cameFrom: { level: 'chapter' } }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings'], 'closed is closed, wherever it was left');
 
-    assert.deepEqual(labels({ open: true, level: 'worlds' }), ['settings: Settings', 'close: Back to SillyTavern']);
-    assert.deepEqual(labels({ open: true, level: 'chapter' }), ['settings: Settings', 'close: Back to SillyTavern']);
+    assert.deepEqual(labels({ open: true, level: 'worlds' }), ['workshop: Workshop', 'settings: Settings', 'close: Back to SillyTavern']);
+    assert.deepEqual(labels({ open: true, level: 'chapter' }), ['workshop: Workshop', 'settings: Settings', 'close: Back to SillyTavern']);
+    assert.deepEqual(labels({ open: true, level: 'lorebook' }), ['workshop: Workshop', 'settings: Settings', 'close: Back to SillyTavern']);
+    assert.deepEqual(labels({ open: true, level: 'chapter', cameFrom: { level: 'story' } }), ['workshop: Workshop', 'settings: Settings', 'close: Back to SillyTavern'], 'no way back is offered from a screen the button did not lead to');
 
-    // on Settings there is no "Settings" to offer; the way back is offered when the button brought them here
-    assert.deepEqual(labels({ open: true, level: 'settings' }), ['close: Back to SillyTavern']);
-    assert.deepEqual(labels({ open: true, level: 'settings', cameFrom: { level: 'chapter', chapterId: 'ch_1' } }), ['back: Back to the chapter', 'close: Back to SillyTavern']);
+    // where they already are is not offered; the way back is, when the button brought them here
+    assert.deepEqual(labels({ open: true, level: 'settings' }), ['workshop: Workshop', 'close: Back to SillyTavern']);
+    assert.deepEqual(labels({ open: true, level: 'settings', cameFrom: { level: 'chapter', chapterId: 'ch_1' } }), ['back: Back to the chapter', 'workshop: Workshop', 'close: Back to SillyTavern']);
+    for (const level of ['characters', 'character', 'stats', 'import']) {
+        assert.deepEqual(labels({ open: true, level }), ['settings: Settings', 'close: Back to SillyTavern'], `${level} is a Workshop screen`);
+        assert.deepEqual(labels({ open: true, level, cameFrom: { level: 'chapter' } }), ['back: Back to the chapter', 'settings: Settings', 'close: Back to SillyTavern']);
+    }
     for (const [level, label] of [['story', 'Back to the story'], ['campaign', 'Back to the campaign'], ['world', 'Back to the world'], ['character', 'Back to the character'], ['lorebook', 'Back to where you were'], ['worlds', 'Back to where you were']]) {
         assert.equal(menuFor({ open: true, level: 'settings', cameFrom: { level } })[0].label, label);
     }
+});
+
+test('the D button leads to the Workshop\'s front page and to Settings, and knows which screens are which', () => {
+    assert.deepEqual(LEADS_TO, { workshop: { level: 'characters' }, settings: { level: 'settings' } });
+    assert.deepEqual(['settings', 'characters', 'character', 'stats', 'import'].map(placeOf), ['settings', 'workshop', 'workshop', 'workshop', 'workshop']);
+    assert.deepEqual(['worlds', 'world', 'campaign', 'story', 'chapter', 'lorebooks', 'lorebook', '', undefined].map(placeOf), ['', '', '', '', '', '', '', '', '']);
+});
+
+test('where "back" leads after the D button has taken them somewhere', () => {
+    const chapter = { level: 'chapter', worldId: 'w_1', chapterId: 'ch_1' };
+    const sheet = { level: 'character', characterId: 'char_1' };
+    assert.equal(backAfter(null, null), null, 'from SillyTavern\'s screen there is nowhere in the app to go back to');
+    assert.equal(backAfter(null, chapter), null, 'and what was remembered before no longer counts');
+    assert.equal(backAfter(chapter, null), chapter);
+    assert.equal(backAfter({ level: 'world', worldId: 'w_1' }, chapter).level, 'world', 'a new start replaces an old one');
+
+    // from one of the menu's places to the other, back is still where they first were
+    assert.equal(backAfter({ level: 'settings' }, chapter), chapter);
+    assert.equal(backAfter({ level: 'characters' }, chapter), chapter);
+    assert.equal(backAfter(sheet, chapter), chapter);
+
+    // with nothing remembered: a character's sheet is worth going back to; the two places the menu offers anyway are not
+    assert.equal(backAfter(sheet, null), sheet);
+    assert.equal(backAfter({ level: 'stats' }, null).level, 'stats');
+    assert.equal(backAfter({ level: 'settings' }, null), null);
+    assert.equal(backAfter({ level: 'characters' }, null), null);
 });
 
 test('the D button\'s menu is markup with nothing unescaped in it', () => {
@@ -68,7 +100,7 @@ const repliesView = { keep: { on: true, state: 'ready' }, awake: { on: true, sup
 test('the Settings screen has the D button\'s switch, and says how to get in without it', () => {
     const on = renderSettings({ replies: repliesView, checking: false, setup: null, dButton: { on: true, side: 'right' } }, parts);
     assert.match(on, /<h2 class="dwe-h2">The D button<\/h2>/);
-    assert.match(on, /On\. A small D floats at the edge of the screen, here and over SillyTavern\./);
+    assert.match(on, /On\. A small D floats at the edge of the screen, here and over SillyTavern\. Tap it to open Dooms World Engine, the Workshop or these settings\./);
     assert.match(on, /Drag it up or down to move it\. It stays where you leave it on this device\./);
     assert.match(on, /data-action="d-toggle">Switch off</);
     assert.match(on, /data-action="d-side">Move it to the left edge</, 'the other edge is a button, not only a drag');

@@ -1,7 +1,7 @@
 /**
- * The D button: a small round D at the edge of the screen, over
- * SillyTavern's own screen and over Dooms World Engine. Tapping it opens a
- * short menu: open the app, Settings, back to where you were, back to
+ * The D button: a small D at the edge of the screen, over SillyTavern's own
+ * screen and over Dooms World Engine. Tapping it opens a short menu: open
+ * the app, the Workshop, Settings, back to where you were, back to
  * SillyTavern. It can be dragged along either edge and stays where it was
  * left, on this device.
  *
@@ -47,6 +47,20 @@ export function placeAt(box, room) {
     };
 }
 
+/** Where the menu leads: the Workshop is the Characters screens, and opens on their list. */
+export const LEADS_TO = Object.freeze({
+    workshop: Object.freeze({ level: 'characters' }),
+    settings: Object.freeze({ level: 'settings' }),
+});
+
+const WORKSHOP_LEVELS = ['characters', 'character', 'stats', 'import'];
+
+/** Which of the menu's places a screen belongs to: 'workshop', 'settings', or '' for the rest of the app. */
+export function placeOf(level) {
+    if (level === 'settings') return 'settings';
+    return WORKSHOP_LEVELS.includes(level) ? 'workshop' : '';
+}
+
 const BACK_TO = {
     chapter: 'Back to the chapter',
     story: 'Back to the story',
@@ -60,16 +74,30 @@ const BACK_TO = {
  * @param {object} now
  * @param {boolean} now.open          whether Dooms World Engine is up
  * @param {string} now.level          the screen it is on (a route's level)
- * @param {object|null} now.cameFrom  the route Settings was opened from, when the button opened it from inside the app
- * @returns {{ do: 'open'|'settings'|'back'|'close', label: string }[]}
+ * @param {object|null} now.cameFrom  the route the button led away from, when it took them to the Workshop or Settings from inside the app
+ * @returns {{ do: 'open'|'workshop'|'settings'|'back'|'close', label: string }[]}
  */
 export function menuFor({ open, level = '', cameFrom = null }) {
-    if (!open) return [{ do: 'open', label: 'Open Dooms World Engine' }, { do: 'settings', label: 'Settings' }];
+    const here = open ? placeOf(level) : '';
     const items = [];
-    if (level !== 'settings') items.push({ do: 'settings', label: 'Settings' });
-    else if (cameFrom) items.push({ do: 'back', label: BACK_TO[cameFrom.level] || 'Back to where you were' });
-    items.push({ do: 'close', label: 'Back to SillyTavern' });
+    if (!open) items.push({ do: 'open', label: 'Open Dooms World Engine' });
+    if (here && cameFrom) items.push({ do: 'back', label: BACK_TO[cameFrom.level] || 'Back to where you were' });
+    if (here !== 'workshop') items.push({ do: 'workshop', label: 'Workshop' });
+    if (here !== 'settings') items.push({ do: 'settings', label: 'Settings' });
+    if (open) items.push({ do: 'close', label: 'Back to SillyTavern' });
     return items;
+}
+
+/**
+ * Where "back" should lead once the button has taken them from `from` to the Workshop or Settings.
+ * @param {object|null} from      the screen they were on, or null when the app was not up
+ * @param {object|null} cameFrom  what "back" led to before
+ */
+export function backAfter(from, cameFrom) {
+    if (!from) return null;                           // from SillyTavern's screen: "Back to SillyTavern" is the way back
+    if (!placeOf(from.level)) return from;            // from a world, a story, a chapter: that is where back goes
+    if (cameFrom) return cameFrom;                    // from one of the menu's places to the other: back is still the first place
+    return from.level === 'settings' || from.level === 'characters' ? null : from;    // from deep in the Workshop; its front page and Settings are in the menu already
 }
 
 export function menuHtml(items) {
@@ -97,7 +125,7 @@ export function makeDButton({ doc, win, prefs, place, host, log = console }) {
     let button = null;
     let menu = null;
     let spot = normalizePlace(place.get());
-    let cameFrom = null;     // the route the button opened Settings from, so the menu can offer the way back
+    let cameFrom = null;     // the route the button led away from, so the menu can offer the way back
     let drag = null;         // a press on the button: { id, x0, y0, dx, dy, moved, at }
     let skipClick = false;   // the click that ends a drag is not a tap
 
@@ -136,7 +164,7 @@ export function makeDButton({ doc, win, prefs, place, host, log = console }) {
     function openMenu(byKeyboard) {
         const open = host.isOpen();
         const level = (host.route() || {}).level || '';
-        if (!open || level !== 'settings') cameFrom = null;    // they have moved on since: there is nothing to go back to
+        if (!open || !placeOf(level)) cameFrom = null;    // they have moved on since: there is nothing to go back to
         menu.innerHTML = menuHtml(menuFor({ open, level, cameFrom }));
         const box = button.getBoundingClientRect();
         wrap.dataset.drop = box.top + box.height / 2 > win.innerHeight / 2 ? 'up' : 'down';    // towards the middle of the screen, where there is room
@@ -150,10 +178,9 @@ export function makeDButton({ doc, win, prefs, place, host, log = console }) {
         closeMenu();
         if (what === 'open') {
             host.open();
-        } else if (what === 'settings') {
-            const from = host.isOpen() ? host.route() : null;
-            cameFrom = from && from.level !== 'settings' ? from : null;
-            run(host.go({ level: 'settings' }));    // before it is shown, so the screen it was left on doesn't flash by
+        } else if (what === 'workshop' || what === 'settings') {
+            cameFrom = backAfter(host.isOpen() ? host.route() : null, cameFrom);
+            run(host.go({ ...LEADS_TO[what] }));    // before it is shown, so the screen it was left on doesn't flash by
             if (!host.isOpen()) host.open();
         } else if (what === 'back') {
             const to = cameFrom;

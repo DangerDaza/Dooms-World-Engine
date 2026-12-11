@@ -50,7 +50,7 @@ async function carry(page, x, y) {
     await page.mouse.up();
 }
 
-test('the D button: from SillyTavern\'s screen it opens the app or goes straight to Settings', { skip }, async () => {
+test('the D button: from SillyTavern\'s screen it opens the app, or goes straight to the Workshop or Settings', { skip }, async () => {
     const t = await open();
     const { page } = t;
     try {
@@ -59,7 +59,7 @@ test('the D button: from SillyTavern\'s screen it opens the app or goes straight
         assert.equal(await menuUp(page), false);
 
         await page.click(D);
-        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Settings']);
+        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Workshop', 'Settings']);
         assert.equal(await page.getAttribute(D, 'aria-expanded'), 'true');
 
         // a press anywhere else puts the menu away, and so does a second press on the button
@@ -91,7 +91,7 @@ test('the D button: from SillyTavern\'s screen it opens the app or goes straight
 
         // it came from SillyTavern, so there is nowhere in the app to go back to
         await page.click(D);
-        assert.deepEqual(await offered(page), ['Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Workshop', 'Back to SillyTavern']);
 
         // Escape puts the menu away and leaves the app up; the next Escape is the app's own
         await page.keyboard.press('Escape');
@@ -109,21 +109,34 @@ test('the D button: from SillyTavern\'s screen it opens the app or goes straight
         assert.equal(await page.textContent('#dwe-root .dwe-title'), 'Settings');
         await page.click('#dwe-root .dwe-tab:has-text("Worlds")');
         await page.click(D);
-        assert.deepEqual(await offered(page), ['Settings', 'Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Workshop', 'Settings', 'Back to SillyTavern']);
         await pick(page, 'Back to SillyTavern');
         assert.equal(await appUp(page), false);
         assert.equal(await page.isVisible('#sheld'), true);
         assert.equal(await page.isVisible(D), true);
+
+        // straight to the Workshop: the app comes up on the Characters screen, which says that is what it is
+        await page.click(D);
+        await pick(page, 'Workshop');
+        await page.waitForSelector('#dwe-root .dwe-title');
+        assert.equal(await page.textContent('#dwe-root .dwe-title'), 'Characters');
+        assert.match(await page.textContent('#dwe-root .dwe-sub'), /^The Workshop: /);
+        await page.waitForSelector('#dwe-root .dwe-item-open:has-text("Mara")');
+        await page.click(D);
+        assert.deepEqual(await offered(page), ['Settings', 'Back to SillyTavern']);
+        await pick(page, 'Back to SillyTavern');
 
         // by keyboard: Enter opens the menu on its first choice, the arrows walk it
         await page.focus(D);
         await page.keyboard.press('Enter');
         assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Open Dooms World Engine');
         await page.keyboard.press('ArrowDown');
-        assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Settings');
+        assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Workshop');
+        await page.keyboard.press('ArrowDown');
         await page.keyboard.press('ArrowDown');
         assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Open Dooms World Engine');
         await page.keyboard.press('ArrowUp');
+        assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Settings');
         await page.keyboard.press('Enter');
         await page.waitForSelector('#dwe-root .dwe-title');
         assert.equal(await page.textContent('#dwe-root .dwe-title'), 'Settings');
@@ -131,7 +144,7 @@ test('the D button: from SillyTavern\'s screen it opens the app or goes straight
     } finally { await t.close(); }
 });
 
-test('the D button: Settings from inside a chapter, and back to the chapter while its reply is still being written', { skip }, async () => {
+test('the D button: Settings and the Workshop from inside a chapter, and back to the chapter while its reply is still being written', { skip }, async () => {
     const t = await open();
     const { page } = t;
     try {
@@ -140,20 +153,29 @@ test('the D button: Settings from inside a chapter, and back to the chapter whil
         await page.evaluate(() => { window.opens = 0; const real = stctx.openCharacterChat; stctx.openCharacterChat = async (...a) => { window.opens++; return real(...a); }; });
 
         // a slow reply is on its way
-        await page.evaluate((reply) => { replies.push(reply); pace.ms = 40; pace.chars = 3; }, REPLY);
+        await page.evaluate((reply) => { replies.push(reply); pace.ms = 50; pace.chars = 2; }, REPLY);    // some five seconds of writing
         await page.fill('.dwe-ch-box', 'I shake the rain off.');
         await page.click('.dwe-ch-send');
         await page.waitForFunction(() => document.body.dataset.generating === 'true' && document.querySelectorAll('.dwe-ch-messages > .dwe-msg').length >= 3);
 
         await page.click(D);
-        assert.deepEqual(await offered(page), ['Settings', 'Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Workshop', 'Settings', 'Back to SillyTavern']);
         await pick(page, 'Settings');
         await page.waitForSelector('#dwe-root .dwe-title');
         assert.equal(await page.textContent('#dwe-root .dwe-title'), 'Settings');
         assert.equal(await page.locator('.dwe-chapter').count(), 0);
 
+        // on to the Workshop from there: the way back is still to the chapter
         await page.click(D);
-        assert.deepEqual(await offered(page), ['Back to the chapter', 'Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Back to the chapter', 'Workshop', 'Back to SillyTavern']);
+        await pick(page, 'Workshop');
+        await page.waitForSelector('#dwe-root .dwe-item-open:has-text("Mara")');
+        assert.equal(await page.textContent('#dwe-root .dwe-title'), 'Characters');
+        await page.click('#dwe-root .dwe-item-open:has-text("Mara")');
+        await page.waitForSelector('#dwe-root form.dwe-sheet');
+
+        await page.click(D);
+        assert.deepEqual(await offered(page), ['Back to the chapter', 'Settings', 'Back to SillyTavern']);
         await pick(page, 'Back to the chapter');
         await page.waitForSelector('.dwe-chapter');
         assert.equal(await page.textContent('.dwe-ch-title'), 'The deal');
@@ -170,13 +192,26 @@ test('the D button: Settings from inside a chapter, and back to the chapter whil
         await pick(page, 'Settings');
         await page.click('#dwe-root .dwe-tab:has-text("Worlds")');
         await page.click(D);
-        assert.deepEqual(await offered(page), ['Settings', 'Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Workshop', 'Settings', 'Back to SillyTavern']);
         await pick(page, 'Settings');
         await page.click(D);
-        assert.deepEqual(await offered(page), ['Back to where you were', 'Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Back to where you were', 'Workshop', 'Back to SillyTavern']);
         await pick(page, 'Back to where you were');
         await page.waitForSelector('#dwe-root .dwe-title');
         assert.equal(await page.textContent('#dwe-root .dwe-title'), 'Worlds');
+
+        // from a character's sheet to Settings, and back to the sheet
+        await page.click('#dwe-root .dwe-tab:has-text("Characters")');
+        await page.click('#dwe-root .dwe-item-open:has-text("Jack")');
+        await page.waitForSelector('#dwe-root form.dwe-sheet');
+        await page.click(D);
+        assert.deepEqual(await offered(page), ['Settings', 'Back to SillyTavern']);
+        await pick(page, 'Settings');
+        await page.click(D);
+        assert.deepEqual(await offered(page), ['Back to the character', 'Workshop', 'Back to SillyTavern']);
+        await pick(page, 'Back to the character');
+        await page.waitForSelector('#dwe-root form.dwe-sheet');
+        assert.equal(await page.textContent('#dwe-root .dwe-title'), 'Jack');
         assert.deepEqual(t.errors, []);
     } finally { await t.close(); }
 });
@@ -205,7 +240,7 @@ test('the D button: dragged to where it is wanted it stays there, and Settings s
 
         // a tap still works after a drag, and the menu opens towards the middle of the screen
         await page.click(D);
-        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Settings']);
+        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Workshop', 'Settings']);
         const menu = await box(page, '#dwe-d .dwe-d-menu');
         assert.ok(menu.left >= left.right && menu.bottom <= left.bottom + 1 && menu.top >= 0, 'beside the button, growing upwards');
         await page.keyboard.press('Escape');
@@ -284,7 +319,7 @@ test('the D button: on a phone it is a slim tab on the edge, clear of the app\'s
 
         // a tap opens the menu, and all of it is on the screen
         await page.tap(D);
-        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Settings']);
+        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Workshop', 'Settings']);
         const menu = await box(page, '#dwe-d .dwe-d-menu');
         assert.ok(menu.left >= 0 && menu.right <= face.left && menu.bottom <= 760, 'beside the tab, on the screen');
         await page.tap('#dwe-d .dwe-d-item:has-text("Settings")');
@@ -308,7 +343,7 @@ test('the D button: on a phone it is a slim tab on the edge, clear of the app\'s
         const turned = await box(page, '#dwe-d .dwe-d-face');
         assert.equal(Math.round(turned.left), 0);
         await page.tap(D);
-        assert.deepEqual(await offered(page), ['Settings', 'Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Workshop', 'Settings', 'Back to SillyTavern']);
         const other = await box(page, '#dwe-d .dwe-d-menu');
         assert.ok(other.left >= turned.right && other.right <= 390);
         await page.tap('#dwe-d .dwe-d-item:has-text("Settings")');

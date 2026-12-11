@@ -94,7 +94,7 @@ function awakeBlock({ on, supported }) {
 /** The D button (src/dButton.js): on or off, and which edge it is on. How far down it sits is set by dragging it. */
 function dButtonBlock({ on, side }) {
     const status = on
-        ? 'On. A small D floats at the edge of the screen, here and over SillyTavern. Tap it to open Dooms World Engine or these settings. Drag it up or down to move it. It stays where you leave it on this device.'
+        ? 'On. A small D floats at the edge of the screen, here and over SillyTavern. Tap it to open Dooms World Engine, the Workshop or these settings. Drag it up or down to move it. It stays where you leave it on this device.'
         : 'Switched off. Dooms World Engine still opens from the wand menu beside SillyTavern\'s message box, and Settings is the last tab on the top screens.';
     const across = on ? `<button type="button" class="dwe-btn" data-action="d-side">Move it to the ${side === 'left' ? 'right' : 'left'} edge</button>` : '';
     return `<section class="dwe-setting">

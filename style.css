@@ -329,7 +329,8 @@ body.dwe-open #dwe-d { z-index: 3010; }    /* over the app */
 .dwe-d-button { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; margin: 0; padding: 0; background: none; border: 0; color: var(--dwe-accent); font: inherit; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .dwe-d-button:focus-visible { outline: none; }
 .dwe-d-face { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: var(--dwe-raised); border: 1.5px solid var(--dwe-accent); border-radius: 50%; box-shadow: var(--dwe-shadow); font-size: 17px; font-weight: 800; line-height: 1; opacity: 0.65; transition: opacity 0.15s; }
-.dwe-d-button:hover .dwe-d-face, .dwe-d-button:focus-visible .dwe-d-face, #dwe-d[data-open] .dwe-d-face, #dwe-d[data-dragging] .dwe-d-face { opacity: 1; }
+.dwe-d-button:focus-visible .dwe-d-face, #dwe-d[data-open] .dwe-d-face, #dwe-d[data-dragging] .dwe-d-face { opacity: 1; }
+@media (hover: hover) { .dwe-d-button:hover .dwe-d-face { opacity: 1; } }    /* only where a pointer can hover: on a touch screen it would stay lit after a tap */
 .dwe-d-button:focus-visible .dwe-d-face { outline: 2px solid var(--dwe-accent); outline-offset: 2px; }
 #dwe-d[data-dragging] .dwe-d-button { cursor: grabbing; }
 .dwe-d-menu { position: absolute; top: 0; display: grid; gap: 2px; width: max-content; min-width: 190px; max-width: calc(100vw - var(--dwe-d-face) - var(--dwe-d-gap) - 24px); padding: 6px; background: var(--dwe-surface); border: 1px solid var(--dwe-line-strong); border-radius: var(--dwe-radius); box-shadow: var(--dwe-shadow); }
