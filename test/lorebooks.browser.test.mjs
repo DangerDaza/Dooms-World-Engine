@@ -69,6 +69,7 @@ const PAGE = `<!DOCTYPE html><html><head><link rel="stylesheet" href="/ext/style
     eventTypes: Object.assign({ CHAT_CHANGED: 'chat_id_changed', GENERATION_STARTED: 'generation_started' }, old ? {} : { WORLDINFO_ENTRIES_LOADED: 'worldinfo_entries_loaded' }),
     eventSource: {
       on(t, fn) { (listeners[t] = listeners[t] || []).push(fn); },
+      removeListener(t, fn) { listeners[t] = (listeners[t] || []).filter(f => f !== fn); },
       async emit(t, ...a) { for (const fn of listeners[t] || []) await fn(...a); },
     },
   };
@@ -262,8 +263,7 @@ test('lorebooks: make a book and an entry, import from SillyTavern, link, and a 
         await page.waitForSelector('form[data-action=chapter-start]');
         await page.fill('input[name=title]', 'Last orders');
         await page.click('text=Start chapter');
-        await page.waitForSelector('#dwe-root', { state: 'detached' });
-        await page.waitForSelector('#dwe-back:not([hidden])');
+        await page.waitForSelector('.dwe-chapter');    // the chapter opens in the chapter view (src/chapterView.js)
         const lists = await page.evaluate(() => gatherLore());
         assert.deepEqual(lists.chatLore.map(e => [e.world, e.comment, e.constant]), [
             ['Eld Lore (Dooms World Engine)', 'The Eld', false],
@@ -282,7 +282,7 @@ test('lorebooks: make a book and an entry, import from SillyTavern, link, and a 
         assert.deepEqual(doubled.chatLore.map(e => e.comment), ['No gods', 'Roxy']);
 
         // Unlink in the app and the very next reply follows
-        await page.click('#dwe-back');
+        await page.click('.dwe-ch-back');    // from the chapter back to its story
         await page.waitForSelector('.dwe-chip:has-text("House rules")');
         await page.click('text=Choose lorebooks');
         await page.uncheck('label.dwe-check:has-text("House rules") input');

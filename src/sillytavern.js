@@ -7,6 +7,7 @@
 
 import { STAGE_FILE, STAGE_AVATAR, STAGE_NAME, chatLines, refOfMetadata } from './chapters.js';
 import { buildPrompts, REGISTRY } from './prompts.js';
+import { makeStChat } from './stChat.js';
 
 const POSITION = { prompt: 0, chat: 1 };    // SillyTavern's extension_prompt_types IN_PROMPT, IN_CHAT
 const ROLE_SYSTEM = 0;
@@ -55,6 +56,8 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
     return {
         ensureStage,
         setUserName,
+        /** The open chat's messages and what a player does to them (src/stChat.js). */
+        chat: makeStChat(ctx, { log }),
         userName: () => ctx().name1,
 
         /** Writes a new chapter's chat file on the stage card. */

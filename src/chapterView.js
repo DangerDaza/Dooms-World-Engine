@@ -1,0 +1,515 @@
+/**
+ * The chapter view on the page: SillyTavern's chat drawn as Cast Chat
+ * (narration and each speaker's lines) and kept in step with it, and the
+ * message box.
+ *
+ * How it stays light:
+ * - It draws from SillyTavern's own list of messages and keeps no copy of
+ *   their text beyond what is on the page.
+ * - While a reply is being written it looks at the newest message once a
+ *   frame, and replaces only the block of it that changed. Nothing else on
+ *   the page is touched.
+ * - Any other change (a message sent, deleted, edited, swiped) is one pass
+ *   over the drawn messages that rewrites only those that differ.
+ * - Only the latest messages are drawn; "Show earlier" adds more, and a long
+ *   sitting lets the oldest go again.
+ * - It never moves the page while a finger is on it, and follows new text
+ *   only while the reader is at the bottom.
+ * - Off the page (another screen, or the app closed) it listens to nothing.
+ */
+
+import { chapterFrame, messageHtml, editHtml, partsOf, footHtml, kindOf, ownLook, thoughtsOf, versionsOf, sendingHtml, shownText, LOOKS, normalizeLook } from './chapterScreens.js';
+import { makeCast } from './cast.js';
+
+export const PAGE = 30;      // messages drawn on entering, and more with each "Show earlier"
+export const MOST = 150;     // past this many drawn, the oldest are let go while the newest are being read
+export const KEEP = 60;
+const NEAR = 8;              // this close to the bottom, in pixels, counts as reading the newest
+const RECAST_EVERY = 30;     // frames between looks at who a streaming reply has named (colour marking only)
+
+const NOT_CONNECTED = 'SillyTavern isn\'t connected to a model, so nobody can reply. Close this view with ✕, connect under the plug icon, then come back. Your message is still in the box.';
+const NOT_TAKEN = 'SillyTavern didn\'t take the message, so nothing was sent. It is back in the box. SillyTavern\'s own notice says why.';
+const BUSY = 'Wait for the reply to finish, or press Stop, before changing a message.';
+
+const blankUi = () => ({ editing: -1, confirming: -1, open: -1 });
+
+/**
+ * @param {object} deps
+ * @param {object} deps.st    src/sillytavern.js (its `chat` is the open chat)
+ * @param {object} deps.play  src/play.js: the chapter in play
+ * @param {{ get(): string, set(look: string): void }} [deps.look]  where the chosen look of Cast Chat is kept ('rows' or 'cards'); kept here when left out
+ * @param {Window} [deps.win]
+ */
+export function makeChapterView({ st, play, look = null, win = globalThis.window, log = console }) {
+    const chat = st.chat;
+    let chosenLook = LOOKS[0];
+    const looks = look || { get: () => chosenLook, set: (v) => { chosenLook = v; } };
+    const drafts = new Map();    // chapter id → what was left in the message box
+
+    let root = null;             // the app's element while this view is on it
+    let el = null;               // this view's own elements
+    let now = null;              // the chapter in play being shown
+    let cast = null;
+    let castVersion = 0;
+    let presentKey = '';         // who the cast was last made with, to know when it is out of date
+    let sinceCast = 0;           // frames since the cast was last checked while a reply streams
+    let first = 0;               // the place in the chat of the first drawn message
+    let items = [];              // one per drawn message, in order
+    let ui = blankUi();
+    let frame = 0;               // the waiting animation frame, or 0
+    let changed = false;         // something other than the newest message's text may differ
+    let stuck = true;            // following the newest text
+    let holding = false;         // a finger is on the list
+    let lastTop = 0;             // where the list was scrolled to when last looked at
+    let wasBusy = false;
+    let sending = null;          // { text, from } while a sent message waits for SillyTavern to take it
+    let stopWatching = null;
+    let sizeWatch = null;
+
+    const growsByHand = !(win.CSS && win.CSS.supports && win.CSS.supports('field-sizing', 'content'));
+    const q = (sel) => root.querySelector(sel);
+    const fromHtml = (html) => { const t = root.ownerDocument.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+
+    // ─── The cast ───────────────────────────────────────────────────────────
+
+    const idsOf = (list) => list.map(c => c.id).join(' ');
+
+    function castFrom(current) {
+        now = current;
+        presentKey = idsOf(now.present || []);
+        cast = makeCast(now.library, now.players, now.present);
+        castVersion++;
+    }
+
+    /**
+     * With speakers marked by colour, whose colour is whose depends on who
+     * the text has named so far. Keeps the cast up with that; answers whether
+     * it changed.
+     */
+    function recast() {
+        sinceCast = 0;
+        if (now.marking !== 'colours') return false;
+        const present = play.present();
+        const key = idsOf(present);
+        if (key === presentKey) return false;
+        presentKey = key;
+        cast = makeCast(now.library, now.players, present);
+        castVersion++;
+        return true;
+    }
+
+    // ─── Drawing ────────────────────────────────────────────────────────────
+
+    /** What a message's own element depends on: change it and the whole element is made again. */
+    function shapeOf(m, i) {
+        if (ui.editing === i) return 'editing';
+        const kind = kindOf(m);
+        if (kind !== 'own') return `${kind}|${thoughtsOf(m) ? 't' : ''}`;
+        const look = ownLook(m, cast);
+        return `own|${look.name}|${look.color}|${look.picture}`;
+    }
+
+    const footState = (i, m, n) => ({ i, kind: kindOf(m), last: i === n - 1, open: ui.open === i, confirming: ui.confirming === i, canSwipe: chat.canSwipe(), versions: versionsOf(m) });
+
+    /** A drawn message's record, with what was last put on the page for it. */
+    function stamp(item, m, i, parts, streaming, foot) {
+        item.m = m;
+        item.i = i;
+        item.shape = shapeOf(m, i);
+        item.text = shownText(m);
+        item.version = m.swipe_id;
+        item.versions = Array.isArray(m.swipes) ? m.swipes.length : 0;
+        item.thoughts = thoughtsOf(m);
+        item.streaming = streaming;
+        item.cast = castVersion;
+        item.parts = parts ? parts.map(p => ({ key: p.key, text: p.text })) : [];
+        item.foot = foot;
+        return item;
+    }
+
+    function build(m, i, n, streaming) {
+        if (ui.editing === i) return stamp({ el: fromHtml(editHtml(m, i)) }, m, i, null, streaming, '');
+        const parts = partsOf(m, cast, { streaming });
+        const state = footState(i, m, n);
+        return stamp({ el: fromHtml(messageHtml(m, i, cast, { ...state, streaming, parts })) }, m, i, parts, streaming, footHtml(state));
+    }
+
+    /** Puts a message's blocks on the page, touching only those that differ from what is there. */
+    function drawParts(item, parts) {
+        const body = item.el.classList.contains('dwe-msg-body') ? item.el : item.el.querySelector('.dwe-msg-body');
+        const before = item.parts;
+        for (let k = 0; k < parts.length; k++) {
+            const p = parts[k];
+            if (k >= before.length) { body.insertAdjacentHTML('beforeend', p.html); continue; }
+            const node = body.children[k];
+            if (before[k].key !== p.key) node.outerHTML = p.html;
+            else if (before[k].text !== p.text) (node.classList.contains('dwe-txt') ? node : node.querySelector('.dwe-txt')).innerHTML = p.text;
+        }
+        while (body.children.length > parts.length) body.lastElementChild.remove();
+        item.parts = parts.map(p => ({ key: p.key, text: p.text }));
+    }
+
+    /** Brings one drawn message up to date. Answers whether anything on the page changed. */
+    function refresh(item, m, i, n, streaming, { footToo = true } = {}) {
+        if (item.m !== m || item.i !== i || item.shape !== shapeOf(m, i)) {
+            const next = build(m, i, n, streaming);
+            item.el.replaceWith(next.el);
+            Object.assign(item, next);
+            return true;
+        }
+        if (ui.editing === i) return false;    // the edit box is the player's; leave it be
+        let touched = false;
+        const text = shownText(m);
+        const versions = Array.isArray(m.swipes) ? m.swipes.length : 0;
+        if (item.text !== text || item.streaming !== streaming || item.version !== m.swipe_id || item.versions !== versions || item.cast !== castVersion) {
+            drawParts(item, partsOf(m, cast, { streaming }));
+            item.text = text;
+            item.streaming = streaming;
+            item.version = m.swipe_id;
+            item.versions = versions;
+            item.cast = castVersion;
+            touched = true;
+        }
+        const thoughts = thoughtsOf(m);
+        if (item.thoughts !== thoughts) {
+            const box = item.el.querySelector('.dwe-thoughts-text');
+            if (box) box.textContent = thoughts;
+            item.thoughts = thoughts;
+            touched = true;
+        }
+        if (footToo) {
+            const foot = footHtml(footState(i, m, n));
+            if (item.foot !== foot) {
+                const holder = item.el.querySelector('.dwe-msg-foot');
+                if (holder) holder.innerHTML = foot;
+                item.foot = foot;
+                touched = true;
+            }
+        }
+        return touched;
+    }
+
+    /** Whether the newest message is a reply still being written. */
+    const writing = (list, busy) => busy && list.length > 0 && !list[list.length - 1].is_user;
+
+    /** One pass over the drawn messages: add, drop and rewrite whatever differs from SillyTavern's list. */
+    function reconcile() {
+        recast();
+        const list = chat.messages();
+        const n = list.length;
+        const busy = chat.busy();
+        if (first > n) first = Math.max(0, n - PAGE);
+        if (sending && list.slice(sending.from).some(m => m.is_user)) el.sending.innerHTML = '';    // SillyTavern has the message now; it is drawn from the list
+        const want = n - first;
+        const live = writing(list, busy);
+        for (let k = 0; k < want; k++) {
+            const i = first + k;
+            const streaming = live && i === n - 1;
+            if (k < items.length) refresh(items[k], list[i], i, n, streaming);
+            else { const item = build(list[i], i, n, streaming); el.messages.appendChild(item.el); items.push(item); }
+        }
+        while (items.length > want) items.pop().el.remove();
+        if (stuck && !holding && items.length > MOST) {
+            for (const gone of items.splice(0, items.length - KEEP)) gone.el.remove();
+            first = n - items.length;
+        }
+        el.earlier.hidden = first === 0;
+        el.none.hidden = n > 0 || busy || !!sending;
+        el.waiting.hidden = !(busy || sending) || live;
+        if (busy !== wasBusy) {
+            el.send.hidden = busy;
+            el.stop.hidden = !busy;
+            el.list.classList.toggle('dwe-ch-busy', busy);
+            wasBusy = busy;
+        }
+    }
+
+    const follow = () => { if (stuck && !holding) { el.scroll.scrollTop = el.scroll.scrollHeight; lastTop = el.scroll.scrollTop; } };
+
+    function tick() {
+        frame = 0;
+        if (!root) return;
+        const list = chat.messages();
+        const n = list.length;
+        const busy = chat.busy();
+        const newest = items[items.length - 1];
+        const sameShape = !changed && busy === wasBusy && n - first === items.length && (!newest || newest.m === list[n - 1]);
+        changed = false;
+        if (!sameShape || (busy && ++sinceCast >= RECAST_EVERY && recast())) { reconcile(); follow(); } else if (newest && refresh(newest, list[n - 1], n - 1, n, writing(list, busy), { footToo: false })) follow();
+        if (busy || sending) frame = win.requestAnimationFrame(tick);
+    }
+
+    /** Brings the page up to date now: for what the player just pressed, which should answer at once. */
+    function redraw() {
+        changed = false;
+        reconcile();
+        follow();
+    }
+
+    /** Asks for a look at the chat on the next frame. `all`: more than the newest message's text may differ. */
+    function wake(all = true) {
+        if (all) changed = true;
+        if (root && !frame) frame = win.requestAnimationFrame(tick);
+    }
+
+    // ─── The reader's place ────────────────────────────────────────────────
+
+    /**
+     * The reader lets go of the newest text only by moving up themselves,
+     * and takes it up again by reaching the bottom. Text growing below them
+     * is neither.
+     */
+    function onScroll() {
+        if (holding) return;
+        const s = el.scroll;
+        if (s.scrollHeight - s.scrollTop - s.clientHeight <= NEAR) stuck = true;
+        else if (s.scrollTop < lastTop - 1) stuck = false;
+        lastTop = s.scrollTop;
+        el.latest.hidden = stuck;
+    }
+    const onTouchStart = () => { holding = true; };
+    const onTouchEnd = () => { holding = false; onScroll(); };
+
+    /** On phones whose keyboard covers the page instead of shrinking it, makes room for the keyboard. */
+    function fit() {
+        const vv = win.visualViewport;
+        if (!root || !vv) return;
+        const covered = win.innerHeight - vv.height - vv.offsetTop;
+        root.style.setProperty('--dwe-keyboard', covered > 60 ? `${Math.round(covered)}px` : '0px');
+        follow();
+    }
+
+    /** Where the browser can't size the message box to its text by itself, this does. */
+    function grow() {
+        el.box.style.height = 'auto';
+        if (el.box.value) el.box.style.height = `${el.box.scrollHeight + 2}px`;
+    }
+    const setBox = (text) => { el.box.value = text; if (growsByHand) grow(); };
+
+    function showError(text) {
+        el.error.textContent = text;
+        el.error.hidden = !text;
+    }
+
+    // ─── What the player does ──────────────────────────────────────────────
+
+    async function send() {
+        if (chat.busy() || sending) return;
+        const text = el.box.value;
+        showError('');
+        if (!chat.connected()) { showError(NOT_CONNECTED); return; }
+        const chapterId = now.chapter.id;
+        sending = { text, from: chat.messages().length };
+        setBox('');
+        if (text.trim()) el.sending.innerHTML = sendingHtml(text, st.userName(), cast);
+        ui = blankUi();
+        stuck = true;
+        el.latest.hidden = true;
+        follow();
+        wake();
+        let taken = false;
+        try { taken = await chat.send(text); } catch (err) { log.error('[Dooms World Engine] sending failed', err); }
+        sending = null;
+        if (!root || !now || now.chapter.id !== chapterId) {    // the view moved on while the reply was written
+            if (!taken) drafts.set(chapterId, text);
+            return;
+        }
+        el.sending.innerHTML = '';
+        if (!taken) { setBox(text); showError(NOT_TAKEN); }
+        wake();
+    }
+
+    /** Runs something SillyTavern does to the chat, and keeps the page in step while it runs. */
+    async function act(fn, { toBottom = false } = {}) {
+        if (chat.busy() || sending) { showError(BUSY); return; }
+        showError('');
+        ui = blankUi();
+        if (toBottom) { stuck = true; el.latest.hidden = true; }
+        const done = fn();
+        wake();
+        try { await done; } catch (err) { log.error('[Dooms World Engine] the chapter view', err); showError('That didn\'t work. Nothing was changed; try again.'); }
+        wake();
+    }
+
+    function showEarlier() {
+        const s = el.scroll;
+        const height = s.scrollHeight;
+        const top = s.scrollTop;
+        const list = chat.messages();
+        const from = Math.max(0, first - PAGE);
+        const added = [];
+        const holder = root.ownerDocument.createDocumentFragment();
+        for (let i = from; i < first && i < list.length; i++) {
+            const item = build(list[i], i, list.length, false);
+            holder.appendChild(item.el);
+            added.push(item);
+        }
+        el.messages.prepend(holder);
+        items = [...added, ...items];
+        first = from;
+        el.earlier.hidden = first === 0;
+        s.scrollTop = top + (s.scrollHeight - height);    // what was being read stays where it was
+        lastTop = s.scrollTop;
+        onScroll();
+    }
+
+    function openEdit(i) {
+        if (chat.busy() || sending) { showError(BUSY); return; }
+        showError('');
+        ui = { ...blankUi(), editing: i };
+        reconcile();
+        const box = root.querySelector('.dwe-ch-editbox');
+        if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+    }
+
+    function click(action, btn) {
+        if (!root || !action.startsWith('chapter-')) return false;
+        const i = Number(btn.dataset.i);
+        switch (action) {
+            case 'chapter-stop': chat.stop(); wake(); break;
+            case 'chapter-latest': stuck = true; el.latest.hidden = true; follow(); break;
+            case 'chapter-earlier': showEarlier(); break;
+            case 'chapter-options': {
+                const open = el.options.hidden;
+                el.options.hidden = !open;
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                break;
+            }
+            case 'chapter-tools': ui = { ...blankUi(), open: ui.open === i ? -1 : i }; redraw(); break;
+            case 'chapter-edit': openEdit(i); break;
+            case 'chapter-edit-cancel': ui = blankUi(); redraw(); break;
+            case 'chapter-delete-ask': ui = { ...blankUi(), confirming: i }; redraw(); break;
+            case 'chapter-delete-no': ui = blankUi(); redraw(); break;
+            case 'chapter-delete-yes': act(() => chat.remove(i)); break;
+            case 'chapter-regenerate': act(() => chat.regenerate(), { toBottom: true }); break;
+            case 'chapter-continue': act(() => chat.continueReply(), { toBottom: true }); break;
+            case 'chapter-swipe': act(() => chat.swipe(btn.dataset.way === 'left' ? 'left' : 'right'), { toBottom: true }); break;
+            default: return false;
+        }
+        return true;
+    }
+
+    function submit(action, form) {
+        if (!root || !action.startsWith('chapter-')) return false;
+        if (action === 'chapter-send') send();
+        else if (action === 'chapter-edit-save') {
+            const i = Number(form.dataset.i);
+            const text = String(new FormData(form).get('text') ?? '');
+            act(() => chat.edit(i, text));
+        } else return false;
+        return true;
+    }
+
+    /** A choice in the options changed. */
+    function change(input) {
+        if (!root || !input.checked) return false;
+        if (input.dataset.action === 'chapter-look') {
+            const chosen = normalizeLook(input.value);
+            looks.set(chosen);
+            for (const one of LOOKS) el.frame.classList.toggle(`dwe-look-${one}`, one === chosen);    // only the styles differ: nothing is drawn again
+            follow();
+            return true;
+        }
+        if (input.dataset.action !== 'chapter-marking') return false;
+        play.setMarking(input.value).then(() => { if (root) renew(); });
+        return true;
+    }
+
+    function onKey(e) {
+        if (e.key !== 'Enter' || e.shiftKey || e.isComposing || !chat.sendsOnEnter()) return;
+        e.preventDefault();
+        send();
+    }
+
+    /** Escape here undoes the nearest thing: an edit, a question, the options, a reply being written. False: nothing to undo. */
+    function escape() {
+        if (!root) return false;
+        if (ui.editing >= 0 || ui.confirming >= 0 || ui.open >= 0) { ui = blankUi(); redraw(); return true; }
+        if (!el.options.hidden) { el.options.hidden = true; el.menu.setAttribute('aria-expanded', 'false'); return true; }
+        if (chat.busy()) { chat.stop(); wake(); return true; }
+        return root.ownerDocument.activeElement === el.box;    // Escape while writing never closes the app
+    }
+
+    // ─── On and off the page ───────────────────────────────────────────────
+
+    /** Takes up the chapter in play again: its cast, and how speakers are marked. */
+    function renew() {
+        const current = play.current();
+        if (!current || !root) return;
+        castFrom(current);
+        wake();
+    }
+
+    function unmount() {
+        if (!root) return;
+        if (now && el) drafts.set(now.chapter.id, el.box.value);
+        if (frame) win.cancelAnimationFrame(frame);
+        frame = 0;
+        if (stopWatching) stopWatching();
+        if (sizeWatch) sizeWatch.disconnect();
+        if (win.visualViewport) { win.visualViewport.removeEventListener('resize', fit); win.visualViewport.removeEventListener('scroll', fit); }
+        root.querySelector('.dwe-chapter')?.remove();
+        root.classList.remove('dwe-root-chapter');
+        root.style.removeProperty('--dwe-keyboard');
+        root = null;
+        el = null;
+        now = null;
+        items = [];
+        stopWatching = null;
+        sizeWatch = null;
+    }
+
+    /**
+     * Shows a chapter on the app's element. Answers false when that chapter
+     * isn't the one in play (SillyTavern has another chat open, or none).
+     */
+    function mount(target, chapterId) {
+        const current = play.current();
+        if (!current || (chapterId && current.chapter.id !== chapterId)) { unmount(); return false; }
+        if (root === target && now && now.chapter.id === current.chapter.id && target.querySelector('.dwe-chapter')) return true;
+        unmount();
+        root = target;
+        castFrom(current);
+        ui = blankUi();
+        root.classList.add('dwe-root-chapter');
+        root.innerHTML = chapterFrame(now, { draft: drafts.get(now.chapter.id) || '', look: normalizeLook(looks.get()) });
+        el = {
+            frame: q('.dwe-chapter'), scroll: q('.dwe-ch-scroll'), list: q('.dwe-ch-list'), messages: q('.dwe-ch-messages'), earlier: q('.dwe-ch-earlier'), none: q('.dwe-ch-none'),
+            sending: q('.dwe-ch-sending'), waiting: q('.dwe-ch-waiting'), latest: q('.dwe-ch-latest'), error: q('.dwe-ch-error'),
+            box: q('.dwe-ch-box'), send: q('.dwe-ch-send'), stop: q('.dwe-ch-stop'), options: q('.dwe-ch-options'), menu: q('.dwe-ch-menu'),
+        };
+        first = Math.max(0, chat.messages().length - PAGE);
+        items = [];
+        stuck = true;
+        holding = false;
+        lastTop = 0;
+        wasBusy = false;
+        changed = false;
+        reconcile();
+        follow();
+        el.scroll.addEventListener('scroll', onScroll, { passive: true });
+        el.scroll.addEventListener('touchstart', onTouchStart, { passive: true });
+        el.scroll.addEventListener('touchend', onTouchEnd, { passive: true });
+        el.scroll.addEventListener('touchcancel', onTouchEnd, { passive: true });
+        el.box.addEventListener('keydown', onKey);
+        if (growsByHand) { el.box.addEventListener('input', grow); grow(); }
+        stopWatching = chat.watch((what) => wake(what !== 'STREAM_TOKEN_RECEIVED'));
+        if (win.ResizeObserver) { sizeWatch = new win.ResizeObserver(follow); sizeWatch.observe(el.scroll); }
+        if (win.visualViewport) { win.visualViewport.addEventListener('resize', fit); win.visualViewport.addEventListener('scroll', fit); fit(); }
+        if (chat.busy()) wake();
+        return true;
+    }
+
+    return {
+        mount,
+        unmount,
+        /** After SillyTavern opened a chat for the same chapter again (a reload), or the library changed. */
+        renew,
+        mounted: () => !!root,
+        chapterId: () => (now ? now.chapter.id : ''),
+        click,
+        submit,
+        change,
+        escape,
+    };
+}

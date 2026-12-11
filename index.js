@@ -12,6 +12,7 @@ import { makeShell } from './src/shell.js';
 import { makeApp } from './src/app.js';
 import { makeSillyTavern } from './src/sillytavern.js';
 import { makePlay } from './src/play.js';
+import { makeChapterView } from './src/chapterView.js';
 import { findDes, readDes } from './src/desImport.js';
 
 const ctx = () => SillyTavern.getContext();
@@ -39,7 +40,31 @@ function nameBeforeHome() {
     };
 }
 
-/** A small "Back to the story" button over SillyTavern's chat while a chapter is open. */
+/** How replies mark who is speaking ('names' or 'colours'; src/speech.js), one choice for the whole app. */
+function markingHome() {
+    return {
+        get() { return (ctx().extensionSettings[SETTINGS_KEY] || {}).marking || 'names'; },
+        set(marking) {
+            const c = ctx();
+            c.extensionSettings[SETTINGS_KEY] = { ...(c.extensionSettings[SETTINGS_KEY] || {}), marking };
+            c.saveSettingsDebounced();
+        },
+    };
+}
+
+/** How Cast Chat looks ('rows' or 'cards'; src/chapterScreens.js), one choice for the whole app. */
+function lookHome() {
+    return {
+        get() { return (ctx().extensionSettings[SETTINGS_KEY] || {}).look || 'rows'; },
+        set(look) {
+            const c = ctx();
+            c.extensionSettings[SETTINGS_KEY] = { ...(c.extensionSettings[SETTINGS_KEY] || {}), look };
+            c.saveSettingsDebounced();
+        },
+    };
+}
+
+/** A small "Chapter" button over SillyTavern's chat while a chapter is open there: back to the chapter view. */
 function makeBackButton(onClick) {
     let btn = null;
     let ref = null;
@@ -50,8 +75,8 @@ function makeBackButton(onClick) {
                 btn = document.createElement('button');
                 btn.type = 'button';
                 btn.id = 'dwe-back';
-                btn.innerHTML = '<span class="fa-solid fa-earth-americas" aria-hidden="true"></span> Story';
-                btn.title = 'Back to this chapter\'s story in Dooms World Engine';
+                btn.innerHTML = '<span class="fa-solid fa-earth-americas" aria-hidden="true"></span> Chapter';
+                btn.title = 'Back to this chapter in Dooms World Engine';
                 btn.addEventListener('click', () => onClick(ref));
                 document.body.appendChild(btn);
             }
@@ -107,11 +132,12 @@ jQuery(() => {
     let app = null;
     const backButton = makeBackButton((ref) => {
         app.open();
-        if (ref) app.go({ level: 'story', worldId: ref.worldId, campaignId: ref.campaignId, storyId: ref.storyId });
+        if (ref) app.go({ level: 'chapter', ...ref });
     });
-    const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton });
+    const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome() });
+    const chapter = makeChapterView({ st, play, look: lookHome() });
     app = makeApp({
-        store, characters, shell, readPortrait: fileToPortrait, play, des: makeDesSource(st),
+        store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
     });
     const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });

@@ -1,0 +1,272 @@
+/**
+ * A stand-in for SillyTavern's page with a working chat, for the chapter
+ * view's browser tests: the containers, getContext, the user-files API kept
+ * in memory, and a chat that sends, streams a reply, stops, regenerates,
+ * swipes, continues, edits and deletes the way SillyTavern 1.19 does (same
+ * events, same order, the same changes to its one list of messages).
+ *
+ * The test tells it what the "model" answers through window.replies, and
+ * how fast through window.pace.
+ */
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+const EVENTS = {
+    CHAT_CHANGED: 'chat_id_changed', MESSAGE_SENT: 'message_sent', MESSAGE_RECEIVED: 'message_received', MESSAGE_EDITED: 'message_edited',
+    MESSAGE_UPDATED: 'message_updated', MESSAGE_DELETED: 'message_deleted', MESSAGE_SWIPED: 'message_swiped', MESSAGE_SWIPE_DELETED: 'message_swipe_deleted',
+    USER_MESSAGE_RENDERED: 'user_message_rendered', CHARACTER_MESSAGE_RENDERED: 'character_message_rendered',
+    GENERATION_STARTED: 'generation_started', GENERATION_ENDED: 'generation_ended', GENERATION_STOPPED: 'generation_stopped', STREAM_TOKEN_RECEIVED: 'stream_token_received',
+};
+
+const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/ext/style.css">
+<style>
+  html { transform: translateZ(0); }
+  body { margin: 0; height: 100dvh; overflow: hidden; background: #16181d; }
+  body.phone { position: fixed; touch-action: none; }
+</style></head><body>
+<div id="top-bar"><button id="st-button">SillyTavern button</button></div>
+<div id="sheld"><div id="chat"></div><textarea id="send_textarea"></textarea></div>
+<div id="extensionsMenu"></div>
+<div id="toast-container"></div>
+<script>
+  window.files = {};
+  window.settings = {};
+  window.jQuery = (fn) => fn();
+  window.chats = {};          // stage-card chats by file name: the lines of each file
+  window.prompts = {};        // extension prompts by key
+  window.replies = [];        // what the model answers next
+  window.pace = { ms: 8, chars: 6 };
+  window.shown = 100;         // how many of the latest messages SillyTavern's own screen draws
+  window.log = [];            // what was asked of SillyTavern, in order
+  const T = ${JSON.stringify(EVENTS)};
+  const listeners = {};
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const chat = [];
+  let openFile = '';
+  let stopped = false;
+  let generating = false;
+
+  /** SillyTavern's own chat screen: only the latest messages have an element. */
+  function draw() {
+    const from = Math.max(0, chat.length - shown);
+    document.getElementById('chat').innerHTML = chat.slice(from).map((m, k) => '<div class="mes" mesid="' + (from + k) + '"></div>').join('');
+  }
+  const emit = (t, ...a) => stctx.eventSource.emit(t, ...a);
+  const busy = (on) => { generating = on; document.body.dataset.generating = String(on); };
+
+  /** Writes the model's next answer into a message a few characters at a time, as SillyTavern's streaming does. */
+  async function stream(m, start) {
+    const text = replies.length ? replies.shift() : 'Nothing stirs.';
+    let got = '';
+    for (let i = 0; i < text.length && !stopped; i += pace.chars) {
+      got = text.slice(0, i + pace.chars);
+      await emit(T.STREAM_TOKEN_RECEIVED, got);
+      m.mes = start + got;
+      await sleep(pace.ms);
+    }
+    m.mes = start + got;
+    if (stopped) await emit(T.GENERATION_STOPPED);
+  }
+
+  async function generate(type) {
+    log.push('generate ' + type);
+    if (generating) return;
+    stopped = false;
+    busy(true);
+    await emit(T.GENERATION_STARTED, type, {}, false);
+    const box = document.getElementById('send_textarea');
+    const text = box.value;
+    if (type === 'normal' && text) {
+      box.value = '';
+      if (text.startsWith('/')) { log.push('slash ' + text); busy(false); await emit(T.GENERATION_ENDED, chat.length); return; }
+      chat.push({ name: stctx.name1, is_user: true, is_system: false, mes: text, extra: {} });
+      await stctx.saveChat();
+      await emit(T.MESSAGE_SENT, chat.length - 1);
+      draw();
+      await emit(T.USER_MESSAGE_RENDERED, chat.length - 1);
+    }
+    if (type === 'regenerate' && chat.length && !chat[chat.length - 1].is_user) {
+      chat.pop();
+      draw();
+      await emit(T.MESSAGE_DELETED, chat.length);
+    }
+    await sleep(pace.ms);    // the prompt is built and sent
+    let m = chat[chat.length - 1];
+    if (type === 'continue' && m && !m.is_user) {
+      await stream(m, m.mes);
+    } else if (type === 'swipe') {
+      m.mes = '...';
+      await stream(m, '');
+    } else {
+      m = { name: 'Narrator', is_user: false, is_system: false, mes: '...', extra: {}, swipe_id: 0, swipes: ['...'] };
+      chat.push(m);
+      draw();
+      await stream(m, '');
+    }
+    m.swipes = m.swipes || [m.mes];
+    m.swipes[m.swipe_id] = m.mes;
+    await emit(T.MESSAGE_RECEIVED, chat.length - 1, type);
+    await emit(T.CHARACTER_MESSAGE_RENDERED, chat.length - 1, type);
+    await stctx.saveChat();
+    busy(false);
+    await emit(T.GENERATION_ENDED, chat.length);
+  }
+
+  window.stctx = {
+    extensionSettings: window.settings,
+    saveSettingsDebounced() {},
+    getRequestHeaders: () => ({ 'Content-Type': 'application/json' }),
+    characters: [{ name: 'Seraphina', avatar: 'Seraphina.png' }],
+    characterId: '0',
+    groupId: null,
+    name1: 'Dazia',
+    onlineStatus: 'Valid',
+    chat,
+    chatMetadata: {},
+    eventTypes: T,
+    eventSource: {
+      on(t, fn) { (listeners[t] = listeners[t] || []).push(fn); },
+      removeListener(t, fn) { listeners[t] = (listeners[t] || []).filter(f => f !== fn); },
+      async emit(t, ...a) { for (const fn of [...(listeners[t] || [])]) await fn(...a); },
+      count: (t) => (listeners[t] || []).length,
+    },
+    async getCharacters() {},
+    async selectCharacterById(i) { stctx.characterId = String(i); },
+    async openCharacterChat(file) {
+      const lines = chats[file];
+      if (!lines) throw new Error('no such chat');
+      openFile = file;
+      stctx.chatMetadata = structuredClone(lines[0].chat_metadata || {});
+      chat.length = 0;
+      chat.push(...structuredClone(lines.slice(1)));
+      draw();
+      await emit(T.CHAT_CHANGED, file);
+    },
+    setExtensionPrompt(key, text, where, depth) { prompts[key] = { text, where, depth }; },
+    shouldSendOnEnter: () => !document.body.classList.contains('phone'),
+    substituteParams: (s) => String(s).replaceAll('{{user}}', stctx.name1),
+    generate,
+    stopGeneration() { log.push('stop'); stopped = true; return generating; },
+    async saveChat() {
+      if (!openFile) return;
+      chats[openFile] = [{ ...chats[openFile][0], chat_metadata: structuredClone(stctx.chatMetadata) }, ...structuredClone(chat)];
+      log.push('save');
+    },
+    async reloadCurrentChat() { log.push('reload'); await stctx.openCharacterChat(openFile); },
+    updateMessageBlock(i) { log.push('redraw ' + i); },
+    async deleteMessage(i) {
+      log.push('delete ' + i);
+      if (!document.querySelector('#chat .mes[mesid="' + i + '"]')) return;    // SillyTavern only deletes what its screen holds
+      chat.splice(i, 1);
+      draw();
+      await emit(T.MESSAGE_DELETED, chat.length);
+      await stctx.saveChat();
+    },
+    swipe: {
+      async to(event, direction) {
+        log.push('swipe ' + direction);
+        const m = chat[chat.length - 1];
+        if (!m || m.is_user) return;
+        m.swipes = m.swipes || [m.mes];
+        m.swipe_id = m.swipe_id || 0;
+        if (direction === 'left') {
+          if (m.swipe_id === 0) return;
+          m.swipe_id--;
+        } else if (m.swipe_id < m.swipes.length - 1) {
+          m.swipe_id++;
+        } else {
+          m.swipe_id = m.swipes.length;    // past the last version: a new one is written
+          await emit(T.MESSAGE_SWIPED, chat.length - 1);
+          await generate('swipe');
+          return;
+        }
+        m.mes = m.swipes[m.swipe_id];
+        await emit(T.MESSAGE_SWIPED, chat.length - 1);
+        await stctx.saveChat();
+      },
+    },
+  };
+  window.SillyTavern = { getContext: () => stctx };
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (url, opt = {}) => {
+    const u = String(url);
+    if (u.startsWith('/user/files/')) { const name = decodeURIComponent(u.slice(12).split('?')[0]); return name in files ? new Response(files[name]) : new Response('', { status: 404 }); }
+    if (u === '/api/files/upload') { const b = JSON.parse(opt.body); files[b.name] = new TextDecoder().decode(Uint8Array.from(atob(b.data), c => c.charCodeAt(0))); return new Response('{}'); }
+    if (u === '/api/characters/create') { const b = JSON.parse(opt.body); stctx.characters.push({ name: b.ch_name, avatar: b.file_name + '.png' }); return new Response(b.file_name + '.png'); }
+    if (u === '/api/chats/save') { const b = JSON.parse(opt.body); chats[b.file_name] = b.chat; return new Response('{}'); }
+    if (u === '/api/files/delete') { const b = JSON.parse(opt.body); delete files[b.path.replace('user/files/', '')]; return new Response('{}'); }
+    return realFetch(url, opt);
+  };
+</script>
+<script type="module" src="/ext/index.js"></script>
+</body></html>`;
+
+/** Serves the stand-in page at / and the extension's own files under /ext/. */
+export function serveStandIn() {
+    return new Promise((resolve) => {
+        const server = http.createServer(async (req, res) => {
+            if (req.url === '/') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(PAGE); return; }
+            if (req.url === '/script.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end('export function setUserName(n) { window.stctx.name1 = n; }'); return; }
+            if (req.url.startsWith('/ext/')) {
+                const file = path.join(ROOT, req.url.slice(5).split('?')[0]);
+                if (!file.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
+                try {
+                    const body = await readFile(file);
+                    res.writeHead(200, { 'Content-Type': file.endsWith('.css') ? 'text/css' : 'text/javascript' });
+                    res.end(body);
+                } catch { res.writeHead(404); res.end(); }
+                return;
+            }
+            res.writeHead(404);
+            res.end();
+        });
+        server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() }));
+    });
+}
+
+/**
+ * Puts a world, a campaign, a story, two characters and one started chapter
+ * straight into the stand-in's files, then opens the app on the chapter.
+ * Returns the ids. `messages` are the chat's lines after the header.
+ */
+export async function seedChapter(page, { messages = [], marking = '', characters = null } = {}) {
+    const ids = { world: 'w_test000001', campaign: 'c_test000001', story: 's_test000001', chapter: 'ch_test00001', jack: 'char_jack0001', mara: 'char_mara0001' };
+    await page.evaluate(({ ids, messages, marking, characters }) => {
+        const now = 1;
+        const chatFile = `The deal - ${ids.chapter}`;
+        const world = {
+            version: 1, id: ids.world, name: 'Night City', about: 'Rain, neon and debt.', created: now, updated: now, openings: [],
+            campaigns: [{ id: ids.campaign, name: 'Escrow', about: '', created: now, updated: now, stories: [{ id: ids.story, name: 'Jack', about: '', created: now, updated: now,
+                chapters: [{ id: ids.chapter, title: 'The deal', players: [ids.jack], chat: chatFile, created: now, updated: now }] }] }],
+        };
+        files[`dwe-world-${ids.world}.json`] = JSON.stringify(world);
+        files['dwe-characters.json'] = JSON.stringify({
+            version: 1,
+            characters: characters || [
+                { id: ids.jack, name: 'Jack', kind: 'player', description: 'A courier who owes everyone.', color: '#7fb4ff', created: now, updated: now },
+                { id: ids.mara, name: 'Mara', kind: 'npc', aliases: ['The Fixer'], color: '#e0707c', created: now, updated: now },
+            ],
+        });
+        settings.doomsWorldEngine = { worlds: [{ id: ids.world, name: 'Night City', campaigns: 1, updated: now }], ...(marking ? { marking } : {}) };
+        stctx.characters.push({ name: 'Narrator', avatar: 'dooms-world-engine-stage.png' });
+        chats[chatFile] = [
+            { user_name: 'Jack', character_name: 'Narrator', chat_metadata: { dwe: { worldId: ids.world, campaignId: ids.campaign, storyId: ids.story, chapterId: ids.chapter } } },
+            ...messages,
+        ];
+    }, { ids, messages, marking, characters });
+    return ids;
+}
+
+/** Opens the app and enters the seeded chapter. */
+export async function enterSeeded(page) {
+    await page.click('#dwe-menu-open');
+    await page.click('.dwe-item-open:has-text("Night City")');
+    await page.click('.dwe-item-open:has-text("Escrow")');
+    await page.click('.dwe-item-open:has-text("Jack")');
+    await page.click('.dwe-item-open:has-text("The deal")');
+    await page.waitForSelector('.dwe-chapter');
+}

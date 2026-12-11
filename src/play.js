@@ -6,6 +6,8 @@
 import { addChapter, setChapter, saveOpening, findCampaign, findStory, locateChapter } from './model.js';
 import { findCharacter } from './library.js';
 import { chatFileName, chapterRef } from './chapters.js';
+import { normalizeMarking } from './speech.js';
+import { makePresence } from './cast.js';
 
 /** "Jack", "Jack and Eli", "Jack, Eli and Roxy". */
 export function joinNames(names) {
@@ -21,9 +23,19 @@ export function joinNames(names) {
  * @param {object} deps.st          src/sillytavern.js
  * @param {{ get(): string, set(name: string): void }} deps.nameBefore  the user's own name, kept while a chapter has it
  * @param {{ show(ref): void, hide(): void }} [deps.backButton]
+ * @param {{ get(): string, set(v: string): void }} [deps.marking]  how replies mark who is speaking: 'names' or 'colours' (src/speech.js)
  */
-export function makePlay({ store, characters, st, nameBefore, backButton = { show() {}, hide() {} }, now = () => Date.now(), log = console }) {
-    let current = null;    // { world, campaign, story, chapter, players } for the open chat, or null
+export function makePlay({ store, characters, st, nameBefore, backButton = { show() {}, hide() {} }, marking = { get: () => 'names', set() {} }, now = () => Date.now(), log = console }) {
+    /**
+     * The chapter in play, for the open chat, or null:
+     * { world, campaign, story, chapter, players, library, marking, present }.
+     * `present` (the library characters the chapter's text has named) is only
+     * worked out when speakers are marked by colour, which is all it is for.
+     */
+    let current = null;
+    const listeners = [];
+    const presence = makePresence();
+    const sameRef = (a, b) => !!a && !!b && a.worldId === b.worldId && a.chapterId === b.chapterId;
 
     async function playOf(ref) {
         const world = await store.load(ref.worldId);
@@ -31,7 +43,16 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
         if (!where) return null;
         const library = await characters.load();
         const players = where.chapter.players.map(id => findCharacter(library, id)).filter(Boolean);
-        return { world, ...where, players };
+        const how = normalizeMarking(marking.get());
+        const play = { world, ...where, players, library, marking: how, present: [] };
+        play.present = presentIn(play);
+        return play;
+    }
+
+    /** The library characters a chapter's descriptions and chat have named. Only worked out when speakers are marked by colour. */
+    function presentIn(play) {
+        if (!play || play.marking !== 'colours') return [];
+        return presence(play.library, [play.world.about, play.campaign.about, play.story.about], st.chat ? st.chat.messages() : []);
     }
 
     async function usePlayerName(players) {
@@ -59,11 +80,27 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
         }
         st.applyPrompts(current);
         if (current) { await usePlayerName(current.players); backButton.show(ref); } else { await restoreName(); backButton.hide(); }
+        for (const fn of listeners) { try { fn(current, ref); } catch (err) { log.error('[Dooms World Engine] after a chat change', err); } }
     }
 
     return {
         sync,
         current: () => current,
+        /** Who the chapter's text has named, as of now (cheap to ask again: only new or changed messages are read). */
+        present: () => presentIn(current),
+        /** The chapter the open chat belongs to (ids only), or null. */
+        currentRef: () => st.currentRef(),
+        /** Calls fn(current, ref) each time SillyTavern has opened a chat and it has been read. */
+        onChange(fn) { listeners.push(fn); },
+
+        /** Switches how replies mark who is speaking, from the next reply on. */
+        async setMarking(value) {
+            marking.set(normalizeMarking(value));
+            const ref = st.currentRef();
+            if (!ref) return;
+            try { current = await playOf(ref); } catch (err) { log.warn('[Dooms World Engine] chapter not re-read', err); }
+            st.applyPrompts(current);
+        },
 
         /** Re-reads the chapter before each reply, so edits to descriptions apply at once. */
         async beforeGeneration() {
@@ -93,11 +130,15 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
             return { world: saved, chapter: locateChapter(saved, made.chapter.id).chapter };
         },
 
-        /** Opens a chapter's chat; sync() then sets the prompts and the name. */
+        /** Opens a chapter's chat; sync() then sets the prompts and the name. A chapter whose chat is the one open is entered as it stands. */
         async enter(world, chapterId) {
             const where = locateChapter(world, chapterId);
             if (!where || !where.chapter.chat) throw new Error('That chapter has no chat');
+            const here = () => !!current && current.chapter.id === chapterId && sameRef(st.currentRef(), { worldId: world.id, chapterId });
+            if (here()) return;
             await st.openChat(where.chapter.chat);
+            if (!here()) await sync();    // SillyTavern waits for sync() itself when it opens a chat; this is for when it didn't
+            if (!here()) throw new Error('SillyTavern opened a different chat');
         },
     };
 }
