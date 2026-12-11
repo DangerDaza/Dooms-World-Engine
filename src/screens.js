@@ -5,7 +5,7 @@
  * without a browser. Buttons carry data-action (and data-id where they
  * act on one item); src/app.js handles them.
  *
- * route: { level: 'worlds' }
+ * route: { level: 'worlds' }                      (drawn by src/worldScreens.js)
  *      | { level: 'world', worldId }
  *      | { level: 'campaign', worldId, campaignId }
  *      | { level: 'story', worldId, campaignId, storyId }
@@ -16,6 +16,8 @@
 
 import { displayName, findCampaign, findStory } from './model.js';
 import { esc } from './html.js';
+import { plural } from './words.js';
+import { renderWorlds } from './worldScreens.js';
 import { renderCharacterList, renderCharacterPage, renderStatList, renderImport } from './characterScreens.js';
 import { renderLoreScreen, renderLinks, LORE_LEVELS } from './lorebookScreens.js';
 import { linkedAbove } from './lorebookLinks.js';
@@ -23,16 +25,6 @@ import { renderSettings } from './settingsScreens.js';
 
 export { esc };
 
-const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
-function when(ms, now) {
-    if (!ms) return '';
-    const days = Math.floor((now - ms) / 86400000);
-    if (days <= 0) return 'today';
-    if (days === 1) return 'yesterday';
-    if (days < 30) return `${days} days ago`;
-    return new Date(ms).toLocaleDateString();
-}
 
 /** A breadcrumb from [{ label, to }]; the last part is where you are. */
 function crumbList(parts) {
@@ -122,16 +114,6 @@ const links = (world, path, rec, ui, lore) => (lore ? renderLinks({ ids: rec.lor
 const list = (rows, empty) => (rows.length ? `<ul class="dwe-list">${rows.join('')}</ul>` : `<p class="dwe-empty">${esc(empty)}</p>`);
 const errorLine = (ui) => (ui.error ? `<p class="dwe-error" role="alert">${esc(ui.error)}</p>` : '');
 
-export function renderWorlds(worlds, ui, now = Date.now()) {
-    const rows = worlds.map(w => itemRow(w, ui, {
-        name: displayName(w, 'Untitled world'),
-        meta: [plural(w.campaigns, 'campaign'), plural(w.stories, 'story', 'stories'), plural(w.chapters, 'chapter'), when(w.updatedAt, now) && `changed ${when(w.updatedAt, now)}`].filter(Boolean).join(' · '),
-        open: { level: 'world', worldId: w.id },
-    }));
-    return `${header('Worlds', 'Each world holds its campaigns, their stories and their chapters.', tabs('worlds'))}
-        <main class="dwe-body">${errorLine(ui)}${list(rows, 'No worlds yet. Make your first one.')}${addRow(ui, 'world')}</main>`;
-}
-
 export function renderWorld(world, ui, lore = null) {
     const rows = world.campaigns.map(c => {
         const chapters = c.stories.reduce((n, s) => n + s.chapters.length, 0);
@@ -196,9 +178,9 @@ export function renderStory(world, campaign, story, ui, library = null, lore = n
  * The whole screen for a route. `world` is the loaded world for any level
  * below Worlds (null while it loads or when it can't be read).
  */
-export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, importState = null, lore = null, settings = null, now = Date.now() } = {}) {
+export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, importState = null, lore = null, settings = null, focus = null, now = Date.now() } = {}) {
     const u = { adding: false, renaming: '', confirming: '', error: '', ...ui };
-    if (route.level === 'worlds') return renderWorlds(worlds, u, now);
+    if (route.level === 'worlds') return renderWorlds(worlds, u, { tabs, header }, { focus, now });
     if (LORE_LEVELS.includes(route.level)) return renderLoreScreen(route, lore, u, { tabs, header, errorLine, crumbs: crumbList });
     if (route.level === 'settings') return renderSettings(settings, { tabs, header });
     if (['characters', 'character', 'stats', 'import'].includes(route.level)) {

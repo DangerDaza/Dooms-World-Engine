@@ -90,7 +90,7 @@ function library() {
     const now = Date.now();
     const chapter = (id, title, extra = {}) => ({ id, title, players: [ids.jack], chat: `${title} - ${id}`, startedAt: now - 3 * day, ...extra });
     const city = {
-        v: 1, id: ids.city, name: 'Night City', about: LOOKS_LONG, lorebooks: [ids.cityBook, ids.gangs], createdAt: now - 40 * day, updatedAt: now,
+        v: 1, id: ids.city, name: 'Night City', type: 'city', colours: 'neon', seed: 2077, about: LOOKS_LONG, lorebooks: [ids.cityBook, ids.gangs], createdAt: now - 40 * day, updatedAt: now,
         openings: [{ id: 'op_shot0open1', title: 'Under the overpass', text: 'The rain has not stopped in nine days. Under the overpass on Kessler, a woman checks the time.' }],
         campaigns: [
             { id: ids.escrow, name: 'Escrow', about: 'A deal gone sideways, and the long way back to even.', lorebooks: [], createdAt: now - 30 * day, stories: [
@@ -103,9 +103,9 @@ function library() {
             { id: ids.crown, name: 'Paper Crown', about: '', lorebooks: [], createdAt: now - 8 * day, stories: [] },
         ],
     };
-    const eld = { v: 1, id: ids.eld, name: 'The Eld', about: 'An old kingdom under a red moon.', lorebooks: [ids.eldBook], createdAt: now - 90 * day, updatedAt: now - 2 * day, openings: [],
+    const eld = { v: 1, id: ids.eld, name: 'The Eld', type: 'land', colours: 'dusk', seed: 31, about: 'An old kingdom under a red moon.', lorebooks: [ids.eldBook], createdAt: now - 90 * day, updatedAt: now - 2 * day, openings: [],
         campaigns: [{ id: ids.bloodwine, name: 'Bloodwine', about: '', lorebooks: [], createdAt: now - 60 * day, stories: [{ id: ids.vael, name: 'Vael', about: '', lorebooks: [], createdAt: now - 60 * day, chapters: [] }] }] };
-    const ash = { v: 1, id: ids.ash, name: 'Ashfall', about: '', lorebooks: [], createdAt: now - 200 * day, updatedAt: now - 45 * day, openings: [], campaigns: [] };
+    const ash = { v: 1, id: ids.ash, name: 'Ashfall', type: 'planet', colours: 'volcanic', seed: 7, about: '', lorebooks: [], createdAt: now - 200 * day, updatedAt: now - 45 * day, openings: [], campaigns: [] };
     const files = {};
     for (const w of [city, eld, ash]) files[`dwe-world-${w.id}.json`] = JSON.stringify(w);
     const count = (w) => ({ campaigns: w.campaigns.length, stories: w.campaigns.reduce((n, c) => n + c.stories.length, 0), chapters: w.campaigns.reduce((n, c) => n + c.stories.reduce((m, st) => m + st.chapters.length, 0), 0) });
@@ -142,7 +142,7 @@ function library() {
     for (const b of books) files[`dwe-lorebook-${b.id}.json`] = JSON.stringify(b);
     files['dwe-lorebooks.json'] = JSON.stringify({ v: 1, books: books.map(b => ({ id: b.id, name: b.name, entries: b.entries.length, always: b.entries.filter(e => e.always).length, off: b.entries.filter(e => e.enabled === false).length, from: b.imported ? b.imported.name : '', updatedAt: b.updatedAt })) });
 
-    return { files, index: { v: 1, worlds: [city, eld, ash].map(w => ({ id: w.id, name: w.name, updatedAt: w.updatedAt, ...count(w) })), ...(ACCENT ? { accent: ACCENT } : {}) } };
+    return { files, index: { v: 1, worlds: [city, eld, ash].map(w => ({ id: w.id, name: w.name, type: w.type, colours: w.colours, seed: w.seed, updatedAt: w.updatedAt, ...count(w) })), ...(ACCENT ? { accent: ACCENT } : {}) } };
 }
 
 /** The stand-in portraits are served to the page as if they were the saved picture files. */
@@ -170,8 +170,9 @@ const tab = (text) => `${R}.dwe-tab:has-text("${text}")`;
  * the model answers next.
  */
 const SCREENS = [
-    ['worlds', async () => {}],
-    ['world', async (p) => { await p.click(item('Night City')); await p.waitForSelector(`${R}.dwe-chips`); }],
+    ['worlds', async (p) => { await p.waitForSelector(`${R}.dwe-slide-here:has-text("Night City")`); }],
+    ['worlds-edit', async (p) => { await p.click(`${R}.dwe-worlds-tools [data-action="rename-open"]`); await p.waitForSelector(`${R}.dwe-world-form`); }, { full: true }],
+    ['world', async (p) => { await p.click(`${R}.dwe-world-form [data-action="add-cancel"]`); await p.click(item('Night City')); await p.waitForSelector(`${R}.dwe-chips`); }],    // the sphere in the middle opens its world
     ['world-delete', async (p) => { await p.click(`${R}.dwe-item:has-text("Paper Crown") [data-action="delete-ask"]`); }],
     ['campaign', async (p) => { await p.click(`${R}[data-action="delete-no"]`); await p.click(item('Escrow')); }],
     ['story', async (p) => { await p.click(item('Jack')); await p.waitForSelector(item('The drop')); }],
@@ -221,7 +222,8 @@ const SCREENS = [
     ['error', async (p, w) => {
         await p.click(tab('Worlds'));
         await w.forget(p, `dwe-world-${ids.ash}.json`);
-        await p.click(item('Ashfall')); await p.waitForSelector(`${R}.dwe-error`);
+        await p.click(item('Ashfall')); await p.waitForSelector(`${R}.dwe-slide-here:has-text("Ashfall")`);    // a sphere at the side comes to the middle first
+        await p.click(`${R}.dwe-worlds-tools [data-action="go"]`); await p.waitForSelector(`${R}.dwe-error`);
     }],
 ];
 

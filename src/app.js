@@ -6,6 +6,7 @@
 import { makeWorld, addCampaign, addStory, rename, remove, setAbout, findCampaign } from './model.js';
 import { makeWorkshop } from './workshop.js';
 import { makeLorebookActions } from './lorebookActions.js';
+import { makeWorldsView } from './worldsView.js';
 import { renderScreen } from './screens.js';
 
 const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved: false, busyPortrait: false, editingAbout: false, starting: false, draft: null, busy: false };
@@ -44,8 +45,10 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             return;
         }
         if (chapter) chapter.unmount();
+        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), lore: lore.state(), settings: settings ? settings.view() : null, focus, now: now() });
+        if (worlds.draw(el, route.level === 'worlds' ? { list: store.list(), ui, now: now(), html } : null)) return;    // the Worlds screen keeps its row of spheres between draws
         const scroll = el.scrollTop;
-        el.innerHTML = renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), lore: lore.state(), settings: settings ? settings.view() : null, now: now() });
+        el.innerHTML = html();
         el.scrollTop = scroll;
         const focus = el.querySelector('[autofocus]');
         if (focus) focus.focus();
@@ -139,6 +142,8 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         library: () => library,
         setLibrary(next) { library = next; },
     }, { books: lorebooks, worlds: store, characters, source: loreSource, feeds: loreFeeds, now, log });
+
+    const worlds = makeWorldsView({ change, go: (next) => go(next) }, { store, now });
 
     /** The path model.js uses for an item on the current screen: [] world, [campaignId], [campaignId, storyId]. */
     const pathOf = (id) => (route.level === 'world' ? [id] : route.level === 'campaign' ? [route.campaignId, id] : []);
@@ -280,6 +285,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (!btn || btn.tagName === 'FORM') return;
         const id = btn.dataset.id || '';
         if (chapter && chapter.click(btn.dataset.action, btn)) return;
+        if (worlds.click(btn.dataset.action, btn, e)) return;
         switch (btn.dataset.action) {
             case 'close': shell.hide(); break;
             case 'go': go(JSON.parse(btn.dataset.route)); break;
@@ -305,6 +311,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (form.dataset.action === 'chapter-start') { startChapter(form); return; }
         if (workshop.submit(form.dataset.action, form)) return;
         if (lore.submit(form.dataset.action, form)) return;
+        if (worlds.submit(form.dataset.action, form)) return;
         const name = String(new FormData(form).get('name') || '').trim();
         if (!name) return;
         if (form.dataset.action === 'add-save') add(name, String(new FormData(form).get('kind') || 'npc'));
@@ -312,13 +319,14 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     }
 
     function onChange(e) {
+        if (worlds.change(e.target)) return;
         const input = e.target.closest('input[type=file][data-action]');
         if (input) workshop.change(input);
         else if (chapter && e.target.closest('input[data-action]')) chapter.change(e.target.closest('input[data-action]'));
     }
 
     function onKey(e) {
-        if (e.key === 'Escape' && e.target.closest && e.target.closest('.dwe-add-form')) {
+        if (e.key === 'Escape' && e.target.closest && e.target.closest('.dwe-add-form, .dwe-world-form')) {
             e.preventDefault();
             ui = { ...BLANK_UI };
             draw();

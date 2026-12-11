@@ -19,7 +19,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (name) => readFile(path.join(ROOT, name), 'utf8');
 
 /** The sheets that draw the screens. A new sheet goes on this list. */
-const SHEETS = ['style.css', 'chapter.css'];
+const SHEETS = ['style.css', 'chapter.css', 'worlds.css'];
 
 /**
  * Variables that are not the theme's to set: a character's own colours
@@ -97,10 +97,11 @@ test('theme: the check itself can tell a colour from a variable', () => {
 
 test('theme: every variable a sheet points at exists', async () => {
     const theme = defined(await read('theme.css'));
+    const sizes = defined(await read('style.css'));    // the page's widths and gutters, which every sheet may use
     for (const name of SHEETS) {
         const css = await read(name);
         const own = defined(css);
-        const missing = [...used(css)].filter(v => !theme.has(v) && !own.has(v) && !FROM_ELSEWHERE.has(v));
+        const missing = [...used(css)].filter(v => !theme.has(v) && !own.has(v) && !sizes.has(v) && !FROM_ELSEWHERE.has(v));
         assert.deepEqual(missing, [], `${name} points at variables nothing sets`);
     }
 });

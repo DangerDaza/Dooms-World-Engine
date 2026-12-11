@@ -1,5 +1,6 @@
-@import url("theme.css");      /* every colour; these two lines must stay first */
+@import url("theme.css");      /* every colour; the lines that bring a sheet in must stay first */
 @import url("chapter.css");    /* the chapter view */
+@import url("worlds.css");     /* the Worlds screen's row of spheres */
 
 /* Dooms World Engine. Every class starts with dwe-. No colour is named in
    this file: each one is a --dwe-… variable from theme.css. The size of the
