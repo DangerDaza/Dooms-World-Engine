@@ -5,6 +5,8 @@
  */
 
 import { makeStore, makeLibraryStore, makeSillyTavernDisk, SETTINGS_KEY } from './src/store.js';
+import { makeLorebookStore } from './src/lorebookStore.js';
+import { makeLoreFeed } from './src/lorePlay.js';
 import { fileToPortrait } from './src/images.js';
 import { makeShell } from './src/shell.js';
 import { makeApp } from './src/app.js';
@@ -99,6 +101,7 @@ jQuery(() => {
     const disk = makeSillyTavernDisk(() => ctx().getRequestHeaders());
     const store = makeStore(disk, settingsHome());
     const characters = makeLibraryStore(disk);
+    const lorebooks = makeLorebookStore(disk);
     const shell = makeShell(document);
     const st = makeSillyTavern(ctx);
     let app = null;
@@ -107,7 +110,12 @@ jQuery(() => {
         if (ref) app.go({ level: 'story', worldId: ref.worldId, campaignId: ref.campaignId, storyId: ref.storyId });
     });
     const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton });
-    app = makeApp({ store, characters, shell, readPortrait: fileToPortrait, play, des: makeDesSource(st) });
+    app = makeApp({
+        store, characters, shell, readPortrait: fileToPortrait, play, des: makeDesSource(st),
+        lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
+    });
+    const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });
+    st.onLoreEntriesLoaded((lists) => loreFeed.fill(lists));
     addMenuEntry(() => app.open());
     st.onChatChanged(() => play.sync());
     st.onGenerationStarted(() => play.beforeGeneration());

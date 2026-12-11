@@ -29,9 +29,17 @@ Dooms World Engine decides how you find and enter a chat.
   list for the whole library). **Import from DES** copies Workshop
   characters over from Doom's Enhancement Suite once, pictures included,
   and never changes DES.
-- Next, side by side: lorebooks as a library beside worlds and characters;
-  Dooms World Engine's own full-screen chapter view, with replies drawn
-  live as they stream; and replies that keep going when the phone locks.
+- Lorebooks (Lorebooks tab): a third library beside worlds and
+  characters. A world, campaign, story or character links to the books it
+  uses, and a chapter gets all of them: SillyTavern's own lorebook engine
+  is handed the entries for each reply, so keywords, budgets and the rest
+  work as they do in SillyTavern. Needs SillyTavern 1.13.2 or newer.
+  **Import from SillyTavern** copies World Info books over (DES's Lore
+  Library books are these too), can be run again to bring a copy up to
+  date, and never changes SillyTavern.
+- Next, side by side: Dooms World Engine's own full-screen chapter view,
+  with replies drawn live as they stream; and replies that keep going when
+  the phone locks.
 
 ## Install
 
