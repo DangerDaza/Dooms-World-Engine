@@ -1,0 +1,108 @@
+/* Dooms World Engine: the Worlds screen. A row of spheres, one per world.
+   No colour is named here: what stands round a sphere comes from theme.css,
+   and a sphere's own colours are part of its drawing (src/worldLooks.js). */
+
+/* ── A sphere ───────────────────────────────────────────────────────────────
+   Three things on top of each other: what is behind the ball, the ball (a
+   round window with the scene in it) and what is in front (glass, a stand).
+   Inside the ball, whatever moves is a layer of its own that only ever
+   slides, bobs, turns or fades as a whole, so the browser moves a finished
+   picture about and never draws one again. */
+.dwe-orb { --dwe-orb-x: 6%; --dwe-orb-y: 6%; --dwe-orb-d: 88%; --dwe-orb-secs: 60s; --dwe-orb-wait: 0s; position: relative; flex: none; display: block; width: var(--dwe-orb-size, 220px); aspect-ratio: 1; }
+.dwe-orb svg { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.dwe-orb-ball { position: absolute; left: var(--dwe-orb-x); top: var(--dwe-orb-y); width: var(--dwe-orb-d); height: var(--dwe-orb-d); overflow: hidden; border-radius: 50%; isolation: isolate; }
+.dwe-orb-move { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.dwe-orb-turn, .dwe-orb-drift { width: 200%; }
+.dwe-orb-fall { top: -100%; height: 200%; }
+.dwe-orb-bob { transform: translateY(1.2%); }
+.dwe-orb-sway { transform: rotate(-2.5deg); }
+
+/* Only the spheres near the middle of the row are given their movement, and only the one in the middle runs. */
+.dwe-slide-near .dwe-orb-move { animation: var(--dwe-orb-secs) linear var(--dwe-orb-wait) infinite paused; will-change: transform; }
+.dwe-slide-near .dwe-orb-turn { animation-name: dwe-orb-turn; }
+.dwe-slide-near .dwe-orb-drift { animation-name: dwe-orb-drift; }
+.dwe-slide-near .dwe-orb-fall { animation-name: dwe-orb-fall; }
+.dwe-slide-near .dwe-orb-bob { animation-name: dwe-orb-bob; animation-timing-function: ease-in-out; animation-direction: alternate; }
+.dwe-slide-near .dwe-orb-sway { animation-name: dwe-orb-sway; animation-timing-function: ease-in-out; animation-direction: alternate; }
+.dwe-slide-near .dwe-orb-blink { animation-name: dwe-orb-blink; will-change: opacity; }
+.dwe-slide-near .dwe-orb-twinkle { animation-name: dwe-orb-twinkle; animation-timing-function: ease-in-out; animation-direction: alternate; will-change: opacity; }
+.dwe-slide-near .dwe-orb-sway.dwe-orb-blink { animation-name: dwe-orb-sway, dwe-orb-blink; animation-duration: var(--dwe-orb-secs), 3.2s; animation-timing-function: ease-in-out, linear; animation-direction: alternate, normal; will-change: transform, opacity; }    /* lamps on something that sways */
+.dwe-slide-here .dwe-orb-move { animation-play-state: running; }
+@keyframes dwe-orb-turn { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes dwe-orb-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes dwe-orb-fall { from { transform: translateY(0); } to { transform: translateY(50%); } }
+@keyframes dwe-orb-bob { from { transform: translateY(1.2%); } to { transform: translateY(-1.6%); } }
+@keyframes dwe-orb-sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+@keyframes dwe-orb-blink { 0%, 40%, 47%, 72%, 100% { opacity: 1; } 43% { opacity: 0.3; } 76% { opacity: 0.6; } }
+@keyframes dwe-orb-twinkle { from { opacity: 1; } to { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) {
+    .dwe-slide-near .dwe-orb-move { animation: none; }
+}
+
+/* A sphere that has not been drawn yet (it is far along the row), and the dot that shows a set of colours. */
+.dwe-colour-dot { --dwe-dot-a: currentColor; --dwe-dot-b: currentColor; flex: none; display: block; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, var(--dwe-dot-a) 50%, var(--dwe-dot-b) 50%); box-shadow: inset 0 0 0 1px var(--dwe-line-strong); }
+.dwe-orb-resting > .dwe-colour-dot { position: absolute; left: 10%; top: 10%; width: 80%; height: 80%; opacity: 0.7; }
+.dwe-orb-empty { color: var(--dwe-muted); }
+
+/* ── The row ────────────────────────────────────────────────────────────────
+   The browser scrolls it and stops it on a sphere (scroll snap); a finger
+   swipes it, the arrows and the arrow keys move it one world at a time.
+   Every slide is as wide as the largest sphere, so a sphere only ever
+   shrinks from the size it was drawn at and stays sharp. */
+#dwe-root .dwe-body.dwe-worlds { --dwe-orb-size: clamp(150px, 34vh, 320px); --dwe-slide: calc(var(--dwe-orb-size) + 44px); max-width: none; margin-top: 4px; padding-left: 0; padding-right: 0; }
+.dwe-worlds-stage { position: relative; }
+.dwe-worlds-stage::before { content: ""; position: absolute; top: 0; left: 50%; width: min(720px, 100%); height: calc(var(--dwe-orb-size) + 60px); transform: translateX(-50%); background: radial-gradient(closest-side, var(--dwe-accent-soft), transparent); pointer-events: none; }    /* a little light where the middle sphere stands */
+.dwe-slides { position: relative; display: flex; margin: 0; padding: 22px calc(50% - var(--dwe-slide) / 2) 10px; list-style: none; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; }
+.dwe-slides::-webkit-scrollbar { display: none; }
+.dwe-slide { flex: none; width: var(--dwe-slide); margin: 0; padding: 0; scroll-snap-align: center; transform-origin: 50% 40%; scale: 0.72; opacity: 0.5; transition: scale 0.22s ease-out, opacity 0.22s ease-out; }
+.dwe-slide-here { scale: 1; opacity: 1; }
+/* Where the browser can tie an animation to scrolling, a sphere grows as it nears the middle and shrinks and
+   dims as it leaves, in step with the finger: full size in the middle, smaller one place away, smaller and
+   fainter still beyond that. Elsewhere the two rules above do it with a short transition instead. */
+@supports (animation-timeline: view()) {
+    .dwe-slide { animation: dwe-slide-pass linear both; animation-timeline: view(inline); animation-range: cover calc(50% - 2 * var(--dwe-slide)) cover calc(50% + 2 * var(--dwe-slide)); transition: none; }
+    @keyframes dwe-slide-pass { 0%, 100% { scale: 0.6; opacity: 0.22; } 25%, 75% { scale: 0.72; opacity: 0.55; } 50% { scale: 1; opacity: 1; } }
+}
+/* The button is also a .dwe-item-open (what opens an item, on every list); these undo what that class brings for lists. */
+.dwe-worlds .dwe-slide .dwe-slide-open { position: static; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 100%; margin: 0; padding: 0 6px 8px; background: none; border: 0; border-radius: var(--dwe-radius); color: var(--dwe-text); font: inherit; line-height: 1.25; text-align: center; cursor: pointer; }
+.dwe-worlds .dwe-slide .dwe-slide-open::after { content: none; }
+.dwe-slide .dwe-orb { margin: 0 auto 8px; }
+.dwe-slide-name { max-width: 100%; font-size: 1.25em; font-weight: 650; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.dwe-slide-kind { color: var(--dwe-muted); font-size: 0.86em; }
+.dwe-slide-new .dwe-slide-name { color: var(--dwe-muted); }
+
+.dwe-worlds-arrow { position: absolute; top: calc(22px + var(--dwe-orb-size) / 2 - 22px); z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; background: var(--dwe-raised); border: 1px solid var(--dwe-line-strong); border-radius: 50%; box-shadow: var(--dwe-shadow); color: var(--dwe-text); cursor: pointer; }
+.dwe-worlds-arrow:hover:not(:disabled), .dwe-worlds-arrow:focus-visible { background: var(--dwe-pressed); }
+.dwe-worlds-arrow:disabled { opacity: 0.3; cursor: default; }
+.dwe-worlds-arrow svg { display: block; width: 22px; height: 22px; }
+.dwe-worlds-prev { left: max(14px, env(safe-area-inset-left)); }
+.dwe-worlds-next { right: max(14px, env(safe-area-inset-right)); }
+
+/* ── Under the row: the world in the middle, or a form ──────────────────── */
+.dwe-worlds-panel { width: 100%; max-width: calc(600px + 2 * var(--dwe-gutter)); margin: 0 auto; padding: 0 max(var(--dwe-gutter), env(safe-area-inset-right)) 0 max(var(--dwe-gutter), env(safe-area-inset-left)); text-align: center; }
+#dwe-root .dwe-worlds-panel > .dwe-worlds-meta, #dwe-root .dwe-worlds-panel > .dwe-confirm { margin: 0 0 14px; }
+.dwe-worlds-meta { color: var(--dwe-muted); }
+.dwe-worlds-tools { justify-content: center; }
+.dwe-worlds-panel > .dwe-add { margin-top: 26px; }
+.dwe-world-form { margin-top: 6px; text-align: left; }
+.dwe-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.dwe-choice { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 12px 6px 10px; background: var(--dwe-raised); border: 1px solid var(--dwe-line-strong); border-radius: var(--dwe-radius-small); cursor: pointer; }
+.dwe-choice:hover { background: var(--dwe-pressed); }
+.dwe-choice:has(input:checked) { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); }
+#dwe-root .dwe-choice > input { margin: 0; }
+.dwe-kind { flex: 1 1 96px; flex-direction: column; gap: 4px; padding: 10px 8px 8px; text-align: center; }
+.dwe-kind .dwe-orb { --dwe-orb-size: 64px; }
+.dwe-kind > input { position: absolute; opacity: 0; pointer-events: none; }    /* the picture is the button; the ring round it says which is chosen */
+.dwe-kind:has(input:focus-visible) { outline: 2px solid var(--dwe-accent); outline-offset: 2px; }
+.dwe-kind-hint { margin: 0; }
+
+@media (max-width: 700px) {
+    #dwe-root .dwe-body.dwe-worlds { --dwe-orb-size: min(58vw, 34vh, 240px); --dwe-slide: calc(var(--dwe-orb-size) + 8px); }    /* close together, so the next world shows at the edge of a phone */
+    .dwe-worlds-arrow { width: 38px; height: 38px; top: calc(22px + var(--dwe-orb-size) / 2 - 19px); }
+    .dwe-worlds-prev { left: max(6px, env(safe-area-inset-left)); }
+    .dwe-worlds-next { right: max(6px, env(safe-area-inset-right)); }
+    .dwe-kind { flex-basis: 30%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dwe-slide { transition: none; }
+}

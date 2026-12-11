@@ -9,7 +9,7 @@
  * real one.
  */
 
-import { normalizeWorld, indexEntryOf } from './model.js';
+import { normalizeWorld, normalizeLook, indexEntryOf } from './model.js';
 import { normalizeLibrary, emptyLibrary, LIBRARY_FILE } from './library.js';
 
 export const SETTINGS_KEY = 'doomsWorldEngine';
@@ -32,6 +32,7 @@ export function normalizeIndex(raw) {
             campaigns: Number.isInteger(w.campaigns) ? w.campaigns : 0,
             stories: Number.isInteger(w.stories) ? w.stories : 0,
             chapters: Number.isInteger(w.chapters) ? w.chapters : 0,
+            ...normalizeLook(w, w.id),    // how its sphere is drawn; an entry from before there were kinds reads as a planet, as its file does
         });
     }
     return { v: 1, worlds };
