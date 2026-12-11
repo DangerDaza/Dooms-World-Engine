@@ -38,6 +38,17 @@ Dooms World Engine decides how you find and enter a chat.
   name (and mood, which picks the mood picture) or, DES-style, by colour;
   the ⋯ menu swaps between those two as well. ✕ shows SillyTavern's own
   chat screen, where a "Chapter" button comes back.
+- The chapter list: a story's chapters are rows in order, like a table of
+  contents, each with its number, name, a one-line summary and when it was
+  last played. A campaign has one open chapter at a time, across all its
+  stories: its row glows and says **Continue**, and the campaign's screen
+  has the same button. Starting a new chapter finishes the open one (the
+  form says so), and **Finish** does it by hand, asking first. A finished
+  chapter carries a lock and opens to read, from its first message, with
+  no message box: nothing can be added to it or changed. While no chapter
+  is open, **Reopen** puts a finished one back in play. A campaign is not
+  tied to a character: each chapter is played by whoever is picked when it
+  starts.
 - Lorebooks (Lorebooks tab): a third library beside worlds and
   characters, laid out as three panels: the books, each with small tags
   for where it is attached; the picked book's entries, each with an on/off
@@ -63,11 +74,28 @@ Dooms World Engine decides how you find and enter a chat.
   `theme.css`, so further themes can be added later as one block each.
   **Settings > Accent colour** swaps the colour of the main buttons and
   highlights between gold, crimson and violet-blue.
+- The D button: a small D at the edge of the screen, over SillyTavern's own
+  screen and over Dooms World Engine. Tap it to open Dooms World Engine, or
+  to go straight to the Workshop (the Characters screens) or to Settings;
+  from either it leads back to the chapter you were in. On a phone it is a
+  slim tab on the edge, so it covers the margin and not the words. Drag it
+  up, down or to the other side and it stays there on that device. Settings
+  can switch it off, or move it to the other edge without a drag.
+- Campaign cards: inside a world, its campaigns are a row of tall cards,
+  each with a symbol at the top, the name, the start of its description
+  and how many stories and chapters it holds. A card opens the campaign;
+  its **Edit** button changes the name, symbol and description, and is
+  where a campaign is deleted (it asks first). On a phone the row swipes
+  sideways. The symbols were drawn for this project (`src/icons.js`), so
+  they come under this repository's licence and no other; a campaign made
+  before symbols shows a plain banner until one is picked. Your own
+  picture on a card comes later.
 
 ## Install
 
 SillyTavern > Extensions > Install extension, with this repository's URL.
-Open it from the Extensions menu (the magic wand): **Dooms World Engine**.
+Open it with the D at the edge of the screen, or from the Extensions menu
+(the magic wand): **Dooms World Engine**.
 
 ## Replies that keep going when the phone locks
 

@@ -19,7 +19,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (name) => readFile(path.join(ROOT, name), 'utf8');
 
 /** The sheets that draw the screens. A new sheet goes on this list. */
-const SHEETS = ['style.css', 'chapter.css', 'lore.css'];
+const SHEETS = ['style.css', 'chapter.css', 'chapter-list.css', 'campaigns.css', 'lore.css'];
 
 /**
  * Variables that are not the theme's to set: a character's own colours
@@ -97,15 +97,16 @@ test('theme: the check itself can tell a colour from a variable', () => {
 
 test('theme: every variable a sheet points at exists', async () => {
     const theme = defined(await read('theme.css'));
+    const own = new Set();    // what the sheets set themselves, such as the page's width and gutter in style.css: any of them may use it
+    for (const name of SHEETS) for (const v of defined(await read(name))) own.add(v);
     for (const name of SHEETS) {
         const css = await read(name);
-        const own = defined(css);
         const missing = [...used(css)].filter(v => !theme.has(v) && !own.has(v) && !FROM_ELSEWHERE.has(v));
         assert.deepEqual(missing, [], `${name} points at variables nothing sets`);
     }
 });
 
-const THEME = '#dwe-root, #dwe-back';
+const THEME = '#dwe-root, #dwe-back, #dwe-d';    // the app, and the two things of ours that float over SillyTavern's own screen
 /** The accent a block of theme.css is for, or '' when it isn't an accent's. */
 const accentOfBlock = (selector) => (selector.match(/\[data-dwe-accent="([\w-]+)"\]/) || [])[1] || '';
 
@@ -113,7 +114,7 @@ test('theme: one block holds the look, each accent is a block of the same variab
     const css = await read('theme.css');
     const all = declarations(css).filter(d => d.property.startsWith('--'));
     const standard = all.filter(d => d.selector === THEME);
-    assert.ok(standard.length > 30, 'the standard look is the block on #dwe-root and #dwe-back');
+    assert.ok(standard.length > 30, 'the standard look is the block on #dwe-root, #dwe-back and #dwe-d');
     const names = standard.map(d => d.property);
     assert.equal(new Set(names).size, names.length, 'no variable is set twice in the standard look');
 

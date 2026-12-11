@@ -44,7 +44,7 @@ export function renderCharacterList(library, ui, { tabs, header, errorLine }) {
             : `<button type="button" class="dwe-add" data-action="add-open" data-kind="${kind}">+ New ${one}</button>`;
         return `<h2 class="dwe-h2">${title}</h2>${rows.length ? `<ul class="dwe-list">${rows.join('')}</ul>` : `<p class="dwe-empty">${empty}</p>`}${add}`;
     }).join('');
-    return `${header('Characters', 'One library beside the worlds. Every world, campaign and chapter draws on it.', tabs('characters'))}
+    return `${header('Characters', 'The Workshop: one library beside the worlds. Every world, campaign and chapter draws on it.', tabs('characters'))}
         <main class="dwe-body">${errorLine(ui)}${groups}
         <h2 class="dwe-h2">More</h2>
         <div class="dwe-actions">

@@ -16,10 +16,16 @@
  * - It never moves the page while a finger is on it, and follows new text
  *   only while the reader is at the bottom.
  * - Off the page (another screen, or the app closed) it listens to nothing.
+ *
+ * A finished chapter is only read. It is drawn the same way, but from its
+ * file (src/readChat.js, handed to `mount`), never from SillyTavern's open
+ * chat: from its first message, a page at a time, with no message box and
+ * no buttons on a message, and nothing here that could change it.
  */
 
-import { chapterFrame, messageHtml, editHtml, partsOf, footHtml, kindOf, ownLook, thoughtsOf, versionsOf, sendingHtml, shownText, LOOKS, normalizeLook } from './chapterScreens.js';
+import { chapterFrame, messageHtml, editHtml, partsOf, footHtml, kindOf, ownLook, thoughtsOf, versionsOf, sendingHtml, shownText, readProgress, LOOKS, normalizeLook } from './chapterScreens.js';
 import { makeCast } from './cast.js';
+import { makeReadChat } from './readChat.js';
 
 export const PAGE = 30;      // messages drawn on entering, and more with each "Show earlier"
 export const MOST = 150;     // past this many drawn, the oldest are let go while the newest are being read
@@ -31,6 +37,9 @@ const NOT_CONNECTED = 'SillyTavern isn\'t connected to a model, so nobody can re
 const NOT_TAKEN = 'SillyTavern didn\'t take the message, so nothing was sent. It is back in the box. SillyTavern\'s own notice says why.';
 const BUSY = 'Wait for the reply to finish, or press Stop, before changing a message.';
 
+/** What a button may still do while a finished chapter is read. */
+const READING_ACTIONS = ['chapter-options', 'chapter-later'];
+
 const blankUi = () => ({ editing: -1, confirming: -1, open: -1 });
 
 /**
@@ -41,7 +50,8 @@ const blankUi = () => ({ editing: -1, confirming: -1, open: -1 });
  * @param {Window} [deps.win]
  */
 export function makeChapterView({ st, play, look = null, win = globalThis.window, log = console }) {
-    const chat = st.chat;
+    let chat = st.chat;          // the messages being shown: SillyTavern's open chat, or a finished chapter's (src/readChat.js)
+    let reading = null;          // what `mount` was handed for a finished chapter, while one is being read
     let chosenLook = LOOKS[0];
     const looks = look || { get: () => chosenLook, set: (v) => { chosenLook = v; } };
     const drafts = new Map();    // chapter id → what was left in the message box
@@ -88,7 +98,7 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
      */
     function recast() {
         sinceCast = 0;
-        if (now.marking !== 'colours') return false;
+        if (reading || now.marking !== 'colours') return false;    // a finished chapter's cast was worked out when it was read
         const present = play.present();
         const key = idsOf(present);
         if (key === presentKey) return false;
@@ -109,7 +119,7 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
         return `own|${look.name}|${look.color}|${look.picture}`;
     }
 
-    const footState = (i, m, n) => ({ i, kind: kindOf(m), last: i === n - 1, open: ui.open === i, confirming: ui.confirming === i, canSwipe: chat.canSwipe(), versions: versionsOf(m) });
+    const footState = (i, m, n) => ({ i, kind: kindOf(m), last: i === n - 1, open: ui.open === i, confirming: ui.confirming === i, canSwipe: chat.canSwipe(), versions: versionsOf(m), locked: !!reading });
 
     /** A drawn message's record, with what was last put on the page for it. */
     function stamp(item, m, i, parts, streaming, foot) {
@@ -209,13 +219,19 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
             else { const item = build(list[i], i, n, streaming); el.messages.appendChild(item.el); items.push(item); }
         }
         while (items.length > want) items.pop().el.remove();
-        if (stuck && !holding && items.length > MOST) {
+        if (!reading && stuck && !holding && items.length > MOST) {
             for (const gone of items.splice(0, items.length - KEEP)) gone.el.remove();
             first = n - items.length;
         }
         el.earlier.hidden = first === 0;
         el.none.hidden = n > 0 || busy || !!sending;
         el.waiting.hidden = !(busy || sending) || live;
+        if (reading) {
+            const more = chat.hasMore();
+            el.later.hidden = !more;
+            el.shown.hidden = !more;
+            if (more) el.shown.textContent = readProgress(n, chat.total());
+        }
         if (busy !== wasBusy) {
             el.send.hidden = busy;
             el.stop.hidden = !busy;
@@ -224,7 +240,7 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
         }
     }
 
-    const follow = () => { if (stuck && !holding) { el.scroll.scrollTop = el.scroll.scrollHeight; lastTop = el.scroll.scrollTop; } };
+    const follow = () => { if (!reading && stuck && !holding) { el.scroll.scrollTop = el.scroll.scrollHeight; lastTop = el.scroll.scrollTop; } };    // a chapter being read stays where its reader is
 
     function tick() {
         frame = 0;
@@ -265,7 +281,7 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
         if (s.scrollHeight - s.scrollTop - s.clientHeight <= NEAR) stuck = true;
         else if (s.scrollTop < lastTop - 1) stuck = false;
         lastTop = s.scrollTop;
-        el.latest.hidden = stuck;
+        el.latest.hidden = stuck || !!reading;
     }
     const onTouchStart = () => { holding = true; };
     const onTouchEnd = () => { holding = false; onScroll(); };
@@ -294,7 +310,7 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
     // ─── What the player does ──────────────────────────────────────────────
 
     async function send() {
-        if (chat.busy() || sending) return;
+        if (reading || chat.busy() || sending) return;
         const text = el.box.value;
         showError('');
         if (!chat.connected()) { showError(NOT_CONNECTED); return; }
@@ -321,6 +337,7 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
 
     /** Runs something SillyTavern does to the chat, and keeps the page in step while it runs. */
     async function act(fn, { toBottom = false } = {}) {
+        if (reading) return;
         if (chat.busy() || sending) { showError(BUSY); return; }
         showError('');
         ui = blankUi();
@@ -354,6 +371,7 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
     }
 
     function openEdit(i) {
+        if (reading) return;
         if (chat.busy() || sending) { showError(BUSY); return; }
         showError('');
         ui = { ...blankUi(), editing: i };
@@ -364,8 +382,10 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
 
     function click(action, btn) {
         if (!root || !action.startsWith('chapter-')) return false;
+        if (reading && !READING_ACTIONS.includes(action)) return true;    // nothing that changes a finished chapter
         const i = Number(btn.dataset.i);
         switch (action) {
+            case 'chapter-later': if (reading && chat.more()) redraw(); break;
             case 'chapter-stop': chat.stop(); wake(); break;
             case 'chapter-latest': stuck = true; el.latest.hidden = true; follow(); break;
             case 'chapter-earlier': showEarlier(); break;
@@ -391,6 +411,7 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
 
     function submit(action, form) {
         if (!root || !action.startsWith('chapter-')) return false;
+        if (reading) return true;
         if (action === 'chapter-send') send();
         else if (action === 'chapter-edit-save') {
             const i = Number(form.dataset.i);
@@ -410,7 +431,7 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
             follow();
             return true;
         }
-        if (input.dataset.action !== 'chapter-marking') return false;
+        if (input.dataset.action !== 'chapter-marking' || reading) return false;
         play.setMarking(input.value).then(() => { if (root) renew(); });
         return true;
     }
@@ -427,7 +448,7 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
         if (ui.editing >= 0 || ui.confirming >= 0 || ui.open >= 0) { ui = blankUi(); redraw(); return true; }
         if (!el.options.hidden) { el.options.hidden = true; el.menu.setAttribute('aria-expanded', 'false'); return true; }
         if (chat.busy()) { chat.stop(); wake(); return true; }
-        return root.ownerDocument.activeElement === el.box;    // Escape while writing never closes the app
+        return !!el.box && root.ownerDocument.activeElement === el.box;    // Escape while writing never closes the app
     }
 
     // ─── On and off the page ───────────────────────────────────────────────
@@ -435,14 +456,14 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
     /** Takes up the chapter in play again: its cast, and how speakers are marked. */
     function renew() {
         const current = play.current();
-        if (!current || !root) return;
+        if (!current || !root || reading) return;
         castFrom(current);
         wake();
     }
 
     function unmount() {
         if (!root) return;
-        if (now && el) drafts.set(now.chapter.id, el.box.value);
+        if (now && el && el.box) drafts.set(now.chapter.id, el.box.value);
         if (frame) win.cancelAnimationFrame(frame);
         frame = 0;
         if (stopWatching) stopWatching();
@@ -457,30 +478,38 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
         items = [];
         stopWatching = null;
         sizeWatch = null;
+        chat = st.chat;
+        reading = null;
     }
 
     /**
      * Shows a chapter on the app's element. Answers false when that chapter
      * isn't the one in play (SillyTavern has another chat open, or none).
+     * @param {Element} target
+     * @param {string} chapterId
+     * @param {{ current: object, messages: object[] } | null} [source]  a finished chapter to read (src/play.js `read`), in place of the one in play
      */
-    function mount(target, chapterId) {
-        const current = play.current();
+    function mount(target, chapterId, source = null) {
+        const current = source ? source.current : play.current();
         if (!current || (chapterId && current.chapter.id !== chapterId)) { unmount(); return false; }
-        if (root === target && now && now.chapter.id === current.chapter.id && target.querySelector('.dwe-chapter')) return true;
+        if (root === target && now && now.chapter.id === current.chapter.id && reading === source && target.querySelector('.dwe-chapter')) return true;
         unmount();
         root = target;
+        reading = source;
+        chat = source ? makeReadChat(source.messages) : st.chat;
         castFrom(current);
         ui = blankUi();
         root.classList.add('dwe-root-chapter');
-        root.innerHTML = chapterFrame(now, { draft: drafts.get(now.chapter.id) || '', look: normalizeLook(looks.get()) });
+        root.innerHTML = chapterFrame(now, { draft: drafts.get(now.chapter.id) || '', look: normalizeLook(looks.get()), reading: !!reading });
         el = {
             frame: q('.dwe-chapter'), scroll: q('.dwe-ch-scroll'), list: q('.dwe-ch-list'), messages: q('.dwe-ch-messages'), earlier: q('.dwe-ch-earlier'), none: q('.dwe-ch-none'),
             sending: q('.dwe-ch-sending'), waiting: q('.dwe-ch-waiting'), latest: q('.dwe-ch-latest'), error: q('.dwe-ch-error'),
             box: q('.dwe-ch-box'), send: q('.dwe-ch-send'), stop: q('.dwe-ch-stop'), options: q('.dwe-ch-options'), menu: q('.dwe-ch-menu'),
+            later: q('.dwe-ch-later'), shown: q('.dwe-ch-shown'),
         };
-        first = Math.max(0, chat.messages().length - PAGE);
+        first = reading ? 0 : Math.max(0, chat.messages().length - PAGE);    // a finished chapter is read from its start
         items = [];
-        stuck = true;
+        stuck = !reading;
         holding = false;
         lastTop = 0;
         wasBusy = false;
@@ -491,8 +520,10 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
         el.scroll.addEventListener('touchstart', onTouchStart, { passive: true });
         el.scroll.addEventListener('touchend', onTouchEnd, { passive: true });
         el.scroll.addEventListener('touchcancel', onTouchEnd, { passive: true });
-        el.box.addEventListener('keydown', onKey);
-        if (growsByHand) { el.box.addEventListener('input', grow); grow(); }
+        if (el.box) {
+            el.box.addEventListener('keydown', onKey);
+            if (growsByHand) { el.box.addEventListener('input', grow); grow(); }
+        }
         stopWatching = chat.watch((what) => wake(what !== 'STREAM_TOKEN_RECEIVED'));
         if (win.ResizeObserver) { sizeWatch = new win.ResizeObserver(follow); sizeWatch.observe(el.scroll); }
         if (win.visualViewport) { win.visualViewport.addEventListener('resize', fit); win.visualViewport.addEventListener('scroll', fit); fit(); }
@@ -506,6 +537,8 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
         /** After SillyTavern opened a chat for the same chapter again (a reload), or the library changed. */
         renew,
         mounted: () => !!root,
+        /** Whether what is up is a finished chapter, only read. */
+        reading: () => !!reading,
         chapterId: () => (now ? now.chapter.id : ''),
         click,
         submit,

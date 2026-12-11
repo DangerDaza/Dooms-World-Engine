@@ -122,10 +122,10 @@ test('full-screen app: open, make a world, campaign and story, rename, delete, c
         assert.equal(await page.isVisible('#toast-container') || true, true);
         assert.match(await page.textContent('#dwe-root'), /No worlds yet/);
 
-        // Tab never lands on SillyTavern's hidden controls
+        // Tab never lands on SillyTavern's hidden controls (the D button is the app's own, and comes after its screen)
         for (let i = 0; i < 8; i++) {
             await page.keyboard.press('Tab');
-            assert.equal(await page.evaluate(() => !!document.activeElement.closest('#dwe-root') || document.activeElement === document.body), true);
+            assert.equal(await page.evaluate(() => !!document.activeElement.closest('#dwe-root, #dwe-d') || document.activeElement === document.body), true);
         }
 
         await page.click('text=+ New world');
@@ -354,7 +354,7 @@ test('chapters: start one with a player and an opening, play it, come back, ente
         await page.waitForSelector('.dwe-chapter');
         await page.click('.dwe-ch-back');
         await page.waitForSelector('.dwe-item-open:has-text("The deal")');
-        assert.match(await page.textContent('#dwe-root'), /Open · played as Jack/);
+        assert.match(await page.textContent('.dwe-toc-here'), /The deal.*Last played today · as Jack.*Continue/s, 'the open chapter is the row to go on with');
         await page.click('text=+ Start chapter');
         assert.equal(await page.isVisible('text=Write a new one'), true, 'saved openings are offered');
         await page.click('text=Cancel');

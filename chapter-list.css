@@ -1,0 +1,70 @@
+/* The chapter list on a story's screen (src/chapterListScreens.js): rows set
+   out like a book's table of contents, and the "Continue" strip for the
+   chapter that is open. Loaded from the top of style.css, before that
+   sheet's own rules, so a rule here that must beat one of those names two
+   classes. Every class starts with dwe-. No colour is named here: each one
+   is a --dwe-… variable from theme.css.
+
+   A row is one of the app's list items (.dwe-item, .dwe-item-open in
+   style.css) with more in it:
+
+       .dwe-toc-row  +  .dwe-toc-here | .dwe-toc-done     the open chapter, or a finished one
+           .dwe-toc-main        the part that is pressed: it opens the chapter
+               .dwe-toc-num     the chapter's number
+               .dwe-toc-text    its name (.dwe-toc-title, with the "Finished" tag), .dwe-toc-sum, when it was played
+               .dwe-toc-go      "Continue", glowing, or a quiet "Read"
+           .dwe-item-tools      Edit, Finish or Reopen */
+
+.dwe-toc-row > .dwe-toc-main { flex-direction: row; align-items: center; gap: 14px; }
+.dwe-toc-num { flex: none; min-width: 1.5em; color: var(--dwe-faint); font-size: 1.7em; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; text-align: center; }
+.dwe-toc-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.dwe-toc-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.dwe-toc-sum { max-width: 70ch; font-size: 0.95em; line-height: 1.4; overflow-wrap: anywhere; }
+.dwe-toc-sum-none { color: var(--dwe-faint); font-style: italic; }
+.dwe-toc-tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 7px; border: 1px solid var(--dwe-line-strong); border-radius: 999px; color: var(--dwe-muted); font-size: 0.72em; font-weight: 600; letter-spacing: 0.05em; line-height: 1.3; text-transform: uppercase; white-space: nowrap; }
+.dwe-toc-lock { flex: none; }
+
+/* "Continue": the one thing on the screen to press. It glows. */
+.dwe-toc-go { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 6px 16px; border: 1px solid var(--dwe-accent-fill); border-radius: 999px; background: var(--dwe-accent-fill); color: var(--dwe-on-accent); font-weight: 700; line-height: 1.2; white-space: nowrap; box-shadow: 0 0 14px color-mix(in srgb, var(--dwe-accent) 55%, transparent); }
+.dwe-toc-go.dwe-toc-go-read { border-color: var(--dwe-line-strong); background: none; color: var(--dwe-muted); font-weight: 500; box-shadow: none; }
+.dwe-toc-main:hover .dwe-toc-go:not(.dwe-toc-go-read), .dwe-toc-continue-go:hover .dwe-toc-go { background: var(--dwe-accent-fill-hover); border-color: var(--dwe-accent-fill-hover); }
+.dwe-toc-main:hover .dwe-toc-go-read { color: var(--dwe-text); }
+
+/* The open chapter's row */
+.dwe-toc > .dwe-toc-here, .dwe-toc > .dwe-toc-here:has(> .dwe-item-open:hover) { border-color: var(--dwe-accent); background: linear-gradient(var(--dwe-accent-soft), var(--dwe-accent-soft)), var(--dwe-surface); }
+.dwe-toc > .dwe-toc-here:has(> .dwe-item-open:hover) { background: linear-gradient(var(--dwe-accent-soft), var(--dwe-accent-soft)), var(--dwe-raised); }
+.dwe-toc-here .dwe-toc-num { color: var(--dwe-accent); }
+.dwe-toc-done .dwe-item-name { color: var(--dwe-muted); }
+
+/* Changing a chapter's name and summary, or finishing it, in its row */
+.dwe-toc > .dwe-toc-row-form { padding: 8px 12px 12px; }
+.dwe-toc-row-form > .dwe-toc-form { margin: 0; padding: 0; gap: 10px 12px; }
+.dwe-toc-form > .dwe-toc-field-name { flex: 1 1 200px; }
+.dwe-toc-form > .dwe-toc-field-summary { flex: 3 1 320px; }
+.dwe-toc-form > .dwe-actions, .dwe-toc-form > .dwe-toc-ask { flex: 1 0 100%; }
+.dwe-toc-form > .dwe-toc-ask { margin: 4px 0 0; }
+
+/* The campaign's open chapter as one wide button, where its own row isn't on the screen */
+.dwe-toc-continue { margin: 0 0 18px; }
+.dwe-toc-continue-go { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border: 1px solid var(--dwe-accent); border-radius: var(--dwe-radius); background: linear-gradient(var(--dwe-accent-soft), var(--dwe-accent-soft)), var(--dwe-surface); color: var(--dwe-text); font: inherit; text-align: left; cursor: pointer; }
+.dwe-toc-continue-go:hover { background: linear-gradient(var(--dwe-accent-soft), var(--dwe-accent-soft)), var(--dwe-raised); }
+.dwe-toc-continue-label { color: var(--dwe-accent); font-size: 0.74em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.dwe-h2 + .dwe-toc-continue { margin-bottom: 10px; }
+
+/* In the form that starts a chapter: which chapter this finishes */
+.dwe-start > .dwe-toc-note { margin: 0; padding: 10px 14px; border: 1px solid var(--dwe-accent); border-radius: var(--dwe-radius-small); background: var(--dwe-accent-soft); }
+
+@media (max-width: 700px) {
+    .dwe-toc-row > .dwe-toc-main { gap: 10px; padding: 10px 8px; }
+    .dwe-toc-num { min-width: 1.3em; font-size: 1.45em; }
+    .dwe-toc-go { min-height: 32px; padding: 5px 12px; }
+    .dwe-toc > .dwe-toc-row-form { padding: 8px; }
+    .dwe-toc-continue-go { gap: 10px; padding: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .dwe-toc-go:not(.dwe-toc-go-read) { animation: dwe-toc-glow 2.6s ease-in-out infinite; }
+    @keyframes dwe-toc-glow {
+        0%, 100% { box-shadow: 0 0 8px color-mix(in srgb, var(--dwe-accent) 40%, transparent); }
+        50% { box-shadow: 0 0 20px color-mix(in srgb, var(--dwe-accent) 85%, transparent); }
+    }
+}

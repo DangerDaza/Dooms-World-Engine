@@ -1,0 +1,91 @@
+/*
+ * Dooms World Engine: a world's campaigns as a row of tall cards, and the
+ * form that makes or edits one with its symbol picker.
+ * (src/campaignScreens.js draws them; the symbols are in src/icons.js.)
+ *
+ * Like the other sheets, no colour is named here: each is a --dwe-…
+ * variable from theme.css. This sheet is brought in before style.css's own
+ * rules, so every rule here starts with one of its own classes and is never
+ * tied with a rule there.
+ */
+
+/* ── The row of cards ───────────────────────────────────────────────────── */
+.dwe-ccards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(186px, 1fr)); grid-auto-rows: 1fr; gap: 14px; }
+.dwe-ccards .dwe-ccard { position: relative; display: flex; min-width: 0; min-height: 316px; margin: 0; background: linear-gradient(180deg, var(--dwe-accent-soft), transparent 150px), var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-ccards .dwe-ccard:has(> .dwe-ccard-open:focus-visible) { border-color: var(--dwe-accent); }
+
+/* The whole card is the button that opens the campaign */
+.dwe-ccards .dwe-ccard-open, .dwe-ccards .dwe-ccard-add { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0; margin: 0; padding: 26px 16px 12px; background: none; border: 0; border-radius: var(--dwe-radius); color: var(--dwe-text); font: inherit; text-align: center; cursor: pointer; }
+.dwe-ccards .dwe-ccard-symbol { flex: none; display: grid; place-items: center; width: 88px; height: 88px; margin-bottom: 18px; background: var(--dwe-bar); border: 1px solid var(--dwe-line-strong); border-radius: 50%; color: var(--dwe-accent); }
+.dwe-ccards .dwe-ccard-symbol .dwe-icon { width: 46px; height: 46px; }
+.dwe-ccards .dwe-ccard-open:focus-visible .dwe-ccard-symbol { border-color: var(--dwe-accent); }
+.dwe-ccards .dwe-ccard-name { max-width: 100%; font-size: 1.14em; font-weight: 700; line-height: 1.25; letter-spacing: -0.005em; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.dwe-ccards .dwe-ccard-about { max-width: 100%; margin-top: 8px; color: var(--dwe-muted); font-size: 0.9em; line-height: 1.45; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
+.dwe-ccards .dwe-ccard-about-none { color: var(--dwe-faint); }
+/* What it holds sits at the foot as two short lines, beside the Edit button */
+.dwe-ccards .dwe-ccard-open > .dwe-ccard-about { margin-bottom: 14px; }
+.dwe-ccards .dwe-ccard-meta { align-self: stretch; display: flex; flex-direction: column; justify-content: center; min-height: 48px; margin-top: auto; padding: 10px 66px 0 2px; border-top: 1px solid var(--dwe-line); color: var(--dwe-muted); font-size: 0.82em; line-height: 1.35; text-align: left; }
+.dwe-ccards .dwe-ccard-dot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }    /* read aloud between the two counts, not shown */
+.dwe-ccards .dwe-ccard-edit { position: absolute; right: 10px; bottom: 10px; display: inline-flex; align-items: center; justify-content: center; min-width: 52px; min-height: 34px; padding: 4px 12px; background: var(--dwe-raised); border: 1px solid var(--dwe-line-strong); border-radius: var(--dwe-radius-small); color: var(--dwe-text); font: inherit; font-size: 0.88em; font-weight: 500; cursor: pointer; }
+.dwe-ccards .dwe-ccard-edit:focus-visible { background: var(--dwe-pressed); border-color: var(--dwe-accent); }
+
+/* The last card: a new campaign */
+.dwe-ccards .dwe-ccard-new { background: none; border-style: dashed; border-color: var(--dwe-line-strong); }
+.dwe-ccards .dwe-ccard-add { justify-content: center; padding-bottom: 26px; color: var(--dwe-muted); }
+.dwe-ccards .dwe-ccard-add .dwe-ccard-symbol { background: none; border-style: dashed; color: inherit; font-size: 2.2em; font-weight: 300; line-height: 1; }
+.dwe-ccards .dwe-ccard-add .dwe-ccard-name { font-weight: 600; font-size: 1.02em; }
+.dwe-ccards .dwe-ccard-new:has(> .dwe-ccard-add:focus-visible) { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); }
+.dwe-ccards .dwe-ccard-add:focus-visible { color: var(--dwe-text); }
+.dwe-ccards .dwe-ccard-add:focus-visible .dwe-ccard-symbol { border-color: var(--dwe-accent); color: var(--dwe-accent); }
+
+/* ── The form for a new campaign, or one being edited ───────────────────── */
+#dwe-root .dwe-cform-head:focus-visible { outline: 0; }    /* the heading is where an edit starts, so a screen reader says it; it is not a thing to press */
+.dwe-cform { margin-top: 30px; padding: 16px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-body > .dwe-cform:first-child { margin-top: 0; }
+.dwe-cform .dwe-cform-head { margin: 0; }
+.dwe-cform .dwe-error { margin: 0; }
+.dwe-cform .dwe-field { flex: none; }
+.dwe-cform .dwe-cform-delete { background: none; border-color: transparent; color: var(--dwe-muted); }    /* quiet until wanted */
+.dwe-cform .dwe-cform-delete:hover, .dwe-cform .dwe-cform-delete:focus-visible { background: var(--dwe-danger-soft); border-color: var(--dwe-danger-line); color: var(--dwe-danger); }
+
+/* The symbols to choose from. Each is a choice (a radio button) drawn as its picture. */
+.dwe-icon-picker { position: relative; }
+.dwe-icon-picker .dwe-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+.dwe-icon-picker .dwe-icon-pick { display: grid; margin: 0; cursor: pointer; }
+/* The choice itself lies unseen in the same square as its picture: a tap or the arrow keys still reach it. The two share
+   one cell of the label's grid, so nothing here is placed by hand and no choice can end up lying over its neighbours. */
+#dwe-root .dwe-icon-picker .dwe-icon-pick input[type="radio"] { grid-area: 1 / 1; display: block; width: 100%; height: 100%; margin: 0; background: none; border: 0; border-radius: var(--dwe-radius-small); opacity: 0; cursor: pointer; }
+.dwe-icon-picker .dwe-icon-face { grid-area: 1 / 1; display: grid; place-items: center; aspect-ratio: 1; min-height: 44px; background: var(--dwe-field); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius-small); color: var(--dwe-muted); }
+.dwe-icon-picker .dwe-icon-face .dwe-icon { width: 26px; height: 26px; }
+.dwe-icon-picker .dwe-icon-pick input:checked + .dwe-icon-face { background: var(--dwe-accent-soft); border-color: var(--dwe-accent); color: var(--dwe-accent); box-shadow: inset 0 0 0 1px var(--dwe-accent); }
+.dwe-icon-picker .dwe-icon-pick input:focus-visible + .dwe-icon-face { outline: 2px solid var(--dwe-accent); outline-offset: 2px; }
+/* A symbol's name is there for a screen reader; the chosen one's is also shown, at the end of the heading's line
+   (placed against the whole picker, which is why a choice's own label is never a positioned box). */
+.dwe-icon-picker .dwe-icon-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dwe-icon-picker .dwe-icon-pick:has(input:checked) .dwe-icon-word { top: -1.55em; right: 14px; width: auto; height: auto; padding: 0 6px; overflow: visible; clip-path: none; background: var(--dwe-surface); color: var(--dwe-accent); font-size: 0.88em; font-weight: 600; pointer-events: none; }
+
+/* Under a pointer only. A phone has none: there a "hover" would stick to whichever card turned up under the thumb that opened this screen. */
+@media (hover: hover) {
+    .dwe-ccards .dwe-ccard:has(> .dwe-ccard-open:hover) { border-color: var(--dwe-accent); }
+    .dwe-ccards .dwe-ccard-open:hover .dwe-ccard-symbol { border-color: var(--dwe-accent); }
+    .dwe-ccards .dwe-ccard-edit:hover { background: var(--dwe-pressed); border-color: var(--dwe-accent); }
+    .dwe-ccards .dwe-ccard-new:has(> .dwe-ccard-add:hover) { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); }
+    .dwe-ccards .dwe-ccard-add:hover { color: var(--dwe-text); }
+    .dwe-ccards .dwe-ccard-add:hover .dwe-ccard-symbol { border-color: var(--dwe-accent); color: var(--dwe-accent); }
+    .dwe-icon-picker .dwe-icon-pick:hover input:not(:checked) + .dwe-icon-face { border-color: var(--dwe-line-strong); color: var(--dwe-text); }
+}
+
+/* ── Phones: the cards go sideways, one swipe at a time ─────────────────── */
+@media (max-width: 700px) {
+    .dwe-ccards { display: flex; gap: 12px; margin: 0 calc(-1 * var(--dwe-gutter)); padding: 2px var(--dwe-gutter) 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: 0 var(--dwe-gutter); -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scrollbar-width: none; }
+    .dwe-ccards::-webkit-scrollbar { display: none; }
+    .dwe-ccards .dwe-ccard { flex: 0 0 min(64vw, 250px); min-height: 328px; scroll-snap-align: start; }
+    .dwe-ccards .dwe-ccard-new { flex-basis: min(46vw, 180px); }
+    .dwe-ccards .dwe-ccard-edit { min-height: 40px; min-width: 60px; }
+    .dwe-ccards .dwe-ccard-meta { min-height: 54px; padding-right: 74px; }
+    .dwe-cform { padding: 14px; }
+    .dwe-icon-picker .dwe-icon-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .dwe-ccards .dwe-ccard, .dwe-ccards .dwe-ccard-symbol, .dwe-ccards .dwe-ccard-edit, .dwe-icon-picker .dwe-icon-face { transition: background-color 0.12s, border-color 0.12s, color 0.12s; }
+}
