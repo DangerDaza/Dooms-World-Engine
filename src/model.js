@@ -26,6 +26,12 @@ export function newId(prefix, random = Math.random) {
 
 const validId = (v, prefix) => typeof v === 'string' && new RegExp(`^${prefix}_[a-z0-9]{4,32}$`).test(v);
 
+/**
+ * A symbol: the id of one of the drawings in src/icons.js, or '' when none was picked. Only its shape is
+ * checked here, so this file needs no list of drawings; the screens show the plain one for an id they don't have.
+ */
+const symbol = (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : '');
+
 export const MAX_BOOK_LINKS = 60;
 
 /** The lorebooks a record links to, by id (src/lorebooks.js): real ids only, each once. */
@@ -74,6 +80,7 @@ export function normalizeCampaign(raw) {
     return {
         id: raw.id,
         name: text(raw.name, MAX_NAME),
+        icon: symbol(raw.icon),    // the symbol on its card; '' in a file from before campaigns had one
         about: longText(raw.about, MAX_ABOUT),
         lorebooks: bookIds(raw.lorebooks),
         createdAt: time(raw.createdAt),
@@ -116,10 +123,24 @@ export function makeWorld(name, now = Date.now(), random = Math.random) {
 
 const touch = (world, now) => ({ ...world, updatedAt: now });
 
-/** The world with a new campaign at the end; { world, campaign }. */
-export function addCampaign(world, name, now = Date.now(), random = Math.random) {
-    const campaign = normalizeCampaign({ id: newId('c', random), name, createdAt: now, stories: [] });
+/** The world with a new campaign at the end; { world, campaign }. `fields` is its name, or { name, icon, about }. */
+export function addCampaign(world, fields, now = Date.now(), random = Math.random) {
+    const { name = '', icon = '', about = '' } = isObj(fields) ? fields : { name: fields };
+    const campaign = normalizeCampaign({ id: newId('c', random), name, icon, about, createdAt: now, stories: [] });
     return { world: touch({ ...world, campaigns: [...world.campaigns, campaign] }, now), campaign };
+}
+
+/**
+ * The world with a campaign's name, symbol and description changed: whichever of { name, icon, about }
+ * `patch` holds. Everything else of the campaign is kept. The same world back when it isn't there.
+ */
+export function setCampaign(world, campaignId, patch, now = Date.now()) {
+    const old = findCampaign(world, campaignId);
+    if (!old || !isObj(patch)) return world;
+    const next = { ...old };
+    for (const key of ['name', 'icon', 'about']) if (key in patch) next[key] = patch[key];
+    const clean = normalizeCampaign(next);
+    return touch({ ...world, campaigns: world.campaigns.map(c => (c.id === campaignId ? clean : c)) }, now);
 }
 
 /** The world with a new story at the end of a campaign; { world, story }, or null when the campaign isn't there. */

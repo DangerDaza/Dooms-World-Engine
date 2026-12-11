@@ -56,6 +56,15 @@ Dooms World Engine decides how you find and enter a chat.
   `theme.css`, so further themes can be added later as one block each.
   **Settings > Accent colour** swaps the colour of the main buttons and
   highlights between gold, crimson and violet-blue.
+- Campaign cards: inside a world, its campaigns are a row of tall cards,
+  each with a symbol at the top, the name, the start of its description
+  and how many stories and chapters it holds. A card opens the campaign;
+  its **Edit** button changes the name, symbol and description, and is
+  where a campaign is deleted (it asks first). On a phone the row swipes
+  sideways. The symbols were drawn for this project (`src/icons.js`), so
+  they come under this repository's licence and no other; a campaign made
+  before symbols shows a plain banner until one is picked. Your own
+  picture on a card comes later.
 
 ## Install
 

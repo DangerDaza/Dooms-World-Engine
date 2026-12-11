@@ -37,7 +37,7 @@ const SET = args('set').map(s => s.split('=')).filter(p => p.length === 2 && p[0
 
 const ids = {
     eld: 'w_shot00eld1', city: 'w_shot0city1', ash: 'w_shot00ash1',
-    bloodwine: 'c_shot0wine1', crown: 'c_shot0crwn1', escrow: 'c_shot0escr1',
+    bloodwine: 'c_shot0wine1', crown: 'c_shot0crwn1', escrow: 'c_shot0escr1', dark: 'c_shot0dark1',
     jackStory: 's_shot0jack1', eliStory: 's_shot00eli1', vael: 's_shot0vael1',
     drop: 'ch_shot0drop1', debt: 'ch_shot0debt1',
     jack: 'char_shotjack1', eli: 'char_shoteli01', mara: 'char_shotmara1', rook: 'char_shotrook1', sable: 'char_shotsabl1', doc: 'char_shotdoc01',
@@ -93,18 +93,19 @@ function library() {
         v: 1, id: ids.city, name: 'Night City', about: LOOKS_LONG, lorebooks: [ids.cityBook, ids.gangs], createdAt: now - 40 * day, updatedAt: now,
         openings: [{ id: 'op_shot0open1', title: 'Under the overpass', text: 'The rain has not stopped in nine days. Under the overpass on Kessler, a woman checks the time.' }],
         campaigns: [
-            { id: ids.escrow, name: 'Escrow', about: 'A deal gone sideways, and the long way back to even.', lorebooks: [], createdAt: now - 30 * day, stories: [
+            { id: ids.escrow, name: 'Escrow', icon: 'briefcase', about: 'A deal gone sideways, and the long way back to even.', lorebooks: [], createdAt: now - 30 * day, stories: [
                 { id: ids.jackStory, name: 'Jack', about: 'Jack\'s run: one package, three people who say it is theirs.', lorebooks: [], createdAt: now - 30 * day, chapters: [
                     chapter(ids.drop, 'The drop', { status: 'ended', endedAt: now - 9 * day }),
                     chapter(ids.debt, 'What is owed'),
                 ] },
                 { id: ids.eliStory, name: 'Eli Vega', about: '', lorebooks: [], createdAt: now - 12 * day, chapters: [] },
             ] },
-            { id: ids.crown, name: 'Paper Crown', about: '', lorebooks: [], createdAt: now - 8 * day, stories: [] },
+            { id: ids.crown, name: 'Paper Crown', about: '', lorebooks: [], createdAt: now - 8 * day, stories: [] },    // no symbol picked and no description: what a campaign from before symbols looks like
+            { id: ids.dark, name: 'The Long Dark of Kessler Street', icon: 'moon', about: 'Nine days of rain. The watch has stopped answering calls from below the fortieth floor, the Glen is running out of dry ground, and somebody is buying up every debt in the district. Whoever holds the paper holds the people.', lorebooks: [], createdAt: now - 4 * day, stories: [] },
         ],
     };
     const eld = { v: 1, id: ids.eld, name: 'The Eld', about: 'An old kingdom under a red moon.', lorebooks: [ids.eldBook], createdAt: now - 90 * day, updatedAt: now - 2 * day, openings: [],
-        campaigns: [{ id: ids.bloodwine, name: 'Bloodwine', about: '', lorebooks: [], createdAt: now - 60 * day, stories: [{ id: ids.vael, name: 'Vael', about: '', lorebooks: [], createdAt: now - 60 * day, chapters: [] }] }] };
+        campaigns: [{ id: ids.bloodwine, name: 'Bloodwine', icon: 'chalice', about: '', lorebooks: [], createdAt: now - 60 * day, stories: [{ id: ids.vael, name: 'Vael', about: '', lorebooks: [], createdAt: now - 60 * day, chapters: [] }] }] };
     const ash = { v: 1, id: ids.ash, name: 'Ashfall', about: '', lorebooks: [], createdAt: now - 200 * day, updatedAt: now - 45 * day, openings: [], campaigns: [] };
     const files = {};
     for (const w of [city, eld, ash]) files[`dwe-world-${w.id}.json`] = JSON.stringify(w);
@@ -171,9 +172,11 @@ const tab = (text) => `${R}.dwe-tab:has-text("${text}")`;
  */
 const SCREENS = [
     ['worlds', async () => {}],
-    ['world', async (p) => { await p.click(item('Night City')); await p.waitForSelector(`${R}.dwe-chips`); }],
-    ['world-delete', async (p) => { await p.click(`${R}.dwe-item:has-text("Paper Crown") [data-action="delete-ask"]`); }],
-    ['campaign', async (p) => { await p.click(`${R}[data-action="delete-no"]`); await p.click(item('Escrow')); }],
+    ['world', async (p) => { await p.click(item('Night City')); await p.waitForSelector(`${R}.dwe-chips`); }, { full: true }],
+    ['world-campaign-edit', async (p) => { await p.click(`${R}.dwe-ccard:has-text("Escrow") [data-action="campaign-edit"]`); await p.waitForSelector(`${R}form.dwe-cform`); }, { full: true }],
+    ['world-campaign-delete', async (p) => { await p.click(`${R}[data-action="campaign-delete-ask"]`); await p.waitForSelector(`${R}[data-action="campaign-delete-yes"]`); }, { full: true }],
+    ['world-campaign-new', async (p) => { await p.click(`${R}[data-action="campaign-delete-no"]`); await p.click(`${R}[data-action="campaign-cancel"]`); await p.click(`${R}[data-action="campaign-new"]`); await p.waitForSelector(`${R}form.dwe-cform`); }, { full: true }],
+    ['campaign', async (p) => { await p.click(`${R}[data-action="campaign-cancel"]`); await p.click(item('Escrow')); }],
     ['story', async (p) => { await p.click(item('Jack')); await p.waitForSelector(item('The drop')); }],
     ['story-start', async (p) => {
         await p.click(`${R}[data-action="start-open"]`);
