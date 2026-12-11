@@ -22,7 +22,7 @@ import { createRequire } from 'node:module';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const EXTENSION = 'Dooms-World-Engine';
-const SHIPPED = ['index.js', 'manifest.json', 'style.css', 'theme.css', 'chapter.css', 'src'];
+const SHIPPED = ['index.js', 'manifest.json', 'style.css', 'theme.css', 'chapter.css', 'chapter-list.css', 'src'];
 
 export const wanted = () => !!(process.env.DWE_ST_DIR || (process.env.DWE_ST_URL && process.env.DWE_ST_DATA));
 

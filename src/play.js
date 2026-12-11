@@ -3,7 +3,7 @@
  * set up for the chapter that's open (its prompts and the player's name).
  */
 
-import { addChapter, setChapter, saveOpening, findCampaign, findStory, locateChapter } from './model.js';
+import { addChapter, setChapter, saveOpening, findCampaign, findStory, locateChapter, playedChapter } from './model.js';
 import { findCharacter } from './library.js';
 import { chatFileName, chapterRef } from './chapters.js';
 import { normalizeMarking } from './speech.js';
@@ -15,6 +15,9 @@ export function joinNames(names) {
     if (list.length <= 1) return list[0] || '';
     return `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
 }
+
+/** A chapter's "last played" is written at most this often, so a world's file isn't saved for every message. */
+export const PLAYED_EVERY = 2 * 60 * 1000;
 
 /**
  * @param {object} deps
@@ -37,16 +40,37 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
     const presence = makePresence();
     const sameRef = (a, b) => !!a && !!b && a.worldId === b.worldId && a.chapterId === b.chapterId;
 
-    async function playOf(ref) {
-        const world = await store.load(ref.worldId);
-        const where = world && locateChapter(world, ref.chapterId);
+    /** A chapter with what drawing and prompting it needs, or null when it isn't in that world any more. */
+    async function recordOf(world, chapterId) {
+        const where = world && locateChapter(world, chapterId);
         if (!where) return null;
         const library = await characters.load();
         const players = where.chapter.players.map(id => findCharacter(library, id)).filter(Boolean);
-        const how = normalizeMarking(marking.get());
-        const play = { world, ...where, players, library, marking: how, present: [] };
+        return { world, ...where, players, library, marking: normalizeMarking(marking.get()), present: [] };
+    }
+
+    /**
+     * The chapter in play for a chat, or null. A finished chapter is never
+     * in play: it is only read (see `read`), so a chat of one that
+     * SillyTavern has open gets no prompts, no player name and no way back.
+     */
+    async function playOf(ref) {
+        const play = await recordOf(await store.load(ref.worldId), ref.chapterId);
+        if (!play || play.chapter.status !== 'open') return null;
         play.present = presentIn(play);
         return play;
+    }
+
+    /** Notes that the chapter in play was played just now. Not waited for: nothing else depends on it. */
+    function notePlayed() {
+        if (!current || typeof store.update !== 'function') return;
+        const { id: worldId } = current.world;
+        const { id: chapterId, playedAt } = current.chapter;
+        if (now() - playedAt < PLAYED_EVERY) return;
+        store.update(worldId, (world) => {
+            const where = locateChapter(world, chapterId);
+            return where && now() - where.chapter.playedAt >= PLAYED_EVERY ? playedChapter(world, chapterId, now()) : world;
+        }).catch(err => log.warn('[Dooms World Engine] last played not saved', err));
     }
 
     /** The library characters a chapter's descriptions and chat have named. Only worked out when speakers are marked by colour. */
@@ -108,6 +132,7 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
             if (!ref) { st.applyPrompts(null); return; }
             try { current = await playOf(ref); } catch (err) { log.warn('[Dooms World Engine] chapter not re-read', err); }
             st.applyPrompts(current);
+            notePlayed();
         },
 
         /**
@@ -134,11 +159,45 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
         async enter(world, chapterId) {
             const where = locateChapter(world, chapterId);
             if (!where || !where.chapter.chat) throw new Error('That chapter has no chat');
+            if (where.chapter.status !== 'open') throw new Error('That chapter is finished; it can only be read');
             const here = () => !!current && current.chapter.id === chapterId && sameRef(st.currentRef(), { worldId: world.id, chapterId });
-            if (here()) return;
+            if (here()) { notePlayed(); return; }
             await st.openChat(where.chapter.chat);
             if (!here()) await sync();    // SillyTavern waits for sync() itself when it opens a chat; this is for when it didn't
             if (!here()) throw new Error('SillyTavern opened a different chat');
+            notePlayed();
+        },
+
+        /**
+         * A finished chapter, to read: { current, messages }. `current` is
+         * shaped like the chapter in play and `messages` come from the
+         * chat's file. The chat is not opened in SillyTavern, so nothing
+         * there (its own screen, its shortcuts, another extension) can add
+         * to a finished chapter.
+         */
+        async read(world, chapterId) {
+            const record = await recordOf(world, chapterId);
+            if (!record || !record.chapter.chat) throw new Error('That chapter has no chat');
+            const messages = await st.readChat(record.chapter.chat);
+            record.present = makePresence()(record.library, [record.world.about, record.campaign.about, record.story.about], messages);    // so lines marked by colour alone still find their speaker
+            return { current: record, messages };
+        },
+
+        /** Whether SillyTavern is writing a reply in this chapter's chat right now. A chapter can't be finished under it. */
+        replying(chapterId) {
+            const ref = st.currentRef();
+            return !!ref && ref.chapterId === chapterId && !!st.chat && st.chat.busy();
+        },
+
+        /**
+         * After a chapter was finished: when its chat is the one SillyTavern
+         * has open, closes it there, and stops treating it as in play.
+         */
+        async close(chapterId) {
+            const ref = st.currentRef();
+            if (!ref || ref.chapterId !== chapterId) return;
+            try { await st.closeChat(); } catch (err) { log.warn('[Dooms World Engine] the finished chapter\'s chat was not closed', err); }
+            await sync();
         },
     };
 }

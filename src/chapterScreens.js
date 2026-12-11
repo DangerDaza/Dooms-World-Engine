@@ -120,8 +120,10 @@ export function thoughtsHtml(text) {
  * @param {boolean} s.confirming a delete is waiting for its answer
  * @param {boolean} s.canSwipe
  * @param {{ at: number, of: number } | null} s.versions  which version of the reply is showing
+ * @param {boolean} [s.locked]   the chapter is finished and only read: a message has no buttons
  */
-export function footHtml({ i, kind, last = false, open = false, confirming = false, canSwipe = false, versions = null }) {
+export function footHtml({ i, kind, last = false, open = false, confirming = false, canSwipe = false, versions = null, locked = false }) {
+    if (locked) return '';
     const at = `data-i="${Number(i)}"`;
     if (confirming) {
         return `<span class="dwe-confirm">Delete this message?</span>
@@ -149,10 +151,10 @@ export function versionsOf(m) {
  * A whole message, as it first goes on the page.
  * @param {object} [state]  as for footHtml, plus `streaming`; `parts` when the caller has read the message already
  */
-export function messageHtml(m, i, cast, { streaming = false, last = false, open = false, confirming = false, canSwipe = false, parts = null } = {}) {
+export function messageHtml(m, i, cast, { streaming = false, last = false, open = false, confirming = false, canSwipe = false, locked = false, parts = null } = {}) {
     const kind = kindOf(m);
     const body = (parts || partsOf(m, cast, { streaming })).map(p => p.html).join('');
-    const foot = `<div class="dwe-msg-foot">${footHtml({ i, kind, last, open, confirming, canSwipe, versions: versionsOf(m) })}</div>`;
+    const foot = `<div class="dwe-msg-foot">${footHtml({ i, kind, last, open, confirming, canSwipe, locked, versions: versionsOf(m) })}</div>`;
     const at = `data-i="${Number(i)}"`;
     if (kind === 'own') {
         const look = ownLook(m, cast);
@@ -194,12 +196,21 @@ const choicesHtml = (name, action, choices, chosen) => choices.map(([value, labe
  * The chapter's options: how Cast Chat looks, and how replies mark who is speaking.
  * @param {string} marking  'names' or 'colours' (src/speech.js)
  * @param {string} [look]   'rows' or 'cards'
+ * @param {boolean} [reading]  a finished chapter, only read: no replies to come, so only the look is offered
  */
-export function optionsHtml(marking, look = LOOKS[0]) {
-    return `<fieldset class="dwe-fieldset"><legend>How Cast Chat looks</legend><div class="dwe-checks dwe-openings">${choicesHtml('look', 'chapter-look', LOOK_CHOICES, normalizeLook(look))}</div></fieldset>
+export function optionsHtml(marking, look = LOOKS[0], reading = false) {
+    const looks = `<fieldset class="dwe-fieldset"><legend>How Cast Chat looks</legend><div class="dwe-checks dwe-openings">${choicesHtml('look', 'chapter-look', LOOK_CHOICES, normalizeLook(look))}</div></fieldset>`;
+    if (reading) return looks;
+    return `${looks}
         <fieldset class="dwe-fieldset"><legend>How replies mark who is speaking</legend><div class="dwe-checks dwe-openings">${choicesHtml('marking', 'chapter-marking', MARKING_CHOICES, marking)}</div>
         <p class="dwe-item-meta">Used from the next reply on. Messages already written keep their marks and still show.</p></fieldset>`;
 }
+
+/** A small padlock for a finished chapter, drawn here so it is the same on every device. */
+const LOCK = '<svg class="dwe-ch-lock" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.75 7.25V5.1a3.25 3.25 0 0 1 6.5 0v2.15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="2.75" y="7" width="10.5" height="7.25" rx="1.7" fill="currentColor"/></svg>';
+
+/** "Showing 40 of 212 messages", under a finished chapter that isn't all on the page yet. */
+export const readProgress = (shown, total) => `Showing the first ${shown} of ${total} messages.`;
 
 /**
  * The frame the messages sit in.
@@ -207,8 +218,9 @@ export function optionsHtml(marking, look = LOOKS[0]) {
  * @param {object} [opt]
  * @param {string} [opt.draft]  what was in the message box last time
  * @param {string} [opt.look]   'rows' or 'cards'
+ * @param {boolean} [opt.reading]  a finished chapter, only read: a "Finished" tag by its title, and a note where the message box would be
  */
-export function chapterFrame(play, { draft = '', look = LOOKS[0] } = {}) {
+export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = false } = {}) {
     const { world, campaign, story, chapter, players } = play;
     const number = story.chapters.findIndex(c => c.id === chapter.id) + 1;
     const title = chapter.title || `Chapter ${number || 1}`;
@@ -217,34 +229,41 @@ export function chapterFrame(play, { draft = '', look = LOOKS[0] } = {}) {
     const sep = '<span class="dwe-crumb-sep" aria-hidden="true">›</span>';
     const names = players.map(p => p.name).filter(Boolean);
     const as = names.length ? (names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`) : '';
-    return `<div class="dwe-chapter dwe-look-${normalizeLook(look)}">
+    const foot = reading
+        ? `<div class="dwe-ch-closed" role="note">
+            <p class="dwe-ch-closed-text">${LOCK}This chapter is finished. You can read it here, but not add to it or change it.</p>
+            <button type="button" class="dwe-btn" data-action="go" data-route="${esc(JSON.stringify(storyRoute))}">Back to the chapters</button>
+        </div>`
+        : `<form class="dwe-ch-compose" data-action="chapter-send">
+            <textarea class="dwe-input dwe-ch-box" name="text" rows="1" maxlength="20000" autocomplete="off" aria-label="Your message" placeholder="${esc(as ? `Write as ${as}` : 'Write your message')}">${esc(draft)}</textarea>
+            <button type="submit" class="dwe-btn dwe-btn-main dwe-ch-send">Send</button>
+            <button type="button" class="dwe-btn dwe-btn-danger dwe-ch-stop" data-action="chapter-stop" hidden>Stop</button>
+        </form>`;
+    return `<div class="dwe-chapter dwe-look-${normalizeLook(look)}${reading ? ' dwe-ch-reading' : ''}">
         <header class="dwe-ch-head">
             <button type="button" class="dwe-ch-back" data-action="go" data-route="${esc(JSON.stringify(storyRoute))}" aria-label="Back to the story" title="Back to the story">‹</button>
             <div class="dwe-ch-titles">
-                <h1 class="dwe-ch-title">${esc(title)}</h1>
+                <h1 class="dwe-ch-title">${esc(title)}${reading ? `<span class="dwe-ch-finished">${LOCK}Finished</span>` : ''}</h1>
                 <nav class="dwe-ch-where" aria-label="Where you are">${crumb(displayName(world, 'Untitled world'), { level: 'world', worldId: world.id })}${sep}${crumb(displayName(campaign, 'Untitled campaign'), { level: 'campaign', worldId: world.id, campaignId: campaign.id })}${sep}${crumb(displayName(story, 'Untitled story'), storyRoute)}</nav>
             </div>
             <button type="button" class="dwe-ch-menu" data-action="chapter-options" aria-expanded="false" aria-label="Chapter options" title="Chapter options">⋯</button>
             <button type="button" class="dwe-close" data-action="close" title="Back to SillyTavern" aria-label="Back to SillyTavern">✕</button>
         </header>
-        <div class="dwe-ch-options" hidden>${optionsHtml(play.marking, look)}</div>
+        <div class="dwe-ch-options" hidden>${optionsHtml(play.marking, look, reading)}</div>
         <div class="dwe-ch-main">
             <div class="dwe-ch-scroll" tabindex="-1">
-                <div class="dwe-ch-list" role="log" aria-label="The chapter so far, as Cast Chat" aria-live="off">
+                <div class="dwe-ch-list" role="log" aria-label="${reading ? 'The finished chapter, as Cast Chat' : 'The chapter so far, as Cast Chat'}" aria-live="off">
                     <button type="button" class="dwe-add dwe-ch-earlier" data-action="chapter-earlier" hidden>Show earlier messages</button>
-                    <p class="dwe-empty dwe-ch-none" hidden>Nothing has been written yet. Send the first message, or send an empty one to let the narrator begin.</p>
+                    <p class="dwe-empty dwe-ch-none" hidden>${reading ? 'Nothing was written in this chapter.' : 'Nothing has been written yet. Send the first message, or send an empty one to let the narrator begin.'}</p>
                     <div class="dwe-ch-messages"></div>
                     <div class="dwe-ch-sending"></div>
                     <div class="dwe-ch-waiting" hidden>${TYPING}</div>
+                    ${reading ? '<p class="dwe-item-meta dwe-ch-shown" hidden></p><button type="button" class="dwe-add dwe-ch-later" data-action="chapter-later" hidden>Show more of this chapter</button>' : ''}
                 </div>
             </div>
             <button type="button" class="dwe-btn dwe-ch-latest" data-action="chapter-latest" hidden>↓ Latest</button>
         </div>
         <p class="dwe-error dwe-ch-error" role="alert" hidden></p>
-        <form class="dwe-ch-compose" data-action="chapter-send">
-            <textarea class="dwe-input dwe-ch-box" name="text" rows="1" maxlength="20000" autocomplete="off" aria-label="Your message" placeholder="${esc(as ? `Write as ${as}` : 'Write your message')}">${esc(draft)}</textarea>
-            <button type="submit" class="dwe-btn dwe-btn-main dwe-ch-send">Send</button>
-            <button type="button" class="dwe-btn dwe-btn-danger dwe-ch-stop" data-action="chapter-stop" hidden>Stop</button>
-        </form>
+        ${foot}
     </div>`;
 }

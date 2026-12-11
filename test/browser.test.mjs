@@ -354,7 +354,7 @@ test('chapters: start one with a player and an opening, play it, come back, ente
         await page.waitForSelector('.dwe-chapter');
         await page.click('.dwe-ch-back');
         await page.waitForSelector('.dwe-item-open:has-text("The deal")');
-        assert.match(await page.textContent('#dwe-root'), /Open · played as Jack/);
+        assert.match(await page.textContent('.dwe-toc-here'), /The deal.*Last played today · as Jack.*Continue/s, 'the open chapter is the row to go on with');
         await page.click('text=+ Start chapter');
         assert.equal(await page.isVisible('text=Write a new one'), true, 'saved openings are offered');
         await page.click('text=Cancel');
