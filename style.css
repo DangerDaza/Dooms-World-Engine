@@ -3,6 +3,7 @@
 @import url("chapter-list.css");    /* a story's chapter list */
 @import url("campaigns.css");       /* a world's campaign cards */
 @import url("worlds.css");     /* the Worlds screen's row of spheres */
+@import url("lore.css");            /* the Lorebooks tab */
 
 /* Dooms World Engine. Every class starts with dwe-. No colour is named in
    this file: each one is a --dwe-… variable from theme.css. The size of the
@@ -225,15 +226,11 @@ select.dwe-input { appearance: none; padding-right: 34px; background-image: line
 .dwe-setting .dwe-command { display: inline-block; margin: 6px 6px 6px 0; padding: 6px 8px; }
 .dwe-setting .dwe-more { margin: 0 0 12px; }
 
-/* ── Lorebooks: linked books as chips, an entry's extra settings ────────── */
+/* ── The Lorebooks section of a world, campaign or story (its rows are in lore.css), and a fold of extra settings ── */
 .dwe-links { margin: 0 0 8px; display: grid; gap: 10px; justify-items: start; }
 .dwe-links > .dwe-h2 { justify-self: stretch; margin-bottom: 0; }
 .dwe-links > form { justify-self: stretch; }
 .dwe-links > p { margin: 0; }
-.dwe-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.dwe-chip { min-height: 34px; padding: 5px 14px; background: var(--dwe-raised); border: 1px solid var(--dwe-line-strong); border-radius: 999px; color: var(--dwe-text); cursor: pointer; font: inherit; }
-.dwe-chip:hover, .dwe-chip:focus-visible { border-color: var(--dwe-accent); background: var(--dwe-pressed); }
-.dwe-find { margin: 0 0 10px; }
 .dwe-more { min-width: 0; padding: 8px 14px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
 .dwe-more .dwe-field { min-width: 0; }
 .dwe-more select.dwe-input { min-width: 0; width: 100%; }    /* a long choice must not push the page wider than a phone */
@@ -243,8 +240,6 @@ select.dwe-input { appearance: none; padding-right: 34px; background-image: line
 .dwe-more[open] > summary::before { transform: rotate(90deg); }
 .dwe-more > summary:hover { color: var(--dwe-text); }
 .dwe-more[open] > summary { margin-bottom: 10px; }
-.dwe-more .dwe-field-short { flex: 0 1 180px; }
-.dwe-more .dwe-field-wide { flex: 3 1 260px; }
 
 /* ── Phones ─────────────────────────────────────────────────────────────── */
 @media (max-width: 700px) {

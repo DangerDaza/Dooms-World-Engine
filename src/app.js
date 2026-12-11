@@ -10,6 +10,7 @@ import { makeWorldsView } from './worldsView.js';
 import { makeCampaignActions } from './campaignActions.js';
 import { makeChapterListActions } from './chapterListActions.js';
 import { renderScreen } from './screens.js';
+import { keepScroll } from './lorePage.js';
 
 const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved: false, busyPortrait: false, editingAbout: false, starting: false, draft: null, busy: false, campaignForm: '' };
 
@@ -52,8 +53,10 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), lore: lore.state(), settings: settings ? settings.view() : null, focus, now: now() });
         if (worlds.draw(el, route.level === 'worlds' ? { list: store.list(), ui, now: now(), html } : null)) return;    // the Worlds screen keeps its row of spheres between draws
         const scroll = el.scrollTop;
+        const panels = keepScroll(el);    // panels that scroll on their own (the Lorebooks tab) stay where they were
         el.innerHTML = html();
         el.scrollTop = scroll;
+        panels();
         const focus = el.querySelector('[autofocus]');
         if (focus) focus.focus();
     }
@@ -143,6 +146,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     }, { characters, readPicture: readPortrait, des, now, log });
 
     const lore = makeLorebookActions({
+        root,
         setUi(patch) { ui = { ...ui, ...patch }; draw(); },
         draw,
         change,
@@ -363,7 +367,13 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (worlds.change(e.target)) return;
         const input = e.target.closest('input[type=file][data-action]');
         if (input) workshop.change(input);
+        else if (lore.change(e.target)) return;
         else if (chapter && e.target.closest('input[data-action]')) chapter.change(e.target.closest('input[data-action]'));
+    }
+
+    /** Something was typed. Only the Lorebooks screens act on that as it happens. */
+    function onInput(e) {
+        lore.input(e.target);
     }
 
     function onKey(e) {
@@ -382,6 +392,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
                 el.addEventListener('submit', onSubmit);
                 el.addEventListener('keydown', onKey);
                 el.addEventListener('change', onChange);
+                el.addEventListener('input', onInput);
                 el.dataset.wired = '1';
             }
             draw();

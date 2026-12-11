@@ -1,0 +1,165 @@
+/*
+ * Dooms World Engine: the Lorebooks tab, and the Lorebooks section of a
+ * world, campaign, story or character.
+ *
+ * The tab is the whole library on one screen, as three panels side by
+ * side: the books, the chosen book's entries, the chosen entry. The layout
+ * follows the Lore Library of Doom's Enhancement Suite. A phone shows one
+ * panel at a time: the deepest one the route has, with a way back.
+ *
+ * No colour is named here: each is a --dwe-… variable from theme.css.
+ * This sheet is brought in before style.css's own rules, so every rule
+ * here starts from a class of its own (dwe-lore…, dwe-links…, dwe-switch)
+ * and one that must beat a rule of style.css names two classes.
+ */
+
+/* ── The screen: under the top bar, as tall as what is left ─────────────── */
+.dwe-head.dwe-head-slim > .dwe-title { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }    /* the open tab already says "Lorebooks"; the room goes to the panels */
+.dwe-lore { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.dwe-lore-notes { flex: none; padding: 12px 16px 0; }
+.dwe-lore-notes > .dwe-error { margin: 0 0 12px; }
+.dwe-lore-panels { flex: 1; min-height: 0; display: flex; }
+.dwe-lore-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--dwe-line); }
+.dwe-lore-left { flex: 0 0 310px; background: var(--dwe-bar); }
+.dwe-lore-mid { flex: 0 0 370px; }
+.dwe-lore-right { flex: 1; border-right: 0; }
+/* With no entry chosen there is nothing for the third panel to show: the entries take its room. */
+.dwe-lore[data-depth="1"] .dwe-lore-mid, .dwe-lore[data-depth="2"] .dwe-lore-mid { flex: 1; border-right: 0; }
+.dwe-lore[data-depth="1"] .dwe-lore-right, .dwe-lore[data-depth="2"] .dwe-lore-right { display: none; }
+.dwe-lore-status { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; padding: 6px max(16px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: var(--dwe-bar); border-top: 1px solid var(--dwe-line); color: var(--dwe-muted); font-size: 0.82em; }
+
+/* ── A panel: a fixed top, rows that scroll, a fixed foot ───────────────── */
+.dwe-lore-top { flex: none; display: grid; gap: 9px; padding: 12px 14px; border-bottom: 1px solid var(--dwe-line); }
+.dwe-lore-top > p { margin: 0; }
+.dwe-lore-top-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.dwe-lore-name { flex: 1 1 140px; min-width: 0; margin: 0; color: var(--dwe-text); font-family: inherit; font-size: 1.14em; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.dwe-lore-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dwe-lore-tools .dwe-btn { min-height: 30px; padding: 3px 10px; font-size: 0.9em; }
+.dwe-lore-tools .dwe-confirm { flex: 1 1 100%; }
+.dwe-lore-x { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-left: 4px; background: none; border: 0; border-radius: 50%; color: var(--dwe-muted); cursor: pointer; font: inherit; line-height: 1; }
+.dwe-lore-x:hover, .dwe-lore-x:focus-visible { background: var(--dwe-hover); color: var(--dwe-text); }
+.dwe-lore-back { display: none; align-items: center; gap: 6px; justify-self: start; min-height: 34px; margin-left: -6px; padding: 4px 10px 4px 6px; background: none; border: 0; border-radius: var(--dwe-radius-small); color: var(--dwe-muted); cursor: pointer; font: inherit; }    /* only where a panel is on its own */
+.dwe-lore-back::before { content: "\2039"; font-size: 1.4em; line-height: 0.8; }
+.dwe-lore-back:hover, .dwe-lore-back:focus-visible { background: var(--dwe-hover); color: var(--dwe-text); }
+.dwe-lore-about { color: var(--dwe-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.dwe-lore-offnote { color: var(--dwe-muted); font-size: 0.9em; }
+.dwe-lore-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.dwe-lore .dwe-lore-find, .dwe-links .dwe-lore-find, .dwe-sheet > .dwe-lore-find { flex: 1 1 130px; min-width: 0; min-height: 36px; padding: 5px 11px; }
+.dwe-lore .dwe-lore-sort { flex: 0 1 172px; min-width: 0; min-height: 36px; padding-top: 5px; padding-bottom: 5px; padding-left: 10px; }
+.dwe-lore-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.dwe-lore-pill { min-height: 28px; padding: 2px 12px; background: none; border: 1px solid var(--dwe-line-strong); border-radius: 999px; color: var(--dwe-muted); cursor: pointer; font: inherit; font-size: 0.86em; }
+.dwe-lore-pill:hover, .dwe-lore-pill:focus-visible { background: var(--dwe-hover); color: var(--dwe-text); }
+.dwe-lore-pill[aria-pressed="true"], .dwe-lore-pill[aria-pressed="true"]:hover { background: var(--dwe-accent-fill); border-color: var(--dwe-accent-fill); color: var(--dwe-on-accent); font-weight: 600; cursor: default; }
+.dwe-lore-rows { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 6px 0; scrollbar-width: thin; scrollbar-color: var(--dwe-scroll) transparent; }
+.dwe-lore-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px; scrollbar-width: thin; scrollbar-color: var(--dwe-scroll) transparent; }
+.dwe-lore-foot { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--dwe-line); }
+.dwe-lore-foot > .dwe-add-form { margin: 0; }
+.dwe-lore-pick { margin: 0; padding: 26px 18px; color: var(--dwe-muted); }
+.dwe-lore-none { margin: 0; padding: 12px 14px; list-style: none; color: var(--dwe-muted); }
+.dwe-lore-panel > .dwe-error { margin: 14px; }
+
+/* ── A row: a book, or an entry with its switch ─────────────────────────── */
+.dwe-lore-row { display: flex; align-items: center; margin: 0; border-left: 3px solid transparent; }
+.dwe-lore-row:hover { background: var(--dwe-hover); }
+.dwe-lore-row-here, .dwe-lore-row-here:hover { background: var(--dwe-accent-soft); border-left-color: var(--dwe-accent); }
+.dwe-lore-entry { padding-left: 11px; }
+.dwe-lore-row-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 7px 12px 7px 11px; background: none; border: 0; color: inherit; cursor: pointer; font: inherit; text-align: left; }
+.dwe-lore-book { flex-direction: column; align-items: stretch; justify-content: center; gap: 5px; }
+.dwe-lore-row-line { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.dwe-lore-row-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dwe-lore-book .dwe-lore-row-name { font-weight: 600; }
+.dwe-lore-row-off .dwe-lore-row-open { opacity: 0.5; }
+.dwe-lore-row-count, .dwe-lore-row-size { flex: none; color: var(--dwe-faint); font-size: 0.84em; font-variant-numeric: tabular-nums; }
+.dwe-lore-row-place { flex: none; padding: 1px 7px; background: var(--dwe-raised); border-radius: 5px; color: var(--dwe-muted); font-size: 0.76em; white-space: nowrap; }
+.dwe-lore-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.dwe-lore-dot-always { background: var(--dwe-info); }
+.dwe-lore-dot-keys { background: var(--dwe-good); }
+.dwe-lore-dot-never { border: 1px solid var(--dwe-faint); }
+
+/* A switch: on or off at a tap. The track turns the colour of "working"; the knob slides. */
+.dwe-switch { flex: none; position: relative; width: 36px; height: 20px; margin: 0; padding: 0; background: var(--dwe-line-strong); border: 0; border-radius: 999px; cursor: pointer; }
+.dwe-switch::before { content: ""; position: absolute; top: -11px; right: -5px; bottom: -11px; left: -9px; }    /* a target big enough for a finger */
+.dwe-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--dwe-knob); }
+.dwe-switch[aria-checked="true"] { background: var(--dwe-good); }
+.dwe-switch[aria-checked="true"]::after { transform: translateX(16px); }
+
+/* ── Tags: where a book is attached ─────────────────────────────────────── */
+.dwe-lore-tags { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.dwe-lore-tag { display: inline-block; max-width: 100%; margin: 0; padding: 1px 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--dwe-raised); border: 1px solid var(--dwe-line-strong); border-radius: 999px; color: var(--dwe-text); font: inherit; font-size: 0.8em; line-height: 1.55; }
+.dwe-lore-tag-kind { margin-right: 2px; color: var(--dwe-muted); font-size: 0.84em; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; }
+.dwe-lore-tag-world { border-color: var(--dwe-accent); }    /* the widest reach: every campaign in the world */
+.dwe-lore-tag-own { background: var(--dwe-accent-soft); border-color: var(--dwe-accent); }
+.dwe-lore-tag-none { background: none; border-style: dashed; color: var(--dwe-muted); }
+button.dwe-lore-tag { cursor: pointer; }
+button.dwe-lore-tag:hover, button.dwe-lore-tag:focus-visible { background: var(--dwe-pressed); border-color: var(--dwe-accent); }
+.dwe-lore-where { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; margin: 0; }
+.dwe-lore-where > .dwe-item-meta:first-child { margin-right: 2px; }
+
+/* ── The book's own small forms: its name, and what it is attached to ───── */
+.dwe-lore-bookform { padding: 12px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-lore-attach { align-content: start; }
+.dwe-lore-attach > .dwe-actions { position: sticky; bottom: 0; margin: 0 -14px; padding: 10px 14px; background: var(--dwe-bg); border-top: 1px solid var(--dwe-line); }    /* Save stays in reach under a long list of places */
+.dwe-lore-places { display: grid; gap: 2px; }
+.dwe-lore-place-campaign { margin-left: 27px; }
+.dwe-lore-place-story { margin-left: 54px; }
+
+/* ── The entry ──────────────────────────────────────────────────────────── */
+.dwe-lore-form { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; align-content: start; padding: 16px 18px 28px; scrollbar-width: thin; scrollbar-color: var(--dwe-scroll) transparent; }
+.dwe-lore-form select.dwe-input { width: 100%; min-width: 0; }    /* a long choice must not push the panel wider than a phone */
+.dwe-lore-when { flex: 1 1 220px; }
+.dwe-lore-title { flex: 2.4 1 240px; }
+.dwe-lore-keys { display: grid; gap: 12px; padding: 12px 14px 14px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-lore-keybox { min-height: 62px; resize: vertical; line-height: 1.45; }
+.dwe-lore-rule { flex: 1 1 170px; }
+.dwe-lore-also { flex: 2.4 1 240px; }
+.dwe-lore-form > .dwe-lore-size { margin: -10px 2px 0; text-align: right; }
+.dwe-lore-formfoot { padding-top: 12px; border-top: 1px solid var(--dwe-line); }
+.dwe-lore-save { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* ── The Lorebooks section of a world, campaign or story: its layers ────── */
+.dwe-links > .dwe-links-rows { flex: none; justify-self: stretch; display: grid; gap: 6px; overflow: visible; padding: 0; }
+.dwe-links .dwe-lore-row { background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-left: 3px solid var(--dwe-accent); border-radius: var(--dwe-radius-small); }
+.dwe-links .dwe-lore-row:hover { background: var(--dwe-raised); }
+.dwe-links .dwe-links-shared { border-left-color: var(--dwe-line-strong); }    /* comes from the layer above; looked after there */
+.dwe-links .dwe-lore-book { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.dwe-links .dwe-lore-row-line { flex: 1 1 180px; }
+.dwe-links-picks > [hidden] { display: none; }
+
+/* ── Sizes ──────────────────────────────────────────────────────────────── */
+@media (min-width: 701px) {
+    /* As tall as the screen under the top bar, and each panel scrolls on its own. */
+    .dwe-lore { height: calc(100vh - 57px); height: calc(100dvh - 57px); }
+    @supports selector(:has(a)) {
+        #dwe-root:has(> .dwe-lore) { display: flex; flex-direction: column; overflow: hidden; }
+        #dwe-root:has(> .dwe-lore) > .dwe-lore { flex: 1; height: auto; }
+    }
+}
+@media (min-width: 701px) and (max-width: 1250px) {
+    .dwe-lore-left { flex-basis: 260px; }
+    .dwe-lore-mid { flex-basis: 310px; }
+}
+/* Too narrow for three: once an entry is open, the books step aside and the entries lead back to them. */
+@media (min-width: 701px) and (max-width: 1000px) {
+    .dwe-lore[data-depth="3"] .dwe-lore-left { display: none; }
+    .dwe-lore[data-depth="3"] .dwe-lore-mid { flex-basis: 280px; }
+    .dwe-lore[data-depth="3"] .dwe-lore-mid .dwe-lore-back { display: inline-flex; }
+}
+/* A phone: one panel, and the page itself scrolls. */
+@media (max-width: 700px) {
+    .dwe-lore-panels { display: block; }
+    .dwe-lore .dwe-lore-panel { display: none; border-right: 0; background: none; }
+    .dwe-lore[data-depth="1"] .dwe-lore-left, .dwe-lore[data-depth="2"] .dwe-lore-mid, .dwe-lore[data-depth="3"] .dwe-lore-right { display: flex; }
+    .dwe-lore-rows, .dwe-lore-scroll, .dwe-lore-form { overflow: visible; }
+    .dwe-lore-back { display: inline-flex; }
+    .dwe-lore-x { display: none; }    /* the way back is at the top of the panel */
+    .dwe-lore-top { padding: 10px 14px 12px; }
+    .dwe-lore-row-open { min-height: 48px; }
+    .dwe-lore-foot { position: sticky; bottom: 0; z-index: 1; background: var(--dwe-bg); }
+    .dwe-lore-form { padding: 14px 14px 28px; }
+    .dwe-lore-place-campaign { margin-left: 20px; }
+    .dwe-lore-place-story { margin-left: 40px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .dwe-switch, .dwe-switch::after { transition: background-color 0.15s, transform 0.15s; }
+    .dwe-lore-pill, .dwe-lore-tag, .dwe-lore-back, .dwe-lore-x { transition: background-color 0.12s, border-color 0.12s, color 0.12s; }
+}
