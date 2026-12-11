@@ -21,7 +21,15 @@ try {
     if (!chromium) ({ chromium } = require('playwright'));
 } catch { chromium = null; }
 
-const PAGE = `<!DOCTYPE html><html><head><link rel="stylesheet" href="/ext/style.css"></head><body>
+const PAGE = `<!DOCTYPE html><html><head><link rel="stylesheet" href="/ext/style.css">
+<style>
+  /* What SillyTavern's own CSS does that matters here: the page root is
+     transformed (so it, not the screen, is what fixed elements size to),
+     and on phones the body is fixed and takes no touch scrolling. */
+  html { transform: translateZ(0); }
+  body { margin: 0; height: 100dvh; overflow: hidden; }
+  body.phone { position: fixed; touch-action: none; }
+</style></head><body>
 <div id="top-bar"><button id="st-button">SillyTavern button</button></div>
 <div id="sheld"><div id="chat">chat</div><textarea id="send_textarea"></textarea></div>
 <div id="extensionsMenu"></div>
@@ -139,7 +147,12 @@ test('full-screen app: open, make a world, campaign and story, rename, delete, c
         await page.click('#dwe-menu-open');
         await page.waitForSelector('text=The Eld');
         await page.setViewportSize({ width: 390, height: 800 });
+        await page.evaluate(() => document.body.classList.add('phone'));
         await page.waitForTimeout(300);
+        const box = await page.evaluate(() => { const r = document.getElementById('dwe-root').getBoundingClientRect(); return [r.top, r.height]; });
+        assert.deepEqual(box, [0, 800], 'fills the phone screen even with SillyTavern\'s fixed body');
+        assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('dwe-root')).touchAction), 'pan-y', 'can be scrolled by touch');
+        assert.equal(await page.isVisible('text=+ New story'), true);
         await page.screenshot({ path: path.join(ROOT, 'test', 'out-phone.png') });
         assert.deepEqual(errors, []);
     } finally {

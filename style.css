@@ -10,10 +10,20 @@ body.dwe-open [data-dwe-hidden] { display: none !important; }
     --dwe-line: var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.15));
     --dwe-accent: var(--SmartThemeQuoteColor, #c9a227);
     --dwe-danger: #d9534f;
+    /* Sized to the screen, not to its container: SillyTavern transforms the
+       page root and makes the body fixed on phones, which would otherwise
+       shrink this to a sliver. */
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
     z-index: 3000;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;    /* SillyTavern turns touch scrolling off on the body for phones */
     background: var(--dwe-bg);
     color: var(--dwe-text);
     font-family: var(--mainFontFamily, system-ui, sans-serif);
