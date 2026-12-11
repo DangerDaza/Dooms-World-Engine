@@ -1,0 +1,319 @@
+/**
+ * Pictures of every screen, for looking at a theme: a made-up library
+ * (worlds, characters with stand-in portraits, a lorebook, a chapter with
+ * a chat) is put into the stand-in SillyTavern, and each screen is saved
+ * as a PNG, once at desktop size and once at phone size.
+ *
+ *     node test/support/shots.mjs [--out folder] [--root checkout] [--only desktop|phone] [--accent crimson] [--set "--dwe-bg=#101418"]
+ *     DWE_ST_DIR=/path/to/sillytavern node test/support/shots.mjs --st [--out folder] …
+ *
+ * --out   where the pictures go (test/shots by default, which git ignores)
+ * --root  another checkout of this repo whose files are shown instead,
+ *         for a "before" set to put beside this one (not with --st)
+ * --accent  the accent colour to wear, as if chosen in Settings (gold,
+ *         crimson or violet; src/accent.js)
+ * --set   a theme variable to change for this run (may be given more than
+ *         once), for trying a colour without editing theme.css
+ * --st    inside a real SillyTavern (see realSt.mjs) instead of the
+ *         stand-in, so its own styles are on the page too: the way to see
+ *         whether any of them leak into these screens
+ *
+ * Not a test: it makes pictures for a person to look at.
+ */
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { serveStandIn, ROOT } from './standIn.mjs';
+import { findChromium, startSillyTavern, openSillyTavern } from './realSt.mjs';
+import { makeMockModel } from './mockModel.mjs';
+
+const arg = (name, fallback = '') => { const i = process.argv.indexOf(`--${name}`); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback; };
+const args = (name) => process.argv.flatMap((a, i) => (a === `--${name}` && process.argv[i + 1] ? [process.argv[i + 1]] : []));
+const OUT = path.resolve(arg('out', path.join(ROOT, 'test', 'shots')));
+const FROM = path.resolve(arg('root', ROOT));
+const ONLY = arg('only');
+const REAL = process.argv.includes('--st');
+const ACCENT = arg('accent');
+const SET = args('set').map(s => s.split('=')).filter(p => p.length === 2 && p[0].startsWith('--dwe-'));
+
+const ids = {
+    eld: 'w_shot00eld1', city: 'w_shot0city1', ash: 'w_shot00ash1',
+    bloodwine: 'c_shot0wine1', crown: 'c_shot0crwn1', escrow: 'c_shot0escr1',
+    jackStory: 's_shot0jack1', eliStory: 's_shot00eli1', vael: 's_shot0vael1',
+    drop: 'ch_shot0drop1', debt: 'ch_shot0debt1',
+    jack: 'char_shotjack1', eli: 'char_shoteli01', mara: 'char_shotmara1', rook: 'char_shotrook1', sable: 'char_shotsabl1', doc: 'char_shotdoc01',
+    cityBook: 'lb_shot0city1', gangs: 'lb_shot0gang1', eldBook: 'lb_shot00eld1',
+    body: 'attr_shotbody1', cool: 'attr_shotcool1', tech: 'attr_shottech1',
+};
+
+const PEOPLE = [
+    { id: ids.jack, kind: 'player', name: 'Jack', pronouns: 'he/him', color: '#7fb4ff', hair: '#2b2f3a', skin: '#d9a98a', description: 'A courier who owes everyone in the Glen a favour, and half of them money.\nQuick hands, quicker mouth, and a habit of taking the job nobody else will.', dialogue: '"Traffic. You know how it is."', appearance: 'Lean, rain-dark jacket, a chrome port behind the left ear.' },
+    { id: ids.eli, kind: 'player', name: 'Eli Vega', pronouns: 'they/them', color: '#86bd5c', hair: '#5a3a22', skin: '#b98566', description: 'A netrunner between crews, sleeping in the back of a noodle bar.' },
+    { id: ids.mara, kind: 'npc', name: 'Mara', aliases: ['The Fixer'], pronouns: 'she/her', color: '#e0707c', hair: '#3a1420', skin: '#e2b49a', description: 'A fixer who has never once been early and never once been wrong.', moods: ['amusement', 'annoyance', 'neutral', 'joy'] },
+    { id: ids.rook, kind: 'npc', name: 'Rook', pronouns: 'he/him', color: '#cfae3c', hair: '#c9c9cf', skin: '#8f6a55', description: 'Muscle for hire. Counts everything twice.', bubble: { fill: true } },
+    { id: ids.sable, kind: 'npc', name: 'Sable', pronouns: 'she/her', color: '#a583ee', hair: '#101018', skin: '#caa58f', description: 'The buyer. Grey coat, no name on the contract.' },
+    { id: ids.doc, kind: 'npc', name: 'Doc Hollis', pronouns: 'he/him', color: '', hair: '#6a6f7a', skin: '#c79a7e', description: 'A ripperdoc with steady hands and an unsteady licence.', portrait: false },
+];
+
+/** A stand-in portrait: a plain bust in the character's colours. Drawn here so the pictures need no files. */
+function bust({ color, hair, skin }, mood = '') {
+    const tint = color || '#8a8f9c';
+    const mouth = { joy: 'M40 64 Q50 73 60 64', amusement: 'M41 65 Q51 70 60 63', annoyance: 'M41 67 Q50 62 59 67' }[mood] || 'M42 66 L58 66';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 128">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tint}" stop-opacity="0.55"/><stop offset="1" stop-color="#12141a"/></linearGradient></defs>
+        <rect width="100" height="128" fill="#1b1e26"/><rect width="100" height="128" fill="url(#g)"/>
+        <path d="M8 128 Q10 92 38 86 L62 86 Q90 92 92 128 Z" fill="${tint}" opacity="0.85"/>
+        <rect x="42" y="70" width="16" height="20" rx="6" fill="${skin}"/>
+        <ellipse cx="50" cy="50" rx="21" ry="25" fill="${skin}"/>
+        <path d="M27 50 Q24 18 50 18 Q76 18 73 50 Q70 32 50 30 Q32 32 27 50 Z" fill="${hair}"/>
+        <circle cx="42" cy="52" r="2.2" fill="#1b1e26"/><circle cx="58" cy="52" r="2.2" fill="#1b1e26"/>
+        <path d="${mouth}" stroke="#1b1e26" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>`;
+}
+
+const portraitOf = (p) => (p.portrait === false ? '' : `dwe-portrait-${p.id}-1.png`);
+const moodFile = (p, mood) => `dwe-expr-${p.id}-${mood}-1.png`;
+
+const say = (name, mood, line) => `<say name="${name}" mood="${mood}">"${line}"</say>`;
+const CHAT = [
+    { name: 'Narrator', is_user: false, mes: `The rain has not stopped in nine days. Under the overpass on Kessler the puddles hold the neon like spilled paint, and the only dry spot belongs to a woman who is checking the time for the third time.\n\n${say('Mara', 'annoyance', 'You\'re late, Jack.')}` },
+    { name: 'Jack', is_user: true, mes: 'I shake the rain off my jacket and hold up both hands. "Traffic. You know how it is."\n\nI nod at the door behind her. "Is the buyer here?"' },
+    { name: 'Narrator', is_user: false, mes: `Mara pushes off the wall and looks you over, *slowly*, the way she looks at anything she might have to pay for.\n\n${say('Mara', 'amusement', 'Nine days of rain and *you* pick tonight to be late?')} She flicks a credit chip between her fingers.\n\n${say('Mara', 'neutral', 'The buyer is inside. Grey coat. Don\'t stare at her hands.')}\n\nThe door opens before either of you reaches it. A broad man fills the frame and counts the two of you, twice.\n\n${say('Rook', 'neutral', 'That him? He\'s smaller than you said.')}\n\n${say('Guard', 'annoyance', 'Arms out. Both of you.')}` },
+    { name: 'Jack', is_user: true, mes: '"Smaller, sure. Faster, though." I hold my arms out and let the guard do his job.' },
+    { name: 'Narrator', is_user: false, swipe_id: 1, swipes: ['…', '…'], mes: `The guard's scanner hums over your ribs and stops at the port behind your ear. He grunts and waves you through.\n\nInside, the air is warm and smells of solder. A woman in a grey coat sits with her back to the wall, a case on the table in front of her.\n\n${say('Sable', 'neutral', 'You have something of mine, courier. And I have something of yours.')}` },
+];
+
+const LOOKS_LONG = 'Rain, neon and debt. Night City never forgets what it is owed.\nThe Glen is run by whoever paid the watch last; the corporations own everything above the fortieth floor.';
+
+/** Everything the made-up library is kept in: the files by name, and the short list of worlds for the settings. */
+function library() {
+    const day = 86400000;
+    const now = Date.now();
+    const chapter = (id, title, extra = {}) => ({ id, title, players: [ids.jack], chat: `${title} - ${id}`, startedAt: now - 3 * day, ...extra });
+    const city = {
+        v: 1, id: ids.city, name: 'Night City', about: LOOKS_LONG, lorebooks: [ids.cityBook, ids.gangs], createdAt: now - 40 * day, updatedAt: now,
+        openings: [{ id: 'op_shot0open1', title: 'Under the overpass', text: 'The rain has not stopped in nine days. Under the overpass on Kessler, a woman checks the time.' }],
+        campaigns: [
+            { id: ids.escrow, name: 'Escrow', about: 'A deal gone sideways, and the long way back to even.', lorebooks: [], createdAt: now - 30 * day, stories: [
+                { id: ids.jackStory, name: 'Jack', about: 'Jack\'s run: one package, three people who say it is theirs.', lorebooks: [], createdAt: now - 30 * day, chapters: [
+                    chapter(ids.drop, 'The drop', { status: 'ended', endedAt: now - 9 * day }),
+                    chapter(ids.debt, 'What is owed'),
+                ] },
+                { id: ids.eliStory, name: 'Eli Vega', about: '', lorebooks: [], createdAt: now - 12 * day, chapters: [] },
+            ] },
+            { id: ids.crown, name: 'Paper Crown', about: '', lorebooks: [], createdAt: now - 8 * day, stories: [] },
+        ],
+    };
+    const eld = { v: 1, id: ids.eld, name: 'The Eld', about: 'An old kingdom under a red moon.', lorebooks: [ids.eldBook], createdAt: now - 90 * day, updatedAt: now - 2 * day, openings: [],
+        campaigns: [{ id: ids.bloodwine, name: 'Bloodwine', about: '', lorebooks: [], createdAt: now - 60 * day, stories: [{ id: ids.vael, name: 'Vael', about: '', lorebooks: [], createdAt: now - 60 * day, chapters: [] }] }] };
+    const ash = { v: 1, id: ids.ash, name: 'Ashfall', about: '', lorebooks: [], createdAt: now - 200 * day, updatedAt: now - 45 * day, openings: [], campaigns: [] };
+    const files = {};
+    for (const w of [city, eld, ash]) files[`dwe-world-${w.id}.json`] = JSON.stringify(w);
+    const count = (w) => ({ campaigns: w.campaigns.length, stories: w.campaigns.reduce((n, c) => n + c.stories.length, 0), chapters: w.campaigns.reduce((n, c) => n + c.stories.reduce((m, st) => m + st.chapters.length, 0), 0) });
+
+    files['dwe-characters.json'] = JSON.stringify({
+        v: 1,
+        attributes: [
+            { id: ids.body, name: 'Body', abbr: 'BODY', skills: [{ id: 'sk_shotathl01', name: 'Athletics' }, { id: 'sk_shotbraw01', name: 'Brawling' }] },
+            { id: ids.cool, name: 'Cool', abbr: 'COOL', skills: [{ id: 'sk_shotblff01', name: 'Bluff' }, { id: 'sk_shotstre01', name: 'Streetwise' }] },
+            { id: ids.tech, name: 'Tech', abbr: 'TECH', skills: [{ id: 'sk_shotlock01', name: 'Locks' }] },
+        ],
+        characters: PEOPLE.map(p => ({
+            id: p.id, kind: p.kind, name: p.name, aliases: p.aliases || [], pronouns: p.pronouns, color: p.color, description: p.description, dialogue: p.dialogue || '', appearance: p.appearance || '',
+            bubble: p.bubble || {}, portrait: portraitOf(p), expressions: Object.fromEntries((p.moods || []).map(m => [m, moodFile(p, m)])),
+            voice: p.id === ids.jack ? { source: 'stock', id: 'onyx', note: 'Dry, a little too fast.' } : null,
+            stats: p.id === ids.jack ? { scores: { [ids.body]: 9, [ids.cool]: 15, [ids.tech]: 12 }, skills: ['sk_shotblff01', 'sk_shotlock01'], saves: [ids.cool] } : {},
+            lorebooks: [], createdAt: now - 20 * day, updatedAt: now - day,
+        })),
+    });
+
+    const entry = (id, title, keys, content, extra = {}) => ({ id, title, keys, content, ...extra });
+    const books = [
+        { v: 1, id: ids.cityBook, name: 'Night City', about: 'The districts, the watch and who owns what.', createdAt: now - 30 * day, updatedAt: now - day, entries: [
+            entry('le_shot0glen1', 'The Glen', ['the Glen', 'Glen'], 'The Glen is the oldest district still standing: six blocks of market under the Kessler overpass, run by whoever paid the watch last.', { always: true }),
+            entry('le_shot0kess1', 'Kessler overpass', ['Kessler', 'overpass'], 'A dead highway. Its underside is the only dry ground in the Glen when it rains, so every deal worth making is made there.'),
+            entry('le_shot0wtch1', 'The watch', ['watch', 'badge'], 'Private security with a public contract. They can be bought, but never by the hour.'),
+            entry('le_shot0corp1', 'Above the fortieth', ['fortieth floor', 'corporate'], 'Everything above the fortieth floor belongs to somebody with a logo.', { enabled: false }),
+        ] },
+        { v: 1, id: ids.gangs, name: 'Crews and fixers', about: '', createdAt: now - 20 * day, updatedAt: now - 3 * day, imported: { from: 'st', name: 'NC crews', at: now - 20 * day }, entries: [
+            entry('le_shot0fixr1', 'Fixers', ['fixer'], 'A fixer never touches the goods and never forgets a face.'),
+        ] },
+        { v: 1, id: ids.eldBook, name: 'The Eld', about: '', createdAt: now - 80 * day, updatedAt: now - 10 * day, entries: [] },
+    ];
+    for (const b of books) files[`dwe-lorebook-${b.id}.json`] = JSON.stringify(b);
+    files['dwe-lorebooks.json'] = JSON.stringify({ v: 1, books: books.map(b => ({ id: b.id, name: b.name, entries: b.entries.length, always: b.entries.filter(e => e.always).length, off: b.entries.filter(e => e.enabled === false).length, from: b.imported ? b.imported.name : '', updatedAt: b.updatedAt })) });
+
+    return { files, index: { v: 1, worlds: [city, eld, ash].map(w => ({ id: w.id, name: w.name, updatedAt: w.updatedAt, ...count(w) })), ...(ACCENT ? { accent: ACCENT } : {}) } };
+}
+
+/** The stand-in portraits are served to the page as if they were the saved picture files. */
+async function servePictures(page) {
+    const byFile = new Map();
+    for (const p of PEOPLE) {
+        if (portraitOf(p)) byFile.set(portraitOf(p), bust(p));
+        for (const m of p.moods || []) byFile.set(moodFile(p, m), bust(p, m));
+    }
+    await page.route('**/user/files/dwe-*', (route) => {
+        const file = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop());
+        if (byFile.has(file)) return route.fulfill({ contentType: 'image/svg+xml', body: byFile.get(file) });
+        return route.fallback();
+    });
+}
+
+const R = '#dwe-root ';
+const item = (text) => `${R}.dwe-item-open:has-text("${text}")`;
+const tab = (text) => `${R}.dwe-tab:has-text("${text}")`;
+
+/**
+ * Each screen: its file name, and how to get there from the screen before
+ * it. `w` is the world the pictures are taken in: the stand-in page or a
+ * real SillyTavern, each with its own way to forget a file and to say what
+ * the model answers next.
+ */
+const SCREENS = [
+    ['worlds', async () => {}],
+    ['world', async (p) => { await p.click(item('Night City')); await p.waitForSelector(`${R}.dwe-chips`); }],
+    ['world-delete', async (p) => { await p.click(`${R}.dwe-item:has-text("Paper Crown") [data-action="delete-ask"]`); }],
+    ['campaign', async (p) => { await p.click(`${R}[data-action="delete-no"]`); await p.click(item('Escrow')); }],
+    ['story', async (p) => { await p.click(item('Jack')); await p.waitForSelector(item('The drop')); }],
+    ['story-start', async (p) => {
+        await p.click(`${R}[data-action="start-open"]`);
+        await p.waitForSelector(`${R}form[data-action="chapter-start"]`);
+        await p.fill(`${R}input[name="title"]`, 'The deal');
+        await p.check(`${R}input[name="players"][value="${ids.jack}"]`);
+        await p.fill(`${R}textarea[name="opening"]`, CHAT[0].mes);
+    }, { full: true }],
+    ['chapter-rows', async (p) => {
+        await p.click(`${R}form[data-action="chapter-start"] button[type="submit"]`);
+        await p.waitForSelector(`${R}.dwe-chapter .dwe-msg`, { timeout: 30000 });
+        // the rest of the chat goes straight into SillyTavern's own list, is saved, and is read again from its file
+        await p.evaluate(async (rest) => {
+            const c = SillyTavern.getContext();
+            for (const m of rest) c.chat.push({ is_system: false, extra: {}, send_date: new Date().toISOString(), ...m, name: m.is_user ? c.name1 : m.name });
+            await c.saveChat();
+            await c.reloadCurrentChat();
+        }, CHAT.slice(1));
+        await p.waitForFunction((n) => SillyTavern.getContext().chat.length === n && document.querySelectorAll('#dwe-root .dwe-ch-messages > .dwe-msg').length === n, CHAT.length);
+        await p.evaluate(() => { document.querySelector('.dwe-ch-scroll').scrollTop = 0; });
+    }],
+    ['chapter-rows-end', async (p) => { await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; }); await p.fill(`${R}.dwe-ch-box`, 'I set the package on the table, but keep one hand on it.'); }],
+    ['chapter-options', async (p) => { await p.click(`${R}.dwe-ch-menu`); }],
+    ['chapter-cards', async (p) => { await p.click(`${R}input[name="look"][value="cards"]`); await p.click(`${R}.dwe-ch-menu`); await p.evaluate(() => { document.querySelector('.dwe-ch-scroll').scrollTop = 0; }); }],
+    ['chapter-cards-end', async (p) => { await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; }); }],
+    ['chapter-writing', async (p, w) => {
+        await p.click(`${R}.dwe-ch-menu`); await p.click(`${R}input[name="look"][value="rows"]`); await p.click(`${R}.dwe-ch-menu`);
+        await w.answerSlowly(p, `Sable does not look at the package. She looks at your hand on it.\n\n${say('Sable', 'neutral', 'Careful, courier. It bites.')}\n\nSomewhere behind you, Rook shifts his weight, and the guard at the door stops pretending not to listen. Nobody in the room is in a hurry except you.`);
+        await p.click(`${R}.dwe-ch-send`);
+        await p.waitForFunction(() => document.querySelectorAll('#dwe-root .dwe-ch-messages > .dwe-msg:last-child .dwe-say').length >= 1 && !document.querySelector('#dwe-root .dwe-ch-stop').hidden, null, { timeout: 30000 });
+    }],
+    ['characters', async (p) => {
+        await p.waitForFunction(() => document.querySelector('#dwe-root .dwe-ch-stop').hidden, null, { timeout: 60000 });
+        await p.click(`${R}.dwe-ch-back`); await p.click(`${R}.dwe-crumb:has-text("Worlds")`); await p.click(tab('Characters')); await p.waitForSelector(item('Mara'));
+    }],
+    ['character', async (p) => { await p.click(item('Jack')); await p.waitForSelector(`${R}form[data-action="char-save"]`); }, { full: true }],
+    ['character-moods', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Mara')); await p.click(tab('Expressions')); await p.waitForSelector(`${R}.dwe-expr-grid`); }],
+    ['character-stats', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Jack')); await p.click(tab('Stats')); await p.waitForSelector(`${R}.dwe-stats`); }],
+    ['character-voice', async (p) => { await p.click(tab('Voice')); await p.waitForSelector(`${R}form[data-action="voice-save"]`); await p.click(`${R}form[data-action="voice-save"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-saved`); }],
+    ['import-des', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(`${R}.dwe-btn:has-text("Import from DES")`); await p.waitForSelector(`${R}.dwe-plain`); }],
+    ['lorebooks', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(tab('Lorebooks')); await p.waitForSelector(item('Crews and fixers')); }],
+    ['lorebook', async (p) => { await p.click(item('Night City')); await p.waitForSelector(item('The Glen')); }],
+    ['lore-entry', async (p) => { await p.click(item('Kessler overpass')); await p.waitForSelector(`${R}form[data-action="entry-save"]`); await p.click(`${R}.dwe-more > summary`); }, { full: true }],
+    ['settings', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Lorebooks")`); await p.click(tab('Settings')); await p.waitForSelector(`${R}.dwe-setting`); await p.waitForFunction(() => !/Checking/.test(document.querySelector('#dwe-root').textContent)); }, { full: true }],
+    ['error', async (p, w) => {
+        await p.click(tab('Worlds'));
+        await w.forget(p, `dwe-world-${ids.ash}.json`);
+        await p.click(item('Ashfall')); await p.waitForSelector(`${R}.dwe-error`);
+    }],
+];
+
+/** The whole of a long screen: the app scrolls inside itself, so it is made as tall as what it holds for the picture. */
+async function shoot(page, file, full) {
+    if (!full) { await page.screenshot({ path: file }); return; }
+    const size = page.viewportSize();
+    const tall = await page.evaluate(() => document.getElementById('dwe-root').scrollHeight);
+    await page.setViewportSize({ width: size.width, height: Math.max(size.height, Math.min(tall, 4000)) });
+    await page.screenshot({ path: file });
+    await page.setViewportSize(size);
+}
+
+/** The stand-in page: the library goes into its files kept in memory, and its "model" is told what to answer. */
+async function standIn() {
+    const server = await serveStandIn(FROM);
+    return {
+        async open(page, phone) {
+            await page.goto(server.url);
+            await page.waitForSelector('#dwe-menu-open');
+            if (phone) await page.evaluate(() => document.body.classList.add('phone'));
+            const { files, index } = library();
+            await page.evaluate(({ files, index, accent }) => {
+                Object.assign(window.files, files);
+                settings.doomsWorldEngine = index;
+                if (accent) document.documentElement.dataset.dweAccent = accent;    // a real start reads the saved choice; here the settings arrive after it
+            }, { files, index, accent: ACCENT });
+            await page.click('#dwe-menu-open');
+        },
+        answerSlowly: (page, text) => page.evaluate((reply) => { replies.push(reply); pace.ms = 60; pace.chars = 3; }, text),
+        forget: (page, name) => page.evaluate((file) => { delete files[file]; }, name),
+        close: async () => server.close(),
+    };
+}
+
+/** A real SillyTavern, started for this: the library goes into its user files on disk, and the stand-in model answers. */
+async function realSillyTavern() {
+    const model = await makeMockModel({ delayMs: 10, chunk: 6 });
+    const { files, index } = library();
+    const st = await startSillyTavern({ modelUrl: model.url, settings: (s) => { s.extension_settings = { ...s.extension_settings, doomsWorldEngine: index }; } });
+    const folder = path.join(st.dataRoot, 'default-user', 'user', 'files');
+    await mkdir(folder, { recursive: true });
+    for (const [name, text] of Object.entries(files)) await writeFile(path.join(folder, name), text);
+    return {
+        async open(page) {
+            await openSillyTavern(page, st.url);
+            await page.evaluate(() => document.getElementById('dwe-menu-open').click());
+        },
+        async answerSlowly(page, text) { model.state.delayMs = 60; model.state.chunk = 3; model.state.replies.push(text); },
+        forget: async (page, name) => { await rm(path.join(folder, name), { force: true }); },
+        close: async () => { await st.stop(); await model.close(); },
+    };
+}
+
+async function run(browser, world, kind) {
+    const phone = kind === 'phone';
+    const context = await browser.newContext(phone
+        ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
+        : { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', e => errors.push(String(e)));
+    await servePictures(page);
+    await world.open(page, phone);
+    await page.waitForSelector(item('Night City'));
+    if (SET.length) await page.addStyleTag({ content: `#dwe-root, #dwe-back { ${SET.map(([k, v]) => `${k}: ${v} !important;`).join(' ')} }` });
+    for (const [name, reach, opt = {}] of SCREENS) {
+        try {
+            await reach(page, world);
+            await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+            await page.waitForTimeout(200);    // the screen's own short fade, and pictures arriving
+            await shoot(page, path.join(OUT, `${name}-${kind}.png`), opt.full);
+        } catch (err) {
+            console.error(`${kind}: ${name} could not be reached: ${String(err).split('\n')[0]}`);
+        }
+    }
+    if (errors.length) console.error(`${kind}: the page reported errors:\n${errors.join('\n')}`);
+    await context.close();
+}
+
+const chromium = findChromium();
+if (!chromium) { console.error('Playwright is not installed, so no pictures can be taken.'); process.exit(1); }
+if (REAL && !process.env.DWE_ST_DIR && !(process.env.DWE_ST_URL && process.env.DWE_ST_DATA)) { console.error('--st needs DWE_ST_DIR (see test/support/realSt.mjs).'); process.exit(1); }
+await mkdir(OUT, { recursive: true });
+const browser = await chromium.launch();
+try {
+    for (const kind of ['desktop', 'phone']) {
+        if (ONLY && ONLY !== kind) continue;
+        const world = await (REAL ? realSillyTavern() : standIn());    // a fresh one each time: both sizes start from the same library
+        try { await run(browser, world, kind); } finally { await world.close(); }
+    }
+} finally {
+    await browser.close();
+}
+console.log(`Pictures are in ${OUT}`);

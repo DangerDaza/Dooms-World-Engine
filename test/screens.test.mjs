@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderScreen, esc } from '../src/screens.js';
+import { renderScreen, esc, STAGE } from '../src/screens.js';
 import { makeWorld, addCampaign, addStory, normalizeWorld } from '../src/model.js';
 
 const build = () => {
@@ -90,4 +90,13 @@ test('the start form lists player characters and saved openings, and keeps a dra
     assert.match(kept, /value="op_aaaa1111" checked/);
     assert.match(kept, /draft &lt;text&gt;<\/textarea>/);
     assert.equal((kept.match(/Pick at least one player character/g) || []).length, 1, 'the error shows once, in the form');
+});
+
+test('the top bar names the app and its stage, and the name leads back to Worlds', () => {
+    assert.equal(STAGE, 'Alpha');
+    for (const route of [{ level: 'worlds' }, { level: 'characters' }, { level: 'lorebooks' }, { level: 'settings' }]) {
+        const html = renderScreen(route, {});
+        assert.match(html, /<div class="dwe-head-row"><button type="button" class="dwe-brand" data-action="go" data-route="[^"]*worlds[^"]*" title="All worlds">/, route.level);
+        assert.match(html, /<span class="dwe-brand-name">Dooms World Engine<\/span><span class="dwe-brand-stage">Alpha<\/span><\/button>/, route.level);
+    }
 });

@@ -1,17 +1,16 @@
-@import url("chapter.css");    /* the chapter view; must stay the first line */
+@import url("theme.css");      /* every colour; these two lines must stay first */
+@import url("chapter.css");    /* the chapter view */
 
-/* Dooms World Engine. Every class starts with dwe-. Colours follow the
-   SillyTavern theme where it sets them. */
+/* Dooms World Engine. Every class starts with dwe-. No colour is named in
+   this file: each one is a --dwe-… variable from theme.css. The size of the
+   words follows SillyTavern's own setting, so they are as big here as the
+   person made them there. */
 
 body.dwe-open [data-dwe-hidden] { display: none !important; }
 
 #dwe-root {
-    --dwe-bg: var(--SmartThemeBlurTintColor, #16181d);
-    --dwe-text: var(--SmartThemeBodyColor, #e8e6e3);
-    --dwe-muted: color-mix(in srgb, var(--dwe-text) 60%, transparent);
-    --dwe-line: var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.15));
-    --dwe-accent: var(--SmartThemeQuoteColor, #c9a227);
-    --dwe-danger: #d9534f;
+    --dwe-page: 860px;      /* how wide a screen's column is */
+    --dwe-gutter: 20px;     /* the room either side of it */
     /* Sized to the screen, not to its container: SillyTavern transforms the
        page root and makes the body fixed on phones, which would otherwise
        shrink this to a sliver. */
@@ -26,109 +25,255 @@ body.dwe-open [data-dwe-hidden] { display: none !important; }
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;    /* SillyTavern turns touch scrolling off on the body for phones */
+    scroll-padding-top: 72px;    /* what the Tab key lands on is never under the top bar */
+    scrollbar-width: thin;
+    scrollbar-color: var(--dwe-scroll) transparent;
     background: var(--dwe-bg);
     color: var(--dwe-text);
-    font-family: var(--mainFontFamily, system-ui, sans-serif);
+    font-family: var(--dwe-font);
     font-size: var(--mainFontSize, 15px);
-    padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    line-height: 1.45;
+    text-align: left;
+    text-shadow: none;
+    -webkit-font-smoothing: antialiased;
     box-sizing: border-box;
 }
-#dwe-root *, #dwe-root *::before, #dwe-root *::after { box-sizing: border-box; }
-
-.dwe-head, .dwe-body { max-width: 860px; margin: 0 auto; }
-.dwe-head-row { display: flex; align-items: center; gap: 12px; }
-.dwe-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; flex: 1; min-width: 0; }
-.dwe-crumb { background: none; border: 0; color: var(--dwe-muted); padding: 4px 6px; border-radius: 6px; cursor: pointer; font: inherit; }
-.dwe-crumb:hover, .dwe-crumb:focus-visible { color: var(--dwe-text); background: color-mix(in srgb, var(--dwe-text) 10%, transparent); }
-.dwe-crumb-here { color: var(--dwe-text); cursor: default; }
-.dwe-crumb-sep { color: var(--dwe-muted); }
-.dwe-close { background: none; border: 1px solid var(--dwe-line); color: var(--dwe-text); width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.1em; flex: none; }
-.dwe-close:hover, .dwe-close:focus-visible { border-color: var(--dwe-accent); }
-.dwe-title { margin: 18px 0 4px; font-size: 1.8em; font-weight: 600; }
-.dwe-sub { margin: 0 0 16px; color: var(--dwe-muted); }
-.dwe-h2 { font-size: 1.05em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dwe-muted); margin: 20px 0 8px; }
-
-.dwe-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.dwe-item { display: flex; align-items: center; gap: 8px; border: 1px solid var(--dwe-line); border-radius: 10px; padding: 6px 8px 6px 6px; }
-.dwe-item-open { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: none; border: 0; color: inherit; text-align: left; padding: 8px 10px; border-radius: 8px; cursor: pointer; font: inherit; }
-.dwe-item-open:hover, .dwe-item-open:focus-visible { background: color-mix(in srgb, var(--dwe-text) 8%, transparent); }
-.dwe-item-static { cursor: default; }
-.dwe-item-static:hover { background: none; }
-.dwe-item-name { font-weight: 600; font-size: 1.1em; overflow-wrap: anywhere; }
-.dwe-item-meta { color: var(--dwe-muted); font-size: 0.9em; }
-.dwe-item-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
-.dwe-confirm { color: var(--dwe-danger); font-size: 0.9em; }
-
-.dwe-btn { background: none; border: 1px solid var(--dwe-line); color: var(--dwe-text); border-radius: 8px; padding: 6px 12px; min-height: 36px; cursor: pointer; font: inherit; }
-.dwe-btn:hover, .dwe-btn:focus-visible { border-color: var(--dwe-accent); }
-.dwe-btn-main { border-color: var(--dwe-accent); color: var(--dwe-accent); }
-.dwe-btn-danger { border-color: var(--dwe-danger); color: var(--dwe-danger); }
-.dwe-add { margin-top: 12px; width: 100%; background: none; border: 1px dashed var(--dwe-line); color: var(--dwe-muted); border-radius: 10px; padding: 14px; cursor: pointer; font: inherit; }
-.dwe-add:hover:not(:disabled), .dwe-add:focus-visible { color: var(--dwe-text); border-color: var(--dwe-accent); }
-.dwe-add:disabled { cursor: not-allowed; opacity: 0.6; }
-.dwe-add-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; width: 100%; }
-.dwe-input { flex: 1 1 220px; min-height: 40px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--dwe-line); background: color-mix(in srgb, var(--dwe-text) 6%, transparent); color: var(--dwe-text); font: inherit; }
-.dwe-input:focus { outline: none; border-color: var(--dwe-accent); }
-.dwe-empty { color: var(--dwe-muted); padding: 16px 0; }
-.dwe-error { color: var(--dwe-danger); border: 1px solid var(--dwe-danger); border-radius: 8px; padding: 8px 12px; }
-
+#dwe-root *, #dwe-root *::before, #dwe-root *::after { box-sizing: border-box; text-shadow: none; }    /* SillyTavern puts a shadow under every word on its page */
+#dwe-root ::selection { background: var(--dwe-selection); }
 #dwe-root :focus-visible { outline: 2px solid var(--dwe-accent); outline-offset: 2px; }
+/* SillyTavern styles a few plain things page-wide (paragraphs, code, the choices in a list); these are the same things as this theme has them. */
+:where(#dwe-root) p { margin: 0 0 12px; }
+#dwe-root select option { background-color: var(--dwe-surface); color: var(--dwe-text); }
+.dwe-body code { padding: 1px 5px; background: var(--dwe-code); border: 0; border-radius: 4px; color: inherit; font-family: var(--dwe-font-mono); font-size: 0.92em; line-height: inherit; overflow-wrap: anywhere; }
 
-@media (max-width: 600px) {
-    .dwe-item { flex-direction: column; align-items: stretch; }
-    .dwe-item-tools { justify-content: flex-start; padding: 0 6px 4px; }
-    .dwe-title { font-size: 1.5em; }
+/* ── The top bar, and a screen's title under it ─────────────────────────── */
+.dwe-head { display: contents; }    /* so the bar can stay at the top of the screen while the rest scrolls */
+.dwe-head-row { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 6px 12px; min-height: 56px; padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); background: var(--dwe-bar); border-bottom: 1px solid var(--dwe-line); }
+.dwe-brand { flex: none; display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 10px 4px 8px; background: none; border: 0; border-radius: var(--dwe-radius-small); color: var(--dwe-text); font: inherit; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; cursor: pointer; }
+.dwe-brand:hover { background: var(--dwe-hover); }
+.dwe-brand-mark { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--dwe-accent-fill); box-shadow: inset -5px -4px 0 var(--dwe-brand-shade); }    /* a little world, lit from one side */
+.dwe-brand-stage { margin-left: -2px; padding: 2px 7px; border: 1px solid var(--dwe-accent); border-radius: 999px; background: var(--dwe-accent-soft); color: var(--dwe-accent); font-size: 0.66em; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; }    /* "Alpha": how far along the build is */
+.dwe-brand + .dwe-tabs, .dwe-brand + .dwe-crumbs { padding-left: 12px; border-left: 1px solid var(--dwe-line); }
+
+.dwe-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; flex: 1; min-width: 0; }
+.dwe-crumb { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; border: 0; color: var(--dwe-muted); padding: 5px 8px; border-radius: 6px; cursor: pointer; font: inherit; }
+.dwe-crumb:hover, .dwe-crumb:focus-visible { color: var(--dwe-text); background: var(--dwe-hover); }
+.dwe-crumb-here, .dwe-crumb-here:hover { color: var(--dwe-text); background: none; font-weight: 600; cursor: default; }
+.dwe-crumb-sep { color: var(--dwe-faint); }
+
+.dwe-close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-left: auto; background: none; border: 0; border-radius: 50%; color: var(--dwe-muted); cursor: pointer; font: inherit; font-size: 1.05em; line-height: 1; }
+.dwe-close:hover, .dwe-close:focus-visible { color: var(--dwe-text); background: var(--dwe-hover); }
+
+.dwe-head > .dwe-title, .dwe-head > .dwe-sub, .dwe-body { width: 100%; max-width: calc(var(--dwe-page) + 2 * var(--dwe-gutter)); margin-left: auto; margin-right: auto; padding-left: max(var(--dwe-gutter), env(safe-area-inset-left)); padding-right: max(var(--dwe-gutter), env(safe-area-inset-right)); }
+.dwe-title { margin-top: 30px; margin-bottom: 4px; color: var(--dwe-text); font-family: inherit; font-size: 1.85em; font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.dwe-sub { margin-top: 0; margin-bottom: 0; color: var(--dwe-muted); }
+.dwe-body { margin-top: 22px; padding-bottom: max(48px, calc(env(safe-area-inset-bottom) + 28px)); }
+.dwe-h2 { display: flex; align-items: center; gap: 12px; margin: 30px 0 10px; color: var(--dwe-muted); font-family: inherit; font-size: 0.78em; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.dwe-h2::after { content: ""; flex: 1; height: 1px; background: var(--dwe-line); }    /* a hairline runs on from the heading */
+.dwe-body > .dwe-h2:first-child { margin-top: 0; }
+
+/* ── Tabs: the sections in the top bar, and the parts of a character ────── */
+.dwe-tabs { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; min-width: 0; }
+.dwe-tab { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 6px 13px; background: none; border: 0; border-radius: var(--dwe-radius-small); color: var(--dwe-muted); cursor: pointer; font: inherit; font-weight: 500; }
+.dwe-tab:hover, .dwe-tab:focus-visible { color: var(--dwe-text); background: var(--dwe-hover); }
+.dwe-tab-here, .dwe-tab-here:hover { color: var(--dwe-text); background: var(--dwe-raised); box-shadow: inset 0 0 0 1px var(--dwe-line-strong); cursor: default; }
+.dwe-subtabs { flex: none; width: fit-content; max-width: 100%; margin: 0 0 20px; padding: 4px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-subtabs .dwe-tab { min-height: 34px; }
+
+/* ── Lists: worlds, campaigns, stories, chapters, characters, books ─────── */
+.dwe-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dwe-item { display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 10px 4px 4px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-item:has(> .dwe-item-open:hover) { background: var(--dwe-raised); border-color: var(--dwe-line-strong); }
+.dwe-item-open { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; background: none; border: 0; color: inherit; text-align: left; padding: 10px 12px; border-radius: 9px; cursor: pointer; font: inherit; }
+.dwe-item-open:only-child { position: relative; margin-right: -6px; padding-right: 40px; }
+.dwe-item-open:only-child::after { content: "\203A"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--dwe-faint); font-size: 1.4em; line-height: 1; }    /* nothing else in the row: a mark that it opens */
+.dwe-item-static { cursor: default; }
+.dwe-item-name { font-weight: 600; font-size: 1.06em; overflow-wrap: anywhere; }
+.dwe-item-meta { color: var(--dwe-muted); font-size: 0.88em; }
+.dwe-item-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; }
+.dwe-item-tools .dwe-btn:not(.dwe-btn-danger) { background: none; border-color: transparent; color: var(--dwe-muted); }    /* quiet until wanted */
+.dwe-item-tools .dwe-btn:not(.dwe-btn-danger):hover, .dwe-item-tools .dwe-btn:not(.dwe-btn-danger):focus-visible { background: var(--dwe-pressed); color: var(--dwe-text); }
+.dwe-item > .dwe-add-form { margin: 0; padding: 4px 0 4px 6px; }
+.dwe-item-off { opacity: 0.6; }
+.dwe-confirm { color: var(--dwe-danger); font-size: 0.9em; }
+.dwe-empty { margin: 0; padding: 14px 0; color: var(--dwe-muted); }
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+.dwe-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 6px 14px; background: var(--dwe-raised); border: 1px solid var(--dwe-line-strong); border-radius: var(--dwe-radius-small); color: var(--dwe-text); cursor: pointer; font: inherit; font-weight: 500; line-height: 1.2; }
+.dwe-btn:hover, .dwe-btn:focus-visible { background: var(--dwe-pressed); }
+.dwe-btn-main { background: var(--dwe-accent-fill); border-color: var(--dwe-accent-fill); color: var(--dwe-on-accent); font-weight: 600; }
+.dwe-btn-main:hover, .dwe-btn-main:focus-visible { background: var(--dwe-accent-fill-hover); border-color: var(--dwe-accent-fill-hover); }
+.dwe-btn-danger { background: var(--dwe-danger-soft); border-color: var(--dwe-danger-line); color: var(--dwe-danger); }
+.dwe-btn-danger:hover { background: var(--dwe-danger-fill); border-color: var(--dwe-danger-fill); color: var(--dwe-on-danger); }
+.dwe-btn:disabled { opacity: 0.55; cursor: wait; }
+.dwe-add { display: block; width: 100%; min-height: 48px; margin-top: 10px; padding: 12px; background: none; border: 1px dashed var(--dwe-line-strong); border-radius: var(--dwe-radius); color: var(--dwe-muted); cursor: pointer; font: inherit; font-weight: 500; }
+.dwe-add:hover:not(:disabled), .dwe-add:focus-visible { color: var(--dwe-text); border-color: var(--dwe-accent); background: var(--dwe-accent-soft); }
+.dwe-add:disabled { cursor: not-allowed; opacity: 0.6; }
+.dwe-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dwe-spacer { flex: 1; }
+.dwe-saved { color: var(--dwe-good); font-size: 0.9em; font-weight: 500; }
+.dwe-saved::before { content: "\2713\00a0"; font-weight: 700; }
+
+/* ── Boxes to type in, and things to tick ───────────────────────────────── */
+.dwe-add-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; width: 100%; }
+.dwe-input { flex: 1 1 220px; min-height: 40px; margin: 0; padding: 8px 12px; background: var(--dwe-field); border: 1px solid var(--dwe-line-strong); border-radius: var(--dwe-radius-small); color: var(--dwe-text); font: inherit; }
+.dwe-input::placeholder { color: var(--dwe-faint); opacity: 1; }
+.dwe-input:focus, #dwe-root .dwe-input:focus-visible { outline: none; border-color: var(--dwe-accent); box-shadow: 0 0 0 3px var(--dwe-accent-soft); }
+select.dwe-input { appearance: none; padding-right: 34px; background-image: linear-gradient(45deg, transparent 50%, var(--dwe-muted) 50%), linear-gradient(135deg, var(--dwe-muted) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; cursor: pointer; }    /* its own arrow, in the theme's colours */
+#dwe-root .dwe-input[type="file"] { display: block; padding: 6px; color: var(--dwe-muted); }    /* SillyTavern hides every file box on its page */
+.dwe-input::file-selector-button { margin-right: 10px; padding: 5px 12px; background: var(--dwe-raised); border: 1px solid var(--dwe-line-strong); border-radius: 6px; color: var(--dwe-text); font: inherit; cursor: pointer; }
+.dwe-textarea { resize: vertical; min-height: 140px; line-height: 1.5; scrollbar-width: thin; }
+.dwe-textarea-short { min-height: 84px; }
+.dwe-field { display: grid; gap: 5px; flex: 1 1 160px; min-width: 0; }
+.dwe-field > span { color: var(--dwe-muted); font-size: 0.88em; font-weight: 500; }
+.dwe-field > .dwe-input { width: 100%; min-width: 0; }    /* a box is as wide as its field, never wider than a phone */
+.dwe-field-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.dwe-field-color { flex: 0 0 auto; }
+.dwe-field > input[type="color"] { width: 64px; height: 40px; padding: 3px; cursor: pointer; }
+.dwe-colour-row { align-items: flex-end; gap: 6px 16px; }
+.dwe-colour-row > .dwe-check { min-height: 40px; padding-top: 9px; }
+.dwe-file { display: inline-flex; align-items: center; }
+.dwe-sheet { display: grid; gap: 16px; }
+.dwe-sheet > p, .dwe-fieldset > p, .dwe-sheet > div > p:last-child { margin: 0; }    /* the gaps between a form's parts are the form's */
+.dwe-fieldset { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 10px 14px 14px; border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-fieldset legend { padding: 0 6px; color: var(--dwe-muted); font-size: 0.88em; font-weight: 600; }
+.dwe-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.dwe-check { display: inline-flex; align-items: flex-start; gap: 9px; min-height: 32px; padding-top: 4px; cursor: pointer; }
+/* Ticks and choices are drawn here rather than left to the browser, so they are the theme's own and
+   SillyTavern's boxes (it draws every tick box on its page white) don't show through. */
+#dwe-root input[type="checkbox"], #dwe-root input[type="radio"] { appearance: none; -webkit-appearance: none; flex: none; position: static; display: inline-grid; place-content: center; width: 18px; height: 18px; margin: 2px 0 0; padding: 0; overflow: visible; background: var(--dwe-field); border: 1px solid var(--dwe-line-strong); border-radius: 5px; outline: 0; box-shadow: none; filter: none; transform: none; cursor: pointer; }
+#dwe-root input[type="radio"] { border-radius: 50%; }
+#dwe-root input[type="checkbox"]::before, #dwe-root input[type="radio"]::before { content: ""; clip-path: none; box-shadow: none; transition: none; transform: scale(0); }
+#dwe-root input[type="checkbox"]::before { width: 6px; height: 10px; margin-top: -2px; border: solid var(--dwe-on-accent); border-width: 0 2px 2px 0; transform-origin: center; transform: rotate(45deg) scale(0); }    /* a tick: two sides of a small box, turned */
+#dwe-root input[type="radio"]::before { width: 8px; height: 8px; border-radius: 50%; background: var(--dwe-on-accent); }
+#dwe-root input[type="checkbox"]:checked, #dwe-root input[type="radio"]:checked { background: var(--dwe-accent-fill); border-color: var(--dwe-accent-fill); }
+#dwe-root input[type="checkbox"]:checked::before { transform: rotate(45deg) scale(1); }
+#dwe-root input[type="radio"]:checked::before { transform: scale(1); }
+#dwe-root input[type="checkbox"]:focus-visible, #dwe-root input[type="radio"]:focus-visible { outline: 2px solid var(--dwe-accent); outline-offset: 2px; }
+#dwe-root input[type="checkbox"]:disabled, #dwe-root input[type="radio"]:disabled { opacity: 0.5; cursor: not-allowed; }
+.dwe-openings { flex-direction: column; gap: 8px; }
+.dwe-openings > .dwe-check { padding: 10px 12px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: 10px; }    /* a choice in a list of choices is a card */
+.dwe-openings > .dwe-check:has(input:checked) { background: var(--dwe-accent-soft); border-color: var(--dwe-accent); }
+.dwe-opening > span { display: grid; gap: 2px; }
+.dwe-picks { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.dwe-progress { width: 100%; height: 10px; accent-color: var(--dwe-accent-fill); }
+
+/* ── Notices ────────────────────────────────────────────────────────────── */
+.dwe-error { margin: 0 0 14px; padding: 10px 14px; background: var(--dwe-danger-soft); border: 1px solid var(--dwe-danger-line); border-radius: var(--dwe-radius-small); color: var(--dwe-danger); }
+.dwe-plain { margin: 0; padding-left: 20px; display: grid; gap: 5px; line-height: 1.5; }
+.dwe-plain ::marker { color: var(--dwe-faint); }
+
+/* ── Characters ─────────────────────────────────────────────────────────── */
+.dwe-item-row { flex-direction: row; align-items: center; gap: 14px; }
+.dwe-item-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.dwe-avatar, .dwe-portrait { flex: none; object-fit: cover; border-radius: 50%; border: 2px solid var(--dwe-char, var(--dwe-line-strong)); background: var(--dwe-raised); }
+.dwe-avatar { width: 46px; height: 46px; }
+.dwe-portrait { width: 140px; height: 140px; border-radius: 16px; }
+.dwe-avatar-empty { display: inline-flex; align-items: center; justify-content: center; font-weight: 600; color: var(--dwe-char, var(--dwe-muted)); }
+.dwe-portrait.dwe-avatar-empty { font-size: 3em; }
+.dwe-portrait-block { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.dwe-portrait-tools { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.dwe-imported { margin-top: 20px; }
+
+.dwe-expr-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.dwe-expr { display: grid; align-content: start; gap: 6px; justify-items: center; padding: 8px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); text-align: center; }
+.dwe-expr-pic { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: top; border-radius: 7px; background: var(--dwe-field); }
+.dwe-expr-empty { border: 1px dashed var(--dwe-line-strong); aspect-ratio: 2 / 1; background: none; }
+.dwe-expr-label { font-weight: 600; text-transform: capitalize; }
+.dwe-expr:not(.dwe-expr-has) .dwe-expr-label { color: var(--dwe-muted); font-weight: 400; }
+.dwe-expr-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.dwe-expr-tools .dwe-btn { padding: 4px 9px; min-height: 32px; font-size: 0.9em; }
+
+.dwe-stats, .dwe-statdefs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.dwe-stat, .dwe-statdef { display: grid; gap: 8px; padding: 12px 14px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-stat-score { display: flex; align-items: center; gap: 10px; }
+.dwe-stat-name { flex: 1; font-weight: 600; }
+.dwe-stat-input { flex: 0 0 84px; text-align: center; font-variant-numeric: tabular-nums; }
+.dwe-stat-mod { flex: 0 0 40px; text-align: right; color: var(--dwe-accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.dwe-statdef { grid-template-columns: minmax(120px, 2fr) minmax(70px, 1fr); }
+.dwe-statdef .dwe-field-wide, .dwe-statdef .dwe-check { grid-column: 1 / -1; }
+
+.dwe-import-progress { font-size: 1.1em; }
+.dwe-import-go { margin: 14px 0 6px; }
+
+/* ── A world, campaign or story: its description, starting a chapter ────── */
+.dwe-about { margin: 0 0 8px; display: grid; gap: 10px; justify-items: start; }
+.dwe-about.dwe-add-form { display: grid; justify-items: stretch; }
+.dwe-about-text { margin: 0; padding-left: 14px; border-left: 2px solid var(--dwe-line-strong); max-width: 70ch; white-space: pre-wrap; line-height: 1.55; }
+.dwe-about > .dwe-empty { padding: 0; }
+.dwe-start { margin-top: 10px; padding: 16px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-start .dwe-openings > .dwe-check { background: var(--dwe-bar); }
+
+/* ── Settings ───────────────────────────────────────────────────────────── */
+.dwe-setting { margin: 0 0 14px; padding: 16px 18px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-setting > .dwe-h2 { margin-top: 0; color: var(--dwe-text); font-size: 1.02em; letter-spacing: 0; text-transform: none; }
+.dwe-setting > .dwe-h2::after { content: none; }
+.dwe-setting-status, .dwe-setting-about { margin: 0 0 12px; line-height: 1.5; }    /* -status says how a setting stands now (tests read the first one); -about only says what a setting is */
+.dwe-setting-good::before { content: "\2713\00a0"; color: var(--dwe-good); font-weight: 700; }
+.dwe-steps { margin: 0 0 10px; padding-left: 22px; line-height: 1.6; }
+.dwe-steps li { margin-bottom: 6px; }
+.dwe-accent-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.dwe-accent-choice { flex: 1 1 150px; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px 8px 8px; background: var(--dwe-field); border: 1px solid var(--dwe-line-strong); border-radius: var(--dwe-radius); color: var(--dwe-text); font: inherit; text-align: left; cursor: pointer; }
+.dwe-accent-choice:hover, .dwe-accent-choice:focus-visible { border-color: var(--dwe-accent); }
+.dwe-accent-here, .dwe-accent-here:hover { background: var(--dwe-accent-soft); border-color: var(--dwe-accent); box-shadow: inset 0 0 0 1px var(--dwe-accent); cursor: default; }
+.dwe-accent-here .dwe-accent-name { font-weight: 600; }
+.dwe-accent-here .dwe-accent-name::after { content: "\00a0\2713"; color: var(--dwe-accent); }
+.dwe-accent-sample { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--dwe-radius-small); background: var(--dwe-accent-fill); color: var(--dwe-on-accent); font-weight: 700; }    /* the main button's fill and the words on it */
+.dwe-setting .dwe-command { display: inline-block; margin: 6px 6px 6px 0; padding: 6px 8px; }
+.dwe-setting .dwe-more { margin: 0 0 12px; }
+
+/* ── Lorebooks: linked books as chips, an entry's extra settings ────────── */
+.dwe-links { margin: 0 0 8px; display: grid; gap: 10px; justify-items: start; }
+.dwe-links > .dwe-h2 { justify-self: stretch; margin-bottom: 0; }
+.dwe-links > form { justify-self: stretch; }
+.dwe-links > p { margin: 0; }
+.dwe-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.dwe-chip { min-height: 34px; padding: 5px 14px; background: var(--dwe-raised); border: 1px solid var(--dwe-line-strong); border-radius: 999px; color: var(--dwe-text); cursor: pointer; font: inherit; }
+.dwe-chip:hover, .dwe-chip:focus-visible { border-color: var(--dwe-accent); background: var(--dwe-pressed); }
+.dwe-find { margin: 0 0 10px; }
+.dwe-more { min-width: 0; padding: 8px 14px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-more .dwe-field { min-width: 0; }
+.dwe-more select.dwe-input { min-width: 0; width: 100%; }    /* a long choice must not push the page wider than a phone */
+.dwe-more > summary { display: flex; align-items: center; gap: 6px; min-height: 32px; color: var(--dwe-muted); font-weight: 500; cursor: pointer; list-style: none; }
+.dwe-more > summary::-webkit-details-marker { display: none; }
+.dwe-more > summary::before { content: "\203A"; flex: none; width: 1em; color: var(--dwe-faint); font-size: 1.3em; line-height: 1; text-align: center; }    /* its own mark: points down when open */
+.dwe-more[open] > summary::before { transform: rotate(90deg); }
+.dwe-more > summary:hover { color: var(--dwe-text); }
+.dwe-more[open] > summary { margin-bottom: 10px; }
+.dwe-more .dwe-field-short { flex: 0 1 180px; }
+.dwe-more .dwe-field-wide { flex: 3 1 260px; }
+
+/* ── Phones ─────────────────────────────────────────────────────────────── */
+@media (max-width: 700px) {
+    #dwe-root { --dwe-gutter: 16px; scroll-padding-top: 0; }
+    .dwe-head-row { position: static; flex-wrap: wrap; }    /* a short screen keeps its room for the page */
+    .dwe-head-row > .dwe-tabs { order: 3; flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 2px; padding: 4px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+    .dwe-head-row > .dwe-tabs .dwe-tab { min-width: 0; padding: 6px 2px; font-size: 0.93em; }
+    .dwe-brand:has(+ .dwe-crumbs) { display: none; }    /* the crumbs need the room, and they lead back up as well */
+    .dwe-brand + .dwe-crumbs { padding-left: 0; border-left: 0; font-size: 0.93em; }
+    .dwe-head-row .dwe-crumb { padding: 5px; }
+    .dwe-subtabs { width: 100%; gap: 2px; }
+    .dwe-subtabs .dwe-tab { flex: 1 1 auto; padding: 6px; font-size: 0.93em; }
+    .dwe-close { width: 40px; height: 40px; }
+    .dwe-title { margin-top: 22px; font-size: 1.55em; }
+    .dwe-item { flex-direction: column; align-items: stretch; gap: 0; padding: 4px; }
+    .dwe-item-tools { justify-content: flex-start; margin: 0 8px; padding: 4px 0; border-top: 1px solid var(--dwe-line); }
+    .dwe-item > .dwe-add-form { padding: 4px; }
+    .dwe-item-open:only-child { margin-right: 0; }
+    .dwe-btn { min-height: 40px; }
+    .dwe-setting { padding: 14px; }
+}
+/* A phone zooms the whole page in when a box with small words is tapped; words of this size stop it. */
+@media (pointer: coarse) {
+    .dwe-input { font-size: max(16px, 1em); }
 }
 @media (prefers-reduced-motion: no-preference) {
     #dwe-root { animation: dwe-in 0.15s ease-out; }
     @keyframes dwe-in { from { opacity: 0; } to { opacity: 1; } }
+    .dwe-btn, .dwe-add, .dwe-tab, .dwe-crumb, .dwe-chip, .dwe-close, .dwe-brand, .dwe-input, .dwe-item { transition: background-color 0.12s, border-color 0.12s, color 0.12s; }
 }
 
-/* Tabs on the top screens */
-.dwe-tabs { display: flex; gap: 4px; flex: 1; }
-.dwe-tab { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--dwe-muted); padding: 8px 12px; cursor: pointer; font: inherit; }
-.dwe-tab:hover, .dwe-tab:focus-visible { color: var(--dwe-text); }
-.dwe-tab-here { color: var(--dwe-text); border-bottom-color: var(--dwe-accent); cursor: default; }
-
-/* Characters */
-.dwe-item-row { flex-direction: row; align-items: center; gap: 12px; }
-.dwe-item-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.dwe-avatar, .dwe-portrait { flex: none; object-fit: cover; border-radius: 50%; border: 2px solid var(--dwe-char, var(--dwe-line)); background: color-mix(in srgb, var(--dwe-text) 8%, transparent); }
-.dwe-avatar { width: 44px; height: 44px; }
-.dwe-portrait { width: 140px; height: 140px; border-radius: 14px; }
-.dwe-avatar-empty { display: inline-flex; align-items: center; justify-content: center; font-weight: 600; color: var(--dwe-char, var(--dwe-muted)); }
-.dwe-portrait.dwe-avatar-empty { font-size: 3em; }
-.dwe-sheet { display: grid; gap: 14px; }
-.dwe-portrait-block { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.dwe-portrait-tools { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.dwe-file { display: inline-flex; align-items: center; }
-.dwe-field { display: grid; gap: 4px; flex: 1 1 160px; }
-.dwe-field > span { color: var(--dwe-muted); font-size: 0.9em; }
-.dwe-field-row { display: flex; flex-wrap: wrap; gap: 12px; }
-.dwe-field-color { flex: 0 1 140px; }
-.dwe-field-color input { padding: 2px; height: 40px; }
-.dwe-textarea { resize: vertical; min-height: 140px; line-height: 1.45; }
-.dwe-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.dwe-spacer { flex: 1; }
-.dwe-saved { color: var(--dwe-accent); font-size: 0.9em; }
-
-/* Descriptions (what the narrator is told about each level) */
-.dwe-about { margin: 4px 0 8px; display: grid; gap: 8px; justify-items: start; }
-.dwe-about.dwe-add-form { display: grid; justify-items: stretch; }
-.dwe-about-text { margin: 0; white-space: pre-wrap; line-height: 1.5; max-width: 70ch; }
-
-/* Starting a chapter */
-.dwe-start { margin-top: 12px; border: 1px solid var(--dwe-line); border-radius: 10px; padding: 14px; }
-.dwe-fieldset { border: 1px solid var(--dwe-line); border-radius: 8px; padding: 10px 12px; margin: 0; display: grid; gap: 10px; min-width: 0; }
-.dwe-fieldset legend { color: var(--dwe-muted); font-size: 0.9em; padding: 0 4px; }
-.dwe-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
-.dwe-openings { flex-direction: column; }
-.dwe-check { display: inline-flex; align-items: flex-start; gap: 8px; cursor: pointer; min-height: 32px; padding-top: 4px; }
-.dwe-check input { margin-top: 3px; accent-color: var(--dwe-accent); }
-.dwe-opening > span { display: grid; gap: 2px; }
-.dwe-btn:disabled { opacity: 0.6; cursor: wait; }
-
-/* Over SillyTavern's chat while a chapter is open: back to its story */
+/* Over SillyTavern's chat while a chapter is open: back to the chapter */
 #dwe-back {
     position: fixed;
     top: calc(var(--topBarBlockSize, 50px) + 8px);
@@ -139,73 +284,16 @@ body.dwe-open [data-dwe-hidden] { display: none !important; }
     gap: 6px;
     padding: 6px 12px;
     border-radius: 999px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.2));
-    background: var(--SmartThemeBlurTintColor, #16181d);
-    color: var(--SmartThemeBodyColor, #e8e6e3);
+    border: 1px solid var(--dwe-line-strong);
+    background: var(--dwe-raised);
+    color: var(--dwe-text);
+    box-shadow: var(--dwe-shadow);
     font: inherit;
     cursor: pointer;
-    opacity: 0.85;
+    opacity: 0.9;
 }
-#dwe-back:hover, #dwe-back:focus-visible { opacity: 1; border-color: var(--SmartThemeQuoteColor, #c9a227); }
+#dwe-back:hover, #dwe-back:focus-visible { opacity: 1; border-color: var(--dwe-accent); }
 #dwe-back[hidden] { display: none; }
 
 /* The stage card hosts every chapter's chat; it stays out of SillyTavern's character list */
 #rm_print_characters_block .character_select:has(img[src*="dooms-world-engine-stage"]) { display: none !important; }
-
-/* A character's page: its tabs, sheet extras, mood pictures, stats */
-.dwe-subtabs { margin: 4px 0 14px; border-bottom: 1px solid var(--dwe-line); flex-wrap: wrap; }
-.dwe-textarea-short { min-height: 84px; }
-.dwe-colour-row { align-items: flex-end; }
-.dwe-plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; line-height: 1.45; }
-.dwe-imported { margin-top: 20px; }
-.dwe-sheet > .dwe-sub { margin: 0; }
-
-.dwe-expr-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
-.dwe-expr { border: 1px solid var(--dwe-line); border-radius: 10px; padding: 8px; display: grid; gap: 6px; justify-items: center; text-align: center; }
-.dwe-expr-pic { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: top; border-radius: 6px; background: color-mix(in srgb, var(--dwe-text) 6%, transparent); display: block; }
-.dwe-expr-empty { border: 1px dashed var(--dwe-line); aspect-ratio: 2 / 1; }
-.dwe-expr-label { font-weight: 600; text-transform: capitalize; }
-.dwe-expr:not(.dwe-expr-has) .dwe-expr-label { color: var(--dwe-muted); font-weight: 400; }
-.dwe-expr-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-.dwe-expr-tools .dwe-btn { padding: 4px 8px; min-height: 32px; font-size: 0.9em; }
-
-.dwe-stats, .dwe-statdefs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.dwe-stat, .dwe-statdef { border: 1px solid var(--dwe-line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; }
-.dwe-stat-score { display: flex; align-items: center; gap: 10px; }
-.dwe-stat-name { flex: 1; font-weight: 600; }
-.dwe-stat-input { flex: 0 0 84px; text-align: center; }
-.dwe-stat-mod { flex: 0 0 40px; text-align: right; color: var(--dwe-accent); font-variant-numeric: tabular-nums; }
-.dwe-statdef { grid-template-columns: minmax(120px, 2fr) minmax(70px, 1fr); }
-.dwe-statdef .dwe-field-wide, .dwe-statdef .dwe-check { grid-column: 1 / -1; }
-
-.dwe-import-progress { font-size: 1.1em; }
-.dwe-import-go { margin: 14px 0 6px; }
-.dwe-progress { width: 100%; height: 10px; accent-color: var(--dwe-accent); }
-
-/* Settings */
-.dwe-setting { margin: 0 0 28px; }
-.dwe-setting-status { margin: 0 0 12px; line-height: 1.5; }
-.dwe-setting-good::before { content: "✓ "; font-weight: 700; }
-.dwe-steps { margin: 0 0 10px; padding-left: 22px; line-height: 1.6; }
-.dwe-steps li { margin-bottom: 6px; }
-.dwe-setting .dwe-command { display: inline-block; margin: 6px 6px 6px 0; padding: 6px 8px; }
-.dwe-setting .dwe-more { margin: 0 0 12px; }
-.dwe-setting code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; padding: 1px 5px; border-radius: 4px; background: rgba(127, 127, 127, 0.18); overflow-wrap: anywhere; }
-/* Lorebooks: linked books as chips, an entry's extra settings, the import's list */
-.dwe-links { margin: 4px 0 8px; display: grid; gap: 8px; justify-items: start; }
-.dwe-links > .dwe-h2 { margin-bottom: 0; }
-.dwe-links > form { justify-self: stretch; }
-.dwe-links > p { margin: 0; }
-.dwe-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.dwe-chip { background: color-mix(in srgb, var(--dwe-text) 8%, transparent); border: 1px solid var(--dwe-line); color: var(--dwe-text); border-radius: 999px; padding: 6px 14px; min-height: 36px; cursor: pointer; font: inherit; }
-.dwe-chip:hover, .dwe-chip:focus-visible { border-color: var(--dwe-accent); }
-.dwe-item-off { opacity: 0.6; }
-.dwe-find { margin: 0 0 10px; }
-.dwe-more { border: 1px solid var(--dwe-line); border-radius: 8px; padding: 8px 12px; min-width: 0; }
-.dwe-more .dwe-field { min-width: 0; }
-.dwe-more select.dwe-input { min-width: 0; width: 100%; }    /* a long choice must not push the page wider than a phone */
-.dwe-more > summary { cursor: pointer; color: var(--dwe-muted); min-height: 32px; display: flex; align-items: center; }
-.dwe-more[open] > summary { margin-bottom: 10px; }
-.dwe-more .dwe-field-short { flex: 0 1 180px; }
-.dwe-more .dwe-field-wide { flex: 3 1 260px; }
-.dwe-picks { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }

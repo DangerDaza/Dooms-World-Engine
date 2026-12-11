@@ -6,8 +6,9 @@
  * @param {object} deps
  * @param {object|null} deps.replies  src/replies.js, or null outside SillyTavern
  * @param {object|null} [deps.setup]  src/setupHelp.js: where the setup file is, and its command
+ * @param {object|null} [deps.accent] src/accent.js: the accent colour and its choices
  */
-export function makeSettings({ replies = null, setup = null }) {
+export function makeSettings({ replies = null, setup = null, accent = null }) {
     let checking = false;
 
     async function check(draw) {
@@ -18,7 +19,7 @@ export function makeSettings({ replies = null, setup = null }) {
     }
 
     return {
-        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null }),
+        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}) }),
 
         /** Called when the Settings screen is opened: what it shows may be stale. */
         entered(draw) {
@@ -27,6 +28,7 @@ export function makeSettings({ replies = null, setup = null }) {
         },
 
         click(action, draw) {
+            if (accent && action.startsWith('accent-') && accent.choose(action.slice('accent-'.length))) { draw(); return true; }
             if (!replies) return false;
             switch (action) {
                 case 'keep-toggle': replies.setKeep(!replies.view().keep.on); draw(); return true;
