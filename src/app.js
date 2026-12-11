@@ -17,8 +17,9 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {(file: Blob) => Promise<{type: string, base64: string}>} [deps.readPortrait]  picture file to portrait
  * @param {object} [deps.play]        starting and entering chapters (src/play.js)
  * @param {object} [deps.des]         reading Doom's Enhancement Suite's characters, for the import (src/workshop.js)
+ * @param {object} [deps.chapter]     the chapter view (src/chapterView.js); it draws the 'chapter' route itself
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -27,9 +28,17 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
 
     const root = () => shell.root();
 
+    const storyOf = (r) => ({ level: 'story', worldId: r.worldId, campaignId: r.campaignId, storyId: r.storyId });
+
     function draw() {
         const el = root();
         if (!el) return;
+        if (route.level === 'chapter') {
+            if (chapter && chapter.mount(el, route.chapterId)) return;
+            go(storyOf(route));    // SillyTavern has another chat open now: back to the story, where the chapter is one tap away
+            return;
+        }
+        if (chapter) chapter.unmount();
         const scroll = el.scrollTop;
         el.innerHTML = renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), now: now() });
         el.scrollTop = scroll;
@@ -40,6 +49,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     const LIBRARY_LEVELS = ['characters', 'character', 'stats', 'import'];
 
     async function go(next) {
+        if (next.level === 'chapter') { await showChapter(next); return; }
         route = next;
         ui = { ...BLANK_UI };
         const top = root();
@@ -183,7 +193,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             await play.enter(world, made.id);
             busy = false;
             ui = { ...BLANK_UI };
-            shell.hide();
+            if (chapter) { route = { ...storyOf(route), level: 'chapter', chapterId: made.id }; draw(); } else shell.hide();
         } catch (err) {
             busy = false;
             log.error('[Dooms World Engine] starting a chapter failed', err);
@@ -191,21 +201,41 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         }
     }
 
-    async function enterChapter(id) {
+    /** Opens a chapter's chat in SillyTavern and shows it in the chapter view. `next` is the chapter's route. */
+    async function showChapter(next) {
         if (busy) return;
         if (!play) { ui = { ...BLANK_UI, error: 'Chapters can only be opened inside SillyTavern.' }; draw(); return; }
         busy = true;
+        let opened = false;
         try {
-            await play.enter(world, id);
-            ui = { ...BLANK_UI };
-            shell.hide();
+            if (!world || world.id !== next.worldId) world = await store.load(next.worldId);
+            if (!world) throw new Error('That world could not be read');
+            await play.enter(world, next.chapterId);
+            opened = true;
         } catch (err) {
             log.error('[Dooms World Engine] opening a chapter failed', err);
-            ui = { ...BLANK_UI, error: 'That chapter\'s chat could not be opened. It may have been deleted in SillyTavern.' };
-            draw();
         } finally {
             busy = false;
         }
+        if (opened && chapter) { route = { ...storyOf(next), level: 'chapter', chapterId: next.chapterId }; ui = { ...BLANK_UI }; draw(); return; }
+        if (opened) { ui = { ...BLANK_UI }; shell.hide(); return; }
+        if (route.level !== 'story' || route.storyId !== next.storyId) await go(world ? storyOf(next) : { level: 'worlds' });
+        ui = { ...BLANK_UI, error: 'That chapter\'s chat could not be opened. It may have been deleted in SillyTavern.' };
+        draw();
+    }
+
+    const enterChapter = (id) => showChapter({ ...storyOf(route), level: 'chapter', chapterId: id });
+
+    // SillyTavern opened a chat while the chapter view was up: the same chapter read again, or it is no longer the one in play.
+    if (play && chapter) {
+        play.onChange((current) => {
+            if (!shell.isOpen() || route.level !== 'chapter') return;
+            if (current && current.chapter.id === route.chapterId) chapter.renew(); else go(storyOf(route));
+        });
+    }
+    if (chapter) {
+        shell.onClose(() => chapter.unmount());
+        if (shell.onEscape) shell.onEscape(() => route.level === 'chapter' && chapter.escape());
     }
 
     function nameOf(id) {
@@ -219,6 +249,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         const btn = e.target.closest('[data-action]');
         if (!btn || btn.tagName === 'FORM') return;
         const id = btn.dataset.id || '';
+        if (chapter && chapter.click(btn.dataset.action, btn)) return;
         switch (btn.dataset.action) {
             case 'close': shell.hide(); break;
             case 'go': go(JSON.parse(btn.dataset.route)); break;
@@ -239,6 +270,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         const form = e.target.closest('form[data-action]');
         if (!form) return;
         e.preventDefault();
+        if (chapter && chapter.submit(form.dataset.action, form)) return;
         if (form.dataset.action === 'about-save') { saveAbout(String(new FormData(form).get('about') || '')); return; }
         if (form.dataset.action === 'chapter-start') { startChapter(form); return; }
         if (workshop.submit(form.dataset.action, form)) return;
@@ -251,6 +283,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     function onChange(e) {
         const input = e.target.closest('input[type=file][data-action]');
         if (input) workshop.change(input);
+        else if (chapter && e.target.closest('input[data-action]')) chapter.change(e.target.closest('input[data-action]'));
     }
 
     function onKey(e) {

@@ -58,18 +58,19 @@ async function setup({ failSave = false } = {}) {
     if (failSave) store.save = async () => { throw new Error('disk full'); };
     const calls = [];
     let meta = {};
+    let opens = null;    // what SillyTavern's chat metadata is once it has opened a chat file
     let name1 = 'Dazia';
     const st = {
         userName: () => name1,
         async setUserName(n) { name1 = n; calls.push(['name', n]); },
         async createChat(x) { calls.push(['chat', x.fileName, x.userName, x.opening]); },
-        async openChat(f) { calls.push(['open', f]); },
+        async openChat(f) { calls.push(['open', f]); if (opens) meta = opens(f); },
         currentRef: () => meta.dwe || null,
         applyPrompts(p) { calls.push(['prompts', p ? p.chapter.title : null]); },
     };
     let before = '';
     const play = makePlay({ store, characters, st, nameBefore: { get: () => before, set: (n) => { before = n; } }, log: { error() {}, warn() {} } });
-    return { play, st, calls, w, cid: c.campaign.id, sid: s.story.id, jack: jack.character, eli: eli.character, setMeta: (m) => { meta = m; }, name: () => name1, before: () => before };
+    return { play, st, calls, w, cid: c.campaign.id, sid: s.story.id, jack: jack.character, eli: eli.character, setMeta: (m) => { meta = m; }, setOpens: (fn) => { opens = fn; }, name: () => name1, before: () => before };
 }
 
 test('start records the chapter, writes its chat, and enter opens it; sync plays as the chapter\'s players', async () => {
@@ -78,11 +79,14 @@ test('start records the chapter, writes its chat, and enter opens it; sync plays
     assert.deepEqual(r.chapter.players, [t.jack.id, t.eli.id]);
     assert.equal(r.world.openings[0].text, 'It rains.');
     assert.deepEqual(t.calls[0], ['chat', r.chapter.chat, 'Jack and Eli', 'It rains.']);
-    await t.play.enter(r.world, r.chapter.id);
+    await assert.rejects(t.play.enter(r.world, r.chapter.id), /different chat/, 'a chat that isn\'t the chapter\'s is not entered');
     assert.deepEqual(t.calls[1], ['open', r.chapter.chat]);
-
-    t.setMeta({ dwe: chapterRef(r.world.id, t.cid, t.sid, r.chapter.id) });
+    t.setMeta({});
     await t.play.sync();
+    assert.equal(t.name(), 'Dazia');
+
+    t.setOpens(() => ({ dwe: chapterRef(r.world.id, t.cid, t.sid, r.chapter.id) }));
+    await t.play.enter(r.world, r.chapter.id);    // SillyTavern opened the chapter's chat: it is in play when enter returns
     assert.equal(t.name(), 'Jack and Eli');
     assert.equal(t.before(), 'Dazia');
     assert.equal(t.play.current().chapter.title, 'One');

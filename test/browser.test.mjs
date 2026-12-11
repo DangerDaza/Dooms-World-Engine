@@ -50,6 +50,7 @@ const PAGE = `<!DOCTYPE html><html><head><link rel="stylesheet" href="/ext/style
     groupId: null,
     name1: 'Dazia',
     chatMetadata: {},
+    get chat() { return stctx.openChat ? stctx.openChat.messages : []; },
     async getCharacters() {},
     async selectCharacterById(i) { stctx.characterId = String(i); },
     async openCharacterChat(file) {
@@ -63,6 +64,7 @@ const PAGE = `<!DOCTYPE html><html><head><link rel="stylesheet" href="/ext/style
     eventTypes: { CHAT_CHANGED: 'chat_id_changed', GENERATION_STARTED: 'generation_started' },
     eventSource: {
       on(t, fn) { (listeners[t] = listeners[t] || []).push(fn); },
+      removeListener(t, fn) { listeners[t] = (listeners[t] || []).filter(f => f !== fn); },
       async emit(t, ...a) { for (const fn of listeners[t] || []) await fn(...a); },
     },
   };
@@ -314,9 +316,10 @@ test('chapters: start one with a player and an opening, play it, come back, ente
         await page.check('input[name=players]');
         await page.click('text=Start chapter');
 
-        // DWE closes onto the chapter's chat on the stage card
-        await page.waitForSelector('#dwe-root', { state: 'detached' });
-        await page.waitForSelector('#dwe-back:not([hidden])');
+        // the chapter opens in DWE's own view, over its chat on the stage card (test/chapterView.test.mjs has the view's own tests)
+        await page.waitForSelector('.dwe-chapter');
+        assert.match(await page.textContent('.dwe-ch-messages'), /The rain has not stopped in nine days\./);
+        assert.equal(await page.isVisible('#sheld'), false, 'SillyTavern stays hidden underneath');
         const st = await page.evaluate(() => ({ chars: stctx.characters.map(c => c.avatar), id: stctx.characterId, open: stctx.openChat, name: stctx.name1, prompt: prompts['dwe-narrator'], before: settings.doomsWorldEngine.nameBefore }));
         assert.deepEqual(st.chars, ['Seraphina.png', 'dooms-world-engine-stage.png'], 'the stage card was made once');
         assert.equal(st.id, '1');
@@ -334,22 +337,29 @@ test('chapters: start one with a player and an opening, play it, come back, ente
         assert.equal(ch.players.length, 1);
         assert.equal(world.openings[0].text, 'The rain has not stopped in nine days.', 'the opening was saved for reuse');
 
+        // closing leaves SillyTavern on the chapter's chat, with a way back
+        await page.click('.dwe-close');
+        await page.waitForSelector('#dwe-root', { state: 'detached' });
+        await page.waitForSelector('#dwe-back:not([hidden])');
+
         // leaving for another chat puts the name back and clears the prompt
-        await page.evaluate(async () => { stctx.chatMetadata = {}; await stctx.eventSource.emit('chat_id_changed'); });
+        await page.evaluate(async () => { stctx.chatMetadata = {}; stctx.openChat = null; await stctx.eventSource.emit('chat_id_changed'); });
         assert.equal(await page.evaluate(() => stctx.name1), 'Dazia');
         assert.equal(await page.evaluate(() => prompts['dwe-narrator'].text), '');
         assert.equal(await page.isVisible('#dwe-back'), false);
 
-        // back in: the story button opens DWE at the story, and the chapter enters again
+        // back in: the button over SillyTavern's chat opens the chapter view again; its back arrow goes to the story
         await page.evaluate(async () => { await stctx.openCharacterChat(Object.keys(chats)[0]); });
         await page.click('#dwe-back');
+        await page.waitForSelector('.dwe-chapter');
+        await page.click('.dwe-ch-back');
         await page.waitForSelector('.dwe-item-open:has-text("The deal")');
         assert.match(await page.textContent('#dwe-root'), /Open · played as Jack/);
         await page.click('text=+ Start chapter');
         assert.equal(await page.isVisible('text=Write a new one'), true, 'saved openings are offered');
         await page.click('text=Cancel');
         await page.click('.dwe-item-open:has-text("The deal")');
-        await page.waitForSelector('#dwe-root', { state: 'detached' });
+        await page.waitForSelector('.dwe-chapter');
         assert.equal(await page.evaluate(() => stctx.name1), 'Jack');
         assert.deepEqual(errors, []);
     } finally {
