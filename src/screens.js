@@ -8,7 +8,7 @@
  * route: { level: 'worlds' }
  *      | { level: 'world', worldId }
  *      | { level: 'campaign', worldId, campaignId }
- *      | { level: 'story', worldId, campaignId, storyId }
+ *      | { level: 'story', worldId, campaignId, storyId }                (its chapter list: src/chapterListScreens.js)
  *      | the Characters routes (src/characterScreens.js) and the Lorebooks routes (src/lorebookScreens.js)
  *      | { level: 'settings' }
  * ui:    { adding: boolean, renaming: id|'', confirming: id|'', error: '' }
@@ -20,6 +20,7 @@ import { renderCharacterList, renderCharacterPage, renderStatList, renderImport 
 import { renderLoreScreen, renderLinks, LORE_LEVELS } from './lorebookScreens.js';
 import { linkedAbove } from './lorebookLinks.js';
 import { renderSettings } from './settingsScreens.js';
+import { renderChapters, continueStrip } from './chapterListScreens.js';
 
 export { esc };
 
@@ -145,51 +146,24 @@ export function renderWorld(world, ui, lore = null) {
         <main class="dwe-body">${errorLine(ui)}${aboutBlock(world, ui, 'world')}${links(world, [], world, ui, lore)}<h2 class="dwe-h2">Campaigns</h2>${list(rows, 'No campaigns in this world yet.')}${addRow(ui, 'campaign')}</main>`;
 }
 
-export function renderCampaign(world, campaign, ui, lore = null) {
+export function renderCampaign(world, campaign, ui, lore = null, now = Date.now()) {
     const rows = campaign.stories.map(s => itemRow(s, ui, {
         name: displayName(s, 'Untitled story'),
         meta: plural(s.chapters.length, 'chapter'),
         open: { level: 'story', worldId: world.id, campaignId: campaign.id, storyId: s.id },
     }));
     return `${header(displayName(campaign, 'Untitled campaign'), 'A story keeps related chapters together, such as one character\'s run or one arc.', crumbs({}, world, campaign))}
-        <main class="dwe-body">${errorLine(ui)}${aboutBlock(campaign, ui, 'campaign')}${links(world, [campaign.id], campaign, ui, lore)}<h2 class="dwe-h2">Stories</h2>${list(rows, 'No stories in this campaign yet.')}${addRow(ui, 'story')}</main>`;
+        <main class="dwe-body">${errorLine(ui)}${continueStrip(world, campaign, { now })}${aboutBlock(campaign, ui, 'campaign')}${links(world, [campaign.id], campaign, ui, lore)}<h2 class="dwe-h2">Stories</h2>${list(rows, 'No stories in this campaign yet.')}${addRow(ui, 'story')}</main>`;
 }
 
-function startForm(world, story, library, ui) {
-    const players = (library ? library.characters : []).filter(c => c.kind === 'player');
-    if (!library) return '<p class="dwe-empty">Loading characters…</p>';
-    if (!players.length) {
-        return `<div class="dwe-start"><p class="dwe-empty">A chapter needs at least one player character. Make one in the Characters tab and set its kind to "Player character".</p>
-            <div class="dwe-actions"><button type="button" class="dwe-btn dwe-btn-main" data-action="go" data-route="${esc(JSON.stringify({ level: 'characters' }))}">Go to Characters</button><button type="button" class="dwe-btn" data-action="start-cancel">Cancel</button></div></div>`;
-    }
-    const d = { title: '', players: players.length === 1 ? [players[0].id] : [], openingId: 'new', opening: '', keepOpening: false, ...(ui.draft || {}) };
-    const on = (yes) => (yes ? ' checked' : '');
-    const pick = players.map(c => `<label class="dwe-check"><input type="checkbox" name="players" value="${esc(c.id)}"${on(d.players.includes(c.id))}> ${esc(c.name || 'Unnamed')}</label>`).join('');
-    const saved = world.openings.map(o => `<label class="dwe-check dwe-opening"><input type="radio" name="openingId" value="${esc(o.id)}"${on(d.openingId === o.id)}>
-        <span><strong>${esc(o.title || 'Saved opening')}</strong><span class="dwe-item-meta">${esc(o.text.slice(0, 140))}${o.text.length > 140 ? '…' : ''}</span></span></label>`).join('');
-    return `<form class="dwe-start dwe-sheet" data-action="chapter-start">${errorLine(ui)}
-        <label class="dwe-field"><span>Chapter title</span><input class="dwe-input" name="title" maxlength="80" placeholder="Chapter ${story.chapters.length + 1}" value="${esc(d.title)}" autofocus></label>
-        <fieldset class="dwe-fieldset"><legend>Who is playing</legend><div class="dwe-checks">${pick}</div></fieldset>
-        <fieldset class="dwe-fieldset"><legend>Opening</legend>
-            ${saved ? `<div class="dwe-checks dwe-openings"><label class="dwe-check"><input type="radio" name="openingId" value="new"${on(d.openingId === 'new' || !world.openings.some(o => o.id === d.openingId))}> Write a new one</label>${saved}</div>` : '<input type="hidden" name="openingId" value="new">'}
-            <textarea class="dwe-input dwe-textarea" name="opening" maxlength="6000" rows="6" placeholder="How the chapter begins. The narrator's first message.">${esc(d.opening)}</textarea>
-            <label class="dwe-check"><input type="checkbox" name="keepOpening"${on(d.keepOpening)}> Save this opening to reuse in this world</label>
-            <p class="dwe-item-meta">An opening generator comes later.</p>
-        </fieldset>
-        <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main"${ui.busy ? ' disabled' : ''}>Start chapter</button><button type="button" class="dwe-btn" data-action="start-cancel">Cancel</button>
-        ${ui.busy ? '<span class="dwe-item-meta" role="status">Starting…</span>' : ''}</div>
-    </form>`;
-}
-
-export function renderStory(world, campaign, story, ui, library = null, lore = null) {
-    const names = (ids) => ids.map(id => ((library && library.characters.find(c => c.id === id)) || {}).name).filter(Boolean);
-    const rows = story.chapters.map((ch, i) => `<li class="dwe-item"><button type="button" class="dwe-item-open" data-action="chapter-enter" data-id="${esc(ch.id)}">
-        <span class="dwe-item-name">${esc(ch.title || `Chapter ${i + 1}`)}</span>
-        <span class="dwe-item-meta">${esc([ch.status === 'ended' ? 'Ended' : 'Open', names(ch.players).length ? `played as ${names(ch.players).join(', ')}` : ''].filter(Boolean).join(' · '))}</span>
-    </button></li>`);
+/**
+ * A story's screen. Its chapter list and the form that starts a chapter are
+ * src/chapterListScreens.js; the chapters come before the lorebooks, since
+ * they are what the screen is opened for.
+ */
+export function renderStory(world, campaign, story, ui, library = null, lore = null, now = Date.now()) {
     return `${header(displayName(story, 'Untitled story'), '', crumbs({}, world, campaign, story))}
-        <main class="dwe-body">${ui.starting ? '' : errorLine(ui)}${aboutBlock(story, ui, 'story')}${links(world, [campaign.id, story.id], story, ui, lore)}<h2 class="dwe-h2">Chapters</h2>${list(rows, 'No chapters yet.')}
-        ${ui.starting ? startForm(world, story, library, ui) : '<button type="button" class="dwe-add" data-action="start-open">+ Start chapter</button>'}</main>`;
+        <main class="dwe-body">${ui.starting ? '' : errorLine(ui)}${aboutBlock(story, ui, 'story')}${renderChapters(world, campaign, story, ui, library, { errorLine, now })}${links(world, [campaign.id, story.id], story, ui, lore)}</main>`;
 }
 
 /**
@@ -215,8 +189,8 @@ export function renderScreen(route, { worlds = [], world = null, library = null,
     if (route.level === 'world') return renderWorld(world, u, lore);
     const campaign = findCampaign(world, route.campaignId);
     if (!campaign) return renderWorld(world, { ...u, error: 'That campaign is no longer in this world.' }, lore);
-    if (route.level === 'campaign') return renderCampaign(world, campaign, u, lore);
+    if (route.level === 'campaign') return renderCampaign(world, campaign, u, lore, now);
     const story = findStory(campaign, route.storyId);
     if (!story) return renderCampaign(world, campaign, { ...u, error: 'That story is no longer in this campaign.' }, lore);
-    return renderStory(world, campaign, story, u, library, lore);
+    return renderStory(world, campaign, story, u, library, lore, now);
 }

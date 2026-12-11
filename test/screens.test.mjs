@@ -37,7 +37,8 @@ test('chapters show their title, state and who played', () => {
     const library = { characters: [{ id: 'char_jack0001', name: 'Jack', kind: 'player' }] };
     const html = renderScreen({ level: 'story', worldId: w.id, campaignId: c.id, storyId: s.id }, { world: normalizeWorld(raw), library });
     assert.match(html, /The deal/);
-    assert.match(html, /Ended · played as Jack</);
+    assert.match(html, /Finished<\/span>/, 'a finished chapter says so');
+    assert.match(html, /<span class="dwe-item-meta">as Jack</, 'who played it, by the names the library still knows');
     assert.match(html, /Chapter 2/);
     assert.match(html, /data-action="chapter-enter" data-id="ch_aaaa1111"/);
 });

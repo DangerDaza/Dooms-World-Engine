@@ -177,6 +177,15 @@
 .dwe-chapter .dwe-ch-box { flex: 1 1 auto; min-width: 0; min-height: 44px; max-height: 40dvh; padding: 10px 14px; border-radius: var(--dwe-radius); resize: none; line-height: 1.4; font-size: max(16px, 1em); field-sizing: content; scrollbar-width: thin; }
 .dwe-chapter .dwe-ch-send, .dwe-chapter .dwe-ch-stop { flex: none; min-height: 44px; min-width: 72px; border-radius: var(--dwe-radius); }
 
+/* A finished chapter, only read: a tag by its title, more of it on asking, and a note where the message box would be */
+.dwe-ch-finished { display: inline-flex; align-items: center; gap: 5px; margin-left: 10px; padding: 1px 8px 1px 7px; border: 1px solid var(--dwe-line-strong); border-radius: 999px; color: var(--dwe-muted); font-size: 0.66em; font-weight: 600; letter-spacing: 0.05em; line-height: 1.5; text-transform: uppercase; vertical-align: 0.15em; }
+.dwe-ch-lock { flex: none; }
+.dwe-ch-reading .dwe-msg-foot { display: none; }    /* nothing about a finished chapter can be changed */
+.dwe-chapter .dwe-ch-shown { margin: 16px 16px 0; text-align: center; }
+.dwe-chapter .dwe-ch-later { margin: 8px 16px 0; width: calc(100% - 32px); }
+.dwe-ch-closed { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; width: 100%; max-width: 844px; margin: 0 auto; padding: 10px max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+.dwe-ch-closed-text { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; margin: 0; color: var(--dwe-muted); }
+
 @media (min-width: 700px) {
     .dwe-ch-list { padding-top: 20px; }
 }

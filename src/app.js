@@ -3,9 +3,10 @@
  * Talks to the store for worlds and to the shell for the full-screen view.
  */
 
-import { makeWorld, addCampaign, addStory, rename, remove, setAbout, findCampaign } from './model.js';
+import { makeWorld, addCampaign, addStory, rename, remove, setAbout, findCampaign, locateChapter } from './model.js';
 import { makeWorkshop } from './workshop.js';
 import { makeLorebookActions } from './lorebookActions.js';
+import { makeChapterListActions } from './chapterListActions.js';
 import { renderScreen } from './screens.js';
 
 const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved: false, busyPortrait: false, editingAbout: false, starting: false, draft: null, busy: false };
@@ -30,6 +31,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     let world = null;
     let library = null;
     let busy = false;
+    let reading = null;    // { chapterId, source } while a finished chapter is up to be read (src/play.js `read`)
 
     const root = () => shell.root();
 
@@ -39,7 +41,8 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         const el = root();
         if (!el) return;
         if (route.level === 'chapter') {
-            if (chapter && chapter.mount(el, route.chapterId)) return;
+            const source = reading && reading.chapterId === route.chapterId ? reading.source : null;
+            if (chapter && chapter.mount(el, route.chapterId, source)) return;
             go(storyOf(route));    // SillyTavern has another chat open now: back to the story, where the chapter is one tap away
             return;
         }
@@ -56,6 +59,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     async function go(next) {
         if (next.level === 'chapter') { await showChapter(next); return; }
         route = next;
+        reading = null;
         ui = { ...BLANK_UI };
         const top = root();
         if (top) top.scrollTop = 0;
@@ -85,9 +89,16 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
                 log.error('[Dooms World Engine] loading a world failed', err);
                 ui.error = 'This world could not be loaded. Check the connection to SillyTavern and try again.';
             }
+        } else {
+            world = await latest(world);    // a chapter being played saves when it was last played, away from these screens
         }
         if (route.level === 'story' && !library) { draw(); await loadLibrary(); }
         draw();
+    }
+
+    /** The world as the store holds it now, or the copy given when it can't be had. */
+    async function latest(copy) {
+        try { return (await store.load(copy.id)) || copy; } catch { return copy; }
     }
 
     async function loadLibrary() {
@@ -139,6 +150,13 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         library: () => library,
         setLibrary(next) { library = next; },
     }, { books: lorebooks, worlds: store, characters, source: loreSource, feeds: loreFeeds, now, log });
+
+    const chapterList = makeChapterListActions({
+        world: () => world,
+        setWorld(next) { world = next; },
+        showUi(patch) { ui = { ...BLANK_UI, ...patch }; draw(); },
+        change,
+    }, { store, play, now, log });
 
     /** The path model.js uses for an item on the current screen: [] world, [campaignId], [campaignId, storyId]. */
     const pathOf = (id) => (route.level === 'world' ? [id] : route.level === 'campaign' ? [route.campaignId, id] : []);
@@ -209,6 +227,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         draw();
         let made = null;
         try {
+            world = await latest(world);
             const r = await play.start(world, route.campaignId, route.storyId, {
                 title: draft.title,
                 playerIds: draft.players,
@@ -220,7 +239,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             await play.enter(world, made.id);
             busy = false;
             ui = { ...BLANK_UI };
-            if (chapter) { route = { ...storyOf(route), level: 'chapter', chapterId: made.id }; draw(); } else shell.hide();
+            if (chapter) { route = { ...storyOf(route), level: 'chapter', chapterId: made.id }; reading = null; draw(); } else shell.hide();
         } catch (err) {
             busy = false;
             log.error('[Dooms World Engine] starting a chapter failed', err);
@@ -228,18 +247,25 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         }
     }
 
-    /** Opens a chapter's chat in SillyTavern and shows it in the chapter view. `next` is the chapter's route. */
+    /**
+     * Shows a chapter in the chapter view. `next` is the chapter's route.
+     * The open chapter's chat is opened in SillyTavern, to be played. A
+     * finished one is read from its file and never opened there.
+     */
     async function showChapter(next) {
         if (busy) return;
         if (!play) { ui = { ...BLANK_UI, error: 'Chapters can only be opened inside SillyTavern.' }; draw(); return; }
         busy = true;
         let opened = false;
+        let source = null;
         const el = root();
         if (el) el.classList.add('dwe-opening');    // a long chat takes SillyTavern a moment to read: show that the tap was taken
         try {
-            if (!world || world.id !== next.worldId) world = await store.load(next.worldId);
+            world = !world || world.id !== next.worldId ? await store.load(next.worldId) : await latest(world);
             if (!world) throw new Error('That world could not be read');
-            await play.enter(world, next.chapterId);
+            const where = locateChapter(world, next.chapterId);
+            if (where && where.chapter.status !== 'open' && chapter) source = await play.read(world, next.chapterId);
+            else await play.enter(world, next.chapterId);
             opened = true;
         } catch (err) {
             log.error('[Dooms World Engine] opening a chapter failed', err);
@@ -247,7 +273,13 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             busy = false;
             if (el) el.classList.remove('dwe-opening');
         }
-        if (opened && chapter) { route = { ...storyOf(next), level: 'chapter', chapterId: next.chapterId }; ui = { ...BLANK_UI }; draw(); return; }
+        if (opened && chapter) {
+            route = { ...storyOf(next), level: 'chapter', chapterId: next.chapterId };
+            reading = source ? { chapterId: next.chapterId, source } : null;
+            ui = { ...BLANK_UI };
+            draw();
+            return;
+        }
         if (opened) { ui = { ...BLANK_UI }; shell.hide(); return; }
         if (route.level !== 'story' || route.storyId !== next.storyId) await go(world ? storyOf(next) : { level: 'worlds' });
         ui = { ...BLANK_UI, error: 'That chapter\'s chat could not be opened. It may have been deleted in SillyTavern.' };
@@ -259,7 +291,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     // SillyTavern opened a chat while the chapter view was up: the same chapter read again, or it is no longer the one in play.
     if (play && chapter) {
         play.onChange((current) => {
-            if (!shell.isOpen() || route.level !== 'chapter') return;
+            if (!shell.isOpen() || route.level !== 'chapter' || reading) return;    // a chapter being read is not SillyTavern's chat: what it opens changes nothing here
             if (current && current.chapter.id === route.chapterId) chapter.renew(); else go(storyOf(route));
         });
     }
@@ -292,7 +324,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
             case 'start-open': openStart(); break;
             case 'chapter-enter': enterChapter(id); break;
-            default: if (!(settings && settings.click(btn.dataset.action, draw)) && !workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn); break;
+            default: if (!chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw)) && !workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn); break;
         }
     }
 
@@ -303,6 +335,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (chapter && chapter.submit(form.dataset.action, form)) return;
         if (form.dataset.action === 'about-save') { saveAbout(String(new FormData(form).get('about') || '')); return; }
         if (form.dataset.action === 'chapter-start') { startChapter(form); return; }
+        if (chapterList.submit(form.dataset.action, form)) return;
         if (workshop.submit(form.dataset.action, form)) return;
         if (lore.submit(form.dataset.action, form)) return;
         const name = String(new FormData(form).get('name') || '').trim();

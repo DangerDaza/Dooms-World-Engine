@@ -78,6 +78,23 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
         /** The chapter the open chat belongs to, or null. */
         currentRef: () => refOfMetadata(ctx().chatMetadata),
 
+        /**
+         * A chapter's chat as its file holds it: its messages, in order.
+         * Only read, and the chat is not opened: this is how a finished
+         * chapter is shown, so nothing can be written to it.
+         */
+        async readChat(fileName) {
+            const lines = await (await post('/api/chats/get', { ch_name: STAGE_NAME, file_name: fileName, avatar_url: STAGE_AVATAR })).json();
+            if (!Array.isArray(lines) || !lines.length) throw new Error('That chat file is missing or empty');
+            return lines.filter(m => m && typeof m === 'object' && typeof m.mes === 'string');    // the first line is the file's header, not a message
+        },
+
+        /** Closes the open chat, leaving SillyTavern with no chat open. Answers whether it did. */
+        async closeChat() {
+            const s = await scriptFns();
+            return typeof s.closeCurrentChat === 'function' ? !!(await s.closeCurrentChat()) : false;
+        },
+
         /** Writes every registry prompt for the chapter in play (null clears them all). */
         applyPrompts(play) {
             const c = ctx();
