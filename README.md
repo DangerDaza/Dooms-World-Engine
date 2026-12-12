@@ -102,6 +102,23 @@ Dooms World Engine decides how you find and enter a chat.
   slim tab on the edge, so it covers the margin and not the words. Drag it
   up, down or to the other side and it stays there on that device. Settings
   can switch it off, or move it to the other edge without a drag.
+- How chats open: **Settings > How chats open** says what comes up when
+  SillyTavern opens a chat. *On SillyTavern's screen*: its own chat screen,
+  with Cast Chat a tap away. *Chapters in Cast Chat* (what is used until you
+  choose): a chapter comes up straight in Cast Chat, with SillyTavern's
+  screen hidden. *Every chat in Cast Chat*: ordinary SillyTavern chats do
+  too, group chats included. An ordinary chat is shown as it is and can be
+  written in, but it stays an ordinary chat: it is not made a chapter, and
+  nothing is added to what is sent to the model. Lines coloured the way
+  Doom's Enhancement Suite writes them show as their speakers when the
+  Workshop knows the character; everything else shows under the name of
+  whoever wrote the message. ✕ always shows the same chat on SillyTavern's
+  own screen, and it stays there until another chat is opened; the D
+  button's **Show this chat in Cast Chat** brings it back. For the chat you
+  were in to come up when the page loads, SillyTavern's own **Auto-load
+  Last Chat** (User Settings) has to be on. Not drawn in Cast Chat yet:
+  pictures attached to messages, and anything another extension draws on
+  SillyTavern's own chat screen.
 - Campaign cards: inside a world, its campaigns are a row of tall cards,
   each with a symbol at the top, the name, the start of its description
   and how many stories and chapters it holds. A card opens the campaign;
