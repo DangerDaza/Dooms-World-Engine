@@ -18,9 +18,13 @@ World
 > [!tip] New here?
 > Read [[What Dooms World Engine is]], then [[World, Campaign, Story, Chapter]]. For a picture of how the parts join up, open [[DWE map.canvas|the map]].
 
+> [!tip] Setting DWE up in your own SillyTavern?
+> Start with [[What you bring and what DWE does]]: the short list of what DWE expects from you, and everything it takes care of by itself.
+
 ## The big picture
 
 - [[What Dooms World Engine is]]: the one-page answer.
+- [[What you bring and what DWE does]]: for a player setting it up. What DWE expects from you, what it does by itself, and what sits in between today.
 - [[Why it was rebuilt]]: what was wrong with DES and what DWE does about it.
 - [[World, Campaign, Story, Chapter]]: the structure everything hangs on.
 - [[Three libraries side by side]]: worlds, characters and lorebooks, and why nothing owns anything.
