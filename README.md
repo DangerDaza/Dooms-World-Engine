@@ -73,6 +73,17 @@ Dooms World Engine decides how you find and enter a chat.
   **Import from SillyTavern** copies World Info books over (DES's Lore
   Library books are these too), can be run again to bring a copy up to
   date, and never changes SillyTavern.
+- Quests: a story keeps its quests, so they carry from one chapter to the
+  next. They are on the story's screen and, while a chapter is played,
+  behind the pennant button in its header. One open quest can be the main
+  quest; **Complete** and **Abandon** move a quest to the ended ones,
+  where it is kept and can be opened again; deleting asks first. The
+  narrator is told the open quests with every reply. When a reply opens a
+  quest or settles one, the narrator may point it out: it is offered over
+  the message box (**Add** / **Mark done**) and nothing changes until you
+  take it; a switch on the story turns that off. **Cut to it** makes the
+  next reply skip ahead to a quest: a short passage for the time between,
+  then the quest's first scene, with the first move left to you.
 - Replies that keep going when the phone locks: with the small server part
   below installed, a reply carries on being written on the SillyTavern
   computer when the page goes away, and is waiting when you come back.

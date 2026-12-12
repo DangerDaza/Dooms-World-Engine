@@ -20,6 +20,7 @@ import { makeSetupHelp } from './src/setupHelp.js';
 import { makeAccent } from './src/accent.js';
 import { makeDButton } from './src/dButton.js';
 import { adoptable } from './src/adoptChat.js';
+import { makeQuestActions } from './src/questActions.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -167,7 +168,9 @@ jQuery(() => {
         if (ref) app.go({ level: 'chapter', ...ref });
     });
     const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome() });
-    const chapter = makeChapterView({ st, play, look: lookHome() });
+    // Quests show on a story's screen and in a panel of the chapter view; the app's screens are reached through `app` once it is made.
+    const quests = makeQuestActions({ world: () => app.state().world, setWorld: (next) => app.setWorld(next), route: () => app.state().route, draw: () => app.redraw() }, { store, play, chat: st.chat });
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [quests.tool] });
     let replies = null;
     let setup = null;
     try {
@@ -187,13 +190,15 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton }), openChat,
+        settings: makeSettings({ replies, setup, accent, dButton }), openChat, quests,
     });
     const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });
     st.onLoreEntriesLoaded((lists) => loreFeed.fill(lists));
     addMenuEntry(() => app.open());
     dButton.mount();
     st.onChatChanged(() => play.sync());
+    st.onGenerationStarted((type, options, dryRun) => quests.beforeGeneration(type, options, dryRun));    // before play hears it: a cut the story moved past is ended before the prompts are built
+    st.onMessageSent(() => quests.messageSent());
     st.onGenerationStarted(() => play.beforeGeneration());
     play.sync();
     console.log('[Dooms World Engine] ready');

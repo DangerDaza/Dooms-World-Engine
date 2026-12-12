@@ -39,6 +39,9 @@
  *   click(action, btn), submit(action, form), change(input)
  *                                 for any action that doesn't start with `chapter-`; answer true when it was the tool's
  *   escape()                      Escape was pressed; answer true when the tool had something of its own to undo
+ *   heard(what)                   the chat changed: SillyTavern's event name, as `st.chat.watch` gives it (a reply
+ *                                 arrived, a message was edited, swiped or deleted). Never for each word of a reply
+ *                                 still being written
  *   outgoing(text)                the player is sending `text`; answers the text to hand SillyTavern in its place
  *   sent(taken)                   afterwards: whether SillyTavern took the message
  *   drawerClosed()                the tool's drawer was closed (✕, Escape, or another tool opened it)
@@ -631,7 +634,11 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
             el.box.addEventListener('keydown', onKey);
             if (growsByHand) { el.box.addEventListener('input', grow); grow(); }
         }
-        stopWatching = chat.watch((what) => wake(what !== 'STREAM_TOKEN_RECEIVED'));
+        stopWatching = chat.watch((what) => {
+            const whole = what !== 'STREAM_TOKEN_RECEIVED';
+            wake(whole);
+            if (whole) eachTool((tool) => { if (tool.heard) tool.heard(what); });
+        });
         if (win.ResizeObserver) { sizeWatch = new win.ResizeObserver(follow); sizeWatch.observe(el.scroll); }
         if (win.visualViewport) { win.visualViewport.addEventListener('resize', fit); win.visualViewport.addEventListener('scroll', fit); fit(); }
         if (chat.busy()) wake();

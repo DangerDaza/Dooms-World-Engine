@@ -182,5 +182,7 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
 
         onChatChanged(fn) { const c = ctx(); c.eventSource.on(c.eventTypes.CHAT_CHANGED, fn); },
         onGenerationStarted(fn) { const c = ctx(); c.eventSource.on(c.eventTypes.GENERATION_STARTED, fn); },
+        /** Calls fn each time a message of the player's has gone into the chat; SillyTavern waits for it before it builds the reply's prompt. */
+        onMessageSent(fn) { const c = ctx(); c.eventSource.on(c.eventTypes.MESSAGE_SENT, fn); },
     };
 }
