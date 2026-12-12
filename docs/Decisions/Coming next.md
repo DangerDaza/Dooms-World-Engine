@@ -17,13 +17,12 @@ A feature stays here as one line until its pull request merges. Then it gets a p
 
 Asked for by Dazia on 12 Dec 2026. Each is its own piece of work, built at the same time as the others.
 
-The Cast View and the dice join the chapter the same way as the [[Quests]] and the [[Items]] already do. That groundwork is on main: see [[Parts inside a chapter]]. So is the one list of who is in the scene, which memory uses today and the Cast View will take over: see [[Who is in the scene]]. And so is the one place that measures everything told to the narrator and keeps each kind to its share: see [[Space limits]]. What these parts add shows in the [[Prompt viewer]] without further work.
+The dice join the chapter the same way the [[Quests]], the [[Items]] and the [[Cast View]] already do. That groundwork is on main: see [[Parts inside a chapter]]. So is the one list of who is in the scene, which the Cast View now keeps and which memory reads: see [[Who is in the scene]]. And so is the one place that measures everything told to the narrator and keeps each kind to its share: see [[Space limits]]. What these parts add shows in the [[Prompt viewer]] without further work.
 
 | What | What was asked for | Will touch |
 | --- | --- | --- |
 | **Workshop by world and by campaign** | The picture tiles are on main. Still to come: narrowing them by world and by campaign, once a character's version per campaign (the next line) is on main, since that is what places a character in one. | [[Workshop]] |
 | **A character's version per campaign** | "go back to the version per campaign system": a character can differ from campaign to campaign, as in DES. This is how a character ties to a campaign or a world. | [[Character library]] |
-| **Cast View** | The panel of characters present in the scene, written fresh. It will become the source of who is in the scene. | [[Chapter view]], [[Who is in the scene]] |
 | **Dice** | Written fresh. Gives the stored stats something to do. | [[Stats]] |
 
 ## Planned, not started

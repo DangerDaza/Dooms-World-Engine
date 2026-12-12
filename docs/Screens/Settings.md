@@ -33,6 +33,8 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 
 **Personalities.** On: while a character is in the scene, the narrator is told their personality and some of their quotes with each reply. **Switch off** stops that; what you wrote stays on your characters. **Fewer quotes** and **More quotes** set how many go out each time, from 1 to 12, starting at 5. See [[Personality tab]].
 
+**Scene tracker.** On: the narrator ends each reply with a short hidden block, and the section says what that block is asked for. **Switch off** stops asking, and the Cast View reads the chat instead. What is tracked is chosen in a chapter, on the scene's sheet in the [[Cast View]], because that is where you see it. See [[Scene tracker]].
+
 **Items.** On: each character you play has a pack and the party shares a stash, kept for the whole campaign. **Switch off** stops all of it; what is carried is kept. Two switches of its own: whether the narrator records changes, and whether a short notice says what changed. Then how many boxes a pack has (8 to 32) and how many the party stash has (4 to 24). See [[Items]].
 
 **The D button.** Switch it off or on, and **Move it to the left/right edge**. See [[D button]].
@@ -65,17 +67,18 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 
 ## Known gaps
 
-- The two chapter options (Rows or Cards, and how speakers are marked) are in the chapter's ⋯ menu, not here.
+- The two chapter options (Rows or Cards, and how speakers are marked) are in the chapter's ⋯ menu, not here. Which facts the scene tracker keeps is chosen in the Cast View, not here.
 
 ## Where it lives
 
-`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/itemsPlay.js` and `src/itemScreens.js` (the Items section), `src/dButton.js`, `src/promptLimits.js` and `src/promptLimitScreens.js` (the Space in the prompt section), `src/memoryScreens.js` and `src/memoryActions.js` (the Memory section).
+`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/castViewScreens.js` and `src/castKeeper.js` (the Scene tracker section), `src/itemsPlay.js` and `src/itemScreens.js` (the Items section), `src/dButton.js`, `src/promptLimits.js` and `src/promptLimitScreens.js` (the Space in the prompt section), `src/memoryScreens.js` and `src/memoryActions.js` (the Memory section).
 
 ## Related
 
 - [[Settings keys]]
 - [[Theme and accent]]
 - [[Personality tab]]
+- [[Scene tracker]]
 - [[Items]]
 - [[Space limits]]
 - [[Prompt viewer]]

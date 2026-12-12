@@ -11,7 +11,7 @@ updated: 2026-12-12
 The three places where a part of DWE that plays inside a chapter joins in. Built for the inventory, the quests, the dice and the Cast View, which are all being written at once.
 
 > [!info] Who uses it
-> This is groundwork: it adds no button, no panel and no tag of its own. The parts built on it so far are [[Quests]], [[Items]] and memory: the [[Memory panel]] is a tool, and what characters remember is added to the chapter in play (see [[Canon memory]]). The dice and the Cast View are still being built. See [[Coming next]].
+> This is groundwork: it adds no button, no panel and no tag of its own. Four parts are built on it so far: [[Quests]], [[Items]], the [[Cast View]], whose hidden scene block is a note tag, whose list rides on the chapter in play, and whose button sits in the chapter's header, and memory: the [[Memory panel]] is a tool, and what characters remember is added to the chapter in play (see [[Canon memory]]). The dice are still being built. See [[Coming next]].
 
 ## What it does
 
@@ -60,8 +60,8 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 
 ## Known gaps
 
-- Three parts use it so far: [[Quests]] and [[Items]], each with one note tag and one tool, and memory, with a tool (the [[Memory panel]]) and no tag. The others are being built.
-- Tried in a real SillyTavern started for the tests, with the quests and with memory. Not in your own. See [[Not tried for real yet]].
+- Four parts use it so far. Three have one note tag and one tool each: [[Quests]] and [[Items]], which share the drawer, and the [[Cast View]], which draws a column of its own beside the chat and leaves the drawer alone. Memory has a tool (the [[Memory panel]], in the drawer) and no tag. The dice are being built.
+- Tried in a real SillyTavern started for the tests, with the quests, the Cast View and memory. Not in your own. See [[Not tried for real yet]].
 
 ## Where it lives
 

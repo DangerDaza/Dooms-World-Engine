@@ -57,6 +57,24 @@ function normalizeList(raw, normalizeOne) {
     return out;
 }
 
+export const MAX_CAST_KEPT = 24;
+
+/**
+ * What the person asked of Cast View in a chapter (src/castHere.js): who they brought in and when (`at`: how many
+ * messages the chat had), and who they hid, by key (a character's id, or `~name` for someone the library doesn't know).
+ */
+export function normalizeCastKept(raw) {
+    const r = isObj(raw) ? raw : {};
+    const ins = new Map();
+    for (const e of Array.isArray(r.in) ? r.in : []) {
+        if (!isObj(e) || !validId(e.id, 'char')) continue;
+        ins.delete(e.id);    // brought in again: the later time counts
+        ins.set(e.id, { id: e.id, at: Number.isInteger(e.at) && e.at >= 0 ? e.at : 0 });
+    }
+    const out = new Set((Array.isArray(r.out) ? r.out : []).filter(k => validId(k, 'char') || (typeof k === 'string' && /^~\S[^\n]{0,79}$/.test(k))));
+    return { in: [...ins.values()].slice(-MAX_CAST_KEPT), out: [...out].slice(-MAX_CAST_KEPT * 4) };
+}
+
 export function normalizeChapter(raw) {
     if (!isObj(raw) || !validId(raw.id, 'ch')) return null;
     return {
@@ -70,6 +88,7 @@ export function normalizeChapter(raw) {
         startedAt: time(raw.startedAt),
         endedAt: time(raw.endedAt),
         playedAt: time(raw.playedAt) || time(raw.startedAt),    // when it was last played; a chapter from before this was kept counts from its start
+        cast: normalizeCastKept(raw.cast),    // who the person brought into Cast View or hid from it
     };
 }
 

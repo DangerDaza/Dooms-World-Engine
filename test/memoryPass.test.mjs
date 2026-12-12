@@ -4,7 +4,7 @@ import * as P from '../src/memoryPass.js';
 import * as C from '../src/canonBook.js';
 import * as R from '../src/memoryReview.js';
 import { MAX_FACT, MAX_NOW } from '../src/memory.js';
-import { findEntry, indexEntryOf, normalizeBook } from '../src/lorebooks.js';
+import { findEntry, indexEntryOf, normalizeBook, updateEntry } from '../src/lorebooks.js';
 
 let n = 0;
 const rnd = () => ((n++ * 104729) % 36) / 36;
@@ -92,12 +92,12 @@ test('messages are read as plain words, each spoken line under its speaker', () 
 
 test('tags meant for another part of the app are not read as the story', () => {
     const messages = [
-        { name: 'Narrator', is_user: false, mes: 'Mara slides a key across the bar.\n\n<items>+1 Brass key (Jack)</items>\n<quests>Find the buyer</quests>' },
+        { name: 'Narrator', is_user: false, mes: 'Mara slides a key across the bar.\n\n<items>+1 Brass key (Jack)</items>\n<quests>Find the buyer</quests>\n<scene>\nTime: Dusk\nCast: Mara | mood: wary\n</scene>' },
         { name: 'Jack', is_user: true, mes: 'I pocket it. <items>typed by hand</items>' },
     ];
     const lines = P.linesOf(messages, 0, messages.length);
     assert.match(lines[0].text, /Mara slides a key across the bar\./);
-    assert.doesNotMatch(lines[0].text, /Brass key|Find the buyer|<items|<quests/, 'an item gained and a quest pointed out are another part\'s notes');
+    assert.doesNotMatch(lines[0].text, /Brass key|Find the buyer|Dusk|wary|<items|<quests|<scene/, 'an item gained, a quest pointed out and the scene tracker\'s block are another part\'s notes');
     assert.match(lines[1].text, /I pocket it\./);
     assert.doesNotMatch(lines[1].text, /<items|<\/items/, 'no tag is left in what the player wrote');
 });
@@ -278,6 +278,31 @@ test('a new chapter starts its own history entry, and a full one carries on in a
     assert.deepEqual(book.entries.map(e => e.title), ['History: One', 'History: One (2)']);
     assert.ok(findEntry(book, one.historyEntryId).content.length <= C.HISTORY_FULL);
     assert.equal(id, book.entries[1].id, 'the pass writes to the new entry from now on');
+});
+
+test('the history being written sits above the canon entries and older history below them, so the oldest history is what a short prompt loses first', () => {
+    const orders = (book) => Object.fromEntries(book.entries.map(e => [e.title, e.order]));
+    const one = C.applyCanon(freshBook(), { history: ['First chapter happened.'], canon: [{ name: 'The Gilded Eel', kind: 'place', keys: [], text: 'A gambling den.' }] }, { chapterName: 'One' }, 200, rnd);
+    assert.deepEqual(orders(one.book), { 'History: One': 200, 'The Gilded Eel': 100 });
+    const two = C.applyCanon(one.book, { history: ['Second chapter happened.'] }, { historyEntryId: '', chapterName: 'Two' }, 300, rnd);
+    assert.deepEqual(orders(two.book), { 'History: One': 90, 'The Gilded Eel': 100, 'History: Two': 200 });
+    const three = C.applyCanon(two.book, { history: ['Third chapter happened.'] }, { historyEntryId: '', chapterName: 'Three' }, 400, rnd);
+    assert.deepEqual(orders(three.book), { 'History: One': 89, 'The Gilded Eel': 100, 'History: Two': 90, 'History: Three': 200 });
+    assert.ok(C.OLDER_HISTORY_ORDER < C.CANON_ORDER && C.CANON_ORDER < C.HISTORY_ORDER);
+
+    // An order set by hand on the Lorebooks tab stays while the history is written to the same entry...
+    const byHand = updateEntry(three.book, two.historyEntryId, { order: 5 });
+    const more = C.applyCanon(byHand, { history: ['And then more happened.'] }, { historyEntryId: three.historyEntryId, chapterName: 'Three' }, 500, rnd);
+    assert.deepEqual(orders(more.book), { 'History: One': 89, 'The Gilded Eel': 100, 'History: Two': 5, 'History: Three': 200 });
+    // ...and a pass that files no history changes no order.
+    assert.deepEqual(orders(C.applyCanon(byHand, { history: [], canon: [] }, { historyEntryId: three.historyEntryId, chapterName: 'Three' }, 500, rnd).book), orders(byHand));
+
+    // A finished chapter that is opened again and played on: its history is the one being written, so it goes back on top.
+    const again = C.applyCanon(more.book, { history: ['Back in the first chapter.'] }, { historyEntryId: one.historyEntryId, chapterName: 'One' }, 600, rnd);
+    assert.deepEqual(orders(again.book), { 'History: One': 200, 'The Gilded Eel': 100, 'History: Two': 89, 'History: Three': 90 });
+
+    // An entry is sent whole or not at all, so one is never bigger than a small context's Canon share can hold.
+    assert.ok(C.HISTORY_FULL <= 2000);
 });
 
 test('a history entry that was deleted on the Lorebooks tab is simply started again', () => {

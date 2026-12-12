@@ -8,8 +8,9 @@
  * for it, marked `canonOf: <story id>` and attached to the story. It holds
  * two kinds of entry:
  *
- *   History   what happened, in order, one entry for each chapter, always
- *             told. A pass adds lines to the open chapter's entry.
+ *   History   what happened, in order, one entry for each chapter (a
+ *             long chapter's carries on in a second and a third), always
+ *             told. A pass adds lines to the open chapter's newest entry.
  *   Canon     one entry for each person, place, thing, group or fact the
  *             story has named, told when one of its keywords comes up. A
  *             pass writes an entry's text again whole when it changes.
@@ -23,11 +24,24 @@
 import { newId } from './model.js';
 import { normalizeBook, addEntry, updateEntry, removeEntry, findEntry, MAX_KEYS } from './lorebooks.js';
 
-/** History entries are told after canon entries, and outlast them when the lorebooks' share of a prompt runs out. */
+/**
+ * Where entries sit. SillyTavern tells a higher order later, closer to
+ * the reply, and when room runs out (its own lorebook budget, or the
+ * Canon share of the prompt, src/loreSpace.js) the lowest orders are left
+ * out first. So the history entry being written is above everything, the
+ * canon entries whose names came up are next, and older history is below
+ * them, the newest of it highest: what is lost first is the oldest
+ * history, and what is kept to the last is what has just happened.
+ */
 export const HISTORY_ORDER = 200;
 export const CANON_ORDER = 100;
-/** A history entry this long is left as it is, and the chapter's history carries on in a new one. */
-export const HISTORY_FULL = 5000;
+export const OLDER_HISTORY_ORDER = 90;
+/**
+ * A history entry this long is left as it is, and the chapter's history
+ * carries on in a new one. An entry is sent whole or not at all, so it is
+ * kept small enough to fit the Canon share of a small context.
+ */
+export const HISTORY_FULL = 2000;
 /** How much of what is on record a pass is shown. */
 export const SHOWN_HISTORY = 10;
 export const SHOWN_NAMES = 60;
@@ -120,6 +134,7 @@ export function applyCanon(book, found, { historyEntryId = '', chapterName = '' 
         next = updateEntry(next, historyId, { content: `${entry.content}\n- ${text}` }, now);
         items.push({ kind: 'history', entry: historyId, text });
     }
+    if (items.length) next = rankHistory(next, historyId, now);
 
     for (const c of found.canon || []) {
         const name = oneLine(c.name);
@@ -143,6 +158,27 @@ export function applyCanon(book, found, { historyEntryId = '', chapterName = '' 
         items.push({ kind: 'canon', entry: made.entry.id, name, text: content, before: '' });
     }
     return { book: next, historyEntryId: historyId, items };
+}
+
+/**
+ * The book with the history entry being written above everything and
+ * every other history entry below the canon entries, the newest highest
+ * (the orders at the top of this file). Left alone while that already
+ * holds, so an order the person set by hand stays until the history moves
+ * on to a new entry.
+ */
+function rankHistory(book, topId, now) {
+    const history = book.entries.filter(isHistory);
+    const top = history.find(e => e.id === topId);
+    if (!top) return book;
+    if (top.order === HISTORY_ORDER && history.every(e => e.id === topId || e.order < CANON_ORDER)) return book;
+    let next = book;
+    let order = OLDER_HISTORY_ORDER;
+    for (const e of history.slice().reverse()) {
+        const want = e.id === topId ? HISTORY_ORDER : Math.max(1, order--);
+        if (e.order !== want) next = updateEntry(next, e.id, { order: want }, now);
+    }
+    return next;
 }
 
 // ─── Putting right what a pass filed (the review list) ─────────────────────

@@ -65,10 +65,24 @@ See [[Character library]] and [[Voices]].
 | --- | --- |
 | Quotes sent for one character with each reply | 5 to start with; 1 to 12 in Settings |
 | Characters who get a note in one reply | 8, the most recently named first |
-| Messages read back for who is in the scene | 6 |
+| Messages read back for who is in the scene, when a reply has no scene block | 6 |
 | Where the note sits | Inside the chat, 4 messages from the end |
 
 See [[Who is in the scene]].
+
+## The scene tracker and the Cast View
+
+| What | Limit |
+| --- | --- |
+| Facts about the scene that can be asked for | 12 |
+| Details about each character that can be asked for | 8 |
+| The name of a fact of your own | 32 characters, and 120 for what to put there |
+| Read from one block | 16 facts, 24 characters, 12 details each |
+| A fact's value | 200 characters; a character's detail 300; a name 80 |
+| Characters brought in by hand and remembered on one chapter | 24 |
+| Characters shown at once in "Bring someone in" | 30; type to find the rest |
+
+See [[Scene tracker]] and [[Cast View]].
 
 ## Items
 
@@ -116,7 +130,7 @@ See [[Space limits]] and [[Prompt viewer]].
 | Told to the narrator about a character in the scene | About 1,400 characters, the newest facts first |
 | Told about the past of a character you play | About 700 characters |
 | Updates kept to look over in the Memory panel | 8 |
-| A history entry before the chapter's history carries on in a new one | 5,000 characters |
+| A history entry before the chapter's history carries on in a new one | 2,000 characters |
 
 See [[Canon memory]], [[Memory panel]] and [[Memory tab]].
 

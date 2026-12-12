@@ -15,7 +15,7 @@ While a chapter is played, one request goes out after every 10 messages, to star
 
 | What it finds | Where it goes | When the narrator hears it |
 | --- | --- | --- |
-| **History:** what happened, a sentence each. | The story's **Canon lorebook**, one entry for each chapter. | Always, in every chapter of that story. |
+| **History:** what happened, a sentence each. | The story's **Canon lorebook**, one entry for each chapter. A long chapter's history carries on in a second and a third entry. | Always, in every chapter of that story, while there is room. The newest is kept longest. |
 | **Canon:** lasting facts about the world, and about people, places and things that are not Workshop characters. | The same Canon lorebook, one entry for each name. | When the name or one of its keywords comes up, like any lorebook entry. |
 | **Character facts:** lasting facts about your Workshop characters. | With the character, in a file of their own. | Whenever that character is in the scene. |
 | **Relationships:** how one Workshop character stands with another now, and what has happened between them. | With the first character, the one whose view it is. | Whenever both are in the scene. |
@@ -50,13 +50,14 @@ Dazia also saw a snag: "Wouldn't the character have been in the chat for one tur
 
 - **When.** A moment after a reply finishes, DWE counts the messages that are settled since the last pass. When there are enough, one request goes out. It never holds a reply up.
 - **How it is asked.** Through SillyTavern's own way of asking the model outside a chat, on the same connection as your replies. Nothing is added to the chat. See [[SillyTavern bridge]].
-- **What it is shown.** The messages, the Workshop characters they name with what is already on record for each, and what the Canon lorebook already says. So it adds what is new and does not repeat itself.
+- **What it is shown.** The messages, the Workshop characters they name with what is already on record for each, and what the Canon lorebook already says. So it adds what is new and does not repeat itself. The hidden tags other parts leave in a reply (an item gained, a quest pointed out, the scene tracker's block) are left out, so they are not read as part of the story.
 - **Reading the answer.** The answer is a small structured list. DWE reads past stray words round it, and keeps what was whole when an answer was cut short.
 - **A fact about a Workshop character never goes to the lorebook.** If the model files one under canon, DWE moves it to the character.
 - **Writing the Canon lorebook** goes through the same queue the [[Lorebooks tab]] writes through. A book open on that tab is changed in place, so what you are typing and what memory adds never undo each other. See [[Lorebook library]].
 - **How far it has read** is kept with the chapter's chat, along with the last eight updates for the [[Memory panel]].
 - **When it fails** (no answer, or an answer in the wrong form), nothing is written and a notice says so once. It is tried again two messages later. After three failures in a row it goes back to the usual pace.
 - **Telling the narrator.** What a character remembers is two more parts of their note in the cast entry, not a second listing: how they stand with the others there, and their past. The player characters' past is one more entry. See [[Prompt registry]].
+- **Which history is kept when room is short.** A lorebook entry is sent whole or not at all, and the Canon lorebook has its own share of the prompt. So a history entry is kept short (2,000 characters, then the chapter's history carries on in a new one), and the entries are put in an order: the history being written now is above everything, the canon entries whose names came up are next, and older history is below them, the newest of it highest. What a short prompt loses first is the oldest history, and what it keeps to the last is what has just happened. See [[Space limits]].
 - **Its share of the prompt.** All of that counts as **Relationships**, which starts with 7% of the room in a prompt, and the Canon lorebook's entries count as **Canon**, which starts with 10%. When Relationships is over its share, the past of the characters in the scene is left out first, then the past of the characters you play, and how the characters stand with each other and with you is kept to the last. Whoever was named longest ago goes first each time. See [[Space limits]]. The [[Prompt viewer]] shows what was sent and what was left out.
 
 ## Rules to keep
@@ -72,7 +73,8 @@ Dazia also saw a snag: "Wouldn't the character have been in the chat for one tur
 ## Waiting on Dazia
 
 - **On from the start, every 10 messages, reading the last 20.** The numbers were in the plan; whether they suit real play needs play to tell.
-- **One Canon lorebook for each story,** with one always-on history entry for each chapter.
+- **One Canon lorebook for each story,** with always-on history entries for each chapter, 2,000 characters to an entry.
+- **When the Canon share runs short, the oldest history goes first,** then the canon entries whose names came up, and the history being written is kept to the last. A pass sets those order numbers when the history moves on to a new entry; an order you set by hand stays until then.
 - **People who are not in the Workshop are kept only in the Canon lorebook.** Asked on 12 Dec 2026, not answered. The other ways offered: make a Workshop character for them, or ask each time.
 - **The same connection and model as your replies.** No separate, cheaper model for memory.
 - **One call, not two.**

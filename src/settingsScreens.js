@@ -7,12 +7,14 @@
  * and view.dButton: { on, side }, when there is a D button
  * and view.opensIn: { chosen, choices: [{ id, name, about }] }, when chats can open in Cast Chat (src/opensIn.js)
  * and view.personality: { on, quotes, least, most }, when personalities can be sent (src/personalityScreens.js draws it)
+ * and view.tracker: { on, fields }, when the scene tracker can be kept (src/castViewScreens.js draws it)
  * and view.items: { on, narrator, notices, packSlots, stashSlots, … }, when items can be tracked (src/itemScreens.js draws it)
  * and view.limits, when there are space limits to set (src/promptLimitScreens.js)
  */
 
 import { esc } from './html.js';
 import { personalitySetting } from './personalityScreens.js';
+import { trackerSetting } from './castViewScreens.js';
 import { memoryBlock } from './memoryScreens.js';
 import { itemsSetting } from './itemScreens.js';
 import { limitsBlock } from './promptLimitScreens.js';
@@ -147,6 +149,7 @@ export function renderSettings(view, { tabs, header }, { memory = null, now = Da
         ? keepBlock(replies.keep, Boolean(view.checking), view.setup || null) + awakeBlock(replies.awake)
         : '<p class="dwe-empty">These settings are only there inside SillyTavern.</p>')
         + (view && view.personality ? personalitySetting(view.personality) : '')
+        + (view && view.tracker ? trackerSetting(view.tracker) : '')
         + (view && view.items ? itemsSetting(view.items) : '')
         + (dButton ? dButtonBlock(dButton) : '');
     const look = view && view.accent ? accentBlock(view.accent) : '';

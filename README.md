@@ -36,8 +36,8 @@ Dooms World Engine decides how you find and enter a chat.
   and never changes DES.
 - Personalities: a character's **Personality** tab holds a short
   description of how they are and a list of quotes, things they would say,
-  one to a box. While a character is in the scene (named in the last few
-  messages, or in the message being sent) the narrator is reminded of
+  one to a box. While a character is in the scene (on the Cast View's list, or
+  named in the message being sent) the narrator is reminded of
   both with each reply, inside the chat a few messages from the end, so
   the character stays themselves. The characters being played in the
   chapter are left out. A character with more quotes than go out at once
@@ -48,7 +48,7 @@ Dooms World Engine decides how you find and enter a chat.
 - Memory: while a chapter is played, one extra request goes out after
   every 10 messages (to start with), reads the last 20, and notes what
   they established. The story's history (a sentence for each thing that
-  happened, one always-on entry for each chapter) and its canon (an entry
+  happened, in always-on entries for each chapter) and its canon (an entry
   for each person, place or thing the story has named) go into a **Canon
   lorebook** made for the story and attached to it. Lasting facts about
   Workshop characters, and how each stands with the others they have
@@ -71,6 +71,20 @@ Dooms World Engine decides how you find and enter a chat.
   name (and mood, which picks the mood picture) or, DES-style, by colour;
   the ⋯ menu swaps between those two as well. ✕ shows SillyTavern's own
   chat screen, where a "Chapter" button comes back.
+- **Cast View** and the scene tracker: beside the chat (a column on a wide
+  screen, a row above the message box on a phone) is the scene as it
+  stands: time, date, weather and place, and a card for everyone in it,
+  with who is speaking and who has just arrived. Press a card for what
+  the tracker last said of that character (mood, what they are doing,
+  what they are wearing, a private thought) and what the Workshop knows;
+  press + to bring a Workshop character into the scene, which the
+  narrator is told with the next reply. It is fed by a short hidden block
+  the narrator ends each reply with. The block is plain lines read
+  forgivingly, only the newest one is sent back to the narrator, and when
+  a reply has none the chat itself says who is here. Which facts are
+  tracked, and any of your own, are chosen on the scene's sheet; the
+  tracker can be switched off there. This list is also the one answer to
+  who is in the scene for everything told to the narrator about the cast.
 - The chapter list: a story's chapters are rows in order, like a table of
   contents, each with its number, name, a one-line summary and when it was
   last played. A campaign has one open chapter at a time, across all its

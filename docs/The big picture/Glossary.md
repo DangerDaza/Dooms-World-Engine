@@ -18,7 +18,8 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Canon** | What a story has established: lasting facts about its world and the people, places and things in it. | [[Canon memory]] |
 | **Canon lorebook** | The lorebook memory keeps for one story: its history, chapter by chapter, and its canon. Named "Canon: " and the story's name. | [[Canon memory]] |
 | **Cast Chat** | The chat drawn with each speaker's picture, name and colours. DES called it bubble chat. | [[Cast Chat]] |
-| **Cast View** | The panel of characters present in a scene. DES called it the Present Characters Panel. Not built yet. | [[Coming next]] |
+| **Cast View** | The panel beside the chat that shows the scene and a card for everyone in it. DES called it the Present Characters Panel. | [[Cast View]] |
+| **Scene tracker** | The short hidden block the narrator ends each reply with: time, weather, place, and who is in the scene. DES called its own the tracker. | [[Scene tracker]] |
 | **Chapter** | One stretch of play; one chat. DES called it a scene. | [[Chapter list]] |
 | **Chapter view** | DWE's own full-screen place where a chapter is played. | [[Chapter view]] |
 | **Cut to it** | Skipping the story ahead to a quest: the next reply sums up the time between and opens the quest. | [[Quests]] |
@@ -27,7 +28,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Entry** | One piece of text in a lorebook, told to the AI always or when a keyword comes up. | [[Lorebook library]] |
 | **Expression** | A mood picture: a character's picture for one mood. | [[Workshop]] |
 | **Finished chapter** | A chapter that can only be read. | [[Finished chapters]] |
-| **History** | What has happened in a story, a sentence each, kept as one always-on lorebook entry for each chapter. | [[Canon memory]] |
+| **History** | What has happened in a story, a sentence each, kept in always-on lorebook entries for each chapter. | [[Canon memory]] |
 | **In the scene** | Said of a character the narrator is voicing right now. For now: named in the last few messages. | [[Who is in the scene]] |
 | **Items** | What the characters you play carry. DES called it the inventory. | [[Items]] |
 | **Kind** | What sort of place a world is: planet, city, realm, land or station. | [[World spheres]] |

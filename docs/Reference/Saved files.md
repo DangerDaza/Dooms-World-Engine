@@ -35,7 +35,7 @@ DWE asks SillyTavern to keep these, the way it keeps its own.
 | **The stage card** | SillyTavern's characters, as `dooms-world-engine-stage.png` | A plain narrator card that every chapter's chat hangs from. See [[Stage card]]. |
 | **A chapter's chat** | The stage card's chats, named with the chapter's title and id | The messages, in SillyTavern's own chat format. Its header carries one line of DWE's saying which chapter it is, and one more for memory: how far it has read, and the last eight updates to look over. See [[Playing a chapter]] and [[Memory panel]]. |
 
-A chapter's messages are in SillyTavern's chat file and nowhere else. The world's file holds the chapter's record (title, who plays, whether it is finished) and the chat's name, never the messages.
+A chapter's messages are in SillyTavern's chat file and nowhere else. The world's file holds the chapter's record (title, who plays, whether it is finished, and who you brought into or hid from the [[Cast View]]) and the chat's name, never the messages. What the [[Scene tracker]] says is inside the messages themselves, and is not kept anywhere else.
 
 ## On the SillyTavern computer
 

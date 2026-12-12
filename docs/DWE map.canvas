@@ -455,6 +455,24 @@
 			"height": 100
 		},
 		{
+			"id": "cast-view",
+			"type": "text",
+			"text": "**[[Cast View]]**\nThe scene, and a card for everyone in it.",
+			"x": 420,
+			"y": 900,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "scene-tracker",
+			"type": "text",
+			"text": "**[[Scene tracker]]**\nA hidden block on every reply.",
+			"x": 1820,
+			"y": 1350,
+			"width": 270,
+			"height": 100
+		},
+		{
 			"id": "memory-panel",
 			"type": "text",
 			"text": "**[[Memory panel]]**\nWhat memory just noted, to fix or delete.",
@@ -802,6 +820,22 @@
 			"toNode": "prompt-viewer",
 			"toSide": "left",
 			"label": "shown by"
+		},
+		{
+			"id": "chapter-view--cast-view",
+			"fromNode": "chapter-view",
+			"fromSide": "right",
+			"toNode": "cast-view",
+			"toSide": "left",
+			"label": "beside the chat"
+		},
+		{
+			"id": "scene-tracker--who-is-in-the-scene",
+			"fromNode": "scene-tracker",
+			"fromSide": "left",
+			"toNode": "who-is-in-the-scene",
+			"toSide": "right",
+			"label": "says who is here"
 		},
 		{
 			"id": "memory-panel--canon-memory",

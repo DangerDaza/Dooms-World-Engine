@@ -22,6 +22,7 @@ All under one name, `doomsWorldEngine`, in SillyTavern's extension settings. Sil
 | `opensIn` | Where a chat comes up when SillyTavern opens it. | `off` (SillyTavern's own screen), `chapters` (the start: chapters in Cast Chat) or `all` (every chat in Cast Chat) | Settings | [[How chats open]] |
 | `replies` | Two switches: `keep` (replies keep going when the page goes away) and `awake` (the screen stays on while a reply is written). | Both on at the start | Settings | [[Replies when the phone locks]], [[Screen awake]] |
 | `personality` | Whether personalities and quotes are sent (`on`), and how many quotes go out each time (`quotes`). | On, and 5, at the start. From 1 to 12. | Settings | [[Personality tab]] |
+| `castView` | The scene tracker's choices: `from` (whether the narrator keeps the tracker), `scene` (the facts of the scene it is asked for) and `person` (the details of each character). | `tracker` at the start, or `chat` for off. The lists start as time, date, weather, place and mood, doing, wearing, thinks; your own are kept as you typed them. | The scene's sheet in the Cast View; the switch is in Settings too | [[Scene tracker]] |
 | `items` | Whether items are tracked (`on`), whether the narrator may record changes (`narrator`), whether a short notice says what changed (`notices`), and how many boxes a pack and the stash have (`packSlots`, `stashSlots`). | All three on, 16 and 8, at the start. | Settings | [[Items]] |
 | `memory` | Whether memory updates run (`on`), after how many messages (`every`), and how many of the latest messages each one reads (`read`). | On, 10 and 20 at the start. From 2 to 200 each. | Settings | [[Canon memory]] |
 | `dButton` | One switch: `hidden`. | Shown at the start | Settings | [[D button]] |
@@ -37,6 +38,7 @@ Each browser keeps these for itself. They are not shared between a phone and a d
 | Key | Kept until | What it holds | Page |
 | --- | --- | --- | --- |
 | `dwe-d-place` | You clear the browser's data | Which edge the D button is on and how far down. | [[D button]] |
+| `dwe-cast-open` | You clear the browser's data | Whether the Cast View is folded away on this device, and whether "Earlier in this chapter" is open. | [[Cast View]] |
 | `dwe-last-prompt` | The next reply in a chapter replaces it | What DWE added to the last prompt, for the prompt viewer to show after the page is reloaded. | [[Prompt viewer]] |
 | `dwe-browser` | You clear the browser's data | A made-up name for this browser. | [[Reply pickup]] |
 | `dwe-tab` | The tab is closed | A made-up name for this tab. | [[Reply pickup]] |

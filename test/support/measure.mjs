@@ -3,7 +3,10 @@
  * SillyTavern with a stand-in model, on one long chat: typing in the
  * message box, a reply streaming in, scrolling, and opening.
  *
- *     DWE_ST_DIR=/path/to/sillytavern node test/support/measure.mjs [messages] [cpu slowdown] [--phone]
+ *     DWE_ST_DIR=/path/to/sillytavern node test/support/measure.mjs [messages] [cpu slowdown] [--phone] [--scene]
+ *
+ * --scene ends every reply, the streamed one too, with a scene tracker block
+ * (src/sceneTracker.js), as a chapter played with the tracker on has them.
  *
  * (or DWE_ST_URL + DWE_ST_DATA; see realSt.mjs). Not a test: it prints
  * numbers for a person to read. "main thread" is the time the page's one
@@ -16,6 +19,8 @@ import { startSillyTavern, openSillyTavern, findChromium } from './realSt.mjs';
 const MESSAGES = Number(process.argv[2]) || 1500;
 const SLOWDOWN = Number(process.argv[3]) || 1;
 const PHONE = process.argv.includes('--phone');
+const SCENE = process.argv.includes('--scene');
+const BLOCK = (i) => `\n\n<scene>\nTime: ${9 + (i % 3)}:${10 + (i % 50)} PM\nDate: Friday\nWeather: Heavy rain\nPlace: The back room of the noodle bar\nCast:\n- Mara | Mood: amused | Doing: leaning on the door | Wearing: grey raincoat | Thinks: He is faster than he looks.\n- Guard | Mood: bored | Doing: watching the street\n</scene>`;
 const RUNS = 3;
 const R = '#dwe-root ';
 const TYPED = 'I look around the room slowly and ask what happened here last night. ';
@@ -78,18 +83,19 @@ async function main() {
         await page.waitForSelector('.dwe-chapter', { timeout: 30000 });
 
         // a long chat: written into SillyTavern's own list, saved, and read again from the file
-        await page.evaluate(async ({ count, reply }) => {
+        await page.evaluate(async ({ count, reply, blocks }) => {
             const c = SillyTavern.getContext();
             const paragraphs = reply.split('\n\n');
+            const said = (i) => paragraphs.slice(i % 3, (i % 3) + 4).join('\n\n') + (blocks ? blocks[i % blocks.length] : '');
             for (let i = c.chat.length; i < count; i++) {
                 const stamp = new Date(Date.now() - (count - i) * 60000).toISOString();
                 c.chat.push(i % 2
                     ? { name: c.name1, is_user: true, is_system: false, send_date: stamp, mes: `I keep my voice level. "Then tell me what you did see, ${i}." I wait, and I do not look at the door.`, extra: {} }
-                    : { name: 'Narrator', is_user: false, is_system: false, send_date: stamp, mes: paragraphs.slice(i % 3, (i % 3) + 4).join('\n\n'), extra: {}, swipe_id: 0, swipes: [paragraphs.slice(i % 3, (i % 3) + 4).join('\n\n')] });
+                    : { name: 'Narrator', is_user: false, is_system: false, send_date: stamp, mes: said(i), extra: {}, swipe_id: 0, swipes: [said(i)] });
             }
             await c.saveChat();
             await c.reloadCurrentChat();
-        }, { count: MESSAGES, reply: REPLY });
+        }, { count: MESSAGES, reply: REPLY, blocks: SCENE ? Array.from({ length: 60 }, (_, i) => BLOCK(i)) : null });
         await page.waitForFunction((n) => SillyTavern.getContext().chat.length === n, MESSAGES);
         await sleep(1500);
         if (SLOWDOWN > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: SLOWDOWN });
@@ -147,7 +153,7 @@ async function main() {
             // a reply streaming in
             const streams = [];
             for (let i = 0; i < RUNS; i++) {
-                model.state.replies.push(REPLY);
+                model.state.replies.push(SCENE ? REPLY + BLOCK(7) : REPLY);
                 await page.fill(mode.box, 'What happened here?');
                 const asked = model.state.requests.length;
                 await page.click(mode.send);
@@ -185,7 +191,7 @@ async function main() {
         const a = results.sillytavern;
         const b = results.chapter;
         const row = (what, x, y) => `| ${what} | ${x} | ${y} |`;
-        console.log(`\nChat of ${MESSAGES} messages, CPU slowed ${SLOWDOWN}x, ${PHONE ? 'phone-sized' : 'desktop-sized'} screen. Median of ${RUNS} runs.\n`);
+        console.log(`\nChat of ${MESSAGES} messages${SCENE ? ', a scene block on every reply' : ''}, CPU slowed ${SLOWDOWN}x, ${PHONE ? 'phone-sized' : 'desktop-sized'} screen. Median of ${RUNS} runs.\n`);
         console.log(row('', a.label, b.label));
         console.log('| --- | --- | --- |');
         console.log(row('Messages drawn', a.drawn, b.drawn));

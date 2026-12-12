@@ -319,16 +319,16 @@ test('sillytavern.js: prompts go through the planner once there is one, and it c
     let script = {};
     const st = makeSillyTavern(() => ctx, { loadScript: async () => script, log: quiet });
     await st.applyPrompts(PLAY);
-    assert.deepEqual(set.map(a => a[0]), ['dwe-narrator', 'dwe-speech', 'dwe-cast', 'dwe-item-rules', 'dwe-items', 'dwe-quest-rules', 'dwe-quests', 'dwe-quest-cut'], 'without a planner the whole text is written, as before');
+    assert.deepEqual(set.map(a => a[0]), ['dwe-narrator', 'dwe-speech', 'dwe-here', 'dwe-arrivals', 'dwe-cast', 'dwe-player-past', 'dwe-item-rules', 'dwe-items', 'dwe-quest-rules', 'dwe-quests', 'dwe-quest-cut'], 'without a planner the whole text is written, as before');
     assert.deepEqual(set[0].slice(2), [0, 0, false, 0], 'before the chat, as a system prompt, not scanned for lorebook keywords');
 
     const applied = [];
     st.plannedBy({ apply: async (play) => { applied.push(play); } });
     await st.applyPrompts(PLAY);
     assert.deepEqual(applied, [PLAY]);
-    assert.equal(set.length, 8, 'nothing more was written: the planner writes when it is ready');
+    assert.equal(set.length, 11, 'nothing more was written: the planner writes when it is ready');
     st.setPrompts([{ key: 'k', text: 't', where: 'chat', depth: 4 }]);
-    assert.deepEqual(set[8], ['k', 't', 1, 4, false, 0]);
+    assert.deepEqual(set[11], ['k', 't', 1, 4, false, 0]);
 
     assert.equal(await st.countTokens('four'), 4);
     assert.equal(st.promptRoom(), 7500, 'a chat completion: its context less its reply');
