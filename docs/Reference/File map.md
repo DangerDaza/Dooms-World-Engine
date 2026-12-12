@@ -1,0 +1,150 @@
+---
+tags:
+  - dwe/reference
+status: on main
+updated: 2026-12-12
+---
+# File map
+
+Every file DWE ships, what it holds, and the page of this vault that explains it.
+
+> [!info] This page is checked
+> `npm test` fails when a file in the repository is not named on this page, or when this page names a file that is gone. That is how the vault is kept from falling behind the code. See [[Keeping this vault current]].
+
+A file marked **plain** has no SillyTavern and no page in it: it is logic that can be tested on its own. See [[SillyTavern bridge]].
+
+## Where it starts
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `manifest.json` | Tells SillyTavern this folder is an extension, and which script and sheet to load. | [[How it sits inside SillyTavern]] |
+| `index.js` | The only file that touches SillyTavern directly. Builds every part and wires them together. | [[SillyTavern bridge]] |
+| `src/sillytavern.js` | Everything asked of SillyTavern (the stage card, chats, the name, prompts, pictures), behind one object. | [[SillyTavern bridge]] |
+| `src/shell.js` | The full-screen view: hides SillyTavern while DWE is open and puts it back. | [[Full-screen shell]] |
+| `src/app.js` | Which screen is up, and what the world screens' buttons do. Hands every click to the part it belongs to. | [[How screens are built]] |
+| `src/screens.js` | The top bar, the tabs, the breadcrumb, and picking the right screen for a route. Plain. | [[Getting around]] |
+| `src/html.js` | Makes text safe to put on the page. The only way text reaches it. Plain. | [[How screens are built]] |
+| `src/words.js` | Small wording shared by screens: plurals, and "today" or "3 days ago". Plain. | [[How screens are built]] |
+
+## Worlds, campaigns, stories
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/model.js` | Worlds: World > Campaign > Story > Chapter, saved openings, ids. Plain. | [[Worlds model]] |
+| `src/store.js` | Files: worlds and their short list, the character library, and the disks they are written to. | [[Storage]] |
+| `src/worldScreens.js` | The Worlds screen's markup: the row, the panel under it, the form. Plain. | [[Worlds screen]] |
+| `src/worldsView.js` | The only file that touches the row of spheres: which is in the middle, arrows, keys, the wheel. | [[Worlds screen]] |
+| `worlds.css` | The Worlds screen's sheet, and how a sphere's layers move. | [[World spheres]] |
+| `src/worldLooks.js` | The kinds of world, their sets of colours, and the whole sphere from a world's look. Plain. | [[World spheres]] |
+| `src/orbs/draw.js` | Shared drawing helpers for the spheres. Plain. | [[World spheres]] |
+| `src/orbs/planet.js`, `src/orbs/city.js`, `src/orbs/realm.js`, `src/orbs/land.js`, `src/orbs/station.js` | One drawing for each kind of world. Plain. | [[World spheres]] |
+| `src/campaignScreens.js`, `src/campaignActions.js` | A world's campaigns as cards, the form with its symbol picker, and what their buttons do. | [[Campaign cards]] |
+| `campaigns.css` | The campaign cards' sheet. | [[Campaign cards]] |
+| `src/icons.js` | The 52 symbols a campaign's card can carry, drawn for this project. Plain. | [[Campaign symbols]] |
+
+## Chapters and play
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/chapterListScreens.js`, `src/chapterListActions.js` | The chapter list on a story's screen, the form that starts a chapter, the Continue strip, and what their buttons do. | [[Chapter list]] |
+| `chapter-list.css` | The chapter list's sheet. | [[Chapter list]] |
+| `src/chapters.js` | A chapter as a SillyTavern chat: its file's name and the line in its header that says which chapter it is. Plain. | [[Stage card]] |
+| `src/play.js` | Starting, entering, reading, finishing and making a chapter from a chat, and keeping SillyTavern set up while one is open. | [[Playing a chapter]] |
+| `src/prompts.js` | The one prompt registry. Every piece of text sent to the narrator is an entry here. Plain. | [[Prompt registry]] |
+| `src/adoptChat.js`, `src/adoptScreens.js`, `src/adoptActions.js` | Make this chat a chapter: what can be made one, the copy, the screen, and what it does. | [[Make this chat a chapter]] |
+
+## The chapter view and Cast Chat
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/chapterView.js` | The only file that touches the chapter view's page: keeps it in step with the chat while a reply streams. | [[Chapter view]] |
+| `src/chapterScreens.js` | The chapter view's markup: the header, the options, a message as rows or cards, the message box. Plain. | [[Cast Chat]] |
+| `chapter.css` | The chapter view's sheet, holding the look brought over from DES. | [[Cast Chat]] |
+| `src/stChat.js` | SillyTavern's open chat for the chapter view: its messages, its events, and send, stop, regenerate, swipe, continue, edit, delete. | [[Chapter view]] |
+| `src/readChat.js` | A finished chapter's messages, a page at a time, for reading only. Plain. | [[Finished chapters]] |
+| `src/speech.js` | Reads a message: who speaks each line, and in what mood. Plain. | [[Speaker marks]] |
+| `src/inline.js` | Bold, italics, quotes and the like inside a line, to safe markup. Plain. | [[Speaker marks]] |
+| `src/cast.js` | Who a spoken line belongs to, how it looks, and which characters a chapter's text has named. Plain. | [[Cast Chat]] |
+| `src/noteTags.js` | Finds the small tags a message may carry for another part of the app (an item gained, a roll called for). Plain. | [[Parts inside a chapter]] |
+
+## Characters
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/library.js` | The character library: sheet, other names, colours, mood pictures, voice, stats. Plain. | [[Character library]] |
+| `src/stats.js` | The stat list and a character's sheet of scores. Plain. | [[Stats]] |
+| `src/voices.js` | The list of voices and a character's voice. Plain. | [[Voices]] |
+| `src/characterScreens.js` | The Characters screens' markup: the list, a character's tabs, the stat list, the import. Plain. | [[Workshop]] |
+| `src/workshop.js` | What the Characters screens' buttons do. | [[Workshop]] |
+| `src/images.js` | Turns a picked picture into a portrait of a sensible size. | [[Workshop]] |
+| `src/desImport.js`, `src/desImportRun.js` | The import of DES's Workshop characters: reading DES's data, and running the copy. Never writes DES. | [[Import from DES]] |
+
+## Lorebooks
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/lorebooks.js` | The lorebook library: books, entries, keywords, the short list. Plain. | [[Lorebook library]] |
+| `src/lorebookStore.js` | Lorebook files: one per book, and the short list. | [[Storage]] |
+| `src/lorebookLinks.js` | Which books a world, campaign, story or character links to, which a chapter uses, and attaching and detaching. Plain. | [[Lorebook layers]] |
+| `src/lorebookSillyTavern.js` | Lorebooks to and from SillyTavern's shape. Plain. | [[Import from SillyTavern]] |
+| `src/lorePlay.js` | Hands the open chapter's entries to SillyTavern's lorebook engine before each reply. | [[How lore reaches a reply]] |
+| `src/loreLibraryScreens.js` | The Lorebooks tab's markup: three panels, and each part that is refreshed on its own. Plain. | [[Lorebooks tab]] |
+| `src/lorebookScreens.js` | The Import from SillyTavern screen, and the Lorebooks block on a world, campaign, story and character. Plain. | [[Import from SillyTavern]] |
+| `src/lorebookActions.js` | What the Lorebooks screens do: saving as you type, switches, finding, sorting, attaching, the import. | [[Lorebooks tab]] |
+| `src/lorePage.js` | The only lorebook file that touches the page: swaps one named part without a redraw. | [[Lorebooks tab]] |
+| `lore.css` | The Lorebooks tab's sheet. | [[Lorebooks tab]] |
+
+## Settings, the D button and the look
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/settingsScreens.js`, `src/settings.js` | The Settings tab and what its buttons do. | [[Settings]] |
+| `src/accent.js` | The accent colours and the saved choice. Plain. | [[Theme and accent]] |
+| `theme.css` | The theme: every colour, the fonts and the corner sizes, as named variables. | [[Theme and accent]] |
+| `style.css` | Draws the screens that have no sheet of their own, and brings in the other sheets. | [[Theme and accent]] |
+| `src/dButton.js` | The D button: what its menu offers, where it rests, and the part that puts it on the page. | [[D button]] |
+
+## Replies when the phone locks
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `server-plugin/dooms-world-engine.mjs` | The part that runs inside SillyTavern's server and keeps a reply going when the page goes away. | [[Server plugin]] |
+| `server-plugin/setup.mjs`, `server-plugin/setup-windows.bat` | The one-time setup, run on the SillyTavern computer. | [[Server plugin setup]] |
+| `src/setupHelp.js` | Works out where the setup file is, so Settings can name the folder and the command. Plain. | [[Server plugin setup]] |
+| `src/keptReplies.js` | The page's half: sends replies through the plugin and reconnects after a lost connection. Plain. | [[Replies when the phone locks]] |
+| `src/pickup.js` | Picks up a reply that outlived its page, when its chat is opened again. Plain. | [[Reply pickup]] |
+| `src/awake.js` | Keeps the screen awake while a reply is written. Plain. | [[Screen awake]] |
+| `src/replies.js` | Puts those three together and wires them to SillyTavern and the page. | [[Replies when the phone locks]] |
+
+## Tests and tools
+
+The tests themselves are the files in the `test` folder whose names end in `.test.mjs`. They are not listed one by one. See [[Tests]].
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `test/support/standIn.mjs` | A small stand-in for SillyTavern's page, with a working chat, for tests in a browser. | [[Tests]] |
+| `test/support/realSt.mjs` | Starts a real SillyTavern for a test, with DWE installed and a throwaway data folder. | [[Tests]] |
+| `test/support/mockModel.mjs` | A stand-in for a model, for tests in a real SillyTavern. | [[Tests]] |
+| `test/support/measure.mjs` | Not a test: times the chapter view against SillyTavern's own chat screen. | [[Tests]] |
+| `test/support/shots.mjs` | Not a test: saves a picture of every screen. | [[Picture tool]] |
+| `test/support/vaultPictures.mjs` | Not a test: retakes this vault's pictures. | [[Picture tool]] |
+| `test/helpers/standInServer.mjs` | A stand-in for SillyTavern's server, with the plugin mounted, for the phone-lock tests. | [[Tests]] |
+| `test/helpers/modelStandIn.mjs` | A stand-in model that streams slowly and records what became of each request. | [[Tests]] |
+| `test/helpers/cuttableLine.mjs` | A connection that can be cut, the way a sleeping phone's is. | [[Tests]] |
+| `test/vault.test.mjs` | Checks this vault: links, this page, pictures, file names. | [[Keeping this vault current]] |
+
+## Housekeeping
+
+| File | What it holds |
+| --- | --- |
+| `README.md` | What DWE is and how to install it, for someone arriving at the repository. |
+| `CLAUDE.md` | The rules and the map for whoever writes the code. This vault says the same things in plain words, with the reasons. |
+| `LICENSE` | The closed licence. |
+| `package.json` | The one test command, and the server plugin named as the package's entry so SillyTavern can load it. |
+| `docs` | This vault. |
+
+## Related
+
+- [[How screens are built]]
+- [[Saved files]]
+- [[Routes]]

@@ -1,0 +1,69 @@
+---
+tags:
+  - dwe/how-it-works
+status: on main
+since: PR 16
+updated: 2026-12-12
+---
+# Parts inside a chapter
+
+The three places where a part of DWE that plays inside a chapter joins in. Built for the inventory, the quests, the dice and the Cast View, which are all being written at once.
+
+> [!info] Nothing to see yet
+> This is groundwork. It adds no button, no panel and no tag of its own. A player sees no change until the first part that uses it is on main. See [[Coming next]].
+
+## What it does
+
+A part that plays inside a chapter needs three things. Each now has one agreed place.
+
+**1. A tag in a message (a "note tag").** The narrator can be asked to write a small tag in a reply, such as a line saying an item was gained, or a mark where a roll was called for. A note tag is not one of the story's words:
+
+- it is cut out of the text where it stands, and never shown as text;
+- while a reply is still being written, a tag that has not closed yet is held back, so half a tag never flashes on the screen;
+- the part that owns the tag may draw a small row in its place, or nothing.
+
+A tag is read in the narrator's replies. A part can ask for its tag to be read in your own messages too.
+
+**2. What the part knows about the chapter in play.** A part can add what it knows (what you carry, which quests are open) to the chapter in play, so its piece of the prompt can be built from it. When its data changes between two replies, it asks for the prompts to be written again.
+
+**3. A place in the chapter view (a "tool").** A part can put a button in the chapter's header and open a panel. There is **one drawer** for every tool, so two panels never fight for the screen: opening one closes the other. The drawer sits beside the chat on a wide screen, over its edge on a narrow one, and takes the whole screen on a phone.
+
+## Why it's there
+
+Four parts were being built side by side, and each needed a way into the same three files. Without an agreed way in, each would have cut its own, and the four would have collided when they met on main. With it, each adds one line in each place.
+
+It also keeps the [[Chapter view]]'s promise: the chat is never redrawn because a panel opened, and one part failing never stops the chapter or the other parts.
+
+This follows the [[Ground rules]]: small files, one pair per section, and the shared files only gain a line.
+
+## How it works
+
+- **Finding tags** is its own small file that knows nothing else. The list of which tags exist, and which part draws each, is kept with the [[Speaker marks]], because both are read from the same message in one pass.
+- A part reads its own tags out of a message with the tag finder, never by reaching into the speaker marks' file. That would make the two depend on each other in a circle.
+- **A tool** is a small object handed to the chapter view. Every member is optional: its header button, what to do when the view arrives or leaves, what to do with a click or a form of its own, what Escape should undo, and a chance to add to what you send.
+- Clicks and forms whose name starts with `chapter-` belong to the chapter view. Anything else is offered to each tool in turn until one says it was theirs.
+- The app's main file needs no line for a new tool.
+
+## Rules to keep
+
+- A part that plays inside a chapter joins in at these three places, and **nowhere else** in the chapter's files.
+- A tag's drawing lives in its own part's plain file, not in the chapter view.
+- A tool styles only what is inside its own panel, in its own sheet. The drawer's frame and the look of a header button are the chapter view's.
+- Every piece of prompt text is still an entry in the one [[Prompt registry]]. A part adds what it knows; it does not write to the prompt itself.
+- A part that fails is left out, and the chapter plays on.
+
+## Known gaps
+
+- The list of note tags is empty, and no tool is given to the chapter view yet. The first parts to use them are being built.
+- Not tried in a real SillyTavern.
+
+## Where it lives
+
+`src/noteTags.js` (finds the tags), `src/speech.js` (the list of tags, `NOTE_TAGS`), `src/chapterScreens.js` (draws a tag's row, and the drawer's frame), `src/play.js` (`addPart`, `refresh`), `src/chapterView.js` (tools and the drawer), `chapter.css` (the drawer and a header button's look).
+
+## Related
+
+- [[Chapter view]]
+- [[Speaker marks]]
+- [[Prompt registry]]
+- [[Playing a chapter]]

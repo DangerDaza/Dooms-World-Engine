@@ -1,0 +1,87 @@
+---
+tags:
+  - dwe/home
+updated: 2026-12-12
+---
+# Dooms World Engine
+
+This vault holds every part of Dooms World Engine (DWE): what each part does, and why it is there. It lives in the `docs` folder of the DWE repository, so it changes together with the code.
+
+```
+World
+└ Campaign
+  └ Story
+    └ Chapter
+      └ Chat
+```
+
+> [!tip] New here?
+> Read [[What Dooms World Engine is]], then [[World, Campaign, Story, Chapter]]. For a picture of how the parts join up, open [[DWE map.canvas|the map]].
+
+## The big picture
+
+- [[What Dooms World Engine is]]: the one-page answer.
+- [[Why it was rebuilt]]: what was wrong with DES and what DWE does about it.
+- [[World, Campaign, Story, Chapter]]: the structure everything hangs on.
+- [[Three libraries side by side]]: worlds, characters and lorebooks, and why nothing owns anything.
+- [[How it sits inside SillyTavern]]: what DWE does itself and what it leaves to SillyTavern.
+- [[Ground rules]]: the rules every piece of the build follows, each with its reason.
+- [[How the work is done]]: alpha, parallel threads, pull requests.
+- [[Glossary]]: the words DWE uses, and what DES called them.
+
+## The screens
+
+What you see and press, in the order you meet them.
+
+| Screen | In one line |
+| --- | --- |
+| [[Getting around]] | The top bar, the tabs, the way back, the Escape key. |
+| [[D button]] | The small D at the edge of the screen that opens DWE from anywhere. |
+| [[Worlds screen]] | A row of spheres, one per world. |
+| [[Campaign cards]] | Inside a world: its campaigns as tall cards with symbols. |
+| [[Campaign screen]] | Inside a campaign: its stories, and where you left off. |
+| [[Chapter list]] | Inside a story: its chapters like a table of contents. |
+| [[Starting a chapter]] | Who plays, and how it opens. |
+| [[Chapter view]] | Where a chapter is played. |
+| [[Cast Chat]] | How the chat looks there: each speaker's lines with their picture and colours, drawn live. |
+| [[Finished chapters]] | A finished chapter opens to read, and nothing can change it. |
+| [[Make this chat a chapter]] | Copies the chat open in SillyTavern into a new chapter. |
+| [[Workshop]] | The Characters tab: every character, shared by every world. |
+| [[Import from DES]] | Copies Workshop characters over from DES, once. |
+| [[Lorebooks tab]] | Every lorebook on one screen, in three panels. |
+| [[Import from SillyTavern]] | Copies SillyTavern's lorebooks over. |
+| [[Settings]] | Accent colour, replies when the phone locks, screen awake, the D button. |
+
+## How it works
+
+Under the hood, for when you want to know why something behaves the way it does.
+
+- Saving: [[Storage]], [[Ids, not names]], [[Worlds model]], [[Character library]], [[Stats]], [[Voices]], [[Lorebook library]]
+- Playing: [[Stage card]], [[Playing a chapter]], [[Prompt registry]], [[Speaker marks]], [[Lorebook layers]], [[How lore reaches a reply]], [[Parts inside a chapter]]
+- Inside SillyTavern: [[SillyTavern bridge]], [[Full-screen shell]], [[How screens are built]]
+- The phone: [[Replies when the phone locks]], [[Server plugin]], [[Server plugin setup]], [[Reply pickup]], [[Screen awake]]
+- The look: [[Theme and accent]], [[World spheres]], [[Campaign symbols]]
+- Checking the work: [[Tests]], [[Picture tool]]
+
+## Decisions
+
+- [[Decision log]]: what you decided, when, in your own words.
+- [[Waiting on Dazia]]: choices Claude made that you have not said yes or no to.
+- [[Known gaps]]: what does not work yet, or works only so far.
+- [[Not tried for real yet]]: what has only been tested in the workshop, never on your own phone.
+- [[Coming next]]: what is being built or planned and is not on main.
+- [[Left behind from DES]]: what DWE does not bring over, on purpose.
+
+## Reference
+
+- [[File map]]: every file in the repository and the page that explains it.
+- [[Saved files]]: every file DWE writes on your computer.
+- [[Settings keys]]: every setting DWE keeps.
+- [[Routes]]: every screen's address inside the app.
+- [[Limits]]: how long a name can be, how many of each thing.
+- [[Pull requests]]: what each pull request added.
+
+## About this vault
+
+- [[How to use this vault]]: opening it in Obsidian, and where to put your own notes.
+- [[Keeping this vault current]]: the rule that every change to DWE updates its page here.

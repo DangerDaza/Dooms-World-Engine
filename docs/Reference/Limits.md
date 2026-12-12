@@ -1,0 +1,109 @@
+---
+tags:
+  - dwe/reference
+status: on main
+updated: 2026-12-12
+---
+# Limits
+
+How long things can be and how many of each there can be. Anything longer is cut when it is saved; anything beyond the count is dropped.
+
+## Why there are limits at all
+
+Every file DWE reads is checked and tidied as it is loaded, and anything malformed is dropped. A limit on each field is part of that check: it means a damaged or hand-edited file can never make a screen crawl or a prompt overflow. The limits are set well above what play needs. If one gets in your way, say so; they are single numbers in the code.
+
+## Worlds, campaigns, stories, chapters
+
+| What | Limit |
+| --- | --- |
+| A name or a chapter's title | 80 characters |
+| A description ("about") | 2,000 characters |
+| A chapter's one-line summary | 200 characters |
+| A saved opening | 6,000 characters |
+| Players in one chapter | 8 |
+| Lorebooks attached to one world, campaign, story or character | 60 |
+| Open chapters in a campaign | 1 |
+| The start of a description shown on a campaign's card | 280 characters |
+
+See [[Worlds model]] and [[Chapter list]].
+
+## Characters
+
+| What | Limit |
+| --- | --- |
+| Description | 8,000 characters |
+| Appearance | 2,000 characters |
+| How they speak | 3,000 characters |
+| Other names | 12 |
+| Mood pictures | 60, from a list of 28 named moods plus your own |
+| A portrait's longer side | 1,024 pixels (a bigger picture is made smaller) |
+| A note on a voice | 300 characters |
+| Stock voices to pick from | 30 |
+
+See [[Character library]] and [[Voices]].
+
+## Stats
+
+| What | Limit |
+| --- | --- |
+| A score | 1 to 30, starting at 10 |
+| Attributes in the stat list | 20 |
+| Skills in the stat list | 24 |
+
+See [[Stats]].
+
+## Lorebooks
+
+| What | Limit |
+| --- | --- |
+| Entries in one book | 3,000 |
+| An entry's text | 40,000 characters |
+| An entry's title | 160 characters |
+| Keywords on an entry | 60, each up to 200 characters |
+| A book's description | 2,000 characters |
+| Entries drawn in a book's list before it asks you to narrow the search | 200 |
+
+A new entry starts at order 100 and depth 4, the same starting values SillyTavern uses. See [[Lorebook library]].
+
+## The chapter view
+
+| What | Number |
+| --- | --- |
+| Messages drawn when a chapter opens, and with each "Show earlier" | 30 |
+| Messages drawn before the oldest are let go | 150, down to 60 |
+| Messages of a finished chapter shown at a time | 40 |
+| Your message | 20,000 characters |
+| How often "last played" is written | At most every 2 minutes |
+
+See [[Chapter view]] and [[Finished chapters]].
+
+## Saving
+
+| What | Number |
+| --- | --- |
+| A lorebook entry is written after you stop typing for | 0.6 seconds |
+| The import from DES saves its progress every | 5 characters |
+
+See [[Lorebooks tab]] and [[Import from DES]].
+
+## Replies when the phone locks
+
+| What | Limit |
+| --- | --- |
+| A finished reply waits to be collected for | 12 hours |
+| A reply that failed or was stopped waits for | 10 minutes |
+| A reply still running is stopped after | 1 hour |
+| The size of one kept reply | 32 MB |
+| Replies kept for one person at once | 12 |
+| The screen is held awake for one reply for at most | 10 minutes |
+
+See [[Server plugin]] and [[Screen awake]].
+
+## Ids
+
+An id is a short prefix that says what the thing is, then 10 letters and digits. See [[Ids, not names]].
+
+## Related
+
+- [[Worlds model]]
+- [[Saved files]]

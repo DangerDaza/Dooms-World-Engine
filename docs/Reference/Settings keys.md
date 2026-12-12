@@ -1,0 +1,51 @@
+---
+tags:
+  - dwe/reference
+status: on main
+updated: 2026-12-12
+---
+# Settings keys
+
+What DWE keeps in SillyTavern's extension settings, and in the browser. The Settings screen itself is on [[Settings]].
+
+## In SillyTavern's settings
+
+All under one name, `doomsWorldEngine`, in SillyTavern's extension settings. SillyTavern saves these with its own settings, so they follow you to every device that reaches the same SillyTavern.
+
+| Key | What it holds | Values | Set from | Page |
+| --- | --- | --- | --- | --- |
+| `v` | The version of this layout. | `1` | DWE itself | [[Storage]] |
+| `worlds` | The short list of worlds. One line each: id, name, when it was last changed, how many campaigns, stories and chapters it holds, and its look (`type`, `colours`, `seed`). Enough to draw the Worlds screen without opening a world's file. | A list | Making, changing or deleting a world | [[Storage]], [[World spheres]] |
+| `marking` | How the narrator is asked to mark who is speaking. | `names` (the start) or `colours` | The chapter's ⋯ options | [[Speaker marks]] |
+| `look` | How Cast Chat lays out a message. | `rows` (the start) or `cards` | The chapter's ⋯ options | [[Cast Chat]] |
+| `accent` | The accent colour. | `gold` (the start), `crimson` or `violet` | Settings | [[Theme and accent]] |
+| `replies` | Two switches: `keep` (replies keep going when the page goes away) and `awake` (the screen stays on while a reply is written). | Both on at the start | Settings | [[Replies when the phone locks]], [[Screen awake]] |
+| `dButton` | One switch: `hidden`. | Shown at the start | Settings | [[D button]] |
+| `nameBefore` | The name SillyTavern had for you before a chapter put the player's name in its place, so it can be put back. | A name, or empty | DWE itself, on entering and leaving a chapter | [[Playing a chapter]] |
+
+That is the whole of it. Worlds, characters and lorebooks are **not** in the settings; they are files. See [[Saved files]].
+
+## In the browser
+
+Each browser keeps these for itself. They are not shared between a phone and a desk, on purpose.
+
+| Key | Kept until | What it holds | Page |
+| --- | --- | --- | --- |
+| `dwe-d-place` | You clear the browser's data | Which edge the D button is on and how far down. | [[D button]] |
+| `dwe-browser` | You clear the browser's data | A made-up name for this browser. | [[Reply pickup]] |
+| `dwe-tab` | The tab is closed | A made-up name for this tab. | [[Reply pickup]] |
+
+## Why so little is kept here
+
+DES kept its worlds inside the extension's settings, which grew without end and had to be swapped about. DWE keeps only a short list and a handful of switches there, so the settings stay small and load at once. See [[Why it was rebuilt]].
+
+## Rules to keep
+
+- A new setting gets a section on the Settings screen and a line on this page.
+- Anything that grows (a list of things you make) is a file, not a setting.
+- Something a phone and a desk would want different goes in the browser, not the settings.
+
+## Related
+
+- [[Settings]]
+- [[Saved files]]

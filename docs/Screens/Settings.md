@@ -1,0 +1,65 @@
+---
+tags:
+  - dwe/screen
+status: on main
+since: PR 4
+updated: 2026-12-12
+---
+# Settings
+
+The last tab. Four sections.
+
+![[settings-desktop.webp]]
+
+## What it does
+
+**Accent colour.** Gold, crimson or violet-blue: the colour of the main buttons and highlights. Each choice shows the colour it would give. It changes as soon as you pick one and is remembered. See [[Theme and accent]].
+
+**Replies when the phone locks.** Says, in words, where things stand:
+
+- **Working.** A reply carries on being written on the SillyTavern computer when the page goes away, and is waiting when you come back.
+- **Not set up yet.** With the steps to set it up, naming the exact folder and the exact command, and a **Copy** button for the command.
+- **The server part and this version don't match.** Run the setup again and restart SillyTavern.
+- **Installed, but it could not reach SillyTavern from the inside.** Replies are sent the usual way; it tries again with every reply.
+- **SillyTavern could not be asked.** Check the connection.
+- **Switched off.**
+
+With **Check again** and **Switch off / Switch on**. See [[Replies when the phone locks]] and [[Server plugin setup]].
+
+**Screen awake.** On: the screen stays awake while a reply is being written, so the phone does not lock itself halfway. Locking it by hand still works. If the browser does not allow it here, the section says why. See [[Screen awake]].
+
+**The D button.** Switch it off or on, and **Move it to the left/right edge**. See [[D button]].
+
+## Why it's there
+
+- Dazia asked for the phone-lock setup to be built into Settings if possible (11 Dec 2026). A button that does the setup is not possible, so Settings does the next best thing: it tells you exactly where to go and what to run. See [[Server plugin setup]].
+- Shown three accents, Dazia said: "Add an option for all 3 I won't know till I look at it." So all three are here to try.
+- Settings gets its own section for anything new that needs a switch.
+
+## How it works
+
+Each section asks its own part of DWE for what to show and tells it what was pressed. All of these choices are kept with SillyTavern's settings, under DWE's own key, except where the D button sits, which is kept in the browser because a phone and a desk want different spots. See [[Settings keys]].
+
+## Rules to keep
+
+- A new setting gets a section here.
+- The real-SillyTavern tests read the first status line on this screen as the phone-lock status. A section placed above it must not use the same status style.
+
+## Waiting on Dazia
+
+- Gold is the default accent. That was Claude's recommendation, not Dazia's pick. Which stays the default, and whether all three stay, is Dazia's to say after trying them.
+- Replies that keep going cover every SillyTavern chat, not only DWE chapters. Chosen because Dazia did not answer; the switch turns it off.
+
+## Known gaps
+
+- The two chapter options (Rows or Cards, and how speakers are marked) are in the chapter's ⋯ menu, not here.
+- A setting for how chats open is being built. See [[Coming next]].
+
+## Where it lives
+
+`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/dButton.js`.
+
+## Related
+
+- [[Settings keys]]
+- [[Theme and accent]]
