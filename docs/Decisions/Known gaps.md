@@ -81,6 +81,11 @@ See [[Replies when the phone locks]], [[Server plugin]] and [[Reply pickup]].
 - **Kept replies do not survive a restart of SillyTavern.**
 - **Restarting SillyTavern after the setup is a step you do by hand.** See [[Server plugin setup]].
 
+## Workshop
+
+- **The picture tiles can't be narrowed by world or by campaign yet.** That waits on a character's version per campaign. See [[Workshop]] and [[Coming next]].
+- **A picture whose file has gone missing shows as an empty box** on its tile, not the character's letter.
+
 ## Settings and look
 
 - **No theme picker, and only the one theme.** See [[Theme and accent]].

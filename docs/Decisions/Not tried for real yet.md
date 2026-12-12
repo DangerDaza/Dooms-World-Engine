@@ -35,6 +35,11 @@ This page is the list of what has only been tried in the workshop. When somethin
 - Swiping the row of spheres and the row of cards with a real finger.
 - How smooth the moving sphere is on a real phone. It was measured on a test page slowed down fourfold.
 
+**[[Workshop]]**
+
+- The picture tiles with a real library of hundreds of characters and their real portraits, on a real phone. They were measured with 428 made-up characters on a test page slowed down fourfold.
+- The find box with a phone's on-screen keyboard.
+
 **[[Chapter view]] and [[Cast Chat]]**
 
 - The iPhone keyboard: whether the message box stays above it and the chat stays in place.
