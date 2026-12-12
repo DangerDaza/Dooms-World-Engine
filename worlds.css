@@ -84,6 +84,7 @@
 .dwe-worlds-meta { color: var(--dwe-muted); }
 .dwe-worlds-tools { justify-content: center; }
 .dwe-worlds-panel > .dwe-add { margin-top: 26px; }
+.dwe-worlds-panel > .dwe-worlds-import { margin-top: 10px; }    /* bringing a world in from a file, under starting a new one */
 .dwe-world-form { margin-top: 6px; text-align: left; }
 .dwe-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .dwe-choice { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 12px 6px 10px; background: var(--dwe-raised); border: 1px solid var(--dwe-line-strong); border-radius: var(--dwe-radius-small); cursor: pointer; }

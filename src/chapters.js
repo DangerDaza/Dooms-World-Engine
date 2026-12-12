@@ -30,15 +30,19 @@ export function refOfMetadata(metadata) {
  * The chat file's lines: SillyTavern's header, then the opening as the
  * narrator's first message when there is one. `messages`, when given, are
  * put in place of the opening (a chat being made into a chapter: see
- * src/adoptChat.js, which hands them over already copied).
+ * src/adoptChat.js, which hands them over already copied). `metadata` is
+ * anything else the header's chat_metadata should hold (a chat brought in
+ * from a world's file keeps its author's note: src/worldFileImport.js);
+ * the chapter's own line always wins. `created` is when the chat was made,
+ * when that is not now.
  */
-export function chatLines({ userName, opening, ref, messages = null, now = new Date() }) {
+export function chatLines({ userName, opening, ref, messages = null, metadata = null, created = '', now = new Date() }) {
     const stamp = now.toISOString();
     const lines = [{
         user_name: userName,
         character_name: STAGE_NAME,
-        create_date: stamp,
-        chat_metadata: { [META_KEY]: ref },
+        create_date: created || stamp,
+        chat_metadata: { ...(metadata && typeof metadata === 'object' && !Array.isArray(metadata) ? metadata : {}), [META_KEY]: ref },
     }];
     if (Array.isArray(messages)) return lines.concat(messages);
     const text = String(opening || '').trim();

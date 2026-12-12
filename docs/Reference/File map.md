@@ -42,6 +42,17 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `campaigns.css` | The campaign cards' sheet. | [[Campaign cards]] |
 | `src/icons.js` | The 52 symbols a campaign's card can carry, drawn for this project. Plain. | [[Campaign symbols]] |
 
+## A world as one file
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/worldFile.js` | What a world's file is: its lines, which characters and lorebooks go with a world, reading a file a line at a time, and the plan that says what bringing one in would do. Plain. | [[World file]] |
+| `src/worldFileExport.js` | Writes a world's file: reads the world, the characters, the lorebooks, each chapter's chat and the pictures. Writes nothing of DWE's. | [[World file]] |
+| `src/worldFileImport.js` | Brings a file in: looks at what is here, then does what the plan says, in an order that leaves no half a world. | [[World file]] |
+| `src/worldFileScreens.js` | The Export screen's and the Import screen's markup. Plain. | [[Export and import a world]] |
+| `src/worldFileActions.js` | What those two screens' buttons do. | [[Export and import a world]] |
+| `world-file.css` | Those two screens' sheet. | [[Export and import a world]] |
+
 ## Chapters and play
 
 | File | What it holds | Page |
@@ -80,8 +91,11 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `src/personalityScreens.js` | The Personality tab's markup, and the Personalities section of Settings. Plain. | [[Personality tab]] |
 | `src/stats.js` | The stat list and a character's sheet of scores. Plain. | [[Stats]] |
 | `src/voices.js` | The list of voices and a character's voice. Plain. | [[Voices]] |
-| `src/characterScreens.js` | The Characters screens' markup: the list, a character's tabs, the stat list, the import. Plain. | [[Workshop]] |
-| `src/workshop.js` | What the Characters screens' buttons do. | [[Workshop]] |
+| `src/characterListScreens.js` | The Workshop's front screen: every character as a picture tile, the find box, and the choice of who is shown. Plain. | [[Workshop]] |
+| `src/characterListPage.js` | The only Characters file that touches the page: hides the tiles the find box leaves out, without a redraw. | [[Workshop]] |
+| `character-list.css` | The picture tiles' sheet. | [[Workshop]] |
+| `src/characterScreens.js` | The other Characters screens' markup: a character's tabs, the stat list, the import. Plain. | [[Workshop]] |
+| `src/workshop.js` | What the Characters screens' buttons do, and what is typed and chosen on the front screen while a character is looked at. | [[Workshop]] |
 | `src/images.js` | Turns a picked picture into a portrait of a sensible size. | [[Workshop]] |
 | `src/desImport.js`, `src/desImportRun.js` | The import of DES's Workshop characters: reading DES's data, and running the copy. Never writes DES. | [[Import from DES]] |
 
@@ -134,6 +148,7 @@ The tests themselves are the files in the `test` folder whose names end in `.tes
 | `test/support/measure.mjs` | Not a test: times the chapter view against SillyTavern's own chat screen. | [[Tests]] |
 | `test/support/shots.mjs` | Not a test: saves a picture of every screen. | [[Picture tool]] |
 | `test/support/vaultPictures.mjs` | Not a test: retakes this vault's pictures. | [[Picture tool]] |
+| `test/support/worldFileHome.mjs` | A whole home kept in memory (worlds, characters, lorebooks, chats, pictures) for the world file's tests. | [[World file]] |
 | `test/helpers/standInServer.mjs` | A stand-in for SillyTavern's server, with the plugin mounted, for the phone-lock tests. | [[Tests]] |
 | `test/helpers/modelStandIn.mjs` | A stand-in model that streams slowly and records what became of each request. | [[Tests]] |
 | `test/helpers/cuttableLine.mjs` | A connection that can be cut, the way a sleeping phone's is. | [[Tests]] |

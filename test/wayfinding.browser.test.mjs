@@ -109,6 +109,8 @@ const SCREENS = [
     ['Import from SillyTavern', { level: 'lore-import' }, 'Import from SillyTavern'],
     ['Settings', { level: 'settings' }, 'Settings'],
     ['Make this chat a chapter', { level: 'adopt-chat' }, 'Make this chat a chapter'],
+    ['Export a world', { level: 'world-export', ...W }, 'Export Night City'],
+    ['Import a world', { level: 'world-import' }, 'Import a world'],
     ['an ordinary chat in Cast Chat', { level: 'chat' }, 'Seraphina', (page) => ordinaryChat(page)],
     ['the prompt viewer', { level: 'prompt' }, 'Prompt viewer'],
 ];

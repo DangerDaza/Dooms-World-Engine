@@ -106,6 +106,24 @@ function lastPromptHome() {
     };
 }
 
+/** Hands a made file (a world's export) to the browser to save, and answers the address it is kept under until let go. */
+function fileSaver() {
+    return {
+        save(blob, name) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = name;
+            link.hidden = true;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            return url;
+        },
+        release(url) { URL.revokeObjectURL(url); },
+    };
+}
+
 /** A short passing notice, through SillyTavern's own toasts. */
 function say(text) {
     if (globalThis.toastr) globalThis.toastr.info(text, 'Dooms World Engine', { preventDuplicates: true });
@@ -213,6 +231,7 @@ jQuery(() => {
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
         settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, prompts, copy,
+        worldFiles: { disk, st, page: fileSaver() },
     });
     // After the app's own listener: a chat SillyTavern has just opened may come up straight in Cast Chat (src/opensIn.js).
     play.onChange((current, ref) => {

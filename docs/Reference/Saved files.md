@@ -10,7 +10,7 @@ Every file DWE writes, where it is, and what is in it. For why they are laid out
 
 ## In SillyTavern's user files
 
-All in one flat folder, all starting `dwe-`. This is everything DWE owns. Copy these and you have a backup.
+All in one flat folder, all starting `dwe-`. This is everything DWE owns. Copy these and you have a backup. For one world with everything it uses in a single file, see [[Export and import a world]].
 
 | File | One per | What is in it |
 | --- | --- | --- |
@@ -56,11 +56,22 @@ Kept by each browser for itself, not shared between a phone and a desk.
 | `dwe-browser` | A made-up name for this browser, so a reply it started can be found again. See [[Reply pickup]]. |
 | `dwe-tab` | The same for this one tab, forgotten when the tab closes. |
 
+## Where you choose
+
+Made only when you ask, and saved by your browser, not by DWE.
+
+| File | What is in it |
+| --- | --- |
+| `<the world's name>-<the day>.dweworld` | A whole world with its characters, their pictures, its lorebooks and its chapters' chats, as one text file. DWE keeps no copy of it. See [[World file]] and [[Export and import a world]]. |
+
+Bringing such a file in writes the ordinary files above: a world's file, characters, lorebooks, pictures, and a new chat for each chapter.
+
 ## What DWE never writes
 
 - SillyTavern's lorebook files, and which of its books are switched on.
 - DES's data. The import only reads it.
 - A chat that is not a chapter. [[Make this chat a chapter]] reads the open chat and writes a copy.
+- Anything of yours that a world's file would replace, unless you chose that and said yes when asked. A chat and a picture file are never written over at all. See [[Export and import a world]].
 - SillyTavern's `config.yaml` or `plugins` folder from the page. Only the setup file, run by hand, does that.
 
 ## What is left behind when you delete
@@ -68,6 +79,7 @@ Kept by each browser for itself, not shared between a phone and a desk.
 - Deleting a world or a story removes its records. The chapters' **chat files stay** in SillyTavern, under the stage card.
 - Deleting a character removes its pictures.
 - Deleting a lorebook takes it off everything it was attached to.
+- Putting a file's world in place of yours gives its chapters new chat files. The **earlier chat files stay** in SillyTavern, under the stage card.
 
 ## Related
 
