@@ -58,6 +58,17 @@ Told in the plan, not answered. See [[Export and import a world]] and [[World fi
 - **The chapter list stays on the story's screen.**
 - **The one-line summary is typed by you.** Nothing writes it.
 
+## Quests
+
+See [[Quests]].
+
+- **The narrator points quests out and you decide.** Asked on a card on 12 Dec 2026, with three choices: the narrator suggests and you decide (this is what was built), the narrator changes quests itself, or only you change them. Not answered yet.
+- **One main quest at most,** and the first quest of a story starts as the main one.
+- **Complete and Abandon do not ask first,** because Reopen undoes either. Delete asks.
+- **Cut to it makes the quest the main quest,** and your next message ends the cut.
+- **Quest ideas on request are not built.** DES could suggest quest hooks when asked. Announced as a second step; it waits on your word.
+- **The offers read the latest 20 messages,** and a story keeps at most 200 quests.
+
 ## Make this chat a chapter
 
 Asked in the plan, not answered. See [[Make this chat a chapter]].

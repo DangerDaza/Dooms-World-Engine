@@ -47,6 +47,7 @@ What you see and press, in the order you meet them.
 | [[Cast Chat]] | How the chat looks there: each speaker's lines with their picture and colours, drawn live. |
 | [[Items]] | What the characters you play carry: a pack each and a shared stash, kept up to date by the narrator. |
 | [[Finished chapters]] | A finished chapter opens to read, and nothing can change it. |
+| [[Quests]] | What a story's characters are working toward: on the story's screen and beside the chat, pointed out by the narrator, decided by you. |
 | [[Make this chat a chapter]] | Copies the chat open in SillyTavern into a new chapter. |
 | [[How chats open]] | Whether a chat comes up on SillyTavern's screen or straight in Cast Chat. |
 | [[Ordinary chats in Cast Chat]] | A SillyTavern chat that is not a chapter, shown in Cast Chat as it is. |

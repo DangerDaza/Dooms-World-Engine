@@ -46,7 +46,8 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 | --- | --- |
 | The present characters panel | The **Cast View**. Being built. |
 | Inventory | [[Items]], written fresh: a pack for each player character and a stash for the party, kept with the campaign. On main. |
-| Dice, quests | Being built, each written fresh. |
+| Dice | Being built, written fresh. |
+| Quests | Rebuilt fresh, and on main: see [[Quests]]. Quest ideas on request are not rebuilt yet. |
 | Canon memory | Being rebuilt, with relationships. |
 | A character's version per campaign | Being built. |
 | Relationships | To be overhauled. The old text is kept on imported characters. |

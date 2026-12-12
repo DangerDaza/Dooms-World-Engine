@@ -15,6 +15,7 @@ import { SAY_TAG, SAY_NAME, SAY_MOOD } from './speech.js';
 import { colorOf } from './cast.js';
 import { castText } from './castPrompt.js';
 import { itemRulesText, itemsCarriedText } from './itemPrompt.js';
+import { questsPrompt, questRulesPrompt, cutPrompt } from './quests.js';
 
 const lines = (...parts) => parts.filter(p => p && String(p).trim()).join('\n');
 
@@ -105,6 +106,27 @@ export const REGISTRY = Object.freeze([
         where: 'chat',
         depth: 1,
         build: (play) => itemsCarriedText(play),
+    },
+    {
+        key: 'dwe-quest-rules',
+        label: 'How a reply points out a quest',
+        where: 'prompt',
+        depth: 0,
+        build: ({ story }) => questRulesPrompt(story && story.quests),
+    },
+    {
+        key: 'dwe-quests',
+        label: 'The story\'s quests',
+        where: 'chat',
+        depth: 1,
+        build: ({ story }) => questsPrompt(story && story.quests),
+    },
+    {
+        key: 'dwe-quest-cut',
+        label: 'Cut to a quest',
+        where: 'chat',
+        depth: 0,
+        build: ({ story, chapter, players = [] }) => cutPrompt(story && story.quests, { chapterId: chapter && chapter.id, players: players.map(p => p.name) }),
     },
 ]);
 
