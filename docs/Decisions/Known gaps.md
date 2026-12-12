@@ -59,6 +59,7 @@ These are faults, not missing features.
 See [[Items]].
 
 - **Deleting a campaign leaves its items file behind.**
+- **A world saved as one file does not carry what is carried in its campaigns.** The packs stay on the computer they were played on. See [[Export and import a world]].
 - **A campaign's packs can only be looked at from inside a chapter.**
 - **Items cannot be dragged between boxes,** and the boxes cannot be put in an order of your own.
 - **What NPCs carry is not tracked.**

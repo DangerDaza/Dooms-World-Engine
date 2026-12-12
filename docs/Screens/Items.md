@@ -103,6 +103,7 @@ Three things are different from DES on purpose, each to leave one of its problem
 
 - Not tried in your own SillyTavern, on a real phone, or with a real model. Whether a real model writes the tag reliably is the first thing to find out. See [[Not tried for real yet]].
 - Deleting a campaign leaves its items file behind.
+- A world saved as one file does not carry what is carried in its campaigns yet. See [[Export and import a world]].
 - There is no way to look at a campaign's packs outside a chapter.
 - A finished chapter shows the small rows in its text, but has no pack button.
 - Items cannot be dragged between boxes, and the boxes cannot be put in an order of your own.
