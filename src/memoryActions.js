@@ -1,19 +1,17 @@
 /**
- * What memory's buttons do: the "Memory" section of Settings, the screen
- * that shows what the latest passes noted (to fix or delete), and a
- * character's Memory tab in the Workshop.
+ * What memory's buttons do on the app's own screens: the "Memory" section
+ * of Settings, and a character's Memory tab in the Workshop.
  *
  * The app (src/app.js) owns the screen and hands this a small `host`.
- * Passes themselves are src/memoryRun.js; this only shows them and
- * changes what they filed. Returns handlers that answer true when an
- * action was theirs.
+ * Passes themselves are src/memoryRun.js, and looking over what they
+ * noted is a panel of the chapter view (src/memoryTool.js). Returns
+ * handlers that answer true when an action was theirs.
  */
 
 import { displayName } from './model.js';
 import { withPart, addFacts, addBetween, setStanding, editFact, removeFact, removeRelation, isCharacterId, isScope } from './memory.js';
-import { MEMORY_REVIEW } from './memoryScreens.js';
 
-const BLANK = Object.freeze({ fixing: '', asking: '', error: '', saved: false });
+const BLANK = Object.freeze({ error: '', saved: false });
 const CANT_SAVE = 'That change could not be saved. Nothing was lost; check the connection to SillyTavern and try again.';
 
 /**
@@ -29,7 +27,7 @@ export function makeMemoryActions(host, { memory = null, memories = null, store 
     let tab = null;    // the Memory tab that is up: { id, memory, loading, failed, editing, asking, adding, campaigns, error }
 
     const onTab = (route) => route.level === 'character' && route.tab === 'memory';
-    const shows = (route) => route.level === 'settings' || route.level === MEMORY_REVIEW || onTab(route);
+    const shows = (route) => route.level === 'settings' || onTab(route);
     const settle = (patch = {}) => { if (tab) tab = { ...tab, editing: '', asking: '', adding: '', error: '', ...patch }; };
 
     /** Reads the character's memory for the tab; `quiet` when it is only being brought up to date. */
@@ -88,19 +86,9 @@ export function makeMemoryActions(host, { memory = null, memories = null, store 
     const yours = () => ({ by: 'you', src: {}, label: '' });
     const textOf = (form) => String(readForm(form).get('text') || '').trim();
 
-    /** Rewords or takes out one thing a pass filed (the review screen). */
-    async function review(run) {
-        let ok = false;
-        try { ok = await run(); } catch (err) { log.error('[Dooms World Engine] changing what memory noted failed', err); }
-        ui = ok ? { ...BLANK } : { ...BLANK, error: CANT_SAVE };
-        host.draw();
-    }
-
     return {
-        owns: (level) => level === MEMORY_REVIEW,
-
         /** What the screens show: null when there is no memory here (outside SillyTavern). */
-        state: () => (memory ? { view: memory.view(), passes: memory.passes(), here: memory.here(), ui, tab } : null),
+        state: () => (memory ? { view: memory.view(), ui, tab } : null),
 
         /** Called when any screen is opened: clears what was half done, and reads a character's memory when their Memory tab is the screen. */
         entered(route) {
@@ -113,7 +101,7 @@ export function makeMemoryActions(host, { memory = null, memories = null, store 
             if (!action.startsWith('mem-')) return false;
             const d = btn.dataset || {};
             switch (action) {
-                // Settings and the review screen
+                // Settings
                 case 'mem-toggle': if (memory) memory.set({ on: !memory.settings().on }); ui = { ...BLANK }; host.draw(); return true;
                 case 'mem-run':
                     if (memory) {
@@ -123,10 +111,6 @@ export function makeMemoryActions(host, { memory = null, memories = null, store 
                         }, (err) => log.error('[Dooms World Engine] memory could not be updated', err));
                     }
                     return true;
-                case 'mem-fix-open': ui = { ...BLANK, fixing: d.id || '' }; host.draw(); return true;
-                case 'mem-drop-ask': ui = { ...BLANK, asking: d.id || '' }; host.draw(); return true;
-                case 'mem-fix-cancel': case 'mem-drop-no': ui = { ...BLANK }; host.draw(); return true;
-                case 'mem-drop-yes': if (memory) review(() => memory.drop(d.id || '')); return true;
 
                 // A character's Memory tab
                 case 'mem-edit': settle({ editing: d.key || '' }); host.draw(); return true;
@@ -158,14 +142,6 @@ export function makeMemoryActions(host, { memory = null, memories = null, store 
                     memory.set({ every: Number(data.get('every')), read: Number(data.get('read')) });
                     ui = { ...BLANK, saved: true };
                     host.draw();
-                    return true;
-                }
-                case 'mem-fix-save': {
-                    const text = textOf(form);
-                    if (!memory || !text) return true;
-                    const at = (memory.passes() || []).flatMap(p => p.items).find(i => i.id === d.id);
-                    if (at && at.text === text) { ui = { ...BLANK }; host.draw(); return true; }    // nothing was changed
-                    review(() => memory.fix(d.id || '', text));
                     return true;
                 }
                 case 'mem-fact-save': { const text = textOf(form); if (text) changePart(scope, (p) => editFact(p, d.id || '', text)); return true; }

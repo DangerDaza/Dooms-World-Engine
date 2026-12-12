@@ -410,18 +410,20 @@ export function makeMemory({
         drop: (itemId) => review(itemId, null),
 
         /**
-         * Before a prompt is built: reads the memory of everyone in the
-         * scene and of the player characters, so the prompts can tell it
-         * (src/memoryPrompt.js). Sets play.memory, a Map from a character's
-         * id to their part of memory for this chapter.
+         * The memory of everyone a prompt may tell about, read before the
+         * prompts are written (a prompt entry can't read files): a Map from
+         * a character's id to their part of memory for this chapter's
+         * campaign, for the chapter's players and whoever is in the scene.
+         * It goes on the chapter in play as `memory` (`play.addPart`), where
+         * src/memoryPrompt.js reads it. Never throws.
          */
-        async prepare(play) {
-            if (!play) return;
-            const scope = memoryScopeOf(play);
-            const scene = [...(play.players || []), ...(play.scene || []).filter(c => !(play.players || []).some(p => p.id === c.id))];
+        async inScene(play) {
             const out = new Map();
-            for (const c of scene) out.set(c.id, await partFor(c, scope));
-            play.memory = out;
+            if (!play) return out;
+            const scope = memoryScopeOf(play);
+            const players = play.players || [];
+            for (const c of [...players, ...(play.scene || []).filter(x => !players.some(p => p.id === x.id))]) out.set(c.id, await partFor(c, scope));
+            return out;
         },
     };
 }

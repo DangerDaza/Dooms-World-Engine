@@ -11,7 +11,6 @@
  *      | { level: 'story', worldId, campaignId, storyId }                (its chapter list: src/chapterListScreens.js)
  *      | the Characters routes (src/characterScreens.js) and the Lorebooks routes (src/lorebookScreens.js)
  *      | { level: 'settings' }
- *      | { level: 'memory-review', worldId, campaignId, storyId, chapterId }    (what memory noted in a chapter: src/memoryScreens.js)
  * ui:    { adding: boolean, renaming: id|'', confirming: id|'', error: '' }
  */
 
@@ -26,7 +25,6 @@ import { renderSettings } from './settingsScreens.js';
 import { renderCampaignCards, campaignFormOpen } from './campaignScreens.js';
 import { renderChapters, continueStrip } from './chapterListScreens.js';
 import { renderAdopt, ADOPT_LEVEL } from './adoptScreens.js';
-import { renderMemoryReview, MEMORY_REVIEW } from './memoryScreens.js';
 
 export { esc };
 
@@ -171,9 +169,5 @@ export function renderScreen(route, { worlds = [], world = null, library = null,
     if (route.level === 'campaign') return renderCampaign(world, campaign, u, lore, now);
     const story = findStory(campaign, route.storyId);
     if (!story) return renderCampaign(world, campaign, { ...u, error: 'That story is no longer in this campaign.' }, lore);
-    if (route.level === MEMORY_REVIEW) {
-        const chapter = story.chapters.find(c => c.id === route.chapterId) || null;
-        return renderMemoryReview(route, { world, campaign, story, chapter, number: chapter ? story.chapters.indexOf(chapter) + 1 : 0 }, memory || {}, { header, errorLine, crumbs: crumbList }, now);
-    }
     return renderStory(world, campaign, story, u, library, lore, now);
 }

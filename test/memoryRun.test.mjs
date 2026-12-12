@@ -420,7 +420,7 @@ test('before a reply, the memory of everyone in the scene is read, and each is t
     const t = await setup();
     await t.memory.afterReply();
     const play = { campaign: t.campaign, players: [t.jack], scene: [t.mara, t.jack] };
-    await t.memory.prepare(play);
+    play.memory = await t.memory.inScene(play);
     assert.deepEqual([...play.memory.keys()].sort(), [t.jack.id, t.mara.id].sort());
     assert.equal(castPart(t.mara, play), 'With Jack: Trusts him with her life. Jack took a blade meant for Mara.\nTheir past: Mara lost her left eye in the cellar fight.');
     assert.equal(castPart(t.jack, play), '', 'nothing is on record for Jack');
@@ -428,16 +428,16 @@ test('before a reply, the memory of everyone in the scene is read, and each is t
 
     // Renn walks in: Mara has nothing on him, and what she has on Jack is not told when Jack is not there.
     const alone = { campaign: t.campaign, players: [], scene: [t.mara, t.renn] };
-    await t.memory.prepare(alone);
+    alone.memory = await t.memory.inScene(alone);
     assert.equal(castPart(t.mara, alone), 'Their past: Mara lost her left eye in the cellar fight.');
 
     // Another campaign keeps its own history.
     const elsewhere = { campaign: { id: 'c_nightcity1' }, players: [t.jack], scene: [t.mara] };
-    await t.memory.prepare(elsewhere);
+    elsewhere.memory = await t.memory.inScene(elsewhere);
     assert.equal(castPart(t.mara, elsewhere), '');
 
     assert.equal(castPart(t.mara, null), '');
-    await t.memory.prepare(null);
+    assert.equal((await t.memory.inScene(null)).size, 0);
 
     // In the cast prompt it is one part of a character's block, under "relationships".
     assert.deepEqual([memoryPart.key, memoryPart.section, typeof memoryPart.rule], ['memory', 'relationships', 'string']);
@@ -453,7 +453,7 @@ test('the player characters\' own past is told in a prompt of its own, and never
     await t.memory.afterReply();
     const play = { campaign: t.campaign, players: [t.jack], scene: [t.mara] };
     assert.equal(playersPast(play), '', 'nothing until the memory has been read');
-    await t.memory.prepare(play);
+    play.memory = await t.memory.inScene(play);
     assert.equal(playersPast(play), 'What has happened to the player characters earlier in this campaign. Keep it true:\n- Jack: Jack lost two fingers to the Watch. Jack owns the Gilded Eel now.');
     assert.doesNotMatch(playersPast(play), /falling|lied/, 'how the player character stands with anyone is the player\'s to play');
     assert.equal(playersPast({ campaign: t.campaign, players: [], scene: [t.mara] }), '');
@@ -464,7 +464,7 @@ test('a character\'s memory that cannot be read tells nothing and stops nothing'
     const t = await setup();
     t.disk.files.set(memoryFileName(t.mara.id), 'broken');
     const play = { campaign: t.campaign, players: [t.jack], scene: [t.mara] };
-    await t.memory.prepare(play);
+    play.memory = await t.memory.inScene(play);
     assert.equal(castPart(t.mara, play), '');
 });
 

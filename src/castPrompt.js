@@ -33,6 +33,7 @@
  */
 
 import { pickQuotes, quoted, normalizeSending } from './personality.js';
+import { memoryPart } from './memoryPrompt.js';
 
 /** How many characters get a block in one reply: the most recently named ones. */
 export const CAST_MAX = 8;
@@ -61,7 +62,7 @@ const quotesPart = {
 };
 
 /** The parts of a character's block, in the order they are written. */
-export const CAST_PARTS = Object.freeze([personalityPart, quotesPart]);
+export const CAST_PARTS = Object.freeze([personalityPart, quotesPart, memoryPart]);    // memoryPart: how they stand with the others here, and their past (src/memoryPrompt.js)
 
 /** One character's pieces: the heading and each part that has something to say, or none at all. */
 export function characterPieces(character, play = null, parts = CAST_PARTS) {

@@ -2,25 +2,20 @@
  * Memory's screens, as HTML strings. Pure: data in, markup out.
  *
  *   memoryBlock            the "Memory" section of Settings: on or off, how often, "Update now"
- *   renderMemoryReview     what the latest passes noted in the open chapter, to fix or delete (route `memory-review`)
- *   renderCharacterMemory  a character's Memory tab in the Workshop: their past and how they stand with others, a part for each campaign
+ *   reviewHtml             what the latest passes noted in the open chapter, to fix or delete: the
+ *                          contents of the chapter view's Memory panel (src/memoryTool.js)
+ *   renderCharacterMemory  a character's Memory tab in the Workshop: their past and how they stand
+ *                          with others, a part for each campaign
  *
- * `state` is what src/memoryActions.js keeps:
- *   { view, passes, here, ui: { fixing, asking, error }, tab: { id, memory, loading, failed, editing, asking, adding, campaigns } }
- * Buttons carry data-action `mem-…`; src/memoryActions.js handles them.
+ * Buttons carry data-action `mem-…`: src/memoryActions.js handles those of
+ * Settings and the Memory tab, src/memoryTool.js those of the panel.
  */
 
 import { esc } from './html.js';
 import { plural, when } from './words.js';
-import { displayName } from './model.js';
 import { MAX_FACT, MAX_NOW, importedStanding } from './memory.js';
 import { MIN_EVERY, MAX_EVERY, MAX_READ } from './memoryPass.js';
 import { summaryOf } from './memoryRun.js';
-
-/** The route of the screen that shows what memory noted in a chapter. */
-export const MEMORY_REVIEW = 'memory-review';
-
-const routeAttr = (route) => esc(JSON.stringify(route));
 
 /** How long ago, to the minute for the first day. */
 export function ago(ms, now) {
@@ -57,19 +52,17 @@ export function statusLine(view, now = Date.now()) {
 /**
  * Settings' "Memory" section. Nothing when there is no memory here.
  * @param {object|null} state  src/memoryActions.js state(): its `view` is src/memoryRun.js view()
- *        ({ on, every, read, running, last, chapter, left }), and `here` the open chapter's ids, or null
+ *        ({ on, every, read, running, last, chapter, left })
  */
 export function memoryBlock(state, now = Date.now()) {
     const view = state && state.view;
     if (!view) return '';
     const ui = state.ui || {};
-    const here = state.here;
     const good = view.on && !(view.last && !view.last.ok);
-    const review = here ? `<button type="button" class="dwe-btn" data-action="go" data-route="${routeAttr({ level: MEMORY_REVIEW, ...here })}">Look over what it noted</button>` : '';
     const run = view.chapter ? `<button type="button" class="dwe-btn" data-action="mem-run"${view.running ? ' disabled' : ''}>${view.running ? 'Updating…' : 'Update now'}</button>` : '';
     return `<section class="dwe-setting dwe-mem-setting">
         <h2 class="dwe-h2">Memory</h2>
-        <p class="dwe-setting-about">While a chapter is played, the latest messages are read every so often and what they established is noted. The story's history and its facts go into the story's Canon lorebook. Lasting facts about your Workshop characters, and how they stand with each other, are kept with each character and told to the AI when they are in the scene. Each update is one extra request to your AI.</p>
+        <p class="dwe-setting-about">While a chapter is played, the latest messages are read every so often and what they established is noted. The story's history and its facts go into the story's Canon lorebook. Lasting facts about your Workshop characters, and how they stand with each other, are kept with each character and told to the AI when they are in the scene. Each update is one extra request to your AI. To look over what was noted, press the quill at the top of a chapter.</p>
         <p class="dwe-setting-status${good ? ' dwe-setting-good' : ''}" role="status">${esc(statusLine(view, now))}</p>
         ${ui.error ? `<p class="dwe-error" role="alert">${esc(ui.error)}</p>` : ''}
         <form class="dwe-mem-pace" data-action="mem-pace-save">
@@ -77,7 +70,7 @@ export function memoryBlock(state, now = Date.now()) {
             <label class="dwe-field"><span>and read the last</span><span class="dwe-mem-number"><input class="dwe-input" type="number" name="read" min="${MIN_EVERY}" max="${MAX_READ}" step="1" value="${view.read}" inputmode="numeric" required> messages</span></label>
             <button type="submit" class="dwe-btn">Save</button>${ui.saved ? '<span class="dwe-saved" role="status">Saved</span>' : ''}
         </form>
-        <div class="dwe-actions"><button type="button" class="dwe-btn" data-action="mem-toggle">${view.on ? 'Switch off' : 'Switch on'}</button>${run}${review}</div>
+        <div class="dwe-actions"><button type="button" class="dwe-btn" data-action="mem-toggle">${view.on ? 'Switch off' : 'Switch on'}</button>${run}</div>
     </section>`;
 }
 
@@ -129,58 +122,39 @@ function reviewItem(item, ui) {
 function reviewPass(pass, ui, now) {
     const groups = GROUPS.map(([id, label, where]) => {
         const items = pass.items.filter(i => groupOf(i) === id);
-        return items.length ? `<h3 class="dwe-mem-kind">${label}</h3><p class="dwe-item-meta dwe-mem-where">${where}</p><ul class="dwe-mem-items">${items.map(i => reviewItem(i, ui)).join('')}</ul>` : '';
+        return items.length ? `<h4 class="dwe-mem-kind">${label}</h4><p class="dwe-item-meta dwe-mem-where">${where}</p><ul class="dwe-mem-items">${items.map(i => reviewItem(i, ui)).join('')}</ul>` : '';
     }).join('');
     const read = pass.from && pass.to ? (pass.from === pass.to ? `Message ${pass.to}` : `Messages ${pass.from} to ${pass.to}`) : 'An update';
     return `<section class="dwe-mem-pass">
-        <h2 class="dwe-h2">${read}</h2>
+        <h3 class="dwe-h2">${read}</h3>
         <p class="dwe-item-meta dwe-mem-when">${esc([ago(pass.at, now), pass.byHand ? 'asked for with "Update now"' : ''].filter(Boolean).join(', '))}</p>
         ${groups}
     </section>`;
 }
 
 /**
- * The screen that shows what memory noted in a chapter, newest first.
- * @param {object} where  { world, campaign, story, chapter, number } of the route's chapter (chapter null when it is gone)
- * @param {object} state  src/memoryActions.js state()
- * @param {object} parts  { header, errorLine, crumbs } from src/screens.js
+ * What memory noted in the open chapter, the newest first: the contents of
+ * the chapter view's Memory panel.
+ * @param {object} state  { view, passes, ui }: src/memoryRun.js view() and passes(), and the panel's own
+ *        { fixing, asking, error }
  */
-export function renderMemoryReview(route, where, state, { header, errorLine, crumbs }, now = Date.now()) {
-    const { world, campaign, story, chapter, number } = where;
-    const storyRoute = { level: 'story', worldId: world.id, campaignId: campaign.id, storyId: story.id };
-    const chapterRoute = { ...storyRoute, level: 'chapter', chapterId: route.chapterId };
-    const title = chapter ? (chapter.title || `Chapter ${number || 1}`) : 'Chapter';
-    const trail = crumbs([
-        { label: 'Worlds', to: { level: 'worlds' } },
-        { label: displayName(world, 'Untitled world'), to: { level: 'world', worldId: world.id } },
-        { label: displayName(campaign, 'Untitled campaign'), to: { level: 'campaign', worldId: world.id, campaignId: campaign.id } },
-        { label: displayName(story, 'Untitled story'), to: storyRoute },
-        { label: title, to: chapter ? chapterRoute : storyRoute },
-        { label: 'Memory' },
-    ]);
-    const head = header('Memory', `What memory noted in "${title}", the newest first. Fix anything that is wrong, or delete it, before it is told to the AI again.`, trail);
+export function reviewHtml(state, now = Date.now()) {
     const ui = state.ui || {};
-    const error = errorLine({ error: ui.error || '' });
     const view = state.view;
-    const mine = !!state.here && state.here.chapterId === route.chapterId && state.here.worldId === route.worldId;
-    const back = `<button type="button" class="dwe-btn" data-action="go" data-route="${routeAttr(chapter ? chapterRoute : storyRoute)}">${chapter ? 'Back to the chapter' : 'Back to the story'}</button>`;
-    if (!chapter || !view || !mine || !state.passes) {
-        const why = !chapter ? 'That chapter is no longer in this story.'
-            : chapter.status !== 'open' ? 'This chapter is finished, so memory no longer reads it. What it noted while the chapter was played is in the story\'s Canon lorebook and on the characters\' Memory tabs.'
-                : 'This chapter is not the chat SillyTavern has open right now. Open the chapter, then come back here from its ⋯ menu.';
-        return `${head}<main class="dwe-body dwe-mem">${error}<p class="dwe-empty">${esc(why)}</p><div class="dwe-actions">${back}</div></main>`;
-    }
+    const error = ui.error ? `<p class="dwe-error" role="alert">${esc(ui.error)}</p>` : '';
+    if (!view || !state.passes) return `${error}<p class="dwe-empty">Memory reads the chapter that SillyTavern has open. Open this chapter again, then come back.</p>`;
     const book = state.passes.flatMap(p => p.items).find(i => i.book);
-    const lorebook = book ? `<button type="button" class="dwe-btn" data-action="go" data-route="${routeAttr({ level: 'lorebook', bookId: book.book })}">Open the Canon lorebook</button>` : '';
-    const top = `<section class="dwe-setting dwe-mem-status">
+    const lorebook = book ? `<button type="button" class="dwe-btn" data-action="go" data-route="${esc(JSON.stringify({ level: 'lorebook', bookId: book.book }))}">Open the Canon lorebook</button>` : '';
+    const top = `<section class="dwe-mem-status">
+        <p class="dwe-setting-about">What memory noted in this chapter, the newest first. Fix anything that is wrong, or delete it, before it is told to the AI again.</p>
         <p class="dwe-setting-status" role="status">${esc(statusLine(view, now))}</p>
-        <div class="dwe-actions"><button type="button" class="dwe-btn dwe-btn-main" data-action="mem-run"${view.running ? ' disabled' : ''}>${view.running ? 'Updating…' : 'Update now'}</button>${back}${lorebook}</div>
+        <div class="dwe-actions"><button type="button" class="dwe-btn dwe-btn-main" data-action="mem-run"${view.running ? ' disabled' : ''}>${view.running ? 'Updating…' : 'Update now'}</button>${lorebook}</div>
     </section>`;
     const passes = state.passes.length
         ? state.passes.map(p => reviewPass(p, ui, now)).join('')
         : '<p class="dwe-empty">Nothing has been noted in this chapter yet. "Update now" reads the latest messages at once.</p>';
-    const kept = state.passes.length ? '<p class="dwe-item-meta dwe-mem-foot">The latest eight updates are kept here to look over. Everything memory has noted stays in the story\'s Canon lorebook and on each character\'s Memory tab, where it can be changed at any time.</p>' : '';
-    return `${head}<main class="dwe-body dwe-mem">${error}${top}${passes}${kept}</main>`;
+    const kept = state.passes.length ? '<p class="dwe-item-meta dwe-mem-foot">The latest eight updates are kept here to look over. Everything memory has noted stays in the story\'s Canon lorebook and on each character\'s Memory tab in the Workshop, where it can be changed at any time.</p>' : '';
+    return `${error}${top}${passes}${kept}`;
 }
 
 // ─── A character's Memory tab ──────────────────────────────────────────────

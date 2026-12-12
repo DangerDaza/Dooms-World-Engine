@@ -21,6 +21,9 @@ import { makeAccent } from './src/accent.js';
 import { makeDButton } from './src/dButton.js';
 import { adoptable } from './src/adoptChat.js';
 import { makePersonalitySending } from './src/personality.js';
+import { makeMemoryStore } from './src/memoryStore.js';
+import { makeMemory } from './src/memoryRun.js';
+import { makeMemoryTool } from './src/memoryTool.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -92,9 +95,9 @@ function dPlaceHome() {
     };
 }
 
-/** A short passing notice, through SillyTavern's own toasts. */
-function say(text) {
-    if (globalThis.toastr) globalThis.toastr.info(text, 'Dooms World Engine', { preventDuplicates: true });
+/** A short passing notice, through SillyTavern's own toasts. With `onTap`, tapping the notice does that. */
+function say(text, onTap = null) {
+    if (globalThis.toastr) globalThis.toastr.info(text, 'Dooms World Engine', { preventDuplicates: true, ...(onTap ? { onclick: onTap } : {}) });
 }
 
 /** A small "Chapter" button over SillyTavern's chat while a chapter is open there: back to the chapter view. */
@@ -169,7 +172,29 @@ jQuery(() => {
     });
     const personality = makePersonalitySending({ prefs: settingsPart('personality') });
     const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome(), personality });
-    const chapter = makeChapterView({ st, play, look: lookHome() });
+
+    // Memory: every so many messages one request notes what the chapter established (src/memoryRun.js). The story's
+    // Canon lorebook is written through the app's own door to the lorebooks, so the Lorebooks tab and it never cross.
+    const memories = makeMemoryStore(disk);
+    const memory = makeMemory({
+        store, characters, memories, st,
+        books: { list: () => app.books.list(), load: (id) => app.books.load(id), add: (book) => app.books.add(book), alter: (id, change) => app.books.alter(id, change) },
+        prefs: settingsPart('memory'),
+        say: (text, review) => say(review ? `${text} Tap here to look it over.` : text, review ? () => lookOverMemory() : null),
+        worldChanged: (id) => app.worldChanged(id),
+    });
+    const memoryTool = makeMemoryTool({ memory });
+    /** Opens the open chapter with its Memory panel up. */
+    function lookOverMemory() {
+        const ref = st.currentRef();
+        if (!ref) return;
+        memoryTool.openSoon();
+        app.open();
+        app.go({ level: 'chapter', ...ref });
+    }
+    play.addPart(async (current) => ({ memory: await memory.inScene(current) }));    // what the people in the scene remember, for the prompts (src/memoryPrompt.js)
+
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [memoryTool] });
     let replies = null;
     let setup = null;
     try {
@@ -189,7 +214,7 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, personality }), openChat,
+        settings: makeSettings({ replies, setup, accent, dButton, personality }), openChat, memory, memories,
     });
     const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });
     st.onLoreEntriesLoaded((lists) => loreFeed.fill(lists));
@@ -198,6 +223,7 @@ jQuery(() => {
     st.onChatChanged(() => play.sync());
     st.onGenerationStarted((type) => play.beforeGeneration(type));
     st.onMessageSent(() => play.beforeGeneration());    // the player's new message is in the chat now: who it names is in the scene
+    st.onGeneration('ended', () => { memory.afterReply(); });    // not waited for: a memory pass must never hold a reply up
     play.sync();
     console.log('[Dooms World Engine] ready');
 });

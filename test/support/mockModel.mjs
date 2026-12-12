@@ -17,6 +17,11 @@ export async function makeMockModel({ delayMs = 10, chunk = 4 } = {}) {
         replies: [],            // what to answer next, first in first out
         fallback: 'Nothing stirs.',
         requests: [],           // every chat request's body
+        // A memory pass (src/memoryPass.js) asks the model too, a moment after a reply. It is answered and kept apart,
+        // so a test that scripts the narrator's replies and counts its requests is never crossed by one.
+        memoryReplies: [],      // what to answer the next memory pass
+        memoryFallback: '{}',   // nothing to note
+        memoryRequests: [],
         delayMs,
         chunk,
         open: 0,                // replies being streamed right now
@@ -28,8 +33,11 @@ export async function makeMockModel({ delayMs = 10, chunk = 4 } = {}) {
         if (req.method === 'GET' && req.url.endsWith('/models')) { json(res, { object: 'list', data: [{ id: 'mock', object: 'model' }] }); return; }
         if (req.method === 'POST' && req.url.endsWith('/chat/completions')) {
             const asked = JSON.parse(await body(req) || '{}');
-            state.requests.push(asked);
-            const text = state.replies.length ? state.replies.shift() : state.fallback;
+            const memory = (asked.messages || []).some(m => typeof m.content === 'string' && m.content.startsWith('You keep the records of an ongoing roleplay story'));
+            if (memory) state.memoryRequests.push(asked); else state.requests.push(asked);
+            const text = memory
+                ? (state.memoryReplies.length ? state.memoryReplies.shift() : state.memoryFallback)
+                : (state.replies.length ? state.replies.shift() : state.fallback);
             if (!asked.stream) { json(res, { choices: [{ index: 0, message: { role: 'assistant', content: text }, finish_reason: 'stop' }] }); return; }
             res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
             let closed = false;

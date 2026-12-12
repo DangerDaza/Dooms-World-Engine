@@ -14,6 +14,7 @@ import { EXPRESSION_LABELS } from './library.js';
 import { SAY_TAG, SAY_NAME, SAY_MOOD } from './speech.js';
 import { colorOf } from './cast.js';
 import { castText } from './castPrompt.js';
+import { playersPast } from './memoryPrompt.js';
 
 const lines = (...parts) => parts.filter(p => p && String(p).trim()).join('\n');
 
@@ -88,6 +89,15 @@ export const REGISTRY = Object.freeze([
         where: 'chat',
         depth: 4,
         build: (play) => castText(play),
+    },
+    {
+        // What has happened to the player characters earlier in this campaign (src/memoryPrompt.js). The cast entry above
+        // is about the characters the narrator voices; the players are not among them, so their past has this line of its own.
+        key: 'dwe-player-past',
+        label: 'The player characters\' past',
+        where: 'chat',
+        depth: 4,
+        build: (play) => playersPast(play),
     },
 ]);
 

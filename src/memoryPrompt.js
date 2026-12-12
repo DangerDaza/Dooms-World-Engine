@@ -21,7 +21,11 @@ import { emptyPart, tellOf } from './memory.js';
 /** How much of one player character's past a prompt carries, in characters. */
 export const PLAYER_PAST_BUDGET = 700;
 
-const partFor = (character, play) => (play && play.memory && typeof play.memory.get === 'function' && play.memory.get(character.id)) || emptyPart();
+/** A character's part of memory as `play.memory` holds it; an empty one when it was not read, or is not a part at all. */
+function partFor(character, play) {
+    const part = play && play.memory && typeof play.memory.get === 'function' ? play.memory.get(character.id) : null;
+    return part && Array.isArray(part.facts) && Array.isArray(part.relations) ? part : emptyPart();
+}
 
 /** Everyone a character in this chapter can be told about: its players, then whoever else is in the scene, each once. */
 function around(character, play) {
