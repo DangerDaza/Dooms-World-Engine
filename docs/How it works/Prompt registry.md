@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: step 2b
-changed: PR 23
+changed: PR 24
 updated: 2026-12-12
 ---
 # Prompt registry
