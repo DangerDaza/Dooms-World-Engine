@@ -31,6 +31,7 @@ import { renderChapters, continueStrip } from './chapterListScreens.js';
 import { renderAdopt, ADOPT_LEVEL } from './adoptScreens.js';
 import { renderPromptView, PROMPT_LEVEL } from './promptViewScreens.js';
 import { renderQuests } from './questScreens.js';
+import { renderIntros, renderNewStory, renderStoryIntro, storyFormOpen } from './openingScreens.js';
 import { renderWorldFile, WORLD_FILE_LEVELS } from './worldFileScreens.js';
 
 export { esc };
@@ -70,15 +71,6 @@ function header(title, sub, crumbHtml) {
         <div class="dwe-head-row">${BRAND}${crumbHtml}<button type="button" class="dwe-close" data-action="close" title="Back to the chat (Esc)" aria-label="Back to the chat">✕</button></div>
         <h1 class="dwe-title">${esc(title)}</h1>${sub ? `<p class="dwe-sub">${esc(sub)}</p>` : ''}
     </header>`;
-}
-
-function addRow(ui, kind) {
-    if (!ui.adding) return `<button type="button" class="dwe-add" data-action="add-open">+ New ${esc(kind)}</button>`;
-    return `<form class="dwe-add-form" data-action="add-save">
-        <input class="dwe-input" name="name" maxlength="80" placeholder="Name of the new ${esc(kind)}" autofocus required>
-        <button type="submit" class="dwe-btn dwe-btn-main">Create</button>
-        <button type="button" class="dwe-btn" data-action="add-cancel">Cancel</button>
-    </form>`;
 }
 
 /** One row of a list: open it, rename it, delete it (asked twice). */
@@ -129,14 +121,18 @@ export function renderWorld(world, ui, lore = null) {
         <main class="dwe-body">${campaignFormOpen(world, ui) ? '' : errorLine(ui)}${renderCampaignCards(world, ui)}<h2 class="dwe-h2">About this world</h2>${aboutBlock(world, ui, 'world')}${links(world, [], world, ui, lore)}</main>`;
 }
 
-export function renderCampaign(world, campaign, ui, lore = null, now = Date.now()) {
+/**
+ * A campaign's screen: its stories, the form that makes and starts a new one, and its Scene Zero intros, the ways
+ * a story in it can begin (src/openingScreens.js). `library` is the characters, for who can play a new story.
+ */
+export function renderCampaign(world, campaign, ui, lore = null, now = Date.now(), library = null) {
     const rows = campaign.stories.map(s => itemRow(s, ui, {
         name: displayName(s, 'Untitled story'),
         meta: plural(s.chapters.length, 'chapter'),
         open: { level: 'story', worldId: world.id, campaignId: campaign.id, storyId: s.id },
     }));
     return `${header(displayName(campaign, 'Untitled campaign'), 'A story keeps related chapters together, such as one character\'s run or one arc.', crumbs({}, world, campaign))}
-        <main class="dwe-body">${errorLine(ui)}${continueStrip(world, campaign, { now })}${aboutBlock(campaign, ui, 'campaign')}${links(world, [campaign.id], campaign, ui, lore)}<h2 class="dwe-h2">Stories</h2>${list(rows, 'No stories in this campaign yet.')}${addRow(ui, 'story')}</main>`;
+        <main class="dwe-body">${storyFormOpen(ui) ? '' : errorLine(ui)}${continueStrip(world, campaign, { now })}${aboutBlock(campaign, ui, 'campaign')}${links(world, [campaign.id], campaign, ui, lore)}<h2 class="dwe-h2">Stories</h2>${list(rows, 'No stories in this campaign yet.')}${renderNewStory(world, campaign, library, ui)}${renderIntros(campaign, ui)}</main>`;
 }
 
 /**
@@ -146,7 +142,7 @@ export function renderCampaign(world, campaign, ui, lore = null, now = Date.now(
  */
 export function renderStory(world, campaign, story, ui, library = null, lore = null, now = Date.now(), quests = null) {
     return `${header(displayName(story, 'Untitled story'), '', crumbs({}, world, campaign, story))}
-        <main class="dwe-body">${ui.starting ? '' : errorLine(ui)}${aboutBlock(story, ui, 'story')}${renderChapters(world, campaign, story, ui, library, { errorLine, now })}${quests ? renderQuests(story, quests, { now }) : ''}${links(world, [campaign.id, story.id], story, ui, lore)}</main>`;
+        <main class="dwe-body">${ui.starting ? '' : errorLine(ui)}${aboutBlock(story, ui, 'story')}${renderStoryIntro(campaign, story, ui)}${renderChapters(world, campaign, story, ui, library, { errorLine, now })}${quests ? renderQuests(story, quests, { now }) : ''}${links(world, [campaign.id, story.id], story, ui, lore)}</main>`;
 }
 
 /**
@@ -175,8 +171,8 @@ export function renderScreen(route, { worlds = [], world = null, library = null,
     if (route.level === 'world') return renderWorld(world, u, lore);
     const campaign = findCampaign(world, route.campaignId);
     if (!campaign) return renderWorld(world, { ...u, error: 'That campaign is no longer in this world.' }, lore);
-    if (route.level === 'campaign') return renderCampaign(world, campaign, u, lore, now);
+    if (route.level === 'campaign') return renderCampaign(world, campaign, u, lore, now, library);
     const story = findStory(campaign, route.storyId);
-    if (!story) return renderCampaign(world, campaign, { ...u, error: 'That story is no longer in this campaign.' }, lore);
+    if (!story) return renderCampaign(world, campaign, { ...u, error: 'That story is no longer in this campaign.' }, lore, now, library);
     return renderStory(world, campaign, story, u, library, lore, now, quests);
 }

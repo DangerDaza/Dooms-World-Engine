@@ -3,12 +3,14 @@
  * Talks to the store for worlds and to the shell for the full-screen view.
  */
 
-import { makeWorld, addCampaign, addStory, rename, remove, setAbout, findCampaign, locateChapter } from './model.js';
+import { makeWorld, addCampaign, addStory, rename, remove, setAbout, findCampaign, findStory, locateChapter } from './model.js';
 import { makeWorkshop } from './workshop.js';
 import { makeLorebookActions } from './lorebookActions.js';
 import { makeWorldsView } from './worldsView.js';
 import { makeCampaignActions } from './campaignActions.js';
 import { makeChapterListActions } from './chapterListActions.js';
+import { makeOpeningActions } from './openingActions.js';
+import { chosen, PICK } from './openings.js';
 import { makeAdoptActions } from './adoptActions.js';
 import { makeMemoryActions } from './memoryActions.js';
 import { makeVersionActions } from './versionActions.js';
@@ -246,6 +248,16 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         showUi(patch) { ui = { ...BLANK_UI, ...patch }; draw(); },
         change,
     }, { store, play, now, log });
+    // Scene Zero intros: a campaign's list of them, the new story form, a story's own (src/openingScreens.js).
+    const openings = makeOpeningActions({
+        world: () => world,
+        setWorld(next) { world = next; },
+        route: () => route,
+        showUi(patch) { ui = { ...BLANK_UI, ...patch }; draw(); },
+        change,
+        needLibrary: async () => !!library || loadLibrary(),
+        begin: (campaignId, start, form) => launch({ level: 'story', worldId: route.worldId, campaignId, storyId: '' }, start, form),
+    }, { store, now });
     const adopt = makeAdoptActions({ draw, go: (next) => go(next), close: () => leaveAdopt() }, { store, characters, play, openChat, log });
     const promptView = makePromptViewActions({ draw, go: (next) => go(next), route: () => route }, { pipe: prompts, copy, now, log });
     const memo = makeMemoryActions({ draw, route: () => route, isOpen: () => shell.isOpen(), typing: () => typing() }, { memory, memories, store, now, log });
@@ -333,9 +345,6 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
                 await store.save(made);
             } else if (route.level === 'world') {
                 world = await store.save(addCampaign(world, name, now()).world);
-            } else if (route.level === 'campaign') {
-                const r = addStory(world, route.campaignId, name, now());
-                if (r) world = await store.save(r.world);
             }
         });
     }
@@ -378,28 +387,50 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         const draft = {
             title: String(data.get('title') || '').trim(),
             players: data.getAll('players').map(String),
-            openingId: String(data.get('openingId') || 'new'),
+            openingId: String(data.get('openingId') || PICK.own),
             opening: String(data.get('opening') || ''),
             keepOpening: data.get('keepOpening') != null,
         };
-        const stay = (error) => { ui = { ...BLANK_UI, starting: true, draft, error }; draw(); };
-        if (!play) { stay('Chapters can only be started inside SillyTavern.'); return; }
-        if (!draft.players.length) { stay('Pick at least one player character.'); return; }
-        const reused = draft.openingId !== 'new' ? world.openings.find(o => o.id === draft.openingId) : null;
-        const from = storyOf(route);    // the story it is started in, whatever is pressed while it starts
+        const back = { starting: true, draft };
+        const campaign = findCampaign(world, route.campaignId);
+        const pick = chosen(campaign, findStory(campaign, route.storyId), draft);    // one of the campaign's intros, the story's own, or what was typed (src/openings.js)
+        if (pick.error) { ui = { ...BLANK_UI, ...back, error: pick.error }; draw(); return; }
+        await launch(storyOf(route), {
+            title: draft.title,
+            playerIds: draft.players,
+            opening: pick.opening ? pick.opening.text : '',
+            keepOpening: draft.openingId === PICK.own && draft.keepOpening,
+        }, back);
+    }
+
+    /**
+     * Starts a chapter and opens it in Cast Chat. `from` is the story's
+     * route. With `story` given ({ name, opening }), the story is made too,
+     * in the campaign `from` names, and is saved in the same step as its
+     * first chapter: a start that fails leaves no story behind. `form` is
+     * the screen's state while it starts, so the form stays up as typed.
+     */
+    async function launch(from, { title = '', playerIds, opening, keepOpening = false, openingTitle = '', story = null }, form) {
+        if (busy) return;
+        const stay = (error) => { ui = { ...BLANK_UI, ...form, error }; draw(); };
+        if (!play) { stay(story ? 'A story can only be started inside SillyTavern.' : 'Chapters can only be started inside SillyTavern.'); return; }
+        if (!playerIds.length) { stay('Pick at least one player character.'); return; }
         const mine = ++trip;
         busy = true;
-        ui = { ...BLANK_UI, starting: true, draft, busy: true };
+        ui = { ...BLANK_UI, ...form, busy: true };
         draw();
         let made = null;
         let its = null;    // the world with the new chapter in it
+        let at = from;     // the story it is started in, whatever is pressed while it starts
         try {
-            const r = await play.start(await latest(world), from.campaignId, from.storyId, {
-                title: draft.title,
-                playerIds: draft.players,
-                opening: reused ? reused.text : draft.opening,
-                keepOpening: !reused && draft.keepOpening,
-            });
+            let base = await latest(world);
+            if (story) {
+                const added = addStory(base, from.campaignId, story, now());
+                if (!added) throw new Error('That campaign is no longer there');
+                base = added.world;
+                at = { ...from, storyId: added.story.id };
+            }
+            const r = await play.start(base, at.campaignId, at.storyId, { title, playerIds, opening, keepOpening, openingTitle });
             its = r.world;
             made = r.chapter;
             await play.enter(its, made.id);
@@ -407,13 +438,16 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             if (mine !== trip) return;    // they went elsewhere while it started: the chapter is in its story's list, open
             world = its;
             ui = { ...BLANK_UI };
-            if (chapter) { route = { ...from, level: 'chapter', chapterId: made.id }; stale = false; reading = null; draw(); } else shell.hide();
+            if (chapter) { route = { ...at, level: 'chapter', chapterId: made.id }; stale = false; reading = null; draw(); } else shell.hide();
         } catch (err) {
             busy = false;
             log.error('[Dooms World Engine] starting a chapter failed', err);
             if (mine !== trip) return;
             if (its) world = its;
-            if (made) { ui = { ...BLANK_UI, error: 'The chapter was made, but its chat could not be opened. Tap it below to try again.' }; draw(); } else stay('The chapter could not be started. Nothing was saved; try again.');
+            if (!made) { stay(story ? 'The story could not be started. Nothing was saved; try again.' : 'The chapter could not be started. Nothing was saved; try again.'); return; }
+            if (story) { route = at; stale = false; reading = null; }    // the story was made with its chapter: its own screen is where the chapter is one tap away
+            ui = { ...BLANK_UI, error: 'The chapter was made, but its chat could not be opened. Tap it below to try again.' };
+            draw();
         }
     }
 
@@ -574,7 +608,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
             case 'start-open': openStart(); break;
             case 'chapter-enter': enterChapter(id); break;
-            default: if (!promptView.click(btn.dataset.action) && !(quests && quests.click(btn.dataset.action, btn)) && !adopt.click(btn.dataset.action) && !files.click(btn.dataset.action, btn) && !fromDes.click(btn.dataset.action) && !campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw, btn)) && !versions.click(btn.dataset.action, btn) && !workshop.click(btn.dataset.action, btn) && !memo.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
+            default: if (!promptView.click(btn.dataset.action) && !(quests && quests.click(btn.dataset.action, btn)) && !adopt.click(btn.dataset.action) && !files.click(btn.dataset.action, btn) && !fromDes.click(btn.dataset.action) && !campaigns.click(btn.dataset.action, btn) && !openings.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw, btn)) && !versions.click(btn.dataset.action, btn) && !workshop.click(btn.dataset.action, btn) && !memo.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
         }
     }
 
@@ -590,6 +624,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (files.submit(form.dataset.action, form)) return;
         if (fromDes.submit(form.dataset.action, form)) return;
         if (campaigns.submit(form.dataset.action, form)) return;
+        if (openings.submit(form.dataset.action, form, e.submitter)) return;
         if (chapterList.submit(form.dataset.action, form)) return;
         if (versions.submit(form.dataset.action, form)) return;
         if (workshop.submit(form.dataset.action, form)) return;
@@ -622,8 +657,9 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     }
 
     function onKey(e) {
+        if (e.key === 'Enter' && openings.enter(e.target)) { e.preventDefault(); return; }    // Enter in a new story's name box moves on; it never starts the story
         if (e.key === 'Escape' && quests && e.target.closest && e.target.closest('.dwe-quest-form')) { e.preventDefault(); quests.click('quest-cancel', e.target); return; }
-        if (e.key === 'Escape' && e.target.closest && e.target.closest('.dwe-add-form, .dwe-cform, .dwe-world-form')) {
+        if (e.key === 'Escape' && e.target.closest && e.target.closest('.dwe-add-form, .dwe-cform, .dwe-world-form, .dwe-intro-form')) {
             e.preventDefault();
             ui = { ...BLANK_UI };
             draw();

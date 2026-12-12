@@ -28,6 +28,8 @@
 
 import { esc } from './html.js';
 import { chapterName, displayName, openChapterOf } from './model.js';
+import { introPick } from './openingScreens.js';
+import { PICK } from './openings.js';
 
 const DAY = 86400000;
 
@@ -112,18 +114,17 @@ function chapterRow(chapter, number, { ui, library, now, canReopen }) {
  * ({ story, chapter, number } or null): starting a new one finishes it,
  * and the form says so.
  */
-function startForm(world, story, library, ui, opened, errorLine) {
+function startForm(campaign, story, library, ui, opened, errorLine) {
     if (!library) return '<p class="dwe-empty">Loading characters…</p>';
     const players = library.characters.filter(c => c.kind === 'player');
     if (!players.length) {
         return `<div class="dwe-start"><p class="dwe-empty">A chapter needs at least one player character. Make one in the Characters tab and set its kind to "Player character".</p>
             <div class="dwe-actions"><button type="button" class="dwe-btn dwe-btn-main" data-action="go" data-route="${routeAttr({ level: 'characters' })}">Go to Characters</button><button type="button" class="dwe-btn" data-action="start-cancel">Cancel</button></div></div>`;
     }
-    const d = { title: '', players: players.length === 1 ? [players[0].id] : [], openingId: 'new', opening: '', keepOpening: false, ...(ui.draft || {}) };
+    const first = !story.chapters.length && !!story.opening;    // a story that has not begun opens with its own intro, unless another is picked
+    const d = { title: '', players: players.length === 1 ? [players[0].id] : [], openingId: first ? PICK.story : PICK.own, opening: '', keepOpening: false, ...(ui.draft || {}) };
     const on = (yes) => (yes ? ' checked' : '');
     const pick = players.map(c => `<label class="dwe-check"><input type="checkbox" name="players" value="${esc(c.id)}"${on(d.players.includes(c.id))}> ${esc(c.name || 'Unnamed')}</label>`).join('');
-    const saved = world.openings.map(o => `<label class="dwe-check dwe-opening"><input type="radio" name="openingId" value="${esc(o.id)}"${on(d.openingId === o.id)}>
-        <span><strong>${esc(o.title || 'Saved opening')}</strong><span class="dwe-item-meta">${esc(o.text.slice(0, 140))}${o.text.length > 140 ? '…' : ''}</span></span></label>`).join('');
     const closes = opened
         ? `<p class="dwe-toc-note">This finishes "${esc(chapterName(opened.chapter, opened.number))}"${opened.story.id === story.id ? '' : ` in the story "${esc(displayName(opened.story, 'Untitled story'))}"`}, the chapter open now. It stays in its list to read.</p>`
         : '';
@@ -131,9 +132,7 @@ function startForm(world, story, library, ui, opened, errorLine) {
         <label class="dwe-field"><span>Chapter title</span><input class="dwe-input" name="title" maxlength="80" placeholder="Chapter ${story.chapters.length + 1}" value="${esc(d.title)}" autofocus></label>
         <fieldset class="dwe-fieldset"><legend>Who is playing</legend><div class="dwe-checks">${pick}</div></fieldset>
         <fieldset class="dwe-fieldset"><legend>Opening</legend>
-            ${saved ? `<div class="dwe-checks dwe-openings"><label class="dwe-check"><input type="radio" name="openingId" value="new"${on(d.openingId === 'new' || !world.openings.some(o => o.id === d.openingId))}> Write a new one</label>${saved}</div>` : '<input type="hidden" name="openingId" value="new">'}
-            <textarea class="dwe-input dwe-textarea" name="opening" maxlength="6000" rows="6" placeholder="How the chapter begins. The narrator's first message.">${esc(d.opening)}</textarea>
-            <label class="dwe-check"><input type="checkbox" name="keepOpening"${on(d.keepOpening)}> Save this opening to reuse in this world</label>
+            ${introPick(campaign, d, { story, offerStory: first, placeholder: 'How the chapter begins. The narrator\'s first message.' })}
             <p class="dwe-item-meta">An opening generator comes later.</p>
         </fieldset>
         <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main"${ui.busy ? ' disabled' : ''}>Start chapter</button><button type="button" class="dwe-btn" data-action="start-cancel">Cancel</button>
@@ -182,5 +181,5 @@ export function renderChapters(world, campaign, story, ui, library, { errorLine,
     const rows = story.chapters.map((ch, i) => chapterRow(ch, i + 1, { ui, library, now, canReopen: !opened }));
     const list = rows.length ? `<ol class="dwe-list dwe-toc">${rows.join('')}</ol>` : '<p class="dwe-empty">No chapters yet.</p>';
     return `<h2 class="dwe-h2">Chapters</h2>${continueStrip(world, campaign, { now, notIn: story.id })}${list}
-        ${ui.starting ? startForm(world, story, library, ui, opened, errorLine) : '<button type="button" class="dwe-add" data-action="start-open">+ Start chapter</button>'}`;
+        ${ui.starting ? startForm(campaign, story, library, ui, opened, errorLine) : '<button type="button" class="dwe-add" data-action="start-open">+ Start chapter</button>'}`;
 }

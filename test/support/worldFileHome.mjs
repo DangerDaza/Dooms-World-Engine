@@ -5,7 +5,8 @@
  */
 import { makeStore, makeLibraryStore, makeMemoryDisk } from '../../src/store.js';
 import { makeLorebookStore } from '../../src/lorebookStore.js';
-import { makeWorld, addCampaign, addStory, addChapter, setChapter, saveOpening, finishChapter } from '../../src/model.js';
+import { makeWorld, addCampaign, addStory, addChapter, setChapter, finishChapter } from '../../src/model.js';
+import { addOpening } from '../../src/openings.js';
 import { addCharacter, updateCharacter, setAttributes } from '../../src/library.js';
 import { makeBook, addEntry } from '../../src/lorebooks.js';
 import { setLinked } from '../../src/lorebookLinks.js';
@@ -103,7 +104,7 @@ export async function nightCity(h, { random = counter(7) } = {}) {
     const s1 = addStory(w, c.campaign.id, 'The long run', 32, random); w = s1.world;
     const s2 = addStory(w, c.campaign.id, 'Side jobs', 33, random); w = s2.world;
     w = setLinked(w, [], [cityBook.id], 34);
-    w = saveOpening(w, { title: 'Rain on glass', text: 'Rain runs down the glass.' }, 35, random).world;
+    w = addOpening(w, c.campaign.id, { title: 'Rain on glass', text: 'Rain runs down the glass.' }, 35, random).world;    // one of the campaign's Scene Zero intros
 
     const ch1 = addChapter(w, c.campaign.id, s1.story.id, { title: 'The drop', players: [jack.id] }, 40, random); w = ch1.world;
     const chat1 = chatFileName('The drop', ch1.chapter.id);

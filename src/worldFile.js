@@ -60,11 +60,12 @@ export function idsIn(value) {
     return new Set(JSON.stringify(value ?? null).match(ID_ANYWHERE) || []);
 }
 
-/** The ids a world owns: its own, and its campaigns', stories', chapters' and openings'. */
+/** The ids a world owns: its own, and its campaigns', their intros', its stories' and its chapters'. */
 export function worldIds(world) {
     const ids = new Set([world.id]);
     for (const c of world.campaigns) {
         ids.add(c.id);
+        for (const o of c.openings) ids.add(o.id);
         for (const s of c.stories) {
             ids.add(s.id);
             for (const ch of s.chapters) ids.add(ch.id);
@@ -100,8 +101,9 @@ export function textsOf(world) {
     const out = [world.about];
     for (const c of world.campaigns) {
         out.push(c.about);
+        for (const o of c.openings) out.push(o.text);
         for (const s of c.stories) {
-            out.push(s.about);
+            out.push(s.about, s.opening ? s.opening.text : '');
             for (const ch of s.chapters) out.push(ch.summary, ch.recap);
         }
     }
@@ -169,7 +171,7 @@ export function booksFor(world, characters, bookList) {
     return bookList.filter(b => wanted.has(b.id)).map(b => b.id);
 }
 
-/** The world with its chapters left out: its campaigns, stories, descriptions and saved openings only. */
+/** The world with its chapters left out: its campaigns with their intros, its stories and the descriptions only. */
 export function withoutChapters(world) {
     return { ...world, campaigns: world.campaigns.map(c => ({ ...c, stories: c.stories.map(s => ({ ...s, chapters: [] })) })) };
 }

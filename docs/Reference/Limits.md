@@ -19,13 +19,14 @@ Every file DWE reads is checked and tidied as it is loaded, and anything malform
 | A name or a chapter's title | 80 characters |
 | A description ("about") | 2,000 characters |
 | A chapter's one-line summary | 200 characters |
-| A saved opening | 6,000 characters |
+| An intro, or a chapter's opening | 6,000 characters |
+| Intros kept by one campaign | 40 |
 | Players in one chapter | 8 |
 | Lorebooks attached to one world, campaign, story or character | 60 |
 | Open chapters in a campaign | 1 |
 | The start of a description shown on a campaign's card | 280 characters |
 
-See [[Worlds model]] and [[Chapter list]].
+See [[Worlds model]], [[Chapter list]] and [[Scene Zero intros]].
 
 ## Quests
 

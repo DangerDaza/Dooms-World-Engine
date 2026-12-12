@@ -42,7 +42,7 @@ sequenceDiagram
 
 | | What happens |
 | --- | --- |
-| **Start** | Records the chapter, writes its chat with the opening, saves the opening if asked. See [[Starting a chapter]]. |
+| **Start** | Records the chapter, writes its chat with the opening (the players' names filled in where it says `{{user}}`), and keeps the opening in the campaign's intros if asked. See [[Starting a chapter]] and [[Scene Zero intros]]. |
 | **Enter** | Opens an open chapter's chat in SillyTavern. Refused for a finished one. |
 | **Read** | Fetches a finished chapter's messages from its file. The chat is not opened. See [[Finished chapters]]. |
 | **Close** | After a chapter is finished: if its chat is the one SillyTavern has open, closes it there. |

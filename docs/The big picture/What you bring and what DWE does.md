@@ -91,7 +91,7 @@ DWE holds the structure. What goes in it is yours:
 
 - a world, with a name and a kind, and as much description as you like;
 - a campaign in it, and a story in the campaign;
-- how each chapter opens, in your own words. An empty opening is fine: write the first message yourself, or send an empty one and let the narrator begin.
+- how a story begins, in your own words. A campaign keeps a list of intros to pick from when you start a story, in place of a character card's first message. You write them; nothing writes one for you yet. An empty start is fine too: write the first message yourself, or send an empty one and let the narrator begin. See [[Scene Zero intros]].
 
 And the choices are yours: when a chapter is finished, whether a quest the narrator points out is taken, and a chapter's one-line summary if you want one. See [[World, Campaign, Story, Chapter]].
 
@@ -209,7 +209,7 @@ These are not meant to be your job, and DWE does not cover them yet.
 | **Lorebooks switched on in SillyTavern** | Still apply in a chapter. DWE never touches that list, so it cannot switch them off for you. |
 | **The hidden Narrator card** | Nothing stops it being edited or deleted in SillyTavern. |
 | **Chats left behind** | Deleting a world or a story leaves its chapters' chat files in SillyTavern. |
-| **A chapter's summary, and its opening** | You type both. Nothing writes a summary, and the opening generator is not built. |
+| **A chapter's summary, and a story's intro** | You type both. Nothing writes a summary, and the opening generator is not built. A character card's intros are not copied in either: you paste them into a campaign's intros. |
 | **What the narrator knows about other characters** | A character's personality and quotes are told while they are in the scene. Their Identity description and their scores are not told yet. |
 | **Proof on real equipment** | Nothing has yet been confirmed in a player's own SillyTavern, on a real phone, through a real tunnel, or in Safari. |
 

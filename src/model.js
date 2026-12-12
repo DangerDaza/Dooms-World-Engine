@@ -89,6 +89,30 @@ export function normalizeCastKept(raw) {
     return { in: [...ins.values()].slice(-MAX_CAST_KEPT), out: [...out].slice(-MAX_CAST_KEPT * 4) };
 }
 
+export const MAX_OPENING = 6000;
+/** How many intros a campaign keeps. */
+export const MAX_OPENINGS = 40;
+
+/** One of a campaign's Scene Zero intros: a title and the text the narrator opens with. One without text is nothing. */
+export function normalizeOpening(raw) {
+    if (!isObj(raw) || !validId(raw.id, 'op')) return null;
+    const body = longText(raw.text, MAX_OPENING);
+    if (!body) return null;
+    return { id: raw.id, title: text(raw.title, MAX_NAME), text: body };
+}
+
+/**
+ * A story's own intro: { title, text, from }, or null for a story with none. It is a copy, so changing it never
+ * changes the campaign's list; `from` is the id of the campaign's intro it was copied from, '' for one written for
+ * this story alone.
+ */
+export function normalizeStoryOpening(raw) {
+    if (!isObj(raw)) return null;
+    const body = longText(raw.text, MAX_OPENING);
+    if (!body) return null;
+    return { title: text(raw.title, MAX_NAME), text: body, from: validId(raw.from, 'op') ? raw.from : '' };
+}
+
 export function normalizeChapter(raw) {
     if (!isObj(raw) || !validId(raw.id, 'ch')) return null;
     return {
@@ -129,6 +153,7 @@ export function normalizeStory(raw) {
         about: longText(raw.about, MAX_ABOUT),
         lorebooks: bookIds(raw.lorebooks),
         createdAt: time(raw.createdAt),
+        opening: normalizeStoryOpening(raw.opening),    // its Scene Zero intro: the story's own copy of how it begins, or null (src/openings.js)
         chapters: normalizeList(raw.chapters, normalizeChapter),
         quests: normalizeQuests(raw.quests),    // what its player characters are working toward, kept from chapter to chapter (src/quests.js)
         ...copied(raw.imported),    // the DES story it is a copy of, when it is one
@@ -144,19 +169,12 @@ export function normalizeCampaign(raw) {
         about: longText(raw.about, MAX_ABOUT),
         lorebooks: bookIds(raw.lorebooks),
         createdAt: time(raw.createdAt),
+        openings: normalizeList(raw.openings, normalizeOpening).slice(0, MAX_OPENINGS),    // its Scene Zero intros: the ways a story in it can begin (src/openings.js)
         stories: oneOpen(normalizeList(raw.stories, normalizeStory)),
         ...copied(raw.imported),    // the DES campaign it is a copy of, when it is one
     };
 }
 
-export const MAX_OPENING = 6000;
-
-export function normalizeOpening(raw) {
-    if (!isObj(raw) || !validId(raw.id, 'op')) return null;
-    const body = longText(raw.text, MAX_OPENING);
-    if (!body) return null;
-    return { id: raw.id, title: text(raw.title, MAX_NAME), text: body };
-}
 
 /** A number from an id, the same every time: what a world's shapes are drawn from until it is given a seed of its own. */
 export function seedOf(id) {
@@ -180,6 +198,17 @@ export function normalizeLook(raw, id) {
     };
 }
 
+/**
+ * Openings were the world's before they were a campaign's ("reusable in any chapter of this world"). A file from
+ * then hands each one to every campaign it has, which is where they were offered, and the world keeps none. A
+ * world with no campaign yet holds them until it has one. So `openings` on a world is only ever that leftover.
+ */
+function handedDown(campaigns, old) {
+    if (!old.length || !campaigns.length) return { campaigns, openings: old };
+    const withOld = (c) => ({ ...c, openings: [...c.openings, ...old.filter(o => !c.openings.some(x => x.id === o.id))].slice(0, MAX_OPENINGS) });
+    return { campaigns: campaigns.map(withOld), openings: [] };
+}
+
 export function normalizeWorld(raw) {
     if (!isObj(raw) || !validId(raw.id, 'w')) return null;
     return {
@@ -191,8 +220,7 @@ export function normalizeWorld(raw) {
         lorebooks: bookIds(raw.lorebooks),    // the books every chapter in this world uses
         createdAt: time(raw.createdAt),
         updatedAt: time(raw.updatedAt),
-        campaigns: normalizeList(raw.campaigns, normalizeCampaign),
-        openings: normalizeList(raw.openings, normalizeOpening),    // saved openings, reusable in any chapter of this world
+        ...handedDown(normalizeList(raw.campaigns, normalizeCampaign), normalizeList(raw.openings, normalizeOpening)),    // campaigns, and openings (below)
         ...copied(raw.imported),    // the DES world it is a copy of, when it is one
     };
 }
@@ -212,7 +240,8 @@ export function setLook(world, look, now = Date.now()) {
     return touch({ ...world, ...normalizeLook({ type: world.type, colours: world.colours, seed: world.seed, ...look }, world.id) }, now);
 }
 
-const touch = (world, now) => ({ ...world, updatedAt: now });
+/** The world as changed just now. */
+export const touch = (world, now) => ({ ...world, updatedAt: now });
 
 /** The world with a new campaign at the end; { world, campaign }. `fields` is its name, or { name, icon, about }. */
 export function addCampaign(world, fields, now = Date.now(), random = Math.random) {
@@ -234,10 +263,14 @@ export function setCampaign(world, campaignId, patch, now = Date.now()) {
     return touch({ ...world, campaigns: world.campaigns.map(c => (c.id === campaignId ? clean : c)) }, now);
 }
 
-/** The world with a new story at the end of a campaign; { world, story }, or null when the campaign isn't there. */
-export function addStory(world, campaignId, name, now = Date.now(), random = Math.random) {
+/**
+ * The world with a new story at the end of a campaign; { world, story }, or null when the campaign isn't there.
+ * `fields` is its name, or { name, opening }: the opening is the story's own intro (normalizeStoryOpening).
+ */
+export function addStory(world, campaignId, fields, now = Date.now(), random = Math.random) {
     if (!findCampaign(world, campaignId)) return null;
-    const story = normalizeStory({ id: newId('s', random), name, createdAt: now, chapters: [] });
+    const { name = '', opening = null } = isObj(fields) ? fields : { name: fields };
+    const story = normalizeStory({ id: newId('s', random), name, opening, createdAt: now, chapters: [] });
     const campaigns = world.campaigns.map(c => (c.id === campaignId ? { ...c, stories: [...c.stories, story] } : c));
     return { world: touch({ ...world, campaigns }, now), story };
 }
@@ -259,18 +292,6 @@ export function addChapter(world, campaignId, storyId, { title = '', players = [
         }),
     }));
     return { world: touch({ ...world, campaigns }, now), chapter };
-}
-
-/** The world with an opening saved for reuse; { world, opening }. An empty text saves nothing. */
-export function saveOpening(world, { title = '', text: body = '' }, now = Date.now(), random = Math.random) {
-    const opening = normalizeOpening({ id: newId('op', random), title, text: body });
-    if (!opening) return { world, opening: null };
-    return { world: touch({ ...world, openings: [...world.openings, opening] }, now), opening };
-}
-
-export function removeOpening(world, id, now = Date.now()) {
-    const openings = world.openings.filter(o => o.id !== id);
-    return openings.length === world.openings.length ? world : touch({ ...world, openings }, now);
 }
 
 /** Sets the description ("about") of [] the world, [campaignId] or [campaignId, storyId]. */

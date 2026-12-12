@@ -131,7 +131,8 @@ test('a world without its chapters keeps its campaigns, stories, descriptions an
     const bare = withoutChapters(w);
     assert.deepEqual(chaptersOf(bare), []);
     assert.equal(bare.campaigns[0].stories[0].name, 'The road');
-    assert.equal(bare.openings.length, 1);
+    assert.equal(bare.campaigns[0].openings.length, 1, 'an opening kept on the world, as older files have them, is the campaign\'s now');
+    assert.equal(bare.openings.length, 0);
     assert.equal(chaptersOf(w).length, 2, 'the world itself is not changed');
 });
 

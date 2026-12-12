@@ -84,7 +84,7 @@ export function contentsFor(look, options) {
         counts: {
             campaigns: look.world.campaigns.length,
             stories,
-            openings: look.world.openings.length,
+            openings: look.world.campaigns.reduce((n, c) => n + c.openings.length, 0) + look.world.openings.length,    // the campaigns' Scene Zero intros
             chapters: opt.chapters ? chaptersOf(look.world).length : 0,
             chats: opt.chapters ? look.chats.size : 0,
             messages: opt.chapters ? look.messages : 0,

@@ -172,8 +172,8 @@ test('chapter list: starting a chapter finishes the open one, which then cannot 
         // in the campaign's other story, the open chapter is one button away, and a chapter started there says what it finishes
         await page.click('.dwe-crumb:has-text("Escrow")');
         await page.click('text=+ New story');
-        await page.fill('form[data-action=add-save] input[name=name]', 'Mara');
-        await page.click('form[data-action=add-save] >> text=Create');
+        await page.fill('form[data-action=story-start] input[name=name]', 'Mara');
+        await page.click('form[data-action=story-start] button[value=only]');    // made, not started: the open chapter stays open
         await page.click('.dwe-item-open:has-text("Mara")');
         await page.waitForSelector('.dwe-toc-continue');
         assert.match(await rowText(page, '.dwe-toc-continue'), /Open in another story Owed Chapter 2 of "Jack".*Continue/);

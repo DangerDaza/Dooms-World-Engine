@@ -90,12 +90,9 @@ test('chapters, openings and descriptions', () => {
     assert.equal(ch.startedAt, 4, 'id and start time are kept');
     assert.equal(M.setChapter(w2, 'ch_nothere00', { chat: 'x' }, 6), w2);
 
-    const o = M.saveOpening(w2, { title: 'Rain', text: '  It rains.  ' }, 7, rnd);
-    assert.match(o.opening.id, /^op_/);
-    assert.equal(o.world.openings[0].text, 'It rains.');
-    assert.equal(M.saveOpening(w2, { text: '   ' }, 7, rnd).opening, null);
-    assert.equal(M.removeOpening(o.world, o.opening.id, 8).openings.length, 0);
-    assert.equal(M.normalizeWorld(JSON.parse(JSON.stringify(o.world))).openings.length, 1, 'openings survive a save');
+    // a campaign's intros and a story's own are src/openings.js: test/openings.test.mjs
+    assert.deepEqual(M.findCampaign(w2, a.campaign.id).openings, []);
+    assert.equal(M.findStory(M.findCampaign(w2, a.campaign.id), b.story.id).opening, null);
 
     const d = M.setAbout(w2, [a.campaign.id, b.story.id], 'About S', 9);
     assert.equal(M.findStory(M.findCampaign(d, a.campaign.id), b.story.id).about, 'About S');

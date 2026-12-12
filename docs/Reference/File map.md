@@ -30,7 +30,7 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 
 | File | What it holds | Page |
 | --- | --- | --- |
-| `src/model.js` | Worlds: World > Campaign > Story > Chapter, saved openings, ids. Plain. | [[Worlds model]] |
+| `src/model.js` | Worlds: World > Campaign > Story > Chapter, a campaign's intros and a story's own, ids. Plain. | [[Worlds model]] |
 | `src/store.js` | Files: worlds and their short list, the character library, and the disks they are written to. | [[Storage]] |
 | `src/worldScreens.js` | The Worlds screen's markup: the row, the panel under it, the form. Plain. | [[Worlds screen]] |
 | `src/worldsView.js` | The only file that touches the row of spheres: which is in the middle, arrows, keys, the wheel. | [[Worlds screen]] |
@@ -41,6 +41,10 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `src/campaignScreens.js`, `src/campaignActions.js` | A world's campaigns as cards, the form with its symbol picker, and what their buttons do. | [[Campaign cards]] |
 | `campaigns.css` | The campaign cards' sheet. | [[Campaign cards]] |
 | `src/icons.js` | The 52 symbols a campaign's card can carry, drawn for this project. Plain. | [[Campaign symbols]] |
+| `src/openings.js` | Scene Zero intros: a campaign's list (add, change, delete), a story's own copy, which intro a form picked, and filling in the players' names. Plain. | [[Scene Zero intros]] |
+| `src/openingScreens.js` | The intros' markup: the list on a campaign's screen, the new story form, a story's own intro, and the choice of an intro that the chapter start form shares. Plain. | [[Scene Zero intros]] |
+| `src/openingActions.js` | What those buttons and forms do: keeping the list, making a story, and handing a new story to the app to start. | [[Scene Zero intros]] |
+| `openings.css` | The intros' sheet: the choice of an intro, the list's rows, a story's own intro. | [[Scene Zero intros]] |
 
 ## A world as one file
 

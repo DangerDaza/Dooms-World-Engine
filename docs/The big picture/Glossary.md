@@ -32,6 +32,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Finished chapter** | A chapter that can only be read. | [[Finished chapters]] |
 | **History** | What has happened in a story, a sentence each, kept in always-on lorebook entries for each chapter. | [[Canon memory]] |
 | **In the scene** | Said of a character the narrator is voicing right now. For now: named in the last few messages. | [[Who is in the scene]] |
+| **Intro** | One way a story can begin: the narrator's first message, kept in a campaign's list. Also called a Scene Zero intro. It stands in place of a character card's intros. | [[Scene Zero intros]] |
 | **Items** | What the characters you play carry. DES called it the inventory. | [[Items]] |
 | **Kind** | What sort of place a world is: planet, city, realm, land or station. | [[World spheres]] |
 | **Layer** | Where a lorebook is attached: world, campaign, story or character. | [[Lorebook layers]] |
@@ -45,7 +46,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Note tag** | A small tag in a message meant for a part of the app, not for the reader. Never shown as text. | [[Parts inside a chapter]] |
 | **NPC** | A character the narrator plays. | [[Character library]] |
 | **Open chapter** | The one chapter in a campaign that is being played. | [[Chapter list]] |
-| **Opening** | The narrator's first message of a chapter. Can be saved to reuse. | [[Starting a chapter]] |
+| **Opening** | The narrator's first message of a chapter. One you write can be kept in the campaign's intros. | [[Starting a chapter]] |
 | **Ordinary chat** | A SillyTavern chat that is not a chapter. It can be shown in Cast Chat as it is. | [[Ordinary chats in Cast Chat]] |
 | **Pack** | One player character's items, as a grid of boxes. Kept for the whole campaign. | [[Items]] |
 | **Party stash** | The items the party shares. | [[Items]] |
@@ -60,6 +61,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Quote** | Something a character would say, kept to show the narrator their voice. | [[Personality tab]] |
 | **Relationship** | How one character stands with another now, and what has happened between them. Kept with the first, for each campaign. | [[Memory tab]] |
 | **Saving throw** | A roll to resist something done to a character. | [[Dice]] |
+| **Scene Zero** | How a story begins, before its first reply. On a story's screen, the story's own copy of the intro it began with. | [[Scene Zero intros]] |
 | **Seed** | A number that fixes the shapes of a world's sphere. | [[World spheres]] |
 | **Server part** | The server plugin, as the screens call it. | [[Server plugin]] |
 | **Share** | How much of the room in a prompt one kind of DWE's text may take, as a percentage. | [[Space limits]] |

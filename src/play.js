@@ -3,7 +3,8 @@
  * set up for the chapter that's open (its prompts and the player's name).
  */
 
-import { addChapter, setChapter, saveOpening, findCampaign, findStory, locateChapter, playedChapter } from './model.js';
+import { addChapter, setChapter, findCampaign, findStory, locateChapter, playedChapter } from './model.js';
+import { addOpening, fillNames } from './openings.js';
 import { findCharacter } from './library.js';
 import { chatFileName, chapterRef } from './chapters.js';
 import { normalizeMarking } from './speech.js';
@@ -214,9 +215,13 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
         },
 
         /**
-         * Starts a chapter: records it, writes its chat with the opening,
-         * and saves the opening for reuse when asked. Returns the saved world
-         * and the chapter.
+         * Starts a chapter: records it and writes its chat with the opening
+         * as the narrator's first message, `{{user}}` in it filled in with
+         * who plays. With `keepOpening`, the opening as it was written is
+         * added to the campaign's intros (src/openings.js). `world` is saved
+         * as it was handed over with the chapter in it, so a story that was
+         * made for this chapter and not saved yet is saved in the same step.
+         * Returns the saved world and the chapter.
          */
         async start(world, campaignId, storyId, { title, playerIds, opening, keepOpening = false, openingTitle = '' }) {
             const story = findStory(findCampaign(world, campaignId), storyId);
@@ -227,8 +232,9 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
             const made = addChapter(world, campaignId, storyId, { title, players: players.map(p => p.id) }, now());
             const fileName = chatFileName(title || `Chapter ${story.chapters.length + 1}`, made.chapter.id);
             let next = setChapter(made.world, made.chapter.id, { chat: fileName }, now());
-            if (keepOpening && String(opening || '').trim()) next = saveOpening(next, { title: openingTitle || title, text: opening }, now()).world;
-            await st.createChat({ fileName, userName: joinNames(players.map(p => p.name)), opening, ref: chapterRef(world.id, campaignId, storyId, made.chapter.id) });
+            if (keepOpening && String(opening || '').trim()) next = addOpening(next, campaignId, { title: openingTitle || title, text: opening }, now()).world;
+            const userName = joinNames(players.map(p => p.name));
+            await st.createChat({ fileName, userName, opening: fillNames(opening, userName), ref: chapterRef(world.id, campaignId, storyId, made.chapter.id) });
             const saved = await store.save(next);
             return { world: saved, chapter: locateChapter(saved, made.chapter.id).chapter };
         },

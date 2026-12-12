@@ -77,7 +77,7 @@ test('start records the chapter, writes its chat, and enter opens it; sync plays
     const t = await setup();
     const r = await t.play.start(t.w, t.cid, t.sid, { title: 'One', playerIds: [t.jack.id, t.eli.id, 'char_gone0000'], opening: 'It rains.', keepOpening: true });
     assert.deepEqual(r.chapter.players, [t.jack.id, t.eli.id]);
-    assert.equal(r.world.openings[0].text, 'It rains.');
+    assert.equal(r.world.campaigns.find(c => c.id === t.cid).openings[0].text, 'It rains.', 'kept among the campaign\'s intros');
     assert.deepEqual(t.calls[0], ['chat', r.chapter.chat, 'Jack and Eli', 'It rains.']);
     await assert.rejects(t.play.enter(r.world, r.chapter.id), /different chat/, 'a chat that isn\'t the chapter\'s is not entered');
     assert.deepEqual(t.calls[1], ['open', r.chapter.chat]);

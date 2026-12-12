@@ -1,0 +1,37 @@
+/* Scene Zero intros (src/openingScreens.js): a campaign's list of the ways a
+   story can begin, the form that makes a new story, and a story's own intro.
+   Most of what they are drawn with is the lists and forms every screen shares
+   (style.css); these are the few rules of their own. Every class starts with
+   dwe-intro, and no colour is named here: each is a --dwe-… variable from
+   theme.css. */
+
+/* The choice of an intro: the choices, then the box to write one in. With
+   intros to choose from, the box shows only while "write one" is the choice. */
+.dwe-intro-pick { display: grid; gap: 12px; min-width: 0; }
+.dwe-intro-own { display: grid; gap: 8px; min-width: 0; }
+.dwe-intro-own > p { margin: 0; }
+.dwe-intro-pick:has(input[type="radio"]) > .dwe-intro-own { display: none; }
+.dwe-intro-pick:has(input[type="radio"][value="new"]:checked) > .dwe-intro-own { display: grid; }
+
+/* A form's own heading, inside its card. */
+.dwe-intro-head { margin: 0; color: var(--dwe-text); font: inherit; font-size: 1.08em; font-weight: 600; }
+
+/* A campaign's list. A row is not a button: its buttons are at its end. */
+.dwe-intro-about { margin: 0 0 10px; max-width: 70ch; color: var(--dwe-muted); }
+.dwe-intros > .dwe-empty { padding: 0 0 10px; }
+.dwe-intros .dwe-intro-row { align-items: flex-start; padding: 10px 10px 10px 14px; }    /* two classes: this sheet comes before style.css's own rules, and would lose a tie with its list rows */
+.dwe-intro-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.dwe-intro-row-form { margin: 0; }
+.dwe-intro-row-form > .dwe-start { margin-top: 0; }
+
+/* A story's own intro. */
+.dwe-intro-name { margin: 0 0 6px; font-size: 1.06em; font-weight: 600; overflow-wrap: anywhere; }
+.dwe-intros .dwe-about-text { margin: 0 0 8px; }
+.dwe-intros .dwe-more { margin: 0 0 8px; }
+.dwe-intro-whole { margin: 0; max-width: 70ch; white-space: pre-wrap; line-height: 1.55; }
+.dwe-intro-tools { margin-top: 10px; }
+
+@media (max-width: 700px) {
+    .dwe-intros .dwe-intro-row { padding: 10px 10px 4px; gap: 8px; }
+    .dwe-intros .dwe-intro-row > .dwe-item-tools { margin: 0; }
+}
