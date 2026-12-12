@@ -61,7 +61,7 @@ test('a book gains, changes and loses entries, and survives a save', () => {
     assert.equal(B.entryLabel(book.entries[1]), 'It always rains.', 'no title or keywords: how its text starts');
     assert.deepEqual(B.searchEntries(book, 'ELD kingdom').map(e => e.title), ['The Eld']);
     assert.equal(B.searchEntries(book, '  ').length, 2);
-    assert.deepEqual(B.indexEntryOf(book), { id: book.id, name: 'Eld lore', entries: 2, always: 1, off: 1, from: '', updatedAt: 4 });
+    assert.deepEqual(B.indexEntryOf(book), { id: book.id, name: 'Eld lore', entries: 2, always: 1, off: 1, from: '', canonOf: '', updatedAt: 4 });
     assert.deepEqual(B.normalizeBook(JSON.parse(JSON.stringify(book))), book);
     const renamed = B.updateBook(book, { name: 'Eld', about: ' For the Eld campaigns. ' }, 5);
     assert.deepEqual([renamed.name, renamed.about, renamed.entries.length, renamed.id], ['Eld', 'For the Eld campaigns.', 2, book.id]);

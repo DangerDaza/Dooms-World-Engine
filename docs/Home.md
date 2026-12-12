@@ -52,6 +52,7 @@ What you see and press, in the order you meet them.
 | [[Cast View]] | Beside the chat: the scene as it stands, and a card for everyone in it. |
 | [[Dice]] | Checks and saving throws in a chapter: a die button by the message box, and rolls the narrator calls for. |
 | [[Items]] | What the characters you play carry: a pack each and a shared stash, kept up to date by the narrator. |
+| [[Memory panel]] | The quill at the top of a chapter: what memory just noted, to fix or delete. |
 | [[Finished chapters]] | A finished chapter opens to read, and nothing can change it. |
 | [[Quests]] | What a story's characters are working toward: on the story's screen and beside the chat, pointed out by the narrator, decided by you. |
 | [[Prompt viewer]] | What DWE added to the last prompt, kind by kind, and what it left out. |
@@ -61,17 +62,18 @@ What you see and press, in the order you meet them.
 | [[Workshop]] | The Characters tab: every character, shared by every world. |
 | [[Personality tab]] | How a character is and how they talk, kept in front of the narrator. |
 | [[Campaign versions]] | A character's own version for a campaign, and how a character belongs to one. |
+| [[Memory tab]] | What a character remembers and where they stand with others, a part for each campaign. |
 | [[Import from DES]] | Copies Workshop characters over from DES, once. |
 | [[Lorebooks tab]] | Every lorebook on one screen, in three panels. |
 | [[Import from SillyTavern]] | Copies SillyTavern's lorebooks over. |
-| [[Settings]] | Accent colour, how chats open, replies when the phone locks, screen awake, personalities, the scene tracker, items, dice, the D button, space in the prompt. |
+| [[Settings]] | Accent colour, how chats open, replies when the phone locks, screen awake, personalities, the scene tracker, items, dice, the D button, space in the prompt, memory. |
 
 ## How it works
 
 Under the hood, for when you want to know why something behaves the way it does.
 
 - Saving: [[Storage]], [[Ids, not names]], [[Worlds model]], [[Character library]], [[Stats]], [[Voices]], [[Lorebook library]], [[World file]]
-- Playing: [[Stage card]], [[Playing a chapter]], [[Prompt registry]], [[Space limits]], [[Who is in the scene]], [[Scene tracker]], [[Speaker marks]], [[Lorebook layers]], [[How lore reaches a reply]], [[Parts inside a chapter]], [[How a roll is kept]]
+- Playing: [[Stage card]], [[Playing a chapter]], [[Prompt registry]], [[Space limits]], [[Who is in the scene]], [[Scene tracker]], [[Canon memory]], [[Speaker marks]], [[Lorebook layers]], [[How lore reaches a reply]], [[Parts inside a chapter]], [[How a roll is kept]]
 - Inside SillyTavern: [[SillyTavern bridge]], [[Full-screen shell]], [[How screens are built]]
 - The phone: [[Replies when the phone locks]], [[Server plugin]], [[Server plugin setup]], [[Reply pickup]], [[Screen awake]]
 - The look: [[Theme and accent]], [[World spheres]], [[Campaign symbols]]

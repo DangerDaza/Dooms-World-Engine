@@ -55,6 +55,22 @@ Dooms World Engine decides how you find and enter a chat.
   Having a version is what puts a character in a campaign and its world;
   a campaign itself still needs no character. Import from DES brings
   DES's campaign versions over too, asking which campaign each belongs to.
+- Memory: while a chapter is played, one extra request goes out after
+  every 10 messages (to start with), reads the last 20, and notes what
+  they established. The story's history (a sentence for each thing that
+  happened, in always-on entries for each chapter) and its canon (an entry
+  for each person, place or thing the story has named) go into a **Canon
+  lorebook** made for the story and attached to it. Lasting facts about
+  Workshop characters, and how each stands with the others they have
+  dealt with, are kept with the character, apart for each campaign, and
+  the narrator is told them whenever the character is in the scene (of
+  the characters being played, only their past). The **quill** at the top
+  of a chapter lists what the last updates noted, where each line can be
+  fixed or deleted; a character's **Memory** tab shows everything they
+  carry and takes facts and relationships of your own. **Settings >
+  Memory** switches it off or changes the pace. The newest reply is not
+  read until you have answered it, so a reply you swipe away leaves
+  nothing behind. Each update is one extra request to your AI.
 - Step 2c: the chapter view and **Cast Chat**. A chapter is played in Dooms
   World Engine's own full-screen view, as Cast Chat: narration under the
   narrator's name, each spoken line with its speaker's picture, name and

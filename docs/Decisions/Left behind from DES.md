@@ -50,9 +50,9 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 | Inventory | [[Items]], written fresh: a pack for each player character and a stash for the party, kept with the campaign. On main. |
 | Dice | On main, written fresh: checks and saving throws. See [[Dice]]. Casting, talents and NPC tiers are not rebuilt. |
 | Quests | Rebuilt fresh, and on main: see [[Quests]]. Quest ideas on request are not rebuilt yet. |
-| Canon memory | Being rebuilt, with relationships. |
+| Canon memory (the rolling memory) | [[Canon memory]], rebuilt with relationships: history and canon in a lorebook for the story, facts and relationships with each character. On main. |
 | A character's version per campaign | Back, as [[Campaign versions]], with nothing swapped behind your back. On main. |
-| Relationships | To be overhauled. The old text is kept on imported characters. |
+| Relationships | Being overhauled. The first part is on main: memory tracks how characters stand with each other, on the [[Memory tab]]. The old text is kept on imported characters and stands in until memory or you write something newer. |
 | The scene opening generator | Planned. |
 | Reading aloud | Voices are stored. Nothing reads yet. |
 | Example lines on a character | Now quotes on the [[Personality tab]], and sent to the narrator. On main. |

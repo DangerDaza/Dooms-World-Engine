@@ -3,6 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 28
+changed: PR 31
 updated: 2026-12-12
 ---
 # Prompt viewer
@@ -32,8 +33,8 @@ Each time a reply is asked for in a chapter, DWE keeps a record of what it added
 | **Narrator rules** | The narrator's task, how to mark who is speaking, how to write the hidden scene block for the [[Scene tracker]], the word that someone was brought into the scene from the [[Cast View]], the line that explains the notes on the cast, how to record an item changing hands, how to point out a quest, and the cut to a quest when one is waiting. Always sent whole. |
 | **Setting and player characters** | The world, campaign and story with their descriptions, the chapter, and who the player characters are. |
 | **Personality** | Each character in the scene: their name, their personality, their quotes. |
-| **Relationships** | What each character in the scene has lived through, and how they stand with the others. Empty until Canon memory is on main. |
-| **Canon** | Entries from the story's canon lorebook. Empty until Canon memory is on main. |
+| **Relationships** | What each character in the scene has lived through, and how they stand with the others, and the past of the characters you play. Filled by memory. See [[Canon memory]]. |
+| **Canon** | Entries from the story's Canon lorebook, which memory writes: the history of each chapter, and the facts whose names came up. See [[Canon memory]]. |
 | **Lorebooks** | The entries SillyTavern picked from the chapter's lorebooks, each with its book's name. |
 | **Items and quests** | What the player characters carry now, and the story's quests. See [[Items]] and [[Quests]]. |
 | **Everything else** | Anything another part of DWE adds without saying what kind it is. |
@@ -53,7 +54,7 @@ While the viewer is up and a new reply is asked for, it shows the new record at 
 > [!quote] Offered to Dazia on 12 Dec 2026, and approved the same day ("All of those except four are good to go")
 > "a panel that shows exactly what DWE added to the last prompt (canon, relationships, personality, lorebooks). With this much being injected, it's the fastest way to see why a character acted off."
 
-DWE now tells the narrator a great deal: the setting, the cast, lorebooks, and soon canon and relationships. When a character acts oddly, the first question is "what was the AI actually told?" In DES nobody could answer that. Here it is one tap away, and it is the truth: the viewer does not rebuild the text for show, it keeps the very plan that was written to SillyTavern.
+DWE now tells the narrator a great deal: the setting, the cast, lorebooks, canon and relationships. When a character acts oddly, the first question is "what was the AI actually told?" In DES nobody could answer that. Here it is one tap away, and it is the truth: the viewer does not rebuild the text for show, it keeps the very plan that was written to SillyTavern.
 
 It is also how you see the space limits at work. See [[Space limits]].
 
@@ -83,7 +84,7 @@ Claude's choices, told to Dazia in the plan and not confirmed:
 
 ## Known gaps
 
-- Background requests (the one Canon memory will make) are not shown.
+- Background requests are not shown. A memory update is one: its question to the AI is a request of its own, outside the chat. See [[Canon memory]].
 - It shows what DWE added, not the whole prompt. SillyTavern's own prompt viewer shows the rest.
 - Lorebook entries from books switched on in SillyTavern itself are SillyTavern's, and are not listed.
 - The record is kept in one browser. A reply made on the phone is not in the viewer on the desk.
@@ -99,6 +100,7 @@ Claude's choices, told to Dazia in the plan and not confirmed:
 - [[Prompt registry]]
 - [[How lore reaches a reply]]
 - [[Who is in the scene]]
+- [[Canon memory]]
 - [[Items]]
 - [[Quests]]
 - [[D button]]

@@ -6,7 +6,7 @@ since: step 2a
 aliases:
   - Characters tab
   - Character Workshop
-changed: PR 27
+changed: PR 31
 updated: 2026-12-12
 ---
 # Workshop
@@ -40,9 +40,9 @@ One campaign chosen:
 
 ![[workshop-where-desktop.webp]]
 
-**A character's page** has a strip of tiles at the top and six tabs under it.
+**A character's page** has a strip of tiles at the top and seven tabs under it.
 
-**The strip:** Base, and one tile for each campaign that has its own version of the character. Every tab shows and edits the version whose tile is lit. It has its own page: [[Campaign versions]].
+**The strip:** Base, and one tile for each campaign that has its own version of the character. Every tab shows and edits the version whose tile is lit, but for Memory: what a character remembers belongs to the character, and that tab has a block for each campaign whichever tile is lit. It has its own page: [[Campaign versions]].
 
 **Identity:**
 
@@ -73,6 +73,8 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 ![[workshop-stats-desktop.webp]]
 
 **Lorebooks:** the character's own books, which go with them into any chapter they play in. See [[Lorebook layers]].
+
+**Memory:** what has happened to them and how they stand with other characters, a block for each campaign. Memory adds to it while you play, and you can change any of it. It has its own page: [[Memory tab]].
 
 **The stat list** (from the list screen, or **Edit the stat list** on a character) is one list for the whole library: each stat with a short name and its skills. **Start with the classic six** fills in a familiar set.
 
@@ -123,7 +125,7 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 - "Appearance" is stored but not used by anything yet.
 - Voices are stored, but nothing reads aloud yet.
 - A character's scores are used by the [[Dice]], and are not told to the narrator.
-- Relationships: the text brought over from DES is kept and shown, but there is no editor. Relationships are to be fully overhauled. See [[Coming next]].
+- Relationships: the [[Memory tab]] is their first editor, and memory keeps them as you play. The text brought over from DES is still kept and shown, and stands in until something newer is written. The rest of the overhaul is on [[Coming next]].
 - **A character whose only version is for a deleted campaign** is found under Everywhere only: not under any world, and not under "no campaign yet".
 - **A world that could not be read** is left out of the Where choice, with its campaigns.
 - **A picture whose file has gone missing shows as an empty box,** not the character's letter.
@@ -131,12 +133,13 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 
 ## Where it lives
 
-`src/characterListScreens.js` (the front screen's markup), `src/characterListPage.js` (hiding the tiles the find box leaves out), `character-list.css` (its sheet), `src/characterScreens.js` (a character's page, the stat list, the import), `src/personalityScreens.js` (the Personality tab), `src/versionScreens.js` (the strip of versions), `src/workshop.js` (what the buttons do), `src/library.js`, `src/stats.js`, `src/voices.js`, `src/personality.js` (the data), `src/images.js` (shrinking a picture), `src/store.js` (the file).
+`src/characterListScreens.js` (the front screen's markup), `src/characterListPage.js` (hiding the tiles the find box leaves out), `character-list.css` (its sheet), `src/characterScreens.js` (a character's page, the stat list, the import), `src/personalityScreens.js` (the Personality tab), `src/versionScreens.js` (the strip of versions), `src/memoryScreens.js` and `src/memoryActions.js` (the Memory tab), `src/workshop.js` (what the buttons do), `src/library.js`, `src/stats.js`, `src/voices.js`, `src/personality.js` (the data), `src/images.js` (shrinking a picture), `src/store.js` (the file).
 
 ## Related
 
 - [[Personality tab]]
 - [[Campaign versions]]
+- [[Memory tab]]
 - [[Import from DES]]
 - [[Character library]]
 - [[Cast Chat]]

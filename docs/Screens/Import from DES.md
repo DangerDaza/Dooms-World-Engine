@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: step 2 (the Workshop)
-changed: PR 17
+changed: PR 31
 updated: 2026-12-12
 ---
 # Import from DES
@@ -21,7 +21,7 @@ From the Workshop's list, **Import from DES** opens a screen that says how many 
 - Name, aliases, pronouns, description, appearance, dialogue and fill colours. Example lines become quotes on the [[Personality tab]], one to a line.
 - The portrait and every mood picture, copied into DWE's own files.
 - The voice and its delivery note, and stats with their skills.
-- Relationships and the lorebook link, kept as they were until their new homes are built.
+- Relationships and the lorebook link, kept as they were. The relationship text is shown on the character's [[Memory tab]] and stands in for how two characters stand until memory or you write something newer.
 
 - **Campaign versions.** DES's version of a character for every campaign becomes their Base. Each DES campaign's own version becomes their version for a campaign here. See [[Campaign versions]].
 

@@ -32,7 +32,7 @@ This page lists every route. For how they are used, see [[How screens are built]
 
 | Route | Also names | Screen | Page |
 | --- | --- | --- | --- |
-| `character` | the character, which tab (`sheet`, `personality`, `expressions`, `voice`, `stats` or `lorebooks`), and which version: a campaign, or none for Base | One character, as that version has them. | [[Workshop]], [[Personality tab]], [[Campaign versions]] |
+| `character` | the character, which tab (`sheet`, `personality`, `expressions`, `voice`, `stats`, `lorebooks` or `memory`), and which version: a campaign, or none for Base | One character, as that version has them. | [[Workshop]], [[Personality tab]], [[Campaign versions]], [[Memory tab]] |
 | `stats` | | The stat list every character shares. | [[Stats]] |
 | `import` | | Import from DES. | [[Import from DES]] |
 

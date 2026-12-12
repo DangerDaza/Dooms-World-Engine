@@ -113,6 +113,28 @@ See [[Items]].
 
 See [[Space limits]] and [[Prompt viewer]].
 
+## Memory
+
+| What | Number |
+| --- | --- |
+| How often an update runs | Every 10 messages to start with; 2 to 200 in Settings |
+| Messages an update reads | The last 20 to start with; 2 to 200 in Settings |
+| What one update may bring back | 5 history lines, 8 canon entries, 4 facts for each character, 3 for each pair |
+| Workshop characters asked about in one update | 12: the ones you play, then those the messages name |
+| A fact | 240 characters |
+| How one character stands with another | 320 characters |
+| A history line; a canon entry | 200 characters; 500 characters as an update writes them. Yours to make longer in the Canon lorebook. |
+| Facts kept for one character in one campaign | 150. Past that, the oldest ones memory wrote make room. The ones you wrote stay. |
+| Facts kept about one other character | 30 |
+| Characters one character can stand with, in one campaign | 200 |
+| Campaigns one character can have a history in | 60 |
+| Told to the narrator about a character in the scene | About 1,400 characters, the newest facts first |
+| Told about the past of a character you play | About 700 characters |
+| Updates kept to look over in the Memory panel | 8 |
+| A history entry before the chapter's history carries on in a new one | 2,000 characters |
+
+See [[Canon memory]], [[Memory panel]] and [[Memory tab]].
+
 ## Stats
 
 | What | Limit |
