@@ -29,11 +29,22 @@ Dooms World Engine decides how you find and enter a chat.
   "Narrator" stage card, plays under the player characters' names, and the
   narrator is told the world, campaign and story descriptions.
 - The Workshop (Characters tab): each character has an Identity sheet
-  (aliases, description, example lines, appearance, dialogue and fill
-  colours), Expressions (a picture per mood), a Voice and Stats (one stat
-  list for the whole library). **Import from DES** copies Workshop
+  (aliases, description, appearance, dialogue and fill colours), a
+  Personality, Expressions (a picture per mood), a Voice and Stats (one
+  stat list for the whole library). **Import from DES** copies Workshop
   characters over from Doom's Enhancement Suite once, pictures included,
   and never changes DES.
+- Personalities: a character's **Personality** tab holds a short
+  description of how they are and a list of quotes, things they would say,
+  one to a box. While a character is in the scene (named in the last few
+  messages, or in the message being sent) the narrator is reminded of
+  both with each reply, inside the chat a few messages from the end, so
+  the character stays themselves. The characters being played in the
+  chapter are left out. A character with more quotes than go out at once
+  (five to start with) takes turns through them. The tab shows exactly
+  what the narrator is told. **Settings > Personalities** switches it off
+  or changes how many quotes go out. Example lines from before (and from
+  DES) are the character's first quotes.
 - Step 2c: the chapter view and **Cast Chat**. A chapter is played in Dooms
   World Engine's own full-screen view, as Cast Chat: narration under the
   narrator's name, each spoken line with its speaker's picture, name and
@@ -102,6 +113,23 @@ Dooms World Engine decides how you find and enter a chat.
   slim tab on the edge, so it covers the margin and not the words. Drag it
   up, down or to the other side and it stays there on that device. Settings
   can switch it off, or move it to the other edge without a drag.
+- How chats open: **Settings > How chats open** says what comes up when
+  SillyTavern opens a chat. *On SillyTavern's screen*: its own chat screen,
+  with Cast Chat a tap away. *Chapters in Cast Chat* (what is used until you
+  choose): a chapter comes up straight in Cast Chat, with SillyTavern's
+  screen hidden. *Every chat in Cast Chat*: ordinary SillyTavern chats do
+  too, group chats included. An ordinary chat is shown as it is and can be
+  written in, but it stays an ordinary chat: it is not made a chapter, and
+  nothing is added to what is sent to the model. Lines coloured the way
+  Doom's Enhancement Suite writes them show as their speakers when the
+  Workshop knows the character; everything else shows under the name of
+  whoever wrote the message. ✕ always shows the same chat on SillyTavern's
+  own screen, and it stays there until another chat is opened; the D
+  button's **Show this chat in Cast Chat** brings it back. For the chat you
+  were in to come up when the page loads, SillyTavern's own **Auto-load
+  Last Chat** (User Settings) has to be on. Not drawn in Cast Chat yet:
+  pictures attached to messages, and anything another extension draws on
+  SillyTavern's own chat screen.
 - Campaign cards: inside a world, its campaigns are a row of tall cards,
   each with a symbol at the top, the name, the start of its description
   and how many stories and chapters it holds. A card opens the campaign;
@@ -233,6 +261,21 @@ inside a real SillyTavern with a stand-in model; it runs when `DWE_ST_DIR`
 names an installed SillyTavern (`test/support/realSt.mjs` says how to get
 one). `node test/support/measure.mjs` times the chapter view against
 SillyTavern's own chat screen on a long chat.
+
+## The vault
+
+The `docs` folder is an Obsidian vault: a page for every part of Dooms
+World Engine, saying what it does and why it is there, with the decisions
+behind it, what is still waiting on an answer, and what has not been tried
+for real. In Obsidian choose **Open folder as vault** and pick `docs`
+(the installed copy is inside the extension's own folder), then start at
+Home. Your own notes go in `docs/My notes`, which git leaves alone.
+
+It is kept in step with the code: every change to a part of the app
+updates its page in the same pull request, and `npm test` fails when a
+file is not named in the vault or a link in it is broken
+(`docs/Keeping this vault current.md`). Its pictures are retaken with
+`node test/support/vaultPictures.mjs`.
 
 ## Licence
 

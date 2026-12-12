@@ -68,12 +68,23 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
             await post('/api/chats/save', { ch_name: STAGE_NAME, file_name: fileName, chat: chatLines({ userName, opening, messages, ref }), avatar_url: STAGE_AVATAR, force: false });
         },
 
-        /** Opens a chapter's chat. */
+        /**
+         * Opens a chapter's chat. SillyTavern is then told the stage card
+         * is the one in use, as a tap on a card in its own list tells it:
+         * that is what its "Auto-load Last Chat" goes by, so with that
+         * switched on, loading the page again brings the chapter back
+         * (and src/opensIn.js shows it in Cast Chat). A chat opened from
+         * here would otherwise never count as the last one.
+         */
         async openChat(fileName) {
             const i = await ensureStage();
             const c = ctx();
             if (String(c.characterId) !== String(i) || c.groupId) await c.selectCharacterById(i);
             await ctx().openCharacterChat(fileName);
+            const s = await scriptFns();
+            if (typeof s.setActiveCharacter === 'function') {
+                try { s.setActiveCharacter(STAGE_AVATAR); ctx().saveSettingsDebounced(); } catch (err) { log.warn('[Dooms World Engine] SillyTavern was not told which chat is the last one', err); }
+            }
         },
 
         /** The chapter the open chat belongs to, or null. */
@@ -181,8 +192,18 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
         },
 
         onChatChanged(fn) { const c = ctx(); c.eventSource.on(c.eventTypes.CHAT_CHANGED, fn); },
+        /** Calls fn(type) when SillyTavern starts on a reply; `type` is its word for the kind ('normal', 'regenerate', 'swipe', 'continue', …). It waits for fn. */
         onGenerationStarted(fn) { const c = ctx(); c.eventSource.on(c.eventTypes.GENERATION_STARTED, fn); },
-        /** Calls fn each time a message of the player's has gone into the chat; SillyTavern waits for it before it builds the reply's prompt. */
-        onMessageSent(fn) { const c = ctx(); c.eventSource.on(c.eventTypes.MESSAGE_SENT, fn); },
+        /**
+         * Calls fn once the player's new message is in the chat. When a reply
+         * is asked for, that is after it has started (so the message is not
+         * there yet at onGenerationStarted) and before SillyTavern reads the
+         * prompts; it waits for fn.
+         */
+        onMessageSent(fn) {
+            const c = ctx();
+            const type = (c.eventTypes || {}).MESSAGE_SENT;
+            if (type) c.eventSource.on(type, fn);
+        },
     };
 }

@@ -1,0 +1,109 @@
+---
+tags:
+  - dwe/decisions
+status: on main
+updated: 2026-12-12
+---
+# Waiting on Dazia
+
+Choices Claude made while building, that Dazia was told about and has not confirmed. Each is how DWE works today. Any of them can be changed: say which, and say what you want instead.
+
+When Dazia answers one, it moves to the [[Decision log]] and comes off this page and off the page it belongs to.
+
+> [!tip] How to read this page
+> Nothing here is broken. These are places where there was more than one sensible way, the question was asked or the choice was told, and no answer came back. The work did not stop to wait.
+
+## Finding the way
+
+- **"Open Dooms World Engine" reopens the last screen.** Making it always start at Worlds was offered. See [[D button]].
+- **No Lorebooks line in the D button's menu.** Offered once.
+- **Escape closes the whole app.** It does not go up one level. See [[Getting around]].
+- **The chapter view shows "Worlds" in its breadcrumb only on a screen 700 pixels wide or more.** A phone uses the D button's Worlds line.
+- **The top bar's design:** the mark and name as a button to Worlds, staying in place on a desk, hidden on a phone when a breadcrumb follows.
+- **The list of what every button does**, given on 12 Dec 2026 to test against, has not been reviewed.
+
+## D button
+
+- **A slim tab on phones.** The plan had said "a small round D". A round disc covered the ends of chat lines.
+- **Starts on the right edge, a fifth of the way down.**
+- **Its gold-ringed look, and the wording of its menu.**
+
+## Worlds and campaigns
+
+- **Sets of colours for each kind of world, and the Shuffle button.** See [[World spheres]].
+- **What each kind looks like:** the realm as a crystal ball with a floating island, the land on a wooden stand, the station over a projector.
+- **The empty "New world" sphere first in the row,** and the panel under the row with Open, Edit and Delete. See [[Worlds screen]].
+- **Campaign symbols were drawn for the project,** not taken from an icon set, and which 52 there are. See [[Campaign symbols]].
+- **Campaign cards swipe sideways on phones and wrap on a desk; the cards come before the world's description; Edit is a button on each card.** See [[Campaign cards]].
+- **The Continue strip on a campaign's screen** was added to the approved chapter list. See [[Campaign screen]].
+
+## Chapters
+
+- **"One open chapter per campaign" was read as one across the whole campaign,** all its stories counted, not one per story. See [[Chapter list]].
+- **Starting a new chapter finishes the open one.**
+- **A finished chapter can be reopened** while no other chapter is open, as an undo for a mistaken Finish. See [[Finished chapters]].
+- **A finished chapter is read from its first message,** 40 at a time.
+- **The chapter list stays on the story's screen.**
+- **The one-line summary is typed by you.** Nothing writes it.
+
+## Make this chat a chapter
+
+Asked in the plan, not answered. See [[Make this chat a chapter]].
+
+- **Only the chat open now** can be made a chapter. No list of older chats.
+- **Messages are copied exactly as they are,** so DES tracker blocks inside the text are kept.
+- **The old chat's header is not carried over** (author's note, variables, another extension's trackers).
+- **The story must already exist.** No "new story" choice on the screen.
+
+## Cast Chat
+
+See [[Cast Chat]] and [[Speaker marks]].
+
+- **Marking by name is the default,** and the switch is one for the whole app.
+- **A line in a known character's colour with no name shows as "Unknown"** when marking is set to names. Whether that is wanted is undecided.
+- **Your own message shows your character's picture and name.**
+- **The faint hover highlight on rows was left out,** because it made scrolling with a mouse slower than SillyTavern's own screen.
+- **DES's five other chat setups and its size and spacing sliders were not brought over.**
+
+## Workshop
+
+- **Whether the tab should be renamed from "Characters" to "Workshop".** Asked, not answered. See [[Workshop]].
+- **That "the new workshop" means the Characters tab.** That was a reading of what Dazia said by voice.
+
+## Personalities
+
+See [[Personality tab]] and [[Who is in the scene]].
+
+- **Five quotes go out at a time,** and a character with more takes turns through them.
+- **The note sits four messages from the end of the chat.**
+- **Six messages are read back for who is in the scene, and at most eight characters get a note.**
+- **A character keeps at most 40 quotes.**
+- **The Identity tab's "How they speak" box is gone.** Its lines became the character's first quotes.
+
+## Lorebooks
+
+See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].
+
+- **SillyTavern's engine picks which entries reach the AI.** The question was asked and never answered. A matcher of DWE's own is not built.
+- **A Select button for phones,** not a long press. Leaving the tab ends a selection.
+- **Story links as a third layer,** on top of the agreed world, campaign and character layers.
+- **A flat list of books with tags,** not DES's folders.
+- **"+ New entry" makes the entry at once. Deleting a book takes it off everything.**
+
+## Settings, theme and replies
+
+- **Gold is the default accent.** That was a recommendation. Which stays the default, and whether all three accents stay, is Dazia's to say after trying them. See [[Theme and accent]].
+- **Lists drawn as cards, and DWE's own tick boxes and radio buttons.**
+- **Replies that keep going cover every SillyTavern chat,** not only DWE chapters, with a switch to turn it off. Chosen because the question was not answered. See [[Replies when the phone locks]].
+
+## This vault
+
+- **Pictures of each screen** are kept in the vault, small, about a megabyte in all. See [[Picture tool]].
+- **`npm test` fails when a file is not named in the vault** or a link is broken. See [[Keeping this vault current]].
+- **Features being built share one page,** [[Coming next]], until they are on main.
+- **The vault is the `docs` folder itself,** and a `My notes` folder inside it is left alone by git. See [[How to use this vault]].
+
+## Related
+
+- [[Decision log]]
+- [[Known gaps]]

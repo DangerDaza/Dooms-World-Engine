@@ -76,5 +76,5 @@ test('the narrator is told how to mark speakers: by name, or by colour with the 
     assert.match(colours, /<font color=#5f9ea0>"You're late\."<\/font>/);
     assert.match(colours, /These colours are taken:\n- Jack: #7fb4ff\n- Mara Voss: #e0707c\n- Eli: #[0-9a-f]{6}\nGive anyone else/);
     assert.ok(!/<say/.test(colours));
-    assert.deepEqual(buildPrompts(null).map(e => e.text).filter(Boolean), [], 'no chapter: every entry is cleared');
+    assert.ok(buildPrompts(null).every(e => e.text === ''), 'no chapter: every entry is cleared');
 });

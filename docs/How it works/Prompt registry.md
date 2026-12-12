@@ -1,0 +1,64 @@
+---
+tags:
+  - dwe/how-it-works
+status: on main
+since: step 2b
+changed: PR 15
+updated: 2026-12-12
+---
+# Prompt registry
+
+The one list of everything DWE adds to a prompt.
+
+## What it does
+
+Every piece of text DWE puts in front of the AI is an entry in one list. Each entry has a key, a label, where it goes, and a function that builds its text from the chapter in play. Today there are three:
+
+| Entry | What it tells the narrator |
+| --- | --- |
+| **Narrator and setting** | That it is the narrator of an ongoing roleplay, voices every character except the player characters, and never writes the player characters' actions, words or thoughts. Then the world, the campaign and the story, each with its description; the chapter's title; and the player characters with their pronouns and descriptions. |
+| **Who is speaking** | How to mark each spoken line: by the speaker's name and mood, or by colour. See [[Speaker marks]]. |
+| **The cast in the scene** | A short note on each Workshop character who has come up lately: their personality and some of their quotes. Placed inside the chat, four messages from the end. See [[Who is in the scene]]. |
+
+When no chapter is in play, every entry's text is empty, which clears it.
+
+Lorebook text does not go through this list. It reaches the prompt through SillyTavern's own lorebook engine. See [[How lore reaches a reply]].
+
+## Why it's there
+
+In DES, many parts of the code wrote into the prompt on their own. Text lingered after you left a scene, pieces overlapped, and nobody could say for sure what the AI was being told. Leaving that behind was one of the reasons for the rebuild. See [[Why it was rebuilt]].
+
+With one registry:
+
+- one place writes every prompt, and the same place clears them all;
+- anything DWE says to the AI can be listed, which makes a future "what is the AI being told" screen simple;
+- a new feature that needs to tell the AI something adds one entry, and gets the clearing for free.
+
+## How it works
+
+- Entries are built before every reply, from the chapter as it stands then. See [[Playing a chapter]].
+- They are handed to SillyTavern through its own way for extensions to add prompt text, as system text placed with the character card, before the chat.
+- An entry can also be placed inside the chat, a set number of messages from the end. The cast in the scene is placed that way.
+- For a new message the entries are built twice: when SillyTavern starts on the reply, and again once your message is in the chat, because at the start it is not there yet. See [[Who is in the scene]].
+
+## Rules to keep
+
+- Nothing else calls SillyTavern's prompt function. A new piece of prompt text is a new entry here.
+- Anything told about a character while they are in the scene is not a new entry. It joins that character's block in the cast entry. See [[Who is in the scene]].
+- The speaker marks are written by this file and read by `src/speech.js`, nowhere else, and both use the same names for them.
+
+## Known gaps
+
+- There is no screen that shows what the registry is sending. One is being built, with a limit on the room each part may take. See [[Coming next]].
+- An NPC's Identity description is not in any entry yet. Their personality and quotes are.
+- Canon memory and relationships are being built. They will add to the note on each character in the scene, not entries of their own. See [[Coming next]].
+
+## Where it lives
+
+`src/prompts.js` (the list), `src/sillytavern.js` (`applyPrompts` hands it over).
+
+## Related
+
+- [[Speaker marks]]
+- [[Playing a chapter]]
+- [[Parts inside a chapter]]
