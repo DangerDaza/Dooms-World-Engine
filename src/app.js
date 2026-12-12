@@ -10,6 +10,7 @@ import { makeWorldsView } from './worldsView.js';
 import { makeCampaignActions } from './campaignActions.js';
 import { makeChapterListActions } from './chapterListActions.js';
 import { makeAdoptActions } from './adoptActions.js';
+import { makeVersionActions } from './versionActions.js';
 import { renderScreen } from './screens.js';
 import { keepScroll } from './lorePage.js';
 
@@ -52,7 +53,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             return;
         }
         if (chapter) chapter.unmount();
-        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), focus, now: now() });
+        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), versions: versions.view(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), focus, now: now() });
         if (worlds.draw(el, route.level === 'worlds' ? { list: store.list(), ui, now: now(), html } : null)) return;    // the Worlds screen keeps its row of spheres between draws
         const scroll = el.scrollTop;
         const panels = keepScroll(el);    // panels that scroll on their own (the Lorebooks tab) stay where they were
@@ -88,6 +89,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             if (!library) { draw(); await loadLibrary(); }
             workshop.entered(route);
             draw();
+            if (await versions.entered(route)) { workshop.entered(route); draw(); }    // the campaigns a version can be for, once the worlds are read
             return;
         }
         if (!world || world.id !== route.worldId) {
@@ -147,7 +149,17 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         change,
         go: (next) => go(next),
         route: () => route,
-    }, { characters, readPicture: readPortrait, des, now, log });
+    }, { characters, readPicture: readPortrait, des, campaigns: { known: () => versions.view().places, read: () => versions.places() }, now, log });
+
+    const versions = makeVersionActions({
+        library: () => library,
+        setLibrary(next) { library = next; },
+        setUi(patch) { ui = { ...ui, ...patch }; draw(); },
+        showUi(patch) { ui = { ...BLANK_UI, ...patch }; draw(); },
+        change,
+        go: (next) => go(next),
+        route: () => route,
+    }, { store, characters, now, log });
 
     const lore = makeLorebookActions({
         root,
@@ -347,7 +359,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
             case 'start-open': openStart(); break;
             case 'chapter-enter': enterChapter(id); break;
-            default: if (!adopt.click(btn.dataset.action) && !campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw)) && !workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
+            default: if (!adopt.click(btn.dataset.action) && !campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw)) && !versions.click(btn.dataset.action, btn) && !workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
         }
     }
 
@@ -361,6 +373,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (adopt.submit(form.dataset.action, form)) return;
         if (campaigns.submit(form.dataset.action, form)) return;
         if (chapterList.submit(form.dataset.action, form)) return;
+        if (versions.submit(form.dataset.action, form)) return;
         if (workshop.submit(form.dataset.action, form)) return;
         if (lore.submit(form.dataset.action, form)) return;
         if (worlds.submit(form.dataset.action, form)) return;

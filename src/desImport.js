@@ -10,21 +10,30 @@
  *   npcAvatarsFullRes, characterVoices, characterAliases,
  *   characterRelationships, characterWith.
  * - A campaign can hold its own version of a character. While a campaign
- *   is active its versions sit in those stores, and the version for every
- *   campaign waits in `campaignBaseShadow[name]`. Other campaigns'
- *   versions are in `campaignProfiles[campaignId][name]`.
+ *   is active (`lorebook.activeCampaignId`) its versions sit in those
+ *   stores, and the version for every campaign (Base) waits in
+ *   `campaignBaseShadow[name]`. Every campaign's versions are in
+ *   `campaignProfiles[campaignId][name]`; campaigns are named in
+ *   `lorebook.campaigns[campaignId]`.
+ * - Later builds keep versions of the player's characters the same way,
+ *   under `campaignUserProfiles`, `campaignUserBaseShadow` and
+ *   `campaignUserSwappedFor` (the campaign whose versions the cards hold).
  * - Dialogue and bubble colours per chat (`chat_metadata.dooms_tracker`),
  *   with older ones in the settings.
  * - Stats in `attributes.list` and `characterAttributes['npc:Name']`.
  *
- * What comes across: the version for every campaign where there is one
- * (a campaign's own version only when that is all there is), with the
- * relationship text and lorebook link kept as they were under `imported`.
- * Knives, LoRAs, "played on these cards" and linked personas do not.
+ * What comes across: Base (the version for every campaign) as the
+ * character, or a campaign's own version when that is all there is; and
+ * each campaign's version as the character's version for the Dooms World
+ * Engine campaign the person picks for that DES campaign (`links`). The
+ * relationship text and lorebook link are kept as they were under
+ * `imported`. Knives, LoRAs, "played on these cards" and linked personas
+ * stay behind.
  */
 
 import { newId } from './model.js';
 import { normalizeCharacter, newCharacterId } from './library.js';
+import { placeOf } from './versions.js';
 import { normalizeAttributes, pruneSheet, normalizeSheet, clampScore, DEFAULT_SCORE } from './stats.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -104,6 +113,73 @@ function sidesOf(withStore) {
         .map(([player, v]) => ({ player, relationship: str(v.relationship), description: str(v.description) }));
 }
 
+/** The campaign whose versions DES's stores hold right now, or ''. */
+const activeOf = (des) => (isObj(des.lorebook) && typeof des.lorebook.activeCampaignId === 'string' ? des.lorebook.activeCampaignId : '');
+
+/** DES's name for one of its campaigns; null when DES no longer has that campaign (its leftover versions are not brought). */
+function campaignNameOf(des, id) {
+    const all = isObj(des.lorebook) && isObj(des.lorebook.campaigns) ? des.lorebook.campaigns : null;
+    if (!all) return id;
+    return isObj(all[id]) ? str(all[id].name).trim() || id : null;
+}
+
+/** One version as the import carries it. */
+const versionFrom = (campaign, p, des, extra = {}) => {
+    const inj = isObj(p.injection) ? p.injection : {};
+    return {
+        campaign,
+        description: str(inj.description),
+        dialogue: str(inj.dialogue),
+        appearance: str(p.appearance),
+        picture: str(p.avatarFullRes) || str(p.avatar),
+        voice: voiceOf(p.voice, des),
+        relationship: str(p.relationship),
+        with: sidesOf(p.with),
+        ...extra,
+    };
+};
+
+/** Each campaign's own version of a character other than the player's: [{ campaign, description, … }]. */
+function versionsOf(des, name) {
+    const out = [];
+    const active = activeOf(des);
+    for (const [campaign, bucket] of Object.entries(isObj(des.campaignProfiles) ? des.campaignProfiles : {})) {
+        if (campaignNameOf(des, campaign) === null) continue;
+        const kept = byName(bucket, name);
+        if (!isObj(kept)) continue;
+        // The active campaign's versions are the ones in the stores, a moment newer than its kept copy.
+        const live = campaign === active ? liveProfile(des, name) : null;
+        const p = hasData(live) ? live : kept;
+        if (hasData(p)) out.push(versionFrom(campaign, p, des));
+    }
+    return out;
+}
+
+const USER_FIELDS = ['avatar', 'avatarFullRes', 'injection', 'voice'];
+const hasUserData = (p) => isObj(p) && USER_FIELDS.some(f => p[f] !== undefined && p[f] !== null && p[f] !== '');
+
+/**
+ * A player's character from DES: the card as Base has it, and each
+ * campaign's version of it. While a campaign's versions are on the cards,
+ * Base waits in `campaignUserBaseShadow`.
+ */
+function playerOf(des, name, card) {
+    const buckets = isObj(des.campaignUserProfiles) ? des.campaignUserProfiles : {};
+    const swapped = typeof des.campaignUserSwappedFor === 'string' ? des.campaignUserSwappedFor : '';
+    const onCard = !!swapped && isObj(byName(buckets[swapped], name));
+    const parked = onCard ? byName(des.campaignUserBaseShadow, name) : null;
+    const base = hasUserData(parked) ? { ...card, ...Object.fromEntries(USER_FIELDS.map(f => [f, parked[f]])) } : card;
+    const versions = [];
+    for (const [campaign, bucket] of Object.entries(buckets)) {
+        if (campaignNameOf(des, campaign) === null) continue;
+        const kept = byName(bucket, name);
+        if (!isObj(kept)) continue;
+        const p = campaign === swapped && hasUserData(card) ? card : kept;
+        if (hasUserData(p)) versions.push(versionFrom(campaign, { ...p, appearance: card.appearance, relationship: '', with: null }, des));    // a player's appearance is one for every version in DES
+    }
+    return { base, versions };
+}
+
 function sheetOf(des, key) {
     const stored = byName(des.characterAttributes, key);
     const scores = {};
@@ -126,14 +202,17 @@ function colourOf(des, chatMeta, name) {
 
 /**
  * Everything worth bringing, in a neutral shape:
- * { attributes: [{ id, name, abbr, skills: [name] }], characters: [{ key, kind, name, … picture, sheet }] }
+ * { attributes: [{ id, name, abbr, skills: [name] }], characters: [{ key, kind, name, … picture, sheet, versions }], campaigns: [{ id, name, versions }] }
  * `picture` is where DES keeps the portrait (an address or a data: URL).
+ * A character's `versions` are its campaigns' own takes on it, each named
+ * by DES's id for the campaign; `campaigns` lists those DES campaigns.
  */
 export function readDes(des, chatMeta = null) {
     const characters = [];
 
-    for (const [name, raw] of Object.entries(isObj(des.userCharacters) ? des.userCharacters : {})) {
-        if (!name.trim() || !isObj(raw)) continue;
+    for (const [name, card] of Object.entries(isObj(des.userCharacters) ? des.userCharacters : {})) {
+        if (!name.trim() || !isObj(card)) continue;
+        const { base: raw, versions } = playerOf(des, name, card);
         const inj = isObj(raw.injection) ? raw.injection : {};
         characters.push({
             key: `user:${lower(name)}`,
@@ -152,6 +231,7 @@ export function readDes(des, chatMeta = null) {
             relationship: '',
             with: [],
             sheet: sheetOf(des, `user:${name.trim()}`),
+            versions,
         });
     }
 
@@ -181,10 +261,11 @@ export function readDes(des, chatMeta = null) {
             relationship: str(p.relationship),
             with: sidesOf(p.with),
             sheet: sheetOf(des, `npc:${name}`),
+            versions: versionsOf(des, name),
         };
         // A name DES only ever saw in a chat, with nothing written for it, is not a Workshop character.
         const written = c.description || c.dialogue || c.appearance || c.picture || c.voice || c.lorebook || c.relationship
-            || c.aliases.length || c.with.length || Object.keys(c.sheet.scores).length || c.sheet.profs.length;
+            || c.aliases.length || c.with.length || Object.keys(c.sheet.scores).length || c.sheet.profs.length || c.versions.length;
         if (written) characters.push(c);
     }
 
@@ -194,7 +275,39 @@ export function readDes(des, chatMeta = null) {
         .filter(a => isObj(a) && typeof a.id === 'string' && a.id)
         .map(a => ({ id: a.id, name: str(a.name).trim() || a.id, abbr: str(a.abbr), skills: (Array.isArray(a.skills) ? a.skills : []).filter(s => typeof s === 'string' && s.trim()) }));
 
-    return { attributes, characters };
+    // The DES campaigns that have a version of anyone being brought, with how many.
+    const counts = new Map();
+    for (const c of characters) for (const v of c.versions) counts.set(v.campaign, (counts.get(v.campaign) || 0) + 1);
+    const campaigns = [...counts].map(([id, versions]) => ({ id, name: campaignNameOf(des, id) || id, versions }))
+        .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+
+    return { attributes, characters, campaigns };
+}
+
+const fromDes = (version, desCampaign) => !!version.imported && version.imported.from === 'des' && version.imported.campaign === desCampaign;
+
+/**
+ * Which Dooms World Engine campaign each DES campaign's versions go to,
+ * to start with: { DES campaign id: campaign id, or '' to leave them
+ * behind }. Where its versions went on an earlier run; else the campaign
+ * of the same name, when exactly one has it. The person can pick another.
+ * `places` is every campaign there is (src/versions.js placesIn).
+ */
+export function suggestLinks(library, found, places = []) {
+    const links = {};
+    for (const dc of found.campaigns || []) {
+        let to = '';
+        for (const c of library.characters) {
+            const before = c.versions.find(v => fromDes(v, dc.id) && placeOf(places, v.campaign));
+            if (before) { to = before.campaign; break; }
+        }
+        if (!to) {
+            const same = places.filter(pl => lower(pl.campaignName) === lower(dc.name));
+            if (same.length === 1) to = same[0].campaign;
+        }
+        links[dc.id] = to;
+    }
+    return links;
 }
 
 /**
@@ -202,17 +315,44 @@ export function readDes(des, chatMeta = null) {
  * here but still owed their pictures, and which are here without a
  * dialogue colour that DES now has one for (DES keeps colours per chat,
  * so a later run in another chat can fill those in).
+ *
+ * And the campaign versions: `versions` lists the ones this run would
+ * add, [{ key, from (DES's campaign), campaign, world }], given where
+ * each DES campaign goes (`links`) among the campaigns there are
+ * (`places`). A version brought before is never brought twice, and a
+ * character who already has a version for that campaign keeps it.
+ * `campaigns` says for each DES campaign how many of its versions are not
+ * here yet (`waiting`) and where it is set to go (`to`).
  */
-export function planImport(library, found) {
+export function planImport(library, found, { links = {}, places = [] } = {}) {
     const here = new Map(library.characters.filter(c => c.imported && c.imported.from === 'des').map(c => [c.imported.key, c]));
     const fresh = found.characters.filter(c => !here.has(c.key));
-    const pending = found.characters.filter(c => here.has(c.key) && here.get(c.key).imported.pending);
+    const owed = (c) => c.imported.pending || c.versions.some(v => v.imported && v.imported.pending);
+    const pending = found.characters.filter(c => here.has(c.key) && owed(here.get(c.key)));
     const colours = found.characters.filter(c => here.has(c.key) && !here.get(c.key).color && COLOR.test(c.color));
+
+    const versions = [];
+    const waiting = new Map();
+    for (const d of found.characters) {
+        const c = here.get(d.key);
+        const taken = new Set(c ? c.versions.map(v => v.campaign) : []);
+        for (const v of d.versions || []) {
+            if (c && c.versions.some(x => fromDes(x, v.campaign))) continue;
+            waiting.set(v.campaign, (waiting.get(v.campaign) || 0) + 1);
+            const place = placeOf(places, links[v.campaign]);
+            if (!place || taken.has(place.campaign)) continue;
+            taken.add(place.campaign);
+            versions.push({ key: d.key, from: v.campaign, campaign: place.campaign, world: place.world });
+        }
+    }
+
     return {
         total: found.characters.length,
         fresh,
         pending,
         colours,
+        versions,
+        campaigns: (found.campaigns || []).map(dc => ({ id: dc.id, name: dc.name, versions: dc.versions, waiting: waiting.get(dc.id) || 0, to: placeOf(places, links[dc.id]) ? links[dc.id] : '' })),
         already: found.characters.length - fresh.length,
         players: fresh.filter(c => c.kind === 'player').length,
         npcs: fresh.filter(c => c.kind === 'npc').length,
@@ -249,10 +389,29 @@ function mergeAttributes(library, found, random) {
  * new one is marked `pending` until its pictures have been copied
  * (src/desImportRun.js). Characters brought before are left as they are
  * now, so nothing edited here is overwritten; only a dialogue colour
- * still missing is filled in.
+ * still missing is filled in, and a campaign's version they don't have
+ * yet is added (`links` and `places`: see planImport). A version waits
+ * for its pictures the same way.
  */
-export function importInto(library, found, { now = Date.now(), random = Math.random } = {}) {
-    const plan = planImport(library, found);
+export function importInto(library, found, { now = Date.now(), random = Math.random, links = {}, places = [] } = {}) {
+    const plan = planImport(library, found, { links, places });
+    const nameOf = new Map((found.campaigns || []).map(dc => [dc.id, dc.name]));
+    const source = new Map(found.characters.map(d => [d.key, d]));
+    /** The versions this run adds to one character, as the library keeps them. */
+    const versionsFor = (key) => plan.versions.filter(pv => pv.key === key).map(pv => {
+        const v = source.get(key).versions.find(x => x.campaign === pv.from);
+        return {
+            campaign: pv.campaign,
+            world: pv.world,
+            description: v.description,
+            dialogue: v.dialogue,
+            appearance: v.appearance,
+            voice: v.voice,
+            imported: { from: 'des', campaign: pv.from, name: nameOf.get(pv.from) || '', relationship: v.relationship, with: v.with, pending: true, at: now },
+            createdAt: now,
+            updatedAt: now,
+        };
+    });
     const { attributes, attrIds, skillIds } = mergeAttributes(library, found, random);
     const added = [];
     for (const d of plan.fresh) {
@@ -279,6 +438,7 @@ export function importInto(library, found, { now = Date.now(), random = Math.ran
             voice: d.voice,
             stats,
             imported: { from: 'des', key: d.key, name: d.name, lorebook: d.lorebook, relationship: d.relationship, with: d.with, pending: true, at: now },
+            versions: versionsFor(d.key),
             createdAt: now,
             updatedAt: now,
         });
@@ -287,10 +447,12 @@ export function importInto(library, found, { now = Date.now(), random = Math.ran
     // Fill in a colour that was missing; never change one that is set.
     const colourOf = new Map(plan.colours.map(d => [d.key, d]));
     const characters = library.characters.map(c => {
-        const d = c.imported && c.imported.from === 'des' ? colourOf.get(c.imported.key) : null;
-        if (!d) return c;
-        const bubble = !c.bubble.fill && !c.bubble.fillColor && !c.bubble.inkColor ? d.bubble : c.bubble;
-        return normalizeCharacter({ ...c, color: d.color, bubble }) || c;
+        const key = c.imported && c.imported.from === 'des' ? c.imported.key : '';
+        const d = key ? colourOf.get(key) : null;
+        const more = key && source.has(key) ? versionsFor(key) : [];
+        if (!d && !more.length) return c;
+        const bubble = d && !c.bubble.fill && !c.bubble.fillColor && !c.bubble.inkColor ? d.bubble : c.bubble;
+        return normalizeCharacter({ ...c, color: d ? d.color : c.color, bubble, versions: [...c.versions, ...more] }) || c;
     });
     return { library: { ...library, attributes, characters: [...characters, ...added] }, added, plan };
 }

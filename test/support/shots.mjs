@@ -124,6 +124,8 @@ function library() {
             voice: p.id === ids.jack ? { source: 'stock', id: 'onyx', note: 'Dry, a little too fast.' } : null,
             stats: p.id === ids.jack ? { scores: { [ids.body]: 9, [ids.cool]: 15, [ids.tech]: 12 }, skills: ['sk_shotblff01', 'sk_shotlock01'], saves: [ids.cool] } : {},
             lorebooks: p.id === ids.mara ? [ids.maraBook] : [], createdAt: now - 20 * day, updatedAt: now - day,
+            // Mara has a version of her own for Bloodwine: the strip on her page shows Base and that one
+            versions: p.id === ids.mara ? [{ campaign: ids.bloodwine, world: ids.eld, description: 'A court vampire who collects her debts in blood, and has never once forgiven one.', dialogue: '"Kneel."', appearance: 'Black lace, a ruby at the throat.', portrait: portraitOf(p), expressions: Object.fromEntries((p.moods || []).map(m => [m, moodFile(p, m)])), voice: null, createdAt: now - 6 * day, updatedAt: now - day }] : [],
         })),
     });
 
@@ -227,22 +229,24 @@ const SCREENS = [
     ['story-edit', async (p) => { await p.click(`${R}[data-action="toc-cancel"]`); await p.click(`${R}.dwe-toc-row:has-text("The drop") [data-action="toc-edit-open"]`); await p.waitForSelector(`${R}form[data-action="toc-edit-save"]`); }],
     ['chapter-finished', async (p) => { await p.click(`${R}[data-action="toc-cancel"]`); await p.click(item('The drop')); await p.waitForSelector(`${R}.dwe-ch-reading .dwe-msg`, { timeout: 30000 }); }],
     ['campaign-continue', async (p) => { await p.click(`${R}.dwe-ch-where .dwe-crumb:has-text("Escrow")`); await p.waitForSelector(`${R}.dwe-toc-continue`); }],
-    ['characters', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Worlds")`); await p.click(tab('Characters')); await p.waitForSelector(item('Mara')); }],
-    ['character', async (p) => { await p.click(item('Jack')); await p.waitForSelector(`${R}form[data-action="char-save"]`); }, { full: true }],
-    ['character-moods', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Mara')); await p.click(tab('Expressions')); await p.waitForSelector(`${R}.dwe-expr-grid`); }],
-    ['character-stats', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Jack')); await p.click(tab('Stats')); await p.waitForSelector(`${R}.dwe-stats`); }],
-    ['character-voice', async (p) => { await p.click(tab('Voice')); await p.waitForSelector(`${R}form[data-action="voice-save"]`); await p.click(`${R}form[data-action="voice-save"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-saved`); }],
-    ['import-des', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(`${R}.dwe-btn:has-text("Import from DES")`); await p.waitForSelector(`${R}.dwe-plain`); }],
-    ['error', async (p, w) => {    // before the Lorebooks tab, which reads every world to say where each book is attached
-        await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(tab('Worlds'));
+    ['error', async (p, w) => {    // before the Characters screens and the Lorebooks tab, which read every world (for the campaigns a version can be for, and to say where each book is attached)
+        await p.click(`${R}.dwe-crumb:has-text("Worlds")`);
         await w.forget(p, `dwe-world-${ids.ash}.json`);
         await p.click(item('Ashfall')); await p.waitForSelector(`${R}.dwe-slide-here:has-text("Ashfall")`);    // a sphere at the side comes to the middle first
         await p.click(`${R}.dwe-worlds-tools [data-action="go"]`); await p.waitForSelector(`${R}.dwe-error`);
     }],
-    ['lorebooks', async (p, w) => {
-        await w.putBack(p, `dwe-world-${ids.ash}.json`);    // or every Lorebooks picture would say a world could not be read
+    ['characters', async (p, w) => {
+        await w.putBack(p, `dwe-world-${ids.ash}.json`);    // or every picture after this would say a world could not be read
         await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());    // that screen's only crumb is where it already is, and a phone hides the name beside it: pressed from here
-        await p.click(tab('Lorebooks')); await p.waitForSelector(row('Crews and fixers')); await p.waitForSelector(`${R}.dwe-lore-tag-world`); }],
+        await p.click(tab('Characters')); await p.waitForSelector(item('Mara')); }],
+    ['character', async (p) => { await p.click(item('Jack')); await p.waitForSelector(`${R}form[data-action="char-save"]`); }, { full: true }],
+    ['character-moods', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Mara')); await p.click(tab('Expressions')); await p.waitForSelector(`${R}.dwe-expr-grid`); }],
+    ['character-version', async (p) => { await p.click(tab('Identity')); await p.click(`${R}.dwe-vstrip-row button.dwe-vtile:has-text("Bloodwine")`); await p.waitForSelector(`${R}.dwe-vtile-here:has-text("Bloodwine")`); }, { full: true }],
+    ['character-version-new', async (p) => { await p.click(`${R}[data-action="version-add-open"]`); await p.waitForSelector(`${R}form.dwe-vstrip-form`); }],
+    ['character-stats', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Jack')); await p.click(tab('Stats')); await p.waitForSelector(`${R}.dwe-stats`); }],
+    ['character-voice', async (p) => { await p.click(tab('Voice')); await p.waitForSelector(`${R}form[data-action="voice-save"]`); await p.click(`${R}form[data-action="voice-save"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-saved`); }],
+    ['import-des', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(`${R}.dwe-btn:has-text("Import from DES")`); await p.waitForSelector(`${R}.dwe-plain`); }],
+    ['lorebooks', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(tab('Lorebooks')); await p.waitForSelector(row('Crews and fixers')); await p.waitForSelector(`${R}.dwe-lore-tag-world`); }],
     ['lore-select', async (p) => {    // three books ticked: one tapped, then Shift held for the run down to another
         await p.click(`${R}[data-action="lore-select"]`); await p.click(row('Crews and fixers')); await p.click(row('Night City'), { modifiers: ['Shift'] });
         await p.waitForSelector(`${R}.dwe-lore-pickcount:has-text("3 lorebooks selected")`);

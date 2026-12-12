@@ -9,6 +9,8 @@ import { sortedCharacters, findCharacter, expressionLabelsOf, KINDS } from './li
 import { STOCK_VOICES, customVoicesOf, voiceKey, voiceName } from './voices.js';
 import { scoreOf, modifier, formatModifier, MIN_SCORE, MAX_SCORE } from './stats.js';
 import { renderCharacterBooks } from './lorebookScreens.js';
+import { characterIn, stagedOn } from './versions.js';
+import { renderVersionStrip, versionName } from './versionScreens.js';
 
 export const fileUrl = (file) => (file ? `/user/files/${encodeURIComponent(file)}` : '');
 export const portraitUrl = fileUrl;
@@ -181,17 +183,27 @@ function statsTab(c, library, ui) {
     </form>`;
 }
 
-export function renderCharacterPage(library, route, ui, { crumbs, header, errorLine, lore = null }) {
-    const c = findCharacter(library, route.characterId);
-    if (!c) return `${header('Character', '', crumbs([{ label: 'Characters', to: { level: 'characters' } }]))}<main class="dwe-body"><p class="dwe-error">That character is no longer in the library.</p></main>`;
+/**
+ * One character's page. `route.version` (a campaign's id) says which of
+ * their versions is being looked at; without it, or when they have no
+ * version for that campaign, it is Base. Every tab is handed the
+ * character as that version has them, so a tab draws from the `c` it is
+ * given and needs to know nothing about versions.
+ */
+export function renderCharacterPage(library, route, ui, { crumbs, header, errorLine, lore = null, versions = null }) {
+    const whole = findCharacter(library, route.characterId);
+    if (!whole) return `${header('Character', '', crumbs([{ label: 'Characters', to: { level: 'characters' } }]))}<main class="dwe-body"><p class="dwe-error">That character is no longer in the library.</p></main>`;
+    const staged = stagedOn(route, whole);
+    const c = characterIn(whole, staged);
     const tab = CHARACTER_TABS.some(([id]) => id === route.tab) ? route.tab : 'sheet';
     const nav = `<nav class="dwe-tabs dwe-subtabs" aria-label="Parts of this character">${CHARACTER_TABS.map(([id, label]) => (id === tab
         ? `<span class="dwe-tab dwe-tab-here" aria-current="page">${label}</span>`
-        : `<button type="button" class="dwe-tab" data-action="go" data-route="${routeAttr({ level: 'character', characterId: c.id, tab: id })}">${label}</button>`)).join('')}</nav>`;
+        : `<button type="button" class="dwe-tab" data-action="go" data-route="${routeAttr({ level: 'character', characterId: c.id, tab: id, ...(staged ? { version: staged } : {}) })}">${label}</button>`)).join('')}</nav>`;
+    const strip = renderVersionStrip(whole, staged, versions, ui, { fileUrl, tab: tab === 'sheet' ? '' : tab });
     const body = tab === 'expressions' ? expressionsTab(c, ui) : tab === 'voice' ? voiceTab(c, library, ui) : tab === 'stats' ? statsTab(c, library, ui)
         : tab === 'lorebooks' ? renderCharacterBooks(c, lore, ui) : sheetTab(c, ui);
-    return `${header(c.name || 'Unnamed', KIND_LABEL[c.kind], crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: c.name || 'Unnamed' }]))}
-    <main class="dwe-body">${nav}${errorLine(ui)}${body}</main>`;
+    return `${header(c.name || 'Unnamed', staged ? `${KIND_LABEL[c.kind]} · ${versionName(staged, versions)} version` : KIND_LABEL[c.kind], crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: c.name || 'Unnamed' }]))}
+    <main class="dwe-body">${strip}${nav}${errorLine(ui)}${body}</main>`;
 }
 
 // ─── The stat list ─────────────────────────────────────────────────────────
@@ -222,8 +234,32 @@ export function renderStatList(library, route, ui, { crumbs, header, errorLine }
 
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+/** Where one DES campaign's versions go: a choice of every campaign there is, grouped by world, or leaving them behind. */
+function linkRow(dc, places) {
+    const worlds = [];
+    for (const pl of places) {
+        let group = worlds.find(g => g.world === pl.world);
+        if (!group) { group = { world: pl.world, name: pl.worldName, items: [] }; worlds.push(group); }
+        group.items.push(pl);
+    }
+    const options = worlds.map(g => `<optgroup label="${esc(g.name)}">${g.items.map(pl => `<option value="${esc(pl.campaign)}"${pl.campaign === dc.to ? ' selected' : ''}>${esc(pl.campaignName)}</option>`).join('')}</optgroup>`).join('');
+    const waiting = dc.waiting ? `${count(dc.waiting, 'version')} to bring` : `all ${count(dc.versions, 'version')} already here`;
+    return `<li class="dwe-import-link"><label class="dwe-field"><span>${esc(dc.name)}: ${waiting}</span>
+        <select class="dwe-input" name="link:${esc(dc.id)}"${dc.waiting ? '' : ' disabled'}><option value="">Leave these behind for now</option>${options}</select></label></li>`;
+}
+
+/** The campaign versions DES has, and which campaign here each DES campaign's go to. */
+function linksBlock(plan, places) {
+    const campaigns = plan.campaigns || [];
+    if (!campaigns.length) return '';
+    const none = places.length ? '' : '<p class="dwe-item-meta">There are no campaigns in Dooms World Engine yet. Make the campaign in a world first, then run the import again to bring its versions.</p>';
+    return `<section class="dwe-vimport"><h2 class="dwe-h2">Campaign versions</h2>
+        <p class="dwe-item-meta">DES has its own version of some characters for these campaigns. Pick the campaign here that each one is, and its versions come over as those characters' versions for it.</p>${none}
+        <ul class="dwe-import-links">${campaigns.map(dc => linkRow(dc, places)).join('')}</ul></section>`;
+}
+
 /**
- * imp: { status: 'looking'|'none'|'ready'|'running'|'done'|'failed', plan, progress, result }
+ * imp: { status: 'looking'|'none'|'ready'|'running'|'done'|'failed', plan, places, progress, result }
  */
 export function renderImport(imp, ui, { crumbs, header, errorLine }) {
     const state = imp || { status: 'looking' };
@@ -237,21 +273,25 @@ export function renderImport(imp, ui, { crumbs, header, errorLine }) {
             <p class="dwe-item-meta">Keep this screen open until it finishes. If it is cut short, run the import again and it carries on where it stopped.</p>`;
     } else if (state.status === 'done') {
         const r = state.result;
-        body = `<p class="dwe-import-progress" role="status">Done. ${r.added ? `Brought over ${count(r.added, 'character')}` : 'No new characters'}, with ${count(r.pictures, 'portrait')} and ${count(r.expressions, 'mood picture')}.${r.colours ? ` Filled in ${count(r.colours, 'colour')}.` : ''}</p>
+        body = `<p class="dwe-import-progress" role="status">Done. ${r.added ? `Brought over ${count(r.added, 'character')}` : 'No new characters'}${r.versions ? ` and ${count(r.versions, 'campaign version')}` : ''}, with ${count(r.pictures, 'portrait')} and ${count(r.expressions, 'mood picture')}.${r.colours ? ` Filled in ${count(r.colours, 'colour')}.` : ''}</p>
             ${r.missed.length ? `<p class="dwe-error">Some pictures could not be copied for: ${esc(r.missed.join(', '))}. Everything else about them came across.</p>` : ''}
             <div class="dwe-actions"><button type="button" class="dwe-btn dwe-btn-main" data-action="go" data-route="${routeAttr({ level: 'characters' })}">See the characters</button></div>`;
     } else {
         const plan = state.plan;
+        const places = state.places || [];
         const settled = plan.already - plan.pending;
-        const label = plan.fresh ? `Bring over ${count(plan.fresh, 'character')}` : plan.pending ? 'Finish copying pictures' : `Fill in ${count(plan.colours, 'colour')}`;
-        body = `<p>Found ${count(plan.total, 'character')} in DES.</p><ul class="dwe-plain">
+        const waiting = (plan.campaigns || []).reduce((n, dc) => n + dc.waiting, 0);    // versions not here yet, whether or not they have somewhere to go
+        const label = plan.fresh ? `Bring over ${count(plan.fresh, 'character')}` : plan.pending ? 'Finish copying pictures' : plan.colours ? `Fill in ${count(plan.colours, 'colour')}` : 'Bring over the campaign versions';
+        const anything = plan.fresh + plan.pending + plan.colours + (places.length ? waiting : 0);
+        body = `<form data-action="import-run"><p>Found ${count(plan.total, 'character')} in DES.</p><ul class="dwe-plain">
             ${plan.fresh ? `<li>${count(plan.fresh, 'is', 'are')} new: ${count(plan.players, 'player character')} and ${count(plan.npcs, 'NPC')}.</li>` : ''}
             ${plan.pending ? `<li>${count(plan.pending, 'is', 'are')} here but still waiting for pictures.</li>` : ''}
             ${settled > 0 ? `<li>${count(settled, 'is', 'are')} already here and will be left as ${settled === 1 ? 'it is' : 'they are'}.</li>` : ''}
             ${plan.colours ? `<li>${count(plan.colours, 'of those has', 'of those have')} no dialogue colour yet and will get the one from the chat that is open.</li>` : ''}
             </ul>
+            ${linksBlock(plan, places)}
             ${state.status === 'failed' ? '<p class="dwe-error" role="alert">The import stopped before it finished. Nothing was lost; run it again to carry on.</p>' : ''}
-            <div class="dwe-actions dwe-import-go">${plan.fresh + plan.pending + plan.colours ? `<button type="button" class="dwe-btn dwe-btn-main" data-action="import-run">${label}</button>` : '<span class="dwe-saved">Everything from DES is already here.</span>'}</div>`;
+            <div class="dwe-actions dwe-import-go">${anything ? `<button type="submit" class="dwe-btn dwe-btn-main">${label}</button>` : '<span class="dwe-saved">Everything from DES is already here.</span>'}</div></form>`;
     }
     return `${header('Import from DES', 'Copies your Workshop characters from Doom\'s Enhancement Suite. Nothing in DES is changed.', crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: 'Import from DES' }]))}
         <main class="dwe-body">${errorLine(ui)}${body}
@@ -261,7 +301,8 @@ export function renderImport(imp, ui, { crumbs, header, errorLine }) {
             <li>The portrait and every mood picture, copied into Dooms World Engine's own files.</li>
             <li>The voice and its delivery note, and stats with their skills.</li>
             <li>Relationships and the lorebook link, kept as they were until their new homes are built.</li>
+            <li>Base as the character, and each campaign's own version as their version for the campaign you pick for it above.</li>
         </ul>
-        <p class="dwe-item-meta">Left behind: knives, LoRAs, linked personas and "played on these cards". A character with campaign versions comes over as its version for every campaign.</p>
+        <p class="dwe-item-meta">Left behind: knives, LoRAs, linked personas and "played on these cards".</p>
         <p class="dwe-item-meta">DES keeps dialogue colours with each chat. Open a chat that has those characters before importing; running the import again from another chat fills in colours still missing and changes nothing else.</p></main>`;
 }
