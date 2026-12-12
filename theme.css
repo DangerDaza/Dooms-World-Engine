@@ -80,6 +80,10 @@
     --dwe-cc-tag: rgba(255, 255, 255, 0.06);        /* the "Speaking" tag on a card */
     --dwe-cc-tag-text: #888888;
 
+    /* Cast View: the cards of who is in the scene */
+    --dwe-cv-scrim: rgba(8, 9, 13, 0.8);        /* behind a name or a word written over a picture */
+    --dwe-cv-on-pic: #f2f4f8;                   /* that name, that word */
+
     /* Shape and type. Not colours, but a theme may want its own. */
     --dwe-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --dwe-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
