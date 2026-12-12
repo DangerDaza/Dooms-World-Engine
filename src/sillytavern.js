@@ -61,11 +61,14 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
         chat: makeStChat(ctx, { log }),
         userName: () => ctx().name1,
 
-        /** Writes a new chapter's chat file on the stage card. */
-        /** Writes a new chapter's chat file on the stage card: with an opening, or with `messages` (a copy of another chat's, src/adoptChat.js). */
-        async createChat({ fileName, userName, opening, messages = null, ref }) {
+        /**
+         * Writes a new chapter's chat file on the stage card: with an opening, or with `messages` (a copy of another
+         * chat's, src/adoptChat.js). SillyTavern writes over a file of the same name without a word, so the name
+         * must be a free one: a new chapter's id makes it so, and src/worldFileImport.js asks `stageChats` first.
+         */
+        async createChat({ fileName, userName, opening, messages = null, ref, metadata = null, created = '' }) {
             await ensureStage();
-            await post('/api/chats/save', { ch_name: STAGE_NAME, file_name: fileName, chat: chatLines({ userName, opening, messages, ref }), avatar_url: STAGE_AVATAR, force: false });
+            await post('/api/chats/save', { ch_name: STAGE_NAME, file_name: fileName, chat: chatLines({ userName, opening, messages, ref, metadata, created }), avatar_url: STAGE_AVATAR, force: false });
         },
 
         /** Opens a chapter's chat. */
@@ -88,6 +91,36 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
             const lines = await (await post('/api/chats/get', { ch_name: STAGE_NAME, file_name: fileName, avatar_url: STAGE_AVATAR })).json();
             if (!Array.isArray(lines) || !lines.length) throw new Error('That chat file is missing or empty');
             return lines.filter(m => m && typeof m === 'object' && typeof m.mes === 'string');    // the first line is the file's header, not a message
+        },
+
+        /**
+         * A chapter's chat whole, for a world's export: { header, messages }. `header` is the file's first line
+         * (who it was written as, when, and its chat_metadata); null in a file that has none. Only read.
+         */
+        async readChatFile(fileName) {
+            const lines = await (await post('/api/chats/get', { ch_name: STAGE_NAME, file_name: fileName, avatar_url: STAGE_AVATAR })).json();
+            if (!Array.isArray(lines) || !lines.length) throw new Error('That chat file is missing or empty');
+            const isMessage = (m) => m && typeof m === 'object' && typeof m.mes === 'string';
+            const first = lines[0];
+            return { header: first && typeof first === 'object' && !isMessage(first) ? first : null, messages: lines.filter(isMessage) };
+        },
+
+        /**
+         * The names of the chat files the stage card has (without ".jsonl"), or null when SillyTavern would not
+         * say: it gives the same answer for "no chats yet" and for "something went wrong", so that answer is
+         * never read as "none". Ask `chatExists` about one name then.
+         */
+        async stageChats() {
+            await ensureStage();
+            const list = await (await post('/api/characters/chats', { avatar_url: STAGE_AVATAR, simple: true })).json();
+            if (!Array.isArray(list)) return null;
+            return list.map(f => String((f && (f.file_id || f.file_name)) || '').replace(/\.jsonl$/i, '')).filter(Boolean);
+        },
+
+        /** Whether the stage card has a chat file of this name with anything in it. */
+        async chatExists(fileName) {
+            const lines = await (await post('/api/chats/get', { ch_name: STAGE_NAME, file_name: fileName, avatar_url: STAGE_AVATAR })).json();
+            return Array.isArray(lines) && lines.length > 0;
         },
 
         /** Closes the open chat, leaving SillyTavern with no chat open. Answers whether it did. */

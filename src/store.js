@@ -144,17 +144,21 @@ export function makeMemoryDisk(files = {}) {
         async read(name) { return data.has(name) ? data.get(name) : null; },
         async write(name, text) { data.set(name, text); },
         async writeBase64(name, base64) { data.set(name, `base64:${base64}`); },
+        async readBase64(name) { const v = data.get(name); return v == null ? null : v.startsWith('base64:') ? v.slice(7) : toBase64(v); },
+        async existing(names) { return new Set(names.filter(n => data.has(n))); },
         async remove(name) { data.delete(name); },
     };
 }
 
-/** UTF-8 text to base64, which SillyTavern's file upload takes. */
-export function toBase64(textValue) {
-    const bytes = new TextEncoder().encode(textValue);
+/** Bytes to base64, which SillyTavern's file upload takes. */
+export function bytesToBase64(bytes) {
     let bin = '';
     for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     return btoa(bin);
 }
+
+/** UTF-8 text to base64. */
+export const toBase64 = (textValue) => bytesToBase64(new TextEncoder().encode(textValue));
 
 /**
  * The real disk: SillyTavern's user files.
@@ -178,6 +182,23 @@ export function makeSillyTavernDisk(headers, fetchFn = (...a) => fetch(...a)) {
         },
         async writeBase64(name, base64) {
             await post('/api/files/upload', { name, data: base64 });
+        },
+        /** A file's bytes as base64 (a picture, for a world's export), or null when it isn't there. */
+        async readBase64(name) {
+            const res = await fetchFn(`/user/files/${encodeURIComponent(name)}?t=${Date.now()}`, { cache: 'no-store' });
+            if (res.status === 404) return null;
+            if (!res.ok) throw new Error(`Reading ${name} answered ${res.status}`);
+            return bytesToBase64(new Uint8Array(await res.arrayBuffer()));
+        },
+        /** Which of these files are there: a Set of their names. One question for many names, so nothing is fetched to find out. */
+        async existing(names) {
+            const out = new Set();
+            for (let i = 0; i < names.length; i += 400) {
+                const batch = names.slice(i, i + 400);
+                const found = await (await post('/api/files/verify', { urls: batch.map(n => `user/files/${n}`) })).json();
+                for (const n of batch) if (found && found[`user/files/${n}`] === true) out.add(n);
+            }
+            return out;
         },
         async remove(name) {
             await post('/api/files/delete', { path: `user/files/${name}` });
