@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 7
-changed: PR 14
+changed: PR 20
 updated: 2026-12-12
 ---
 # D button
@@ -20,8 +20,9 @@ Tap it and a short menu opens. What it offers depends on where you are:
 | --- | --- | --- |
 | **Open Dooms World Engine** | DWE is closed | Opens DWE where you left it. |
 | **Worlds** | On every screen but Worlds itself, and beside "Open" when DWE was left anywhere else | Goes to the [[Worlds screen]], the top, from however deep you are. |
+| **Show this chat in Cast Chat** | SillyTavern has an ordinary chat open, and it is not already up in Cast Chat | Shows that chat in Cast Chat, as it is. See [[Ordinary chats in Cast Chat]]. |
 | **Make this chat a chapter** | SillyTavern has an ordinary chat open | Opens [[Make this chat a chapter]]. |
-| **Back to the chapter** (or the story, campaign, world, character, lorebook) | The button took you to the Workshop or Settings from inside DWE | Goes back to where you were. |
+| **Back to the chapter** (or the story, campaign, world, character, lorebook, chat) | The button took you to the Workshop or Settings from inside DWE | Goes back to where you were. |
 | **Workshop** | You are not in the Workshop | Opens the [[Workshop]] (the Characters screens). |
 | **Settings** | You are not in Settings | Opens [[Settings]]. |
 | **Back to SillyTavern** | DWE is open | Closes DWE. |
