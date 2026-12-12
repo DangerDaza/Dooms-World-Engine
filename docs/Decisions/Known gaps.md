@@ -49,6 +49,15 @@ These are faults, not missing features.
 - **No opening generator yet,** and no screen to rename or delete a saved opening. See [[Starting a chapter]].
 - **Stories are plain rows.** They have no look of their own the way worlds and campaigns have. See [[Campaign screen]].
 
+## Quests
+
+See [[Quests]].
+
+- **The narrator can only point out a new quest or a completed one.** Not an abandoned one, and not a change of words.
+- **A quest has no steps, reward or giver of its own.** They go in "what is known about it".
+- **No quest ideas on request.** See [[Coming next]].
+- **Quests kept in DES are not brought over.**
+
 ## Cast Chat
 
 - **Two characters who share a first name** get no picture from the first name alone. See [[Cast Chat]].
@@ -56,6 +65,17 @@ These are faults, not missing features.
 - **Nothing reads aloud.** Voices are stored. See [[Voices]].
 - **Pictures attached to messages are not drawn** in Cast Chat, nor anything another extension draws into SillyTavern's chat. This shows most in an ordinary chat. See [[Ordinary chats in Cast Chat]].
 - **In an ordinary chat, DES tracker blocks show as they were written,** and a coloured line is matched only to characters the chat's text names.
+
+## Items
+
+See [[Items]].
+
+- **Deleting a campaign leaves its items file behind.**
+- **A world saved as one file does not carry what is carried in its campaigns.** The packs stay on the computer they were played on. See [[Export and import a world]].
+- **A campaign's packs can only be looked at from inside a chapter.**
+- **Items cannot be dragged between boxes,** and the boxes cannot be put in an order of your own.
+- **What NPCs carry is not tracked.**
+- **Items depend on the model writing its tag.** A model that leaves the tag out changes nothing; you can always change a pack by hand.
 
 ## Worlds and campaigns
 

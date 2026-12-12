@@ -22,11 +22,12 @@ All under one name, `doomsWorldEngine`, in SillyTavern's extension settings. Sil
 | `opensIn` | Where a chat comes up when SillyTavern opens it. | `off` (SillyTavern's own screen), `chapters` (the start: chapters in Cast Chat) or `all` (every chat in Cast Chat) | Settings | [[How chats open]] |
 | `replies` | Two switches: `keep` (replies keep going when the page goes away) and `awake` (the screen stays on while a reply is written). | Both on at the start | Settings | [[Replies when the phone locks]], [[Screen awake]] |
 | `personality` | Whether personalities and quotes are sent (`on`), and how many quotes go out each time (`quotes`). | On, and 5, at the start. From 1 to 12. | Settings | [[Personality tab]] |
+| `items` | Whether items are tracked (`on`), whether the narrator may record changes (`narrator`), whether a short notice says what changed (`notices`), and how many boxes a pack and the stash have (`packSlots`, `stashSlots`). | All three on, 16 and 8, at the start. | Settings | [[Items]] |
 | `dButton` | One switch: `hidden`. | Shown at the start | Settings | [[D button]] |
-| `limits` | Whether each kind of DWE's text is held to a share of the room in a prompt (`on`), and the shares (`shares`: a percentage for `setting`, `personality`, `relationships`, `canon`, `lorebooks` and `other`). | On at the start, with 10, 8, 7, 10, 10 and 5. Each from 0 to 90. | Settings | [[Space limits]] |
+| `limits` | Whether each kind of DWE's text is held to a share of the room in a prompt (`on`), and the shares (`shares`: a percentage for `setting`, `personality`, `relationships`, `canon`, `lorebooks`, `trackers` (items and quests) and `other`). | On at the start, with 10, 8, 7, 10, 10, 7 and 3. Each from 0 to 90. | Settings | [[Space limits]] |
 | `nameBefore` | The name SillyTavern had for you before a chapter put the player's name in its place, so it can be put back. | A name, or empty | DWE itself, on entering and leaving a chapter | [[Playing a chapter]] |
 
-That is the whole of it. Worlds, characters and lorebooks are **not** in the settings; they are files. See [[Saved files]].
+That is the whole of it. Worlds, characters, lorebooks and what is carried are **not** in the settings; they are files. See [[Saved files]].
 
 ## In the browser
 

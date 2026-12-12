@@ -27,6 +27,22 @@ Every file DWE reads is checked and tidied as it is loaded, and anything malform
 
 See [[Worlds model]] and [[Chapter list]].
 
+## Quests
+
+| What | Limit |
+| --- | --- |
+| A quest's title | 120 characters |
+| What is known about it | 600 characters |
+| How it ended | 300 characters |
+| "When does it begin?" on a cut | 80 characters |
+| Quests in one story, open and ended together | 200 |
+| Main quests open at once | 1 |
+| Messages read back for what the narrator pointed out | 20 |
+| Offers shown over the message box | 3, with the rest in the drawer |
+| Ended quests the narrator is reminded of | 6, the latest |
+
+See [[Quests]].
+
 ## Characters
 
 | What | Limit |
@@ -54,12 +70,28 @@ See [[Character library]] and [[Voices]].
 
 See [[Who is in the scene]].
 
+## Items
+
+| What | Limit |
+| --- | --- |
+| An item's name | 60 characters |
+| An item's note | 160 characters |
+| How many of one item | 99,999 |
+| Boxes in a pack | 16 to start with; 8, 12, 16, 20, 24 or 32 in Settings |
+| Boxes in the party stash | 8 to start with; 4, 8, 12, 16 or 24 in Settings |
+| Kinds of item one pack's file will keep, whatever the boxes are set to | 64 |
+| Changes read from one reply's tag | 12 |
+| Recent changes kept | 40, with the last 12 shown |
+| How much of a note the narrator is told | 60 characters |
+| Where the list of what is carried sits | Inside the chat, 1 message from the end |
+
+See [[Items]].
 ## Space in the prompt
 
 | What | Number |
 | --- | --- |
 | The share one kind of text may take | 0% to 90% of the room, set in Settings |
-| The shares to start with | Setting 10%, personality 8%, relationships 7%, canon 10%, lorebooks 10%, everything else 5%: half the room in all |
+| The shares to start with | Setting 10%, personality 8%, relationships 7%, canon 10%, lorebooks 10%, items and quests 7%, everything else 3%: 55% of the room in all |
 | The narrator's rules | No limit. Always sent whole. |
 | The least of a piece worth sending when it is cut short | 80 characters. With less room than that left, the piece is left out. |
 | Prompts the viewer remembers | 1, the last |

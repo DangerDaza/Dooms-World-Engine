@@ -29,12 +29,13 @@ Each time a reply is asked for in a chapter, DWE keeps a record of what it added
 
 | Kind | What is in it |
 | --- | --- |
-| **Narrator rules** | The narrator's task, how to mark who is speaking, and the line that explains the notes on the cast. Always sent whole. |
+| **Narrator rules** | The narrator's task, how to mark who is speaking, the line that explains the notes on the cast, how to record an item changing hands, how to point out a quest, and the cut to a quest when one is waiting. Always sent whole. |
 | **Setting and player characters** | The world, campaign and story with their descriptions, the chapter, and who the player characters are. |
 | **Personality** | Each character in the scene: their name, their personality, their quotes. |
 | **Relationships** | What each character in the scene has lived through, and how they stand with the others. Empty until Canon memory is on main. |
 | **Canon** | Entries from the story's canon lorebook. Empty until Canon memory is on main. |
 | **Lorebooks** | The entries SillyTavern picked from the chapter's lorebooks, each with its book's name. |
+| **Items and quests** | What the player characters carry now, and the story's quests. See [[Items]] and [[Quests]]. |
 | **Everything else** | Anything another part of DWE adds without saying what kind it is. |
 
 Each block says how many tokens it used and how many it may take, with a small meter. Under that is a row for every piece, with its size. Press a row to read its exact text. A piece that was **cut short** says so, and shows the part that was not sent. Pieces **left out to stay within the share** are listed under their own heading, greyed, and can be read too.
@@ -98,5 +99,7 @@ Claude's choices, told to Dazia in the plan and not confirmed:
 - [[Prompt registry]]
 - [[How lore reaches a reply]]
 - [[Who is in the scene]]
+- [[Items]]
+- [[Quests]]
 - [[D button]]
 - [[Settings]]

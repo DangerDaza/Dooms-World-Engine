@@ -200,7 +200,7 @@ test('record: read back from storage, anything malformed is dropped and it still
     const r = normalizeRecord({ v: RECORD_VERSION, at: 'soon', type: 5, ref: { worldId: 'w' }, names: 'x', room: -3, total: '9', sections: [null, { id: 'canon', room: 'big', used: 12.4, pieces: [{ title: 'T', text: 'x', size: 3, state: 'odd', found: 'yes' }, 'junk'] }, { id: 'made-up', pieces: [{}] }], entries: [{ key: 'a', where: 'elsewhere', depth: -2, text: 'x' }, 7] });
     assert.deepEqual([r.at, r.type, r.ref, r.room, r.total], [0, 'normal', null, 0, 0]);
     assert.deepEqual(r.names, { world: '', campaign: '', story: '', chapter: '' });
-    assert.deepEqual(r.sections.map(s => s.id), ['rules', 'setting', 'personality', 'relationships', 'canon', 'lorebooks', 'other']);
+    assert.deepEqual(r.sections.map(s => s.id), ['rules', 'setting', 'personality', 'relationships', 'canon', 'lorebooks', 'trackers', 'other']);
     assert.deepEqual(r.sections.find(s => s.id === 'canon'), { id: 'canon', name: 'Canon', room: null, used: 12, pieces: [{ title: 'T', from: '', text: 'x', full: '', size: 3, state: 'sent', found: null }] });
     assert.deepEqual(r.entries, [{ key: 'a', label: '', where: 'prompt', depth: 0, text: 'x', found: null }]);
 });
@@ -319,16 +319,16 @@ test('sillytavern.js: prompts go through the planner once there is one, and it c
     let script = {};
     const st = makeSillyTavern(() => ctx, { loadScript: async () => script, log: quiet });
     await st.applyPrompts(PLAY);
-    assert.deepEqual(set.map(a => a[0]), ['dwe-narrator', 'dwe-speech', 'dwe-cast'], 'without a planner the whole text is written, as before');
+    assert.deepEqual(set.map(a => a[0]), ['dwe-narrator', 'dwe-speech', 'dwe-cast', 'dwe-item-rules', 'dwe-items', 'dwe-quest-rules', 'dwe-quests', 'dwe-quest-cut'], 'without a planner the whole text is written, as before');
     assert.deepEqual(set[0].slice(2), [0, 0, false, 0], 'before the chat, as a system prompt, not scanned for lorebook keywords');
 
     const applied = [];
     st.plannedBy({ apply: async (play) => { applied.push(play); } });
     await st.applyPrompts(PLAY);
     assert.deepEqual(applied, [PLAY]);
-    assert.equal(set.length, 3, 'nothing more was written: the planner writes when it is ready');
+    assert.equal(set.length, 8, 'nothing more was written: the planner writes when it is ready');
     st.setPrompts([{ key: 'k', text: 't', where: 'chat', depth: 4 }]);
-    assert.deepEqual(set[3], ['k', 't', 1, 4, false, 0]);
+    assert.deepEqual(set[8], ['k', 't', 1, 4, false, 0]);
 
     assert.equal(await st.countTokens('four'), 4);
     assert.equal(st.promptRoom(), 7500, 'a chat completion: its context less its reply');

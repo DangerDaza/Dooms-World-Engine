@@ -19,16 +19,19 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Cast View** | The panel of characters present in a scene. DES called it the Present Characters Panel. Not built yet. | [[Coming next]] |
 | **Chapter** | One stretch of play; one chat. DES called it a scene. | [[Chapter list]] |
 | **Chapter view** | DWE's own full-screen place where a chapter is played. | [[Chapter view]] |
+| **Cut to it** | Skipping the story ahead to a quest: the next reply sums up the time between and opens the quest. | [[Quests]] |
 | **D button** | The small D at the edge of the screen. | [[D button]] |
 | **DES** | Doom's Enhancement Suite, the extension DWE replaces. | [[Why it was rebuilt]] |
 | **Entry** | One piece of text in a lorebook, told to the AI always or when a keyword comes up. | [[Lorebook library]] |
 | **Expression** | A mood picture: a character's picture for one mood. | [[Workshop]] |
 | **Finished chapter** | A chapter that can only be read. | [[Finished chapters]] |
 | **In the scene** | Said of a character the narrator is voicing right now. For now: named in the last few messages. | [[Who is in the scene]] |
+| **Items** | What the characters you play carry. DES called it the inventory. | [[Items]] |
 | **Kind** | What sort of place a world is: planet, city, realm, land or station. | [[World spheres]] |
 | **Layer** | Where a lorebook is attached: world, campaign, story or character. | [[Lorebook layers]] |
 | **Library** | One of the three stores: worlds, characters, lorebooks. | [[Three libraries side by side]] |
 | **Lorebook** | A book of entries. SillyTavern calls it World Info. | [[Lorebooks tab]] |
+| **Main quest** | The one open quest a story is chiefly about. Listed first. | [[Quests]] |
 | **Marking** | How the narrator shows who is speaking: by name, or by colour. | [[Speaker marks]] |
 | **Narrator** | The voice the AI writes in. Also the name of the hidden stage card. | [[Stage card]] |
 | **Note tag** | A small tag in a message meant for a part of the app, not for the reader. Never shown as text. | [[Parts inside a chapter]] |
@@ -36,11 +39,14 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Open chapter** | The one chapter in a campaign that is being played. | [[Chapter list]] |
 | **Opening** | The narrator's first message of a chapter. Can be saved to reuse. | [[Starting a chapter]] |
 | **Ordinary chat** | A SillyTavern chat that is not a chapter. It can be shown in Cast Chat as it is. | [[Ordinary chats in Cast Chat]] |
+| **Pack** | One player character's items, as a grid of boxes. Kept for the whole campaign. | [[Items]] |
+| **Party stash** | The items the party shares. | [[Items]] |
 | **Personality** | A short description of how a character is. | [[Personality tab]] |
 | **Piece** | One part of what DWE adds to a prompt that is sent whole, cut short or left out by itself: one description, one character's personality, one lorebook entry. | [[Space limits]] |
 | **Player character** | A character you play. | [[Character library]] |
 | **Prompt registry** | The one list of everything DWE adds to a prompt. | [[Prompt registry]] |
 | **Prompt viewer** | The screen that shows what DWE added to the last prompt, and what it left out. | [[Prompt viewer]] |
+| **Quest** | Something the player characters are working toward in a story. | [[Quests]] |
 | **Quote** | Something a character would say, kept to show the narrator their voice. | [[Personality tab]] |
 | **Seed** | A number that fixes the shapes of a world's sphere. | [[World spheres]] |
 | **Server part** | The server plugin, as the screens call it. | [[Server plugin]] |

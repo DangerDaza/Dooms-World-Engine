@@ -1,0 +1,79 @@
+/* Items: the panel in the chapter view's drawer, the small row a reply's
+   items tag becomes in Cast Chat, and the Items section of Settings.
+   Every rule starts with a dwe-items class. No colour is named here: each
+   one is a --dwe-… variable from theme.css. The drawer itself and the
+   button in the chapter's header are chapter.css's; the symbol picker is
+   the campaigns' (dwe-icon-picker, in campaigns.css). */
+
+.dwe-items { display: grid; gap: 18px; min-width: 0; color: var(--dwe-text); }
+.dwe-items .dwe-items-symbol { display: block; width: 26px; height: 26px; flex: none; }
+
+/* ── A holder: a pack or the stash ─────────────────────────────────────── */
+.dwe-items .dwe-items-holder { display: grid; gap: 8px; min-width: 0; }
+.dwe-items .dwe-items-holder-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.dwe-items .dwe-items-holder-name { display: flex; align-items: center; gap: 7px; min-width: 0; margin: 0; color: var(--dwe-text); font-family: inherit; font-size: 1em; font-weight: 650; line-height: 1.3; }
+.dwe-items .dwe-items-holder-symbol { flex: none; width: 18px; height: 18px; color: var(--dwe-accent); }
+.dwe-items .dwe-items-holder-count { flex: none; color: var(--dwe-muted); font-size: 0.82em; font-variant-numeric: tabular-nums; }
+
+/* Four boxes to a row, each a square. */
+.dwe-items .dwe-items-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.dwe-items .dwe-items-box { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; aspect-ratio: 1; margin: 0; padding: 6px 3px 4px; background: var(--dwe-field); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius-small); color: var(--dwe-text); font: inherit; line-height: 1.15; text-align: center; }
+.dwe-items button.dwe-items-box { cursor: pointer; }
+.dwe-items button.dwe-items-box:hover, .dwe-items button.dwe-items-box:focus-visible { background: var(--dwe-hover); border-color: var(--dwe-line-strong); }
+.dwe-items button.dwe-items-box:focus-visible { outline: 2px solid var(--dwe-accent); outline-offset: 1px; }
+.dwe-items .dwe-items-box .dwe-items-symbol { color: var(--dwe-accent); }
+.dwe-items .dwe-items-box-name { display: -webkit-box; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; color: var(--dwe-text); font-size: 0.72em; overflow-wrap: anywhere; }
+.dwe-items .dwe-items-box-count { position: absolute; top: 3px; right: 4px; min-width: 16px; padding: 0 4px; border-radius: 999px; background: var(--dwe-raised); border: 1px solid var(--dwe-line-strong); color: var(--dwe-text); font-size: 0.7em; font-weight: 700; line-height: 16px; font-variant-numeric: tabular-nums; }
+.dwe-items .dwe-items-box-empty { background: none; border-style: dashed; }
+.dwe-items .dwe-items-box-add { background: none; border-style: dashed; border-color: var(--dwe-line-strong); color: var(--dwe-muted); font-size: 1.5em; font-weight: 300; }
+.dwe-items .dwe-items-box-add:hover, .dwe-items .dwe-items-box-add:focus-visible { color: var(--dwe-accent); border-color: var(--dwe-accent); }
+
+/* ── Recent changes ────────────────────────────────────────────────────── */
+.dwe-items .dwe-items-h { margin: 0 0 8px; color: var(--dwe-muted); font-family: inherit; font-size: 0.78em; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.dwe-items .dwe-items-hint { margin: 0; color: var(--dwe-muted); font-size: 0.9em; line-height: 1.5; }
+.dwe-items .dwe-items-log-list { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.dwe-items .dwe-items-log-line { padding: 5px 9px; border-left: 3px solid var(--dwe-line-strong); color: var(--dwe-muted); font-size: 0.86em; line-height: 1.4; }
+.dwe-items .dwe-items-log-line[data-kind="done"] { border-left-color: var(--dwe-good); color: var(--dwe-text); }
+.dwe-items .dwe-items-log-line[data-kind="back"] { border-left-color: var(--dwe-info); }
+.dwe-items .dwe-items-log-line[data-kind="refused"] { border-left-color: var(--dwe-danger); }
+
+/* ── One item, and the form ────────────────────────────────────────────── */
+.dwe-items .dwe-items-back { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: -4px 0 -6px -8px; padding: 4px 10px 4px 8px; background: none; border: 0; border-radius: var(--dwe-radius-small); color: var(--dwe-muted); font: inherit; cursor: pointer; }
+.dwe-items .dwe-items-back:hover, .dwe-items .dwe-items-back:focus-visible { color: var(--dwe-text); background: var(--dwe-hover); }
+.dwe-items .dwe-items-card { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 12px 14px; background: var(--dwe-field); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-items .dwe-items-card-symbol { flex: none; width: 44px; height: 44px; color: var(--dwe-accent); }
+.dwe-items .dwe-items-card-words { min-width: 0; }
+.dwe-items .dwe-items-card-name { margin: 0; color: var(--dwe-text); font-family: inherit; font-size: 1.08em; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.dwe-items .dwe-items-card-where, .dwe-items .dwe-items-card-note { margin: 2px 0 0; color: var(--dwe-muted); font-size: 0.88em; line-height: 1.4; overflow-wrap: anywhere; }
+.dwe-items .dwe-items-card-note { color: var(--dwe-text); }
+.dwe-items .dwe-items-quick .dwe-btn { flex: 1 1 0; }
+.dwe-items .dwe-items-form { display: grid; gap: 12px; min-width: 0; }
+.dwe-items .dwe-items-form textarea.dwe-input { min-height: 0; resize: vertical; line-height: 1.4; }
+.dwe-items .dwe-items-count { flex: 0 0 auto; width: 120px; }
+.dwe-items .dwe-items-symbols .dwe-icon-grid { max-height: 216px; overflow-y: auto; scrollbar-width: thin; padding: 1px; }    /* its scrolling runs on into the panel's, so a thumb never gets stuck in it */
+.dwe-items .dwe-items-auto .dwe-icon-face { position: relative; }
+.dwe-items .dwe-items-auto-mark { position: absolute; left: 0; right: 0; bottom: 1px; color: var(--dwe-muted); font-size: 0.56em; font-weight: 700; letter-spacing: 0.04em; line-height: 1; text-align: center; text-transform: uppercase; }
+.dwe-items .dwe-items-move { min-width: 0; padding-top: 14px; border-top: 1px solid var(--dwe-line); }
+.dwe-items .dwe-items-move-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.dwe-items .dwe-items-move-row .dwe-field { flex: 1 1 110px; }
+.dwe-items .dwe-items-move-row .dwe-items-count { flex: 0 0 96px; width: 96px; }
+.dwe-items .dwe-items-remove { display: grid; gap: 8px; justify-items: start; padding-top: 14px; border-top: 1px solid var(--dwe-line); }
+.dwe-items .dwe-items-remove .dwe-confirm { margin: 0; }
+
+/* ── In Cast Chat: what a reply said changed ───────────────────────────── */
+.dwe-items-said { display: inline-flex; align-items: flex-start; gap: 7px; max-width: 100%; padding: 4px 10px 4px 8px; background: var(--dwe-field); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius-small); color: var(--dwe-muted); line-height: 1.45; }
+.dwe-items-said .dwe-items-said-symbol { flex: none; width: 16px; height: 16px; margin-top: 0.18em; color: var(--dwe-accent); }
+.dwe-items-said .dwe-items-said-list { min-width: 0; overflow-wrap: anywhere; }
+.dwe-items-said .dwe-items-said-who { color: var(--dwe-text); font-weight: 600; }
+.dwe-items-said .dwe-items-said-one b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.dwe-items-said .dwe-items-said-one[data-sign="plus"] b { color: var(--dwe-good); }
+.dwe-items-said .dwe-items-said-one[data-sign="minus"] b { color: var(--dwe-danger); }
+.dwe-items-said .dwe-items-said-unread { font-style: italic; }
+
+/* ── Settings ──────────────────────────────────────────────────────────── */
+.dwe-items-setting .dwe-items-setting-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--dwe-line); }
+.dwe-items-setting .dwe-items-setting-label { flex: 1 1 200px; min-width: 0; line-height: 1.4; }
+.dwe-items-setting .dwe-items-sizes { display: flex; flex-wrap: wrap; gap: 6px; }
+.dwe-items-setting .dwe-items-size { min-width: 44px; padding-left: 8px; padding-right: 8px; font-variant-numeric: tabular-nums; }
+.dwe-items-setting .dwe-items-size-on { background: var(--dwe-accent-soft); border-color: var(--dwe-accent); color: var(--dwe-accent); font-weight: 700; }
+.dwe-items-setting .dwe-item-meta { margin: 12px 0 0; line-height: 1.5; }

@@ -20,7 +20,8 @@ export const SECTIONS = Object.freeze([
     Object.freeze({ id: 'relationships', name: 'Relationships', about: 'What each character in the scene has lived through, and how they stand with the others.', share: 7 }),
     Object.freeze({ id: 'canon', name: 'Canon', about: 'The story so far, from the story\'s canon lorebook.', share: 10, lore: true }),
     Object.freeze({ id: 'lorebooks', name: 'Lorebooks', about: 'The entries SillyTavern picked from the chapter\'s lorebooks.', share: 10, lore: true }),
-    Object.freeze({ id: 'other', name: 'Everything else', about: 'Anything else Dooms World Engine adds.', share: 5 }),
+    Object.freeze({ id: 'trackers', name: 'Items and quests', about: 'What the player characters carry, and the story\'s quests.', share: 7 }),
+    Object.freeze({ id: 'other', name: 'Everything else', about: 'Anything else Dooms World Engine adds.', share: 3 }),
 ]);
 
 export const OTHER = 'other';

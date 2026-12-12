@@ -160,13 +160,13 @@ test('limits: the Settings section shows each share, what it comes to here, and 
     const pipe = { space: () => ({ context: 60000 }), last: () => RECORD, again: async () => { again++; } };
     const limits = makePromptLimits({ prefs: { get: () => saved, set: (v) => { saved = v; } }, pipe, log: quiet });
     const view = limits.view();
-    assert.deepEqual([view.on, view.total, view.context, view.hasRecord], [true, 50, 60000, true]);
+    assert.deepEqual([view.on, view.total, view.context, view.hasRecord], [true, 55, 60000, true]);
     assert.deepEqual(view.rows.map(r => [r.id, r.share, r.room, r.used]), [
-        ['setting', 10, 6000, 0], ['personality', 8, 4800, 1240], ['relationships', 7, 4200, 0], ['canon', 10, 6000, 0], ['lorebooks', 10, 6000, 800], ['other', 5, 3000, 0],
+        ['setting', 10, 6000, 0], ['personality', 8, 4800, 1240], ['relationships', 7, 4200, 0], ['canon', 10, 6000, 0], ['lorebooks', 10, 6000, 800], ['trackers', 7, 4200, 0], ['other', 3, 1800, 0],
     ]);
     const html = limitsBlock(view);
     assert.match(html, /<h2 class="dwe-h2">Space in the prompt<\/h2>/);
-    assert.match(html, /class="dwe-setting-status dwe-setting-good" role="status">On\. Each kind of text Dooms World Engine adds to a prompt keeps to its share of the context\. Together they can take up to 50%, so at least 50% is always left for the chat itself\./);
+    assert.match(html, /class="dwe-setting-status dwe-setting-good" role="status">On\. Each kind of text Dooms World Engine adds to a prompt keeps to its share of the context\. Together they can take up to 55%, so at least 45% is always left for the chat itself\./);
     assert.match(html, /A prompt here has room for 60,000 tokens/);
     assert.match(html, /<strong>Personality<\/strong>.*up to 4,800 tokens here · the last reply used 1,240/s);
     assert.match(html, /type="number" inputmode="numeric" min="0" max="90" step="1" value="8" data-action="limit-share" data-id="personality" aria-label="Personality: percent of the context"/);
@@ -177,7 +177,7 @@ test('limits: the Settings section shows each share, what it comes to here, and 
     assert.equal(limits.click('limit-more', { dataset: { id: 'canon' } }), true);
     assert.equal(saved.shares.canon, 11);
     assert.equal(limits.click('limit-less', { dataset: { id: 'other' } }), true);
-    assert.equal(saved.shares.other, 4);
+    assert.equal(saved.shares.other, 2);
     assert.equal(limits.change({ dataset: { action: 'limit-share', id: 'lorebooks' }, value: '25' }), true);
     assert.equal(saved.shares.lorebooks, 25);
     assert.equal(limits.change({ dataset: { action: 'limit-share', id: 'lorebooks' }, value: '' }), true);
@@ -201,7 +201,7 @@ test('limits: the Settings section shows each share, what it comes to here, and 
 
     // with no SillyTavern behind it, it still shows and saves
     const bare = makePromptLimits({ prefs: { get: () => undefined, set() {} } });
-    assert.deepEqual(bare.view().rows.map(r => [r.room, r.used]), Array(6).fill([null, null]));
+    assert.deepEqual(bare.view().rows.map(r => [r.room, r.used]), Array(7).fill([null, null]));
     assert.ok(!limitsBlock(bare.view()).includes('A prompt here has room'));
 });
 

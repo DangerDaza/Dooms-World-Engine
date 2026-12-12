@@ -17,13 +17,14 @@ const planOf = (registry, room, sizeOf = byLength) => makePlan(gather({}, regist
 const textOf = (plan, key) => plan.prompts.find(p => p.key === key).text;
 const states = (plan) => plan.pieces.filter(p => !p.head).map(p => `${p.label || p.text}:${p.state}`);
 
-test('sections: every one has a name, the limited ones a starting share, and they leave half the context to the chat', () => {
-    assert.deepEqual(SECTIONS.map(s => s.id), ['rules', 'setting', 'personality', 'relationships', 'canon', 'lorebooks', 'other']);
+test('sections: every one has a name, the limited ones a starting share, and they leave nearly half the context to the chat', () => {
+    assert.deepEqual(SECTIONS.map(s => s.id), ['rules', 'setting', 'personality', 'relationships', 'canon', 'lorebooks', 'trackers', 'other']);
     for (const s of SECTIONS) assert.ok(s.name && s.about, s.id);
-    assert.deepEqual(LIMITED.map(s => s.id), ['setting', 'personality', 'relationships', 'canon', 'lorebooks', 'other'], 'the narrator\'s rules are always sent whole');
-    assert.deepEqual(defaultShares(), { setting: 10, personality: 8, relationships: 7, canon: 10, lorebooks: 10, other: 5 });
-    assert.equal(totalShare(undefined), 50);
-    assert.equal(sectionId('quests'), 'other', 'a kind nobody listed counts as everything else');
+    assert.deepEqual(LIMITED.map(s => s.id), ['setting', 'personality', 'relationships', 'canon', 'lorebooks', 'trackers', 'other'], 'the narrator\'s rules are always sent whole');
+    assert.deepEqual(defaultShares(), { setting: 10, personality: 8, relationships: 7, canon: 10, lorebooks: 10, trackers: 7, other: 3 });
+    assert.equal(totalShare(undefined), 55);
+    assert.equal(sectionId('weather'), 'other', 'a kind nobody listed counts as everything else');
+    assert.equal(sectionId('trackers'), 'trackers', 'items and quests have a share of their own');
     assert.equal(sectionId('canon'), 'canon');
 });
 
@@ -43,7 +44,8 @@ test('limits: room is the share of the context, and there is none to keep to whe
     assert.equal(room.setting, 6000);
     assert.equal(room.personality, 4800);
     assert.equal(room.relationships, 4200);
-    assert.equal(room.other, 3000);
+    assert.equal(room.trackers, 4200);
+    assert.equal(room.other, 1800);
     assert.equal(roomOf({ on: false }, 60000).canon, Infinity);
     assert.equal(roomOf(null, 0).canon, Infinity);
     assert.equal(roomOf(null, NaN).canon, Infinity);
@@ -151,9 +153,9 @@ test('the registry: the narrator\'s task and the speaking rules are always sent;
         marking: 'names', present: [],
     };
     const whole = buildPrompts(play);
-    assert.deepEqual(whole.map(p => p.key), ['dwe-narrator', 'dwe-speech', 'dwe-cast']);
+    assert.deepEqual(whole.map(p => p.key), ['dwe-narrator', 'dwe-speech', 'dwe-cast', 'dwe-item-rules', 'dwe-items', 'dwe-quest-rules', 'dwe-quests', 'dwe-quest-cut']);
     assert.match(whole[0].text, /^You are the narrator[^\n]+\n\nWorld: Night City\nW{400}\nCampaign: Escrow\nC{400}\nStory: Jack\nS{400}\nChapter: The deal\n\nPlayer characters, played by the user:\n- Jack \(he\/him\): A courier\.$/);
-    assert.deepEqual(clearedPrompts().map(p => p.text), ['', '', '']);
+    assert.ok(clearedPrompts().length === whole.length && clearedPrompts().every(p => p.text === ''), 'every entry is cleared');
 
     const tight = makePlan(gather(play, REGISTRY, quiet), { sizeOf: byLength, room: { setting: 600, rules: Infinity } });
     const narrator = tight.prompts[0].text;

@@ -3,8 +3,8 @@
  * a prompt is an entry here, with a key, a label and where it goes, so
  * one place writes them all, one place clears them all, and the prompt
  * viewer can list them. Pure: entries build text from the chapter in play
- * ({ world, campaign, story, chapter, players, marking, present, scene };
- * see src/play.js).
+ * ({ world, campaign, story, chapter, players, marking, present, scene },
+ * and what other parts add to it, such as `items`; see src/play.js).
  *
  * `where`: 'prompt' (with the character card, before the chat) or 'chat'
  * (inside the chat history at `depth` messages from the end).
@@ -26,6 +26,8 @@ import { SAY_TAG, SAY_NAME, SAY_MOOD } from './speech.js';
 import { colorOf } from './cast.js';
 import { gather, makePlan } from './promptPlan.js';
 import { castPieces, ABOUT_GROUP } from './castPrompt.js';
+import { itemRulesText, itemsCarriedText } from './itemPrompt.js';
+import { questsPrompt, questRulesPrompt, cutPrompt } from './quests.js';
 
 const lines = (...parts) => parts.filter(p => p && String(p).trim()).join('\n');
 
@@ -128,6 +130,49 @@ export const REGISTRY = Object.freeze([
         depth: 4,
         section: 'personality',
         build: (play) => castNotes(play),
+    },
+    {
+        // How the narrator records a change to what the player characters carry (src/itemPrompt.js). Empty while items are off.
+        key: 'dwe-item-rules',
+        label: 'Items: how to record a change',
+        where: 'prompt',
+        depth: 0,
+        section: 'rules',
+        build: (play) => itemRulesText(play),
+    },
+    {
+        // What the player characters carry now. In the chat, just before its last message: it changes often, and the text before it stays as it was.
+        key: 'dwe-items',
+        label: 'Items carried now',
+        where: 'chat',
+        depth: 1,
+        section: 'trackers',
+        build: (play) => itemsCarriedText(play),
+    },
+    {
+        key: 'dwe-quest-rules',
+        label: 'How a reply points out a quest',
+        where: 'prompt',
+        depth: 0,
+        section: 'rules',
+        build: ({ story }) => questRulesPrompt(story && story.quests),
+    },
+    {
+        key: 'dwe-quests',
+        label: 'The story\'s quests',
+        where: 'chat',
+        depth: 1,
+        section: 'trackers',
+        build: ({ story }) => questsPrompt(story && story.quests),
+    },
+    {
+        // What this one reply is asked to do, so it is a rule: cut short, the skip would not happen.
+        key: 'dwe-quest-cut',
+        label: 'Cut to a quest',
+        where: 'chat',
+        depth: 0,
+        section: 'rules',
+        build: ({ story, chapter, players = [] }) => cutPrompt(story && story.quests, { chapterId: chapter && chapter.id, players: players.map(p => p.name) }),
     },
 ]);
 

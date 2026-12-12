@@ -22,10 +22,11 @@ DWE sorts what it adds into kinds, and each kind may take a share of the room:
 | Relationships | 7% |
 | Canon | 10% |
 | Lorebooks | 10% |
-| Everything else | 5% |
+| Items and quests | 7% |
+| Everything else | 3% |
 | Narrator rules | no limit: always sent whole |
 
-Together that is half. At least half the room is always left for the chat.
+Together that is 55%. At least 45% of the room is always left for the chat.
 
 The shares are set in Settings, under **Space in the prompt**: a box and a − and + for each kind, from 0 to 90, with **Back to the starting shares** and a switch for the whole thing. Each row says how many tokens that share comes to here, and how many the last reply used. A change is in force from the next reply. See [[Settings]].
 
@@ -34,6 +35,7 @@ The shares are set in Settings, under **Space in the prompt**: a box and a − a
 - **Setting:** the names of the world, campaign, story and chapter always stay. The world's description goes first, then the campaign's, then the story's, then the player characters from the last one listed.
 - **Personality and relationships:** the character named longest ago goes first.
 - **Lorebooks and canon:** the entries lowest in SillyTavern's own order go first.
+- **Items and quests:** what is carried is kept first, then the quests. The quests lose their last lines first: the closing reminder, then the ones that ended, then the side quests.
 
 The piece that does not quite fit is **cut short**: at the end of a sentence or a line, never in the middle of one. An item of a list, such as a quote, is sent whole or not at all. If too little would be left to be worth sending, the piece is left out.
 
@@ -74,6 +76,8 @@ flowchart LR
 
 - All text reaches SillyTavern through the one place that measures it. A part that wrote its own text straight in would be outside every limit and missing from the viewer.
 - A new kind of text names its kind. Without one it lands in "Everything else", which is small on purpose.
+- How to do something (how to record an item, how to point out a quest, the cut to a quest) is a rule, and is sent whole. What is true right now (what is carried, the quests) is of a kind with a share.
+- At most eight kinds have a colour. A ninth joins one of the eight, or "Everything else": more colours than that can't be told apart in the bar.
 - The narrator's rules are never trimmed. A reply written without them breaks the chat's marks.
 - Never cut inside a sentence, and never send half a list item. Half a fact is worse than none.
 - List what matters most first. What is left out is always taken from the end.
@@ -84,19 +88,20 @@ flowchart LR
 
 Asked in the plan on 12 Dec 2026 and not answered. The work went ahead on these:
 
-- **The starting shares:** 10, 8, 7, 10, 10 and 5, half the room in all.
+- **The starting shares:** 10, 8, 7, 10 and 10 for setting, personality, relationships, canon and lorebooks, as in the plan. Items and quests landed while this was built, so they were given 7 of their own, and everything else went from 5 to 3. That makes 55% in all, where the plan said half.
 - **What goes first when a kind is over:** the least important, as listed above. The other way offered was trimming everything of that kind evenly.
 
 Claude's choices, not asked:
 
 - **The narrator's rules have no limit.**
-- **A share can be set from 0 to 90,** and the six can add up to more than 100. Settings shows the total and says how much is left for the chat.
+- **A share can be set from 0 to 90,** and together they can add up to more than 100. Settings shows the total and says how much is left for the chat.
 - **Limits are on from the start.**
 - **A character's name over their notes is paid for from the share the notes are in.** The one line that explains the notes counts as a rule.
 
 ## Known gaps
 
 - Canon and Relationships have shares but nothing to fill them until Canon memory is on main. See [[Coming next]].
+- Items and quests share one share, and items come first. On a small context a long list of items can leave the quests short. Each is still one whole piece, cut at the end of a line.
 - An entry SillyTavern places at a depth inside the chat counts toward its kind's share like any other, wherever it lands.
 - The share is checked against DWE's own entries only. If SillyTavern's own budget is smaller than the share, SillyTavern's budget is the real limit, and the viewer says when it ran out.
 - A world's, campaign's or story's description can only be 2,000 characters, so on a large context the Setting share is rarely reached.

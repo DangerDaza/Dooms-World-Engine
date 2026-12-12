@@ -26,6 +26,10 @@ import { makePersonalitySending } from './src/personality.js';
 import { makePromptPipe } from './src/promptPipe.js';
 import { makeLoreSpace } from './src/loreSpace.js';
 import { makePromptLimits } from './src/promptLimits.js';
+import { makeItemStore } from './src/itemStore.js';
+import { makeItems } from './src/itemsPlay.js';
+import { makeItemsPanel } from './src/itemsPanel.js';
+import { makeQuestActions } from './src/questActions.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -204,7 +208,11 @@ jQuery(() => {
     });
     const personality = makePersonalitySending({ prefs: settingsPart('personality') });
     const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome(), personality });
-    const chapter = makeChapterView({ st, play, look: lookHome() });
+    const items = makeItems({ store: makeItemStore(disk), play, st, prefs: settingsPart('items'), say });    // what the player characters carry (src/itemsPlay.js)
+    items.start();
+    // Quests show on a story's screen and in a panel of the chapter view; the app's screens are reached through `app` once it is made.
+    const quests = makeQuestActions({ world: () => app.state().world, setWorld: (next) => app.setWorld(next), route: () => app.state().route, draw: () => app.redraw() }, { store, play, chat: st.chat });
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [quests.tool, makeItemsPanel({ items })] });
     let replies = null;
     let setup = null;
     let copy = null;
@@ -230,7 +238,7 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, prompts, copy,
+        settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality, items, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy,
         worldFiles: { disk, st, page: fileSaver() },
     });
     // After the app's own listener: a chat SillyTavern has just opened may come up straight in Cast Chat (src/opensIn.js).
@@ -247,6 +255,8 @@ jQuery(() => {
     addMenuEntry(() => app.open());
     dButton.mount();
     st.onChatChanged(() => play.sync());
+    st.onGenerationStarted((type, options, dryRun) => quests.beforeGeneration(type, options, dryRun));    // before play hears it: a cut the story moved past is ended before the prompts are built
+    st.onMessageSent(() => quests.messageSent());    // before play hears it: the player's message ends a cut
     st.onGenerationStarted((type) => play.beforeGeneration(type));
     st.onMessageSent(() => play.beforeGeneration());    // the player's new message is in the chat now: who it names is in the scene
     play.sync();

@@ -89,7 +89,8 @@
     --dwe-pv-relationships: #d28e05;
     --dwe-pv-canon: #e24d8b;
     --dwe-pv-lorebooks: #0aac23;
-    --dwe-pv-other: #9887ef;
+    --dwe-pv-trackers: #9887ef;
+    --dwe-pv-other: #eb6263;
     --dwe-pv-rest: #5a6273;             /* the chat and SillyTavern's own text: not ours, so no colour of its own */
 
     /* Shape and type. Not colours, but a theme may want its own. */

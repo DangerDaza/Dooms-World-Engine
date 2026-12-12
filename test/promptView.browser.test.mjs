@@ -142,7 +142,7 @@ test('space limits: a share changed in Settings is in force at once, and switche
         await page.click(D);
         await page.click('#dwe-d .dwe-d-item:has-text("Settings")');
         await page.waitForSelector('.dwe-limits');
-        assert.match(await page.textContent('.dwe-limits .dwe-setting-status'), /^On\. .*Together they can take up to 50%, so at least 50% is always left for the chat itself\.$/);
+        assert.match(await page.textContent('.dwe-limits .dwe-setting-status'), /^On\. .*Together they can take up to 55%, so at least 45% is always left for the chat itself\.$/);
         assert.match(await page.textContent('.dwe-limits .dwe-setting-about'), /A prompt here has room for 2,000 tokens/);
         assert.match(await page.textContent('.dwe-limits .dwe-limit-row:has-text("Setting and player characters") .dwe-limit-now'), /^up to 200 tokens here · the last reply used \d+$/);
 

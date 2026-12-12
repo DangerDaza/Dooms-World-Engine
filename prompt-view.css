@@ -23,6 +23,7 @@
 .dwe-pv .dwe-pv-c-relationships { background: var(--dwe-pv-relationships); }
 .dwe-pv .dwe-pv-c-canon { background: var(--dwe-pv-canon); }
 .dwe-pv .dwe-pv-c-lorebooks { background: var(--dwe-pv-lorebooks); }
+.dwe-pv .dwe-pv-c-trackers { background: var(--dwe-pv-trackers); }
 .dwe-pv .dwe-pv-c-other { background: var(--dwe-pv-other); }
 .dwe-pv .dwe-pv-c-rest { background: var(--dwe-pv-rest); }
 .dwe-pv .dwe-pv-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 12px; padding: 0; list-style: none; color: var(--dwe-muted); font-size: 0.88em; }
