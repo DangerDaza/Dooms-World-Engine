@@ -11,6 +11,7 @@ import { makeCampaignActions } from './campaignActions.js';
 import { makeChapterListActions } from './chapterListActions.js';
 import { makeAdoptActions } from './adoptActions.js';
 import { makeVersionActions } from './versionActions.js';
+import { makePromptViewActions } from './promptViewActions.js';
 import { makeWorldFileActions } from './worldFileActions.js';
 import { renderScreen } from './screens.js';
 import { keepScroll } from './lorePage.js';
@@ -36,9 +37,11 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {object} [deps.settings]    the Settings screen's controller (src/settings.js)
  * @param {object} [deps.openChat]    SillyTavern's open chat, for making it a chapter (src/adoptActions.js) and for showing it as it is (src/plainChat.js)
  * @param {object} [deps.quests]      the quests' controller (src/questActions.js)
+ * @param {object} [deps.prompts]     what was added to the last prompt (src/promptPipe.js), for the prompt viewer
+ * @param {(text: string) => Promise<void>} [deps.copy]  puts text on the clipboard, where the page can
  * @param {object} [deps.worldFiles]  what a world's export and import need: { disk, st, page } (src/worldFileActions.js)
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, openChat = null, quests = null, worldFiles = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, openChat = null, quests = null, prompts = null, copy = null, worldFiles = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -76,7 +79,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             return;
         }
         if (chapter) chapter.unmount();
-        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), versions: versions.view(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), quests: quests ? quests.view() : null, worldFile: files.view(), roster: workshop.roster(), focus, now: now() });
+        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), versions: versions.view(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), quests: quests ? quests.view() : null, prompt: promptView.view(), worldFile: files.view(), roster: workshop.roster(), focus, now: now() });
         if (worlds.draw(el, route.level === 'worlds' ? { list: store.list(), ui, now: now(), html } : null)) return;    // the Worlds screen keeps its row of spheres between draws
         const scroll = el.scrollTop;
         const panels = keepScroll(el);    // panels that scroll on their own (the Lorebooks tab) stay where they were
@@ -114,6 +117,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             return;
         }
         if (adopt.owns(route.level)) { await adopt.entered(); return; }
+        if (promptView.owns(route.level)) { promptView.entered(); draw(); return; }
         if (files.owns(route.level)) { await files.entered(route); return; }
         lore.ensureIndex();    // the other screens name the books they link to
         if (LIBRARY_LEVELS.includes(route.level)) {
@@ -230,6 +234,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         change,
     }, { store, play, now, log });
     const adopt = makeAdoptActions({ draw, go: (next) => go(next), close: () => leaveAdopt() }, { store, characters, play, openChat, log });
+    const promptView = makePromptViewActions({ draw, go: (next) => go(next), route: () => route }, { pipe: prompts, copy, now, log });
 
     /** "Cancel" on the chat-to-chapter screen: back to the screen it was opened from, or to SillyTavern when it was opened from there. */
     function leaveAdopt() {
@@ -503,7 +508,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
             case 'start-open': openStart(); break;
             case 'chapter-enter': enterChapter(id); break;
-            default: if (!(quests && quests.click(btn.dataset.action, btn)) && !adopt.click(btn.dataset.action) && !files.click(btn.dataset.action, btn) && !campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw)) && !versions.click(btn.dataset.action, btn) && !workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
+            default: if (!promptView.click(btn.dataset.action) && !(quests && quests.click(btn.dataset.action, btn)) && !adopt.click(btn.dataset.action) && !files.click(btn.dataset.action, btn) && !campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw, btn)) && !versions.click(btn.dataset.action, btn) && !workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
         }
     }
 
@@ -530,6 +535,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     }
 
     function onChange(e) {
+        if (settings && settings.change && route.level === 'settings' && settings.change(e.target, draw)) return;
         if (worlds.change(e.target)) return;
         if (quests && quests.change(e.target)) return;
         if (adopt.change(e.target)) return;

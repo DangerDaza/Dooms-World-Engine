@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 7
-changed: PR 20
+changed: PR 28
 updated: 2026-12-12
 ---
 # D button
@@ -25,6 +25,7 @@ Tap it and a short menu opens. What it offers depends on where you are:
 | **Back to the chapter** (or the story, campaign, world, character, lorebook, chat) | The button took you to the Workshop or Settings from inside DWE | Goes back to where you were. |
 | **Workshop** | You are not in the Workshop | Opens the [[Workshop]] (the Characters screens). |
 | **Settings** | You are not in Settings | Opens [[Settings]]. |
+| **Prompt viewer** | A chapter is in play, and the viewer is not already up | Opens the [[Prompt viewer]]: what DWE added to the last prompt. |
 | **Back to SillyTavern** | DWE is open | Closes DWE. |
 
 A reply being written carries on while you go to the Workshop or Settings and back.

@@ -23,6 +23,9 @@ import { adoptable } from './src/adoptChat.js';
 import { makeOpensIn } from './src/opensIn.js';
 import { castable } from './src/plainChat.js';
 import { makePersonalitySending } from './src/personality.js';
+import { makePromptPipe } from './src/promptPipe.js';
+import { makeLoreSpace } from './src/loreSpace.js';
+import { makePromptLimits } from './src/promptLimits.js';
 import { makeItemStore } from './src/itemStore.js';
 import { makeItems } from './src/itemsPlay.js';
 import { makeItemsPanel } from './src/itemsPanel.js';
@@ -95,6 +98,15 @@ function dPlaceHome() {
     return {
         get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
         set(place) { localStorage.setItem(KEY, JSON.stringify(place)); },
+    };
+}
+
+/** What was added to the last prompt, kept in this browser so a page that went away and came back (a phone does that) still has it to show. */
+function lastPromptHome() {
+    const KEY = 'dwe-last-prompt';
+    return {
+        get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
+        set(record) { try { localStorage.setItem(KEY, JSON.stringify(record)); } catch { /* no room for it: it is there for this visit only */ } },
     };
 }
 
@@ -186,6 +198,9 @@ jQuery(() => {
     const lorebooks = makeLorebookStore(disk);
     const shell = makeShell(document);
     const st = makeSillyTavern(ctx);
+    const limits = settingsPart('limits');
+    const prompts = makePromptPipe({ st, limits, keep: lastPromptHome() });    // everything added to a prompt goes through here: measured, kept to its share, remembered for the viewer
+    st.plannedBy(prompts);
     let app = null;
     const backButton = makeBackButton((ref) => {
         app.open();
@@ -200,8 +215,10 @@ jQuery(() => {
     const chapter = makeChapterView({ st, play, look: lookHome(), tools: [quests.tool, makeItemsPanel({ items })] });
     let replies = null;
     let setup = null;
+    let copy = null;
     try {
         const page = pageOf(window);
+        copy = page.copy || null;
         replies = makeReplies({ st, page, prefs: settingsPart('replies'), say });
         setup = makeSetupHelp({ fetchFn: page.fetch, headers: () => st.headers(), moduleUrl: import.meta.url, copy: page.copy });
     } catch (err) {
@@ -212,7 +229,7 @@ jQuery(() => {
     const accent = makeAccent({ prefs: settingsPart('accent'), wear: (id) => { document.documentElement.dataset.dweAccent = id; } });
     const dButton = makeDButton({
         doc: document, win: window, prefs: settingsPart('dButton'), place: dPlaceHome(),
-        host: { isOpen: () => shell.isOpen(), route: () => app.state().route, open: () => app.open(), go: (to) => app.go(to), close: () => shell.hide(), chat: () => !!adoptable(openChat.now(), openChat.ref()), cast: () => !!castable(openChat.now(), openChat.ref()) },
+        host: { isOpen: () => shell.isOpen(), route: () => app.state().route, open: () => app.open(), go: (to) => app.go(to), close: () => shell.hide(), chat: () => !!adoptable(openChat.now(), openChat.ref()), cast: () => !!castable(openChat.now(), openChat.ref()), chapter: () => !!play.current() },
     });
     const opensIn = makeOpensIn({
         prefs: settingsPart('opensIn'),
@@ -221,7 +238,7 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality, items }), openChat, quests,
+        settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality, items, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy,
         worldFiles: { disk, st, page: fileSaver() },
     });
     // After the app's own listener: a chat SillyTavern has just opened may come up straight in Cast Chat (src/opensIn.js).
@@ -230,7 +247,11 @@ jQuery(() => {
         opensIn.opened({ key: chat.key, chapter: current ? ref : null, ordinary: !!castable(chat, ref) });
     });
     const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });
-    st.onLoreEntriesLoaded((lists) => loreFeed.fill(lists));
+    const loreSpace = makeLoreSpace({ feed: loreFeed, lorebooks, limits, context: () => st.promptRoom(), count: (text) => prompts.count(text), report: (result) => prompts.lore(result) });
+    st.onLoreEntriesLoaded((lists) => loreSpace.fill(lists));
+    st.onLoreScanDone((args) => loreSpace.scanDone(args));    // lorebook entries over their share are taken back out of what SillyTavern picked
+    st.onGeneration('started', (type, _options, dryRun) => prompts.started(type, dryRun));
+    st.onGeneration('afterData', (request, dryRun) => { prompts.sent(request, dryRun); });
     addMenuEntry(() => app.open());
     dButton.mount();
     st.onChatChanged(() => play.sync());
