@@ -136,13 +136,17 @@ export function pickerHtml(pick, table) {
     const sum = `${esc(read.who.name)} rolls a d20 ${esc(formatModifier(total))}${read.edge ? ` with ${read.edge}` : ''} against ${read.word.dc}.${read.prof ? ` ${esc(formatModifier(read.mod))} ${esc(read.attribute.name)}, ${esc(formatModifier(read.prof))} practised.` : ''}`;
     return `<form class="dwe-dice-pick" data-action="dice-ready" aria-label="Roll a check">
         <div class="dwe-dice-pick-head"><h2 class="dwe-h2">Roll a check</h2>${close}</div>
-        ${who}${stats}${hows}${levels}
-        <details class="dwe-dice-more"${read.edge || read.why || pick.more ? ' open' : ''}><summary>More</summary>
-            ${edges}
-            <label class="dwe-dice-why"><span>What could go wrong (optional)</span><input class="dwe-input" type="text" name="why" maxlength="200" autocomplete="off" value="${esc(read.why)}"></label>
-        </details>
-        <p class="dwe-dice-sum" role="status">${sum}</p>
-        <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main">Roll when I send</button><button type="button" class="dwe-btn" data-action="dice-cancel">Cancel</button></div>
+        <div class="dwe-dice-pick-body">
+            ${who}${stats}${hows}${levels}
+            <details class="dwe-dice-more"${read.edge || read.why || pick.more ? ' open' : ''}><summary>More</summary>
+                ${edges}
+                <label class="dwe-dice-why"><span>What could go wrong (optional)</span><input class="dwe-input" type="text" name="why" maxlength="200" autocomplete="off" value="${esc(read.why)}"></label>
+            </details>
+        </div>
+        <div class="dwe-dice-pick-foot">
+            <p class="dwe-dice-sum" role="status">${sum}</p>
+            <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main">Roll when I send</button><button type="button" class="dwe-btn" data-action="dice-cancel">Cancel</button></div>
+        </div>
     </form>`;
 }
 

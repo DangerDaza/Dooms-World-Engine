@@ -10,9 +10,10 @@
 /* ── A roll's box ─────────────────────────────────────────────────────────
    No hover and no transition: it sits among Cast Chat's rows, where those
    made scrolling slower. */
-.dwe-chapter .dwe-roll { display: flex; align-items: center; gap: 12px; margin: 6px 16px 6px 19px; padding: 8px 12px 8px 10px; border: 1px solid var(--dwe-cc-divide); border-left: 3px solid var(--dwe-line-strong); border-radius: var(--dwe-radius-small); background: var(--dwe-cc-card); font-style: normal; text-align: left; }
-.dwe-chapter .dwe-look-cards .dwe-roll, .dwe-chapter.dwe-look-cards .dwe-roll { margin-left: 0; margin-right: 0; }
-.dwe-chapter .dwe-own .dwe-roll { clear: both; margin: 0.6em 0 2px; }
+.dwe-chapter .dwe-roll { display: flex; align-items: center; gap: 12px; margin: 3px 0; padding: 8px 12px 8px 10px; border: 1px solid var(--dwe-cc-divide); border-left: 3px solid var(--dwe-line-strong); border-radius: var(--dwe-radius-small); background: var(--dwe-cc-card); color: var(--dwe-text); font-size: 0.92em; font-style: normal; line-height: 1.45; text-align: left; }
+/* The row a roll stands in is a note tag's (chapter.css makes those small and grey): a roll is read at the size of the words round it. */
+.dwe-chapter .dwe-tagnote-check .dwe-row-text, .dwe-chapter .dwe-tagnote-save .dwe-row-text, .dwe-chapter .dwe-par.dwe-tagnote-check, .dwe-chapter .dwe-par.dwe-tagnote-save { font-size: 1em; }
+.dwe-chapter .dwe-par.dwe-tagnote-check, .dwe-chapter .dwe-par.dwe-tagnote-save { clear: both; margin-top: 0.5em; }
 .dwe-chapter .dwe-roll-die { position: relative; flex: none; display: grid; place-items: center; width: 38px; height: 38px; color: var(--dwe-muted); }
 .dwe-chapter .dwe-roll-die .dwe-die { width: 38px; height: 38px; }
 .dwe-chapter .dwe-roll-die b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.86em; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--dwe-text); }
@@ -56,10 +57,14 @@
 .dwe-chapter .dwe-dice-wait .dwe-btn { flex: none; min-height: 36px; }
 .dwe-chapter .dwe-dice-drop { flex: none; min-width: 40px; min-height: 40px; }
 
-.dwe-chapter .dwe-dice-pick { display: grid; gap: 10px; margin-top: 8px; padding: 12px 14px 14px; max-height: min(64dvh, 560px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; border: 1px solid var(--dwe-line-strong); border-radius: var(--dwe-radius); background: var(--dwe-surface); box-shadow: var(--dwe-shadow); }
-.dwe-chapter .dwe-dice-pick-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* The picker: its name and its buttons stay put, and only what lies between them scrolls, so "Roll when I send" is never under the fold on a phone. */
+.dwe-chapter .dwe-dice-pick { display: flex; flex-direction: column; margin-top: 8px; max-height: min(66dvh, 580px); border: 1px solid var(--dwe-line-strong); border-radius: var(--dwe-radius); background: var(--dwe-surface); box-shadow: var(--dwe-shadow); }
+.dwe-chapter .dwe-dice-pick-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 0 14px; }
 .dwe-chapter .dwe-dice-pick-head .dwe-h2 { margin: 0; }
 .dwe-chapter .dwe-dice-close { flex: none; }
+.dwe-chapter .dwe-dice-pick-body { flex: 1 1 auto; min-height: 0; display: grid; align-content: start; gap: 10px; padding: 6px 14px 10px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: thin; }
+.dwe-chapter .dwe-dice-pick-foot { flex: none; display: grid; gap: 8px; padding: 10px 14px 12px; border-top: 1px solid var(--dwe-line); }
+.dwe-chapter .dwe-dice-pick > .dwe-item-meta { margin: 0; padding: 4px 14px 14px; }
 .dwe-chapter .dwe-dice-group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .dwe-chapter .dwe-dice-group legend { padding: 0; margin-bottom: 5px; color: var(--dwe-muted); font-size: 0.82em; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
 .dwe-chapter .dwe-dice-opts { display: flex; flex-wrap: wrap; gap: 6px; }
