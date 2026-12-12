@@ -13,6 +13,7 @@
 import { EXPRESSION_LABELS } from './library.js';
 import { SAY_TAG, SAY_NAME, SAY_MOOD } from './speech.js';
 import { colorOf } from './cast.js';
+import { rulesText, verdictText } from './dice.js';
 
 const lines = (...parts) => parts.filter(p => p && String(p).trim()).join('\n');
 
@@ -78,6 +79,21 @@ export const REGISTRY = Object.freeze([
         where: 'prompt',
         depth: 0,
         build: (play) => speechRules(play),
+    },
+    // Dice (src/dice.js words both; `dice` is added to the chapter in play by src/dicePlay.js).
+    {
+        key: 'dwe-dice-rules',
+        label: 'Dice: how the narrator calls for a roll',
+        where: 'prompt',
+        depth: 0,
+        build: ({ dice, players }) => (dice ? rulesText({ ...dice, players }) : ''),
+    },
+    {
+        key: 'dwe-dice-verdict',
+        label: 'Dice: the rolls this reply must play out',
+        where: 'chat',
+        depth: 0,
+        build: ({ dice }) => (dice ? verdictText(dice.due, { continuing: dice.continuing }) : ''),
     },
 ]);
 
