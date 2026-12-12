@@ -245,6 +245,9 @@ const DRAWER = `<aside class="dwe-ch-drawer" tabindex="-1" hidden>
                 <div class="dwe-ch-drawer-body"></div>
             </aside>`;
 
+/** The way to the top, at the start of the chapter's "where you are" line. A narrow screen has no room for it (chapter.css); the D button's "Worlds" leads there. */
+const TOP = `<button type="button" class="dwe-crumb dwe-ch-top" data-action="go" data-route="${esc(JSON.stringify({ level: 'worlds' }))}">Worlds</button><span class="dwe-crumb-sep dwe-ch-top" aria-hidden="true">›</span>`;
+
 /** "Showing 40 of 212 messages", under a finished chapter that isn't all on the page yet. */
 export const readProgress = (shown, total) => `Showing the first ${shown} of ${total} messages.`;
 
@@ -281,7 +284,7 @@ export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = fals
             <button type="button" class="dwe-ch-back" data-action="go" data-route="${esc(JSON.stringify(storyRoute))}" aria-label="Back to the story" title="Back to the story">‹</button>
             <div class="dwe-ch-titles">
                 <h1 class="dwe-ch-title">${esc(title)}${reading ? `<span class="dwe-ch-finished">${LOCK}Finished</span>` : ''}</h1>
-                <nav class="dwe-ch-where" aria-label="Where you are">${crumb(displayName(world, 'Untitled world'), { level: 'world', worldId: world.id })}${sep}${crumb(displayName(campaign, 'Untitled campaign'), { level: 'campaign', worldId: world.id, campaignId: campaign.id })}${sep}${crumb(displayName(story, 'Untitled story'), storyRoute)}</nav>
+                <nav class="dwe-ch-where" aria-label="Where you are">${TOP}${crumb(displayName(world, 'Untitled world'), { level: 'world', worldId: world.id })}${sep}${crumb(displayName(campaign, 'Untitled campaign'), { level: 'campaign', worldId: world.id, campaignId: campaign.id })}${sep}${crumb(displayName(story, 'Untitled story'), storyRoute)}</nav>
             </div>
             ${tools}<button type="button" class="dwe-ch-menu" data-action="chapter-options" aria-expanded="false" aria-label="Chapter options" title="Chapter options">⋯</button>
             <button type="button" class="dwe-close" data-action="close" title="Back to SillyTavern" aria-label="Back to SillyTavern">✕</button>
