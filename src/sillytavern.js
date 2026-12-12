@@ -181,6 +181,18 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
         },
 
         onChatChanged(fn) { const c = ctx(); c.eventSource.on(c.eventTypes.CHAT_CHANGED, fn); },
+        /** Calls fn(type) when SillyTavern starts on a reply; `type` is its word for the kind ('normal', 'regenerate', 'swipe', 'continue', …). It waits for fn. */
         onGenerationStarted(fn) { const c = ctx(); c.eventSource.on(c.eventTypes.GENERATION_STARTED, fn); },
+        /**
+         * Calls fn once the player's new message is in the chat. When a reply
+         * is asked for, that is after it has started (so the message is not
+         * there yet at onGenerationStarted) and before SillyTavern reads the
+         * prompts; it waits for fn.
+         */
+        onMessageSent(fn) {
+            const c = ctx();
+            const type = (c.eventTypes || {}).MESSAGE_SENT;
+            if (type) c.eventSource.on(type, fn);
+        },
     };
 }

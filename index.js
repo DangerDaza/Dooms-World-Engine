@@ -22,6 +22,7 @@ import { makeSetupHelp } from './src/setupHelp.js';
 import { makeAccent } from './src/accent.js';
 import { makeDButton } from './src/dButton.js';
 import { adoptable } from './src/adoptChat.js';
+import { makePersonalitySending } from './src/personality.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -177,9 +178,10 @@ jQuery(() => {
         app.open();
         if (ref) app.go({ level: 'chapter', ...ref });
     });
-    const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome() });
+    const personality = makePersonalitySending({ prefs: settingsPart('personality') });
+    const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome(), personality });
     const castKeeper = makeCastKeeper({ store, characters, st, play, prefs: settingsPart('castView') });
-    play.addPart((record) => castKeeper.part(record));    // who is in the scene, for the prompts
+    play.addPart((record) => castKeeper.part(record));    // who is in the scene and what its tracker asks for, for the prompts
     const castView = makeCastView({ keeper: castKeeper, play, place: castPlaceHome() });
     const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView] });
     let replies = null;
@@ -201,7 +203,7 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton }), openChat,
+        settings: makeSettings({ replies, setup, accent, dButton, personality }), openChat,
     });
     const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });
     st.onLoreEntriesLoaded((lists) => loreFeed.fill(lists));
@@ -209,7 +211,8 @@ jQuery(() => {
     dButton.mount();
     st.onChatChanged(() => play.sync());
     st.onGenerationStarted((type) => castKeeper.starting(type));    // before the prompts are built just below: Cast View must know when the newest reply is being written again
-    st.onGenerationStarted(() => play.beforeGeneration());
+    st.onGenerationStarted((type) => play.beforeGeneration(type));
+    st.onMessageSent(() => play.beforeGeneration());    // the player's new message is in the chat now: who it names is in the scene
     st.onGeneration('ended', () => castKeeper.ended());
     st.onGeneration('stopped', () => castKeeper.ended());
     play.sync();
