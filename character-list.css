@@ -20,6 +20,8 @@
 .dwe-roster .dwe-roster-narrow, .dwe-roster .dwe-roster-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .dwe-roster .dwe-roster-find { flex: 1 1 180px; min-width: 0; }
 .dwe-roster .dwe-roster-pick { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.dwe-roster .dwe-roster-part { display: contents; }    /* a part of the bar that is put in by itself (the "where" choice, once the campaigns are read): its contents sit in the bar's own row */
+.dwe-roster .dwe-roster-where { max-width: min(100%, 260px); text-overflow: ellipsis; }
 .dwe-roster .dwe-roster-new { flex: none; }
 .dwe-roster .dwe-roster-more { display: flex; flex: none; gap: 2px; margin-left: auto; }
 .dwe-roster .dwe-roster-more .dwe-roster-quiet { padding-left: 10px; padding-right: 10px; background: none; border-color: transparent; color: var(--dwe-muted); }    /* quiet until wanted */
@@ -52,6 +54,8 @@
 
 /* ── Phones ─────────────────────────────────────────────────────────────── */
 @media (max-width: 700px) {
+    .dwe-roster .dwe-roster-narrow:has(.dwe-roster-where) .dwe-roster-find { flex-basis: 100%; }    /* with a world or campaign to choose, the find box has a line to itself and the two choices share the next */
+    .dwe-roster .dwe-roster-narrow:has(.dwe-roster-where) .dwe-roster-pick { flex: 1 1 0; max-width: none; }
     .dwe-roster .dwe-roster-new { flex: 1 1 auto; padding-left: 8px; padding-right: 8px; white-space: nowrap; }    /* the two "new" buttons share a line */
     .dwe-roster .dwe-roster-more { flex: 1 0 100%; justify-content: flex-end; margin: -4px 0; }
     .dwe-roster .dwe-roster-more .dwe-roster-quiet { min-height: 34px; font-size: 0.93em; }

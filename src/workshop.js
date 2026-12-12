@@ -17,8 +17,8 @@ import { attributesFromRows, clampScore, CLASSIC_SIX } from './stats.js';
 import { planImport, suggestLinks } from './desImport.js';
 import { runDesImport } from './desImportRun.js';
 import { characterIn, updateIn, stagedOn, unusedFiles } from './versions.js';
-import { narrowRoster } from './characterListPage.js';
-import { SHOWS } from './characterListScreens.js';
+import { narrowRoster, fillRosterPart } from './characterListPage.js';
+import { SHOWS, isWhere, whereChoice } from './characterListScreens.js';
 
 const COLOR = /^#[0-9a-f]{6}$/i;
 const SCREENS = ['characters', 'character', 'stats', 'import'];    // the Characters screens; the first is the list
@@ -34,8 +34,8 @@ const inside = (route) => !!route && SCREENS.includes(route.level);
  */
 export function makeWorkshop(host, { characters, readPicture, des = null, campaigns = null, gone = () => {}, now = () => Date.now(), log = console }) {
     let imp = null;    // the import screen's state (see renderImport)
-    const FRESH = Object.freeze({ find: '', show: 'all', scroll: 0 });
-    let roster = { ...FRESH };    // the list: what its find box holds, which characters it shows, and how far down it was when a character was opened from it
+    const FRESH = Object.freeze({ find: '', where: '', show: 'all', scroll: 0 });
+    let roster = { ...FRESH };    // the list: what its find box holds, which world or campaign and which characters it shows, and how far down it was when a character was opened from it
 
     const save = async (library) => { host.setLibrary(await characters.save(library)); };
     /** Removes picture files nothing points at any more. A file another version still uses is kept: versions share pictures until one changes its own. */
@@ -314,7 +314,7 @@ export function makeWorkshop(host, { characters, readPicture, des = null, campai
     /**
      * Something in the list's bar was typed in or chosen. Typing in the find
      * box narrows the tiles where they stand, with no redraw. A choice (which
-     * characters are shown) draws the list again.
+     * world or campaign, which characters are shown) draws the list again.
      */
     function input(target) {
         const kind = target && target.dataset ? target.dataset.rosterInput : '';
@@ -328,7 +328,25 @@ export function makeWorkshop(host, { characters, readPicture, des = null, campai
             host.draw();
             return true;
         }
+        if (kind === 'where') {
+            roster = { ...roster, where: isWhere(target.value) ? target.value : '' };
+            host.draw();
+            return true;
+        }
         return false;
+    }
+
+    /**
+     * Called when the campaigns have been read, or read again and found
+     * changed, while the list is up. The list is not drawn a second time
+     * for that (hundreds of tiles, and someone may be typing): only its
+     * "where" choice is put in. With a world or campaign already chosen the
+     * tiles themselves depend on it, so then the list is drawn again.
+     */
+    function placed() {
+        if ((host.route() || {}).level !== 'characters') return;
+        if (roster.where) { host.draw(); return; }
+        fillRosterPart(host.root ? host.root() : null, 'where', whereChoice(campaigns ? campaigns.known() : [], host.library(), ''));
     }
 
     return {
@@ -338,6 +356,7 @@ export function makeWorkshop(host, { characters, readPicture, des = null, campai
         leaving,
         arrived,
         input,
+        placed,
         /** Called when a Characters screen is opened. */
         entered(route) { if (route.level === 'import') lookAtDes(); },
 

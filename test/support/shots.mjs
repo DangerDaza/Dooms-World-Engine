@@ -87,6 +87,7 @@ function crowd(n) {
         hair: hair[i % hair.length], skin: skin[(i * 5) % skin.length],
         description: 'One of the crowd.',
         portrait: i % 9 !== 4,
+        in: [...(i % 4 === 0 ? [[ids.bloodwine, ids.eld]] : []), ...(i % 6 === 1 ? [[ids.escrow, ids.city]] : [])],    // the campaigns they have a version for, so the Workshop's "where" choice has someone to show
     }));
 }
 
@@ -189,7 +190,7 @@ function library() {
             stats: p.id === ids.jack ? { scores: { [ids.body]: 9, [ids.cool]: 15, [ids.tech]: 12 }, skills: ['sk_shotblff01', 'sk_shotlock01'], saves: [ids.cool] } : {},
             lorebooks: p.id === ids.mara ? [ids.maraBook] : [], createdAt: now - 20 * day, updatedAt: now - day,
             // Mara has a version of her own for Bloodwine: the strip on her page shows Base and that one
-            versions: p.id === ids.mara ? [{ campaign: ids.bloodwine, world: ids.eld, description: 'A court vampire who collects her debts in blood, and has never once forgiven one.', personality: 'Cold, patient and amused. Never raises her voice.', quotes: ['"Kneel."', '"A debt is a debt, darling."'], appearance: 'Black lace, a ruby at the throat.', portrait: portraitOf(p), expressions: Object.fromEntries((p.moods || []).map(m => [m, moodFile(p, m)])), voice: null, createdAt: now - 6 * day, updatedAt: now - day }] : [],
+            versions: p.in ? p.in.map(([campaign, world]) => ({ campaign, world, description: p.description, portrait: portraitOf(p), createdAt: now - 6 * day, updatedAt: now - day })) : p.id === ids.mara ? [{ campaign: ids.bloodwine, world: ids.eld, description: 'A court vampire who collects her debts in blood, and has never once forgiven one.', personality: 'Cold, patient and amused. Never raises her voice.', quotes: ['"Kneel."', '"A debt is a debt, darling."'], appearance: 'Black lace, a ruby at the throat.', portrait: portraitOf(p), expressions: Object.fromEntries((p.moods || []).map(m => [m, moodFile(p, m)])), voice: null, createdAt: now - 6 * day, updatedAt: now - day }] : [],
         })),
     });
 
@@ -378,7 +379,13 @@ const SCREENS = [
         await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());    // that screen's only crumb is where it already is, and a phone hides the name beside it: pressed from here
         await p.click(tab('Characters')); await p.waitForSelector(item('Mara')); }],
     ['characters-find', async (p) => { await p.fill(`${R}.dwe-roster-find`, 'ro'); await p.waitForSelector(`${R}.dwe-tile[hidden]`, { state: 'attached' }); }],    // the find box leaves the names that hold what was typed
-    ['characters-new', async (p) => { await p.fill(`${R}.dwe-roster-find`, ''); await p.click(`${R}[data-action="add-open"][data-kind="npc"]`); await p.waitForSelector(`${R}form[data-action="add-save"]`); }],
+    ['characters-where', async (p) => {    // one campaign chosen: the characters with a version for it
+        await p.fill(`${R}.dwe-roster-find`, '');
+        await p.waitForSelector(`${R}select.dwe-roster-where`);
+        await p.selectOption(`${R}select.dwe-roster-where`, `c:${ids.bloodwine}`);
+        await p.waitForSelector(item('Mara'));
+    }],
+    ['characters-new', async (p) => { await p.selectOption(`${R}select.dwe-roster-where`, ''); await p.click(`${R}[data-action="add-open"][data-kind="npc"]`); await p.waitForSelector(`${R}form[data-action="add-save"]`); }],
     ['character', async (p) => { await p.click(`${R}[data-action="add-cancel"]`); await p.click(item('Jack')); await p.waitForSelector(`${R}form[data-action="char-save"]`); }, { full: true }],
     ['character-moods', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Mara')); await p.click(tab('Expressions')); await p.waitForSelector(`${R}.dwe-expr-grid`); }],
     ['character-personality', async (p) => { await p.click(tab('Personality')); await p.waitForSelector(`${R}form[data-action="personality-save"]`); }, { full: true }],

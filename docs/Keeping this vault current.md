@@ -23,6 +23,7 @@ The vault is only worth having while it is true. So it is part of the work, not 
 9. **Pictures**, when a screen looks different: retake them with the [[Picture tool]].
 10. **The top of every page touched:** `updated:` set to the day, and `changed:` set to the pull request, when the part itself changed.
 11. Link the new page from [[Home]] and from the pages it relates to.
+12. **[[What you bring and what DWE does]],** when the change asks something new of a player (a newer SillyTavern, a setting of SillyTavern's, a file to run) or takes a job off their hands.
 
 Do not write a page for something that is not on main. Until it merges, a feature is one line on [[Coming next]].
 

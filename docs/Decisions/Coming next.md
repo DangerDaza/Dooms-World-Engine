@@ -15,13 +15,9 @@ A feature stays here as one line until its pull request merges. Then it gets a p
 
 ## Being built now
 
-Asked for by Dazia on 12 Dec 2026. Each is its own piece of work, built at the same time as the others.
+Nothing is on this list right now. Each thing Dazia asked for on 12 Dec 2026 that was listed here has landed on main and has a page of its own: see [[Home]].
 
 Whatever comes next joins the chapter the same way the [[Quests]], the [[Items]], the [[Dice]] and the [[Cast View]] already do. That groundwork is on main: see [[Parts inside a chapter]]. So is the one list of who is in the scene, which the Cast View now keeps and which memory reads: see [[Who is in the scene]]. And so is the one place that measures everything told to the narrator and keeps each kind to its share: see [[Space limits]]. What these parts add shows in the [[Prompt viewer]] without further work.
-
-| What | What was asked for | Will touch |
-| --- | --- | --- |
-| **Workshop by world and by campaign** | The picture tiles are on main. Still to come: narrowing them by world and by campaign. A character's [[Campaign versions]] are what place them in one, and those are on main now. | [[Workshop]] |
 
 ## Planned, not started
 
