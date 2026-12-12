@@ -47,6 +47,13 @@ This page is the list of what has only been tried in the workshop. When somethin
 - A group chat with more than one member.
 - DES installed beside DWE while an ordinary chat is shown in Cast Chat.
 
+**[[Cast View]] and the [[Scene tracker]]**
+
+- A real model writing the scene block: whether it keeps to the lines, how often it leaves the block out, and what it costs in words on every reply.
+- The row of faces on a real phone, with a real finger, and the row stepping aside for the real keyboard.
+- DES installed beside DWE in a chapter: two trackers asking the narrator for two blocks.
+- A chapter made from a DES chat, whose replies carry DES's own tracker blocks and none of DWE's.
+
 **[[Personality tab]]**
 
 - Whether a real model keeps a character in voice with five quotes placed four messages from the end. Those numbers are first guesses.

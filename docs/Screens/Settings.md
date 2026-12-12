@@ -3,12 +3,12 @@ tags:
   - dwe/screen
 status: on main
 since: PR 4
-changed: PR 20
+changed: PR CASTVIEWPR
 updated: 2026-12-12
 ---
 # Settings
 
-The last tab. Six sections.
+The last tab. Seven sections.
 
 ![[settings-desktop.webp]]
 
@@ -32,6 +32,8 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 **Screen awake.** On: the screen stays awake while a reply is being written, so the phone does not lock itself halfway. Locking it by hand still works. If the browser does not allow it here, the section says why. See [[Screen awake]].
 
 **Personalities.** On: while a character is in the scene, the narrator is told their personality and some of their quotes with each reply. **Switch off** stops that; what you wrote stays on your characters. **Fewer quotes** and **More quotes** set how many go out each time, from 1 to 12, starting at 5. See [[Personality tab]].
+
+**Scene tracker.** On: the narrator ends each reply with a short hidden block, and the section says what that block is asked for. **Switch off** stops asking, and the Cast View reads the chat instead. What is tracked is chosen in a chapter, on the scene's sheet in the [[Cast View]], because that is where you see it. See [[Scene tracker]].
 
 **The D button.** Switch it off or on, and **Move it to the left/right edge**. See [[D button]].
 
@@ -57,15 +59,16 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 
 ## Known gaps
 
-- The two chapter options (Rows or Cards, and how speakers are marked) are in the chapter's ⋯ menu, not here.
+- The two chapter options (Rows or Cards, and how speakers are marked) are in the chapter's ⋯ menu, not here. Which facts the scene tracker keeps is chosen in the Cast View, not here.
 - A setting for how chats open is being built. See [[Coming next]].
 
 ## Where it lives
 
-`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/dButton.js`.
+`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/castViewScreens.js` and `src/castKeeper.js` (the Scene tracker section), `src/dButton.js`.
 
 ## Related
 
 - [[Settings keys]]
 - [[Theme and accent]]
 - [[Personality tab]]
+- [[Scene tracker]]

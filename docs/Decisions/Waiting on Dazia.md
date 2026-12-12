@@ -70,13 +70,27 @@ See [[Cast Chat]] and [[Speaker marks]].
 - **Whether the tab should be renamed from "Characters" to "Workshop".** Asked, not answered. See [[Workshop]].
 - **That "the new workshop" means the Characters tab.** That was a reading of what Dazia said by voice.
 
+## Cast View and the scene tracker
+
+See [[Cast View]] and [[Scene tracker]].
+
+- **Which details the tracker keeps for each character.** Asked on 12 Dec 2026 with three choices (mood, action, outfit and thoughts; mood and action only; or everything DES had, with relationships). Not answered. It keeps the first: mood, doing, wearing, thinks.
+- **The scene's starting facts are time, date, weather and place,** and you can untick any or add your own.
+- **The tracker's choices are one set for the whole app,** not one per world or campaign.
+- **The Cast View's column is on the left** of the chat on a wide screen. On a phone it is a row above the message box, which hides while you type.
+- **Hide takes a card off the Cast View for that chapter only,** and the narrator is still told the character is there.
+- **Someone brought in is announced to the narrator once,** in the next reply.
+- **Everyone who has left is kept under "Earlier in this chapter".**
+- **Left out from DES's panel:** thought bubbles drawn over the chat, relationship badges, stats bars on the cards, the panel's own themes.
+- **Folding the Cast View, the items and the quests into one panel** was floated and not decided. Today the Cast View is its own column and the others share a drawer.
+
 ## Personalities
 
 See [[Personality tab]] and [[Who is in the scene]].
 
 - **Five quotes go out at a time,** and a character with more takes turns through them.
 - **The note sits four messages from the end of the chat.**
-- **Six messages are read back for who is in the scene, and at most eight characters get a note.**
+- **At most eight characters get a note.** Who is in the scene now comes from the [[Scene tracker]]; six messages are read back only when a reply has no block.
 - **A character keeps at most 40 quotes.**
 - **The Identity tab's "How they speak" box is gone.** Its lines became the character's first quotes.
 

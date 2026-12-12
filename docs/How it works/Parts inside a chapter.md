@@ -3,14 +3,15 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 16
+changed: PR CASTVIEWPR
 updated: 2026-12-12
 ---
 # Parts inside a chapter
 
 The three places where a part of DWE that plays inside a chapter joins in. Built for the inventory, the quests, the dice and the Cast View, which are all being written at once.
 
-> [!info] Nothing to see yet
-> This is groundwork. It adds no button, no panel and no tag of its own. A player sees no change until the first part that uses it is on main. See [[Coming next]].
+> [!info] First used by the Cast View
+> This is groundwork. The [[Cast View]] is the first part on main that uses it: its hidden scene block is a note tag, its list rides on the chapter in play, and its button sits in the chapter's header. The inventory, the quests and the dice follow. See [[Coming next]].
 
 ## What it does
 
@@ -54,8 +55,8 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 
 ## Known gaps
 
-- The list of note tags is empty, and no tool is given to the chapter view yet. The first parts to use them are being built.
-- Not tried in a real SillyTavern.
+- One note tag and one tool are on main, both the [[Cast View]]'s. The Cast View draws a column of its own beside the chat and does not use the shared drawer, so the drawer has had no real use yet.
+- Tried in a real SillyTavern started for the tests, through the Cast View. Not in Dazia's own. See [[Not tried for real yet]].
 
 ## Where it lives
 

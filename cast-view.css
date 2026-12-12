@@ -92,7 +92,7 @@
 .dwe-cv .dwe-cv-keeps { margin-top: 14px; }
 .dwe-cv-fields { display: flex; flex-wrap: wrap; gap: 6px 8px; }
 .dwe-cv .dwe-cv-field { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; margin: 0; padding: 4px 11px 4px 9px; border: 1px solid var(--dwe-line); border-radius: 999px; cursor: pointer; }
-.dwe-cv .dwe-cv-field:has(input:checked) { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); }
+.dwe-cv .dwe-cv-field-on { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); }
 .dwe-cv-add-field { display: flex; gap: 8px; margin-top: 10px; }
 .dwe-cv .dwe-cv-add-field .dwe-input { flex: 1; min-width: 0; width: auto; margin: 0; }
 .dwe-cv .dwe-cv-keeps-note { margin: 10px 0 0; }
@@ -110,8 +110,8 @@
 
 /* While the message box is being typed in on a phone the row steps aside: the keyboard has left little room. */
 @media (max-width: 999px) and (pointer: coarse) {
-    .dwe-chapter:has(.dwe-ch-box:focus) .dwe-cv { display: none; }
-    .dwe-chapter:has(.dwe-ch-box:focus) .dwe-ch-latest { bottom: 10px; }
+    .dwe-chapter[data-cv-typing] .dwe-cv { display: none; }
+    .dwe-chapter[data-cv-typing] .dwe-ch-latest { bottom: 10px; }
 }
 
 /* ── Wide screens: a column of portrait cards beside the chat ───────────── */

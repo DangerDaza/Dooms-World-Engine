@@ -347,6 +347,18 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
 
     // ─── On and off the page ───────────────────────────────────────────────
 
+    /**
+     * Marks the frame while the message box has the key focus, so the
+     * sheet can move the row out of a phone keyboard's way. A mark and not
+     * `:has(:focus)` in the sheet: a `:has` on the whole chapter is looked
+     * at again for every piece of a reply as it is drawn, which made a
+     * phone several times slower at laying the page out.
+     */
+    function onFocus(event) {
+        if (!frame || !event.target || !event.target.matches || !event.target.matches('.dwe-ch-box')) return;
+        if (event.type === 'focusin') frame.dataset.cvTyping = ''; else delete frame.dataset.cvTyping;
+    }
+
     function unmount() {
         if (!aside) return;
         if (frameAsk) win.cancelAnimationFrame(frameAsk);
@@ -355,6 +367,7 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         timer = 0;
         if (stopWatching) stopWatching();
         aside.removeEventListener('input', onInput);
+        if (frame) { frame.removeEventListener('focusin', onFocus); frame.removeEventListener('focusout', onFocus); delete frame.dataset.cvTyping; }
         aside.remove();
         if (frame) delete frame.dataset.cv;
         frame = null;
@@ -400,6 +413,8 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         };
         frame.dataset.cv = isOpen() ? 'open' : 'closed';
         aside.addEventListener('input', onInput);
+        frame.addEventListener('focusin', onFocus);
+        frame.addEventListener('focusout', onFocus);
         draw();
         if (!reading) {
             stopWatching = chat.watch((what) => { if (what === 'STREAM_TOKEN_RECEIVED') later(); else wake(); });

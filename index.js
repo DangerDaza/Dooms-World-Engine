@@ -228,7 +228,7 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality }), openChat,
+        settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } } }), openChat,
     });
     // After the app's own listener: a chat SillyTavern has just opened may come up straight in Cast Chat (src/opensIn.js).
     play.onChange((current, ref) => {

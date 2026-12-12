@@ -44,7 +44,7 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 
 | DES had | In DWE |
 | --- | --- |
-| The present characters panel | The **Cast View**. Being built. |
+| The present characters panel | The [[Cast View]]. On main, written fresh, with a [[Scene tracker]] behind it. |
 | Inventory, dice, quests | Being built, each written fresh. |
 | Canon memory | Being rebuilt, with relationships. |
 | A character's version per campaign | Being built. |

@@ -12,13 +12,15 @@ The one list of everything DWE adds to a prompt.
 
 ## What it does
 
-Every piece of text DWE puts in front of the AI is an entry in one list. Each entry has a key, a label, where it goes, and a function that builds its text from the chapter in play. Today there are three:
+Every piece of text DWE puts in front of the AI is an entry in one list. Each entry has a key, a label, where it goes, and a function that builds its text from the chapter in play. Today there are five:
 
 | Entry | What it tells the narrator |
 | --- | --- |
 | **Narrator and setting** | That it is the narrator of an ongoing roleplay, voices every character except the player characters, and never writes the player characters' actions, words or thoughts. Then the world, the campaign and the story, each with its description; the chapter's title; and the player characters with their pronouns and descriptions. |
 | **Who is speaking** | How to mark each spoken line: by the speaker's name and mood, or by colour. See [[Speaker marks]]. |
-| **The cast in the scene** | A short note on each Workshop character who has come up lately: their personality and some of their quotes. Placed inside the chat, four messages from the end. See [[Who is in the scene]]. |
+| **Scene tracker** | To end every reply with the hidden scene block, and which lines it has. Empty while the tracker is off. See [[Scene tracker]]. |
+| **Someone brought into the scene** | That a character you brought in from the [[Cast View]] arrives now. Placed at the very end of the chat, and empty once a reply has answered it. |
+| **The cast in the scene** | A short note on each Workshop character in the scene: their personality and some of their quotes. Placed inside the chat, four messages from the end. See [[Who is in the scene]]. |
 
 When no chapter is in play, every entry's text is empty, which clears it.
 

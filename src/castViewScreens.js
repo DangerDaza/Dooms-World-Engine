@@ -293,7 +293,7 @@ function fieldsHtml(kind, chosen, { busy = false } = {}) {
     const most = kind === 'person' ? MAX_PERSON_FIELDS : MAX_SCENE_FIELDS;
     const on = new Set(chosen.map(f => f.id));
     const own = chosen.filter(f => f.own);
-    const tick = (id, label, checked, hint = '') => `<label class="dwe-check dwe-cv-field"${hint ? ` title="${esc(hint)}"` : ''}><input type="checkbox" data-action="cast-field" data-kind="${kind}" value="${esc(id)}"${checked ? ' checked' : ''}${busy ? ' disabled' : ''}><span>${esc(label)}</span></label>`;
+    const tick = (id, label, checked, hint = '') => `<label class="dwe-check dwe-cv-field${checked ? ' dwe-cv-field-on' : ''}"${hint ? ` title="${esc(hint)}"` : ''}><input type="checkbox" data-action="cast-field" data-kind="${kind}" value="${esc(id)}"${checked ? ' checked' : ''}${busy ? ' disabled' : ''}><span>${esc(label)}</span></label>`;
     const full = chosen.length >= most;
     return `<div class="dwe-cv-fields">${usual.map(f => tick(f.id, f.label, on.has(f.id), f.ask)).join('')}${own.map(f => tick(f.id, f.label, true, f.ask || 'Your own. Untick it to stop tracking it.')).join('')}</div>
         <form class="dwe-cv-add-field" data-action="cast-field-add" data-kind="${kind}">
@@ -328,4 +328,33 @@ export function sceneSheetHtml(scene, fields, { from = HERE_FROM[0], reading = f
             ${reading ? '' : `<div class="dwe-cv-scene-setup">${sceneSetupHtml(fields, { from, busy })}</div>`}
         </div>
     </div>`;
+}
+
+// ─── Settings ──────────────────────────────────────────────────────────────
+
+/** "Time, Date and Weather". */
+const listOf = (words) => (words.length <= 1 ? words[0] || '' : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
+
+/**
+ * The Scene tracker section of the Settings screen: whether the narrator
+ * keeps the tracker, and what it is asked for. What is tracked is chosen
+ * where it is seen, on the scene's sheet in a chapter's Cast View.
+ * @param {{ on: boolean, fields: { scene: object[], person: object[] } }} view
+ */
+export function trackerSetting({ on, fields }) {
+    const scene = fields.scene.map(f => f.label);
+    const person = fields.person.map(f => f.label);
+    const asked = [
+        scene.length ? `the scene's ${listOf(scene)}` : '',
+        person.length ? `each character's ${listOf(person)}` : 'who is in the scene',
+    ].filter(Boolean).join(', and ');
+    const status = on
+        ? `On. The narrator ends each reply with a short hidden block: ${asked}. Only the newest block is sent back with the next reply.`
+        : 'Switched off. Nothing is asked of the narrator. Cast View reads the chat for who is here, and no time, weather or details are kept.';
+    return `<section class="dwe-setting">
+        <h2 class="dwe-h2">Scene tracker</h2>
+        <p class="dwe-setting-about">What Cast View shows beside a chapter's chat: the time, the weather, the place, and how everyone in the scene is. To choose what is tracked, or add something of your own, open a chapter and press the scene at the top of Cast View.</p>
+        <p class="dwe-setting-status${on ? ' dwe-setting-good' : ''}" role="status">${esc(status)}</p>
+        <div class="dwe-actions"><button type="button" class="dwe-btn" data-action="tracker-toggle">${on ? 'Switch off' : 'Switch on'}</button></div>
+    </section>`;
 }
