@@ -8,11 +8,13 @@
  * and view.opensIn: { chosen, choices: [{ id, name, about }] }, when chats can open in Cast Chat (src/opensIn.js)
  * and view.personality: { on, quotes, least, most }, when personalities can be sent (src/personalityScreens.js draws it)
  * and view.items: { on, narrator, notices, packSlots, stashSlots, … }, when items can be tracked (src/itemScreens.js draws it)
+ * and view.limits, when there are space limits to set (src/promptLimitScreens.js)
  */
 
 import { esc } from './html.js';
 import { personalitySetting } from './personalityScreens.js';
 import { itemsSetting } from './itemScreens.js';
+import { limitsBlock } from './promptLimitScreens.js';
 
 const toggle = (action, on) => `<button type="button" class="dwe-btn" data-action="${action}">${on ? 'Switch off' : 'Switch on'}</button>`;
 
@@ -148,5 +150,6 @@ export function renderSettings(view, { tabs, header }) {
         + (dButton ? dButtonBlock(dButton) : '');
     const look = view && view.accent ? accentBlock(view.accent) : '';
     const opens = view && view.opensIn ? opensInBlock(view.opensIn) : '';
-    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${opens}${body}</main>`;
+    const limits = view && view.limits ? limitsBlock(view.limits) : '';
+    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${opens}${body}${limits}</main>`;
 }
