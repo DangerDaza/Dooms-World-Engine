@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 13
-changed: PR 14
+changed: PR 35
 updated: 2026-12-12
 ---
 # Make this chat a chapter
@@ -34,7 +34,7 @@ Pressing **Make it a chapter**:
 
 If there is no story yet, or no player character, the screen says what to make first.
 
-**Cancel** goes back to where the screen was opened from: the screen you were on if DWE was up, SillyTavern if it was not. The screen is a visit, not a place DWE comes back to. If DWE is closed while it is up, DWE opens next on the screen before it.
+**Cancel** goes back to where the screen was opened from: the screen you were on if DWE was up (usually the chat itself, in Cast Chat), SillyTavern's own screen if that was asked for and is where you were. The screen is a visit, not a place DWE comes back to. If DWE is closed while it is up, DWE opens next on the screen before it.
 
 ## Why it's there
 

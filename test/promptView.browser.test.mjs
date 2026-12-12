@@ -114,7 +114,9 @@ test('prompt viewer: from the D button on SillyTavern\'s own screen, and it foll
         await page.keyboard.press('Escape');
         await enterSeeded(page);
         await send(page, 'First.');
-        await page.click('.dwe-ch-head .dwe-close');    // SillyTavern's own screen, the chapter's chat still open there
+        await page.click(D);
+        await page.click('#dwe-d .dwe-d-item[data-do="own"]');    // SillyTavern's own screen, the chapter's chat still open there
+        await page.waitForSelector('#dwe-root', { state: 'detached' });
         await page.click(D);
         await page.click('#dwe-d .dwe-d-item:has-text("Prompt viewer")');
         await page.waitForSelector('.dwe-pv .dwe-pv-top');

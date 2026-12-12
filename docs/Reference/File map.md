@@ -20,7 +20,7 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `manifest.json` | Tells SillyTavern this folder is an extension, and which script and sheet to load. | [[How it sits inside SillyTavern]] |
 | `index.js` | The only file that touches SillyTavern directly. Builds every part and wires them together. | [[SillyTavern bridge]] |
 | `src/sillytavern.js` | Everything asked of SillyTavern (the stage card, chats, the name, prompts, pictures), behind one object. | [[SillyTavern bridge]] |
-| `src/shell.js` | The full-screen view: hides SillyTavern while DWE is open and puts it back. | [[Full-screen shell]] |
+| `src/shell.js` | The full-screen view: hides SillyTavern while DWE is open and puts it back. All of it for most screens; only its chat area for Cast Chat, which stands under its top bar. | [[Full-screen shell]] |
 | `src/app.js` | Which screen is up, and what the world screens' buttons do. Hands every click to the part it belongs to. | [[How screens are built]] |
 | `src/screens.js` | The top bar, the tabs, the breadcrumb, and picking the right screen for a route. Plain. | [[Getting around]] |
 | `src/html.js` | Makes text safe to put on the page. The only way text reaches it. Plain. | [[How screens are built]] |
@@ -81,7 +81,7 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `src/quests.js` | A story's quests: the list, the one main quest, ending and reopening, the cut to a quest, what the narrator is told, and reading what it pointed out. Plain. | [[Quests]] |
 | `src/questScreens.js`, `src/questActions.js` | Quests on the page: the list on a story's screen and in the chapter view's drawer, the header button, what the narrator pointed out, and what the buttons do. | [[Quests]] |
 | `quests.css` | The quests' sheet. | [[Quests]] |
-| `src/opensIn.js` | How chats open: the three choices, the one rule for when a chat comes up in Cast Chat by itself, and the part that hears SillyTavern open a chat. The first half is plain. | [[How chats open]] |
+| `src/opensIn.js` | How chats open: the one rule for when a chat comes up in Cast Chat by itself, the last chat used and opening it again at the start, and asking for SillyTavern's own screen. The first half is plain. | [[How chats open]] |
 | `src/plainChat.js` | An ordinary SillyTavern chat in Cast Chat: what counts as one, what the chapter view is handed for it, and whose name goes over its unmarked text. Plain. | [[Ordinary chats in Cast Chat]] |
 
 ## What is sent, and how much

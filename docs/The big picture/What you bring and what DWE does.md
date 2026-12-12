@@ -141,7 +141,7 @@ DWE changes none of these. They are yours, and this is what each one does to DWE
 | --- | --- | --- |
 | **Streaming** | With it on, Cast Chat draws a reply while it is being written, and a reply stops at the moment the narrator calls for a roll. With it off, each reply arrives whole. | Switch it on. |
 | **Context size and response length** | DWE's shares of the prompt are percentages of the room these two leave. | Set them for your model, as you would anyway. |
-| **Auto-load Last Chat** (User Settings) | Decides whether the chapter you were in comes back by itself when the page loads. See [[How chats open]]. | On, if you want to land back in your chapter. |
+| **Auto-load Last Chat** (User Settings) | Nothing you need to set. DWE opens the last chat you used by itself when the page loads; where this setting is on, DWE leaves the opening to SillyTavern, and you land in the same chat. See [[How chats open]]. | As you like. |
 | **World Info settings** (budget, scan depth) | DWE hands its lorebook entries to SillyTavern's own lorebook engine, so these apply to them. See [[How lore reaches a reply]]. | Leave them as you like them. |
 | **Lorebooks switched on in SillyTavern itself** | They still apply in a chapter, on top of DWE's. | Switch off any you do not want in your chapters. |
 | **Your persona** | Its description may still reach a chapter, and a persona locked to a chat may override the player character's name. | Keep it neutral while you play chapters. |

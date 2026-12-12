@@ -53,12 +53,12 @@ export function renderAdopt(state, { header, errorLine }) {
     if (!s.groups || !s.library) return `${top(sub)}<main class="dwe-body">${errorLine(ui) || '<p class="dwe-empty">Loading worlds and characters…</p>'}</main>`;
     if (!s.groups.length) {
         return `${top(sub)}<main class="dwe-body">${errorLine(ui)}<p class="dwe-empty">There is no story to put it in yet. Make a world, a campaign in it and a story in that campaign, then come back here from the D button.</p>
-            <div class="dwe-actions"><button type="button" class="dwe-btn dwe-btn-main" data-action="go" data-route="${esc(JSON.stringify({ level: 'worlds' }))}">Go to Worlds</button><button type="button" class="dwe-btn" data-action="close">Back to SillyTavern</button></div></main>`;
+            <div class="dwe-actions"><button type="button" class="dwe-btn dwe-btn-main" data-action="go" data-route="${esc(JSON.stringify({ level: 'worlds' }))}">Go to Worlds</button><button type="button" class="dwe-btn" data-action="adopt-cancel">Back to the chat</button></div></main>`;
     }
     const players = s.library.characters.filter(c => c.kind === 'player');
     if (!players.length) {
         return `${top(sub)}<main class="dwe-body">${errorLine(ui)}<p class="dwe-empty">A chapter needs at least one player character. Make one in the Characters tab and set its kind to "Player character", then come back here from the D button.</p>
-            <div class="dwe-actions"><button type="button" class="dwe-btn dwe-btn-main" data-action="go" data-route="${esc(JSON.stringify({ level: 'characters' }))}">Go to Characters</button><button type="button" class="dwe-btn" data-action="close">Back to SillyTavern</button></div></main>`;
+            <div class="dwe-actions"><button type="button" class="dwe-btn dwe-btn-main" data-action="go" data-route="${esc(JSON.stringify({ level: 'characters' }))}">Go to Characters</button><button type="button" class="dwe-btn" data-action="adopt-cancel">Back to the chat</button></div></main>`;
     }
     const first = s.groups[0];
     const d = { place: placeValue({ ...first, storyId: first.stories[0].storyId }), title: '', players: players.length === 1 ? [players[0].id] : [], ...(s.draft || {}) };

@@ -6,6 +6,12 @@
  *     node test/support/vaultPictures.mjs                             every picture
  *     node test/support/vaultPictures.mjs worlds-desktop settings-desktop     only these
  *
+ * A few show Dooms World Engine beside SillyTavern's own top bar and
+ * screen, which the stand-in page only sketches, so they are taken inside
+ * a real SillyTavern (FROM_REAL): they need DWE_ST_DIR set (see
+ * realSt.mjs), are left as they are when every picture is asked for
+ * without it, and are refused by name without it.
+ *
  * Give the names of the pictures a change touched, so the others stay as
  * they are in git: a picture taken again is never the same file byte for
  * byte, even when nothing on it moved.
@@ -92,6 +98,17 @@ export const FROM_SHOTS = Object.freeze({
     'world-import-phone': 'world-import-review-phone',
 });
 
+/**
+ * The pictures taken inside a real SillyTavern (shots.mjs --st), because SillyTavern's own top bar or chat screen
+ * is what they show: the vault's name, and the picture of shots.mjs it is made from.
+ */
+export const FROM_REAL = Object.freeze({
+    'how-chats-open-desktop': 'chapter-rows-desktop',
+    'how-chats-open-phone': 'chapter-rows-end-phone',
+    'own-screen-menu': 'chat-own-screen-desktop',
+});
+const realAtHand = () => !!(process.env.DWE_ST_DIR || (process.env.DWE_ST_URL && process.env.DWE_ST_DATA));
+
 /** The pictures taken with a fuller library (shots.mjs --crowd), so the Workshop's tiles show as they do with a real one, and how many are added. */
 export const CROWDED = Object.freeze(['workshop-list-desktop', 'workshop-list-phone', 'workshop-find-desktop', 'workshop-where-desktop']);
 const CROWD = 60;
@@ -118,7 +135,7 @@ async function takeHere(browser, names) {
         await page.click('#dwe-d [data-do=workshop]');
         await page.waitForSelector('#dwe-root .dwe-tab-here');
         await page.click('#dwe-d .dwe-d-button');
-        await page.click('#dwe-d [data-do=close]');
+        await page.click('#dwe-d [data-do=own]');    // SillyTavern's own screen, where the menu has every line
         await page.waitForSelector('#dwe-root', { state: 'detached' });
         await page.evaluate((lines) => {    // an ordinary chat, open in SillyTavern
             stctx.chatId = 'Seraphina - 2026-12-01';
@@ -180,10 +197,13 @@ async function webpAt(page, png, width, quality) {
 
 async function main() {
     const asked = process.argv.slice(2);
-    const known = [...Object.keys(FROM_SHOTS), ...TAKEN_HERE];
+    const known = [...Object.keys(FROM_SHOTS), ...TAKEN_HERE, ...Object.keys(FROM_REAL)];
     const unknown = asked.filter(n => !known.includes(n));
     if (unknown.length) { console.error(`Not one of the vault's pictures: ${unknown.join(', ')}.\nThey are: ${known.join(', ')}`); process.exit(1); }
-    const names = asked.length ? asked : known;
+    const needReal = asked.filter(n => FROM_REAL[n]);
+    if (needReal.length && !realAtHand()) { console.error(`These are taken inside a real SillyTavern, so DWE_ST_DIR must be set (see test/support/realSt.mjs): ${needReal.join(', ')}`); process.exit(1); }
+    const names = (asked.length ? asked : known).filter(n => !FROM_REAL[n] || realAtHand());
+    if (!asked.length && !realAtHand()) console.log(`Left as they are (they need a real SillyTavern, DWE_ST_DIR): ${Object.keys(FROM_REAL).join(', ')}`);
     const chromium = findChromium();
     if (!chromium) { console.error('Playwright is not installed, so no pictures can be taken.'); process.exit(1); }
 
@@ -199,11 +219,22 @@ async function main() {
             const run = spawnSync(process.execPath, [path.join(ROOT, 'test', 'support', 'shots.mjs'), '--out', folderOf(wanted[0]), ...only, ...(crowded ? ['--crowd', String(CROWD)] : [])], { stdio: 'inherit' });
             if (run.status !== 0) throw new Error('shots.mjs did not finish');
         }
+        const fromReal = names.filter(n => FROM_REAL[n]);
+        if (fromReal.length) {    // shots.mjs once more, inside a real SillyTavern
+            const only = fromReal.every(n => FROM_REAL[n].endsWith('-phone')) ? ['--only', 'phone'] : fromReal.every(n => FROM_REAL[n].endsWith('-desktop')) ? ['--only', 'desktop'] : [];
+            const run = spawnSync(process.execPath, [path.join(ROOT, 'test', 'support', 'shots.mjs'), '--st', '--out', path.join(temp, 'real'), ...only], { stdio: 'inherit' });
+            if (run.status !== 0) throw new Error('shots.mjs --st did not finish');
+        }
         const here = await takeHere(browser, names.filter(n => TAKEN_HERE.includes(n)));
         await mkdir(OUT, { recursive: true });
         const page = await browser.newPage();
         for (const name of fromShots) {
             const webp = await toWebp(page, await readFile(path.join(folderOf(name), `${FROM_SHOTS[name]}.png`)), name.endsWith('-phone') ? PHONE : WIDE);
+            await writeFile(path.join(OUT, `${name}.webp`), webp);
+            console.log(`${name}.webp  ${Math.round(webp.length / 1024)} KB`);
+        }
+        for (const name of fromReal) {
+            const webp = await toWebp(page, await readFile(path.join(temp, 'real', `${FROM_REAL[name]}.png`)), FROM_REAL[name].endsWith('-phone') ? PHONE : WIDE);
             await writeFile(path.join(OUT, `${name}.webp`), webp);
             console.log(`${name}.webp  ${Math.round(webp.length / 1024)} KB`);
         }

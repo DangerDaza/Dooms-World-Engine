@@ -106,6 +106,7 @@ function world({ chat, waiting = [], connected = true, api = 'openai' }) {
         st: {
             onGeneration(name, fn) { handlers[name] = fn; },
             onChatChanged(fn) { handlers.chat = fn; },
+            onConnected(fn) { handlers.connected = fn; },
             chatNow: () => ({ key: w.key === undefined ? KEY : w.key, messages: w.chat, group: Boolean(w.group) }),
             api: () => w.api,
             connected: () => w.connected,
@@ -264,6 +265,18 @@ test('it waits for the connection to the model, and for the person to stop typin
     const never = world({ chat, waiting: [kept(tagOf({ key: KEY, type: 'normal', messages: chat, browser: 'b1' }))], connected: false });
     await never.pickup.look();
     assert.deepEqual(never.generated, [], 'and gives up quietly if it never comes');
+});
+
+test('a model connected long after the chat opened: the kept reply is looked for again then', async () => {
+    const chat = [char('Opening'), user('I knock.')];
+    const w = world({ chat, waiting: [kept(tagOf({ key: KEY, type: 'normal', messages: chat, browser: 'b1' }))], connected: false });
+    await w.pickup.look();    // the chat was opened by itself as the page loaded, with no model connected: it gives up after a while
+    assert.deepEqual(w.generated, []);
+    w.connected = true;
+    w.emit('connected');
+    for (let i = 0; i < 50 && !w.generated.length; i++) await new Promise(r => setTimeout(r, 0));
+    assert.equal(w.generated.length, 1, 'picked up once the model is connected, with no chat opened again');
+    assert.equal(w.told, 1);
 });
 
 test('it lets go if the chat changes while it waits', async () => {

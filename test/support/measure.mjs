@@ -100,10 +100,12 @@ async function main() {
         await sleep(1500);
         if (SLOWDOWN > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: SLOWDOWN });
 
+        /** SillyTavern's own chat screen, by the D button's last line: Cast Chat has no ✕, and that screen stays until the chapter is asked for again. */
+        const ownScreen = async () => { await page.click('#dwe-d .dwe-d-button'); await page.click('#dwe-d [data-do="own"]'); await page.waitForSelector('#dwe-root', { state: 'detached' }); };
         const modes = {
             sillytavern: {
                 label: 'SillyTavern\'s own chat screen',
-                async enter() { if (await page.locator('#dwe-root').count()) { await page.click('.dwe-close'); await page.waitForSelector('#dwe-root', { state: 'detached' }); } await sleep(500); },
+                async enter() { if (await page.locator('#dwe-root').count()) { await ownScreen(); } await sleep(500); },
                 box: '#send_textarea', send: '#send_but', list: '#chat', drawn: () => page.evaluate(() => document.querySelectorAll('#chat .mes').length),
             },
             chapter: {
@@ -122,8 +124,7 @@ async function main() {
             if (key === 'chapter') {
                 const opens = [];
                 for (let i = 0; i < RUNS; i++) {
-                    await page.click('.dwe-close');
-                    await page.waitForSelector('#dwe-root', { state: 'detached' });
+                    await ownScreen();
                     await sleep(300);
                     opens.push(await page.evaluate(() => new Promise((resolve) => {
                         const t0 = performance.now();

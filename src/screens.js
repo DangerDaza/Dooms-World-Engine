@@ -67,7 +67,7 @@ const BRAND = `<button type="button" class="dwe-brand" data-action="go" data-rou
 
 function header(title, sub, crumbHtml) {
     return `<header class="dwe-head">
-        <div class="dwe-head-row">${BRAND}${crumbHtml}<button type="button" class="dwe-close" data-action="close" title="Back to SillyTavern (Esc)" aria-label="Back to SillyTavern">✕</button></div>
+        <div class="dwe-head-row">${BRAND}${crumbHtml}<button type="button" class="dwe-close" data-action="close" title="Back to the chat (Esc)" aria-label="Back to the chat">✕</button></div>
         <h1 class="dwe-title">${esc(title)}</h1>${sub ? `<p class="dwe-sub">${esc(sub)}</p>` : ''}
     </header>`;
 }

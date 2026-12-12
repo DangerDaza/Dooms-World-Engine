@@ -108,7 +108,7 @@ export function waitingElsewhere(replies, { key, browser }) {
 
 /**
  * @param {object} deps
- * @param {object} deps.st       the SillyTavern side: onGeneration(name, fn), onChatChanged(fn), chatNow(), api(), connected(), generate(type, options)
+ * @param {object} deps.st       the SillyTavern side: onGeneration(name, fn), onChatChanged(fn), onConnected(fn) (optional), chatNow(), api(), connected(), generate(type, options)
  * @param {object} deps.keeper   src/keptReplies.js
  * @param {string} deps.browser  this browser's own id
  * @param {string} [deps.tab]    this tab's own id
@@ -188,6 +188,9 @@ export function makePickup({
     }
 
     st.onChatChanged(() => { look(); });
+    // The last chat used is opened by itself when the page loads, often before a model is connected by hand:
+    // a reply kept for it is looked for again once one is, however long that took.
+    if (typeof st.onConnected === 'function') st.onConnected(() => { look(); });
 
     return {
         look,

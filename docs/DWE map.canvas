@@ -97,7 +97,7 @@
 		{
 			"id": "how-chats-open",
 			"type": "text",
-			"text": "**[[How chats open]]**\nStraight in Cast Chat, or not.",
+			"text": "**[[How chats open]]**\nAlways in Cast Chat, under SillyTavern's bar.",
 			"x": 420,
 			"y": 450,
 			"width": 270,

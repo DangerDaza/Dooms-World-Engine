@@ -77,14 +77,14 @@ test('the D button in a real SillyTavern', { skip, timeout: 600000 }, async (t) 
 
             // "Worlds" is the way to the top from any screen of the app
             await page.click(D);
-            assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#dwe-d .dwe-d-item')].map(b => b.textContent)), ['Worlds', 'Workshop', 'Back to SillyTavern']);
+            assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#dwe-d .dwe-d-item')].map(b => b.textContent)), ['Worlds', 'Workshop', 'Show SillyTavern\'s own screen']);
             await shot(page, 'settings-desktop-menu');
             await page.click('#dwe-d .dwe-d-item:has-text("Worlds")');
             await page.waitForSelector('#dwe-root .dwe-tab-here:has-text("Worlds")');
             assert.equal(await page.textContent('#dwe-root .dwe-title'), 'Worlds');
 
             await page.click(D);
-            await page.click('#dwe-d .dwe-d-item:has-text("Back to SillyTavern")');
+            await page.click('#dwe-d .dwe-d-item:has-text("Show SillyTavern\'s own screen")');
             assert.equal(await page.isVisible('#sheld'), true);
             assert.equal(await page.isVisible(D), true);
             assert.deepEqual(errors, []);

@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 1
-changed: PR 20
+changed: PR 35
 updated: 2026-12-12
 ---
 # Getting around
@@ -12,18 +12,18 @@ How you move between DWE's screens: the top bar, the tabs, the breadcrumb, and t
 
 ## What it does
 
-**Opening DWE.** Tap the [[D button]] at the edge of the screen, or pick **Dooms World Engine** in SillyTavern's Extensions menu (the magic wand). DWE covers the whole page.
+**Opening DWE.** Tap the [[D button]] at the edge of the screen, or pick **Dooms World Engine** in SillyTavern's Extensions menu (the magic wand). DWE covers the whole page, except in Cast Chat, which stands under SillyTavern's top bar. A chat opens in Cast Chat by itself. See [[How chats open]].
 
 **The top bar.** On every screen except the chapter view:
 
 - At the left, a small world and the name **Dooms World Engine**, with the **Alpha** tag. Pressing it goes to the Worlds screen from anywhere.
 - On the four top screens, the **tabs**: Worlds, Characters, Lorebooks, Settings.
 - On deeper screens, a **breadcrumb** in their place: Worlds › the world › the campaign › the story. Each part is a button that goes there; the last part is where you are and can't be pressed.
-- At the right, **✕**: back to SillyTavern. Escape does the same.
+- At the right, **✕**: back to the chat, in Cast Chat. With no chat open, back to SillyTavern. Escape does the same.
 
 On a wide screen the top bar stays in place while the screen scrolls. On a phone the name is hidden when a breadcrumb follows, to leave room for it.
 
-**The chapter view** has its own slimmer header: a back arrow to the story, the chapter's title, the breadcrumb, the ⋯ options and ✕. Its breadcrumb starts at **Worlds** on a screen 700 pixels wide or more; a phone keeps that room for the names and uses the D button's **Worlds** line. See [[Chapter view]].
+**The chapter view** has its own slimmer header, under SillyTavern's top bar: a back arrow to the story, the chapter's title, the breadcrumb, and the ⋯ options. It has no ✕: SillyTavern's own chat screen is the last line of the D button's menu. Its breadcrumb starts at **Worlds** on a screen 700 pixels wide or more; a phone keeps that room for the names and uses the D button's **Worlds** line. See [[Chapter view]].
 
 **To the top from anywhere.** The [[D button]]'s menu has a **Worlds** line on every screen but Worlds itself.
 
@@ -33,10 +33,10 @@ On a wide screen the top bar stays in place while the screen scrolls. On a phone
 
 1. If a SillyTavern popup is up, Escape is for it.
 2. In a form, Escape cancels the form.
-3. In the chapter view, Escape closes an edit, a question, the options or the drawer (a form in the drawer first), or stops a reply being written. While you are typing in the message box it never closes the app.
-4. Otherwise it closes DWE and shows SillyTavern.
+3. In the chapter view, Escape closes an edit, a question, the options or the drawer (a form in the drawer first), or stops a reply being written. It never leads away from Cast Chat. While one of SillyTavern's drawers is open over Cast Chat, Escape is SillyTavern's.
+4. On any other screen it leads back to the chat in Cast Chat, or shows SillyTavern when no chat is open.
 
-**Coming back.** DWE opens where you left it. Opening DWE never opens a chat in SillyTavern by itself: if the chapter you left is no longer SillyTavern's open chat, you land on its story. While a chapter's chat is open in SillyTavern's own screen, a small **Chapter** button there leads back to the chapter view.
+**Coming back.** DWE opens where you left it. Opening DWE never opens a chat in SillyTavern by itself: if the chapter you left is no longer SillyTavern's open chat, you land on its story. (The one time DWE opens a chat by itself is when the page loads: the last chat you used. See [[How chats open]].) While a chapter's chat is open in SillyTavern's own screen, a small **Chapter** button there leads back to the chapter view.
 
 [[Make this chat a chapter]] is a visit, not a place to come back to. Its Cancel returns to where it was opened from, and if DWE is closed while it is up, DWE opens next on the screen before it.
 

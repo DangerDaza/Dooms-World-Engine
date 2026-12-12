@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 7
-changed: PR 28
+changed: PR 35
 updated: 2026-12-12
 ---
 # D button
@@ -20,13 +20,14 @@ Tap it and a short menu opens. What it offers depends on where you are:
 | --- | --- | --- |
 | **Open Dooms World Engine** | DWE is closed | Opens DWE where you left it. |
 | **Worlds** | On every screen but Worlds itself, and beside "Open" when DWE was left anywhere else | Goes to the [[Worlds screen]], the top, from however deep you are. |
-| **Show this chat in Cast Chat** | SillyTavern has an ordinary chat open, and it is not already up in Cast Chat | Shows that chat in Cast Chat, as it is. See [[Ordinary chats in Cast Chat]]. |
+| **Show this chat in Cast Chat** | You are on SillyTavern's own screen and it has a chat open that Cast Chat can show: a chapter in play, or an ordinary chat | Shows that chat in Cast Chat. See [[How chats open]] and [[Ordinary chats in Cast Chat]]. |
+| **Back to the chat** | You are on another screen of DWE's and SillyTavern has such a chat open | The same, from inside DWE. |
 | **Make this chat a chapter** | SillyTavern has an ordinary chat open | Opens [[Make this chat a chapter]]. |
 | **Back to the chapter** (or the story, campaign, world, character, lorebook, chat) | The button took you to the Workshop or Settings from inside DWE | Goes back to where you were. |
 | **Workshop** | You are not in the Workshop | Opens the [[Workshop]] (the Characters screens). |
 | **Settings** | You are not in Settings | Opens [[Settings]]. |
 | **Prompt viewer** | A chapter is in play, and the viewer is not already up | Opens the [[Prompt viewer]]: what DWE added to the last prompt. |
-| **Back to SillyTavern** | DWE is open | Closes DWE. |
+| **Show SillyTavern's own screen** | DWE is open | Puts DWE away and shows SillyTavern's own chat screen, which then stays up whatever chat you open, until you open DWE again. For when something looks wrong in Cast Chat. Always the last line. See [[How chats open]]. |
 
 A reply being written carries on while you go to the Workshop or Settings and back.
 
@@ -50,10 +51,12 @@ The **Worlds** line came a day later (PR 14):
 
 With DWE open the menu had only Workshop, Settings and Back to SillyTavern, and "Open Dooms World Engine" reopens where it was left. On a phone the chapter view had no link to Worlds at all. So deep in a world there was no way to the top.
 
+The last line became **Show SillyTavern's own screen** (PR 35) when every chat began to open in Cast Chat. Dazia's assistant had put it to them as "a line in the D menu to show ST's screen, for when something breaks", and Dazia said "Send it" (12 Dec 2026).
+
 ## How it works
 
 - It is the one thing of DWE's that stays up on both screens. When DWE hides SillyTavern's screen, it keeps the D.
-- It sits over SillyTavern's chat but under SillyTavern's own drawers, menus and popups, and over DWE. So it never covers something that was opened on purpose.
+- It sits over SillyTavern's chat but under SillyTavern's own drawers, menus and popups, and over DWE. So it never covers something that was opened on purpose. Over Cast Chat it sits the same way as over SillyTavern's own chat: SillyTavern's drawers open over both.
 - Where it sits is kept in the browser, since a phone and a desk want different spots. Whether it is shown is kept with the settings. See [[Settings keys]].
 - Its colours are the theme's, and follow the accent.
 
@@ -61,6 +64,7 @@ With DWE open the menu had only Workshop, Settings and Back to SillyTavern, and 
 
 - A new way into a screen is a line in this menu, not a second floating button.
 - **Worlds** must never be left out of the menu. It is the way to the top from however deep.
+- **Show SillyTavern's own screen** must be the last line whenever DWE is up. It is the way out when Cast Chat itself is what broke.
 - A new line in the menu means updating every test that lists the menu's lines. See [[Tests]].
 - The theme must name the D button alongside the app and the Chapter button, in the theme block and in every accent block, or the D loses its colours.
 - Hover styles go where a pointer can hover, or they stick on touch screens.
