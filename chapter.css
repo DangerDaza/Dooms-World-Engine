@@ -19,6 +19,8 @@
 .dwe-ch-where { display: flex; align-items: center; gap: 2px; font-size: 0.85em; min-width: 0; }
 .dwe-ch-where .dwe-crumb { padding: 2px 4px; min-width: 0; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dwe-ch-where .dwe-crumb:first-child { margin-left: -4px; }
+.dwe-ch-where .dwe-ch-top { display: none; }    /* "Worlds", the way to the top: only where there is room for it (below) */
+.dwe-ch-where .dwe-ch-top + .dwe-ch-top + .dwe-crumb { margin-left: -4px; }    /* the world's name starts the line while it is hidden */
 
 /* Options */
 .dwe-ch-options { flex: none; max-height: 60dvh; overflow-y: auto; scrollbar-width: thin; padding: 12px max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left)); border-bottom: 1px solid var(--dwe-line); }
@@ -188,6 +190,8 @@
 
 @media (min-width: 700px) {
     .dwe-ch-list { padding-top: 20px; }
+    .dwe-ch-where .dwe-ch-top { display: inline-block; }
+    .dwe-ch-where .dwe-ch-top + .dwe-ch-top + .dwe-crumb { margin-left: 0; }
 }
 
 /* The button back to the chapter belongs over SillyTavern's chat, not under the open app */
