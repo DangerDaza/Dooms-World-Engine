@@ -81,7 +81,8 @@ When no model is connected, DWE says so the moment you send, and keeps your mess
 ### 5. A player character
 
 - **Chapters are played by characters from DWE's own [[Workshop]],** not by SillyTavern's personas. Make one on the Characters tab. A name is enough to begin. Pronouns, a description, a picture and a colour make it better.
-- **Who plays is picked each time a chapter starts.** Nothing ties a character to a campaign. See [[Starting a chapter]].
+- **Who plays is picked each time a chapter starts.** See [[Starting a chapter]].
+- **One character can serve every world.** If they should be a different person in one campaign, give them a version of their own for it. That is optional. See [[Campaign versions]].
 
 ### 6. Your world and your story
 
