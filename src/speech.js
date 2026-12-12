@@ -29,6 +29,7 @@
 import { esc } from './html.js';
 import { inlineHtml, KNOWN_TAGS } from './inline.js';
 import { makeNoteReader, attrsOf } from './noteTags.js';
+import { itemsNoteHtml } from './itemMarks.js';
 import { QUEST_TAG } from './quests.js';
 import { questNoteHtml } from './questScreens.js';
 
@@ -76,6 +77,7 @@ const clean = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, m
  * module read tags with src/noteTags.js, never by bringing this file in.
  */
 export const NOTE_TAGS = Object.freeze({
+    items: { draw: itemsNoteHtml },    // what a reply says changed in a pack (src/itemMarks.js)
     [QUEST_TAG]: { draw: questNoteHtml },    // quests the narrator points out at the end of a reply (src/quests.js)
 });
 

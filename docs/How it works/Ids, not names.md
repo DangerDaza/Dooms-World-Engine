@@ -25,6 +25,7 @@ When a world, campaign, story, chapter, character, lorebook, entry, stat or skil
 | `sk_` | a skill |
 | `lb_` | a lorebook |
 | `le_` | a lorebook entry |
+| `it_` | an item in a pack or in the stash |
 
 A campaign's symbol is also kept as an id, and so is a world's set of colours.
 

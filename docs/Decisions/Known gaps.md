@@ -54,7 +54,6 @@ See [[Quests]].
 - **A quest has no steps, reward or giver of its own.** They go in "what is known about it".
 - **No quest ideas on request.** See [[Coming next]].
 - **Quests kept in DES are not brought over.**
-- **The D button's starting spot sits over the top corner of the chapter's drawer** on a wide screen. It can be dragged away.
 
 ## Cast Chat
 
@@ -71,6 +70,17 @@ See [[Campaign versions]].
 - **Deleting a campaign or a world leaves a character's version for it** on the character. Its tile says "A campaign that was deleted", and it can be removed from there.
 - **A version cannot be moved to another campaign.** It can be made again there as a copy.
 - **The form that starts a chapter does not say which version each player will be played as.**
+
+## Items
+
+See [[Items]].
+
+- **Deleting a campaign leaves its items file behind.**
+- **A world saved as one file does not carry what is carried in its campaigns.** The packs stay on the computer they were played on. See [[Export and import a world]].
+- **A campaign's packs can only be looked at from inside a chapter.**
+- **Items cannot be dragged between boxes,** and the boxes cannot be put in an order of your own.
+- **What NPCs carry is not tracked.**
+- **Items depend on the model writing its tag.** A model that leaves the tag out changes nothing; you can always change a pack by hand.
 
 ## Worlds and campaigns
 
