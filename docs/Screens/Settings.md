@@ -8,7 +8,7 @@ updated: 2026-12-12
 ---
 # Settings
 
-The last tab. Nine sections.
+The last tab. Ten sections.
 
 ![[settings-desktop.webp]]
 
