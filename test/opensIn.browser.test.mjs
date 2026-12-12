@@ -221,11 +221,11 @@ test('"Every chat in Cast Chat", chosen in Settings: an ordinary chat comes up a
         // ✕ shows it on SillyTavern's own screen; the D button brings Cast Chat back
         await page.click('.dwe-ch-head .dwe-close');
         assert.equal(await appUp(page), false);
-        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Workshop', 'Settings']);
+        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Workshop', 'Settings']);
         await pick(page, 'Show this chat in Cast Chat');
         await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary');
         assert.equal(await count(page, '.dwe-chapter .dwe-msg'), 5);
-        assert.deepEqual(await offered(page), ['Make this chat a chapter', 'Workshop', 'Settings', 'Back to SillyTavern'], 'not offered where it is already up');
+        assert.deepEqual(await offered(page), ['Worlds', 'Make this chat a chapter', 'Workshop', 'Settings', 'Back to SillyTavern'], 'not offered where it is already up');
 
         // to Settings and back to the chat
         await pick(page, 'Settings');

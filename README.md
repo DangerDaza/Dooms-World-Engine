@@ -84,9 +84,10 @@ Dooms World Engine decides how you find and enter a chat.
   **Settings > Accent colour** swaps the colour of the main buttons and
   highlights between gold, crimson and violet-blue.
 - The D button: a small D at the edge of the screen, over SillyTavern's own
-  screen and over Dooms World Engine. Tap it to open Dooms World Engine, or
-  to go straight to the Workshop (the Characters screens) or to Settings;
-  from either it leads back to the chapter you were in. On a phone it is a
+  screen and over Dooms World Engine. Tap it to open Dooms World Engine
+  where you left it, or to go straight to Worlds (the top, from however
+  deep you are), to the Workshop (the Characters screens) or to Settings;
+  from those two it leads back to the chapter you were in. On a phone it is a
   slim tab on the edge, so it covers the margin and not the words. Drag it
   up, down or to the other side and it stays there on that device. Settings
   can switch it off, or move it to the other edge without a drag.

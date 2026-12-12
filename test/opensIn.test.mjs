@@ -219,13 +219,14 @@ test('the D button offers an ordinary open chat in Cast Chat, and the way back t
     assert.deepEqual(labels({ open: false, cast: true, chat: true }), ['open: Open Dooms World Engine', 'cast: Show this chat in Cast Chat', 'adopt: Make this chat a chapter', 'workshop: Workshop', 'settings: Settings']);
     assert.deepEqual(labels({ open: false, cast: true }), ['open: Open Dooms World Engine', 'cast: Show this chat in Cast Chat', 'workshop: Workshop', 'settings: Settings'], 'an empty chat can be shown, though not made a chapter');
     assert.deepEqual(labels({ open: true, level: 'worlds', cast: true }), ['cast: Show this chat in Cast Chat', 'workshop: Workshop', 'settings: Settings', 'close: Back to SillyTavern']);
-    assert.deepEqual(labels({ open: true, level: 'chat', cast: true, chat: true }), ['adopt: Make this chat a chapter', 'workshop: Workshop', 'settings: Settings', 'close: Back to SillyTavern'], 'not offered where it is already up');
+    assert.deepEqual(labels({ open: true, level: 'chat', cast: true, chat: true }), ['worlds: Worlds', 'adopt: Make this chat a chapter', 'workshop: Workshop', 'settings: Settings', 'close: Back to SillyTavern'], 'not offered where it is already up');
+    assert.deepEqual(labels({ open: false, level: 'story', cast: true, chat: true }).slice(0, 3), ['open: Open Dooms World Engine', 'worlds: Worlds', 'cast: Show this chat in Cast Chat'], 'after the ways into the app, before what can be done with the chat');
     assert.deepEqual(labels({ open: false }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings'], 'nor with no ordinary chat open');
 
     // from the chat to Settings and back
     const chat = { level: 'chat' };
     assert.equal(backAfter(chat, null), chat);
-    assert.deepEqual(labels({ open: true, level: 'settings', cameFrom: chat, cast: true }), ['back: Back to the chat', 'workshop: Workshop', 'close: Back to SillyTavern'], 'one way back, not two lines that do the same');
+    assert.deepEqual(labels({ open: true, level: 'settings', cameFrom: chat, cast: true }), ['worlds: Worlds', 'back: Back to the chat', 'workshop: Workshop', 'close: Back to SillyTavern'], 'one way back, not two lines that do the same');
 });
 
 test('Settings: how chats open, with the choice in use marked, and a click taking another', () => {

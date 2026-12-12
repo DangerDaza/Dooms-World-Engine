@@ -72,6 +72,26 @@ test('an ordinary chat made a chapter, in a real SillyTavern', { skip, timeout: 
         const seraphinaDir = path.join(st.dataRoot, 'default-user', 'chats', before.folder);
         const original = await readFile(path.join(seraphinaDir, `${before.id}.jsonl`), 'utf8');
 
+        // Cancel first: back to SillyTavern on the same chat, and the app opens next where it was left (the story), not on the form
+        await page.click(D);
+        await page.click('#dwe-d [data-do=adopt]');
+        await page.waitForSelector('form[data-action=adopt-save]');
+        await page.click(`${R}[data-action=adopt-cancel]`);
+        await page.waitForFunction(() => !document.body.classList.contains('dwe-open'));
+        assert.equal(await page.evaluate(() => SillyTavern.getContext().getCurrentChatId()), before.id);
+        await page.click(D);
+        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#dwe-d .dwe-d-item')].map(b => b.textContent)), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Workshop', 'Settings']);
+        await page.click('#dwe-d [data-do=open]');
+        await page.waitForSelector(`${R}.dwe-crumb-here:has-text("Scene zero")`);
+        assert.equal(await page.locator('form[data-action=adopt-save]').count(), 0);
+
+        // from that deep, the D button's "Worlds" is the top
+        await page.click(D);
+        await page.click('#dwe-d [data-do=worlds]');
+        await page.waitForSelector(`${R}.dwe-tab-here:has-text("Worlds")`);
+        await page.waitForSelector(`${R}.dwe-slide-here:has-text("The Eld")`);
+        await page.click(`${R}[data-action=close]`);
+
         await page.click(D);
         await page.click('#dwe-d [data-do=adopt]');
         await page.waitForSelector('form[data-action=adopt-save]');
@@ -100,6 +120,13 @@ test('an ordinary chat made a chapter, in a real SillyTavern', { skip, timeout: 
         await idle(page);
         await page.waitForTimeout(1500);
         assert.equal(await readFile(path.join(seraphinaDir, `${before.id}.jsonl`), 'utf8'), original, 'Seraphina\'s chat file is untouched');
+
+        // from inside the chapter, "Worlds" is the top; the chapter is still SillyTavern's open chat and one press away
+        await page.click(D);
+        await page.click('#dwe-d [data-do=worlds]');
+        await page.waitForSelector(`${R}.dwe-tab-here:has-text("Worlds")`);
+        assert.equal(await page.locator('.dwe-chapter').count(), 0);
+        assert.equal(await page.evaluate(() => SillyTavern.getContext().getCurrentChatId()), ctx.id);
         assert.deepEqual(errors, []);
     } finally {
         await browser.close();
