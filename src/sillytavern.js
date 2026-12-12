@@ -290,6 +290,39 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
             if (type) c.eventSource.on(type, fn);
         },
 
+        // ─── Memory (src/memoryRun.js) ──────────────────────────────────────
+
+        /**
+         * Asks the model one question outside the chat and answers its
+         * words: nothing is added to the chat and none of its prompts go
+         * along. Sent the way SillyTavern sends anything of its own, with
+         * the connection in use, so the server plugin keeps it going too.
+         * '' when the model said nothing.
+         */
+        async ask({ system = '', prompt = '', maxTokens = 0 } = {}) {
+            const c = ctx();
+            if (typeof c.generateRaw !== 'function') throw new Error('This SillyTavern cannot be asked outside a chat');
+            try {
+                const answer = await c.generateRaw({ prompt, systemPrompt: system, responseLength: maxTokens > 0 ? maxTokens : null, trimNames: false });
+                return typeof answer === 'string' ? answer : '';
+            } catch (err) {
+                if (err && /no message generated/i.test(String(err.message))) return '';
+                throw err;
+            }
+        },
+
+        /** Something kept with the open chat, in its own file, under `key` (undefined when there is none). */
+        meta: (key) => (ctx().chatMetadata || {})[key],
+
+        /** Keeps `value` with the open chat under `key`; SillyTavern writes it to the chat's file shortly. */
+        setMeta(key, value) {
+            const c = ctx();
+            if (!c.chatMetadata) return;
+            c.chatMetadata[key] = value;
+            if (typeof c.saveMetadataDebounced === 'function') c.saveMetadataDebounced();
+            else if (typeof c.saveMetadata === 'function') c.saveMetadata();
+        },
+
         /** The mood pictures SillyTavern keeps under a character's name: [{ label, address }]. */
         async sprites(name) {
             const res = await fetchFn(`/api/sprites/get?name=${encodeURIComponent(name)}`, { headers: ctx().getRequestHeaders() });

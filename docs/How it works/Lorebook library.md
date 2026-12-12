@@ -3,6 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 2
+changed: PR 31
 updated: 2026-12-12
 ---
 # Lorebook library
@@ -12,6 +13,8 @@ The data behind the [[Lorebooks tab]]: books of entries, shared by every world.
 ## What it keeps
 
 **A book:** a name, a note for yourself (the AI is not told it), its entries, where it was copied from if it came from SillyTavern, and when it was made and changed.
+
+**A Canon lorebook** is a book memory keeps for one story. It carries one thing more: which story it is the Canon of, by id. That is how memory finds it again, whatever you rename it to. In every other way it is an ordinary book. See [[Canon memory]].
 
 **An entry** is a piece of text the AI is told when it matters:
 
@@ -59,4 +62,5 @@ DWE has its own lorebook files, and does not use SillyTavern's own list, so that
 
 - [[Lorebooks tab]]
 - [[How lore reaches a reply]]
+- [[Canon memory]]
 - [[Import from SillyTavern]]

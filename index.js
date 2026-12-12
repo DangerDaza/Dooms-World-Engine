@@ -29,6 +29,9 @@ import { makeOpensIn } from './src/opensIn.js';
 import { locateChapter } from './src/model.js';
 import { castable } from './src/plainChat.js';
 import { makePersonalitySending } from './src/personality.js';
+import { makeMemoryStore } from './src/memoryStore.js';
+import { makeMemory } from './src/memoryRun.js';
+import { makeMemoryTool } from './src/memoryTool.js';
 import { makePromptPipe } from './src/promptPipe.js';
 import { makeLoreSpace } from './src/loreSpace.js';
 import { makePromptLimits } from './src/promptLimits.js';
@@ -159,9 +162,9 @@ function fileSaver() {
     };
 }
 
-/** A short passing notice, through SillyTavern's own toasts. */
-function say(text) {
-    if (globalThis.toastr) globalThis.toastr.info(text, 'Dooms World Engine', { preventDuplicates: true });
+/** A short passing notice, through SillyTavern's own toasts. With `onTap`, tapping the notice does that. */
+function say(text, onTap = null) {
+    if (globalThis.toastr) globalThis.toastr.info(text, 'Dooms World Engine', { preventDuplicates: true, ...(onTap ? { onclick: onTap } : {}) });
 }
 
 /** A small "Chapter" button over SillyTavern's chat while a chapter is open there: back to the chapter view. */
@@ -246,11 +249,33 @@ jQuery(() => {
     play.addPart((record) => castKeeper.part(record));    // that list and what the scene tracker asks for, for the prompts
     beforePrompt.push((chat) => { if (play.current()) trimScenes(chat, { keepNewest: castKeeper.from() === 'tracker' }); });    // only the newest scene block is sent, and none while the tracker is off
     const castView = makeCastView({ keeper: castKeeper, play, place: castPlaceHome() });
+
+    // Memory: every so many messages one request notes what the chapter established (src/memoryRun.js). The story's
+    // Canon lorebook is written through the app's own door to the lorebooks, so the Lorebooks tab and it never cross.
+    const memories = makeMemoryStore(disk);
+    const memory = makeMemory({
+        store, characters, memories, st,
+        books: { list: () => app.books.list(), load: (id) => app.books.load(id), add: (book) => app.books.add(book), alter: (id, change) => app.books.alter(id, change) },
+        prefs: settingsPart('memory'),
+        say: (text, review) => say(review ? `${text} Tap here to look it over.` : text, review ? () => lookOverMemory() : null),
+        worldChanged: (id) => app.worldChanged(id),
+    });
+    const memoryTool = makeMemoryTool({ memory });
+    /** Opens the open chapter with its Memory panel up. */
+    function lookOverMemory() {
+        const ref = st.currentRef();
+        if (!ref) return;
+        memoryTool.openSoon();
+        app.open();
+        app.go({ level: 'chapter', ...ref });
+    }
+    play.addPart(async (current) => ({ memory: await memory.inScene(current) }));    // what the people in the scene remember, for the prompts (src/memoryPrompt.js)
+
     const items = makeItems({ store: makeItemStore(disk), play, st, prefs: settingsPart('items'), say });    // what the player characters carry (src/itemsPlay.js)
     items.start();
     // Quests show on a story's screen and in a panel of the chapter view; the app's screens are reached through `app` once it is made.
     const quests = makeQuestActions({ world: () => app.state().world, setWorld: (next) => app.setWorld(next), route: () => app.state().route, draw: () => app.redraw() }, { store, play, chat: st.chat });
-    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice })] });
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice }), memoryTool] });
     let replies = null;
     let setup = null;
     let copy = null;
@@ -295,7 +320,7 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy,
+        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories,
         worldFiles: { disk, st, page: fileSaver() }, ownScreen,
     });
     // After the app's own listener: the chat SillyTavern has just opened comes up in Cast Chat, and is remembered as the last one used.
@@ -319,6 +344,7 @@ jQuery(() => {
     st.onMessageSent(() => play.beforeGeneration());    // the player's new message is in the chat now: who it names is in the scene
     st.onGeneration('ended', () => castKeeper.ended());
     st.onGeneration('stopped', () => castKeeper.ended());
+    st.onGeneration('ended', () => { memory.afterReply(); });    // not waited for: a memory pass must never hold a reply up
     play.sync();
     st.onReady(() => opensIn.start());    // SillyTavern has read its characters: the last chat used is opened, and comes up in Cast Chat
     console.log('[Dooms World Engine] ready');

@@ -65,6 +65,10 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
   window.sent = [];           // the request built for each reply: its messages, as a chat completion gets them
   window.log = [];            // what was asked of SillyTavern, in order
   window.cardChats = {};      // the chat a card was last in, by the card's file: selecting that card opens it, as SillyTavern does. A card not named here is only selected
+  window.asked = [];          // what the model was asked outside the chat (generateRaw): a memory pass
+  window.answers = [];        // what it answers to those next; '{}' when there is nothing
+  window.toasts = [];         // SillyTavern's passing notices, as they were asked for
+  window.toastr = { info(text, title, opt) { toasts.push({ text, opt: opt || {} }); } };
   const T = ${JSON.stringify(EVENTS)};
   const listeners = {};
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -205,6 +209,18 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
     },
     setExtensionPrompt(key, text, where, depth) { prompts[key] = { text, where, depth }; },
     getTokenCountAsync: async (text) => Math.ceil(String(text).length / 4),    // a made-up tokenizer: four characters to a token
+    /** A question to the model outside the chat: nothing is added to the chat. */
+    async generateRaw(request) {
+      asked.push(request);
+      await sleep(pace.ms);
+      const next = answers.length ? answers.shift() : '{}';
+      if (next instanceof Error) throw next;
+      return next;
+    },
+    /** What SillyTavern keeps with the open chat is written to its file, as its own debounced save does. */
+    saveMetadataDebounced() {
+      if (openFile && chats[openFile]) chats[openFile] = [{ ...chats[openFile][0], chat_metadata: structuredClone(stctx.chatMetadata) }, ...chats[openFile].slice(1)];
+    },
     shouldSendOnEnter: () => !document.body.classList.contains('phone'),
     substituteParams: (s) => String(s).replaceAll('{{user}}', stctx.name1),
     generate,

@@ -3,6 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 2, PR 11, PR 12
+changed: PR 31
 updated: 2026-12-12
 ---
 # Lorebooks tab
@@ -65,6 +66,7 @@ Offered a menu or dragging for where they go, Dazia picked the menu.
 
 - Each book is its own file, with a short list beside them so this screen never opens every book. See [[Lorebook library]].
 - Each change is made to the book in memory at once and written 600 milliseconds after the last one, and also on leaving. Every write of a book goes through one queue, so an older copy can never land on a newer one.
+- Memory writes a story's Canon lorebook through that same queue. A book that is open here is changed in place, so what you are typing and what memory adds never undo each other. See [[Canon memory]].
 - While you type, the screen is not redrawn, because a redraw replaces the box and a phone drops its keyboard. Only the small parts round the box are refreshed.
 - Where a book is attached is read from every world's file and from the characters. A world that can't be read is counted and left alone, never guessed at.
 - The whole tab is one screen for three addresses (the books, a book, an entry). On a wide screen all three panels show; a phone shows the deepest alone.
@@ -99,5 +101,6 @@ How the entries reach the AI is on [[How lore reaches a reply]].
 ## Related
 
 - [[Lorebook layers]]
+- [[Canon memory]]
 - [[Import from SillyTavern]]
 - [[How lore reaches a reply]]

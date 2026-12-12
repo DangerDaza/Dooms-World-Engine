@@ -95,6 +95,8 @@ See [[Cast Chat]] and [[Speaker marks]].
 - **How the picture tiles look:** upright tiles with a thin line in the character's colour under the picture, player characters first, and a wider screen on a desk.
 - **The find box,** which was not asked for, and **"with a picture" as a choice of who is shown,** not as an order.
 - **The buttons at the top of the tiles,** with Stat list and Import from DES as quiet words.
+- **"Sort by world" and "sort by campaign" as one Where choice that narrows the tiles,** with how many characters are in each place, not as a new order or as headings.
+- **With a campaign chosen, a tile shows that campaign's picture and opens that version;** with a world chosen it shows Base. "No campaign yet" means no version at all.
 
 ## Cast View and the scene tracker
 
@@ -119,6 +121,17 @@ See [[Personality tab]] and [[Who is in the scene]].
 - **At most eight characters get a note.** Who is in the scene now comes from the [[Scene tracker]]; six messages are read back only when a reply has no block.
 - **A character keeps at most 40 quotes.**
 - **The Identity tab's "How they speak" box is gone.** Its lines became the character's first quotes.
+
+## Campaign versions
+
+See [[Campaign versions]].
+
+- **Player characters can have versions too,** like NPCs.
+- **Personality and quotes are a version's own.**
+- **Name, also known as, pronouns, colours and stats are shared** by every version of a character.
+- **A version is a whole copy.** A later change to Base does not reach it.
+- **The import from DES asks which campaign here each DES campaign is,** and suggests one only when the names match.
+- **A character keeps at most 40 versions.**
 
 ## Dice
 
@@ -155,6 +168,24 @@ See [[Prompt viewer]] and [[Space limits]].
 - **The viewer is a full screen,** not a panel over the chat, and **keeps the last prompt only.**
 - **It is offered from the D button and the chapter's options only while a chapter is in play.**
 
+## Memory
+
+See [[Canon memory]], [[Memory panel]] and [[Memory tab]].
+
+- **On from the start, every 10 messages, reading the last 20.** Those numbers were in the plan. Whether they suit real play, only play will tell.
+- **The newest reply is not read until you have answered it,** so a reply you swipe away leaves nothing behind.
+- **One Canon lorebook for each story,** with always-on history entries for each chapter, 2,000 characters to an entry.
+- **When the Canon share of the prompt runs short, the oldest history goes first,** then the canon entries whose names came up. The history being written is kept to the last.
+- **People who are not in the Workshop are kept only in the Canon lorebook.** Asked on 12 Dec 2026, not answered. The other ways offered: make a Workshop character for them, or ask each time.
+- **One call does everything, on the same connection and model as your replies.** A second pass, or a cheaper model for memory, can be added.
+- **The list to look over is a panel inside the chapter,** opened with a quill at its top. It keeps the last eight updates.
+- **The narrator is told the past of the characters you play, never how they feel about anyone.**
+- **Text brought over from DES stands in for how two characters stand,** until memory or you write it. In a campaign that has its own version of the character, that version's text from DES is used first.
+- **The Memory tab shows every campaign's block** whichever campaign version is lit above it. It could narrow to the lit campaign instead.
+- **How much is told:** about 1,400 characters for a character in the scene and 700 for a player character's past, the newest first.
+- **When memory is over its share of the prompt, relationships are kept longest.** The past of the characters in the scene goes first, then the past of the characters you play. See [[Space limits]].
+- **Deleting a character deletes their memory. Deleting a story leaves its Canon lorebook** in the Lorebooks tab.
+
 ## Lorebooks
 
 See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].
@@ -176,6 +207,16 @@ See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].
 - **✕ and Escape on DWE's other screens lead back to the chat in Cast Chat,** not to SillyTavern's screen. See [[Getting around]].
 - **At the start, an ordinary chat comes back as its character's latest chat; a finished chapter or a deleted character opens nothing, and nothing is said about it.** See [[How chats open]].
 - **An ordinary chat is shown as it is:** usable from Cast Chat, not made a chapter, with nothing of DWE's sent to the model. Dazia left this to be decided; the result is not confirmed. See [[Ordinary chats in Cast Chat]].
+
+## What a player brings
+
+See [[What you bring and what DWE does]].
+
+- **Where the line is drawn.** Eleven things are the player's: SillyTavern, a model and preset, the extension, a browser, a player character, their world and story, their lorebooks, their pictures and other extras, the phone's server part, their own way in from outside, and DES if they want to copy from it. Claude drew that list from the code. Dazia has confirmed one line of it, the lorebooks, and has not gone through the rest.
+- **Lorebooks are marked as needed, with what happens without one.** Dazia said they are the player's. Whether DWE should refuse to start a chapter that has no lorebook was not said, and it does not.
+- **"Cover everything outside of that" is read as a promise.** Whatever is not on the player's list is DWE's to do, and what DWE does not do yet is listed as work still owed, not handed to the player.
+- **How players get the extension is not decided.** The repository is private, so nobody else can install it yet.
+- **The page lives only in this vault.** A copy to hand to players outside the vault was not made.
 
 ## This vault
 

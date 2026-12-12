@@ -14,7 +14,7 @@ DWE's own place where a chapter is played. It stands where SillyTavern's chat ar
 
 ## What it does
 
-**The header:** a back arrow to the story, the chapter's title, the breadcrumb (Worlds › world › campaign › story; the **Worlds** part shows on a screen 700 pixels wide or more, and a phone uses the [[D button]]'s Worlds line), a pennant button for the story's [[Quests]] and a pack button for [[Items]] (each opens the drawer beside the chat), and **⋯** for the chapter's options. There is no ✕: a chapter always comes up here when SillyTavern opens it, and SillyTavern's own chat screen stays hidden behind it. That screen is the last line of the D button's menu, **Show SillyTavern's own screen**, and a **Chapter** button there comes back. See [[How chats open]].
+**The header:** a back arrow to the story, the chapter's title, the breadcrumb (Worlds › world › campaign › story; the **Worlds** part shows on a screen 700 pixels wide or more, and a phone uses the [[D button]]'s Worlds line), a pennant button for the story's [[Quests]], a pack button for [[Items]] and a quill for what memory has noted, the [[Memory panel]] (each opens the drawer beside the chat), and **⋯** for the chapter's options. There is no ✕: a chapter always comes up here when SillyTavern opens it, and SillyTavern's own chat screen stays hidden behind it. That screen is the last line of the D button's menu, **Show SillyTavern's own screen**, and a **Chapter** button there comes back. See [[How chats open]].
 
 **Above the header** is SillyTavern's own top bar, still working: its connection, presets, extensions and character list open over the chapter. If no model is connected when you send, the view says so and points at the plug in that bar.
 
@@ -88,6 +88,7 @@ It was timed against SillyTavern's own chat screen on a 1,500-message chat and c
 - [[Parts inside a chapter]]
 - [[Quests]]
 - [[Items]]
+- [[Memory panel]]
 - [[How chats open]]
 - [[Ordinary chats in Cast Chat]]
 - [[Dice]]

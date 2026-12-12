@@ -45,6 +45,32 @@ Dooms World Engine decides how you find and enter a chat.
   what the narrator is told. **Settings > Personalities** switches it off
   or changes how many quotes go out. Example lines from before (and from
   DES) are the character's first quotes.
+- Campaign versions: a character can have a version for each campaign,
+  as in DES. A strip above the character's tabs shows **Base** and each
+  version; **Version for a campaign** copies Base (or another version) for a
+  campaign, and from then on that version has its own picture, mood
+  pictures, description, appearance, personality, quotes and voice. Name,
+  aliases, pronouns, colours and stats stay the same everywhere. A
+  chapter uses the version for its campaign, or Base when there is none.
+  Having a version is what puts a character in a campaign and its world;
+  a campaign itself still needs no character. Import from DES brings
+  DES's campaign versions over too, asking which campaign each belongs to.
+- Memory: while a chapter is played, one extra request goes out after
+  every 10 messages (to start with), reads the last 20, and notes what
+  they established. The story's history (a sentence for each thing that
+  happened, in always-on entries for each chapter) and its canon (an entry
+  for each person, place or thing the story has named) go into a **Canon
+  lorebook** made for the story and attached to it. Lasting facts about
+  Workshop characters, and how each stands with the others they have
+  dealt with, are kept with the character, apart for each campaign, and
+  the narrator is told them whenever the character is in the scene (of
+  the characters being played, only their past). The **quill** at the top
+  of a chapter lists what the last updates noted, where each line can be
+  fixed or deleted; a character's **Memory** tab shows everything they
+  carry and takes facts and relationships of your own. **Settings >
+  Memory** switches it off or changes the pace. The newest reply is not
+  read until you have answered it, so a reply you swipe away leaves
+  nothing behind. Each update is one extra request to your AI.
 - Step 2c: the chapter view and **Cast Chat**. A chapter is played in Dooms
   World Engine's own view, which stands where SillyTavern's chat was, under
   SillyTavern's top bar, as Cast Chat: narration under the
@@ -215,6 +241,12 @@ Dooms World Engine decides how you find and enter a chat.
 SillyTavern > Extensions > Install extension, with this repository's URL.
 Open it with the D at the edge of the screen, or from the Extensions menu
 (the magic wand): **Dooms World Engine**.
+
+What you need to bring for it to work (SillyTavern 1.13.2 or newer, a
+model connected in it, a player character, your own lorebooks), and
+everything Dooms World Engine then does by itself, is one page of the
+vault:
+`docs/The big picture/What you bring and what DWE does.md`.
 
 ## Replies that keep going when the phone locks
 

@@ -67,11 +67,15 @@ export const FROM_SHOTS = Object.freeze({
     'workshop-list-desktop': 'characters-desktop',
     'workshop-list-phone': 'characters-phone',
     'workshop-find-desktop': 'characters-find-desktop',
+    'workshop-where-desktop': 'characters-where-desktop',
     'workshop-identity-desktop': 'character-desktop',
     'workshop-personality-desktop': 'character-personality-desktop',
     'workshop-expressions-desktop': 'character-moods-desktop',
     'workshop-voice-desktop': 'character-voice-desktop',
     'workshop-stats-desktop': 'character-stats-desktop',
+    'campaign-versions-desktop': 'character-version-desktop',
+    'campaign-versions-new-desktop': 'character-version-new-desktop',
+    'campaign-versions-phone': 'character-version-phone',
     'import-from-des-desktop': 'import-des-desktop',
     'lorebooks-desktop': 'lore-entry-desktop',
     'lorebooks-attach-desktop': 'lore-attach-desktop',
@@ -85,6 +89,9 @@ export const FROM_SHOTS = Object.freeze({
     'dice-waiting-desktop': 'chapter-dice-waiting-desktop',
     'ordinary-chat-desktop': 'chat-ordinary-desktop',
     'ordinary-chat-phone': 'chat-ordinary-phone',
+    'memory-panel-desktop': 'chapter-memory-desktop',
+    'memory-panel-phone': 'chapter-memory-phone',
+    'workshop-memory-desktop': 'character-memory-desktop',
     'world-export-desktop': 'world-export-desktop',
     'world-import-desktop': 'world-import-review-desktop',
     'world-import-phone': 'world-import-review-phone',
@@ -102,7 +109,7 @@ export const FROM_REAL = Object.freeze({
 const realAtHand = () => !!(process.env.DWE_ST_DIR || (process.env.DWE_ST_URL && process.env.DWE_ST_DATA));
 
 /** The pictures taken with a fuller library (shots.mjs --crowd), so the Workshop's tiles show as they do with a real one, and how many are added. */
-export const CROWDED = Object.freeze(['workshop-list-desktop', 'workshop-list-phone', 'workshop-find-desktop']);
+export const CROWDED = Object.freeze(['workshop-list-desktop', 'workshop-list-phone', 'workshop-find-desktop', 'workshop-where-desktop']);
 const CROWD = 60;
 
 /** The two taken here, over the stand-in page: the D button's menu, and the screen it leads to from an ordinary chat. */

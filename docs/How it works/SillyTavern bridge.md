@@ -3,6 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: step 2b
+changed: PR 31
 updated: 2026-12-12
 ---
 # SillyTavern bridge
@@ -23,6 +24,7 @@ Everything DWE asks of SillyTavern goes through one object. The rest of the code
 | Tell me when you have finished starting; say whether your own Auto-load Last Chat will open a chat; open a character's or a group's latest chat | [[How chats open]] |
 | Tell me when you become connected to a model | [[Reply pickup]] |
 | Let me add lorebook entries before you scan | [[How lore reaches a reply]] |
+| Ask the model a question outside the chat; keep a small note with the open chat | [[Canon memory]] |
 | List and read your own lorebooks | [[Import from SillyTavern]] |
 | List a character's mood pictures | [[Import from DES]] |
 | Read and write a file in the user files | [[Storage]] |

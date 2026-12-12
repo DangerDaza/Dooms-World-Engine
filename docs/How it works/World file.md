@@ -74,7 +74,7 @@ One exception is said out loud on the Export screen: the characters a chapter's 
 ## Known gaps
 
 - Pictures inside chat messages are not in the file.
-- A character's memory, and other parts still being built, have no line yet. See [[Coming next]].
+- A character's memory has no line yet, so it is not in the file; a story's Canon lorebook is, being a lorebook. See [[Canon memory]]. Other parts still being built have no line either. See [[Coming next]].
 - A single chat is one line, so a very long chat is held whole while it is written.
 
 ## Where it lives

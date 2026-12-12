@@ -3,6 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 29
+changed: PR 31
 updated: 2026-12-12
 ---
 # Cast View
@@ -56,7 +57,7 @@ Asked how the Cast View should know who is in the scene, Dazia chose the full tr
 
 A long scene is easy to lose track of. Who is still in the room? What time is it? Did she take her coat off? The Cast View keeps the answers in sight without scrolling back, and lets you put someone into the scene on purpose instead of hoping the narrator brings them.
 
-It is also where "who is in the scene" is decided for the rest of DWE. Personalities, and later memory and relationships, are told to the narrator for the characters on this list. See [[Who is in the scene]].
+It is also where "who is in the scene" is decided for the rest of DWE. Personalities, and what each character remembers (see [[Canon memory]]), are told to the narrator for the characters on this list. See [[Who is in the scene]].
 
 ## How it works
 
@@ -64,6 +65,7 @@ It is also where "who is in the scene" is decided for the rest of DWE. Personali
 - While a reply is being written, the last finished block still stands, and anyone who speaks joins at once. A block that is half written is ignored until it is whole, so no card is ever made from half a name.
 - When a reply has no block, or a broken one, the chat itself is read: whoever spoke or was named in the last six messages is here.
 - What you asked for, who you brought in and who you hid, is kept on the chapter in its world's file, so it is the same on every device.
+- A card and its sheet show each character as the chapter's campaign has them: their own version for that campaign where they have one, Base where they do not. Cast View does nothing for this itself. It is handed the characters that way with the chapter. See [[Campaign versions]].
 - It joins the chapter the way every part inside a chapter does. See [[Parts inside a chapter]]. It is a column of its own, not the shared drawer, so the inventory or the quests can be open beside it.
 - It was written fresh. DES's panel was read for what it did, and none of its code was brought over. The one exception to fresh code covers how Cast Chat looks, not this panel. See [[Ground rules]].
 

@@ -87,6 +87,7 @@ function crowd(n) {
         hair: hair[i % hair.length], skin: skin[(i * 5) % skin.length],
         description: 'One of the crowd.',
         portrait: i % 9 !== 4,
+        in: [...(i % 4 === 0 ? [[ids.bloodwine, ids.eld]] : []), ...(i % 6 === 1 ? [[ids.escrow, ids.city]] : [])],    // the campaigns they have a version for, so the Workshop's "where" choice has someone to show
     }));
 }
 
@@ -118,6 +119,24 @@ const CHAT = [
     { name: 'Narrator', is_user: false, swipe_id: 1, swipes: ['…', '…'], mes: `The guard's scanner hums over your ribs and stops at the knife in your boot. He takes it, presses a brass tag into your palm, and waves you through.\n\nInside, the air is warm and smells of solder. A woman in a grey coat sits with her back to the wall, a case on the table in front of her.\n\n${say('Sable', 'neutral', 'You have something of mine, courier. And I have something of yours.')}\n\n<items>Jack -1 flick knife; Jack +1 brass tag (for the knife, from the guard at the door)</items>\n\n<scene>\nTime: 9:55 PM\nDate: Tuesday, the ninth day of rain\nWeather: Heavy rain, cold\nPlace: The back room, Kessler Street\nCast:\n- Sable | Mood: composed | Doing: sitting with her back to the wall | Wearing: grey coat, gloves | Thinks: He is shorter than his reputation.\n- Mara | Mood: watchful | Doing: standing by the door | Thinks: Don't say anything stupid, Jack.\n- Rook | Mood: alert | Doing: watching Jack's hands\n</scene>` },    // the hidden scene block Cast View reads: the guard stayed at the door
 ];
 
+/** What the "model" answers the memory pass asked for in the pictures (src/memoryPass.js says what an answer holds). */
+const MEMORY_ANSWER = {
+    history: ['Jack arrived late to the meet under the Kessler overpass.', 'The guard scanned Jack and found the port behind his ear.', 'Sable, the buyer, told Jack she has something of his.'],
+    canon: [
+        { name: 'The case', kind: 'thing', keys: ['case', 'package'], text: 'A sealed case Sable keeps on the table in front of her. Three people say it is theirs.' },
+        { name: 'The guard', kind: 'person', keys: ['guard'], text: 'Works the door for Sable. Scans everyone who comes in.' },
+    ],
+    characters: [
+        { name: 'Mara', facts: ['Mara set up the meeting between Jack and the buyer.'] },
+        { name: 'Sable', facts: ['Sable is the buyer, and holds something that belongs to Jack.'] },
+        { name: 'Jack', facts: ['Jack has a chrome port behind his left ear that scanners pick up.'] },
+    ],
+    relationships: [
+        { from: 'Mara', to: 'Jack', now: 'Exasperated by his lateness, but she still vouched for him.', facts: ['Jack kept Mara waiting in the rain on the night of the meet.'] },
+        { from: 'Rook', to: 'Jack', now: 'Unimpressed. Thinks he is smaller than Mara made him sound.', facts: [] },
+        { from: 'Sable', to: 'Jack', now: 'Treats him as a courier who owes her, and watches his hands.', facts: [] },
+    ],
+};
 /** The room a prompt has while the prompt viewer's pictures are taken: small, so the limits bite. */
 const TIGHT_ROOM = 1000;
 
@@ -170,6 +189,8 @@ function library() {
             voice: p.id === ids.jack ? { source: 'stock', id: 'onyx', note: 'Dry, a little too fast.' } : null,
             stats: p.id === ids.jack ? { scores: { [ids.body]: 9, [ids.cool]: 15, [ids.tech]: 12 }, skills: ['sk_shotblff01', 'sk_shotlock01'], saves: [ids.cool] } : {},
             lorebooks: p.id === ids.mara ? [ids.maraBook] : [], createdAt: now - 20 * day, updatedAt: now - day,
+            // Mara has a version of her own for Bloodwine: the strip on her page shows Base and that one
+            versions: p.in ? p.in.map(([campaign, world]) => ({ campaign, world, description: p.description, portrait: portraitOf(p), createdAt: now - 6 * day, updatedAt: now - day })) : p.id === ids.mara ? [{ campaign: ids.bloodwine, world: ids.eld, description: 'A court vampire who collects her debts in blood, and has never once forgiven one.', personality: 'Cold, patient and amused. Never raises her voice.', quotes: ['"Kneel."', '"A debt is a debt, darling."'], appearance: 'Black lace, a ruby at the throat.', portrait: portraitOf(p), expressions: Object.fromEntries((p.moods || []).map(m => [m, moodFile(p, m)])), voice: null, createdAt: now - 6 * day, updatedAt: now - day }] : [],
         })),
     });
 
@@ -239,7 +260,7 @@ const row = (text) => `${R}.dwe-lore-row-open:has-text("${text}")`;    // a book
  * Each screen: its file name, and how to get there from the screen before
  * it. `w` is the world the pictures are taken in: the stand-in page or a
  * real SillyTavern, each with its own way to forget a file, to put it back, to say what
- * the model answers next, and to say how much room a prompt has.
+ * the model answers next (a reply, or a memory pass), and to say how much room a prompt has.
  */
 const SCREENS = [
     ['worlds', async (p) => { await p.waitForSelector(`${R}.dwe-slide-here:has-text("Night City")`); }],
@@ -347,25 +368,33 @@ const SCREENS = [
     ['story-edit', async (p) => { await p.click(`${R}[data-action="toc-cancel"]`); await p.click(`${R}.dwe-toc-row:has-text("The drop") [data-action="toc-edit-open"]`); await p.waitForSelector(`${R}form[data-action="toc-edit-save"]`); }],
     ['chapter-finished', async (p) => { await p.click(`${R}[data-action="toc-cancel"]`); await p.click(item('The drop')); await p.waitForSelector(`${R}.dwe-ch-reading .dwe-msg`, { timeout: 30000 }); }],
     ['campaign-continue', async (p) => { await p.click(`${R}.dwe-ch-where .dwe-crumb:has-text("Escrow")`); await p.waitForSelector(`${R}.dwe-toc-continue`); }],
-    ['characters', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Worlds")`); await p.click(tab('Characters')); await p.waitForSelector(item('Mara')); }],
-    ['characters-find', async (p) => { await p.fill(`${R}.dwe-roster-find`, 'ro'); await p.waitForSelector(`${R}.dwe-tile[hidden]`, { state: 'attached' }); }],    // the find box leaves the names that hold what was typed
-    ['characters-new', async (p) => { await p.fill(`${R}.dwe-roster-find`, ''); await p.click(`${R}[data-action="add-open"][data-kind="npc"]`); await p.waitForSelector(`${R}form[data-action="add-save"]`); }],
-    ['character', async (p) => { await p.click(`${R}[data-action="add-cancel"]`); await p.click(item('Jack')); await p.waitForSelector(`${R}form[data-action="char-save"]`); }, { full: true }],
-    ['character-moods', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Mara')); await p.click(tab('Expressions')); await p.waitForSelector(`${R}.dwe-expr-grid`); }],
-    ['character-personality', async (p) => { await p.click(tab('Personality')); await p.waitForSelector(`${R}form[data-action="personality-save"]`); }, { full: true }],
-    ['character-stats', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Jack')); await p.click(tab('Stats')); await p.waitForSelector(`${R}.dwe-stats`); }],
-    ['character-voice', async (p) => { await p.click(tab('Voice')); await p.waitForSelector(`${R}form[data-action="voice-save"]`); await p.click(`${R}form[data-action="voice-save"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-saved`); }],
-    ['import-des', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(`${R}.dwe-btn:has-text("Import from DES")`); await p.waitForSelector(`${R}.dwe-plain`); }],
-    ['error', async (p, w) => {    // before the Lorebooks tab, which reads every world to say where each book is attached
-        await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(tab('Worlds'));
+    ['error', async (p, w) => {    // before the Characters screens and the Lorebooks tab, which read every world (for the campaigns a version can be for, and to say where each book is attached)
+        await p.click(`${R}.dwe-crumb:has-text("Worlds")`);
         await w.forget(p, `dwe-world-${ids.ash}.json`);
         await p.click(item('Ashfall')); await p.waitForSelector(`${R}.dwe-slide-here:has-text("Ashfall")`);    // a sphere at the side comes to the middle first
         await p.click(`${R}.dwe-worlds-tools [data-action="go"]`); await p.waitForSelector(`${R}.dwe-error`);
     }],
-    ['lorebooks', async (p, w) => {
-        await w.putBack(p, `dwe-world-${ids.ash}.json`);    // or every Lorebooks picture would say a world could not be read
+    ['characters', async (p, w) => {
+        await w.putBack(p, `dwe-world-${ids.ash}.json`);    // or every picture after this would say a world could not be read
         await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());    // that screen's only crumb is where it already is, and a phone hides the name beside it: pressed from here
-        await p.click(tab('Lorebooks')); await p.waitForSelector(row('Crews and fixers')); await p.waitForSelector(`${R}.dwe-lore-tag-world`); }],
+        await p.click(tab('Characters')); await p.waitForSelector(item('Mara')); }],
+    ['characters-find', async (p) => { await p.fill(`${R}.dwe-roster-find`, 'ro'); await p.waitForSelector(`${R}.dwe-tile[hidden]`, { state: 'attached' }); }],    // the find box leaves the names that hold what was typed
+    ['characters-where', async (p) => {    // one campaign chosen: the characters with a version for it
+        await p.fill(`${R}.dwe-roster-find`, '');
+        await p.waitForSelector(`${R}select.dwe-roster-where`);
+        await p.selectOption(`${R}select.dwe-roster-where`, `c:${ids.bloodwine}`);
+        await p.waitForSelector(item('Mara'));
+    }],
+    ['characters-new', async (p) => { await p.selectOption(`${R}select.dwe-roster-where`, ''); await p.click(`${R}[data-action="add-open"][data-kind="npc"]`); await p.waitForSelector(`${R}form[data-action="add-save"]`); }],
+    ['character', async (p) => { await p.click(`${R}[data-action="add-cancel"]`); await p.click(item('Jack')); await p.waitForSelector(`${R}form[data-action="char-save"]`); }, { full: true }],
+    ['character-moods', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Mara')); await p.click(tab('Expressions')); await p.waitForSelector(`${R}.dwe-expr-grid`); }],
+    ['character-personality', async (p) => { await p.click(tab('Personality')); await p.waitForSelector(`${R}form[data-action="personality-save"]`); }, { full: true }],
+    ['character-version', async (p) => { await p.click(tab('Identity')); await p.click(`${R}.dwe-vstrip-row button.dwe-vtile:has-text("Bloodwine")`); await p.waitForSelector(`${R}.dwe-vtile-here:has-text("Bloodwine")`); }, { full: true }],
+    ['character-version-new', async (p) => { await p.click(`${R}[data-action="version-add-open"]`); await p.waitForSelector(`${R}form.dwe-vstrip-form`); }],
+    ['character-stats', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Jack')); await p.click(tab('Stats')); await p.waitForSelector(`${R}.dwe-stats`); }],
+    ['character-voice', async (p) => { await p.click(tab('Voice')); await p.waitForSelector(`${R}form[data-action="voice-save"]`); await p.click(`${R}form[data-action="voice-save"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-saved`); }],
+    ['import-des', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(`${R}.dwe-btn:has-text("Import from DES")`); await p.waitForSelector(`${R}.dwe-plain`); }],
+    ['lorebooks', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(tab('Lorebooks')); await p.waitForSelector(row('Crews and fixers')); await p.waitForSelector(`${R}.dwe-lore-tag-world`); }],
     ['lore-select', async (p) => {    // three books ticked: one tapped, then Shift held for the run down to another
         await p.click(`${R}[data-action="lore-select"]`); await p.click(row('Crews and fixers')); await p.click(row('Night City'), { modifiers: ['Shift'] });
         await p.waitForSelector(`${R}.dwe-lore-pickcount:has-text("3 lorebooks selected")`);
@@ -417,6 +446,24 @@ const SCREENS = [
         await p.click('#dwe-d [data-do="own"]');
         await p.click('#dwe-d .dwe-d-button'); await p.waitForSelector('#dwe-d [data-do="cast"]');
     }],
+    // Memory, last, so its notice is in no other picture: "Update now" in the open chapter's panel, then what it noted with a character.
+    ['chapter-memory', async (p, w) => {
+        await p.click('#dwe-d [data-do="worlds"]');    // the D button's menu is still up over SillyTavern's own screen
+        await p.waitForSelector(`${R}.dwe-slide-here`);
+        if (!await p.locator(`${R}.dwe-slide-here:has-text("Night City")`).count()) { await p.click(item('Night City')); await p.waitForSelector(`${R}.dwe-slide-here:has-text("Night City")`); }
+        await p.click(`${R}.dwe-worlds-tools [data-action="go"]`); await p.click(item('Escrow')); await p.click(item('Jack')); await p.click(item('The deal'));
+        await p.waitForSelector(`${R}.dwe-chapter .dwe-msg`, { timeout: 30000 });
+        await w.answerMemory(p, JSON.stringify(MEMORY_ANSWER));
+        await p.click(`${R}.dwe-ch-tool[data-drawer="memory"]`); await p.click(`${R}.dwe-mem-review [data-action="mem-run"]`);
+        await p.waitForSelector(`${R}.dwe-mem-pass`, { timeout: 30000 });
+    }],
+    ['chapter-memory-fix', async (p) => { await p.click(`${R}.dwe-mem-item:has-text("Mara set up the meeting") [data-action="mem-fix-open"]`); await p.waitForSelector(`${R}form[data-action="mem-fix-save"]`); }],
+    ['character-memory', async (p) => {
+        await p.click(`${R}[data-action="chapter-drawer-close"]`); await p.click(`${R}.dwe-ch-back`);
+        await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());
+        await p.click(tab('Characters')); await p.click(item('Mara')); await p.click(tab('Memory')); await p.waitForSelector(`${R}.dwe-mem-part`);
+    }, { full: true }],
+    ['character-memory-edit', async (p) => { await p.click(`${R}.dwe-mem-now [data-action="mem-edit"]`); await p.waitForSelector(`${R}form[data-action="mem-standing-save"]`); }, { full: true }],
 ];
 
 /**
@@ -476,6 +523,7 @@ async function standIn() {
             await page.click('#dwe-menu-open');
         },
         answerSlowly: (page, text) => page.evaluate((reply) => { replies.push(reply); pace.ms = 60; pace.chars = 3; }, text),
+        answerMemory: (page, text) => page.evaluate((answer) => { answers.push(answer); }, text),
         room: (page, tokens) => page.evaluate((n) => { window.context = n; }, tokens),
         openOrdinary: (page, messages) => page.evaluate(async (messages) => {
             const name = 'Seraphina - 2026-12-12@19h04m';
@@ -507,6 +555,7 @@ async function realSillyTavern() {
             await page.evaluate(() => document.getElementById('dwe-menu-open').click());
         },
         async answerSlowly(page, text) { model.state.delayMs = 60; model.state.chunk = 3; model.state.replies.push(text); },
+        async answerMemory(page, text) { model.state.memoryReplies.push(text); },
         room: (page, tokens) => page.evaluate((n) => { const s = SillyTavern.getContext().chatCompletionSettings; s.openai_max_context = n + s.openai_max_tokens; }, tokens),
         /** SillyTavern's own Seraphina and her chat, with these messages in place of her greeting. */
         openOrdinary: (page, messages) => page.evaluate(async (messages) => {

@@ -8,9 +8,11 @@ updated: 2026-12-12
 ---
 # Settings
 
-The last tab. Ten sections.
+The last tab. Eleven sections.
 
 ![[settings-desktop.webp]]
+
+The picture stops partway down: the screen has grown longer than one picture holds. The rest of Space in the prompt, and Memory, are below what it shows.
 
 ## What it does
 
@@ -36,11 +38,14 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 **Scene tracker.** On: the narrator ends each reply with a short hidden block, and the section says what that block is asked for. **Switch off** stops asking, and the Cast View reads the chat instead. What is tracked is chosen in a chapter, on the scene's sheet in the [[Cast View]], because that is where you see it. See [[Scene tracker]].
 
 **Items.** On: each character you play has a pack and the party shares a stash, kept for the whole campaign. **Switch off** stops all of it; what is carried is kept. Two switches of its own: whether the narrator records changes, and whether a short notice says what changed. Then how many boxes a pack has (8 to 32) and how many the party stash has (4 to 24). See [[Items]].
+
 **Dice.** On: a chapter has a die button by its message box, and the narrator may call for rolls. Here you switch the dice off, say whether the narrator may call for rolls and for whom, how often, whether its reply carries on by itself after a roll or waits for you, whether a natural 20 and 1 decide, and the numbers: what being practised adds, the number behind each difficulty word, and the usual difficulty. Each change counts from the next roll. See [[Dice]].
 
 **The D button.** Switch it off or on, and **Move it to the left/right edge**. See [[D button]].
 
 **Space in the prompt.** How much of the room in a prompt each kind of DWE's text may take, so the chat itself is never crowded out. A row for each kind (setting and player characters, personality, relationships, canon, lorebooks, items and quests, everything else) with its share as a percentage: type a number from 0 to 90, or press **−** and **+**. Each row says how many tokens that share comes to here and how many the last reply used. The top line says what they add up to and how much is always left for the chat. **Switch off** sends everything whole; **Back to the starting shares** shows once a share was changed; **Open the prompt viewer** shows what the last reply was sent. A change is in force from the next reply. See [[Space limits]] and [[Prompt viewer]].
+
+**Memory.** Says whether memory is on, when the next update comes, and how the last one went. Two boxes set how often it runs ("Update after every … messages") and how much it reads ("and read the last … messages"), with **Save**. **Switch off** stops new things being noted; what is already written stays and is still told to the AI. While a chapter is open, **Update now** reads the latest messages at once. See [[Canon memory]].
 
 ## Why it's there
 
@@ -70,7 +75,7 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 
 ## Where it lives
 
-`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/castViewScreens.js` and `src/castKeeper.js` (the Scene tracker section), `src/itemsPlay.js` and `src/itemScreens.js` (the Items section), `src/dicePlay.js` and `src/diceScreens.js` (the Dice section), `src/dButton.js`, `src/promptLimits.js` and `src/promptLimitScreens.js` (the Space in the prompt section).
+`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/castViewScreens.js` and `src/castKeeper.js` (the Scene tracker section), `src/itemsPlay.js` and `src/itemScreens.js` (the Items section), `src/dicePlay.js` and `src/diceScreens.js` (the Dice section), `src/dButton.js`, `src/promptLimits.js` and `src/promptLimitScreens.js` (the Space in the prompt section), `src/memoryScreens.js` and `src/memoryActions.js` (the Memory section).
 
 ## Related
 
@@ -82,3 +87,4 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 - [[Dice]]
 - [[Space limits]]
 - [[Prompt viewer]]
+- [[Canon memory]]

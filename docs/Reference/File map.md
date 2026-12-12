@@ -138,18 +138,38 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 
 | File | What it holds | Page |
 | --- | --- | --- |
-| `src/library.js` | The character library: sheet, other names, colours, mood pictures, voice, stats. Plain. | [[Character library]] |
+| `src/library.js` | The character library: sheet, other names, colours, mood pictures, voice, stats, and each character's versions for campaigns. Plain. | [[Character library]] |
 | `src/personality.js` | A character's personality and quotes: how they are kept, which quotes go out this time, and the two choices in Settings. Plain. | [[Personality tab]] |
 | `src/personalityScreens.js` | The Personality tab's markup, and the Personalities section of Settings. Plain. | [[Personality tab]] |
 | `src/stats.js` | The stat list and a character's sheet of scores. Plain. | [[Stats]] |
 | `src/voices.js` | The list of voices and a character's voice. Plain. | [[Voices]] |
-| `src/characterListScreens.js` | The Workshop's front screen: every character as a picture tile, the find box, and the choice of who is shown. Plain. | [[Workshop]] |
-| `src/characterListPage.js` | The only Characters file that touches the page: hides the tiles the find box leaves out, without a redraw. | [[Workshop]] |
+| `src/characterListScreens.js` | The Workshop's front screen: every character as a picture tile, the find box, the choice of a world or campaign, and the choice of who is shown. Plain. | [[Workshop]] |
+| `src/characterListPage.js` | The only Characters file that touches the page: hides the tiles the find box leaves out, and puts in the choice of a world or campaign once they are read, both without a redraw. | [[Workshop]] |
 | `character-list.css` | The picture tiles' sheet. | [[Workshop]] |
 | `src/characterScreens.js` | The other Characters screens' markup: a character's tabs, the stat list, the import. Plain. | [[Workshop]] |
 | `src/workshop.js` | What the Characters screens' buttons do, and what is typed and chosen on the front screen while a character is looked at. | [[Workshop]] |
 | `src/images.js` | Turns a picked picture into a portrait of a sensible size. | [[Workshop]] |
-| `src/desImport.js`, `src/desImportRun.js` | The import of DES's Workshop characters: reading DES's data, and running the copy. Never writes DES. | [[Import from DES]] |
+| `src/desImport.js`, `src/desImportRun.js` | The import of DES's Workshop characters and their campaign versions: reading DES's data, and running the copy. Never writes DES. | [[Import from DES]] |
+| `src/versions.js` | A character's versions, one for a campaign: the character or the whole library as a campaign has them, making, changing and removing a version, and who belongs to which campaign and world. Plain. | [[Campaign versions]] |
+| `src/versionScreens.js` | The strip of tiles above a character's tabs: Base, each campaign's version, and the form that makes one. Plain. | [[Campaign versions]] |
+| `src/versionActions.js` | What the strip's buttons do, and the list of campaigns a version can be for, read from every world's file. | [[Campaign versions]] |
+| `versions.css` | The strip's sheet, and the campaign picker on the import screen. | [[Campaign versions]] |
+
+## Memory
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/memory.js` | What a character carries with them: lasting facts, and where they stand with others, in a part for each campaign. Plain. | [[Canon memory]] |
+| `src/memoryStore.js` | Memory files: one for each character that has any memory. | [[Canon memory]] |
+| `src/memoryPass.js` | A memory pass: when one is due, what the model is asked, and reading its answer. Plain. | [[Canon memory]] |
+| `src/canonBook.js` | A story's Canon lorebook: a history entry for each chapter, and a canon entry for each thing the story has named. Plain. | [[Canon memory]] |
+| `src/memoryReview.js` | What the latest passes noted in a chapter, kept with its chat so it can be fixed or deleted. Plain. | [[Memory panel]] |
+| `src/memoryRun.js` | Memory in play: runs a pass every so many messages, files what it found, and fixes or deletes a finding. | [[Canon memory]] |
+| `src/memoryPrompt.js` | What the narrator is told from memory: a character in the scene's past and where they stand with the others there, and the player characters' own past. Plain. | [[Canon memory]] |
+| `src/memoryScreens.js` | Memory's markup: the panel in a chapter, a character's Memory tab, and the Memory section of Settings. Plain. | [[Memory panel]] |
+| `src/memoryActions.js` | What the Memory tab's and the Settings section's buttons do. | [[Memory tab]] |
+| `src/memoryTool.js` | The quill at the top of a chapter and the panel it opens. The only memory file that touches the page. | [[Memory panel]] |
+| `memory.css` | Memory's sheet: the panel, the tab and the Settings section. | [[Memory panel]] |
 
 ## Lorebooks
 
@@ -200,6 +220,7 @@ The tests themselves are the files in the `test` folder whose names end in `.tes
 | `test/support/measure.mjs` | Not a test: times the chapter view against SillyTavern's own chat screen. | [[Tests]] |
 | `test/support/shots.mjs` | Not a test: saves a picture of every screen. | [[Picture tool]] |
 | `test/support/vaultPictures.mjs` | Not a test: retakes this vault's pictures. | [[Picture tool]] |
+| `test/support/memoryPage.mjs` | What memory's three browser test files share: the stand-in page with a small cast, an answer for a memory update, and the steps they all take. They are three files so they run side by side and none is long. | [[Canon memory]] |
 | `test/support/worldFileHome.mjs` | A whole home kept in memory (worlds, characters, lorebooks, chats, pictures) for the world file's tests. | [[World file]] |
 | `test/helpers/standInServer.mjs` | A stand-in for SillyTavern's server, with the plugin mounted, for the phone-lock tests. | [[Tests]] |
 | `test/helpers/modelStandIn.mjs` | A stand-in model that streams slowly and records what became of each request. | [[Tests]] |

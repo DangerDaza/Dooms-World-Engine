@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: step 2b
-changed: PR 28
+changed: PR 31
 updated: 2026-12-12
 ---
 # Prompt registry
@@ -12,7 +12,7 @@ The one list of everything DWE adds to a prompt.
 
 ## What it does
 
-Every piece of text DWE puts in front of the AI is an entry in one list. Each entry has a key, a label, where it goes, and a function that builds its text from the chapter in play. Today there are twelve:
+Every piece of text DWE puts in front of the AI is an entry in one list. Each entry has a key, a label, where it goes, and a function that builds its text from the chapter in play. Today there are thirteen:
 
 | Entry | What it tells the narrator |
 | --- | --- |
@@ -20,7 +20,8 @@ Every piece of text DWE puts in front of the AI is an entry in one list. Each en
 | **Who is speaking** | How to mark each spoken line: by the speaker's name and mood, or by colour. See [[Speaker marks]]. |
 | **Scene tracker** | To end every reply with the hidden scene block, and which lines it has. Empty while the tracker is off. See [[Scene tracker]]. |
 | **Someone brought into the scene** | That a character you brought in from the [[Cast View]] arrives now. Placed at the very end of the chat, and empty once a reply has answered it. |
-| **The cast in the scene** | A short note on each Workshop character in the scene: their personality and some of their quotes. Placed inside the chat, four messages from the end. See [[Who is in the scene]]. |
+| **The cast in the scene** | A short note on each Workshop character in the scene: their personality, some of their quotes, how they stand with the others there, and their past. Placed inside the chat, four messages from the end. See [[Who is in the scene]]. |
+| **The player characters' past** | What has happened in this campaign to the characters you play, from their memory, a line for each. Never how they feel about anyone. It counts as relationships, like what the cast remembers. Placed inside the chat, four messages from the end. See [[Canon memory]]. |
 | **The story's quests** | The main quest, the side quests and the last few that ended, and that it must never complete or advance one for the player characters. Placed inside the chat, one message from the end. Empty when the story has no quests. See [[Quests]]. |
 | **How a reply points out a quest** | How to note a new goal or a settled quest at the end of a reply, in a tag that is never shown. Only while the story's switch is on. See [[Quests]]. |
 | **Cut to a quest** | For one reply and its new versions only: skip ahead to a quest you picked. Placed at the very end of the chat. See [[Quests]]. |
@@ -67,7 +68,7 @@ With one registry:
 ## Known gaps
 
 - An NPC's Identity description is not in any entry yet. Their personality and quotes are.
-- Canon memory and relationships are being built. They will add to the note on each character in the scene, not entries of their own. See [[Coming next]].
+- A memory update's own question to the AI does not go through this list. It is a request outside the chat, with a prompt of its own. See [[Canon memory]].
 
 ## Where it lives
 
@@ -82,3 +83,4 @@ With one registry:
 - [[Parts inside a chapter]]
 - [[Quests]]
 - [[Dice]]
+- [[Canon memory]]
