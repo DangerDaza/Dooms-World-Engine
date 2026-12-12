@@ -67,6 +67,7 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Cast View, inventory, dice, quests. | All written fresh, not copied. Being built. | [[Coming next]] |
 | A character's version per campaign. | "go back to the version per campaign system". This replaces the earlier "looks, later". Being built. | [[Coming next]] |
 | No "previously on" recap. | A recap at the start of a chapter was offered and **declined**. | [[Chapter list]] |
+| A world as one file. | Offered as "World export: save a whole world, with its characters and lorebooks, as one file for backup or sharing", in a list of things to build: "All of those except four are good to go." On main the same day. | [[Export and import a world]], [[World file]] |
 
 ## Related
 

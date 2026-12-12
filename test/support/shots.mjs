@@ -152,7 +152,11 @@ function library() {
 
     // The finished chapter's chat, as its file holds it: what is read when that chapter is opened.
     const ref = { worldId: ids.city, campaignId: ids.escrow, storyId: ids.jackStory, chapterId: ids.drop };
-    const chats = { [`The drop - ${ids.drop}`]: [{ user_name: 'Jack', character_name: 'Narrator', chat_metadata: { dwe: ref } }, ...CHAT.slice(0, 4).map(m => ({ is_system: false, extra: {}, ...m }))] };
+    const chats = {
+        [`The drop - ${ids.drop}`]: [{ user_name: 'Jack', character_name: 'Narrator', chat_metadata: { dwe: ref } }, ...CHAT.slice(0, 4).map(m => ({ is_system: false, extra: {}, ...m }))],
+        // the chapter that was open before the pictures start a third: never opened here, but it goes into a world's file with the rest
+        [`What is owed - ${ids.debt}`]: [{ user_name: 'Jack', character_name: 'Narrator', chat_metadata: { dwe: { ...ref, chapterId: ids.debt } } }, ...CHAT.slice(0, 2).map(m => ({ is_system: false, extra: {}, ...m }))],
+    };
 
     return { files, chats, index: { v: 1, worlds: [city, eld, ash].map(w => ({ id: w.id, name: w.name, type: w.type, colours: w.colours, seed: w.seed, updatedAt: w.updatedAt, ...count(w) })), ...(ACCENT ? { accent: ACCENT } : {}) } };
 }

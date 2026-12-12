@@ -42,6 +42,17 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `campaigns.css` | The campaign cards' sheet. | [[Campaign cards]] |
 | `src/icons.js` | The 52 symbols a campaign's card can carry, drawn for this project. Plain. | [[Campaign symbols]] |
 
+## A world as one file
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/worldFile.js` | What a world's file is: its lines, which characters and lorebooks go with a world, reading a file a line at a time, and the plan that says what bringing one in would do. Plain. | [[World file]] |
+| `src/worldFileExport.js` | Writes a world's file: reads the world, the characters, the lorebooks, each chapter's chat and the pictures. Writes nothing of DWE's. | [[World file]] |
+| `src/worldFileImport.js` | Brings a file in: looks at what is here, then does what the plan says, in an order that leaves no half a world. | [[World file]] |
+| `src/worldFileScreens.js` | The Export screen's and the Import screen's markup. Plain. | [[Export and import a world]] |
+| `src/worldFileActions.js` | What those two screens' buttons do. | [[Export and import a world]] |
+| `world-file.css` | Those two screens' sheet. | [[Export and import a world]] |
+
 ## Chapters and play
 
 | File | What it holds | Page |
@@ -134,6 +145,7 @@ The tests themselves are the files in the `test` folder whose names end in `.tes
 | `test/support/measure.mjs` | Not a test: times the chapter view against SillyTavern's own chat screen. | [[Tests]] |
 | `test/support/shots.mjs` | Not a test: saves a picture of every screen. | [[Picture tool]] |
 | `test/support/vaultPictures.mjs` | Not a test: retakes this vault's pictures. | [[Picture tool]] |
+| `test/support/worldFileHome.mjs` | A whole home kept in memory (worlds, characters, lorebooks, chats, pictures) for the world file's tests. | [[World file]] |
 | `test/helpers/standInServer.mjs` | A stand-in for SillyTavern's server, with the plugin mounted, for the phone-lock tests. | [[Tests]] |
 | `test/helpers/modelStandIn.mjs` | A stand-in model that streams slowly and records what became of each request. | [[Tests]] |
 | `test/helpers/cuttableLine.mjs` | A connection that can be cut, the way a sleeping phone's is. | [[Tests]] |

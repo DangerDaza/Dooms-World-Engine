@@ -70,6 +70,13 @@ This page is the list of what has only been tried in the workshop. When somethin
 - An import run from the screen against a real, large DES library. A copy was made by hand once, outside the screen, with DWE's own import code.
 - Making a real, long chat a chapter.
 
+**[[Export and import a world]]**
+
+- Saving the file on a real phone, and in Safari, where a download behaves differently from a desk browser.
+- A large world: many chapters, long chats, hundreds of pictures. How long the file takes to make, and how big it is.
+- Bringing a file in through the tunnel, and into a second SillyTavern on another computer.
+- A real world of yours going out and coming back whole.
+
 **[[Theme and accent]]**
 
 - The look inside your own SillyTavern with your theme and your other extensions' styles reaching in.

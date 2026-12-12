@@ -59,6 +59,9 @@ export const FROM_SHOTS = Object.freeze({
     'settings-desktop': 'settings-desktop',
     'ordinary-chat-desktop': 'chat-ordinary-desktop',
     'ordinary-chat-phone': 'chat-ordinary-phone',
+    'world-export-desktop': 'world-export-desktop',
+    'world-import-desktop': 'world-import-review-desktop',
+    'world-import-phone': 'world-import-review-phone',
 });
 
 /** The two taken here, over the stand-in page: the D button's menu, and the screen it leads to from an ordinary chat. */

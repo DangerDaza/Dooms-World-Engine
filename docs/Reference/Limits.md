@@ -98,6 +98,16 @@ See [[Chapter view]] and [[Finished chapters]].
 
 See [[Lorebooks tab]] and [[Import from DES]].
 
+## A world's file
+
+| What | Limit |
+| --- | --- |
+| One picture in a file | About 18 MB. A larger one is left out when the file is read. |
+| The version of the format | 1. A file from a newer version is refused, and says to update. |
+| Chapters, characters, lorebooks in one file | No limit of the file's own. Each record is cut to its usual limits when it is brought in. |
+
+See [[World file]].
+
 ## Replies when the phone locks
 
 | What | Limit |
