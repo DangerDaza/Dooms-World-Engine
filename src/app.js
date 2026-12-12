@@ -9,6 +9,7 @@ import { makeLorebookActions } from './lorebookActions.js';
 import { makeWorldsView } from './worldsView.js';
 import { makeCampaignActions } from './campaignActions.js';
 import { makeChapterListActions } from './chapterListActions.js';
+import { makeAdoptActions } from './adoptActions.js';
 import { renderScreen } from './screens.js';
 import { keepScroll } from './lorePage.js';
 
@@ -27,8 +28,9 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {object} [deps.loreSource]  reading SillyTavern's own lorebooks, for the import (src/lorebookActions.js)
  * @param {() => boolean} [deps.loreFeeds]  whether this SillyTavern can take lorebook entries
  * @param {object} [deps.settings]    the Settings screen's controller (src/settings.js)
+ * @param {object} [deps.openChat]    SillyTavern's open chat, for making it a chapter (src/adoptActions.js)
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, openChat = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -50,7 +52,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             return;
         }
         if (chapter) chapter.unmount();
-        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), lore: lore.state(), settings: settings ? settings.view() : null, focus, now: now() });
+        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), focus, now: now() });
         if (worlds.draw(el, route.level === 'worlds' ? { list: store.list(), ui, now: now(), html } : null)) return;    // the Worlds screen keeps its row of spheres between draws
         const scroll = el.scrollTop;
         const panels = keepScroll(el);    // panels that scroll on their own (the Lorebooks tab) stay where they were
@@ -80,6 +82,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             draw();
             return;
         }
+        if (adopt.owns(route.level)) { await adopt.entered(); return; }
         lore.ensureIndex();    // the other screens name the books they link to
         if (LIBRARY_LEVELS.includes(route.level)) {
             if (!library) { draw(); await loadLibrary(); }
@@ -174,6 +177,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         showUi(patch) { ui = { ...BLANK_UI, ...patch }; draw(); },
         change,
     }, { store, play, now, log });
+    const adopt = makeAdoptActions({ draw, go: (next) => go(next), close: () => shell.hide() }, { store, characters, play, openChat, log });
 
     /** The path model.js uses for an item on the current screen: [] world, [campaignId], [campaignId, storyId]. */
     const pathOf = (id) => (route.level === 'world' ? [id] : route.level === 'campaign' ? [route.campaignId, id] : []);
@@ -343,7 +347,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
             case 'start-open': openStart(); break;
             case 'chapter-enter': enterChapter(id); break;
-            default: if (!campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw)) && !workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
+            default: if (!adopt.click(btn.dataset.action) && !campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw)) && !workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
         }
     }
 
@@ -354,6 +358,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (chapter && chapter.submit(form.dataset.action, form)) return;
         if (form.dataset.action === 'about-save') { saveAbout(String(new FormData(form).get('about') || '')); return; }
         if (form.dataset.action === 'chapter-start') { startChapter(form); return; }
+        if (adopt.submit(form.dataset.action, form)) return;
         if (campaigns.submit(form.dataset.action, form)) return;
         if (chapterList.submit(form.dataset.action, form)) return;
         if (workshop.submit(form.dataset.action, form)) return;
@@ -367,6 +372,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
 
     function onChange(e) {
         if (worlds.change(e.target)) return;
+        if (adopt.change(e.target)) return;
         const input = e.target.closest('input[type=file][data-action]');
         if (input) workshop.change(input);
         else if (lore.change(e.target)) return;

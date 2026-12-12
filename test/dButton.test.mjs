@@ -33,7 +33,7 @@ test('the D button\'s menu: the way in from SillyTavern, the Workshop and Settin
 });
 
 test('the D button leads to the Workshop\'s front page and to Settings, and knows which screens are which', () => {
-    assert.deepEqual(LEADS_TO, { workshop: { level: 'characters' }, settings: { level: 'settings' } });
+    assert.deepEqual(LEADS_TO, { workshop: { level: 'characters' }, settings: { level: 'settings' }, adopt: { level: 'adopt-chat' } });
     assert.deepEqual(['settings', 'characters', 'character', 'stats', 'import'].map(placeOf), ['settings', 'workshop', 'workshop', 'workshop', 'workshop']);
     assert.deepEqual(['worlds', 'world', 'campaign', 'story', 'chapter', 'lorebooks', 'lorebook', '', undefined].map(placeOf), ['', '', '', '', '', '', '', '', '']);
 });

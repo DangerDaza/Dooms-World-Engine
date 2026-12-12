@@ -19,6 +19,7 @@ import { makeSettings } from './src/settings.js';
 import { makeSetupHelp } from './src/setupHelp.js';
 import { makeAccent } from './src/accent.js';
 import { makeDButton } from './src/dButton.js';
+import { adoptable } from './src/adoptChat.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -177,15 +178,16 @@ jQuery(() => {
         // Without it replies are sent the way SillyTavern always sends them; the rest must still start.
         console.error('[Dooms World Engine] replies that keep going could not be set up', err);
     }
+    const openChat = { now: () => st.chatNow(), ref: () => st.currentRef(), busy: () => st.chat.busy() };
     const accent = makeAccent({ prefs: settingsPart('accent'), wear: (id) => { document.documentElement.dataset.dweAccent = id; } });
     const dButton = makeDButton({
         doc: document, win: window, prefs: settingsPart('dButton'), place: dPlaceHome(),
-        host: { isOpen: () => shell.isOpen(), route: () => app.state().route, open: () => app.open(), go: (to) => app.go(to), close: () => shell.hide() },
+        host: { isOpen: () => shell.isOpen(), route: () => app.state().route, open: () => app.open(), go: (to) => app.go(to), close: () => shell.hide(), chat: () => !!adoptable(openChat.now(), openChat.ref()) },
     });
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton }),
+        settings: makeSettings({ replies, setup, accent, dButton }), openChat,
     });
     const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });
     st.onLoreEntriesLoaded((lists) => loreFeed.fill(lists));

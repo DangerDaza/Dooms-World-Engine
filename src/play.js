@@ -155,6 +155,28 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
             return { world: saved, chapter: locateChapter(saved, made.chapter.id).chapter };
         },
 
+        /**
+         * Makes a copy of an ordinary chat into a new chapter at the end of
+         * a story, the way `start` makes one with an opening: the chapter is
+         * the campaign's open one from now on. `messages` must already be
+         * a copy (src/adoptChat.js copyMessages); the chat they came from is
+         * not touched. Returns the saved world and the chapter.
+         */
+        async adopt(world, campaignId, storyId, { title, playerIds, messages }) {
+            const story = findStory(findCampaign(world, campaignId), storyId);
+            if (!story) throw new Error('That story is no longer there');
+            const library = await characters.load();
+            const players = playerIds.map(id => findCharacter(library, id)).filter(Boolean);
+            if (!players.length) throw new Error('Pick at least one player character');
+            if (!Array.isArray(messages) || !messages.length) throw new Error('That chat has no messages');
+            const made = addChapter(world, campaignId, storyId, { title, players: players.map(p => p.id) }, now());
+            const fileName = chatFileName(title || `Chapter ${story.chapters.length + 1}`, made.chapter.id);
+            const next = setChapter(made.world, made.chapter.id, { chat: fileName }, now());
+            await st.createChat({ fileName, userName: joinNames(players.map(p => p.name)), messages, ref: chapterRef(world.id, campaignId, storyId, made.chapter.id) });
+            const saved = await store.save(next);
+            return { world: saved, chapter: locateChapter(saved, made.chapter.id).chapter };
+        },
+
         /** Opens a chapter's chat; sync() then sets the prompts and the name. A chapter whose chat is the one open is entered as it stands. */
         async enter(world, chapterId) {
             const where = locateChapter(world, chapterId);

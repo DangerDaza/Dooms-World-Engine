@@ -28,9 +28,11 @@ export function refOfMetadata(metadata) {
 
 /**
  * The chat file's lines: SillyTavern's header, then the opening as the
- * narrator's first message when there is one.
+ * narrator's first message when there is one. `messages`, when given, are
+ * put in place of the opening (a chat being made into a chapter: see
+ * src/adoptChat.js, which hands them over already copied).
  */
-export function chatLines({ userName, opening, ref, now = new Date() }) {
+export function chatLines({ userName, opening, ref, messages = null, now = new Date() }) {
     const stamp = now.toISOString();
     const lines = [{
         user_name: userName,
@@ -38,6 +40,7 @@ export function chatLines({ userName, opening, ref, now = new Date() }) {
         create_date: stamp,
         chat_metadata: { [META_KEY]: ref },
     }];
+    if (Array.isArray(messages)) return lines.concat(messages);
     const text = String(opening || '').trim();
     if (text) lines.push({ name: STAGE_NAME, is_user: false, is_system: false, send_date: stamp, mes: text, extra: {} });
     return lines;

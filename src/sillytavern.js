@@ -62,9 +62,10 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
         userName: () => ctx().name1,
 
         /** Writes a new chapter's chat file on the stage card. */
-        async createChat({ fileName, userName, opening, ref }) {
+        /** Writes a new chapter's chat file on the stage card: with an opening, or with `messages` (a copy of another chat's, src/adoptChat.js). */
+        async createChat({ fileName, userName, opening, messages = null, ref }) {
             await ensureStage();
-            await post('/api/chats/save', { ch_name: STAGE_NAME, file_name: fileName, chat: chatLines({ userName, opening, ref }), avatar_url: STAGE_AVATAR, force: false });
+            await post('/api/chats/save', { ch_name: STAGE_NAME, file_name: fileName, chat: chatLines({ userName, opening, messages, ref }), avatar_url: STAGE_AVATAR, force: false });
         },
 
         /** Opens a chapter's chat. */
@@ -106,13 +107,23 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
         /** What SillyTavern sends with every request of its own. */
         headers: () => ctx().getRequestHeaders(),
 
-        /** The open chat: a key that names it, its messages as they stand, and whether it is a group's. */
+        /**
+         * The open chat: a key that names it, its messages as they stand, and whether it is a group's;
+         * also its name and whose it is (a card's or a group's name), for the screens.
+         */
         chatNow() {
             const c = ctx();
             const id = typeof c.getCurrentChatId === 'function' ? c.getCurrentChatId() : c.chatId;
             const card = c.groupId ? null : (c.characters || [])[c.characterId];
+            const group = c.groupId ? (c.groups || []).find(g => g && String(g.id) === String(c.groupId)) : null;
             const who = c.groupId ? `g:${c.groupId}` : (card ? `c:${card.avatar}` : '');
-            return { key: id && who ? `${who}|${id}` : '', messages: Array.isArray(c.chat) ? c.chat : [], group: Boolean(c.groupId) };
+            return {
+                key: id && who ? `${who}|${id}` : '',
+                messages: Array.isArray(c.chat) ? c.chat : [],
+                group: Boolean(c.groupId),
+                name: id ? String(id) : '',
+                who: String((group && group.name) || (card && card.name) || ''),
+            };
         },
 
         /** SillyTavern's name for the connection in use ('openai', 'textgenerationwebui', ...). */
