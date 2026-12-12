@@ -47,7 +47,7 @@ test('Worlds, the top of the app, is in the D button\'s menu on every screen but
 });
 
 test('the D button leads to the Workshop\'s front page and to Settings, and knows which screens are which', () => {
-    assert.deepEqual(LEADS_TO, { worlds: { level: 'worlds' }, workshop: { level: 'characters' }, settings: { level: 'settings' }, adopt: { level: 'adopt-chat' } });
+    assert.deepEqual(LEADS_TO, { worlds: { level: 'worlds' }, workshop: { level: 'characters' }, settings: { level: 'settings' }, adopt: { level: 'adopt-chat' }, cast: { level: 'chat' } });
     assert.deepEqual(['settings', 'characters', 'character', 'stats', 'import'].map(placeOf), ['settings', 'workshop', 'workshop', 'workshop', 'workshop']);
     assert.deepEqual(['worlds', 'world', 'campaign', 'story', 'chapter', 'lorebooks', 'lorebook', '', undefined].map(placeOf), ['', '', '', '', '', '', '', '', '']);
 });

@@ -1,0 +1,96 @@
+---
+tags:
+  - dwe/decisions
+status: on main
+updated: 2026-12-12
+---
+# Known gaps
+
+What DWE does not do yet, and the faults that were found and not fixed. Each page of the vault lists its own gaps; this page gathers them.
+
+What is being built right now is on [[Coming next]]. What has never been tried on real equipment is on [[Not tried for real yet]].
+
+## Found and not fixed
+
+These are faults, not missing features.
+
+> [!warning] Slow scrolling right after a chapter opens
+> Right after the [[Chapter view]] opens, scrolling is slower than it should be, until the message box is first tapped. Found while the theme was built. The cause is not known yet.
+
+- **The D button covers the edge of a Lorebooks panel.** On a wide screen its starting spot sits over the right edge of the entry panel on the [[Lorebooks tab]]. It can be dragged away.
+- **A swipe that starts exactly on an arrow button does not move the row** on the [[Worlds screen]].
+- **Slash-command suggestions do not show** in DWE's message box. The commands themselves work.
+- **A line of code that can never run.** `src/app.js` still has a branch for adding a campaign the old way, from before [[Campaign cards]] had their own form. It does nothing and can go.
+
+## What the narrator is told
+
+- **An NPC's Identity description is not told to the narrator.** A player character's name, pronouns and description are, and any character's personality and quotes are while they are in the scene. See [[Prompt registry]] and [[Personality tab]].
+- **"In the scene" means "named lately"** until the Cast View is built. Someone only talked about gets their note sent too. See [[Who is in the scene]].
+- **A name typed without its capital letter** in your own message does not bring that character into the scene.
+- **"Appearance" is stored and not used.** See [[Character library]].
+- **Stats are not told to the narrator, and nothing rolls.** See [[Stats]].
+- **Relationships have no editor and no effect.** The text brought over from DES is kept and shown. See [[Workshop]].
+- **An NPC's lorebook links are stored and not used.** Only the player characters' books go into a chapter, because chapters have no cast of NPCs yet. See [[Lorebook layers]].
+- **Books switched on in SillyTavern itself still apply** in a chapter, on top of DWE's. See [[How lore reaches a reply]].
+- **SillyTavern's persona description, or a persona locked to a chat, may still feed into a chapter** or override the name. See [[Stage card]].
+- **Cast Chat depends on the model following the marking instructions.** A model that ignores them gives narration only. See [[Speaker marks]].
+
+## Chapters and stories
+
+- **A chapter cannot be deleted,** nor moved to another story. See [[Chapter list]].
+- **No Finish button inside the chapter view.** Finish a chapter from its story's list.
+- **Nothing writes a chapter's summary.** You type it.
+- **Deleting a world or a story leaves its chapters' chat files** in SillyTavern. See [[Storage]].
+- **A finished chapter's chat can still be opened by hand** from SillyTavern's own chat list and typed in there. DWE treats it as not in play. See [[Finished chapters]].
+- **With several players in one chapter, all your messages go under the joined names.** Choosing which one is speaking is not built. See [[Playing a chapter]].
+- **No opening generator yet,** and no screen to rename or delete a saved opening. See [[Starting a chapter]].
+- **Stories are plain rows.** They have no look of their own the way worlds and campaigns have. See [[Campaign screen]].
+
+## Cast Chat
+
+- **Two characters who share a first name** get no picture from the first name alone. See [[Cast Chat]].
+- **Marking by colour has no mood pictures.**
+- **Nothing reads aloud.** Voices are stored. See [[Voices]].
+- **Pictures attached to messages are not drawn** in Cast Chat, nor anything another extension draws into SillyTavern's chat. This shows most in an ordinary chat. See [[Ordinary chats in Cast Chat]].
+- **In an ordinary chat, DES tracker blocks show as they were written,** and a coloured line is matched only to characters the chat's text names.
+
+## Worlds and campaigns
+
+- **A world's kind and colours can only be changed from the Worlds screen's Edit,** not from inside the world.
+- **A world cannot have its own picture inside its sphere,** and a campaign cannot have its own picture as its symbol. See [[World spheres]] and [[Campaign symbols]].
+- **A campaign's card does not show its open chapter.**
+
+## Lorebooks
+
+- **No view of which lore was used in the last reply.**
+- **No drag to reorder entries,** no copying or moving entries between books, no switching several on or off, no deleting several books at once. See [[Lorebooks tab]].
+- **An entry that was tied to certain SillyTavern character cards loses that tie** when imported. The import says how many. See [[Import from SillyTavern]].
+- **On a SillyTavern older than 1.13.2 no lore is handed over.** The Lorebooks screens say so.
+
+## Bringing things from DES
+
+- **Campaign versions of a DES character are not imported,** only the version for every campaign. See [[Import from DES]].
+- **DES worlds cannot be imported.** Researched, not built. See [[Coming next]].
+
+## Replies when the phone locks
+
+See [[Replies when the phone locks]], [[Server plugin]] and [[Reply pickup]].
+
+- **Reloading or closing the page by hand while a reply streams still stops it.** SillyTavern does that itself.
+- **Picking up after a thrown-away page** works for a new reply, a regenerate and a continue. Not for a new swipe, and not in group chats.
+- **Kept replies do not survive a restart of SillyTavern.**
+- **Restarting SillyTavern after the setup is a step you do by hand.** See [[Server plugin setup]].
+
+## Settings and look
+
+- **No theme picker, and only the one theme.** See [[Theme and accent]].
+- **The two chapter options** (rows or cards, and how speakers are marked) are in the chapter's ⋯ menu, not in [[Settings]].
+- **No backup button.** The files can be copied by hand. See [[Saved files]].
+- **One stat list for everything.** A different list for each world is not possible.
+- **The list of stock voices is written into the code.** If the voices change, the list has to be updated by hand.
+
+## Related
+
+- [[Waiting on Dazia]]
+- [[Coming next]]
+- [[Not tried for real yet]]

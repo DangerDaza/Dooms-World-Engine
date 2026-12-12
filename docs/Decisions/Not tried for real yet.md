@@ -1,0 +1,84 @@
+---
+tags:
+  - dwe/decisions
+status: on main
+updated: 2026-12-12
+---
+# Not tried for real yet
+
+Everything in DWE has been run in a test browser, and most of it inside a real SillyTavern started for the tests (version 1.19.1, with a pretend model). None of that is the same as your own SillyTavern, your phone and your tunnel.
+
+This page is the list of what has only been tried in the workshop. When something here is tried for real, take it off, and put what was found on the page it belongs to.
+
+> [!warning] The honest state
+> As far as this vault knows, nothing in DWE has yet been confirmed working in Dazia's own SillyTavern, on a real phone, or through a real tunnel. The tests pass. That is not the same thing.
+
+## Places it has not run
+
+| Where | What that leaves open |
+| --- | --- |
+| **Your own SillyTavern** | Your settings, your other extensions, your real characters and lorebooks, your real model and its speed. |
+| **A real phone** | Touch, the on-screen keyboard, the browser's bars coming and going, the back swipe at the screen's edge, a locked screen. |
+| **A real tunnel** | Connections cut and resumed by something in the middle, and its error pages. |
+| **Safari** | Every test browser is Chromium. Safari on an iPhone and on a Mac is untried. |
+| **DES installed beside DWE** | Whether the two get in each other's way: two D buttons, two sets of prompts. The import from DES needs both installed. |
+
+## By part
+
+**Getting around and the [[D button]]**
+
+- Dragging the D with a finger, and the slim tab on a real phone's edge.
+- The button check ([[Getting around]]) on a real phone.
+
+**[[Worlds screen]], [[Campaign cards]]**
+
+- Swiping the row of spheres and the row of cards with a real finger.
+- How smooth the moving sphere is on a real phone. It was measured on a test page slowed down fourfold.
+
+**[[Chapter view]] and [[Cast Chat]]**
+
+- The iPhone keyboard: whether the message box stays above it and the chat stays in place.
+- A real model's stream, at its real pace, with its real habits about the [[Speaker marks]].
+
+**[[How chats open]] and [[Ordinary chats in Cast Chat]]**
+
+- Your own chats coming up in Cast Chat: long ones, ones written with DES, ones with pictures.
+- SillyTavern's Auto-load Last Chat on your own setup, on a phone and through the tunnel.
+- A group chat with more than one member.
+- DES installed beside DWE while an ordinary chat is shown in Cast Chat.
+
+**[[Personality tab]]**
+
+- Whether a real model keeps a character in voice with five quotes placed four messages from the end. Those numbers are first guesses.
+
+**[[Replies when the phone locks]]**
+
+- A real phone locking its screen in the middle of a reply, on iOS Safari and on Android Chrome.
+- A real tunnel between the phone and SillyTavern.
+- SillyTavern set up with SSL, with basic sign-in, with user accounts, or with a whitelist.
+- Text-completion, Kobold and NovelAI connections. The tests use a chat-completion stand-in.
+- Keeping the [[Screen awake]] in a real phone browser.
+
+**[[Server plugin setup]]**
+
+- The `.bat` file on a real Windows computer.
+- SillyTavern in Docker, or with its data folder moved.
+- Installing the plugin with SillyTavern's own plugin installer.
+
+**[[Import from DES]], [[Import from SillyTavern]], [[Make this chat a chapter]]**
+
+- An import run from the screen against a real, large DES library. A copy was made by hand once, outside the screen, with DWE's own import code.
+- Making a real, long chat a chapter.
+
+**[[Theme and accent]]**
+
+- The look inside your own SillyTavern with your theme and your other extensions' styles reaching in.
+
+## What to do when something fails
+
+Say what you did, what you saw and on which device. A picture helps. The fault goes on [[Known gaps]] until it is fixed, and this page loses the line either way.
+
+## Related
+
+- [[Tests]]
+- [[Known gaps]]

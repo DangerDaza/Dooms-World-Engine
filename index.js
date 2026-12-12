@@ -20,6 +20,8 @@ import { makeSetupHelp } from './src/setupHelp.js';
 import { makeAccent } from './src/accent.js';
 import { makeDButton } from './src/dButton.js';
 import { adoptable } from './src/adoptChat.js';
+import { makeOpensIn } from './src/opensIn.js';
+import { castable } from './src/plainChat.js';
 import { makePersonalitySending } from './src/personality.js';
 
 const ctx = () => SillyTavern.getContext();
@@ -184,12 +186,21 @@ jQuery(() => {
     const accent = makeAccent({ prefs: settingsPart('accent'), wear: (id) => { document.documentElement.dataset.dweAccent = id; } });
     const dButton = makeDButton({
         doc: document, win: window, prefs: settingsPart('dButton'), place: dPlaceHome(),
-        host: { isOpen: () => shell.isOpen(), route: () => app.state().route, open: () => app.open(), go: (to) => app.go(to), close: () => shell.hide(), chat: () => !!adoptable(openChat.now(), openChat.ref()) },
+        host: { isOpen: () => shell.isOpen(), route: () => app.state().route, open: () => app.open(), go: (to) => app.go(to), close: () => shell.hide(), chat: () => !!adoptable(openChat.now(), openChat.ref()), cast: () => !!castable(openChat.now(), openChat.ref()) },
+    });
+    const opensIn = makeOpensIn({
+        prefs: settingsPart('opensIn'),
+        host: { isOpen: () => shell.isOpen(), show: (what) => app.showOpenChat({ ordinary: what === 'chat' }) },
     });
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, personality }), openChat,
+        settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality }), openChat,
+    });
+    // After the app's own listener: a chat SillyTavern has just opened may come up straight in Cast Chat (src/opensIn.js).
+    play.onChange((current, ref) => {
+        const chat = openChat.now();
+        opensIn.opened({ key: chat.key, chapter: current ? ref : null, ordinary: !!castable(chat, ref) });
     });
     const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });
     st.onLoreEntriesLoaded((lists) => loreFeed.fill(lists));
