@@ -126,7 +126,6 @@ See [[Personality tab]] and [[Who is in the scene]].
 
 See [[Campaign versions]].
 
-- **Mood pictures are a version's own.** DES shared them between a character's versions. Asked on 12 Dec 2026, not answered.
 - **Player characters can have versions too,** like NPCs.
 - **Personality and quotes are a version's own.**
 - **Name, also known as, pronouns, colours and stats are shared** by every version of a character.
