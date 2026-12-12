@@ -5,9 +5,11 @@
  *         setup: { place, command, canCopy, copied } | null }
  * and view.accent: { chosen, choices: [{ id, name }] }, when there is an accent to choose
  * and view.dButton: { on, side }, when there is a D button
+ * and view.dice: { rules, stats }, when there are dice (its section is drawn by src/diceScreens.js)
  */
 
 import { esc } from './html.js';
+import { diceBlock } from './diceScreens.js';
 
 const toggle = (action, on) => `<button type="button" class="dwe-btn" data-action="${action}">${on ? 'Switch off' : 'Switch on'}</button>`;
 
@@ -125,5 +127,6 @@ export function renderSettings(view, { tabs, header }) {
         : '<p class="dwe-empty">These settings are only there inside SillyTavern.</p>')
         + (dButton ? dButtonBlock(dButton) : '');
     const look = view && view.accent ? accentBlock(view.accent) : '';
-    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${body}</main>`;
+    const dice = view && view.dice ? diceBlock(view.dice) : '';
+    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${dice}${body}</main>`;
 }
