@@ -5,6 +5,8 @@
 @import url("worlds.css");     /* the Worlds screen's row of spheres */
 @import url("lore.css");            /* the Lorebooks tab */
 @import url("quests.css");          /* a story's quests, on its screen and in the chapter view */
+@import url("character-list.css");  /* the Workshop's front screen: every character as a tile */
+@import url("world-file.css");      /* a world's Export and Import screens */
 
 /* Dooms World Engine. Every class starts with dwe-. No colour is named in
    this file: each one is a --dwe-… variable from theme.css. The size of the
@@ -169,11 +171,7 @@ select.dwe-input { appearance: none; padding-right: 34px; background-image: line
 .dwe-plain ::marker { color: var(--dwe-faint); }
 
 /* ── Characters ─────────────────────────────────────────────────────────── */
-.dwe-item-row { flex-direction: row; align-items: center; gap: 14px; }
-.dwe-item-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.dwe-avatar, .dwe-portrait { flex: none; object-fit: cover; border-radius: 50%; border: 2px solid var(--dwe-char, var(--dwe-line-strong)); background: var(--dwe-raised); }
-.dwe-avatar { width: 46px; height: 46px; }
-.dwe-portrait { width: 140px; height: 140px; border-radius: 16px; }
+.dwe-portrait { flex: none; width: 140px; height: 140px; object-fit: cover; border-radius: 16px; border: 2px solid var(--dwe-char, var(--dwe-line-strong)); background: var(--dwe-raised); }    /* on a character's own page; the tiles of the list are in character-list.css */
 .dwe-avatar-empty { display: inline-flex; align-items: center; justify-content: center; font-weight: 600; color: var(--dwe-char, var(--dwe-muted)); }
 .dwe-portrait.dwe-avatar-empty { font-size: 3em; }
 .dwe-portrait-block { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }

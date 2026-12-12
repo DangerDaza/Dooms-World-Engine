@@ -31,11 +31,13 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | 15 | 12 Dec 2026 | A Personality tab on every character, told to the narrator while they are in the scene. One list of who is in the scene. | [[Personality tab]], [[Who is in the scene]] |
 | 16 | 12 Dec 2026 | Groundwork for the parts that play inside a chapter (items, quests, dice, Cast View). No change for a player yet. | [[Parts inside a chapter]] |
 | 18 | 12 Dec 2026 | This vault: a page for every part of DWE, and the check in the tests that keeps it current. | [[Keeping this vault current]], [[How to use this vault]] |
+| 19 | 12 Dec 2026 | The Workshop's characters as picture tiles, with a find box and a choice of with or without a picture. | [[Workshop]] |
 | 20 | 12 Dec 2026 | How chats open: a Settings choice for chats to come up straight in Cast Chat (chapters, or every chat). An ordinary SillyTavern chat shown in Cast Chat as it is, and a D button line for it. | [[How chats open]], [[Ordinary chats in Cast Chat]], [[D button]], [[Settings]] |
 | 21 | 12 Dec 2026 | The vault's own line on this list (number 18), a card for how chats open on the map, and the rule that a pull request is opened before its line is written. | [[Keeping this vault current]], [[DWE map.canvas\|The map]] |
 | 22 | 12 Dec 2026 | The vault's pages for how chats open. The vault had landed a minute before number 20, so they came after it. | [[How chats open]], [[Ordinary chats in Cast Chat]] |
+| 23 | 12 Dec 2026 | A world as one file: Export saves a whole world with its characters, their pictures, its lorebooks and its chapters' chats; Import a world brings such a file in, and writes over nothing unless you choose it. | [[Export and import a world]], [[World file]], [[Worlds screen]] |
 
-The numbers are in the order the pull requests were opened, which is not always the order they merged: 15 merged a few minutes after 16, and 21 after 22. Numbers 17 and 19 are not on main yet. See [[Coming next]].
+The numbers are in the order the pull requests were opened, which is not always the order they merged: 15 merged a few minutes after 16, and 21 after 22. Number 17 is not on main yet. See [[Coming next]].
 
 ## Before the pull requests
 

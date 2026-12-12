@@ -10,6 +10,7 @@ import { makeWorldsView } from './worldsView.js';
 import { makeCampaignActions } from './campaignActions.js';
 import { makeChapterListActions } from './chapterListActions.js';
 import { makeAdoptActions } from './adoptActions.js';
+import { makeWorldFileActions } from './worldFileActions.js';
 import { renderScreen } from './screens.js';
 import { keepScroll } from './lorePage.js';
 import { CHAT_LEVEL, castable, chatRecord } from './plainChat.js';
@@ -34,8 +35,9 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {object} [deps.settings]    the Settings screen's controller (src/settings.js)
  * @param {object} [deps.openChat]    SillyTavern's open chat, for making it a chapter (src/adoptActions.js) and for showing it as it is (src/plainChat.js)
  * @param {object} [deps.quests]      the quests' controller (src/questActions.js)
+ * @param {object} [deps.worldFiles]  what a world's export and import need: { disk, st, page } (src/worldFileActions.js)
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, openChat = null, quests = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, openChat = null, quests = null, worldFiles = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -73,7 +75,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             return;
         }
         if (chapter) chapter.unmount();
-        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), quests: quests ? quests.view() : null, focus, now: now() });
+        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), quests: quests ? quests.view() : null, worldFile: files.view(), roster: workshop.roster(), focus, now: now() });
         if (worlds.draw(el, route.level === 'worlds' ? { list: store.list(), ui, now: now(), html } : null)) return;    // the Worlds screen keeps its row of spheres between draws
         const scroll = el.scrollTop;
         const panels = keepScroll(el);    // panels that scroll on their own (the Lorebooks tab) stay where they were
@@ -91,12 +93,14 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (next.level === CHAT_LEVEL) { await showChat(); return; }
         const mine = ++trip;
         if (adopt.owns(next.level) && !adopt.owns(route.level)) aside = { route, open: shell.isOpen() };
+        workshop.leaving(route, next);    // the Characters list keeps its place while a character is looked at
         route = next;
         stale = false;
         reading = null;
         ui = { ...BLANK_UI };
         if (!lore.owns(route.level)) lore.left();    // leaving the Lorebooks tab
         if (quests) quests.left();
+        if (!files.owns(route.level)) files.left();    // leaving a world's export or import
         const top = root();
         if (top) { top.scrollTop = 0; top.classList.remove('dwe-opening'); }    // a chapter still being opened no longer holds the screen: this press overtook it
         if (route.level === 'worlds') { world = null; draw(); return; }
@@ -109,11 +113,13 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             return;
         }
         if (adopt.owns(route.level)) { await adopt.entered(); return; }
+        if (files.owns(route.level)) { await files.entered(route); return; }
         lore.ensureIndex();    // the other screens name the books they link to
         if (LIBRARY_LEVELS.includes(route.level)) {
             if (!library) { draw(); await loadLibrary(); if (mine !== trip) return; }
             workshop.entered(route);
             draw();
+            workshop.arrived(route);
             return;
         }
         if (!world || world.id !== route.worldId) {
@@ -171,6 +177,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     }
 
     const workshop = makeWorkshop({
+        root,
         library: () => library,
         setLibrary(next) { library = next; },
         setUi(patch) { ui = { ...ui, ...patch }; draw(); },
@@ -230,6 +237,14 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         ui = { ...BLANK_UI };
         stale = true;
     }
+
+    const files = makeWorldFileActions({
+        draw,
+        route: () => route,
+        setLibrary(next) { library = next; },
+        booksChanged: () => lore.forget(),
+        settle: () => lore.settled(),
+    }, { store, characters, lorebooks, ...(worldFiles || {}), openChat, now, log });
 
     /** The path model.js uses for an item on the current screen: [] world, [campaignId], [campaignId, storyId]. */
     const pathOf = (id) => (route.level === 'world' ? [id] : route.level === 'campaign' ? [route.campaignId, id] : []);
@@ -474,7 +489,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
             case 'start-open': openStart(); break;
             case 'chapter-enter': enterChapter(id); break;
-            default: if (!(quests && quests.click(btn.dataset.action, btn)) && !adopt.click(btn.dataset.action) && !campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw)) && !workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
+            default: if (!(quests && quests.click(btn.dataset.action, btn)) && !adopt.click(btn.dataset.action) && !files.click(btn.dataset.action, btn) && !campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw)) && !workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
         }
     }
 
@@ -487,6 +502,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (form.dataset.action === 'chapter-start') { startChapter(form); return; }
         if (quests && quests.submit(form.dataset.action, form)) return;
         if (adopt.submit(form.dataset.action, form)) return;
+        if (files.submit(form.dataset.action, form)) return;
         if (campaigns.submit(form.dataset.action, form)) return;
         if (chapterList.submit(form.dataset.action, form)) return;
         if (workshop.submit(form.dataset.action, form)) return;
@@ -502,15 +518,17 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (worlds.change(e.target)) return;
         if (quests && quests.change(e.target)) return;
         if (adopt.change(e.target)) return;
+        if (files.change(e.target)) return;
         const input = e.target.closest('input[type=file][data-action]');
         if (input) workshop.change(input);
         else if (lore.change(e.target)) return;
         else if (chapter && e.target.closest('input[data-action]')) chapter.change(e.target.closest('input[data-action]'));
     }
 
-    /** Something was typed. Only the Lorebooks screens act on that as it happens. */
+    /** Something was typed. Only the Lorebooks screens and the Characters list's find box act on that as it happens. */
     function onInput(e) {
         lore.input(e.target);
+        workshop.input(e.target);
     }
 
     function onKey(e) {

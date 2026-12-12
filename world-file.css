@@ -1,0 +1,16 @@
+/* A world's Export and Import screens (src/worldFileScreens.js). Every rule
+   starts with .dwe-wfile, the class on those screens' <main>, because this
+   sheet is brought in before style.css's own rules and loses ties. No colour
+   is named here: each one is a --dwe-… variable from theme.css. */
+
+.dwe-wfile .dwe-sheet { gap: 14px; }
+.dwe-wfile .dwe-wfile-choices { display: grid; gap: 2px; }    /* one choice a line: each is a sentence */
+.dwe-wfile .dwe-check > span { min-width: 0; overflow-wrap: anywhere; }
+.dwe-wfile .dwe-fieldset > .dwe-plain { margin: 0; }
+.dwe-wfile .dwe-wfile-note { margin: 0; padding: 10px 14px; border: 1px solid var(--dwe-accent); border-radius: var(--dwe-radius-small); background: var(--dwe-accent-soft); }
+.dwe-wfile .dwe-sheet > .dwe-error { margin: 0; }
+.dwe-wfile a.dwe-btn { text-decoration: none; }    /* the made file is a link, so the browser saves it; it looks like the buttons beside it */
+.dwe-wfile a.dwe-btn-main, .dwe-wfile a.dwe-btn-main:visited { color: var(--dwe-on-accent); }
+.dwe-wfile .dwe-import-progress > strong { overflow-wrap: anywhere; }
+.dwe-wfile > .dwe-actions { margin: 12px 0; }
+.dwe-wfile .dwe-actions > .dwe-confirm { flex: 1 1 100%; }    /* what would be replaced is said on a line of its own, over its two buttons */

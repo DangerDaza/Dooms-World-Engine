@@ -6,7 +6,7 @@ since: step 2a
 aliases:
   - Characters tab
   - Character Workshop
-changed: PR 15
+changed: PR 19
 updated: 2026-12-12
 ---
 # Workshop
@@ -17,7 +17,21 @@ The **Characters** tab: every character, player or NPC, in one library that ever
 
 ## What it does
 
-**The list.** Player characters first, then NPCs, each by name. Buttons: **New player character**, **New NPC**, **Stat list**, and **Import from DES**.
+**The front screen.** Every character is a tile: their picture, with their name under it. Player characters come first, then NPCs, each group with its count. Pressing a tile opens that character.
+
+- A character with no picture yet shows the first letter of their name, in their own colour.
+- **Find a character:** type part of a name, or of another name they go by, and the tiles narrow as you type. Capitals and accents don't matter.
+- **Who is shown:** everyone, only those with a picture, or only those with no picture yet.
+- **New player character**, **New NPC**, **Stat list** and **Import from DES** sit at the top.
+- Open a character and come back, and the screen is where you left it, with what you typed and chose still there. Coming from another tab starts it fresh.
+
+On a phone the tiles are three across:
+
+![[workshop-list-phone.webp]]
+
+Finding someone:
+
+![[workshop-find-desktop.webp]]
 
 **A character's page** has six tabs.
 
@@ -58,16 +72,33 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 - **Its own library, not SillyTavern's personas.** Dazia chose on 11 Dec 2026 to build the proper character library first.
 - **Outside the worlds.** Dazia asked for characters to be stored outside and parallel to World and Campaign, so every part can use them. See [[Three libraries side by side]].
 - **What a character has** follows what Dazia asked to bring from DES's Workshop: the basics, expressions, voice, relationships and stats. Not knives and not LoRAs. See [[Left behind from DES]].
+- **Picture tiles.** Dazia asked on 12 Dec 2026: "I also want to change the character view to be tiles with the characters picture and their name under it", and then made clear which screen: "Sorry not character view but the workshop character workshop".
+- **Ways to narrow them.** Dazia, the same day: "I'd like ways to sort them like sort from campaigns sort by world sort by characters with pictures". The picture choice is here. By world and by campaign comes next, because a character belongs to a campaign through their version for it. See [[Coming next]].
 - **The name.** The tab says Characters; the screen's first line calls it the Workshop, and the [[D button]]'s menu says **Workshop**, because that is the word Dazia uses for it.
 
 ## How it works
 
+- The front screen is built for a library of hundreds. A picture is only fetched when its tile comes near the screen, so opening the screen does not fetch every picture at once.
+- Typing in the find box does not draw the screen again. The tiles that don't match are hidden where they stand, so a phone keeps its keyboard up and nothing jumps.
 - All characters are kept in one file. Pictures are separate files named by the character's id. See [[Character library]] and [[Saved files]].
 - A new picture gets a new file name and the old file is removed, so a browser never shows a stale one.
 - The stat list is kept with the library, so a character's sheet means the same thing in every world. Stats and skills have ids, so renaming one keeps everyone's scores. See [[Stats]].
 - Voices are the 30 stock voices of Google's Gemini text-to-speech, or a voice made elsewhere, kept by its id and label. See [[Voices]].
 
+## Rules to keep
+
+- **No redraw on a keystroke** in the find box. A redraw replaces the box, and a phone drops its keyboard.
+- **No picture fetched for a tile far off the screen.** With hundreds of characters that is what keeps the screen quick.
+- **Nothing on a tile but the picture and the name,** unless Dazia asks. That is what was asked for.
+- **A tile is one button,** found the same way as every other list's "open this" button, so tests open a character the same way on any screen.
+
 ## Waiting on Dazia
+
+- **The tiles' shape and look:** upright, three wide by four tall, with a thin line in the character's own colour under the picture. Claude's choice.
+- **The find box, and the choice of who is shown.** The find box was Claude's addition; the picture choice answers "characters with pictures" as a way to narrow, not as an order.
+- **Player characters first, then NPCs,** each by name. Kept from the old list.
+- **The buttons at the top,** with Stat list and Import from DES as quiet words beside them.
+- **The screen is wider here** than on other screens, to fit more tiles across on a desk.
 
 - Whether the tab itself should be renamed from "Characters" to "Workshop". Asked, not answered.
 - That "the new workshop" Dazia asked for a way into means this Characters tab. That was Claude's and the coordinator's reading.
@@ -79,11 +110,13 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 - Voices are stored, but nothing reads aloud yet.
 - Stats are stored, but nothing rolls yet.
 - Relationships: the text brought over from DES is kept and shown, but there is no editor. Relationships are to be fully overhauled. See [[Coming next]].
-- The list is plain rows. Picture tiles and sorting are being built. See [[Coming next]].
+- **No sorting by world or by campaign yet.** It waits on a character's version per campaign. See [[Coming next]].
+- **A picture whose file has gone missing shows as an empty box,** not the character's letter.
+- **No small copies of pictures.** A tile shows the full portrait, shrunk by the browser. It was quick in tests with 428 characters; it has not been tried on a real phone.
 
 ## Where it lives
 
-`src/characterScreens.js` (the markup), `src/personalityScreens.js` (the Personality tab), `src/workshop.js` (what the buttons do), `src/library.js`, `src/stats.js`, `src/voices.js`, `src/personality.js` (the data), `src/images.js` (shrinking a picture), `src/store.js` (the file).
+`src/characterListScreens.js` (the front screen's markup), `src/characterListPage.js` (hiding the tiles the find box leaves out), `character-list.css` (its sheet), `src/characterScreens.js` (a character's page, the stat list, the import), `src/personalityScreens.js` (the Personality tab), `src/workshop.js` (what the buttons do), `src/library.js`, `src/stats.js`, `src/voices.js`, `src/personality.js` (the data), `src/images.js` (shrinking a picture), `src/store.js` (the file).
 
 ## Related
 

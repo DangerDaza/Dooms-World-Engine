@@ -53,6 +53,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Tool** | A part of the app with a button in the chapter's header and a panel in its one drawer. | [[Parts inside a chapter]] |
 | **Workshop** | The Characters tab: the character library and its screens. | [[Workshop]] |
 | **World** | A place that holds campaigns. | [[World, Campaign, Story, Chapter]] |
+| **World file** | A whole world saved as one file, with its characters and lorebooks. Its name ends in `.dweworld`. | [[World file]] |
 
 > [!note] One leftover of the old word
 > Saved character files still call the fill settings `bubble`, and the Workshop's form fields are still named `bubbleFill…`. They were left alone on purpose: renaming them would mean converting everyone's saved files. Nothing you see on a screen says "bubble".

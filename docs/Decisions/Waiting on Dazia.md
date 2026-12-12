@@ -37,6 +37,18 @@ When Dazia answers one, it moves to the [[Decision log]] and comes off this page
 - **Campaign cards swipe sideways on phones and wrap on a desk; the cards come before the world's description; Edit is a button on each card.** See [[Campaign cards]].
 - **The Continue strip on a campaign's screen** was added to the approved chapter list. See [[Campaign screen]].
 
+## A world's file
+
+Told in the plan, not answered. See [[Export and import a world]] and [[World file]].
+
+- **Chats are in the file unless you untick them.** The question was asked: should a file hold what you played, by default?
+- **Which characters go with a world.** Those who play in it, those tied to one of its campaigns, and those a chapter's text names. The last group is there because few characters are tied to a campaign yet.
+- **A world you already have comes in beside it,** named "… (imported)", unless you choose "in place of mine".
+- **"Keep mine" is the choice already made** when a character or a lorebook in the file differs from yours.
+- **Only a chat's author's note comes along** from its settings in SillyTavern.
+- **One text file whose name ends in `.dweworld`,** not a zip.
+- **Where the buttons are:** Export in the panel under a world's sphere, "Import a world" under the row. Neither is in Settings.
+
 ## Chapters
 
 - **"One open chapter per campaign" was read as one across the whole campaign,** all its stories counted, not one per story. See [[Chapter list]].
@@ -80,6 +92,9 @@ See [[Cast Chat]] and [[Speaker marks]].
 
 - **Whether the tab should be renamed from "Characters" to "Workshop".** Asked, not answered. See [[Workshop]].
 - **That "the new workshop" means the Characters tab.** That was a reading of what Dazia said by voice.
+- **How the picture tiles look:** upright tiles with a thin line in the character's colour under the picture, player characters first, and a wider screen on a desk.
+- **The find box,** which was not asked for, and **"with a picture" as a choice of who is shown,** not as an order.
+- **The buttons at the top of the tiles,** with Stat list and Import from DES as quiet words.
 
 ## Personalities
 

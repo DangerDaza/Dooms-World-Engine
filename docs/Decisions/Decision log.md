@@ -62,12 +62,14 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Check every button. | "we need to verify that all buttons go to the correct places. There was an instance where I was a few levels deep in the world section and I could not go back to the top by using the D button" | [[Getting around]], [[D button]] |
 | This vault. | "I'd like to build a obsidian vault that has every aspect of dwe in it and it is explained what it does and why it's there". Kept in the repository's `docs` folder, not in a separate vault. | [[Keeping this vault current]] |
 | Open chats in Cast Chat. | Asked for through their assistant: a setting so chats open in the Cast Chat view by default, with the normal chat view hidden, instead of only through the button. As an option: off, DWE chapters only, or every chat. For a chat outside DWE, the behaviour was left to be decided and said plainly. On main the same day. | [[How chats open]], [[Ordinary chats in Cast Chat]] |
-| Workshop characters as picture tiles. | The Character Workshop's list, not the Cast View. Being built. | [[Coming next]] |
+| Workshop characters as picture tiles. | "I also want to change the character view to be tiles with the characters picture and their name under it", then "Sorry not character view but the workshop character workshop". The Workshop's front screen, not the Cast View. On main the same day. | [[Workshop]] |
+| Ways to narrow the Workshop. | "I'd like ways to sort them like sort from campaigns sort by world sort by characters with pictures". With or without a picture is on main. By world and by campaign follows a character's version per campaign: asked how a character should count as belonging to a world or campaign, Dazia answered with the version per campaign system, below. | [[Workshop]], [[Coming next]] |
 | Canon memory with relationships. | Canon facts go to lorebooks and onto each character, so history travels between stories. Relationships between all characters who interact are stored on the characters. Being built. | [[Coming next]] |
 | A Personality tab. | A tab on each character with a short personality and a place for quotes, sent to the model while the character is present. On main the same day. | [[Personality tab]] |
 | Cast View, inventory, dice, quests. | "we need to bring in the present characters panel and the inventory system and the dice and the quest system which I'd like all of those rewritten". All written fresh, not copied. Quests were on main the same day; the others are being built. | [[Quests]], [[Coming next]] |
 | A character's version per campaign. | "go back to the version per campaign system". This replaces the earlier "looks, later". Being built. | [[Coming next]] |
 | No "previously on" recap. | A recap at the start of a chapter was offered and **declined**. | [[Chapter list]] |
+| A world as one file. | Offered as "World export: save a whole world, with its characters and lorebooks, as one file for backup or sharing", in a list of things to build: "All of those except four are good to go." On main the same day. | [[Export and import a world]], [[World file]] |
 
 ## Related
 

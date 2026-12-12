@@ -17,7 +17,7 @@ Two small tools that take pictures of DWE's screens: one for looking at the look
 node test/support/shots.mjs
 ```
 
-It can also show another accent, try one changed colour without editing the theme, put a "before" set beside an "after" set, or take the pictures inside a real SillyTavern so SillyTavern's own styles are on the page too.
+It can also show another accent, try one changed colour without editing the theme, put a "before" set beside an "after" set, add hundreds of made-up characters to see the [[Workshop]] as full as a real library, or take the pictures inside a real SillyTavern so SillyTavern's own styles are on the page too.
 
 **The vault's pictures** (`test/support/vaultPictures.mjs`). Runs the tool above, takes two more pictures it does not reach (the D button's menu, and the Make this chat a chapter screen), and saves each as a small picture in this vault's `Pictures` folder.
 
@@ -38,6 +38,7 @@ With names, only those pictures are retaken.
 - The pictures are of a made-up library, so nothing of anyone's own worlds or characters appears in them.
 - The vault's pictures are shrunk to half size (1,280 pixels wide for desktop, 585 for a phone) and saved as WebP, which keeps each to a few tens of kilobytes. All of them together are about 1 MB.
 - The vault tool's list says which of the first tool's pictures each vault picture is made from. A new picture for the vault is a line in that list.
+- The Workshop's front screen is taken with 60 more made-up characters, so its tiles show as they do in a full library. The vault tool keeps a short list of the pictures taken that way.
 
 ## Rules to keep
 
