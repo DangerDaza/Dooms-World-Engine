@@ -7,6 +7,8 @@
  * changed in place.
  */
 
+import { normalizeQuests } from './quests.js';
+
 export const MODEL_VERSION = 1;
 export const MAX_NAME = 80;
 export const MAX_ABOUT = 2000;
@@ -94,6 +96,7 @@ export function normalizeStory(raw) {
         lorebooks: bookIds(raw.lorebooks),
         createdAt: time(raw.createdAt),
         chapters: normalizeList(raw.chapters, normalizeChapter),
+        quests: normalizeQuests(raw.quests),    // what its player characters are working toward, kept from chapter to chapter (src/quests.js)
     };
 }
 

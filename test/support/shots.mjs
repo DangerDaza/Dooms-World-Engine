@@ -44,6 +44,7 @@ const ids = {
     bloodwine: 'c_shot0wine1', crown: 'c_shot0crwn1', escrow: 'c_shot0escr1', dark: 'c_shot0dark1',
     jackStory: 's_shot0jack1', eliStory: 's_shot00eli1', vael: 's_shot0vael1',
     drop: 'ch_shot0drop1', debt: 'ch_shot0debt1',
+    qCase: 'q_shot0case1', qDebt: 'q_shot0debt1', qPaid: 'q_shot0paid1', qGlen: 'q_shot0glen1', qSell: 'q_shot0sell1',
     jack: 'char_shotjack1', eli: 'char_shoteli01', mara: 'char_shotmara1', rook: 'char_shotrook1', sable: 'char_shotsabl1', doc: 'char_shotdoc01',
     cityBook: 'lb_shot0city1', gangs: 'lb_shot0gang1', eldBook: 'lb_shot00eld1', maraBook: 'lb_shot0mara1', notes: 'lb_shot0note1',
     body: 'attr_shotbody1', cool: 'attr_shotcool1', tech: 'attr_shottech1',
@@ -121,6 +122,7 @@ function library() {
     const day = 86400000;
     const now = Date.now();
     const chapter = (id, title, extra = {}) => ({ id, title, players: [ids.jack], chat: `${title} - ${id}`, startedAt: now - 3 * day, playedAt: now - day, ...extra });
+    const quest = (id, title, extra = {}) => ({ id, title, details: '', main: false, status: 'open', from: 'player', addedAt: now - day, addedIn: '', endedAt: 0, endedIn: '', outcome: '', ...extra });
     const city = {
         v: 1, id: ids.city, name: 'Night City', type: 'city', colours: 'neon', seed: 2077, about: LOOKS_LONG, lorebooks: [ids.cityBook], createdAt: now - 40 * day, updatedAt: now,
         openings: [{ id: 'op_shot0open1', title: 'Under the overpass', text: 'The rain has not stopped in nine days. Under the overpass on Kessler, a woman checks the time.' }],
@@ -129,7 +131,13 @@ function library() {
                 { id: ids.jackStory, name: 'Jack', about: 'Jack\'s run: one package, three people who say it is theirs.', lorebooks: [], createdAt: now - 30 * day, chapters: [
                     chapter(ids.drop, 'The drop', { status: 'ended', startedAt: now - 14 * day, playedAt: now - 9 * day, endedAt: now - 9 * day, summary: 'Jack carries a sealed case across the Glen and learns three people think it is theirs.' }),
                     chapter(ids.debt, 'What is owed', { summary: 'Mara calls in the favour. The buyer wants a meeting under the overpass.' }),
-                ] },
+                ], quests: { v: 1, narrator: 'suggest', list: [    // the story's quests (src/quests.js): one main, two side, two that ended
+                    quest(ids.qCase, 'Get the case to whoever really owns it', { main: true, details: 'Three people say the sealed case is theirs: Mara, the buyer in the grey coat, and whoever paid for the run.', addedAt: now - 14 * day, addedIn: ids.drop }),
+                    quest(ids.qDebt, 'Pay Mara back before she calls it in', { details: 'She covered the bribe at the Kessler checkpoint. Mara does not do favours.', from: 'narrator', addedAt: now - 9 * day, addedIn: ids.drop }),
+                    quest(ids.qPaid, 'Find out who paid for the run', { addedAt: now - 3 * day, addedIn: ids.debt }),
+                    quest(ids.qGlen, 'Cross the Glen without the watch stopping you', { status: 'done', addedAt: now - 14 * day, addedIn: ids.drop, endedAt: now - 9 * day, endedIn: ids.drop, outcome: 'Made it across, one bribe poorer.' }),
+                    quest(ids.qSell, 'Sell the case and leave the city', { status: 'dropped', addedAt: now - 12 * day, addedIn: ids.drop, endedAt: now - 10 * day, endedIn: ids.drop, outcome: 'Nobody would touch it.' }),
+                ] } },
                 { id: ids.eliStory, name: 'Eli Vega', about: '', lorebooks: [], createdAt: now - 12 * day, chapters: [] },
             ] },
             { id: ids.crown, name: 'Paper Crown', about: '', lorebooks: [], createdAt: now - 8 * day, stories: [] },    // no symbol picked and no description: what a campaign from before symbols looks like
@@ -253,14 +261,21 @@ const SCREENS = [
     ['chapter-cards-end', async (p) => { await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; }); }],
     ['chapter-writing', async (p, w) => {
         await p.click(`${R}.dwe-ch-menu`); await p.click(`${R}input[name="look"][value="rows"]`); await p.click(`${R}.dwe-ch-menu`);
-        await w.answerSlowly(p, `Sable does not look at the package. She looks at your hand on it.\n\n${say('Sable', 'neutral', 'Careful, courier. It bites.')}\n\nSomewhere behind you, Rook shifts his weight, and the guard at the door stops pretending not to listen. Nobody in the room is in a hurry except you.`);
+        await w.answerSlowly(p, `Sable does not look at the package. She looks at your hand on it.\n\n${say('Sable', 'neutral', 'Careful, courier. It bites.')}\n\nSomewhere behind you, Rook shifts his weight, and the guard at the door stops pretending not to listen. Nobody in the room is in a hurry except you.\n\n<quests>\nnew: Find out what is in the case\n</quests>`);    // the reply ends by pointing out a quest (src/quests.js)
         await p.click(`${R}.dwe-ch-send`);
         await p.waitForFunction(() => document.querySelectorAll('#dwe-root .dwe-ch-messages > .dwe-msg:last-child .dwe-say').length >= 1 && !document.querySelector('#dwe-root .dwe-ch-stop').hidden, null, { timeout: 30000 });
     }],
-    ['story-chapters', async (p) => {    // the chapter list once a third chapter is started: two finished, one open
+    ['chapter-quest-offer', async (p) => {    // the reply is written: the quest it pointed out is offered over the message box, and nothing is taken unasked
         await p.waitForFunction(() => document.querySelector('#dwe-root .dwe-ch-stop').hidden, null, { timeout: 60000 });
+        await p.waitForSelector(`${R}.dwe-quest-bar`);
+        await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; });
+    }],
+    ['chapter-quests', async (p) => { await p.click(`${R}.dwe-quest-button`); await p.waitForSelector(`${R}.dwe-quest-drawer .dwe-quest`); }],    // the story's quests, in the chapter view's drawer
+    ['story-chapters', async (p) => {    // the chapter list once a third chapter is started: two finished, one open
+        await p.click(`${R}[data-action="chapter-drawer-close"]`);
         await p.click(`${R}.dwe-ch-back`); await p.waitForSelector(item('The deal'));
     }],
+    ['story-quests', async (p) => { await p.click(`${R}[data-action="quest-ended"]`); await p.waitForSelector(`${R}.dwe-quests .dwe-quest-over`); }, { full: true }],    // the whole of a story's screen: its chapters, then its quests with the ended ones unfolded
     ['story-finish', async (p) => { await p.click(`${R}[data-action="toc-finish-ask"]`); await p.waitForSelector(`${R}form[data-action="toc-finish-save"]`); }],
     ['story-edit', async (p) => { await p.click(`${R}[data-action="toc-cancel"]`); await p.click(`${R}.dwe-toc-row:has-text("The drop") [data-action="toc-edit-open"]`); await p.waitForSelector(`${R}form[data-action="toc-edit-save"]`); }],
     ['chapter-finished', async (p) => { await p.click(`${R}[data-action="toc-cancel"]`); await p.click(item('The drop')); await p.waitForSelector(`${R}.dwe-ch-reading .dwe-msg`, { timeout: 30000 }); }],
