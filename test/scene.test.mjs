@@ -80,7 +80,7 @@ test('a kept reader of names is made once for a library, and again when the libr
 
 // ─── The chapter in play ───────────────────────────────────────────────────
 
-async function setup({ chat = [], sending = undefined, prepare = [] } = {}) {
+async function setup({ chat = [], sending = undefined } = {}) {
     const disk = makeMemoryDisk();
     let index = {};
     const store = makeStore(disk, { get: () => index, set: (i) => { index = { ...index, ...i }; } });
@@ -104,7 +104,7 @@ async function setup({ chat = [], sending = undefined, prepare = [] } = {}) {
     let before = '';
     const play = makePlay({
         store, characters, st, nameBefore: { get: () => before, set: (n) => { before = n; } },
-        ...(sending === undefined ? {} : { personality: { get: () => sending } }), prepare, log: { error() {}, warn() {} },
+        ...(sending === undefined ? {} : { personality: { get: () => sending } }), log: { error() {}, warn() {} },
     });
     return { play, st, told, chat, store, world: w, chapterId: made.chapter.id, setOpen: (r) => { open = r; } };
 }
@@ -154,22 +154,26 @@ test('the sending choices reach the prompt, as they stand at each reply', async 
     assert.equal(t.told.at(-1).cast, '', 'switched off: the entry is written empty');
 });
 
-test('whatever must be fetched for a prompt is waited for first, each time the prompts are written', async () => {
+test('what a part fetches about who is here is waited for first, each time the prompts are written', async () => {
     const order = [];
-    const prepare = [];
-    const t = await setup({ chat: [said('Mara waits.')], prepare });
+    const t = await setup({ chat: [said('Mara waits.')] });
     const applied = t.st.applyPrompts;
     t.st.applyPrompts = (play) => { order.push(play ? `prompts with ${play.memory || 'no memory'}` : 'prompts cleared'); return applied(play); };
-    prepare.push(async (play) => { await new Promise(r => setTimeout(r, 5)); order.push(`fetched for ${names(play.scene).join(', ')}`); play.memory = 'memory'; });    // added after makePlay, as another part of the app would
-    prepare.push(() => { throw new Error('a store that is down'); });
+    // a part (src/play.js addPart) is handed the chapter in play with its scene already known
+    t.play.addPart(async (play) => { await new Promise(r => setTimeout(r, 5)); order.push(`fetched for ${names(play.scene).join(', ')}`); return { memory: 'memory' }; });
+    t.play.addPart(() => { throw new Error('a store that is down'); });
     await t.play.sync();
     await t.play.beforeGeneration('normal');
     await t.play.setMarking('names');
-    assert.deepEqual(order, ['fetched for Mara Voss', 'prompts with memory', 'fetched for Mara Voss', 'prompts with memory', 'fetched for Mara Voss', 'prompts with memory'], 'and one that fails stops nothing');
+    await t.play.refresh();
+    assert.deepEqual(order, Array(4).fill(['fetched for Mara Voss', 'prompts with memory']).flat(), 'and one that fails stops nothing');
+    t.chat.push(typed('I turn to Rook.'));
+    await t.play.beforeGeneration();
+    assert.deepEqual(order.slice(-2), ['fetched for Rook, Mara Voss', 'prompts with memory'], 'the part sees the scene the reply is written in');
     t.setOpen(null);
     await t.play.beforeGeneration();
     await t.play.sync();
-    assert.deepEqual(order.slice(-2), ['prompts cleared', 'prompts cleared'], 'no chapter in play: nothing to get ready');
+    assert.deepEqual(order.slice(-2), ['prompts cleared', 'prompts cleared'], 'no chapter in play: nothing to fetch');
 });
 
 test('a finished chapter is not in play: no scene, no prompts', async () => {
