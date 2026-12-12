@@ -76,6 +76,9 @@ export function rollHtml(tag, { cast = null, streaming = false } = {}) {
     </div>`;
 }
 
+/** A roll's tag as a note tag (NOTE_TAGS in src/speech.js): its box, where the tag stood in the message. */
+export const rollNote = (note, { cast = null, streaming = false } = {}) => rollHtml(note.raw, { cast, streaming });
+
 // ─── By the message box ─────────────────────────────────────────────────────
 
 /** The die button that sits by the message box. `waiting`: a roll is set to ride on the next message. */

@@ -29,6 +29,7 @@
 import { esc } from './html.js';
 import { inlineHtml, KNOWN_TAGS } from './inline.js';
 import { makeNoteReader, attrsOf } from './noteTags.js';
+import { rollNote } from './diceScreens.js';
 
 export const SAY_TAG = 'say';
 export const SAY_NAME = 'name';
@@ -73,7 +74,11 @@ const clean = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, m
  * Keep each part's function in that part's own pure module, and have that
  * module read tags with src/noteTags.js, never by bringing this file in.
  */
-export const NOTE_TAGS = Object.freeze({});
+export const NOTE_TAGS = Object.freeze({
+    // A roll, where it was called or where the player made it (src/dice.js writes the tag, src/dicePlay.js rolls it).
+    check: { single: true, own: true, draw: rollNote },
+    save: { single: true, own: true, draw: rollNote },
+});
 
 const noteReaders = new WeakMap();
 /** The reader for a list of note tags, made once for each list. */

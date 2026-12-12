@@ -20,7 +20,7 @@ const [jack] = library.characters;
 /** A stand-in for SillyTavern's chat and the chapter in play, with the dice wired to them. */
 function setUp({ rules = {}, faces = [10], inPlay = true } = {}) {
     const chat = [];
-    const calls = { stop: 0, carriedOn: 0, refreshed: 0, rewrites: [] };
+    const calls = { stop: 0, carriedOn: 0, told: 0, verdict: '', rewrites: [] };
     let busy = false;
     let hook = null;
     let parts = [];
@@ -28,6 +28,11 @@ function setUp({ rules = {}, faces = [10], inPlay = true } = {}) {
     let face = 0;
     const current = inPlay ? { world: {}, campaign: {}, story: {}, chapter: { id: 'ch_one000001' }, players: [jack], library, marking: 'names', present: [] } : null;
     const st = {
+        /** As src/sillytavern.js does it: every registry prompt, built from the chapter handed over, at once. */
+        applyPrompts(p) {
+            calls.told += 1;
+            calls.verdict = buildPrompts({ world: {}, campaign: {}, story: {}, chapter: {}, ...p }).find(e => e.key === 'dwe-dice-verdict').text;
+        },
         chat: {
             messages: () => chat,
             busy: () => busy,
@@ -40,7 +45,6 @@ function setUp({ rules = {}, faces = [10], inPlay = true } = {}) {
     const play = {
         current: () => (current ? { ...current, ...Object.assign({}, ...parts.map(fn => fn(current))) } : null),
         addPart(fn) { parts.push(fn); },
-        refresh() { calls.refreshed += 1; },
     };
     const dice = makeDicePlay({
         st, play,
@@ -184,16 +188,22 @@ test('which rolls a reply must play out follows what SillyTavern is about to do'
     t.chat.push(says('The gate is watched.'));
     t.fire('GENERATION_STARTED', 'normal', {}, false);
     assert.deepEqual(t.play.current().dice.due, [], 'the message with the roll is not in the chat yet');
-    const refreshed = t.calls.refreshed;
+    assert.equal(t.calls.verdict, '');
+    const told = t.calls.told;
     t.chat.push(sends(`I slip through.\n\n${tag}`));
     t.fire('MESSAGE_SENT', 1);
-    assert.equal(t.calls.refreshed, refreshed + 1, 'the prompts are built again once it is');
+    assert.equal(t.calls.told, told + 1, 'the prompts are written again once it is, at once: SillyTavern builds its prompt next and waits for nobody');
+    assert.match(t.calls.verdict, /Jack, Dexterity \(Stealth\) check against DC 20 \(Hard\): d20 18, \+5, total 23\. SUCCESS/);
     assert.equal(t.play.current().dice.due.length, 1);
     t.chat.push(says('You are through.'));
     t.fire('GENERATION_ENDED');
     assert.deepEqual(t.play.current().dice.due, [], 'answered');
     t.fire('GENERATION_STARTED', 'regenerate', {}, false);
     assert.equal(t.play.current().dice.due.length, 1, 'asked for again: the reply being replaced is left out, and the roll is due once more');
+    assert.match(t.calls.verdict, /total 23\. SUCCESS/);
+    const replacedReply = t.chat.pop();    // SillyTavern takes the old reply out before it builds its prompt
+    assert.equal(t.play.current().dice.due.length, 1, 'and it is still due once the old reply is gone');
+    t.chat.push(replacedReply);
     t.fire('GENERATION_ENDED');
     t.fire('GENERATION_STARTED', 'swipe', {}, false);
     assert.equal(t.play.current().dice.due.length, 1);
@@ -203,6 +213,30 @@ test('which rolls a reply must play out follows what SillyTavern is about to do'
     const off = setUp({ rules: { on: false } });
     off.chat.push(sends(`I slip through.\n\n${tag}`));
     assert.deepEqual(off.play.current().dice.due, [], 'with dice off the narrator is told nothing');
+});
+
+test('a chapter read a moment ago still writes the rolls as they stand now', () => {
+    const t = setUp({ faces: [18] });
+    const tag = t.dice.rollOwn({ who: jack.id, attributeId: 'attr_dex00001', how: '', difficulty: 'medium' });
+    t.chat.push(says('The gate is watched.'));
+    t.fire('GENERATION_STARTED', 'normal', {}, false);
+    const readEarlier = t.play.current();    // read before the message was sent, as another part's refresh may have
+    assert.deepEqual(readEarlier.dice.due, []);
+    t.chat.push(sends(`I slip through.\n\n${tag}`));
+    assert.equal(readEarlier.dice.due.length, 1, 'what is due is read when it is asked for');
+    assert.match(buildPrompts({ ...readEarlier, world: {}, campaign: {}, story: {}, chapter: {} }).find(e => e.key === 'dwe-dice-verdict').text, /Jack, Dexterity check/);
+
+    // Two replies in a row, and the second is asked for again: the first one's roll is due, before and after the second is taken out.
+    const two = setUp({ faces: [9] });
+    two.chat.push(says('One. <check who="Jack" stat="Dexterity"/>'));
+    two.fire('GENERATION_STARTED', 'normal', {}, false);
+    two.fire('MESSAGE_RECEIVED', 0, 'normal');
+    two.fire('GENERATION_ENDED');
+    two.chat.push(says('Two, by a stopped reply.'));
+    two.fire('GENERATION_STARTED', 'regenerate', {}, false);
+    assert.equal(two.play.current().dice.due.length, 1);
+    two.chat.pop();
+    assert.equal(two.play.current().dice.due.length, 1);
 });
 
 test('the prompt registry carries the dice: how to call for a roll, and the rolls to play out', () => {
@@ -241,7 +275,7 @@ test('the Settings buttons change the rules, and only theirs', () => {
     assert.equal(t.dice.act('dice-usual-trivial'), false);
     assert.equal(t.dice.act('dice-more-luck'), false);
     assert.deepEqual(t.dice.view().stats, 2);
-    assert.ok(t.calls.refreshed >= 9, 'the prompts follow each change');
+    assert.ok(t.calls.told >= 9, 'the prompts follow each change');
     assert.equal(setUp({ inPlay: false }).dice.view().stats, null);
     assert.equal(setUp({ inPlay: false }).dice.table(), null);
     assert.equal(setUp({ inPlay: false }).dice.rollOwn({}), null);

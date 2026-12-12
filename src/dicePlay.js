@@ -13,9 +13,10 @@
  *   result in front of the narrator.
  *
  * Nothing about a roll is kept here. Which rolls are still to be played
- * out is read from the chat each time prompts are built (`dueRolls`), so
- * asking for a reply again, another version of it, or a reload all get the
- * same answer.
+ * out is read from the chat at the moment the prompts are written
+ * (`dueRolls`), so asking for a reply again, another version of it, or a
+ * reload all get the same answer, and whoever writes the prompts, and
+ * whenever, writes the rolls as they stand then.
  */
 
 import { normalizeRules, settle, newCalls, readRolls, dueRolls, rollCall, ownRoll, fairInt, difficultyTable, DIFFICULTIES, MIN_DC, MAX_DC, MAX_PROFICIENCY, OFTEN, SAVE, ROLL_TAGS } from './dice.js';
@@ -37,6 +38,7 @@ const ANY_ROLL = new RegExp(`<(?:${ROLL_TAGS.join('|')})\\b`, 'i');
  */
 export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) => setTimeout(fn, ms), log = console }) {
     let about = '';        // what SillyTavern is about to write ('normal', 'continue', …), while it is at it
+    let replaced = -1;     // where in the chat the reply being asked for again stands (it is left out of what is due), or -1
     let from = Infinity;   // how many rolls the message held before the reply being written was begun: later ones are new
     let cutting = false;   // the reply being written was stopped here, at its own call
     let stopped = false;   // … or by the player, who then decides what happens next
@@ -44,7 +46,13 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
     let mine = false;      // the 'continue' about to start was asked for here
     let stopWatching = null;
 
-    const rules = () => normalizeRules(prefs.get());
+    let rulesFrom;         // what the settings held when the rules were last read, and the rules read from it:
+    let rulesRead = null;  // … they are asked for with every piece of a reply, and seldom change
+    const rules = () => {
+        const kept = prefs.get();
+        if (!rulesRead || kept !== rulesFrom) { rulesFrom = kept; rulesRead = normalizeRules(kept); }
+        return rulesRead;
+    };
     const isReply = (m) => !!m && !m.is_user && !m.is_system;
 
     /** The stats and sheets a roll in this chapter is made on. */
@@ -53,20 +61,42 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
         return { find: cast.find, attributes: current.library.attributes, rules: r };
     }
 
-    /** What the prompt entries are built from (src/prompts.js): added to the chapter in play each time it is read. */
+    /** The rolls the reply about to be written must play out, read from the chat as it stands this moment. */
+    function dueNow() {
+        if (!rules().on) return [];
+        const list = st.chat.messages();
+        if (about === 'continue') return dueRolls(list, { type: 'continue' });
+        return dueRolls(replaced >= 0 ? list.slice(0, replaced) : list);
+    }
+
+    /**
+     * What the prompt entries are built from (src/prompts.js), added to
+     * the chapter in play (play.addPart). The rules and the rolls that are
+     * due are read when they are asked for, not when this is: prompts are
+     * written from more than one place, and a chapter read a moment ago
+     * must not write rolls as they stood a moment ago.
+     */
     function part(current) {
-        const r = rules();
         return {
             dice: {
-                rules: r,
                 attributes: (current.library && current.library.attributes) || [],
-                due: r.on ? dueRolls(st.chat.messages(), { type: about || 'normal' }) : [],
-                continuing: about === 'continue',
+                get rules() { return rules(); },
+                get due() { return dueNow(); },
+                get continuing() { return about === 'continue'; },
             },
         };
     }
 
-    const refresh = () => { if (play.current()) play.refresh(); };
+    /**
+     * Writes the prompts again, now, with the dice as they stand. Nothing
+     * is waited for: SillyTavern builds its prompt right after it starts a
+     * reply or takes a message, and does not wait for the chapter to be
+     * read again (play.refresh).
+     */
+    function tell() {
+        const current = play.current();
+        if (current) st.applyPrompts(current.dice ? current : { ...current, ...part(current) });
+    }
 
     /** Resolves true once SillyTavern has finished with the reply, false when it never seemed to. */
     function idle() {
@@ -88,12 +118,13 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
         const list = st.chat.messages();
         const last = list[list.length - 1];
         about = kind;
+        replaced = (kind === 'regenerate' || kind === 'swipe') && isReply(last) ? list.length - 1 : -1;
         from = kind === 'continue' && last ? readRolls(last.mes).length : 0;
         if (!(kind === 'continue' && mine)) row = 0;
         mine = false;
         cutting = false;
         stopped = false;
-        refresh();
+        tell();
     }
 
     /** A reply is being written: once it has made a call, it may not go on. */
@@ -137,12 +168,12 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
     function on(what, ...details) {
         switch (what) {
             case 'GENERATION_STARTED': started(details[0], details[2]); break;
-            case 'MESSAGE_SENT': refresh(); break;    // the message just sent is in the chat now, with the roll that rides on it
+            case 'MESSAGE_SENT': tell(); break;    // the message just sent is in the chat now, with the roll that rides on it
             case 'STREAM_TOKEN_RECEIVED': token(); break;
             case 'GENERATION_STOPPED': if (!cutting) stopped = true; break;
             case 'MESSAGE_RECEIVED': received(details[0], details[1]); break;
-            case 'GENERATION_ENDED': about = ''; break;
-            case 'CHAT_CHANGED': about = ''; from = Infinity; row = 0; mine = false; cutting = false; stopped = false; break;
+            case 'GENERATION_ENDED': about = ''; replaced = -1; break;
+            case 'CHAT_CHANGED': about = ''; replaced = -1; from = Infinity; row = 0; mine = false; cutting = false; stopped = false; break;
             default: break;
         }
     }
@@ -210,7 +241,7 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
             const next = changed(rules(), action);
             if (!next) return false;
             prefs.set(normalizeRules(next));
-            refresh();
+            tell();
             return true;
         },
 

@@ -16,6 +16,8 @@ import { makeChapterView } from './src/chapterView.js';
 import { findDes, readDes } from './src/desImport.js';
 import { makeReplies, pageOf } from './src/replies.js';
 import { makeSettings } from './src/settings.js';
+import { makeDicePlay } from './src/dicePlay.js';
+import { makeDiceTray } from './src/diceTray.js';
 import { makeSetupHelp } from './src/setupHelp.js';
 import { makeAccent } from './src/accent.js';
 import { makeDButton } from './src/dButton.js';
@@ -167,7 +169,8 @@ jQuery(() => {
         if (ref) app.go({ level: 'chapter', ...ref });
     });
     const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome() });
-    const chapter = makeChapterView({ st, play, look: lookHome() });
+    const dice = makeDicePlay({ st, play, prefs: settingsPart('dice') });
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [makeDiceTray({ dice })] });
     let replies = null;
     let setup = null;
     try {
@@ -187,12 +190,13 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton }), openChat,
+        settings: makeSettings({ replies, setup, accent, dButton, dice }), openChat,
     });
     const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });
     st.onLoreEntriesLoaded((lists) => loreFeed.fill(lists));
     addMenuEntry(() => app.open());
     dButton.mount();
+    dice.start();    // before the first chapter is read, so the dice are part of it
     st.onChatChanged(() => play.sync());
     st.onGenerationStarted(() => play.beforeGeneration());
     play.sync();

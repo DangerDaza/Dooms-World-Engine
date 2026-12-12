@@ -152,7 +152,8 @@ export function makeDiceTray({ dice }) {
          */
         outgoing(text) {
             const pick = waiting.get(chapterId);
-            if (!tray || !pick || !String(text ?? '').trim()) return text;
+            const words = String(text ?? '').trim();
+            if (!tray || !pick || !words || words.startsWith('/')) return text;    // a slash command is SillyTavern's, not a message
             const tag = dice.rollOwn(pick);
             if (!tag) return text;
             flown = { chapterId, pick };
