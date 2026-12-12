@@ -73,7 +73,7 @@ test('prompt viewer: a reply\'s prompt keeps to its shares, and the viewer shows
         assert.equal(await page.textContent('#dwe-root .dwe-title'), 'Prompt viewer');
         assert.match(await page.textContent('.dwe-pv-when'), /The deal\s*Night City › Escrow › Jack.*for a new reply\./s);
         assert.match(await page.textContent('.dwe-pv-sizes'), /^\d+ tokens added by Dooms World Engine · room for 2,000 · the whole prompt was about \d+$/);
-        assert.deepEqual(await sections(page), ['rules', 'setting']);
+        assert.deepEqual(await sections(page), ['rules', 'setting', 'trackers']);    // 'trackers': what Jack carries (nothing yet) is told too
         assert.match(await useOf(page, 'rules'), /Always sent whole\./);
         const used = Number((await useOf(page, 'setting')).match(/^(\d+) tokens of the 200 it may take \(10% of the context\)\.$/)[1]);
         assert.ok(used > 150 && used <= 200, `the setting used ${used} of its 200`);
@@ -153,8 +153,8 @@ test('space limits: a share changed in Settings is in force at once, and switche
         await page.waitForFunction((whole) => window.prompts['dwe-narrator'].text.includes(whole), LONG);
         assert.equal(await page.evaluate(() => window.settings.doomsWorldEngine.limits.shares.setting), 40);
         assert.equal(await page.inputValue(box), '40');
-        assert.match(await page.textContent('.dwe-limits .dwe-setting-status'), /up to 80%, so at least 20%/);
-        assert.match(await page.textContent('.dwe-limits .dwe-error'), /These shares add up to 80% of the context\./);
+        assert.match(await page.textContent('.dwe-limits .dwe-setting-status'), /up to 85%, so at least 15%/);
+        assert.match(await page.textContent('.dwe-limits .dwe-error'), /These shares add up to 85% of the context\./);
         assert.match(await narrator(), /Rain, neon and debt\./, 'with room for it, the world\'s description is back');
 
         // the steppers, and back to the start
@@ -202,7 +202,7 @@ test('prompt viewer: the last prompt is still there after the page was loaded ag
         await page.click('.dwe-limits [data-action="go"]:has-text("Open the prompt viewer")');
         await page.waitForSelector('.dwe-pv .dwe-pv-top');
         assert.match(await page.textContent('.dwe-pv-when'), /The deal\s*Night City › Escrow › Jack/);
-        assert.deepEqual(await sections(page), ['rules', 'setting']);
+        assert.deepEqual(await sections(page), ['rules', 'setting', 'trackers']);    // 'trackers': what Jack carries (nothing yet) is told too
         assert.deepEqual(t.errors, []);
     } finally { await t.close(); }
 });
