@@ -192,7 +192,8 @@ See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].
 
 See [[What you bring and what DWE does]].
 
-- **Where the line is drawn.** Ten things are the player's: SillyTavern, a model and preset, the extension, a browser, a player character, their world and story, their pictures and lorebooks, the phone's server part, their own way in from outside, and DES if they want to copy from it. Claude drew that list from the code; Dazia has not gone through it.
+- **Where the line is drawn.** Eleven things are the player's: SillyTavern, a model and preset, the extension, a browser, a player character, their world and story, their lorebooks, their pictures and other extras, the phone's server part, their own way in from outside, and DES if they want to copy from it. Claude drew that list from the code. Dazia has confirmed one line of it, the lorebooks, and has not gone through the rest.
+- **Lorebooks are marked as needed, with what happens without one.** Dazia said they are the player's. Whether DWE should refuse to start a chapter that has no lorebook was not said, and it does not.
 - **"Cover everything outside of that" is read as a promise.** Whatever is not on the player's list is DWE's to do, and what DWE does not do yet is listed as work still owed, not handed to the player.
 - **How players get the extension is not decided.** The repository is private, so nobody else can install it yet.
 - **The page lives only in this vault.** A copy to hand to players outside the vault was not made.

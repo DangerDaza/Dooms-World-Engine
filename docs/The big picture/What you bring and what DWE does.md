@@ -33,10 +33,11 @@ It has three parts:
 | 4 | A browser to play in | Yes |
 | 5 | One player character in the Workshop | Yes, to start a chapter |
 | 6 | Your world and your story | Yes. A name is enough to begin |
-| 7 | Pictures, lorebooks, more characters, stats | No. Play works without them, and looks and remembers better with them |
-| 8 | The server part for a locking phone | Only if you play on a phone |
-| 9 | A way to reach SillyTavern from outside your home | Only if you play away from that computer |
-| 10 | DES | No. Only to copy characters over from it |
+| 7 | Your lorebooks: the lore of your world | Yes. They are yours to write or bring. DWE writes none |
+| 8 | Pictures, more characters, stats | No. Play works without them, and looks better with them |
+| 9 | The server part for a locking phone | Only if you play on a phone |
+| 10 | A way to reach SillyTavern from outside your home | Only if you play away from that computer |
+| 11 | DES | No. Only to copy characters over from it |
 
 That is all of it. If something that is not on this list turns out to be needed, that is a fault in DWE or in this page, not in you.
 
@@ -94,16 +95,26 @@ DWE holds the structure. What goes in it is yours:
 
 And the choices are yours: when a chapter is finished, whether a quest the narrator points out is taken, and a chapter's one-line summary if you want one. See [[World, Campaign, Story, Chapter]].
 
-### 7. Pictures, lorebooks, more characters, stats
+### 7. Your lorebooks
+
+The lore of your world is yours to bring. DWE keeps lorebooks, attaches them and gets them to the narrator. It does not write them.
+
+- **Write them or bring them.** Write a book on the [[Lorebooks tab]], entry by entry, with the keywords that should call each entry up. Or copy the World Info books you already have in SillyTavern with [[Import from SillyTavern]]; books made in DES's Lore Library are those too.
+- **Attach them.** A book does nothing until it is ticked on a world, a campaign, a story or a character. A world's books are shared by every campaign in it, a campaign's and a story's come on top, and a character's go with them into any chapter they play. See [[Lorebook layers]].
+- **Keep them true.** When the story changes your world, the book is yours to change. Canon memory, when it lands, will write down what happens in play. It will not write your world for you. See [[Coming next]].
+- **Without one** a chapter still starts and plays. The narrator then knows only what the descriptions of the world, the campaign and the story say, plus what is in the chat.
+
+What DWE does with a book once it is attached is in part two.
+
+### 8. Pictures, more characters, stats
 
 All optional. All yours to supply.
 
 - **Pictures.** DWE draws worlds and campaign symbols itself, and makes no pictures of people. A character's portrait and mood pictures are yours to add. Any size will do: DWE makes a large portrait smaller. See [[Workshop]].
 - **Other characters.** The narrator can voice anyone. The ones you add to the Workshop get a face and colours in [[Cast Chat]], and a [[Personality tab|personality and quotes]] that keep them in voice.
-- **Lorebooks.** Write them on the [[Lorebooks tab]], or copy your SillyTavern World Info over with [[Import from SillyTavern]]. Then tick them on a world, a campaign, a story or a character. See [[Lorebook layers]].
 - **Stats.** If you want the dice to tell characters apart, give them scores on their Stats tab. Without them everyone rolls from the same starting score. See [[Stats]].
 
-### 8. The server part for a locking phone
+### 9. The server part for a locking phone
 
 Only if you play on a phone and want a reply to carry on while the screen is locked.
 
@@ -111,14 +122,14 @@ Only if you play on a phone and want a reply to carry on while the screen is loc
 - **Why this one is yours:** SillyTavern, on purpose, only lets someone sitting at that computer add a server part. No page can do it for you, and DWE does not try.
 - **Without it** everything else works. A reply is simply lost if the phone locks while it is being written, as it always was in SillyTavern. See [[Replies when the phone locks]].
 
-### 9. Reaching SillyTavern from somewhere else
+### 10. Reaching SillyTavern from somewhere else
 
 Only if you play away from the computer SillyTavern runs on.
 
 - **A tunnel, a VPN or your home network is yours to set up and to keep safe.** DWE adds no remote access and no sign-in of its own. SillyTavern's own protections (its whitelist, its password, its accounts) are yours to switch on.
 - **An https address has one more use.** Browsers let a page keep the screen awake only on an https address, or on the device SillyTavern itself runs on. See [[Screen awake]].
 
-### 10. DES
+### 11. DES
 
 Not needed. It matters only for [[Import from DES]], which copies Workshop characters over once and needs DES and DWE installed in the same SillyTavern. The two side by side are untried.
 
@@ -160,7 +171,7 @@ None of this needs anything from you.
 - the world, the campaign, the story, and who is playing;
 - the personality and quotes of each character who is in the scene;
 - the open quests, what your characters carry, the scene as it stands, and the dice rules and results;
-- the lorebook entries that matter, by handing them to SillyTavern's own lorebook engine.
+- the entries that matter from the lorebooks you attached, by handing them to SillyTavern's own lorebook engine. See [[How lore reaches a reply]].
 
 It keeps all of that within its share of the prompt, so the chat is never crowded out, and the [[Prompt viewer]] shows exactly what was added and what was left out. See [[Prompt registry]] and [[Space limits]].
 
@@ -209,6 +220,13 @@ The full lists are on [[Known gaps]] and [[Not tried for real yet]].
 > "We need to make a list of expectations that we expect the user to do. Like things that they need to bring to the system to make it work. And then we need to cover everything outside of that."
 
 Asked who the user is, Dazia said a player setting up their own SillyTavern, and asked for the list to be written down and kept in this vault.
+
+The first version of the list had lorebooks among the optional extras. When it was read back, Dazia put that right the same day:
+
+> [!quote] Dazia, 12 Dec 2026
+> "Lore books are also on the player"
+
+So lorebooks have a line of their own in part one.
 
 So this page draws the line. Part one is everything asked of a player, and it is meant to stay short. Everything on the other side of the line is DWE's to do. Where DWE does not do it yet, part three says so, and that list is work to be done, not something to hand to the player.
 

@@ -225,8 +225,9 @@ Open it with the D at the edge of the screen, or from the Extensions menu
 (the magic wand): **Dooms World Engine**.
 
 What you need to bring for it to work (SillyTavern 1.13.2 or newer, a
-model connected in it, a player character), and everything Dooms World
-Engine then does by itself, is one page of the vault:
+model connected in it, a player character, your own lorebooks), and
+everything Dooms World Engine then does by itself, is one page of the
+vault:
 `docs/The big picture/What you bring and what DWE does.md`.
 
 ## Replies that keep going when the phone locks
