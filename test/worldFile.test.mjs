@@ -102,7 +102,7 @@ test('who goes with a world: a character leaves with its versions for this world
     const c = { ...person('char_vers000001', 'Vessa'), versions: [{ campaign: 'c_aaaa000001', world: 'w_aaaa000001', description: 'here' }, { campaign: 'c_other00001', world: 'w_other00001', description: 'elsewhere' }, 'junk'] };
     assert.deepEqual(forWorld(c, w).versions, [{ campaign: 'c_aaaa000001', world: 'w_aaaa000001', description: 'here' }]);
     assert.equal(c.versions.length, 3, 'the character itself is not changed');
-    const plain = person('char_plain00001', 'Plain');
+    const plain = { id: 'char_plain00001', name: 'Plain' };    // a record from before characters had versions
     assert.equal(forWorld(plain, w), plain, 'a character without versions goes as it is');
 });
 
@@ -334,10 +334,12 @@ test('a character from a file and the one here: mine stays unless the file\'s wa
     assert.deepEqual(campaigns(beside), ['c_aaaa000001:my Bloodwine', 'c_other00001:elsewhere', 'c_copy000001:their Bloodwine', 'c_copy000002:their second campaign'], 'a copy\'s versions are for the copy\'s campaigns');
     assert.deepEqual(beside.versions.slice(2).map(v => v.world), ['w_copy000001', 'w_copy000001']);
 
-    const plainMine = person('char_mara000001', 'Mara', { description: 'mine' });
-    const plainTheirs = person('char_mara000001', 'Mara', { description: 'theirs' });
+    // records from before characters had versions
+    const plainMine = { id: 'char_mara000001', name: 'Mara', description: 'mine' };
+    const plainTheirs = { id: 'char_mara000001', name: 'Mara', description: 'theirs' };
     assert.equal(mergeCharacter(plainMine, plainTheirs, 'mine'), plainMine);
-    assert.equal('versions' in mergeCharacter(plainMine, plainTheirs, 'theirs'), false, 'characters without versions gain no empty list');
+    assert.deepEqual(mergeCharacter(plainMine, plainTheirs, 'theirs'), plainTheirs, 'characters without versions gain no empty list');
+    assert.deepEqual(mergeCharacter(null, plainTheirs), plainTheirs);
     assert.deepEqual(mergeCharacter(plainMine, theirs, 'mine').versions.length, 2, 'mine had none: it gains the file\'s');
 });
 
@@ -508,10 +510,10 @@ test('plan: an incoming character\'s sheet is moved onto the stat list that is h
     assert.deepEqual(plan.characters.added[0].stats, { scores: { attr_charm00001: 13, attr_might00001: 15 }, skills: ['sk_haul0000001'], saves: ['attr_might00001'] });
 });
 
-test('plan: a version the file has for a campaign mine has none for is added, whatever was chosen, and counts as nothing replaced', () => {
-    // `normalizeCharacter` keeps versions once characters have them; until then the merge is checked on its own above.
-    const probe = normalizeCharacter({ ...person('char_mara000001', 'Mara'), versions: [{ campaign: 'c_aaaa000001', world: 'w_aaaa000001' }] });
-    if (!Array.isArray(probe.versions)) return;
+/** Characters keep `versions` once the per-campaign versions work is in; until then the merge is checked on its own above. */
+const hasVersions = Array.isArray(normalizeCharacter({ id: 'char_probe00001', versions: [] }).versions);
+
+test('plan: a version the file has for a campaign mine has none for is added, whatever was chosen, and counts as nothing replaced', { skip: !hasVersions && 'characters have no versions yet' }, () => {
     const mine = normalizeCharacter({ ...person('char_mara000001', 'Mara', { description: 'same' }), versions: [] });
     const theirs = normalizeCharacter({ ...person('char_mara000001', 'Mara', { description: 'same' }), versions: [{ campaign: 'c_aaaa000001', world: 'w_aaaa000001', description: 'In Bloodwine.' }] });
     const plan = planImport(foundEld({ characters: [theirs] }), emptyHere({ library: libraryOf(mine) }), {});

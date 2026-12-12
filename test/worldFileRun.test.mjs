@@ -13,7 +13,7 @@ import { lookHere, runImport } from '../src/worldFileImport.js';
 import { inspectFile, planImport, lineOf, FILE_MARK, COPY_MARK, chaptersOf } from '../src/worldFile.js';
 import { fileNameOf } from '../src/store.js';
 import { makeLorebookStore } from '../src/lorebookStore.js';
-import { LIBRARY_FILE, findCharacter, updateCharacter } from '../src/library.js';
+import { LIBRARY_FILE, findCharacter, updateCharacter, normalizeCharacter } from '../src/library.js';
 import { bookFileName, updateBook } from '../src/lorebooks.js';
 import { setCampaign, locateChapter } from '../src/model.js';
 import { refOfMetadata } from '../src/chapters.js';
@@ -437,4 +437,68 @@ test('import: what is here is read before anything is planned, and a world the l
     const there = await lookHere(found, lost);
     assert.equal(there.worldHere && there.worldHere.id, t.world.id, 'its file is here, so it is here');
     assert.equal(planImport(found, there, {}, { random: counter(5) }).mode, 'copy', 'and so it is not written over');
+});
+
+// ─── A character's versions for campaigns ──────────────────────────────────
+
+/** Characters keep `versions` once the per-campaign versions work is in; until then these have nothing to run on. */
+const hasVersions = Array.isArray(normalizeCharacter({ id: 'char_probe00001', versions: [] }).versions);
+const needsVersions = { skip: !hasVersions && 'characters have no versions yet' };
+
+test('versions: a character goes with the world its version ties it to, taking that world\'s versions only; a copy gets them for its own campaigns', needsVersions, async () => {
+    const a = home();
+    const t = await nightCity(a);
+    let lib = await a.characters.load();
+    lib = updateCharacter(lib, t.rook, { versions: [
+        { campaign: t.campaign.id, world: t.world.id, description: 'In Escrow, Rook is a snitch.', createdAt: 1, updatedAt: 1 },
+        { campaign: 'c_elsewhere001', world: 'w_elsewhere001', description: 'Somewhere else entirely.', createdAt: 1, updatedAt: 1 },
+    ] }, 70);
+    await a.characters.save(lib);
+
+    const look = await lookAtWorld(t.world.id, a, { log: quiet });
+    assert.deepEqual(look.cast.map(x => [x.character.name, x.why]), [['Jack', 'plays'], ['Mara', 'named'], ['Rook', 'tied']]);
+    const file = await buildFile(look, { who: 'tied' }, a, { now: 1000, log: quiet });
+    const text = await file.blob.text();
+    assert.equal(text.includes('In Escrow, Rook is a snitch.'), true);
+    assert.equal(text.includes('Somewhere else entirely.'), false, 'a version for another world stays home');
+
+    // into an empty home
+    const b = home();
+    await bringIn(file.blob, b);
+    const rook = findCharacter(await b.characters.load(), t.rook);
+    assert.deepEqual(rook.versions.map(v => [v.campaign, v.world, v.description]), [[t.campaign.id, t.world.id, 'In Escrow, Rook is a snitch.']]);
+
+    // the same file again: the copy's campaign gets its own version, and the one that was here is as it was
+    const before = JSON.stringify(rook.versions[0]);
+    const { plan, result } = await bringIn(file.blob, b);
+    assert.equal(plan.mode, 'copy');
+    assert.deepEqual([plan.characters.gained, plan.characters.differ.length, plan.characters.same], [1, 0, 2]);
+    const again = findCharacter(await b.characters.load(), t.rook);
+    assert.deepEqual(again.versions.map(v => [v.campaign, v.world]), [[t.campaign.id, t.world.id], [result.world.campaigns[0].id, result.world.id]]);
+    assert.equal(JSON.stringify(again.versions[0]), before);
+    assert.equal(again.versions[1].description, 'In Escrow, Rook is a snitch.');
+    assert.equal(again.description, rook.description, 'nothing else about the character changed');
+});
+
+test('versions: my version for a campaign stays mine unless the file\'s is chosen, and my versions for other worlds stay either way', needsVersions, async () => {
+    const a = home();
+    const t = await nightCity(a);
+    await a.characters.save(updateCharacter(await a.characters.load(), t.rook, { versions: [{ campaign: t.campaign.id, world: t.world.id, description: 'The file\'s Rook.', createdAt: 1, updatedAt: 1 }] }, 70));
+    const look = await lookAtWorld(t.world.id, a, { log: quiet });
+    const file = await buildFile(look, { who: 'tied' }, a, { now: 1000, log: quiet });
+
+    const b = home();
+    await bringIn(file.blob, b);
+    await b.characters.save(updateCharacter(await b.characters.load(), t.rook, { versions: [
+        { campaign: t.campaign.id, world: t.world.id, description: 'My Rook.', createdAt: 1, updatedAt: 2 },
+        { campaign: 'c_elsewhere001', world: 'w_elsewhere001', description: 'Mine, elsewhere.', createdAt: 1, updatedAt: 2 },
+    ] }, 80));
+
+    const kept = await bringIn(file.blob, b, { world: 'replace' });
+    assert.deepEqual(kept.plan.characters.differ.map(c => c.id), [t.rook]);
+    assert.equal(kept.plan.library, null, 'kept as mine: nothing is written');
+    const taken = await bringIn(file.blob, b, { world: 'replace', characters: 'theirs' });
+    assert.deepEqual(taken.plan.characters.changed.map(c => c.id), [t.rook]);
+    const rook = findCharacter(await b.characters.load(), t.rook);
+    assert.deepEqual(rook.versions.map(v => [v.campaign, v.description]).sort(), [[t.campaign.id, 'The file\'s Rook.'], ['c_elsewhere001', 'Mine, elsewhere.']].sort());
 });
