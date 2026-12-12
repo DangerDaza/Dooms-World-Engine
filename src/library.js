@@ -10,12 +10,12 @@
 import { normalizeVoice } from './voices.js';
 import { normalizeAttributes, normalizeSheet, pruneSheet } from './stats.js';
 import { bookIds } from './model.js';
+import { normalizePersonality, quotesOfRecord } from './personality.js';
 
 export const KINDS = Object.freeze(['player', 'npc']);
 export const LIBRARY_FILE = 'dwe-characters.json';
 export const MAX_DESCRIPTION = 8000;
 export const MAX_APPEARANCE = 2000;
-export const MAX_DIALOGUE = 3000;
 export const MAX_ALIASES = 12;
 
 /**
@@ -126,7 +126,8 @@ export function normalizeCharacter(raw) {
         pronouns: text(raw.pronouns, 40),
         description: longText(raw.description, MAX_DESCRIPTION),    // who they are: what the AI is told
         appearance: longText(raw.appearance, MAX_APPEARANCE),      // how they look, for pictures of them
-        dialogue: longText(raw.dialogue, MAX_DIALOGUE),            // example lines of how they speak
+        personality: normalizePersonality(raw.personality),         // how they are, in short: told to the narrator while they are in the scene
+        quotes: quotesOfRecord(raw),                                // things they would say (an older record's example lines, `dialogue`, are read as these)
         color: COLOR.test(raw.color || '') ? raw.color.toLowerCase() : '',
         bubble: normalizeBubble(raw.bubble),
         portrait: PORTRAIT.test(raw.portrait || '') ? raw.portrait : '',
