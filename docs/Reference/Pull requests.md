@@ -30,6 +30,7 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | 14 | 12 Dec 2026 | The D button leads to Worlds from any screen, and every button was checked to land where it says. | [[Getting around]], [[D button]] |
 | 15 | 12 Dec 2026 | A Personality tab on every character, told to the narrator while they are in the scene. One list of who is in the scene. | [[Personality tab]], [[Who is in the scene]] |
 | 16 | 12 Dec 2026 | Groundwork for the parts that play inside a chapter (items, quests, dice, Cast View). No change for a player yet. | [[Parts inside a chapter]] |
+| 17 | 12 Dec 2026 | A character can have a version for each campaign, as in DES: its own picture, mood pictures, description, appearance, personality, quotes and voice. Having one is what puts a character in a campaign and its world. The import from DES brings DES's versions over. | [[Campaign versions]], [[Character library]], [[Import from DES]] |
 | 18 | 12 Dec 2026 | This vault: a page for every part of DWE, and the check in the tests that keeps it current. | [[Keeping this vault current]], [[How to use this vault]] |
 | 19 | 12 Dec 2026 | The Workshop's characters as picture tiles, with a find box and a choice of with or without a picture. | [[Workshop]] |
 | 20 | 12 Dec 2026 | How chats open: a Settings choice for chats to come up straight in Cast Chat (chapters, or every chat). An ordinary SillyTavern chat shown in Cast Chat as it is, and a D button line for it. | [[How chats open]], [[Ordinary chats in Cast Chat]], [[D button]], [[Settings]] |
@@ -39,11 +40,12 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | 24 | 12 Dec 2026 | Quests, written fresh: kept on the story, shown on its screen and beside the chat, pointed out by the narrator and decided by you, with Cut to it to skip ahead to one. | [[Quests]], [[Parts inside a chapter]], [[Prompt registry]] |
 | 25 | 12 Dec 2026 | Items, the inventory written fresh: a pack for each player character and a stash for the party, kept for the whole campaign, told to the narrator and kept up to date by it, with a panel beside the chat. | [[Items]], [[Parts inside a chapter]], [[Prompt registry]], [[Settings]] |
 | 26 | 12 Dec 2026 | Dice: checks and saving throws on the Workshop's stats. A die button by the message box, rolls the narrator calls for made on the spot, each roll kept in its own message, and a Dice section in Settings. | [[Dice]], [[How a roll is kept]], [[Settings]], [[Stats]] |
+| 27 | 12 Dec 2026 | The Workshop's picture tiles narrowed by world and by campaign: a Where choice that reads each character's campaign versions. | [[Workshop]], [[Campaign versions]] |
 | 28 | 12 Dec 2026 | The prompt viewer: a screen that shows what DWE added to the last prompt, piece by piece, and what was cut short or left out. Space limits: each kind of text keeps to a share of the room in a prompt, set in Settings, so the chat is never crowded out. | [[Prompt viewer]], [[Space limits]], [[Settings]], [[Prompt registry]], [[How lore reaches a reply]] |
 | 29 | 12 Dec 2026 | The Cast View, written fresh: the scene and a card for everyone in it, beside the chat, with a scene tracker behind it that the narrator keeps in a short hidden block at the end of each reply (time, date, weather, place, and each character's mood, action, outfit and thoughts). It now keeps the one list of who is in the scene. | [[Cast View]], [[Scene tracker]], [[Who is in the scene]], [[Settings]] |
 | 30 | 12 Dec 2026 | A test that plays a chapter with items inside a real SillyTavern and reads what the narrator was sent: the list of what is carried, a reply's tag filling the pack, a reply asked for again or deleted giving its items back, and nothing sent when items are switched off. | [[Items]], [[Tests]] |
 
-The numbers are in the order the pull requests were opened, which is not always the order they merged: 15 merged a few minutes after 16, and 21 after 22. Numbers 17 and 27 are not on main yet. See [[Coming next]].
+The numbers are in the order the pull requests were opened, which is not always the order they merged: 15 merged a few minutes after 16, 21 after 22, 26 after 30, 17 after 26, and 27 after 17, which it is built on.
 
 ## Before the pull requests
 

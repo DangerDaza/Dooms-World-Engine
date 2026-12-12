@@ -39,6 +39,7 @@ This page is the list of what has only been tried in the workshop. When somethin
 
 - The picture tiles with a real library of hundreds of characters and their real portraits, on a real phone. They were measured with 428 made-up characters on a test page slowed down fourfold.
 - The find box with a phone's on-screen keyboard.
+- The Where choice with your real worlds and campaigns. Your characters were copied over by hand and may have no campaign versions yet, so every campaign may say nobody is in it until versions are made or brought over with [[Import from DES]].
 
 **[[Chapter view]] and [[Cast Chat]]**
 
@@ -80,6 +81,12 @@ This page is the list of what has only been tried in the workshop. When somethin
 **[[Personality tab]]**
 
 - Whether a real model keeps a character in voice with five quotes placed four messages from the end. Those numbers are first guesses.
+
+**[[Campaign versions]]**
+
+- Making, switching and removing a version with a finger on a real phone.
+- A real chapter played with a campaign's version, with a real model.
+- Bringing DES's campaign versions over from a real DES library. It is not known whether the characters already copied had versions in DES.
 
 **[[Dice]]**
 

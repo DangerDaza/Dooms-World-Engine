@@ -61,11 +61,15 @@ export const FROM_SHOTS = Object.freeze({
     'workshop-list-desktop': 'characters-desktop',
     'workshop-list-phone': 'characters-phone',
     'workshop-find-desktop': 'characters-find-desktop',
+    'workshop-where-desktop': 'characters-where-desktop',
     'workshop-identity-desktop': 'character-desktop',
     'workshop-personality-desktop': 'character-personality-desktop',
     'workshop-expressions-desktop': 'character-moods-desktop',
     'workshop-voice-desktop': 'character-voice-desktop',
     'workshop-stats-desktop': 'character-stats-desktop',
+    'campaign-versions-desktop': 'character-version-desktop',
+    'campaign-versions-new-desktop': 'character-version-new-desktop',
+    'campaign-versions-phone': 'character-version-phone',
     'import-from-des-desktop': 'import-des-desktop',
     'lorebooks-desktop': 'lore-entry-desktop',
     'lorebooks-attach-desktop': 'lore-attach-desktop',
@@ -85,7 +89,7 @@ export const FROM_SHOTS = Object.freeze({
 });
 
 /** The pictures taken with a fuller library (shots.mjs --crowd), so the Workshop's tiles show as they do with a real one, and how many are added. */
-export const CROWDED = Object.freeze(['workshop-list-desktop', 'workshop-list-phone', 'workshop-find-desktop']);
+export const CROWDED = Object.freeze(['workshop-list-desktop', 'workshop-list-phone', 'workshop-find-desktop', 'workshop-where-desktop']);
 const CROWD = 60;
 
 /** The two taken here, over the stand-in page: the D button's menu, and the screen it leads to from an ordinary chat. */

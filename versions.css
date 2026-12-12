@@ -1,0 +1,43 @@
+/* The versions strip on a character's page: Base and a tile for each
+   campaign's version (src/versionScreens.js). Every rule starts with
+   .dwe-vstrip, because this sheet is brought in before style.css's own
+   rules and loses ties. (Not .dwe-versions: that is the chapter view's
+   count of a reply's versions.) No colour is named here: each is a
+   --dwe-… variable from theme.css. */
+
+.dwe-vstrip { margin: 0 0 18px; }
+
+/* The tiles sit in one row that scrolls sideways inside itself when there
+   are many; the page never scrolls sideways. */
+.dwe-vstrip .dwe-vstrip-row { display: flex; gap: 8px; margin: 0 -4px; padding: 4px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--dwe-scroll) transparent; -webkit-overflow-scrolling: touch; }
+
+.dwe-vstrip .dwe-vtile { flex: none; display: flex; align-items: center; gap: 10px; min-height: 56px; max-width: 240px; padding: 6px 14px 6px 6px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); color: var(--dwe-muted); font: inherit; text-align: left; cursor: pointer; }
+.dwe-vstrip button.dwe-vtile:hover, .dwe-vstrip button.dwe-vtile:focus-visible { background: var(--dwe-raised); color: var(--dwe-text); }
+.dwe-vstrip .dwe-vtile-here { background: var(--dwe-raised); border-color: var(--dwe-accent); box-shadow: 0 0 0 3px var(--dwe-accent-soft); color: var(--dwe-text); cursor: default; }
+
+.dwe-vstrip .dwe-vtile-pic { flex: none; width: 42px; height: 42px; object-fit: cover; object-position: top; border-radius: 9px; border: 2px solid var(--dwe-char, var(--dwe-line-strong)); background: var(--dwe-field); }
+.dwe-vstrip .dwe-vtile-empty { display: inline-flex; align-items: center; justify-content: center; font-weight: 600; color: var(--dwe-char, var(--dwe-muted)); }
+
+.dwe-vstrip .dwe-vtile-text { display: grid; min-width: 0; line-height: 1.25; }
+.dwe-vstrip .dwe-vtile-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.dwe-vstrip .dwe-vtile-where { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dwe-muted); font-size: 0.85em; }
+
+/* The tile that makes a version: quieter than the ones that are versions. */
+.dwe-vstrip .dwe-vtile-add { background: none; border-style: dashed; border-color: var(--dwe-line-strong); padding-left: 10px; }
+.dwe-vstrip .dwe-vtile-plus { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--dwe-raised); color: var(--dwe-accent); font-size: 1.25em; font-weight: 600; line-height: 1; }
+
+.dwe-vstrip .dwe-vstrip-form { display: grid; gap: 12px; margin: 10px 0 0; padding: 14px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-vstrip .dwe-vstrip-form .dwe-item-meta { margin: 0; }
+.dwe-vstrip .dwe-vstrip-form select.dwe-input { min-width: 0; width: 100%; }    /* a long campaign name must not push the page wider than a phone */
+
+.dwe-vstrip .dwe-vstrip-note { margin: 10px 0 0; color: var(--dwe-muted); font-size: 0.9em; }
+.dwe-vstrip .dwe-vstrip-tools { margin: 8px 0 0; }
+
+/* The import from DES: which campaign here each DES campaign's versions go to. */
+.dwe-vimport { margin: 0 0 16px; }
+.dwe-vimport .dwe-import-links { display: grid; gap: 12px; max-width: 520px; margin: 12px 0 0; padding: 0; list-style: none; }
+.dwe-vimport select.dwe-input { min-width: 0; width: 100%; }
+
+@media (max-width: 640px) {
+    .dwe-vstrip .dwe-vtile { max-width: 200px; }
+}

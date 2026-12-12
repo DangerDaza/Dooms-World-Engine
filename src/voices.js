@@ -56,12 +56,13 @@ export function voiceName(voice) {
     return voice.label || (voice.source === 'cloned' ? 'Cloned voice' : 'Designed voice');
 }
 
-/** The voices made elsewhere that any character in the library uses, once each. */
+/** The voices made elsewhere that any character in the library uses, in any of their versions, once each. */
 export function customVoicesOf(library) {
     const seen = new Map();
     for (const c of library ? library.characters : []) {
-        const v = c.voice;
-        if (v && v.source !== 'stock' && !seen.has(voiceKey(v))) seen.set(voiceKey(v), { source: v.source, id: v.id, label: v.label, provider: v.provider });
+        for (const { voice: v } of [c, ...(c.versions || [])]) {
+            if (v && v.source !== 'stock' && !seen.has(voiceKey(v))) seen.set(voiceKey(v), { source: v.source, id: v.id, label: v.label, provider: v.provider });
+        }
     }
     return [...seen.values()];
 }

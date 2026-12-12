@@ -95,6 +95,8 @@ See [[Cast Chat]] and [[Speaker marks]].
 - **How the picture tiles look:** upright tiles with a thin line in the character's colour under the picture, player characters first, and a wider screen on a desk.
 - **The find box,** which was not asked for, and **"with a picture" as a choice of who is shown,** not as an order.
 - **The buttons at the top of the tiles,** with Stat list and Import from DES as quiet words.
+- **"Sort by world" and "sort by campaign" as one Where choice that narrows the tiles,** with how many characters are in each place, not as a new order or as headings.
+- **With a campaign chosen, a tile shows that campaign's picture and opens that version;** with a world chosen it shows Base. "No campaign yet" means no version at all.
 
 ## Cast View and the scene tracker
 
@@ -119,6 +121,18 @@ See [[Personality tab]] and [[Who is in the scene]].
 - **At most eight characters get a note.** Who is in the scene now comes from the [[Scene tracker]]; six messages are read back only when a reply has no block.
 - **A character keeps at most 40 quotes.**
 - **The Identity tab's "How they speak" box is gone.** Its lines became the character's first quotes.
+
+## Campaign versions
+
+See [[Campaign versions]].
+
+- **Mood pictures are a version's own.** DES shared them between a character's versions. Asked on 12 Dec 2026, not answered.
+- **Player characters can have versions too,** like NPCs.
+- **Personality and quotes are a version's own.**
+- **Name, also known as, pronouns, colours and stats are shared** by every version of a character.
+- **A version is a whole copy.** A later change to Base does not reach it.
+- **The import from DES asks which campaign here each DES campaign is,** and suggests one only when the names match.
+- **A character keeps at most 40 versions.**
 
 ## Dice
 
