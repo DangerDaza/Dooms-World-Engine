@@ -1,6 +1,7 @@
 /**
- * The one thing the Workshop's front screen changes on the page without a
- * redraw: which tiles the find box leaves.
+ * The two things the Workshop's front screen changes on the page without a
+ * redraw: which tiles the find box leaves, and the "where" choice in the
+ * bar, which is put in once the campaigns have been read.
  *
  * A redraw would build every tile again, fetch its picture again, and on a
  * phone drop the keyboard from under the person typing. So the tiles stay
@@ -41,4 +42,20 @@ export function narrowRoster(root, find) {
     }
     const none = root.querySelector('.dwe-roster-none');
     if (none) none.hidden = shownInAll > 0 || !(finding || none.dataset.choosing === 'true');
+}
+
+/**
+ * Puts fresh markup into one named part of the bar (`data-roster-part`)
+ * and leaves the rest of the screen as it is. Left alone while the person
+ * is using that part, and when the bar is not up (a new character is being
+ * named).
+ *
+ * @param {Element|null} root  the app's element, or null when it is closed
+ * @param {string} part        the part's name ("where")
+ * @param {string} html        what it should hold now
+ */
+export function fillRosterPart(root, part, html) {
+    const el = root ? root.querySelector(`.dwe-roster [data-roster-part="${part}"]`) : null;
+    if (!el || el.contains(el.ownerDocument.activeElement)) return;
+    el.innerHTML = html;
 }

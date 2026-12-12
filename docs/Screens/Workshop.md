@@ -21,6 +21,9 @@ The **Characters** tab: every character, player or NPC, in one library that ever
 
 - A character with no picture yet shows the first letter of their name, in their own colour.
 - **Find a character:** type part of a name, or of another name they go by, and the tiles narrow as you type. Capitals and accents don't matter.
+- **Where:** everywhere, one world, one of its campaigns, or "no campaign yet". Each line says how many characters are there. A character is in a campaign when they have a version for it, and in a world when they are in any of its campaigns. See [[Campaign versions]].
+- With a campaign chosen, each tile shows the character as that campaign has them, and pressing it opens them on that version. With a world chosen, or everywhere, a tile shows Base.
+- A campaign nobody is in yet says so, and says how someone gets there: open them and press **Version for a campaign**.
 - **Who is shown:** everyone, only those with a picture, or only those with no picture yet.
 - **New player character**, **New NPC**, **Stat list** and **Import from DES** sit at the top.
 - Open a character and come back, and the screen is where you left it, with what you typed and chose still there. Coming from another tab starts it fresh.
@@ -32,6 +35,10 @@ On a phone the tiles are three across:
 Finding someone:
 
 ![[workshop-find-desktop.webp]]
+
+One campaign chosen:
+
+![[workshop-where-desktop.webp]]
 
 **A character's page** has a strip of tiles at the top and six tabs under it.
 
@@ -75,11 +82,12 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 - **Outside the worlds.** Dazia asked for characters to be stored outside and parallel to World and Campaign, so every part can use them. See [[Three libraries side by side]].
 - **What a character has** follows what Dazia asked to bring from DES's Workshop: the basics, expressions, voice, relationships and stats. Not knives and not LoRAs. See [[Left behind from DES]].
 - **Picture tiles.** Dazia asked on 12 Dec 2026: "I also want to change the character view to be tiles with the characters picture and their name under it", and then made clear which screen: "Sorry not character view but the workshop character workshop".
-- **Ways to narrow them.** Dazia, the same day: "I'd like ways to sort them like sort from campaigns sort by world sort by characters with pictures". The picture choice is here. By world and by campaign comes next, because a character belongs to a campaign through their version for it. See [[Campaign versions]] and [[Coming next]].
+- **Ways to narrow them.** Dazia, the same day: "I'd like ways to sort them like sort from campaigns sort by world sort by characters with pictures". All three are here, as choices that narrow the tiles. Asked how a character should count as belonging to a world or a campaign, Dazia answered "go back to using the version per campaign system that we had in DES", so the **Where** choice reads each character's [[Campaign versions]].
 - **The name.** The tab says Characters; the screen's first line calls it the Workshop, and the [[D button]]'s menu says **Workshop**, because that is the word Dazia uses for it.
 
 ## How it works
 
+- The worlds and campaigns in the **Where** choice are read from each world's file after the screen is up. When they arrive, only that choice is put in: the tiles are not drawn a second time.
 - The front screen is built for a library of hundreds. A picture is only fetched when its tile comes near the screen, so opening the screen does not fetch every picture at once.
 - Typing in the find box does not draw the screen again. The tiles that don't match are hidden where they stand, so a phone keeps its keyboard up and nothing jumps.
 - All characters are kept in one file, each with their versions for campaigns. Pictures are separate files named by the character's id. See [[Character library]] and [[Saved files]].
@@ -98,6 +106,10 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 
 - **The tiles' shape and look:** upright, three wide by four tall, with a thin line in the character's own colour under the picture. Claude's choice.
 - **The find box, and the choice of who is shown.** The find box was Claude's addition; the picture choice answers "characters with pictures" as a way to narrow, not as an order.
+- **"Sort by world" and "sort by campaign" were built as one Where choice that narrows the tiles,** not as a new order or as headings for each world. Claude's reading.
+- **How many characters are in each place** is shown beside its name in the Where choice. Claude's addition.
+- **With a campaign chosen, a tile shows that campaign's picture and opens that version.** With a world chosen it shows Base, since a world can hold several versions of one character. Claude's choice.
+- **"No campaign yet" means no version at all.** Claude's choice.
 - **Player characters first, then NPCs,** each by name. Kept from the old list.
 - **The buttons at the top,** with Stat list and Import from DES as quiet words beside them.
 - **The screen is wider here** than on other screens, to fit more tiles across on a desk.
@@ -112,7 +124,8 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 - Voices are stored, but nothing reads aloud yet.
 - Stats are stored, but nothing rolls yet.
 - Relationships: the text brought over from DES is kept and shown, but there is no editor. Relationships are to be fully overhauled. See [[Coming next]].
-- **No sorting by world or by campaign yet.** A character's [[Campaign versions]] say where they belong; the tiles do not use that yet. See [[Coming next]].
+- **A character whose only version is for a deleted campaign** is found under Everywhere only: not under any world, and not under "no campaign yet".
+- **A world that could not be read** is left out of the Where choice, with its campaigns.
 - **A picture whose file has gone missing shows as an empty box,** not the character's letter.
 - **No small copies of pictures.** A tile shows the full portrait, shrunk by the browser. It was quick in tests with 428 characters; it has not been tried on a real phone.
 

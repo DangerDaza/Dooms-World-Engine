@@ -101,7 +101,7 @@ See [[Replies when the phone locks]], [[Server plugin]] and [[Reply pickup]].
 
 ## Workshop
 
-- **The picture tiles can't be narrowed by world or by campaign yet.** A character's [[Campaign versions]] now say where they belong; the tiles do not use that yet. See [[Workshop]] and [[Coming next]].
+- **A character whose only version is for a deleted campaign** is found under Everywhere only on the picture tiles: not under any world, and not under "no campaign yet". See [[Workshop]].
 - **A picture whose file has gone missing shows as an empty box** on its tile, not the character's letter.
 
 ## Settings and look

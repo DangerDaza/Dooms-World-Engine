@@ -91,8 +91,8 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `src/personalityScreens.js` | The Personality tab's markup, and the Personalities section of Settings. Plain. | [[Personality tab]] |
 | `src/stats.js` | The stat list and a character's sheet of scores. Plain. | [[Stats]] |
 | `src/voices.js` | The list of voices and a character's voice. Plain. | [[Voices]] |
-| `src/characterListScreens.js` | The Workshop's front screen: every character as a picture tile, the find box, and the choice of who is shown. Plain. | [[Workshop]] |
-| `src/characterListPage.js` | The only Characters file that touches the page: hides the tiles the find box leaves out, without a redraw. | [[Workshop]] |
+| `src/characterListScreens.js` | The Workshop's front screen: every character as a picture tile, the find box, the choice of a world or campaign, and the choice of who is shown. Plain. | [[Workshop]] |
+| `src/characterListPage.js` | The only Characters file that touches the page: hides the tiles the find box leaves out, and puts in the choice of a world or campaign once they are read, both without a redraw. | [[Workshop]] |
 | `character-list.css` | The picture tiles' sheet. | [[Workshop]] |
 | `src/characterScreens.js` | The other Characters screens' markup: a character's tabs, the stat list, the import. Plain. | [[Workshop]] |
 | `src/workshop.js` | What the Characters screens' buttons do, and what is typed and chosen on the front screen while a character is looked at. | [[Workshop]] |

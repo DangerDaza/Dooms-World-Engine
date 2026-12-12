@@ -121,7 +121,8 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             workshop.arrived(route);
             const fresh = await versions.entered(next);    // the campaigns a version can be for, once the worlds are read
             if (mine !== trip) return;
-            if (fresh && route.level !== 'characters') { workshop.entered(route); draw(); }    // the list of tiles shows none of it, and is not drawn a second time
+            if (fresh && route.level !== 'characters') { workshop.entered(route); draw(); }
+            else if (fresh) workshop.placed();    // the list of tiles is not drawn a second time: only its "where" choice is put in
             return;
         }
         if (!world || world.id !== route.worldId) {

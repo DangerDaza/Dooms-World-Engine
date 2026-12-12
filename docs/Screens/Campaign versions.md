@@ -81,7 +81,6 @@ All of these are Claude's choices, told to Dazia and not confirmed.
 ## Known gaps
 
 - Not tried in your own SillyTavern, on a real phone, or against your real DES data. See [[Not tried for real yet]].
-- The Workshop's picture tiles cannot yet be narrowed by world or by campaign. That is the next step for them. See [[Coming next]].
 - When a campaign or a world is deleted, a character's version for it stays on the character. Its tile says "A campaign that was deleted", and it can be removed from there.
 - A version cannot be moved to another campaign. It can be made again there as a copy.
 - The form that starts a chapter does not say which version each player will be played as.
