@@ -133,7 +133,6 @@ function startForm(campaign, story, library, ui, opened, errorLine) {
         <fieldset class="dwe-fieldset"><legend>Who is playing</legend><div class="dwe-checks">${pick}</div></fieldset>
         <fieldset class="dwe-fieldset"><legend>Opening</legend>
             ${introPick(campaign, d, { story, offerStory: first, placeholder: 'How the chapter begins. The narrator\'s first message.' })}
-            <p class="dwe-item-meta">An opening generator comes later.</p>
         </fieldset>
         <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main"${ui.busy ? ' disabled' : ''}>Start chapter</button><button type="button" class="dwe-btn" data-action="start-cancel">Cancel</button>
         ${ui.busy ? '<span class="dwe-item-meta" role="status">Starting…</span>' : ''}</div>

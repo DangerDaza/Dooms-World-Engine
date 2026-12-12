@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: step 2b
-changed: PR 36
+changed: PR 38
 updated: 2026-12-12
 ---
 # SillyTavern bridge
@@ -24,10 +24,11 @@ Everything DWE asks of SillyTavern goes through one object. The rest of the code
 | Tell me when you have finished starting; say whether your own Auto-load Last Chat will open a chat; open a character's or a group's latest chat | [[How chats open]] |
 | Tell me when you become connected to a model | [[Reply pickup]] |
 | Let me add lorebook entries before you scan | [[How lore reaches a reply]] |
-| Ask the model a question outside the chat; keep a small note with the open chat | [[Canon memory]] |
+| Ask the model a question outside the chat; keep a small note with the open chat | [[Canon memory]], [[Scene Zero intros]] (an intro written for you) |
 | List and read your own lorebooks | [[Import from SillyTavern]] |
 | List a character's mood pictures | [[Copy from DES]] |
 | A card's name and description, and a chat on any card, only read | [[Copy from DES]] |
+| The list of your characters, and one character's first message and alternate greetings, only read | [[Scene Zero intros]] |
 | Read and write a file in the user files | [[Storage]] |
 
 `index.js` is the entry point. It is the only file that reaches for SillyTavern directly: it builds every part, hands each one what it needs, and wires them together.

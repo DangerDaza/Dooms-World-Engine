@@ -48,8 +48,9 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {object} [deps.worldFiles]  what a world's export and import need: { disk, st, page } (src/worldFileActions.js)
  * @param {object} [deps.desCopy]     what "Copy from DES" needs besides: { items, disk, st, prefs } (src/desCopyRun.js)
  * @param {() => void} [deps.ownScreen]  puts the app away for SillyTavern's own screen, and keeps that screen up (src/opensIn.js `hold`)
+ * @param {object} [deps.intros]      what the Scene Zero intros need of SillyTavern: { ask, marking, cards } (src/openingActions.js)
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, quests = null, prompts = null, copy = null, worldFiles = null, desCopy = null, ownScreen = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, quests = null, prompts = null, copy = null, worldFiles = null, desCopy = null, ownScreen = null, intros = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -256,8 +257,9 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         showUi(patch) { ui = { ...BLANK_UI, ...patch }; draw(); },
         change,
         needLibrary: async () => !!library || loadLibrary(),
+        library: () => library,
         begin: (campaignId, start, form) => launch({ level: 'story', worldId: route.worldId, campaignId, storyId: '' }, start, form),
-    }, { store, now });
+    }, { store, now, log, ...(intros || {}) });
     const adopt = makeAdoptActions({ draw, go: (next) => go(next), close: () => leaveAdopt() }, { store, characters, play, openChat, log });
     const promptView = makePromptViewActions({ draw, go: (next) => go(next), route: () => route }, { pipe: prompts, copy, now, log });
     const memo = makeMemoryActions({ draw, route: () => route, isOpen: () => shell.isOpen(), typing: () => typing() }, { memory, memories, store, now, log });

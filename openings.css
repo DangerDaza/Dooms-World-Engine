@@ -13,6 +13,19 @@
 .dwe-intro-pick:has(input[type="radio"]) > .dwe-intro-own { display: none; }
 .dwe-intro-pick:has(input[type="radio"][value="new"]:checked) > .dwe-intro-own { display: grid; }
 
+/* "Write one for me", under a box an intro is typed in: the button, the way
+   back to what was there, and what it says of itself. The way back is hidden
+   until something was written (three classes, to beat the buttons' own display). */
+.dwe-intro-write { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
+.dwe-intro-write .dwe-btn[hidden] { display: none; }
+.dwe-intro-write .dwe-btn:disabled { opacity: 0.6; cursor: default; }
+.dwe-intro-write-says { flex: 1 1 16em; min-width: 0; }
+.dwe-intro-write .dwe-intro-write-bad { color: var(--dwe-danger); }
+
+/* The form that copies a SillyTavern character's intros, and its button under the list. */
+.dwe-intros .dwe-intro-from-card { margin-top: 10px; }
+.dwe-intro-cards select.dwe-input { min-width: 0; width: 100%; }    /* a long name must not push the page wider than a phone */
+
 /* A form's own heading, inside its card. */
 .dwe-intro-head { margin: 0; color: var(--dwe-text); font: inherit; font-size: 1.08em; font-weight: 600; }
 

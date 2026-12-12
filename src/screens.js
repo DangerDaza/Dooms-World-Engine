@@ -31,7 +31,7 @@ import { renderChapters, continueStrip } from './chapterListScreens.js';
 import { renderAdopt, ADOPT_LEVEL } from './adoptScreens.js';
 import { renderPromptView, PROMPT_LEVEL } from './promptViewScreens.js';
 import { renderQuests } from './questScreens.js';
-import { renderIntros, renderNewStory, renderStoryIntro, storyFormOpen } from './openingScreens.js';
+import { renderIntros, renderNewStory, renderStoryIntro, introFormOpen } from './openingScreens.js';
 import { renderWorldFile, WORLD_FILE_LEVELS } from './worldFileScreens.js';
 
 export { esc };
@@ -132,7 +132,7 @@ export function renderCampaign(world, campaign, ui, lore = null, now = Date.now(
         open: { level: 'story', worldId: world.id, campaignId: campaign.id, storyId: s.id },
     }));
     return `${header(displayName(campaign, 'Untitled campaign'), 'A story keeps related chapters together, such as one character\'s run or one arc.', crumbs({}, world, campaign))}
-        <main class="dwe-body">${storyFormOpen(ui) ? '' : errorLine(ui)}${continueStrip(world, campaign, { now })}${aboutBlock(campaign, ui, 'campaign')}${links(world, [campaign.id], campaign, ui, lore)}<h2 class="dwe-h2">Stories</h2>${list(rows, 'No stories in this campaign yet.')}${renderNewStory(world, campaign, library, ui)}${renderIntros(campaign, ui)}</main>`;
+        <main class="dwe-body">${introFormOpen(ui) ? '' : errorLine(ui)}${continueStrip(world, campaign, { now })}${aboutBlock(campaign, ui, 'campaign')}${links(world, [campaign.id], campaign, ui, lore)}<h2 class="dwe-h2">Stories</h2>${list(rows, 'No stories in this campaign yet.')}${renderNewStory(world, campaign, library, ui)}${renderIntros(campaign, ui)}</main>`;
 }
 
 /**
@@ -142,7 +142,7 @@ export function renderCampaign(world, campaign, ui, lore = null, now = Date.now(
  */
 export function renderStory(world, campaign, story, ui, library = null, lore = null, now = Date.now(), quests = null) {
     return `${header(displayName(story, 'Untitled story'), '', crumbs({}, world, campaign, story))}
-        <main class="dwe-body">${ui.starting ? '' : errorLine(ui)}${aboutBlock(story, ui, 'story')}${renderStoryIntro(campaign, story, ui)}${renderChapters(world, campaign, story, ui, library, { errorLine, now })}${quests ? renderQuests(story, quests, { now }) : ''}${links(world, [campaign.id, story.id], story, ui, lore)}</main>`;
+        <main class="dwe-body">${ui.starting || introFormOpen(ui) ? '' : errorLine(ui)}${aboutBlock(story, ui, 'story')}${renderStoryIntro(campaign, story, ui)}${renderChapters(world, campaign, story, ui, library, { errorLine, now })}${quests ? renderQuests(story, quests, { now }) : ''}${links(world, [campaign.id, story.id], story, ui, lore)}</main>`;
 }
 
 /**

@@ -26,7 +26,7 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | What a story holds. | Answered in the design document: a world keeps its map, places and cast; a story keeps its own canon, quests and continuity. So quests belong to the story. | [[Quests]], [[World, Campaign, Story, Chapter]] |
 | Fresh code only. | Nothing copied from DES or the project DES was forked from. | [[Ground rules]] |
 | Two pet peeves to design out. | Replies stopping when the phone's screen locks, and chat that only shows a message after it has finished streaming. | [[Replies when the phone locks]], [[Chapter view]] |
-| Openings. | You can enter your own, and the opening generator is to be kept. | [[Starting a chapter]], [[Coming next]] |
+| Openings. | You can enter your own, and the opening generator is to be kept. Both built: the generator is **Write one for me** (PR 38). | [[Starting a chapter]], [[Scene Zero intros]] |
 | A proper character library first. | Not SillyTavern's personas. | [[Character library]], [[Workshop]] |
 | DWE's own chapter view. | Chats show in DWE's own full-screen view, drawn live, not SillyTavern's chat screen. | [[Chapter view]] |
 | The Workshop, and what comes over from DES. | Basics, expressions, voice, relationships, stats. Not knives, not LoRAs. A one-time import that can be run again and never writes back. Relationships to be fully overhauled later. | [[Workshop]], [[Copy from DES]] |

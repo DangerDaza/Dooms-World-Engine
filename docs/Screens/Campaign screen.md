@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 1
-changed: PR 37
+changed: PR 38
 updated: 2026-12-12
 ---
 # Campaign screen
@@ -21,7 +21,7 @@ Top to bottom:
 3. **Lorebooks** attached to this campaign. The books it already gets from its world are shown above them, so you can see the layers. See [[Lorebook layers]].
 4. **Stories.** A row for each, with how many chapters it holds. Each row opens its story, and has **Rename** and **Delete**. Delete asks first: "Delete … and everything in it?"
 5. **+ New story.** Opens a form: the story's name, how it begins, and who plays. **Start the story** takes you straight into its first chapter. See [[Scene Zero intros]].
-6. **Scene Zero intros.** The campaign's list of ways a story can begin.
+6. **Scene Zero intros.** The campaign's list of ways a story can begin. You type them, have one written for you, or copy them from a SillyTavern character.
 
 ## Why it's there
 

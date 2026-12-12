@@ -209,9 +209,13 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
     },
     setExtensionPrompt(key, text, where, depth) { prompts[key] = { text, where, depth }; },
     getTokenCountAsync: async (text) => Math.ceil(String(text).length / 4),    // a made-up tokenizer: four characters to a token
-    /** A question to the model outside the chat: nothing is added to the chat. */
+    /**
+     * A question to the model outside the chat: nothing is added to the chat. Kept as it is sent: SillyTavern puts
+     * the person's name in place of {{user}} and <USER> in the question and the system prompt, as it does in any prompt.
+     */
     async generateRaw(request) {
-      asked.push(request);
+      const named = (text) => (typeof text === 'string' ? text.replace(/\{\{user\}\}|<USER>/gi, stctx.name1) : text);
+      asked.push({ ...request, prompt: named(request.prompt), systemPrompt: named(request.systemPrompt) });
       await sleep(pace.ms);
       const next = answers.length ? answers.shift() : '{}';
       if (next instanceof Error) throw next;
@@ -296,6 +300,7 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
     if (u === '/api/files/verify') { const b = JSON.parse(opt.body); return new Response(JSON.stringify(Object.fromEntries(b.urls.map(url => [url, url.replace('user/files/', '') in files])))); }
     if (u === '/api/characters/chats') { log.push('list chats'); return new Response(JSON.stringify(Object.keys(chats).map(name => ({ file_name: name + '.jsonl', file_id: name })))); }
     if (u === '/api/characters/create') { const b = JSON.parse(opt.body); stctx.characters.push({ name: b.ch_name, avatar: b.file_name + '.png' }); return new Response(b.file_name + '.png'); }
+    if (u === '/api/characters/get') { const b = JSON.parse(opt.body); log.push('read card ' + b.avatar_url); const card = stctx.characters.find(c => c && c.avatar === b.avatar_url); return card ? new Response(JSON.stringify(card)) : new Response('', { status: 404 }); }    // a whole card, as SillyTavern's server reads it from the card's file
     if (u === '/api/chats/save') { const b = JSON.parse(opt.body); chats[b.file_name] = b.chat; return new Response('{}'); }
     if (u === '/api/chats/get') { const b = JSON.parse(opt.body); log.push('read ' + b.file_name); return new Response(JSON.stringify(chats[b.file_name] || [])); }
     if (u === '/api/settings/get') return new Response(JSON.stringify({ world_names: Object.keys(window.worldInfo || {}) }));    // SillyTavern's own lorebooks: window.worldInfo is { name: { entries } }

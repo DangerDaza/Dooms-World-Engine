@@ -73,6 +73,15 @@ Told in the plan, not answered. See [[Scene Zero intros]].
 - **The list sits under the stories on the campaign's screen.**
 - **Enter in the story's name box does not start the story.**
 
+From its second step, **Write one for me** and **Copy from a SillyTavern character** (PR 38):
+
+- **What is already in the box is taken as notes** for the intro to be written. There is no second box for directions.
+- **Workshop characters the notes name are described to the model,** up to six of them.
+- **A written intro is two to four paragraphs.** No setting for length or style.
+- **One player's name, written out by the model, is turned back into `{{user}}`.**
+- **A copied intro is named after its character** ("Vex: first message"), and the card's `{{char}}` becomes the character's name.
+- **A character's intros go into a campaign's list,** not straight into one story.
+
 ## Quests
 
 See [[Quests]].

@@ -129,6 +129,8 @@ This page is the list of what has only been tried in the workshop. When somethin
 
 - Starting a story from the campaign's form in your own SillyTavern, on a phone and through the tunnel: the intro arriving as the first message, and the on-screen keyboard's Go key in the name box.
 - A real, long intro pasted from a character card, with its own marks and placeholders.
+- **Write one for me** with a real model: whether it leaves the player's name open as asked, marks who speaks, keeps to a few paragraphs and stays out of the player character's head. Only a stand-in model has answered it so far.
+- **Copy from a SillyTavern character** on your own cards: long greetings, cards with many alternate greetings, and cards made by other tools.
 - A world of yours from before this change: its saved openings turning up in each campaign's intros.
 
 **[[Export and import a world]]**

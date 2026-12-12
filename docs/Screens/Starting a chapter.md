@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: step 2b
-changed: PR 37
+changed: PR 38
 updated: 2026-12-12
 ---
 # Starting a chapter
@@ -18,7 +18,7 @@ You fill in three things:
 
 1. **Chapter title.** Leave it empty and it is called "Chapter 4" by its place in the story.
 2. **Who is playing.** Tick one or more player characters from the [[Workshop]]. If there is only one, it is ticked already. With none in the library, the form sends you to the Characters tab to make one.
-3. **Opening.** How the chapter begins: the narrator's first message. Write a new one, or pick one of the campaign's [[Scene Zero intros]]. On the first chapter of a story that has an intro of its own, that intro is picked already. Tick **Also keep it in this campaign's intros** to keep what you wrote. Write `{{user}}` where the player character's name goes. An empty opening is fine: send the first message yourself, or send an empty one to let the narrator begin.
+3. **Opening.** How the chapter begins: the narrator's first message. Write a new one, press **Write one for me** under the box to have the model write it from your notes, or pick one of the campaign's [[Scene Zero intros]]. On the first chapter of a story that has an intro of its own, that intro is picked already. Tick **Also keep it in this campaign's intros** to keep what you wrote. Write `{{user}}` where the player character's name goes. An empty opening is fine: send the first message yourself, or send an empty one to let the narrator begin.
 
 If the campaign already has an open chapter, a note says which one will be finished.
 
@@ -36,7 +36,7 @@ A **new story** does not need this form for its first chapter. **+ New story** o
 
 - **Picking who plays** answers one of DES's old problems: it guessed who you were playing. Here it is picked once, when the chapter starts, and recorded.
 - **Player characters come from DWE's own library**, not from SillyTavern's personas. Dazia chose that on 11 Dec 2026: build the proper character library first.
-- **Openings:** Dazia wants to be able to enter their own, and to keep an opening generator. Writing your own, and keeping it in the campaign's intros, is here. The generator is not built yet; the form says "An opening generator comes later."
+- **Openings:** Dazia wants to be able to enter their own, and to keep an opening generator. Both are here. You write your own and can keep it in the campaign's intros, or press **Write one for me** under the box and the model writes it, told the story so far from the earlier chapters' summaries. See [[Scene Zero intros]].
 
 ## How it works
 
@@ -49,7 +49,6 @@ See [[Playing a chapter]] for what happens after.
 
 ## Known gaps
 
-- No opening generator yet.
 - The same player picks apply to the whole chapter. There is no way yet to choose which of several players is speaking.
 
 ## Where it lives
