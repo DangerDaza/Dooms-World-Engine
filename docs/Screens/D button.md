@@ -1,0 +1,90 @@
+---
+tags:
+  - dwe/screen
+status: on main
+since: PR 7
+changed: PR 14
+updated: 2026-12-12
+---
+# D button
+
+A small D at the edge of the screen, over SillyTavern's own screen and over DWE. It is the way in, from anywhere.
+
+![[d-button-menu.webp]]
+
+## What it does
+
+Tap it and a short menu opens. What it offers depends on where you are:
+
+| Line | When it shows | What it does |
+| --- | --- | --- |
+| **Open Dooms World Engine** | DWE is closed | Opens DWE where you left it. |
+| **Worlds** | On every screen but Worlds itself, and beside "Open" when DWE was left anywhere else | Goes to the [[Worlds screen]], the top, from however deep you are. |
+| **Make this chat a chapter** | SillyTavern has an ordinary chat open | Opens [[Make this chat a chapter]]. |
+| **Back to the chapter** (or the story, campaign, world, character, lorebook) | The button took you to the Workshop or Settings from inside DWE | Goes back to where you were. |
+| **Workshop** | You are not in the Workshop | Opens the [[Workshop]] (the Characters screens). |
+| **Settings** | You are not in Settings | Opens [[Settings]]. |
+| **Back to SillyTavern** | DWE is open | Closes DWE. |
+
+A reply being written carries on while you go to the Workshop or Settings and back.
+
+**Where it sits.** It starts on the right edge, a fifth of the way down. Drag it up or down, or across to the other edge, and it stays there on that device. Settings can also move it to the other edge without a drag, and switch it off.
+
+**On a phone** (a screen 960 pixels wide or less) it is a slim tab on the very edge, not a round disc, so it covers the margin and not the words.
+
+## Why it's there
+
+> [!quote] Dazia, 11 Dec 2026
+> "We need a way to access the settings for dwe whether that's the d button or something else."
+
+Offered a gear and a D, a gear only, or a D only, Dazia chose **D button only**. And then, by voice: "I also need a way to get into the what is the new workshop." / "Yeah, I just need a way to open it." Hence the **Workshop** line.
+
+Before it, DWE opened only from SillyTavern's wand menu, which is two taps away and easy to miss on a phone.
+
+The **Worlds** line came a day later (PR 14):
+
+> [!quote] Dazia, 12 Dec 2026
+> "There was an instance where I was a few levels deep in the world section and I could not go back to the top by using the D button."
+
+With DWE open the menu had only Workshop, Settings and Back to SillyTavern, and "Open Dooms World Engine" reopens where it was left. On a phone the chapter view had no link to Worlds at all. So deep in a world there was no way to the top.
+
+## How it works
+
+- It is the one thing of DWE's that stays up on both screens. When DWE hides SillyTavern's screen, it keeps the D.
+- It sits over SillyTavern's chat but under SillyTavern's own drawers, menus and popups, and over DWE. So it never covers something that was opened on purpose.
+- Where it sits is kept in the browser, since a phone and a desk want different spots. Whether it is shown is kept with the settings. See [[Settings keys]].
+- Its colours are the theme's, and follow the accent.
+
+## Rules to keep
+
+- A new way into a screen is a line in this menu, not a second floating button.
+- **Worlds** must never be left out of the menu. It is the way to the top from however deep.
+- A new line in the menu means updating every test that lists the menu's lines. See [[Tests]].
+- The theme must name the D button alongside the app and the Chapter button, in the theme block and in every accent block, or the D loses its colours.
+- Hover styles go where a pointer can hover, or they stick on touch screens.
+
+## Why the phone tab is slim
+
+A round 40-pixel disc covered the ends of chat lines on a phone. And a sideways drag at a phone's edge fights the system's own back swipe, which is why Settings has a button to switch edges.
+
+## Waiting on Dazia
+
+- The slim tab on phones (the plan had said "a small round D").
+- The right edge, a fifth of the way down, as the starting spot.
+- The gold-ringed look that follows the accent, and the menu's wording.
+- "Open Dooms World Engine" still reopens the last screen. Making it always start at Worlds was offered, not answered.
+- No Lorebooks line in the menu. Offered once, not answered.
+
+## Known gaps
+
+- On a wide screen its starting spot covers the right edge of the Lorebooks entry panel. Drag it away.
+- Not tried on a real phone, including dragging with a finger. See [[Not tried for real yet]].
+
+## Where it lives
+
+`src/dButton.js` (the first half is plain logic: what the menu offers and where the button rests; the second half is the only part that touches the page), `src/shell.js` (keeps it up), `theme.css` and `style.css` (its look), `index.js` (wires it).
+
+## Related
+
+- [[Getting around]]
+- [[Settings]]

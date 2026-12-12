@@ -1,0 +1,76 @@
+---
+tags:
+  - dwe/decisions
+status: on main
+updated: 2026-12-12
+---
+# Decision log
+
+What Dazia decided, when, and where each decision shows in DWE. Newest last.
+
+Only decisions Dazia made are here. Choices Claude made that Dazia has not confirmed are on [[Waiting on Dazia]].
+
+> [!info] About the dates
+> Dates are the day Dazia said it. The repository keeps its history in world time, so something decided late in an evening can show there a day later.
+
+## 10 Dec 2026: the direction
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| Rebuild from the ground up, as sole creator. | Drop the lineage DES inherited by rewriting everything fresh. Closed licence for now. | [[Why it was rebuilt]] |
+| The name, and a new repository. | "Dooms World Engine." DES's old issues are not carried over. | [[What Dooms World Engine is]] |
+| SillyTavern stays the engine. | A full-screen app inside SillyTavern's page was chosen first. A pop-out window maybe later. No standalone page. | [[How it sits inside SillyTavern]], [[Full-screen shell]] |
+| The structure. | World > Campaign > Story > Chapter > Chat. Many worlds, each with many campaigns. A story groups chapters. Chapters are DES's scenes renamed. | [[World, Campaign, Story, Chapter]] |
+| Characters and lorebooks are libraries beside worlds. | They sit outside and parallel to World > Campaign, so every part can use them. | [[Three libraries side by side]] |
+| A new storage system. | Not DES's way of storing worlds. Each world its own file; the settings keep a short list. | [[Storage]] |
+| Fresh code only. | Nothing copied from DES or the project DES was forked from. | [[Ground rules]] |
+| Two pet peeves to design out. | Replies stopping when the phone's screen locks, and chat that only shows a message after it has finished streaming. | [[Replies when the phone locks]], [[Chapter view]] |
+| Openings. | You can enter your own, and the opening generator is to be kept. | [[Starting a chapter]], [[Coming next]] |
+| A proper character library first. | Not SillyTavern's personas. | [[Character library]], [[Workshop]] |
+| DWE's own chapter view. | Chats show in DWE's own full-screen view, drawn live, not SillyTavern's chat screen. | [[Chapter view]] |
+| The Workshop, and what comes over from DES. | Basics, expressions, voice, relationships, stats. Not knives, not LoRAs. A one-time import that can be run again and never writes back. Relationships to be fully overhauled later. | [[Workshop]], [[Import from DES]] |
+| Two names. | DES's bubble chat is **Cast Chat**. DES's present characters panel is the **Cast View**. | [[Glossary]] |
+| The one exception to fresh code. | "The presentation of the bubble chat was solely mine in DES you can copy that part over. like the styling" | [[Cast Chat]] |
+| Work in parallel. | Split the build into several threads at once. | [[How the work is done]] |
+
+## 11 Dec 2026: the screens
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| Alpha rule. | DWE is in alpha. Until Dazia says beta, every finished piece of work is merged to main at once, through a pull request so there is a record. | [[How the work is done]] |
+| Lorebooks laid out like DES's Lore Library. | "They can use uh, the lore library from DES as a template. because that's kind of what I'm looking for." | [[Lorebooks tab]] |
+| Lorebook layers. | A world's books are shared by every campaign in it; a campaign adds its own; characters carry theirs. No link from a campaign to a character. | [[Lorebook layers]] |
+| Select several lorebooks. | "in the Lorebooks we need a way to select multiple lore books by holding shift then attach them or detach them". For where they go, a menu was chosen over dragging. | [[Lorebooks tab]] |
+| Campaigns are not locked to characters. | "campaigns are not locked to characters." and "I don't want to make a ruling on it either way. I just don't want you to create a dependency for a character that we don't need" | [[World, Campaign, Story, Chapter]] |
+| Phone-lock setup. | "if it's possible to build it into the settings tab, that's fine". It was not possible from a page, so Settings names one file to run. | [[Server plugin setup]] |
+| A theme made to be changed later. | "set up to be edited later with actual themes. So, like, use variables for colors." | [[Theme and accent]] |
+| The D button. | "We need a way to access the settings for dwe whether that's the d button or something else." Offered a gear and a D, a gear only, or a D only: **D button only**. | [[D button]] |
+| A way into the Workshop. | "I also need a way to get into the what is the new workshop." / "Yeah, I just need a way to open it." | [[D button]], [[Workshop]] |
+| Worlds as a row of spheres. | An animated, scrolling row of spheres, one per world, with arrows at the sides. A world need not be a planet; its look follows its kind. Drawn in code, works on a phone, stays light. | [[Worlds screen]], [[World spheres]] |
+| Five kinds of world. | Planet, city and realm were Dazia's. Land and station were offered: "Those are good additions, yes." | [[World spheres]] |
+| The chapter list. | The approved design: rows like a table of contents, Continue on the open chapter, finished chapters read only, one open chapter per campaign. | [[Chapter list]], [[Finished chapters]] |
+| Campaigns as cards. | A world's campaigns as tall cards, each with a symbol. | [[Campaign cards]] |
+| Bringing DES worlds over. | Asked whether it is possible. It is; the build waits on Dazia's go. | [[Coming next]] |
+
+## 12 Dec 2026: filling it in
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| Make the current chat a chapter. | "We need a way to make the current chat a chapter." | [[Make this chat a chapter]] |
+| Copy, never move. | When play was brought over from DES by hand: "copy it into DWE, not move it". DES is left untouched. | [[Import from DES]] |
+| Check every button. | "we need to verify that all buttons go to the correct places. There was an instance where I was a few levels deep in the world section and I could not go back to the top by using the D button" | [[Getting around]], [[D button]] |
+| This vault. | "I'd like to build a obsidian vault that has every aspect of dwe in it and it is explained what it does and why it's there". Kept in the repository's `docs` folder, not in a separate vault. | [[Keeping this vault current]] |
+| Open chats in Cast Chat. | A Settings choice for how chats open. Being built. | [[Coming next]] |
+| Workshop characters as picture tiles. | "I also want to change the character view to be tiles with the characters picture and their name under it", then "Sorry not character view but the workshop character workshop". The Workshop's front screen, not the Cast View. On main the same day. | [[Workshop]] |
+| Ways to narrow the Workshop. | "I'd like ways to sort them like sort from campaigns sort by world sort by characters with pictures". With or without a picture is on main. By world and by campaign follows a character's version per campaign: asked how a character should count as belonging to a world or campaign, Dazia answered with the version per campaign system, below. | [[Workshop]], [[Coming next]] |
+| Canon memory with relationships. | Canon facts go to lorebooks and onto each character, so history travels between stories. Relationships between all characters who interact are stored on the characters. Being built. | [[Coming next]] |
+| A Personality tab. | A tab on each character with a short personality and a place for quotes, sent to the model while the character is present. On main the same day. | [[Personality tab]] |
+| Cast View, inventory, dice, quests. | All written fresh, not copied. Being built. | [[Coming next]] |
+| A character's version per campaign. | "go back to the version per campaign system". This replaces the earlier "looks, later". Being built. | [[Coming next]] |
+| No "previously on" recap. | A recap at the start of a chapter was offered and **declined**. | [[Chapter list]] |
+
+## Related
+
+- [[Waiting on Dazia]]
+- [[Left behind from DES]]
+- [[Pull requests]]

@@ -1,0 +1,58 @@
+---
+tags:
+  - dwe/big-picture
+status: on main
+updated: 2026-12-12
+---
+# Glossary
+
+The words DWE uses. Where DES had another word for the same thing, it is given.
+
+| Word | What it means | More |
+| --- | --- | --- |
+| **Accent** | The colour of the main buttons and highlights: gold, crimson or violet-blue. | [[Theme and accent]] |
+| **Alpha** | The stage DWE is at. Shown as a tag in the top bar. | [[How the work is done]] |
+| **Attach** | To say that a world, campaign, story or character uses a lorebook. | [[Lorebook layers]] |
+| **Attribute** | One stat, such as Strength, with its skills. | [[Stats]] |
+| **Campaign** | One run of play inside a world. | [[World, Campaign, Story, Chapter]] |
+| **Cast Chat** | The chat drawn with each speaker's picture, name and colours. DES called it bubble chat. | [[Cast Chat]] |
+| **Cast View** | The panel of characters present in a scene. DES called it the Present Characters Panel. Not built yet. | [[Coming next]] |
+| **Chapter** | One stretch of play; one chat. DES called it a scene. | [[Chapter list]] |
+| **Chapter view** | DWE's own full-screen place where a chapter is played. | [[Chapter view]] |
+| **D button** | The small D at the edge of the screen. | [[D button]] |
+| **DES** | Doom's Enhancement Suite, the extension DWE replaces. | [[Why it was rebuilt]] |
+| **Entry** | One piece of text in a lorebook, told to the AI always or when a keyword comes up. | [[Lorebook library]] |
+| **Expression** | A mood picture: a character's picture for one mood. | [[Workshop]] |
+| **Finished chapter** | A chapter that can only be read. | [[Finished chapters]] |
+| **In the scene** | Said of a character the narrator is voicing right now. For now: named in the last few messages. | [[Who is in the scene]] |
+| **Kind** | What sort of place a world is: planet, city, realm, land or station. | [[World spheres]] |
+| **Layer** | Where a lorebook is attached: world, campaign, story or character. | [[Lorebook layers]] |
+| **Library** | One of the three stores: worlds, characters, lorebooks. | [[Three libraries side by side]] |
+| **Lorebook** | A book of entries. SillyTavern calls it World Info. | [[Lorebooks tab]] |
+| **Marking** | How the narrator shows who is speaking: by name, or by colour. | [[Speaker marks]] |
+| **Narrator** | The voice the AI writes in. Also the name of the hidden stage card. | [[Stage card]] |
+| **Note tag** | A small tag in a message meant for a part of the app, not for the reader. Never shown as text. | [[Parts inside a chapter]] |
+| **NPC** | A character the narrator plays. | [[Character library]] |
+| **Open chapter** | The one chapter in a campaign that is being played. | [[Chapter list]] |
+| **Opening** | The narrator's first message of a chapter. Can be saved to reuse. | [[Starting a chapter]] |
+| **Personality** | A short description of how a character is. | [[Personality tab]] |
+| **Player character** | A character you play. | [[Character library]] |
+| **Prompt registry** | The one list of everything DWE adds to a prompt. | [[Prompt registry]] |
+| **Quote** | Something a character would say, kept to show the narrator their voice. | [[Personality tab]] |
+| **Seed** | A number that fixes the shapes of a world's sphere. | [[World spheres]] |
+| **Server part** | The server plugin, as the screens call it. | [[Server plugin]] |
+| **Sphere** | A world's picture on the Worlds screen. | [[Worlds screen]] |
+| **Stage card** | The hidden SillyTavern character every chapter's chat sits on. | [[Stage card]] |
+| **Story** | A group of chapters under one heading. | [[World, Campaign, Story, Chapter]] |
+| **Summary** | A chapter's one line in the chapter list. | [[Chapter list]] |
+| **Symbol** | The drawing on a campaign's card. | [[Campaign symbols]] |
+| **Tool** | A part of the app with a button in the chapter's header and a panel in its one drawer. | [[Parts inside a chapter]] |
+| **Workshop** | The Characters tab: the character library and its screens. | [[Workshop]] |
+| **World** | A place that holds campaigns. | [[World, Campaign, Story, Chapter]] |
+
+> [!note] One leftover of the old word
+> Saved character files still call the fill settings `bubble`, and the Workshop's form fields are still named `bubbleFill…`. They were left alone on purpose: renaming them would mean converting everyone's saved files. Nothing you see on a screen says "bubble".
+
+## Related
+
+- [[Home]]

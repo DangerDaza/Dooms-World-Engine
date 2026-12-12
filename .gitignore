@@ -1,3 +1,9 @@
 test/out-*.png
 test/shots/
 node_modules/
+
+# The vault in docs/ (opened in Obsidian): a person's own settings, bin and notes
+# stay theirs. Untracked, they would never stop SillyTavern updating the extension.
+docs/.obsidian/
+docs/.trash/
+docs/My notes/

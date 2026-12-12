@@ -234,6 +234,21 @@ names an installed SillyTavern (`test/support/realSt.mjs` says how to get
 one). `node test/support/measure.mjs` times the chapter view against
 SillyTavern's own chat screen on a long chat.
 
+## The vault
+
+The `docs` folder is an Obsidian vault: a page for every part of Dooms
+World Engine, saying what it does and why it is there, with the decisions
+behind it, what is still waiting on an answer, and what has not been tried
+for real. In Obsidian choose **Open folder as vault** and pick `docs`
+(the installed copy is inside the extension's own folder), then start at
+Home. Your own notes go in `docs/My notes`, which git leaves alone.
+
+It is kept in step with the code: every change to a part of the app
+updates its page in the same pull request, and `npm test` fails when a
+file is not named in the vault or a link in it is broken
+(`docs/Keeping this vault current.md`). Its pictures are retaken with
+`node test/support/vaultPictures.mjs`.
+
 ## Licence
 
 Proprietary. See LICENSE.
