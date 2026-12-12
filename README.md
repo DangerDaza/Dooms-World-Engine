@@ -147,6 +147,21 @@ Dooms World Engine decides how you find and enter a chat.
   reply, in a copy of the chat and in a finished chapter. **Settings >
   Dice** has the switches and the numbers. Not here yet: casting, talents
   and tiers, and setting a result by hand.
+- A world as one file: **Export** on the Worlds screen saves the world in
+  the middle as one file on your device (its name ends in `.dweworld`):
+  the world with its campaigns, stories and saved openings, its chapters
+  with their chats, the characters in it with their pictures, and the
+  lorebooks any of those link to. The screen says what goes in before the
+  file is made, and lets you leave the chapters out (to hand the world to
+  someone without what you played in it), leave the pictures out, or take
+  every character in the Workshop. **Import a world**, under the row of
+  spheres, brings such a file in, here or in another SillyTavern. It
+  shows what the file holds first, and never replaces anything unless you
+  choose it: a world you already have comes in beside it as "… (imported)",
+  a character or lorebook you already have stays yours, and chats always
+  arrive as new chat files. Choosing the file's over yours asks first.
+  Not in the file yet: pictures inside chat messages, and anything of a
+  chat's settings but its author's note.
 
 ## Install
 
