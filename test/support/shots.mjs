@@ -48,7 +48,9 @@ const ids = {
 const PEOPLE = [
     { id: ids.jack, kind: 'player', name: 'Jack', pronouns: 'he/him', color: '#7fb4ff', hair: '#2b2f3a', skin: '#d9a98a', description: 'A courier who owes everyone in the Glen a favour, and half of them money.\nQuick hands, quicker mouth, and a habit of taking the job nobody else will.', dialogue: '"Traffic. You know how it is."', appearance: 'Lean, rain-dark jacket, a chrome port behind the left ear.' },
     { id: ids.eli, kind: 'player', name: 'Eli Vega', pronouns: 'they/them', color: '#86bd5c', hair: '#5a3a22', skin: '#b98566', description: 'A netrunner between crews, sleeping in the back of a noodle bar.' },
-    { id: ids.mara, kind: 'npc', name: 'Mara', aliases: ['The Fixer'], pronouns: 'she/her', color: '#e0707c', hair: '#3a1420', skin: '#e2b49a', description: 'A fixer who has never once been early and never once been wrong.', moods: ['amusement', 'annoyance', 'neutral', 'joy'] },
+    { id: ids.mara, kind: 'npc', name: 'Mara', aliases: ['The Fixer'], pronouns: 'she/her', color: '#e0707c', hair: '#3a1420', skin: '#e2b49a', description: 'A fixer who has never once been early and never once been wrong.', moods: ['amusement', 'annoyance', 'neutral', 'joy'],
+        personality: 'Dry, guarded and exact. Loyal once won over, and she never forgets a slight. Hates being rushed; goes quiet when she is angry, not loud.',
+        quotes: ['You\'re late. Again.', 'I don\'t do favours. I do trades.', 'Money first. Feelings never.', 'Nobody is late twice.', '*not looking up* "Sit. Don\'t touch anything."', 'If I wanted your opinion, I would have billed you for it.', 'Careful is free. Sorry costs extra.'] },
     { id: ids.rook, kind: 'npc', name: 'Rook', pronouns: 'he/him', color: '#cfae3c', hair: '#c9c9cf', skin: '#8f6a55', description: 'Muscle for hire. Counts everything twice.', bubble: { fill: true } },
     { id: ids.sable, kind: 'npc', name: 'Sable', pronouns: 'she/her', color: '#a583ee', hair: '#101018', skin: '#caa58f', description: 'The buyer. Grey coat, no name on the contract.' },
     { id: ids.doc, kind: 'npc', name: 'Doc Hollis', pronouns: 'he/him', color: '', hair: '#6a6f7a', skin: '#c79a7e', description: 'A ripperdoc with steady hands and an unsteady licence.', portrait: false },
@@ -119,7 +121,7 @@ function library() {
             { id: ids.tech, name: 'Tech', abbr: 'TECH', skills: [{ id: 'sk_shotlock01', name: 'Locks' }] },
         ],
         characters: PEOPLE.map(p => ({
-            id: p.id, kind: p.kind, name: p.name, aliases: p.aliases || [], pronouns: p.pronouns, color: p.color, description: p.description, dialogue: p.dialogue || '', appearance: p.appearance || '',
+            id: p.id, kind: p.kind, name: p.name, aliases: p.aliases || [], pronouns: p.pronouns, color: p.color, description: p.description, personality: p.personality || '', ...(p.quotes ? { quotes: p.quotes } : { dialogue: p.dialogue || '' }), appearance: p.appearance || '',
             bubble: p.bubble || {}, portrait: portraitOf(p), expressions: Object.fromEntries((p.moods || []).map(m => [m, moodFile(p, m)])),
             voice: p.id === ids.jack ? { source: 'stock', id: 'onyx', note: 'Dry, a little too fast.' } : null,
             stats: p.id === ids.jack ? { scores: { [ids.body]: 9, [ids.cool]: 15, [ids.tech]: 12 }, skills: ['sk_shotblff01', 'sk_shotlock01'], saves: [ids.cool] } : {},
@@ -230,6 +232,7 @@ const SCREENS = [
     ['characters', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Worlds")`); await p.click(tab('Characters')); await p.waitForSelector(item('Mara')); }],
     ['character', async (p) => { await p.click(item('Jack')); await p.waitForSelector(`${R}form[data-action="char-save"]`); }, { full: true }],
     ['character-moods', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Mara')); await p.click(tab('Expressions')); await p.waitForSelector(`${R}.dwe-expr-grid`); }],
+    ['character-personality', async (p) => { await p.click(tab('Personality')); await p.waitForSelector(`${R}form[data-action="personality-save"]`); }, { full: true }],
     ['character-stats', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Jack')); await p.click(tab('Stats')); await p.waitForSelector(`${R}.dwe-stats`); }],
     ['character-voice', async (p) => { await p.click(tab('Voice')); await p.waitForSelector(`${R}form[data-action="voice-save"]`); await p.click(`${R}form[data-action="voice-save"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-saved`); }],
     ['import-des', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(`${R}.dwe-btn:has-text("Import from DES")`); await p.waitForSelector(`${R}.dwe-plain`); }],
@@ -279,6 +282,27 @@ const SCREENS = [
         await p.click(`${R}[data-action="world-import-no"]`); await p.check(`${R}input[name="world"][value="copy"]`); await p.check(`${R}input[name="characters"][value="mine"]`);
         await p.click(`${R}form[data-action="world-import-run"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-wfile [data-action="go"]:has-text("Open the world")`, { timeout: 30000 });
     }, { full: true }],
+    ['chat-ordinary', async (p, w) => {    // an ordinary SillyTavern chat in Cast Chat, from the D button's menu
+        await w.openOrdinary(p, ORDINARY);
+        await p.click('#dwe-d .dwe-d-button'); await p.click('#dwe-d [data-do="cast"]');
+        await p.waitForFunction((n) => document.querySelectorAll('#dwe-root .dwe-ch-ordinary .dwe-ch-messages > .dwe-msg').length === n, ORDINARY.length);
+    }],
+    ['chat-ordinary-options', async (p) => { await p.click(`${R}.dwe-ch-menu`); }],
+    ['chat-ordinary-d-menu', async (p) => {    // back on SillyTavern's own screen, where the D button offers the way in again
+        await p.click(`${R}.dwe-ch-menu`); await p.click(`${R}.dwe-ch-head .dwe-close`);
+        await p.click('#dwe-d .dwe-d-button'); await p.waitForSelector('#dwe-d [data-do="cast"]');
+    }],
+];
+
+/**
+ * An ordinary SillyTavern chat, not a chapter, written the way Doom's
+ * Enhancement Suite has the model write: each speaker's lines in their
+ * colour. For the pictures of such a chat in Cast Chat (src/plainChat.js).
+ */
+const ORDINARY = [
+    { name: 'Seraphina', is_user: false, mes: 'The glade is quiet tonight. Seraphina kneels by the fire and turns a strip of bark over in her fingers, listening to something you can\'t hear.\n\n"You are safe here," she says. "Rest."' },
+    { name: 'Dazia', is_user: true, mes: 'I sit up slowly. "Who else is out there?"' },
+    { name: 'Seraphina', is_user: false, mes: 'Two shapes step out of the trees, shaking rain from their coats. Mara looks the camp over as if pricing it; Rook counts the bedrolls, twice.\n\n<font color=#e0707c>"So this is where you hide when a job goes bad."</font>\n\n<font color=#cfae3c>"Three bedrolls. You said two."</font>\n\nSeraphina only smiles and puts another branch on the fire.' },
 ];
 
 /** The whole of a long screen: the app scrolls inside itself, so it is made as tall as what it holds for the picture. */
@@ -310,6 +334,12 @@ async function standIn() {
             await page.click('#dwe-menu-open');
         },
         answerSlowly: (page, text) => page.evaluate((reply) => { replies.push(reply); pace.ms = 60; pace.chars = 3; }, text),
+        openOrdinary: (page, messages) => page.evaluate(async (messages) => {
+            const name = 'Seraphina - 2026-12-12@19h04m';
+            chats[name] = [{ user_name: stctx.name1, character_name: 'Seraphina', chat_metadata: {} }, ...messages.map(m => ({ is_system: false, extra: {}, ...m }))];
+            stctx.characterId = '0';
+            await stctx.openCharacterChat(name);
+        }, messages),
         forget: (page, name) => page.evaluate((file) => { (window.forgotten ||= {})[file] = files[file]; delete files[file]; }, name),
         putBack: (page, name) => page.evaluate((file) => { if (window.forgotten?.[file] !== undefined) files[file] = window.forgotten[file]; }, name),
         close: async () => server.close(),
@@ -334,6 +364,16 @@ async function realSillyTavern() {
             await page.evaluate(() => document.getElementById('dwe-menu-open').click());
         },
         async answerSlowly(page, text) { model.state.delayMs = 60; model.state.chunk = 3; model.state.replies.push(text); },
+        /** SillyTavern's own Seraphina and her chat, with these messages in place of her greeting. */
+        openOrdinary: (page, messages) => page.evaluate(async (messages) => {
+            const c = SillyTavern.getContext();
+            await c.selectCharacterById(c.characters.findIndex(x => x.name === 'Seraphina'));
+            for (let i = 0; i < 100 && (!c.getCurrentChatId() || SillyTavern.getContext().chatMetadata.dwe); i++) await new Promise(r => setTimeout(r, 100));
+            c.chat.length = 0;
+            for (const m of messages) c.chat.push({ is_system: false, extra: {}, send_date: new Date().toISOString(), ...m });
+            await c.saveChat();
+            await c.reloadCurrentChat();
+        }, messages),
         forget: async (page, name) => { forgotten.set(name, await readFile(path.join(folder, name))); await rm(path.join(folder, name), { force: true }); },
         putBack: async (page, name) => { if (forgotten.has(name)) await writeFile(path.join(folder, name), forgotten.get(name)); },
         close: async () => { await st.stop(); await model.close(); },

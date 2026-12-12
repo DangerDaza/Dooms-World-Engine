@@ -1,0 +1,76 @@
+---
+tags:
+  - dwe/reference
+status: on main
+updated: 2026-12-12
+---
+# Saved files
+
+Every file DWE writes, where it is, and what is in it. For why they are laid out this way, see [[Storage]].
+
+## In SillyTavern's user files
+
+All in one flat folder, all starting `dwe-`. This is everything DWE owns. Copy these and you have a backup.
+
+| File | One per | What is in it |
+| --- | --- | --- |
+| `dwe-world-<id>.json` | World | The whole world: its name, description, look, saved openings, and every campaign, story and chapter record in it. See [[Worlds model]]. |
+| `dwe-characters.json` | Library | Every character, and the stat list. See [[Character library]] and [[Stats]]. |
+| `dwe-lorebooks.json` | Library | The short list of lorebooks: name, description, how many entries. See [[Lorebook library]]. |
+| `dwe-lorebook-<id>.json` | Lorebook | One book and all its entries. |
+| `dwe-portrait-<charId>-<n>.<ext>` | Character | A character's picture. |
+| `dwe-expr-<charId>-<label>-<n>.<ext>` | Mood | A character's picture for one mood. |
+
+Names use only letters, digits, `_`, `-` and `.`, because SillyTavern refuses anything else. A new picture gets a new name and the old file is removed, so a browser never shows a stale one.
+
+## In SillyTavern's own places
+
+DWE asks SillyTavern to keep these, the way it keeps its own.
+
+| What | Where | What is in it |
+| --- | --- | --- |
+| **The short list of worlds, and the settings** | SillyTavern's extension settings, under DWE's name | See [[Settings keys]]. |
+| **The stage card** | SillyTavern's characters, as `dooms-world-engine-stage.png` | A plain narrator card that every chapter's chat hangs from. See [[Stage card]]. |
+| **A chapter's chat** | The stage card's chats, named with the chapter's title and id | The messages, in SillyTavern's own chat format. Its header carries one line of DWE's saying which chapter it is. See [[Playing a chapter]]. |
+
+A chapter's messages are in SillyTavern's chat file and nowhere else. The world's file holds the chapter's record (title, who plays, whether it is finished) and the chat's name, never the messages.
+
+## On the SillyTavern computer
+
+Written by the one-time setup, outside the user files. See [[Server plugin setup]].
+
+| What | Where |
+| --- | --- |
+| A copy of SillyTavern's settings file from before the setup changed it | Beside `config.yaml`, named `config.yaml.before-dooms-world-engine` |
+| The server plugin | SillyTavern's `plugins` folder |
+
+Replies the server plugin is keeping are held in memory only. They are gone when SillyTavern restarts. See [[Server plugin]].
+
+## In the browser
+
+Kept by each browser for itself, not shared between a phone and a desk.
+
+| Key | What it is |
+| --- | --- |
+| `dwe-d-place` | Where the D button sits on this device. See [[D button]]. |
+| `dwe-browser` | A made-up name for this browser, so a reply it started can be found again. See [[Reply pickup]]. |
+| `dwe-tab` | The same for this one tab, forgotten when the tab closes. |
+
+## What DWE never writes
+
+- SillyTavern's lorebook files, and which of its books are switched on.
+- DES's data. The import only reads it.
+- A chat that is not a chapter. [[Make this chat a chapter]] reads the open chat and writes a copy.
+- SillyTavern's `config.yaml` or `plugins` folder from the page. Only the setup file, run by hand, does that.
+
+## What is left behind when you delete
+
+- Deleting a world or a story removes its records. The chapters' **chat files stay** in SillyTavern, under the stage card.
+- Deleting a character removes its pictures.
+- Deleting a lorebook takes it off everything it was attached to.
+
+## Related
+
+- [[Storage]]
+- [[Settings keys]]
+- [[Ids, not names]]

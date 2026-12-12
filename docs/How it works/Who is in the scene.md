@@ -1,0 +1,81 @@
+---
+tags:
+  - dwe/how-it-works
+status: on main
+since: PR 15
+updated: 2026-12-12
+---
+# Who is in the scene
+
+The one answer to "which characters are here right now", and the note the narrator gets about each of them.
+
+## What it does
+
+**Who is in the scene.** While a chapter is played, DWE keeps a list of the Workshop characters the narrator is voicing at this point. For now it is worked out from the chat:
+
+- everyone named, by their name or one of their other names, in the last six messages;
+- the message you are sending right now counts as one of those six;
+- the most recently named comes first;
+- a name only counts when it is written with its capital letter, so "I hope so" does not bring in a character called Hope;
+- the characters you play in that chapter are never on the list. They are the chapter's players already.
+
+**The note about them.** Before each reply the narrator gets a short note on each character on that list, the most recently named first, eight at most:
+
+```
+Mara (she/her)
+Personality: Dry and guarded. Loyal once won over.
+Things Mara would say:
+- "You're late. Again."
+- "I do trades, not favours."
+```
+
+A character with nothing written about them gets no block. If nobody has anything, nothing is sent. The note opens by saying that being listed does not mean a character is present, only that they have come up.
+
+Today a block holds a character's personality and quotes. See [[Personality tab]].
+
+## Why it's there
+
+Several parts of DWE need to know who is here: personalities now; memory, relationships and the Cast View soon. If each worked it out its own way, they would disagree, and the narrator would be told about the cast two or three times over.
+
+So there is **one list**, and **one note** with one heading per character. Each new kind of fact about a character adds its lines under that heading.
+
+Telling the narrator only about the characters who have come up also keeps the prompt short. A library of hundreds of characters costs nothing until someone is named.
+
+## How it works
+
+- The list rides on the chapter in play, beside the players. See [[Playing a chapter]].
+- The note is one entry in the [[Prompt registry]], placed inside the chat, four messages from the end. Text placed there is read last, and the earlier part of the prompt stays as it was from one reply to the next.
+- A block is put together from **parts**. Each part answers "what do you have to say about this character?" with a few lines or nothing. Personality is one part and quotes are another. A new part is added to the list of parts and built in its own file.
+- A part that needs something fetched first (a file, a count) asks for it through the same hook the other parts inside a chapter use. See [[Parts inside a chapter]]. Everything asked for is waited for before the prompt is written.
+- **The prompt is written twice for a new message.** SillyTavern starts on a reply before it has added your new message to the chat, so someone named only in that message would be missed. DWE writes its prompts when the reply starts, and again once your message is in.
+- When a reply is asked for again or swiped, the reply being replaced is left out of the six messages, so someone only it had named is not carried over.
+- The note is made as separate pieces (a heading, then each part, for each character) in order of importance, so that a limit on the room it may take can cut from the end.
+
+## Rules to keep
+
+- **One notion of who is here.** When the Cast View keeps its own list, it becomes the source by changing the one call that fills this list. Do not add a second.
+- Anything told to the narrator about a character in the scene is a part of that character's block, not a registry entry of its own.
+- Anything that acts on who was named uses the reader that insists on the capital letter.
+- Both moments of writing the prompt stay, and SillyTavern is made to wait for the second.
+- "Everyone the chapter has ever named" is a different list, used only to tell speakers apart by colour in [[Speaker marks]]. Do not mix the two.
+
+## Waiting on Dazia
+
+- Six messages back, eight characters at most, and four messages from the end. All three are first guesses.
+
+## Known gaps
+
+- "In the scene" means "named lately" until the Cast View is on main. See [[Coming next]].
+- A name typed without its capital in your own message is not picked up.
+- Not tried with a real model. See [[Not tried for real yet]].
+
+## Where it lives
+
+`src/scene.js` (who is in the scene), `src/castPrompt.js` (the note and its parts), `src/cast.js` (the reader of names), `src/play.js` (keeps the list on the chapter in play, and writes the prompts at both moments), `src/prompts.js` (the entry).
+
+## Related
+
+- [[Personality tab]]
+- [[Prompt registry]]
+- [[Playing a chapter]]
+- [[Parts inside a chapter]]

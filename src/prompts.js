@@ -3,8 +3,8 @@
  * a prompt is an entry here, with a key, a label and where it goes, so
  * one place writes them all, one place clears them all, and an inspector
  * can list them. Pure: entries build text from the chapter in play
- * ({ world, campaign, story, chapter, players, marking, present }; see
- * src/play.js).
+ * ({ world, campaign, story, chapter, players, marking, present, scene };
+ * see src/play.js).
  *
  * `where`: 'prompt' (with the character card, before the chat) or 'chat'
  * (inside the chat history at `depth` messages from the end).
@@ -13,6 +13,7 @@
 import { EXPRESSION_LABELS } from './library.js';
 import { SAY_TAG, SAY_NAME, SAY_MOOD } from './speech.js';
 import { colorOf } from './cast.js';
+import { castText } from './castPrompt.js';
 
 const lines = (...parts) => parts.filter(p => p && String(p).trim()).join('\n');
 
@@ -78,6 +79,15 @@ export const REGISTRY = Object.freeze([
         where: 'prompt',
         depth: 0,
         build: (play) => speechRules(play),
+    },
+    {
+        // Who the characters in the scene are: personality, quotes, and whatever else is kept about a character (src/castPrompt.js).
+        // In the chat, a few messages from the end, where it is read last and the text before it stays as it was.
+        key: 'dwe-cast',
+        label: 'The cast in the scene',
+        where: 'chat',
+        depth: 4,
+        build: (play) => castText(play),
     },
 ]);
 
