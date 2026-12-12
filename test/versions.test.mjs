@@ -15,6 +15,8 @@ import { makePlay } from '../src/play.js';
 import { buildPrompts } from '../src/prompts.js';
 import { castText } from '../src/castPrompt.js';
 import { makeCast } from '../src/cast.js';
+import { makeCastKeeper } from '../src/castKeeper.js';
+import { lookOfEntry } from '../src/castViewScreens.js';
 import { chapterRef } from '../src/chapters.js';
 import { makeWorkshop } from '../src/workshop.js';
 import { makeVersionActions } from '../src/versionActions.js';
@@ -238,6 +240,60 @@ test('a chapter is handed everyone as its campaign has them: prompts and Cast Ch
     const read = await play.read(await store.load(w.id), court.chapter.id);
     assert.equal(read.current.players[0].description, 'A thrall who carries letters.', 'a finished chapter is read as its campaign had them too');
     assert.equal(L.findCharacter(await characters.load(), jack).description, 'A courier.', 'and Base on disk is untouched by any of it');
+});
+
+test('Cast View shows everyone as the chapter\'s campaign has them: its cards and who is in the scene follow the version', async () => {
+    const disk = makeMemoryDisk();
+    let index = {};
+    const store = makeStore(disk, { get: () => index, set: (i) => { index = { ...index, ...i }; } });
+    const characters = makeLibraryStore(disk);
+    const { lib, mara, jack } = library();
+    let w = M.makeWorld('The Eld', 1);
+    const wine = M.addCampaign(w, 'Bloodwine', 2); w = wine.world;
+    const other = M.addCampaign(w, 'First Descent', 2); w = other.world;
+    const s1 = M.addStory(w, wine.campaign.id, 'Court', 3); w = s1.world;
+    const s2 = M.addStory(w, other.campaign.id, 'Below', 3); w = s2.world;
+    w = await store.save(w);
+
+    let next = V.addVersion(lib, mara, { campaign: wine.campaign.id, world: w.id }, 4);
+    next = V.updateIn(next, mara, wine.campaign.id, { personality: 'Cold, patient, amused.', portrait: `dwe-portrait-${mara}-9.png`, expressions: { joy: `dwe-expr-${mara}-joy-9.png` } }, 5);
+    await characters.save(next);
+
+    let meta = {};
+    let said = [];
+    const refs = {};
+    const st = {
+        userName: () => 'Dazia', async setUserName() {},
+        async createChat() {}, async openChat(f) { meta = { dwe: refs[f] }; }, async readChat() { return []; }, async closeChat() { meta = {}; },
+        currentRef: () => meta.dwe || null, async applyPrompts() {}, chat: { messages: () => said, busy: () => false },
+    };
+    const play = makePlay({ store, characters, st, nameBefore: { get: () => '', set() {} }, now: () => 1000, log: quiet });
+    const keeper = makeCastKeeper({ store, characters, st, play, now: () => 5, log: quiet });    // wired as index.js wires it
+    play.sceneFrom((record, messages) => keeper.scene(record, messages));
+    play.addPart((record) => keeper.part(record));
+    const start = async (campaignId, storyId, title) => {
+        said = [];
+        const r = await play.start(await store.load(w.id), campaignId, storyId, { title, playerIds: [jack], opening: '' });
+        refs[r.chapter.chat] = chapterRef(w.id, campaignId, storyId, r.chapter.id);
+        await play.enter(await store.load(w.id), r.chapter.id);
+    };
+    const maraSpeaks = { name: 'Narrator', is_user: false, is_system: false, mes: '<say name="Mara" mood="joy">"Late."</say>\n<scene>\nTime: noon\nCast: Mara\n</scene>' };
+    const card = () => keeper.list().here.find(e => e.id === mara);
+
+    await start(wine.campaign.id, s1.story.id, 'One');
+    said = [maraSpeaks];
+    await play.sync();
+    assert.equal(card().character.portrait, `dwe-portrait-${mara}-9.png`, 'the card carries the record as Bloodwine has it');
+    assert.match(lookOfEntry(card()).picture, new RegExp(`dwe-(portrait|expr)-${mara}-(joy-)?9\\.png$`), 'and is drawn with the version\'s own picture');
+    assert.equal(lookOfEntry(card()).color, '#e0707c', 'in the colour every version shares');
+    assert.deepEqual(play.current().scene.map(c => [c.id, c.personality]), [[mara, 'Cold, patient, amused.']], 'who is in the scene is the same version, so the notes on the cast are too');
+
+    await start(other.campaign.id, s2.story.id, 'Two');
+    said = [maraSpeaks];
+    await play.sync();
+    assert.equal(card().character.portrait, `dwe-portrait-${mara}-1.png`, 'a campaign with no version of its own shows Base');
+    assert.match(lookOfEntry(card()).picture, new RegExp(`dwe-(portrait|expr)-${mara}-(joy-)?1\\.png$`));
+    assert.deepEqual(play.current().scene.map(c => [c.id, c.personality]), [[mara, 'Dry and exact.']]);
 });
 
 // ─── The Workshop ──────────────────────────────────────────────────────────
