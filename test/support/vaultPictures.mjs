@@ -59,6 +59,8 @@ export const FROM_SHOTS = Object.freeze({
     'lorebooks-select-several-desktop': 'lore-select-attach-desktop',
     'lorebooks-phone': 'lorebook-phone',
     'settings-desktop': 'settings-desktop',
+    'ordinary-chat-desktop': 'chat-ordinary-desktop',
+    'ordinary-chat-phone': 'chat-ordinary-phone',
 });
 
 /** The pictures taken with a fuller library (shots.mjs --crowd), so the Workshop's tiles show as they do with a real one, and how many are added. */
