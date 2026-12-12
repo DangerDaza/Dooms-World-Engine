@@ -40,6 +40,9 @@ const numberOf = (v) => (typeof v === 'string' && v.trim() !== '' ? Number(v) : 
 const whole = (v, min, max, fallback) => (Number.isFinite(numberOf(v)) ? Math.min(max, Math.max(min, Math.round(numberOf(v)))) : fallback);
 const BOOK_ID = /^lb_[a-z0-9]{4,32}$/;
 const ENTRY_ID = /^le_[a-z0-9]{4,32}$/;
+const STORY_ID = /^s_[a-z0-9]{4,32}$/;
+/** The story a book is the Canon of (src/canonBook.js), or '' for an ordinary book. */
+const storyId = (v) => (typeof v === 'string' && STORY_ID.test(v) ? v : '');
 
 export const isBookId = (v) => typeof v === 'string' && BOOK_ID.test(v);
 
@@ -186,6 +189,7 @@ export function normalizeBook(raw) {
         about: typeof raw.about === 'string' ? raw.about.replace(/\r\n/g, '\n').trim().slice(0, MAX_BOOK_ABOUT) : '',    // a note for the person; the AI is not told it
         entries,
         imported: normalizeImported(raw.imported),
+        canonOf: storyId(raw.canonOf),    // the story whose memory passes write this book; '' for a book of your own
         createdAt: time(raw.createdAt),
         updatedAt: time(raw.updatedAt),
     };
@@ -268,6 +272,7 @@ export function indexEntryOf(book) {
         always: on.filter(e => e.always).length,
         off: book.entries.length - on.length,
         from: book.imported ? book.imported.name : '',    // the SillyTavern book it was copied from
+        canonOf: book.canonOf || '',
         updatedAt: book.updatedAt,
     };
 }
@@ -287,6 +292,7 @@ export function normalizeBookIndex(raw) {
             always: count(b.always),
             off: count(b.off),
             from: typeof b.from === 'string' ? b.from.trim().slice(0, 200) : '',
+            canonOf: storyId(b.canonOf),
             updatedAt: time(b.updatedAt),
         });
     }
