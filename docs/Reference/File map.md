@@ -61,7 +61,7 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `chapter-list.css` | The chapter list's sheet. | [[Chapter list]] |
 | `src/chapters.js` | A chapter as a SillyTavern chat: its file's name and the line in its header that says which chapter it is. Plain. | [[Stage card]] |
 | `src/play.js` | Starting, entering, reading, finishing and making a chapter from a chat, and keeping SillyTavern set up while one is open. | [[Playing a chapter]] |
-| `src/prompts.js` | The one prompt registry. Every piece of text sent to the narrator is an entry here. Plain. | [[Prompt registry]] |
+| `src/prompts.js` | The one prompt registry. Every piece of text sent to the narrator is an entry here, given as pieces that each name their kind. Plain. | [[Prompt registry]] |
 | `src/scene.js` | Reads the latest messages for Workshop characters named in them. The Cast View uses it for whoever your newest message names. Plain. | [[Who is in the scene]] |
 | `src/castPrompt.js` | The note the narrator gets on each character in the scene, put together from parts. Plain. | [[Who is in the scene]] |
 | `src/adoptChat.js`, `src/adoptScreens.js`, `src/adoptActions.js` | Make this chat a chapter: what can be made one, the copy, the screen, and what it does. | [[Make this chat a chapter]] |
@@ -70,6 +70,21 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `quests.css` | The quests' sheet. | [[Quests]] |
 | `src/opensIn.js` | How chats open: the three choices, the one rule for when a chat comes up in Cast Chat by itself, and the part that hears SillyTavern open a chat. The first half is plain. | [[How chats open]] |
 | `src/plainChat.js` | An ordinary SillyTavern chat in Cast Chat: what counts as one, what the chapter view is handed for it, and whose name goes over its unmarked text. Plain. | [[Ordinary chats in Cast Chat]] |
+
+## What is sent, and how much
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/promptSections.js` | The kinds of text DWE adds to a prompt, the share each starts with, and the saved choice. Plain. | [[Space limits]] |
+| `src/promptPlan.js` | Gathers every entry's pieces and fits each kind to its share: what is sent, what is cut short and where, what is left out. Plain. | [[Space limits]] |
+| `src/promptPipe.js` | The one place prompt text is measured, written to SillyTavern and remembered: counts tokens, keeps the plan, and makes the record of each reply. Plain. | [[Space limits]] |
+| `src/loreSpace.js` | Holds the chapter's lorebook and canon entries to their shares, after SillyTavern has picked them. Plain. | [[How lore reaches a reply]] |
+| `src/promptRecord.js` | The record of one reply's prompt: every piece, what became of it, and who took the room. Plain. | [[Prompt viewer]] |
+| `src/promptViewScreens.js` | The prompt viewer's markup, and the record as plain text for copying. Plain. | [[Prompt viewer]] |
+| `src/promptViewActions.js` | What the prompt viewer's buttons do. | [[Prompt viewer]] |
+| `src/promptLimitScreens.js` | The Space in the prompt section of Settings. Plain. | [[Settings]] |
+| `src/promptLimits.js` | What that section's boxes and buttons do. | [[Settings]] |
+| `prompt-view.css` | The sheet of the prompt viewer and of that Settings section. | [[Prompt viewer]] |
 
 ## The chapter view and Cast Chat
 

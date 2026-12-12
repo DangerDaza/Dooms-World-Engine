@@ -56,7 +56,7 @@ Telling the narrator only about the characters who are here also keeps the promp
 - A part that needs something fetched first (a file, a count) asks for it through the same hook the other parts inside a chapter use. See [[Parts inside a chapter]]. Everything asked for is waited for before the prompt is written.
 - **The prompt is written twice for a new message.** SillyTavern starts on a reply before it has added your new message to the chat, so someone named only in that message would be missed. DWE writes its prompts when the reply starts, and again once your message is in.
 - When a reply is asked for again or swiped, the reply being replaced is left out, block and all, so someone only it had brought in is not carried over.
-- The note is made as separate pieces (a heading, then each part, for each character) in order of importance, so that a limit on the room it may take can cut from the end.
+- The note is made as separate pieces (a heading, then each part, for each character) in order of importance. Each piece is of a kind (personality today; relationships when memory is on main), and each kind keeps to its share of the room in the prompt. When a kind is over, the character named longest ago is left out first; a character's name stays only while something under it does; a quote is sent whole or not at all. See [[Space limits]]. The [[Prompt viewer]] shows each piece and what became of it.
 
 ## Rules to keep
 
@@ -86,5 +86,7 @@ Telling the narrator only about the characters who are here also keeps the promp
 - [[Scene tracker]]
 - [[Personality tab]]
 - [[Prompt registry]]
+- [[Space limits]]
+- [[Prompt viewer]]
 - [[Playing a chapter]]
 - [[Parts inside a chapter]]

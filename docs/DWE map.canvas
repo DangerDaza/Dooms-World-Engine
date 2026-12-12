@@ -17,7 +17,7 @@
 			"x": 950,
 			"y": 840,
 			"width": 1170,
-			"height": 670,
+			"height": 820,
 			"color": "3"
 		},
 		{
@@ -437,6 +437,24 @@
 			"height": 100
 		},
 		{
+			"id": "space-limits",
+			"type": "text",
+			"text": "**[[Space limits]]**\nEach kind of text keeps to its share of the prompt.",
+			"x": 1400,
+			"y": 1500,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "prompt-viewer",
+			"type": "text",
+			"text": "**[[Prompt viewer]]**\nWhat was added to the last prompt, and what was left out.",
+			"x": 1820,
+			"y": 1500,
+			"width": 270,
+			"height": 100
+		},
+		{
 			"id": "cast-view",
 			"type": "text",
 			"text": "**[[Cast View]]**\nThe scene, and a card for everyone in it.",
@@ -721,22 +739,6 @@
 			"label": "chooses"
 		},
 		{
-			"id": "chapter-view--cast-view",
-			"fromNode": "chapter-view",
-			"fromSide": "right",
-			"toNode": "cast-view",
-			"toSide": "left",
-			"label": "beside the chat"
-		},
-		{
-			"id": "scene-tracker--who-is-in-the-scene",
-			"fromNode": "scene-tracker",
-			"fromSide": "left",
-			"toNode": "who-is-in-the-scene",
-			"toSide": "right",
-			"label": "says who is here"
-		},
-		{
 			"id": "chapter-view--quests",
 			"fromNode": "chapter-view",
 			"fromSide": "right",
@@ -775,6 +777,38 @@
 			"toNode": "world-file",
 			"toSide": "top",
 			"label": "the same records"
+		},
+		{
+			"id": "prompt-registry--space-limits",
+			"fromNode": "prompt-registry",
+			"fromSide": "left",
+			"toNode": "space-limits",
+			"toSide": "left",
+			"label": "fitted by"
+		},
+		{
+			"id": "space-limits--prompt-viewer",
+			"fromNode": "space-limits",
+			"fromSide": "right",
+			"toNode": "prompt-viewer",
+			"toSide": "left",
+			"label": "shown by"
+		},
+		{
+			"id": "chapter-view--cast-view",
+			"fromNode": "chapter-view",
+			"fromSide": "right",
+			"toNode": "cast-view",
+			"toSide": "left",
+			"label": "beside the chat"
+		},
+		{
+			"id": "scene-tracker--who-is-in-the-scene",
+			"fromNode": "scene-tracker",
+			"fromSide": "left",
+			"toNode": "who-is-in-the-scene",
+			"toSide": "right",
+			"label": "says who is here"
 		}
 	]
 }

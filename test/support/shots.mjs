@@ -115,6 +115,9 @@ const CHAT = [
     { name: 'Narrator', is_user: false, swipe_id: 1, swipes: ['…', '…'], mes: `The guard's scanner hums over your ribs and stops at the knife in your boot. He takes it, presses a brass tag into your palm, and waves you through.\n\nInside, the air is warm and smells of solder. A woman in a grey coat sits with her back to the wall, a case on the table in front of her.\n\n${say('Sable', 'neutral', 'You have something of mine, courier. And I have something of yours.')}\n\n<items>Jack -1 flick knife; Jack +1 brass tag (for the knife, from the guard at the door)</items>\n\n<scene>\nTime: 9:55 PM\nDate: Tuesday, the ninth day of rain\nWeather: Heavy rain, cold\nPlace: The back room, Kessler Street\nCast:\n- Sable | Mood: composed | Doing: sitting with her back to the wall | Wearing: grey coat, gloves | Thinks: He is shorter than his reputation.\n- Mara | Mood: watchful | Doing: standing by the door | Thinks: Don't say anything stupid, Jack.\n- Rook | Mood: alert | Doing: watching Jack's hands\n</scene>` },    // the hidden scene block Cast View reads: the guard stayed at the door
 ];
 
+/** The room a prompt has while the prompt viewer's pictures are taken: small, so the limits bite. */
+const TIGHT_ROOM = 1000;
+
 const LOOKS_LONG = 'Rain, neon and debt. Night City never forgets what it is owed.\nThe Glen is run by whoever paid the watch last; the corporations own everything above the fortieth floor.';
 
 /** Everything the made-up library is kept in: the files by name, and the short list of worlds for the settings. */
@@ -232,8 +235,8 @@ const row = (text) => `${R}.dwe-lore-row-open:has-text("${text}")`;    // a book
 /**
  * Each screen: its file name, and how to get there from the screen before
  * it. `w` is the world the pictures are taken in: the stand-in page or a
- * real SillyTavern, each with its own way to forget a file, to put it back, and to say what
- * the model answers next.
+ * real SillyTavern, each with its own way to forget a file, to put it back, to say what
+ * the model answers next, and to say how much room a prompt has.
  */
 const SCREENS = [
     ['worlds', async (p) => { await p.waitForSelector(`${R}.dwe-slide-here:has-text("Night City")`); }],
@@ -299,6 +302,7 @@ const SCREENS = [
     ['chapter-cards-end', async (p) => { await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; }); }],
     ['chapter-writing', async (p, w) => {
         await p.click(`${R}.dwe-ch-menu`); await p.click(`${R}input[name="look"][value="rows"]`); await p.click(`${R}.dwe-ch-menu`);
+        await w.room(p, TIGHT_ROOM);    // a small context for this reply, so the prompt viewer has something cut short and something left out to show
         await w.answerSlowly(p, `Sable does not look at the package. She looks at your hand on it.\n\n${say('Sable', 'neutral', 'Careful, courier. It bites.')}\n\nSomewhere behind you, Rook shifts his weight, and the guard at the door stops pretending not to listen. Nobody in the room is in a hurry except you.\n\n<quests>\nnew: Find out what is in the case\n</quests>`);    // the reply ends by pointing out a quest (src/quests.js)
         await p.click(`${R}.dwe-ch-send`);
         await p.waitForFunction(() => document.querySelectorAll('#dwe-root .dwe-ch-messages > .dwe-msg:last-child .dwe-say').length >= 1 && !document.querySelector('#dwe-root .dwe-ch-stop').hidden, null, { timeout: 30000 });
@@ -314,7 +318,9 @@ const SCREENS = [
         await p.click(`${R}.dwe-ch-back`); await p.waitForSelector(item('The deal'));
     }],
     ['story-quests', async (p) => { await p.click(`${R}[data-action="quest-ended"]`); await p.waitForSelector(`${R}.dwe-quests .dwe-quest-over`); }, { full: true }],    // the whole of a story's screen: its chapters, then its quests with the ended ones unfolded
-    ['story-finish', async (p) => { await p.click(`${R}[data-action="toc-finish-ask"]`); await p.waitForSelector(`${R}form[data-action="toc-finish-save"]`); }],
+    ['prompt-viewer', async (p) => { await p.click('#dwe-d .dwe-d-button'); await p.click('#dwe-d [data-do="prompt"]'); await p.waitForSelector(`${R}.dwe-pv-section`); }, { full: true }],    // what was added to the reply just written
+    ['prompt-viewer-text', async (p) => { await p.click(`${R}[data-action="prompt-all"]`); await p.waitForSelector(`${R}.dwe-pv details[open]`); }, { full: true }],
+    ['story-finish', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Jack")`); await p.waitForSelector(item('The deal')); await p.click(`${R}[data-action="toc-finish-ask"]`); await p.waitForSelector(`${R}form[data-action="toc-finish-save"]`); }],
     ['story-edit', async (p) => { await p.click(`${R}[data-action="toc-cancel"]`); await p.click(`${R}.dwe-toc-row:has-text("The drop") [data-action="toc-edit-open"]`); await p.waitForSelector(`${R}form[data-action="toc-edit-save"]`); }],
     ['chapter-finished', async (p) => { await p.click(`${R}[data-action="toc-cancel"]`); await p.click(item('The drop')); await p.waitForSelector(`${R}.dwe-ch-reading .dwe-msg`, { timeout: 30000 }); }],
     ['campaign-continue', async (p) => { await p.click(`${R}.dwe-ch-where .dwe-crumb:has-text("Escrow")`); await p.waitForSelector(`${R}.dwe-toc-continue`); }],
@@ -425,6 +431,7 @@ async function standIn() {
             await page.click('#dwe-menu-open');
         },
         answerSlowly: (page, text) => page.evaluate((reply) => { replies.push(reply); pace.ms = 60; pace.chars = 3; }, text),
+        room: (page, tokens) => page.evaluate((n) => { window.context = n; }, tokens),
         openOrdinary: (page, messages) => page.evaluate(async (messages) => {
             const name = 'Seraphina - 2026-12-12@19h04m';
             chats[name] = [{ user_name: stctx.name1, character_name: 'Seraphina', chat_metadata: {} }, ...messages.map(m => ({ is_system: false, extra: {}, ...m }))];
@@ -455,6 +462,7 @@ async function realSillyTavern() {
             await page.evaluate(() => document.getElementById('dwe-menu-open').click());
         },
         async answerSlowly(page, text) { model.state.delayMs = 60; model.state.chunk = 3; model.state.replies.push(text); },
+        room: (page, tokens) => page.evaluate((n) => { const s = SillyTavern.getContext().chatCompletionSettings; s.openai_max_context = n + s.openai_max_tokens; }, tokens),
         /** SillyTavern's own Seraphina and her chat, with these messages in place of her greeting. */
         openOrdinary: (page, messages) => page.evaluate(async (messages) => {
             const c = SillyTavern.getContext();

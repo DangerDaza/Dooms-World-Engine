@@ -3,6 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 24
+changed: PR 28
 updated: 2026-12-12
 ---
 # Quests
@@ -85,7 +86,7 @@ The rebuild was also the chance to leave DES's quest troubles behind (see [[Why 
 - Every quest has its own id. Nothing finds a quest by its title or by where it stands in the list, so two quests with the same name, or a renamed one, are never mixed up.
 - Ended quests are kept, and can be opened again.
 - The narrator cannot quietly rewrite the list behind your back. It points out; you decide.
-- What the narrator is told about quests is two entries in the one [[Prompt registry]], which are cleared when you leave the chapter.
+- What the narrator is told about quests is two entries in the one [[Prompt registry]], which are cleared when you leave the chapter. How to point out a quest, and the cut, are rules and always sent whole; the list of quests counts toward the "Items and quests" share of the prompt, and shows in the [[Prompt viewer]]. See [[Space limits]].
 
 ## How it works
 

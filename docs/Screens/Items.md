@@ -3,6 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 25
+changed: PR 28
 updated: 2026-12-12
 ---
 # Items
@@ -75,7 +76,7 @@ Three things are different from DES on purpose, each to leave one of its problem
 - **The file.** One file for each campaign holds every pack, the stash, the list of changes that replies made, and the recent changes. A pack is found by its character's id. Neither the campaign nor the character points at the other, so the rule that nothing ties a campaign to a character still holds. See [[Saved files]].
 - **The tag** is a note tag, one of the three ways a part joins a chapter. See [[Parts inside a chapter]]. It reads `+` or `-`, how many, the item, and a few words in brackets, with semicolons between changes. It forgives a model's habits: "3x", "x3", "three", a list with bullets, "gains" and "loses".
 - **Keeping in step.** After a reply is finished, and after any message is swiped, edited or deleted, the chat is read for its tags and held against the list of changes already made. A change whose reply is gone, or says something else now, is taken back. A change in the chat that is not on the list is made. A reply that is still being written is left alone until it is whole.
-- **What the narrator is told** is two entries in the [[Prompt registry]]: how to record a change (with the character card, so it stays put), and what is carried now (inside the chat, one message from the end, because it changes). The second is written again whenever a pack changes, by you or by the story.
+- **What the narrator is told** is two entries in the [[Prompt registry]]: how to record a change (with the character card, so it stays put), and what is carried now (inside the chat, one message from the end, because it changes). The second is written again whenever a pack changes, by you or by the story. How to record a change is a rule and is always sent whole; what is carried counts toward the "Items and quests" share of the prompt, and shows in the [[Prompt viewer]]. See [[Space limits]].
 - **The panel** is a tool in the chapter's one drawer. It is not redrawn while you are typing in one of its forms.
 - **Symbols** are drawn for this project, like the campaign symbols, and some are shared with them. See [[Campaign symbols]].
 

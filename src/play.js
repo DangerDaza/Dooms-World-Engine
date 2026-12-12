@@ -199,13 +199,15 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
          * Called when SillyTavern starts on a reply (`type` is its word for
          * the kind: 'regenerate', 'swipe', …) and again once the player's
          * new message is in the chat, which it is not yet at the start.
+         * SillyTavern waits for this, so the prompts are measured and
+         * written before it builds the reply's prompt.
          */
         async beforeGeneration(type = '') {
             const ref = st.currentRef();
             if (!ref) { await st.applyPrompts(null); return; }
             try { current = await playOf(ref, typeof type === 'string' ? type : ''); } catch (err) { log.warn('[Dooms World Engine] chapter not re-read', err); }
-            await st.applyPrompts(current);
             notePlayed();
+            await st.applyPrompts(current);
         },
 
         /**

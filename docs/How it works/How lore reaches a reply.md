@@ -3,6 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 2
+changed: PR 28
 updated: 2026-12-12
 ---
 # How lore reaches a reply
@@ -18,10 +19,13 @@ flowchart LR
     A[SillyTavern is about to reply] --> B[It gathers lorebook entries]
     B --> C[DWE adds the open chapter's entries]
     C --> D[SillyTavern matches keywords and budgets]
-    D --> E[The text goes in the prompt]
+    D --> F[DWE takes back its own entries that are over their share]
+    F --> E[The text goes in the prompt]
 ```
 
 A chat that is not a chapter gets nothing from DWE.
+
+Lorebook text has a share of the room in the prompt, like everything else DWE adds. Once SillyTavern has picked its entries, DWE keeps its own in SillyTavern's order while they fit that share and takes the rest back out. See [[Space limits]]. The [[Prompt viewer]] lists the entries that were sent, each with its book's name, and the ones that were left out.
 
 ## Why it's there
 
@@ -37,6 +41,7 @@ DES did it differently: it switched books on and off in SillyTavern's own list a
 - A book that was copied from a SillyTavern lorebook which is itself switched on in SillyTavern is left out, so nothing is told twice.
 - A linked book that has since been deleted is simply not there.
 - If anything goes wrong while gathering, the reply goes ahead without DWE's lore. A reply must never fail over lorebooks.
+- SillyTavern also announces when its scan is done, with the entries it picked. DWE listens for that too. It knows which entries are its own, because it handed them over a moment before, and only ever takes back those.
 
 ## Rules to keep
 
@@ -44,6 +49,7 @@ DES did it differently: it switched books on and off in SillyTavern's own list a
 - Never switch books on or off in SillyTavern's own list.
 - Never write SillyTavern's lorebook files.
 - Hand the entries over fresh for each reply.
+- After the scan, only DWE's own entries may be taken out. An entry from a book switched on in SillyTavern itself is never touched.
 
 ## Waiting on Dazia
 
@@ -52,15 +58,17 @@ DES did it differently: it switched books on and off in SillyTavern's own list a
 ## Known gaps
 
 - Books switched on in SillyTavern itself still apply in chapters, on top of DWE's.
-- There is no view of which entries were used in the last reply.
+- An entry SillyTavern's own budget left out is not listed anywhere. The [[Prompt viewer]] only says that the budget ran out.
 - On a SillyTavern older than 1.13.2 nothing is handed over. The Lorebooks screens say so.
 
 ## Where it lives
 
-`src/lorePlay.js` (gathers the open chapter's books), `src/lorebookSillyTavern.js` (turns them into what SillyTavern takes), `src/lorebookLinks.js` (which books), `src/sillytavern.js` (listens for the moment). Wired in `index.js`.
+`src/lorePlay.js` (gathers the open chapter's books), `src/lorebookSillyTavern.js` (turns them into what SillyTavern takes), `src/lorebookLinks.js` (which books), `src/loreSpace.js` (holds them to their share afterwards), `src/sillytavern.js` (listens for both moments). Wired in `index.js`.
 
 ## Related
 
 - [[Lorebook layers]]
 - [[Lorebook library]]
+- [[Space limits]]
+- [[Prompt viewer]]
 - [[How it sits inside SillyTavern]]
