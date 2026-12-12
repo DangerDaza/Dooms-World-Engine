@@ -1,0 +1,87 @@
+---
+tags:
+  - dwe/screen
+status: on main
+since: PR 3
+changed: PR 20
+updated: 2026-12-12
+---
+# Chapter view
+
+DWE's own full-screen place where a chapter is played. The chat in it is drawn as [[Cast Chat]].
+
+![[cast-chat-rows-desktop.webp]]
+
+## What it does
+
+**The header:** a back arrow to the story, the chapter's title, the breadcrumb (Worlds › world › campaign › story; the **Worlds** part shows on a screen 700 pixels wide or more, and a phone uses the [[D button]]'s Worlds line), **⋯** for the chapter's options, and **✕** to show SillyTavern's own chat screen. A **Chapter** button there comes back. Whether a chapter comes up here by itself when SillyTavern opens it is a choice in Settings: see [[How chats open]].
+
+**The chat:** narration under the narrator's name, each spoken line with its speaker's picture, name and colours. New text appears while the reply is being written.
+
+**The message box:** "Write as Jack" (the player characters' names). **Send** sends it; while a reply is being written the button is **Stop**. Enter sends or makes a new line according to SillyTavern's own setting. Sending an empty message lets the narrator carry on. What you typed and did not send is kept for that chapter.
+
+**On the newest reply:** **‹ 1/2 ›** to move between versions (past the last one, a new version is asked for), **Regenerate** (throw this reply away and ask again) and **Continue** (ask the narrator to carry on from where it ends).
+
+**On any message:** **⋯** unfolds **Edit** and **Delete**. Delete asks first. While a reply is being written, messages can't be changed.
+
+**Thoughts.** When the model sent its own thinking, a folded "Thoughts" line sits above the reply.
+
+**Long chats.** Only the latest messages are drawn when you enter. **Show earlier messages** adds more. **↓ Latest** appears when you have scrolled up, and jumps to the newest. The view follows new text only while you are at the bottom, and never moves the page while a finger is on it.
+
+**The ⋯ options:**
+
+![[chapter-options-desktop.webp]]
+
+- **How Cast Chat looks:** Rows or Cards. See [[Cast Chat]].
+- **How replies mark who is speaking:** by name, or by colour as in DES. Used from the next reply on. See [[Speaker marks]].
+
+Both choices are for the whole app, not one chapter.
+
+While a reply streams on a phone:
+
+![[chapter-writing-phone.webp]]
+
+## Why it's there
+
+Dazia chose on 11 Dec 2026 to show chats in DWE's own full-screen view with live Cast Chat, not in SillyTavern's chat screen. One of their two worst complaints about DES was that the chat only showed a message after the reply had finished. Here it is drawn live.
+
+Having its own view also means DWE decides what surrounds the chat: today the header and options, later the Cast View, trackers and the rest. See [[Coming next]].
+
+## How it works
+
+- The chat underneath is a real SillyTavern chat. The view draws from SillyTavern's own list of messages and keeps no copy of it.
+- While a reply streams, the view looks at the newest message once per frame and replaces only the block that changed. Nothing else on the page is touched.
+- Everything you do (send, stop, regenerate, swipe, continue, edit, delete) is done by calling SillyTavern's own functions, so prompts, slash commands, saving and other extensions behave as they do on SillyTavern's own screen. See [[SillyTavern bridge]].
+- SillyTavern's own chat screen is still there underneath, hidden, and SillyTavern keeps it in step by itself.
+- When the view is off the page it listens to nothing.
+- If SillyTavern is not connected to a model, the view says so and keeps your message in the box.
+
+It was timed against SillyTavern's own chat screen on a 1,500-message chat and came out faster at typing, streaming and scrolling. See [[Tests]].
+
+## Rules to keep
+
+- No second message store, and no redrawing the list on a token.
+- No hover or transition styles on Cast Chat's rows: they made scrolling slower. Run the timing script after changing how the chat looks.
+- Anything done to the chat goes through SillyTavern's own functions.
+
+## Known gaps
+
+- Right after the view opens, scrolling is slower than it should be until the message box is first tapped. Found, not fixed. See [[Known gaps]].
+- Slash-command suggestions do not show in DWE's message box (the commands themselves work).
+- No Finish button inside the view; finish a chapter from the [[Chapter list]].
+- No Cast View, trackers or reading aloud yet.
+- The iPhone keyboard has not been tried. See [[Not tried for real yet]].
+
+## Where it lives
+
+`src/chapterView.js` (the only file that touches this screen's page), `src/chapterScreens.js` (the markup), `chapter.css`, `src/stChat.js` (SillyTavern's open chat).
+
+## Related
+
+- [[Cast Chat]]
+- [[Finished chapters]]
+- [[Playing a chapter]]
+- [[Replies when the phone locks]]
+- [[Parts inside a chapter]]
+- [[How chats open]]
+- [[Ordinary chats in Cast Chat]]

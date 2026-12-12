@@ -75,12 +75,23 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
             await post('/api/chats/save', { ch_name: STAGE_NAME, file_name: fileName, chat: chatLines({ userName, opening, messages, ref }), avatar_url: STAGE_AVATAR, force: false });
         },
 
-        /** Opens a chapter's chat. */
+        /**
+         * Opens a chapter's chat. SillyTavern is then told the stage card
+         * is the one in use, as a tap on a card in its own list tells it:
+         * that is what its "Auto-load Last Chat" goes by, so with that
+         * switched on, loading the page again brings the chapter back
+         * (and src/opensIn.js shows it in Cast Chat). A chat opened from
+         * here would otherwise never count as the last one.
+         */
         async openChat(fileName) {
             const i = await ensureStage();
             const c = ctx();
             if (String(c.characterId) !== String(i) || c.groupId) await c.selectCharacterById(i);
             await ctx().openCharacterChat(fileName);
+            const s = await scriptFns();
+            if (typeof s.setActiveCharacter === 'function') {
+                try { s.setActiveCharacter(STAGE_AVATAR); ctx().saveSettingsDebounced(); } catch (err) { log.warn('[Dooms World Engine] SillyTavern was not told which chat is the last one', err); }
+            }
         },
 
         /** The chapter the open chat belongs to, or null. */

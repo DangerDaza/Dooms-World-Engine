@@ -1,0 +1,65 @@
+---
+tags:
+  - dwe/how-it-works
+status: on main
+since: PR 1
+changed: PR 20
+updated: 2026-12-12
+---
+# Tests
+
+How DWE checks itself. One command: `npm test`.
+
+## What it does
+
+`npm test` runs every test file in the `test` folder, close to 400 tests in under a minute. There are four kinds:
+
+| Kind | What it checks | Needs |
+| --- | --- | --- |
+| **Plain** | The pure modules: the model, the libraries, screens as text, speech, prompts, storage against a pretend disk. | Only Node. |
+| **In a browser** | The real files in a real browser, over a small stand-in for SillyTavern's page with a working chat. | Playwright. Skipped when it is not installed. |
+| **In a real SillyTavern** | Replies that keep going, the chapter view, the D button, chat-to-chapter, inside a real SillyTavern started on a spare port with a throwaway data folder and a stand-in for the model. | A SillyTavern folder with its dependencies installed, named in `DWE_SILLYTAVERN` or `DWE_ST_DIR`. Skipped otherwise. |
+| **The vault** | That this vault's links work and every file is named in it. See [[Keeping this vault current]]. | Only Node. |
+
+Besides the tests there are two tools that are not tests:
+
+- **The timing script** (`test/support/measure.mjs`) times the chapter view against SillyTavern's own chat screen on a long chat: typing, streaming and scrolling.
+- **The [[Picture tool]]** saves a picture of every screen.
+
+## Why it's there
+
+DES had several test commands, and they were skipped. One command that runs everything, fast, gets run. It is run before every push; see [[How the work is done]].
+
+The plain tests are possible only because the working parts of DWE never mention SillyTavern. See [[SillyTavern bridge]]. The real-SillyTavern tests exist because a stand-in can lie: several bugs were caught only there.
+
+## How it works
+
+- The stand-in page is a tiny pretend SillyTavern: its settings, its user files in memory, a chat that works, and a pretend model that answers at a set pace.
+- The real-SillyTavern tests start an actual SillyTavern, install DWE into it, point it at the stand-in model, and drive it with a browser. They must be used for anything that touches how replies are sent.
+- The theme test reads the style sheets and fails on a colour written outside `theme.css`.
+- The world-looks test checks that every kind has a drawing.
+- The button test (`test/wayfinding.browser.test.mjs`) presses every breadcrumb part, every tab, the name in the top bar and the D button's Worlds line on 26 screens, at desk and phone size, and checks each lands where it says.
+
+## Rules to keep
+
+- Run `npm test` before every push.
+- A new section brings its own test file, and may bring its own small stand-in page.
+- A new screen gets a line in the button test's list of screens (`SCREENS`).
+- A new line in the [[D button]]'s menu means updating every test that lists the menu's lines: `test/dButton.test.mjs`, `test/adoptChat.test.mjs`, `test/opensIn.test.mjs`, `test/dButton.browser.test.mjs`, `test/opensIn.browser.test.mjs`, `test/wayfinding.browser.test.mjs` and the two real-SillyTavern tests for the D button and for chat-to-chapter.
+- Never check a browser element directly for "nothing there". When that check fails, Node tries to print the whole browser and runs out of memory. Count matching elements instead.
+- After changing how the chat looks, run the timing script. It is noisy: compare old and new several times before believing a slowdown.
+
+## What the tests cannot tell you
+
+They prove DWE works in the workshop. They do not prove it works on your own SillyTavern, your phone, or through your tunnel. Those are listed on [[Not tried for real yet]].
+
+There is no automatic run on GitHub. The thread that pushes runs the tests.
+
+## Where it lives
+
+The `test` folder. Shared pieces: `test/support/standIn.mjs`, `test/support/realSt.mjs`, `test/support/mockModel.mjs`, `test/support/measure.mjs`, `test/support/shots.mjs`, `test/support/vaultPictures.mjs`, and the older helpers `test/helpers/standInServer.mjs`, `test/helpers/modelStandIn.mjs`, `test/helpers/cuttableLine.mjs`.
+
+## Related
+
+- [[Picture tool]]
+- [[Ground rules]]

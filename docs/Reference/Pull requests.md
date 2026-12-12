@@ -1,0 +1,72 @@
+---
+tags:
+  - dwe/reference
+status: on main
+updated: 2026-12-12
+---
+# Pull requests
+
+What each pull request added to main, in order, and the pages that explain it. A pull request is one finished piece of work, written up and merged. The list is on GitHub too, in the repository's Pull requests tab.
+
+Every one was merged under the alpha rule: finished work goes to main at once. See [[How the work is done]].
+
+## The list
+
+| No. | Merged | What it added | Pages |
+| --- | --- | --- | --- |
+| 1 | 10 Dec 2026 | Step 1. The full-screen app, and worlds in their own files: World > Campaign > Story > Chapter screens, with make, rename and delete. | [[Full-screen shell]], [[Storage]], [[Worlds model]] |
+| 2 | 11 Dec 2026 | Lorebooks as a third library, linked by worlds, campaigns, stories and characters. The import from SillyTavern. | [[Lorebook library]], [[Lorebook layers]], [[How lore reaches a reply]], [[Import from SillyTavern]] |
+| 3 | 11 Dec 2026 | Step 2c. The chapter view and Cast Chat, drawn live while a reply streams. | [[Chapter view]], [[Cast Chat]], [[Speaker marks]] |
+| 4 | 11 Dec 2026 | Replies that keep going when the phone locks: the server plugin and the page's half. | [[Replies when the phone locks]], [[Server plugin]], [[Reply pickup]], [[Screen awake]] |
+| 5 | 11 Dec 2026 | The phone-lock setup as one file to run, and Settings saying where it is. | [[Server plugin setup]], [[Settings]] |
+| 6 | 11 Dec 2026 | A dark theme of its own, every colour a variable. The accent colour. The Alpha tag. | [[Theme and accent]] |
+| 7 | 11 Dec 2026 | The D button: a way into the app, the Workshop and Settings from anywhere. | [[D button]] |
+| 8 | 11 Dec 2026 | The chapter list: rows with Continue, one open chapter per campaign, finished chapters read only. | [[Chapter list]], [[Finished chapters]], [[Campaign screen]] |
+| 9 | 11 Dec 2026 | Campaign cards: a world's campaigns as tall cards with symbols. | [[Campaign cards]], [[Campaign symbols]] |
+| 10 | 11 Dec 2026 | The Worlds screen as a row of spheres, drawn from each world's kind. | [[Worlds screen]], [[World spheres]] |
+| 11 | 11 Dec 2026 | The Lorebooks tab laid out like DES's Lore Library: three panels, tags, saved as you type. | [[Lorebooks tab]] |
+| 12 | 11 Dec 2026 | Lorebooks: select several books, then attach or detach them together. | [[Lorebooks tab]] |
+| 13 | 12 Dec 2026 | Make the open SillyTavern chat a chapter. | [[Make this chat a chapter]] |
+| 14 | 12 Dec 2026 | The D button leads to Worlds from any screen, and every button was checked to land where it says. | [[Getting around]], [[D button]] |
+| 15 | 12 Dec 2026 | A Personality tab on every character, told to the narrator while they are in the scene. One list of who is in the scene. | [[Personality tab]], [[Who is in the scene]] |
+| 16 | 12 Dec 2026 | Groundwork for the parts that play inside a chapter (items, quests, dice, Cast View). No change for a player yet. | [[Parts inside a chapter]] |
+| 18 | 12 Dec 2026 | This vault: a page for every part of DWE, and the check in the tests that keeps it current. | [[Keeping this vault current]], [[How to use this vault]] |
+| 20 | 12 Dec 2026 | How chats open: a Settings choice for chats to come up straight in Cast Chat (chapters, or every chat). An ordinary SillyTavern chat shown in Cast Chat as it is, and a D button line for it. | [[How chats open]], [[Ordinary chats in Cast Chat]], [[D button]], [[Settings]] |
+| 21 | 12 Dec 2026 | The vault's own line on this list (number 18), a card for how chats open on the map, and the rule that a pull request is opened before its line is written. | [[Keeping this vault current]], [[DWE map.canvas\|The map]] |
+| 22 | 12 Dec 2026 | The vault's pages for how chats open. The vault had landed a minute before number 20, so they came after it. | [[How chats open]], [[Ordinary chats in Cast Chat]] |
+
+The numbers are in the order the pull requests were opened, which is not always the order they merged: 15 merged a few minutes after 16, and 21 after 22. Numbers 17 and 19 are not on main yet. See [[Coming next]].
+
+## Before the pull requests
+
+Three pieces went straight to main on the first evening, on Dazia's word ("push it to main"), before the rule that everything goes through a pull request.
+
+| What it added | Pages |
+| --- | --- |
+| Step 2a. The character library. | [[Character library]] |
+| Step 2b. Starting and entering chapters: the stage card, who plays, the prompt registry. | [[Starting a chapter]], [[Stage card]], [[Playing a chapter]], [[Prompt registry]] |
+| The Workshop (identity, mood pictures, voice, stats) and the import from DES. | [[Workshop]], [[Stats]], [[Voices]], [[Import from DES]] |
+
+## The steps
+
+The build was planned as numbered steps. The numbers show up in some pull request titles.
+
+| Step | What | State |
+| --- | --- | --- |
+| 1 | The full-screen app and the World > Campaign > Story > Chapter screens. | On main |
+| 2a | The character library. | On main |
+| 2b | Starting a chapter. | On main |
+| 2c | The chapter view with Cast Chat. | On main |
+
+Since then the work has been named by what it does, not by a step number.
+
+## Rules to keep
+
+- Every merged pull request gets a line here, in the same pull request that adds its page. A pull request's number is only known once it is opened: open it, add the line with its number, push, then merge. See [[Keeping this vault current]].
+- The line says what a player or a builder gained, in plain words.
+
+## Related
+
+- [[Decision log]]
+- [[How the work is done]]
+- [[Coming next]]
