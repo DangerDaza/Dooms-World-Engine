@@ -37,16 +37,20 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Opening** | The narrator's first message of a chapter. Can be saved to reuse. | [[Starting a chapter]] |
 | **Ordinary chat** | A SillyTavern chat that is not a chapter. It can be shown in Cast Chat as it is. | [[Ordinary chats in Cast Chat]] |
 | **Personality** | A short description of how a character is. | [[Personality tab]] |
+| **Piece** | One part of what DWE adds to a prompt that is sent whole, cut short or left out by itself: one description, one character's personality, one lorebook entry. | [[Space limits]] |
 | **Player character** | A character you play. | [[Character library]] |
 | **Prompt registry** | The one list of everything DWE adds to a prompt. | [[Prompt registry]] |
+| **Prompt viewer** | The screen that shows what DWE added to the last prompt, and what it left out. | [[Prompt viewer]] |
 | **Quote** | Something a character would say, kept to show the narrator their voice. | [[Personality tab]] |
 | **Seed** | A number that fixes the shapes of a world's sphere. | [[World spheres]] |
 | **Server part** | The server plugin, as the screens call it. | [[Server plugin]] |
+| **Share** | How much of the room in a prompt one kind of DWE's text may take, as a percentage. | [[Space limits]] |
 | **Sphere** | A world's picture on the Worlds screen. | [[Worlds screen]] |
 | **Stage card** | The hidden SillyTavern character every chapter's chat sits on. | [[Stage card]] |
 | **Story** | A group of chapters under one heading. | [[World, Campaign, Story, Chapter]] |
 | **Summary** | A chapter's one line in the chapter list. | [[Chapter list]] |
 | **Symbol** | The drawing on a campaign's card. | [[Campaign symbols]] |
+| **Token** | The unit a model measures text in. A word is one or two. A prompt has room for so many. | [[Space limits]] |
 | **Tool** | A part of the app with a button in the chapter's header and a panel in its one drawer. | [[Parts inside a chapter]] |
 | **Workshop** | The Characters tab: the character library and its screens. | [[Workshop]] |
 | **World** | A place that holds campaigns. | [[World, Campaign, Story, Chapter]] |

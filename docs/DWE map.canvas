@@ -17,7 +17,7 @@
 			"x": 950,
 			"y": 840,
 			"width": 1170,
-			"height": 670,
+			"height": 820,
 			"color": "3"
 		},
 		{
@@ -426,6 +426,24 @@
 			"y": 1200,
 			"width": 270,
 			"height": 100
+		},
+		{
+			"id": "space-limits",
+			"type": "text",
+			"text": "**[[Space limits]]**\nEach kind of text keeps to its share of the prompt.",
+			"x": 1400,
+			"y": 1500,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "prompt-viewer",
+			"type": "text",
+			"text": "**[[Prompt viewer]]**\nWhat was added to the last prompt, and what was left out.",
+			"x": 1820,
+			"y": 1500,
+			"width": 270,
+			"height": 100
 		}
 	],
 	"edges": [
@@ -716,6 +734,22 @@
 			"toNode": "world-file",
 			"toSide": "top",
 			"label": "the same records"
+		},
+		{
+			"id": "prompt-registry--space-limits",
+			"fromNode": "prompt-registry",
+			"fromSide": "left",
+			"toNode": "space-limits",
+			"toSide": "left",
+			"label": "fitted by"
+		},
+		{
+			"id": "space-limits--prompt-viewer",
+			"fromNode": "space-limits",
+			"fromSide": "right",
+			"toNode": "prompt-viewer",
+			"toSide": "left",
+			"label": "shown by"
 		}
 	]
 }

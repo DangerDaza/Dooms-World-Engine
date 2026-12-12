@@ -54,6 +54,18 @@ See [[Character library]] and [[Voices]].
 
 See [[Who is in the scene]].
 
+## Space in the prompt
+
+| What | Number |
+| --- | --- |
+| The share one kind of text may take | 0% to 90% of the room, set in Settings |
+| The shares to start with | Setting 10%, personality 8%, relationships 7%, canon 10%, lorebooks 10%, everything else 5%: half the room in all |
+| The narrator's rules | No limit. Always sent whole. |
+| The least of a piece worth sending when it is cut short | 80 characters. With less room than that left, the piece is left out. |
+| Prompts the viewer remembers | 1, the last |
+
+See [[Space limits]] and [[Prompt viewer]].
+
 ## Stats
 
 | What | Limit |

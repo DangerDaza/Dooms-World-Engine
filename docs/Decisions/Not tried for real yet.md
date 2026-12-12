@@ -52,6 +52,13 @@ This page is the list of what has only been tried in the workshop. When somethin
 - A group chat with more than one member.
 - DES installed beside DWE while an ordinary chat is shown in Cast Chat.
 
+**[[Prompt viewer]] and [[Space limits]]**
+
+- The viewer after a real reply from your own model: whether its numbers match what SillyTavern's own prompt viewer says.
+- The shares with your real context size, your real lorebooks and a long chapter.
+- A text-completion, Kobold or NovelAI connection. The tests use a chat-completion stand-in, and token counts are asked for differently there.
+- The viewer and the Settings rows on a real phone.
+
 **[[Personality tab]]**
 
 - Whether a real model keeps a character in voice with five quotes placed four messages from the end. Those numbers are first guesses.

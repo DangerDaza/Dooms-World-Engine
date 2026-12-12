@@ -95,6 +95,18 @@ See [[Personality tab]] and [[Who is in the scene]].
 - **A character keeps at most 40 quotes.**
 - **The Identity tab's "How they speak" box is gone.** Its lines became the character's first quotes.
 
+## The prompt viewer and space in the prompt
+
+See [[Prompt viewer]] and [[Space limits]].
+
+- **The starting shares:** setting 10%, personality 8%, relationships 7%, canon 10%, lorebooks 10%, everything else 5%. Half the room in all, so half is always the chat's. Asked in the plan, not answered.
+- **What is left out first when a kind is over its share:** what matters least (the character named longest ago, the lorebook entry lowest in its order, the broadest description). The other way offered was trimming everything of that kind evenly. Asked in the plan, not answered.
+- **The narrator's rules have no limit** and are always sent whole.
+- **The limits are on from the start,** with a switch in Settings.
+- **A share can be set from 0 to 90,** and the six may add up to more than 100. Settings shows the total.
+- **The viewer is a full screen,** not a panel over the chat, and **keeps the last prompt only.**
+- **It is offered from the D button and the chapter's options only while a chapter is in play.**
+
 ## Lorebooks
 
 See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].

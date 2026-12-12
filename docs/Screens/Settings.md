@@ -3,12 +3,12 @@ tags:
   - dwe/screen
 status: on main
 since: PR 4
-changed: PR 20
+changed: PR_NUMBER
 updated: 2026-12-12
 ---
 # Settings
 
-The last tab. Six sections.
+The last tab. Seven sections.
 
 ![[settings-desktop.webp]]
 
@@ -35,11 +35,14 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 
 **The D button.** Switch it off or on, and **Move it to the left/right edge**. See [[D button]].
 
+**Space in the prompt.** How much of the room in a prompt each kind of DWE's text may take, so the chat itself is never crowded out. A row for each kind (setting and player characters, personality, relationships, canon, lorebooks, everything else) with its share as a percentage: type a number from 0 to 90, or press **−** and **+**. Each row says how many tokens that share comes to here and how many the last reply used. The top line says what they add up to and how much is always left for the chat. **Switch off** sends everything whole; **Back to the starting shares** shows once a share was changed; **Open the prompt viewer** shows what the last reply was sent. A change is in force from the next reply. See [[Space limits]] and [[Prompt viewer]].
+
 ## Why it's there
 
 - Dazia asked for the phone-lock setup to be built into Settings if possible (11 Dec 2026). A button that does the setup is not possible, so Settings does the next best thing: it tells you exactly where to go and what to run. See [[Server plugin setup]].
 - Shown three accents, Dazia said: "Add an option for all 3 I won't know till I look at it." So all three are here to try.
 - Settings gets its own section for anything new that needs a switch.
+- The shares were approved by Dazia on 12 Dec 2026, as "a set share of the context for each kind of injected info, so memory never crowds out the chat itself."
 
 ## How it works
 
@@ -54,18 +57,20 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 
 - Gold is the default accent. That was Claude's recommendation, not Dazia's pick. Which stays the default, and whether all three stay, is Dazia's to say after trying them.
 - Replies that keep going cover every SillyTavern chat, not only DWE chapters. Chosen because Dazia did not answer; the switch turns it off.
+- The starting shares for the space in the prompt, and that the limits are on from the start. See [[Space limits]].
 
 ## Known gaps
 
 - The two chapter options (Rows or Cards, and how speakers are marked) are in the chapter's ⋯ menu, not here.
-- A setting for how chats open is being built. See [[Coming next]].
 
 ## Where it lives
 
-`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/dButton.js`.
+`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/dButton.js`, `src/promptLimits.js` and `src/promptLimitScreens.js` (the Space in the prompt section).
 
 ## Related
 
 - [[Settings keys]]
 - [[Theme and accent]]
 - [[Personality tab]]
+- [[Space limits]]
+- [[Prompt viewer]]

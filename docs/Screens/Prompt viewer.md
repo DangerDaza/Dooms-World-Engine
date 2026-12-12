@@ -15,11 +15,11 @@ A screen that shows exactly what DWE added to the last prompt, kind by kind, and
 
 Each time a reply is asked for in a chapter, DWE keeps a record of what it added to that prompt. The prompt viewer shows the newest record.
 
-**How to open it.** Three ways, all only while a chapter is in play:
+**How to open it.** Three ways:
 
-- the D button's menu: **Prompt viewer**;
+- the D button's menu: **Prompt viewer** (while a chapter is in play);
 - the chapter's ⋯ options: **Prompt viewer**;
-- Settings, under Space in the prompt: **Open the prompt viewer**.
+- Settings, under Space in the prompt: **Open the prompt viewer** (always there; with no reply made yet, the viewer says so).
 
 **The top.** Which chapter, when, and how the reply was asked for (a new reply, asked for again, another version, carried on). Then three numbers: how many tokens DWE added, how much room a prompt has, and about how big the whole prompt was. Under them a bar shows who took the room: each kind of DWE's text in its own colour, then the chat and SillyTavern's own text, then what was left free.
 
@@ -78,7 +78,7 @@ Claude's choices, told to Dazia in the plan and not confirmed:
 
 - **It is a full screen**, not a drawer over the chat. A prompt is long, and a phone has no room for both.
 - **It shows the last prompt only.** No history of earlier prompts is kept.
-- **It is offered only while a chapter is in play,** because an ordinary chat gets nothing from DWE.
+- **The D button and the chapter's options offer it only while a chapter is in play,** because an ordinary chat gets nothing from DWE.
 
 ## Known gaps
 
