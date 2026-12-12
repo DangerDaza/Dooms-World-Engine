@@ -80,7 +80,7 @@ test('prompt viewer: a reply\'s prompt keeps to its shares, and the viewer shows
         assert.match(await page.textContent('.dwe-pv-flag'), /1 piece was cut short and 1 piece was left out to keep sections within their shares\./);
         assert.equal(await page.locator('.dwe-pv-flag-bad').count(), 0, 'everything written is in the request the model got');
         assert.equal(await page.locator('.dwe-pv-chip-missing').count(), 0);
-        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.dwe-pv-section[data-section="setting"] .dwe-pv-title')].map(e => e.textContent)), ['World', 'Campaign', 'Story', 'Chapter', 'Jack', 'World: description']);
+        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.dwe-pv-section[data-section="setting"] .dwe-pv-title')].map(e => e.textContent)), ['World', 'Campaign', 'Story', 'Chapter', 'Player characters, played by the user:', 'Jack', 'World: description']);
         assert.equal(await page.textContent('.dwe-pv-section[data-section="setting"] .dwe-pv-chip-cut'), 'Cut short');
         assert.match(await page.textContent('.dwe-pv-section[data-section="setting"] .dwe-pv-outhead'), /Left out to stay within the share \(1\)/);
 

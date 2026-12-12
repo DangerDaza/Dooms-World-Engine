@@ -88,8 +88,8 @@ export function buildRecord({ at, type, play, plan, lore = null, room = {}, cont
     ];
     const sections = SECTIONS.map((s) => {
         const planned = plan.sections.find(x => x.id === s.id) || { used: 0 };
-        const fromPlan = plan.pieces.filter(p => !p.head && p.section === s.id).map(p => ({
-            title: p.label || labelOf.get(p.key) || '',
+        const fromPlan = plan.pieces.filter(p => p.section === s.id && (!p.head || p.state !== 'out')).map(p => ({    // a heading is listed when it was sent; one with nothing left under it was never going to be
+            title: p.label || (p.head ? squeeze(p.text).slice(0, 60) : '') || labelOf.get(p.key) || '',
             from: labelOf.get(p.key) || '',
             text: p.text,
             full: p.full || '',

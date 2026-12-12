@@ -25,13 +25,38 @@ const MAX_COUNTS = 4000;
 /** A record bigger than this is not kept across a reload. */
 const MAX_KEPT = 600000;
 
+/** One letter: a single token to every tokenizer, so whatever more the counter says for it is what it adds to every text. */
+const PROBE = 'a';
+
 /**
  * Token counts, remembered by text.
+ *
+ * SillyTavern's counter measures a text as if it were a message by
+ * itself, and for a chat model that adds a few tokens of wrapping to
+ * every count. Our text is counted a piece at a time but sent a few
+ * messages at a time, so that wrapping would be counted once per piece
+ * and make many small pieces look far bigger than they are. It is
+ * measured once (the count of one letter, less the letter) and taken off
+ * every count.
+ *
  * @param {(text: string) => Promise<number>} ask  SillyTavern's own counter
  */
 export function makeCounter(ask, log = console) {
     const counts = new Map();
     let warned = false;
+    let wrapping = null;    // a promise of the tokens the counter adds to any text
+
+    const asked = async (text) => {
+        try { return Number(await ask(text)); } catch (err) {
+            if (!warned) { warned = true; log.warn('[Dooms World Engine] SillyTavern\'s token counter could not be asked; sizes are rough', err); }
+            return NaN;
+        }
+    };
+    const wrappingOf = () => {
+        if (!wrapping) wrapping = asked(PROBE).then(n => (Number.isFinite(n) && n > 1 ? n - 1 : 0));
+        return wrapping;
+    };
+
     return {
         /** The count if it is known, or a rough size. */
         sizeOf: (text) => (counts.has(text) ? counts.get(text) : estimateTokens(text)),
@@ -39,14 +64,12 @@ export function makeCounter(ask, log = console) {
         /** The count, asked for when it isn't known. Never throws: a counter that fails gives the rough size. */
         async count(text) {
             if (counts.has(text)) return counts.get(text);
-            let n = NaN;
-            try { n = Number(await ask(text)); } catch (err) {
-                if (!warned) { warned = true; log.warn('[Dooms World Engine] SillyTavern\'s token counter could not be asked; sizes are rough', err); }
-            }
+            const [n, extra] = await Promise.all([asked(text), wrappingOf()]);
             if (!Number.isFinite(n) || n < 0) return estimateTokens(text);
+            const size = text ? Math.max(1, n - extra) : 0;
             if (counts.size >= MAX_COUNTS) counts.delete(counts.keys().next().value);
-            counts.set(text, n);
-            return n;
+            counts.set(text, size);
+            return size;
         },
     };
 }

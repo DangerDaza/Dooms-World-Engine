@@ -46,14 +46,22 @@ function fakeSt({ room = 0, slow = false } = {}) {
 const entry = (key, build, more = {}) => ({ key, label: key, where: 'prompt', depth: 0, build, ...more });
 
 test('counter: asks once for a text, remembers the answer, and falls back to a rough size when the counter fails', async () => {
-    let calls = 0;
-    const counter = makeCounter(async (t) => { calls++; return t.length * 2; }, quiet);
+    const asked = [];
+    const counter = makeCounter(async (t) => { asked.push(t); return t.length; }, quiet);
     assert.equal(counter.known('abc'), false);
     assert.equal(counter.sizeOf('x'.repeat(335)), 100, 'not counted yet: about three and a third characters to a token');
-    assert.equal(await counter.count('abc'), 6);
-    assert.equal(await counter.count('abc'), 6);
-    assert.equal(calls, 1);
-    assert.equal(counter.sizeOf('abc'), 6);
+    assert.equal(await counter.count('abc'), 3);
+    assert.equal(await counter.count('abc'), 3);
+    assert.deepEqual(asked, ['abc', 'a'], 'the text once, and one letter once to learn what the counter adds to every text');
+    assert.equal(counter.sizeOf('abc'), 3);
+
+    // a chat model's counter wraps every text it is given in a message of its own: those tokens are not the text's
+    const wrapped = makeCounter(async (t) => t.length + 7, quiet);
+    assert.equal(await wrapped.count('abcdefghij'), 10, 'seven tokens of wrapping, measured once and taken off');
+    assert.equal(await wrapped.count('ab'), 2);
+    assert.equal(await wrapped.count('a'), 1);
+    const sum = (await Promise.all(['one', 'two', 'three'].map(t => wrapped.count(t)))).reduce((a, b) => a + b, 0);
+    assert.equal(sum, 11, 'so many small pieces add up to their text, not to their text and a wrapping each');
 
     const broken = makeCounter(async () => { throw new Error('offline'); }, quiet);
     assert.equal(await broken.count('x'.repeat(335)), 100);
@@ -75,7 +83,7 @@ test('pipe: writes at once from rough sizes, then again from SillyTavern\'s own 
     assert.ok(st.latest('a').length <= 200 && st.latest('a').endsWith('sentence.'), 'by the real count it had to be cut');
 
     await pipe.apply(PLAY);
-    assert.equal(st.asked.length, 1, 'a text is only ever counted once');
+    assert.deepEqual(st.asked, [text, 'a'], 'a text is only ever counted once (the one letter is asked once, to learn what the counter adds)');
     assert.equal(st.written.length, 3, 'and with every size known it is written once');
 });
 
@@ -141,7 +149,7 @@ test('pipe: a real reply is recorded when its request is built; a dry run and a 
     const by = Object.fromEntries(record.sections.map(s => [s.id, s]));
     assert.deepEqual(by.rules.pieces.map(p => p.title), ['The narrator\'s task', 'Who is speaking']);
     assert.ok(by.setting.pieces.every(p => p.state === 'sent' && p.found === true));
-    assert.deepEqual(by.setting.pieces.map(p => p.title), ['World', 'World: description', 'Campaign', 'Story', 'Chapter', 'Jack']);
+    assert.deepEqual(by.setting.pieces.map(p => p.title), ['World', 'World: description', 'Campaign', 'Story', 'Chapter', 'Player characters, played by the user:', 'Jack'], 'a heading that was sent is listed too, so the rows add up to the section');
     assert.equal(by.setting.room, 200);
     assert.deepEqual(by.lorebooks.pieces, [{ title: 'The Glen', from: 'Night City', text: 'The Glen floods.', full: '', size: 6, state: 'sent', found: true }]);
     assert.equal(by.lorebooks.used, 6);

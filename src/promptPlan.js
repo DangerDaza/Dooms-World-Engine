@@ -14,7 +14,8 @@
  *       text: '…',
  *       group: 'char_ab12',       pieces of one group stay together: joined by a line break, groups by a blank line
  *       head: true,               a heading for its group (or, with no group, for the whole entry): kept only while
- *                                 something under it is, and paid for by the first piece that is
+ *                                 something under it is. It is paid for by the first piece that is kept, out of that
+ *                                 piece's section; a heading in a section with no limit ('rules') is paid for there
  *       label: 'Mara',            what the prompt viewer calls it
  *       rank: 0,                  when a section is over its room, higher ranks go first; equal ranks go last one first
  *       whole: true }             never cut short: sent whole or not at all
@@ -69,8 +70,9 @@ export function textsOf(gathered) {
 
 /**
  * A text cut to fit `room` tokens, at the end of a line or a sentence
- * (or, when there is neither, of a word): { text, size }, or null when
- * what would be left is too little to send.
+ * (or, when there is neither, of a word), and never inside an item of a
+ * list: { text, size }, or null when what would be left is too little to
+ * send.
  * @param {string} text
  * @param {number} size  how many tokens the whole text is
  * @param {number} room  how many it may be
@@ -84,7 +86,11 @@ export function cutToFit(text, size, room) {
     let stop = head.lastIndexOf('\n');
     for (const m of head.matchAll(/[.!?…]["'”’)\]]*(?=\s)/g)) stop = Math.max(stop, m.index + m[0].length);
     if (stop < least) stop = head.lastIndexOf(' ');
-    const cut = (stop >= least ? head.slice(0, stop) : head).trimEnd();
+    let end = stop >= least ? stop : head.length;
+    // a list item ("- …") is sent whole or not at all: a cut inside one goes back to the end of the line before it
+    const lineStart = head.lastIndexOf('\n', end - 1) + 1;
+    if (lineStart > 0 && end < text.length && text[end] !== '\n' && /^\s*[-*•]\s/.test(text.slice(lineStart, lineStart + 6))) end = lineStart - 1;
+    const cut = head.slice(0, end).trimEnd();
     if (cut.length < MIN_CUT) return null;
     return { text: cut, size: Math.max(1, Math.ceil(size * cut.length / text.length)) };
 }
@@ -112,7 +118,8 @@ export function makePlan(gathered, { sizeOf, room = {} }) {
     for (const { p } of order) {
         if (closed.has(p.section)) continue;
         const owed = [heads.get(`${p.key}|`), p.group ? heads.get(`${p.key}|${p.group}`) : null].filter(h => h && h.state === 'out');
-        const headCost = owed.reduce((sum, h) => sum + h.size, 0);
+        const mine = owed.filter(h => h.section === p.section || Number.isFinite(roomFor(h.section)));    // the rest sit in a section with no limit, and are counted there
+        const headCost = mine.reduce((sum, h) => sum + h.size, 0);
         const left = roomFor(p.section) - (used[p.section] || 0);
         let cost = p.size + headCost;
         if (cost > left) {
@@ -127,7 +134,10 @@ export function makePlan(gathered, { sizeOf, room = {} }) {
         } else {
             p.state = 'sent';
         }
-        for (const h of owed) { h.state = 'sent'; h.section = p.section; }
+        for (const h of owed) {
+            h.state = 'sent';
+            if (mine.includes(h)) h.section = p.section; else used[h.section] = (used[h.section] || 0) + h.size;
+        }
         used[p.section] = (used[p.section] || 0) + cost;
     }
     const prompts = gathered.map((entry) => {

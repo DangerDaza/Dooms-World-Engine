@@ -85,7 +85,7 @@ test('plan: a section keeps what fits, in order; what is over is left out from t
         { text: 'S'.repeat(40), group: 'rook', section: 'relationships', label: 'Rook ties' },
         { text: 'Sable', head: true, group: 'sable' },
         { text: 'T'.repeat(40), group: 'sable', section: 'personality', label: 'Sable personality' },
-    ]);
+    ], { section: 'personality' });
     // personality has room for two characters' worth (each 40, and the first of a group pays for its heading); relationships for both
     const plan = planOf([cast], { personality: 90, relationships: 200 });
     assert.deepEqual(states(plan), ['Mara personality:sent', 'Mara ties:sent', 'Rook personality:sent', 'Rook ties:sent', 'Sable personality:out']);
@@ -188,13 +188,23 @@ test('the registry: the cast\'s notes are a piece for each part of each characte
 
     const about = cast[0].text.length;
     const mara = cast.filter(p => p.group === 'char_mara0001').reduce((n, p) => n + p.text.length, 0);
-    const tight = makePlan(gathered, { sizeOf: byLength, room: { personality: about + mara + 40 } });
-    assert.match(textOfCast(tight), /Mara\nPersonality: Dry\./);
+    const rulesBefore = makePlan(gathered, { sizeOf: byLength, room: { personality: 0 } }).sections.find(s => s.id === 'rules').used;
+    const tight = makePlan(gathered, { sizeOf: byLength, room: { personality: mara + 40 } });
+    assert.match(textOfCast(tight), /^Notes on characters[^\n]+\n\nMara\nPersonality: Dry\./);
     assert.ok(!textOfCast(tight).includes('Rook'), 'no room for Rook: neither his notes nor his name are written');
     assert.equal(tight.sections.find(s => s.id === 'personality').out, 1);
-    assert.ok(tight.sections.find(s => s.id === 'personality').used <= about + mara + 40, 'the opening lines are paid for from the same share');
+    assert.equal(tight.sections.find(s => s.id === 'personality').used, mara, 'a character\'s name is paid for from the share its notes are in');
+    assert.equal(tight.sections.find(s => s.id === 'rules').used, rulesBefore + about, 'the opening lines are a rule: they take nothing from the share');
 
     const none = makePlan(gathered, { sizeOf: byLength, room: { personality: 0 } });
     assert.equal(textOfCast(none), '', 'nothing about anyone fits: the opening lines are not sent by themselves');
+});
+
+test('cutting: an item of a list is sent whole or not at all', () => {
+    const quotes = ['Things Mara would say:', '- "You are late. Again."', '- "I do trades, not favours."', '- "Money first. Feelings never."', '- *not looking up* "Sit. Do not touch anything."', '- "Nobody is late twice."'].join('\n');
+    const cut = cutToFit(quotes, quotes.length, 140);
+    assert.equal(cut.text, quotes.split('\n').slice(0, 4).join('\n'), 'the cut fell inside the fourth quote, after "Sit.": that quote is left out whole');
+    const prose = `${'Mara keeps her word. '.repeat(6)}\n- one last thing she said. And then another thing after it. And one more for luck.`;
+    assert.ok(cutToFit(prose, prose.length, 100).text.endsWith('word.'), 'ordinary sentences are still cut at a full stop');
 });
 

@@ -94,6 +94,7 @@ function speechRules({ marking, players = [], present = [] }) {
  * character named longest ago goes first.
  * The opening lines say what the notes are, so they are a heading over
  * the whole entry: sent while any note is, and never left by themselves.
+ * They are a rule, so they take nothing from the notes' own share.
  */
 function castNotes(play) {
     return castPieces(play).map(p => (p.group === ABOUT_GROUP
