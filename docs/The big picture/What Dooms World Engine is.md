@@ -36,6 +36,7 @@ The design document, with the questions Dazia answered on 10 Dec 2026: https://c
 
 ## Related
 
+- [[What you bring and what DWE does]]
 - [[Why it was rebuilt]]
 - [[Ground rules]]
 - [[Glossary]]

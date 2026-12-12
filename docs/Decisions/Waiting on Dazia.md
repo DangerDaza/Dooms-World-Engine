@@ -188,6 +188,15 @@ See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].
 - **A chat comes up in Cast Chat only at the moment it is opened,** so ✕ keeps SillyTavern's screen up until the next chat, and changing the setting does nothing to the chat already on screen. See [[How chats open]].
 - **"Every chat" shows an ordinary chat as it is:** usable from Cast Chat, not made a chapter, with nothing of DWE's sent to the model. Dazia left this to be decided; the result is not confirmed. See [[Ordinary chats in Cast Chat]].
 
+## What a player brings
+
+See [[What you bring and what DWE does]].
+
+- **Where the line is drawn.** Ten things are the player's: SillyTavern, a model and preset, the extension, a browser, a player character, their world and story, their pictures and lorebooks, the phone's server part, their own way in from outside, and DES if they want to copy from it. Claude drew that list from the code; Dazia has not gone through it.
+- **"Cover everything outside of that" is read as a promise.** Whatever is not on the player's list is DWE's to do, and what DWE does not do yet is listed as work still owed, not handed to the player.
+- **How players get the extension is not decided.** The repository is private, so nobody else can install it yet.
+- **The page lives only in this vault.** A copy to hand to players outside the vault was not made.
+
 ## This vault
 
 - **Pictures of each screen** are kept in the vault, small, about a megabyte in all. See [[Picture tool]].
