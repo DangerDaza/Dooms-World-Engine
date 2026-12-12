@@ -28,14 +28,6 @@ This page lists every route. For how they are used, see [[How screens are built]
 | `story` | the world, the campaign, the story | A story: its chapter list. | [[Chapter list]] |
 | `chapter` | the world, the campaign, the story, the chapter | The chapter view. An open chapter is played; a finished one is read. | [[Chapter view]], [[Finished chapters]] |
 
-## An ordinary chat
-
-| Route | Screen | Page |
-| --- | --- | --- |
-| `chat` | The chat SillyTavern has open, when it is not a chapter, shown in Cast Chat as it is. | [[How chats open]] |
-
-It names nothing, because it is always whichever ordinary chat SillyTavern has open. It belongs to no world, so it has no breadcrumb; its ‹ leads to Worlds. When SillyTavern no longer has an ordinary chat open, the route leads to the Worlds screen.
-
 ## Inside the Workshop
 
 | Route | Also names | Screen | Page |
@@ -54,6 +46,12 @@ It names nothing, because it is always whichever ordinary chat SillyTavern has o
 
 The three Lorebooks routes are one screen. The route says how deep you are, and the sheet shows the panels that fit: all three on a wide screen, the deepest alone on a phone.
 
+## A SillyTavern chat
+
+| Route | Screen | Page |
+| --- | --- | --- |
+| `chat` | The ordinary chat SillyTavern has open, in Cast Chat, as it is. It names nothing: it is always the chat that is open now. With no ordinary chat open, it leads to Worlds. | [[Ordinary chats in Cast Chat]] |
+
 ## A visit
 
 | Route | Screen | Page |
@@ -67,8 +65,8 @@ This one is a visit, not a place. DWE never reopens on it, and its Cancel goes b
 - **Going somewhere.** A button carries a route. The app reads what that screen needs (a world's file, the character library) and then shows it.
 - **The last press wins.** If the reading is slow and another button is pressed meanwhile, the slow screen is dropped.
 - **Coming back.** DWE remembers the route it was on when it was closed, and opens there. A chapter that is no longer SillyTavern's open chat falls back to its story, because opening DWE never opens a chat by itself.
-- **The D button** leads to five routes by name: `worlds`, `chat` (as "Show this chat in Cast Chat"), `adopt-chat`, `characters` (as "Workshop") and `settings`. See [[D button]].
-- **A chat coming up by itself.** When SillyTavern opens a chat and DWE is not up, DWE may come up on the `chapter` or the `chat` route by itself. See [[How chats open]].
+- **The D button** leads to five routes by name: `worlds`, `characters` (as "Workshop"), `settings`, `adopt-chat` and `chat` (as "Show this chat in Cast Chat"). See [[D button]].
+- **A chat opening in SillyTavern** can bring a route up by itself: the chapter in play, or `chat`. Only when DWE is down, and only as chosen in Settings. See [[How chats open]].
 
 ## Rules to keep
 

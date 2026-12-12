@@ -46,7 +46,8 @@ What you see and press, in the order you meet them.
 | [[Cast Chat]] | How the chat looks there: each speaker's lines with their picture and colours, drawn live. |
 | [[Finished chapters]] | A finished chapter opens to read, and nothing can change it. |
 | [[Make this chat a chapter]] | Copies the chat open in SillyTavern into a new chapter. |
-| [[How chats open]] | Chats coming up in Cast Chat by themselves, and ordinary SillyTavern chats shown in Cast Chat. |
+| [[How chats open]] | Whether a chat comes up on SillyTavern's screen or straight in Cast Chat. |
+| [[Ordinary chats in Cast Chat]] | A SillyTavern chat that is not a chapter, shown in Cast Chat as it is. |
 | [[Workshop]] | The Characters tab: every character, shared by every world. |
 | [[Personality tab]] | How a character is and how they talk, kept in front of the narrator. |
 | [[Import from DES]] | Copies Workshop characters over from DES, once. |

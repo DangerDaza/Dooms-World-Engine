@@ -45,7 +45,6 @@ export const FROM_SHOTS = Object.freeze({
     'chapter-options-desktop': 'chapter-options-desktop',
     'chapter-writing-phone': 'chapter-writing-phone',
     'chapter-finished-desktop': 'chapter-finished-desktop',
-    'ordinary-chat-desktop': 'chat-ordinary-desktop',
     'workshop-list-desktop': 'characters-desktop',
     'workshop-identity-desktop': 'character-desktop',
     'workshop-personality-desktop': 'character-personality-desktop',
@@ -58,6 +57,8 @@ export const FROM_SHOTS = Object.freeze({
     'lorebooks-select-several-desktop': 'lore-select-attach-desktop',
     'lorebooks-phone': 'lorebook-phone',
     'settings-desktop': 'settings-desktop',
+    'ordinary-chat-desktop': 'chat-ordinary-desktop',
+    'ordinary-chat-phone': 'chat-ordinary-phone',
 });
 
 /** The two taken here, over the stand-in page: the D button's menu, and the screen it leads to from an ordinary chat. */

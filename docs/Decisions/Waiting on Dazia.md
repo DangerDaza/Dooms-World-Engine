@@ -55,14 +55,6 @@ Asked in the plan, not answered. See [[Make this chat a chapter]].
 - **The old chat's header is not carried over** (author's note, variables, another extension's trackers).
 - **The story must already exist.** No "new story" choice on the screen.
 
-## How chats open
-
-See [[How chats open]].
-
-- **It starts on "Chapters in Cast Chat",** not off and not on every chat. Dazia asked for Cast Chat by default; whether that should reach ordinary chats too was not said.
-- **It acts only at the moment a chat is opened.** So ✕ leaves you on SillyTavern's screen until another chat is opened, and a changed choice applies from the next chat.
-- **An ordinary chat stays ordinary in Cast Chat:** nothing is added to what is sent to the model. Making it a chapter is the way to get DWE's prompts.
-
 ## Cast Chat
 
 See [[Cast Chat]] and [[Speaker marks]].
@@ -103,6 +95,9 @@ See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].
 - **Gold is the default accent.** That was a recommendation. Which stays the default, and whether all three accents stay, is Dazia's to say after trying them. See [[Theme and accent]].
 - **Lists drawn as cards, and DWE's own tick boxes and radio buttons.**
 - **Replies that keep going cover every SillyTavern chat,** not only DWE chapters, with a switch to turn it off. Chosen because the question was not answered. See [[Replies when the phone locks]].
+- **How chats open starts on "Chapters in Cast Chat",** not on off. Asked in the plan ("Would you rather it started switched off?"), not answered. See [[How chats open]].
+- **A chat comes up in Cast Chat only at the moment it is opened,** so ✕ keeps SillyTavern's screen up until the next chat, and changing the setting does nothing to the chat already on screen. See [[How chats open]].
+- **"Every chat" shows an ordinary chat as it is:** usable from Cast Chat, not made a chapter, with nothing of DWE's sent to the model. Dazia left this to be decided; the result is not confirmed. See [[Ordinary chats in Cast Chat]].
 
 ## This vault
 

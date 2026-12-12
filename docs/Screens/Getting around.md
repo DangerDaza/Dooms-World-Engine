@@ -25,8 +25,6 @@ On a wide screen the top bar stays in place while the screen scrolls. On a phone
 
 **The chapter view** has its own slimmer header: a back arrow to the story, the chapter's title, the breadcrumb, the ⋯ options and ✕. Its breadcrumb starts at **Worlds** on a screen 700 pixels wide or more; a phone keeps that room for the names and uses the D button's **Worlds** line. See [[Chapter view]].
 
-**An ordinary chat in Cast Chat** has the same slim header, with the chat's name and no breadcrumb, since it belongs to no world. Its ‹ leads to Worlds. See [[How chats open]].
-
 **To the top from anywhere.** The [[D button]]'s menu has a **Worlds** line on every screen but Worlds itself.
 
 **The last button pressed wins.** If a screen is slow to arrive (a chat SillyTavern is still opening, a world's file still loading) and you press something else meanwhile, the slow screen never lands on top of the one you asked for last.
@@ -35,10 +33,8 @@ On a wide screen the top bar stays in place while the screen scrolls. On a phone
 
 1. If a SillyTavern popup is up, Escape is for it.
 2. In a form, Escape cancels the form.
-3. In the chapter view, and in an ordinary chat shown in Cast Chat, Escape closes an edit, a question or the options, or stops a reply being written. While you are typing in the message box it never closes the app.
+3. In the chapter view, Escape closes an edit, a question or the options, or stops a reply being written. While you are typing in the message box it never closes the app.
 4. Otherwise it closes DWE and shows SillyTavern.
-
-**A chat coming up by itself.** When SillyTavern opens a chat and DWE is not up, the chat can come up in Cast Chat with no button pressed: chapters only, every chat, or none, as chosen in [[Settings]]. ✕ then shows the same chat on SillyTavern's own screen, and it stays there until another chat is opened. A chat opening underneath never takes you off a DWE screen you are on. See [[How chats open]].
 
 **Coming back.** DWE opens where you left it. Opening DWE never opens a chat in SillyTavern by itself: if the chapter you left is no longer SillyTavern's open chat, you land on its story. While a chapter's chat is open in SillyTavern's own screen, a small **Chapter** button there leads back to the chapter view.
 
@@ -58,7 +54,7 @@ Every screen has an address called a route, such as "the story with this id". A 
 
 ## Rules to keep
 
-- Every screen below Worlds offers a way up on the screen itself: a breadcrumb part that can be pressed, a tab, or the name in the top bar.
+- Every screen below Worlds offers a way up on the screen itself: a breadcrumb part that can be pressed, a tab, or the name in the top bar. An ordinary chat in Cast Chat has no world to name, so its way up is the back arrow, which leads to Worlds.
 - A breadcrumb of one part is a dead end on a phone, because the phone hides the name in the top bar beside a breadcrumb. An error or loading screen names where it is as a second part.
 - Anything that waits and then lands on a screen checks it is still the latest press before it changes the screen.
 - A new screen gets a line in the button test's list of screens. See [[Tests]].

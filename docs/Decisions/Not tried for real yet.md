@@ -40,10 +40,12 @@ This page is the list of what has only been tried in the workshop. When somethin
 - The iPhone keyboard: whether the message box stays above it and the chat stays in place.
 - A real model's stream, at its real pace, with its real habits about the [[Speaker marks]].
 
-**[[How chats open]]**
+**[[How chats open]] and [[Ordinary chats in Cast Chat]]**
 
-- A chat coming up in Cast Chat by itself in your own SillyTavern, with your own "Auto-load Last Chat" setting, your other extensions and DES beside it.
-- A real group chat with several members. The test's group has one.
+- Your own chats coming up in Cast Chat: long ones, ones written with DES, ones with pictures.
+- SillyTavern's Auto-load Last Chat on your own setup, on a phone and through the tunnel.
+- A group chat with more than one member.
+- DES installed beside DWE while an ordinary chat is shown in Cast Chat.
 
 **[[Personality tab]]**
 

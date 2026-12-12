@@ -16,7 +16,7 @@ The last tab. Six sections.
 
 **Accent colour.** Gold, crimson or violet-blue: the colour of the main buttons and highlights. Each choice shows the colour it would give. It changes as soon as you pick one and is remembered. See [[Theme and accent]].
 
-**How chats open.** What comes up when SillyTavern opens a chat: its own chat screen, or Cast Chat with that screen hidden. Three choices: **On SillyTavern's screen**, **Chapters in Cast Chat** (where DWE starts) and **Every chat in Cast Chat**. The choice is used from the next chat that is opened. See [[How chats open]].
+**How chats open.** Where a chat comes up when SillyTavern opens it: on SillyTavern's own screen, chapters in Cast Chat (the start), or every chat in Cast Chat. Used from the next chat that is opened. See [[How chats open]].
 
 **Replies when the phone locks.** Says, in words, where things stand:
 
@@ -39,7 +39,6 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 
 - Dazia asked for the phone-lock setup to be built into Settings if possible (11 Dec 2026). A button that does the setup is not possible, so Settings does the next best thing: it tells you exactly where to go and what to run. See [[Server plugin setup]].
 - Shown three accents, Dazia said: "Add an option for all 3 I won't know till I look at it." So all three are here to try.
-- Dazia asked on 12 Dec 2026 for chats to open in Cast Chat by default. Whether that should cover chapters only or every chat is a real choice, so it is a setting. See [[How chats open]].
 - Settings gets its own section for anything new that needs a switch.
 
 ## How it works
@@ -59,14 +58,14 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 ## Known gaps
 
 - The two chapter options (Rows or Cards, and how speakers are marked) are in the chapter's ⋯ menu, not here.
+- A setting for how chats open is being built. See [[Coming next]].
 
 ## Where it lives
 
-`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/opensIn.js` (How chats open), `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/dButton.js`.
+`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/dButton.js`.
 
 ## Related
 
 - [[Settings keys]]
-- [[How chats open]]
 - [[Theme and accent]]
 - [[Personality tab]]

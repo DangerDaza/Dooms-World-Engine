@@ -51,8 +51,8 @@ These are faults, not missing features.
 - **Two characters who share a first name** get no picture from the first name alone. See [[Cast Chat]].
 - **Marking by colour has no mood pictures.**
 - **Nothing reads aloud.** Voices are stored. See [[Voices]].
-- **Pictures attached to messages are not shown,** nor is anything other extensions draw into SillyTavern's own chat. See [[How chats open]].
-- **DES tracker blocks in an ordinary chat show as they were written.** Cast Chat shows an ordinary chat as it is.
+- **Pictures attached to messages are not drawn** in Cast Chat, nor anything another extension draws into SillyTavern's chat. This shows most in an ordinary chat. See [[Ordinary chats in Cast Chat]].
+- **In an ordinary chat, DES tracker blocks show as they were written,** and a coloured line is matched only to characters the chat's text names.
 
 ## Worlds and campaigns
 

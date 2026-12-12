@@ -7,76 +7,66 @@ updated: 2026-12-12
 ---
 # How chats open
 
-A chat can come up in Cast Chat by itself, with SillyTavern's own chat screen hidden. And an ordinary SillyTavern chat, one that is not a chapter, can be shown in Cast Chat too.
+A choice in [[Settings]]: when SillyTavern opens a chat, does it come up on SillyTavern's own chat screen, or straight in [[Cast Chat]] with that screen hidden.
 
-![[ordinary-chat-desktop.webp]]
+![[settings-desktop.webp]]
 
 ## What it does
 
-**The choice.** In [[Settings]], under **How chats open**, pick one of three:
+**Settings > How chats open** has three choices:
 
-| Choice | What happens when SillyTavern opens a chat |
+| Choice | What comes up when SillyTavern opens a chat |
 | --- | --- |
-| **On SillyTavern's screen** | Every chat opens on SillyTavern's own chat screen, as before. Cast Chat is one tap away. |
-| **Chapters in Cast Chat** | A chapter comes straight up in Cast Chat. Any other chat stays on SillyTavern's screen. DWE starts on this one. |
-| **Every chat in Cast Chat** | Ordinary SillyTavern chats come up in Cast Chat too. |
+| **On SillyTavern's screen** | SillyTavern's own chat screen, always. Cast Chat only when you ask for it with a button. |
+| **Chapters in Cast Chat** | A chapter comes up in Cast Chat. Any other chat stays on SillyTavern's screen. This is what it starts on. |
+| **Every chat in Cast Chat** | Chapters, and ordinary SillyTavern chats too. See [[Ordinary chats in Cast Chat]]. |
 
 The choice is used from the next chat that is opened.
 
-**An ordinary chat in Cast Chat.** A chat with one character, or a group, is shown as it is and can be written in from there: send, stop, regenerate, swipe, continue, edit, delete.
+**The way back is always there.**
 
-- **It stays an ordinary chat.** Nothing of DWE's is added to what is sent to the model. Your name is not swapped. Nothing is written into the chat's file. No world is touched.
-- Unmarked text goes under the name SillyTavern keeps on the message, not under "Narrator".
-- Lines marked with a speaker's name or a colour, the way DES has the model write them, are shown as their speakers when the [[Workshop]] knows them.
-- The ⋯ options offer the two looks (rows or cards) and **Make this chat a chapter**.
-- It has no world, so its header has no breadcrumb. The ‹ at the left leads to Worlds.
+- **✕** in Cast Chat shows the same chat on SillyTavern's own screen. It stays there until another chat is opened.
+- The [[D button]] brings Cast Chat back: **Open Dooms World Engine** for a chapter, **Show this chat in Cast Chat** for an ordinary chat.
 
-**By hand, on any setting.** While SillyTavern has an ordinary chat open, the [[D button]]'s menu has a line **Show this chat in Cast Chat**.
-
-**The way back, always.** ✕ shows the same chat on SillyTavern's own screen, and it stays there until another chat is opened. Nothing brings Cast Chat back over it by itself.
+**When the page loads.** Whether a chat is there to come up at the start is SillyTavern's own setting, **Auto-load Last Chat** (in its User Settings). With it on, the last chat is opened by SillyTavern as the page loads, and comes up as chosen here. With it off, SillyTavern starts on its welcome screen and nothing comes up until a chat is opened.
 
 ## Why it's there
 
-Dazia asked on 12 Dec 2026 for chats to open in Cast Chat by default.
+Asked for by Dazia on 12 Dec 2026: a setting so chats can open in the Cast Chat view by default, with the normal chat view hidden, instead of only through the button. As an option, with choices along these lines: off (button only), DWE chapters only, or every chat.
 
-Until then a chapter opened from DWE's own screens came up in Cast Chat, but a chat opened any other way (SillyTavern's recent chats, a reload of the page) came up on SillyTavern's screen, and you had to press a button every time. Cast Chat is the screen DWE is for, so it should be what you see.
-
-Ordinary chats are included because play does not only happen in chapters. A chat that began in SillyTavern or in DES reads better in Cast Chat than as a wall of text, without having to be made a chapter first.
+Before it, a chapter opened from DWE's own screens came up in Cast Chat, but a chapter picked in SillyTavern (its recent chats, or after a reload) came up on SillyTavern's screen, and Cast Chat was one more tap away every time.
 
 ## How it works
 
-- **One moment only.** A chat comes up by itself when SillyTavern has just opened a chat that is not the one it had open before, and DWE is not up. That one rule gives three things at once: ✕ really leaves you on SillyTavern's screen; a chat SillyTavern merely reads again never pulls Cast Chat back over it; and a chat opening underneath never takes you off a DWE screen you are on.
-- **Shown, never opened.** What comes up is only shown. DWE does not ask SillyTavern to open it again, because SillyTavern opens chats in steps (picking one from its recent chats first opens that card's latest chat, then the one picked), and asking in the middle would switch it back.
-- **After a reload.** Whether a chat is there to come up when the page loads is SillyTavern's own "Auto-load Last Chat" setting. So that a chapter counts as the last chat, opening one from DWE's screens tells SillyTavern the stage card is the one in use.
-- An ordinary chat is drawn by the same [[Chapter view]] that draws a chapter, from SillyTavern's own messages, with no copy. It is given a stand-in for "the chapter in play" that carries no world, no players and no prompts.
-- A chat coming up counts as a journey between screens, so the last button pressed still wins. See [[Getting around]].
+- A chat comes up by itself at **one moment only**: when SillyTavern has opened a chat that is not the one it had open before, and DWE is down.
+- So ✕ leaves SillyTavern's screen up, a chat that SillyTavern reads again (after an edit, a reload of the chat) never brings Cast Chat back over it, and a chat opening underneath never takes you off a screen of DWE's.
+- What comes up is only ever **shown**, never opened again from DWE's side. SillyTavern opens chats in steps: a pick in its recent chats opens that character's latest chat first, and the picked one after. Asking it for a chat in the middle of that would switch it back. So DWE waits and shows whichever chat SillyTavern ends on.
+- A chat coming up counts as a journey like any button press, so a slower screen that was on its way gives way to it. See [[Getting around]].
+- A chapter opened from DWE's screens is named to SillyTavern as the chat in use, on the [[Stage card]]. Without that, SillyTavern's Auto-load Last Chat would never bring a chapter back, because it only remembers a card that was tapped in its own list.
 
 ## Rules to keep
 
-- A chat comes up by itself at that one moment and no other.
-- What comes up is shown, never opened from DWE's side.
-- **An ordinary chat stays ordinary.** No prompt of DWE's, no name swap, no line in the chat's file, no world touched, none of the chapter's tools. To get any of those, make it a chapter. See [[Make this chat a chapter]].
-- A chat that carries a chapter's line but is not in play (a finished chapter's chat, or one whose world is gone) is neither a chapter nor ordinary. It is left on SillyTavern's own screen.
+- Only at the moment a new chat opens, and only while DWE is down. Nothing else may bring Cast Chat up by itself, or ✕ stops meaning anything.
+- Never open a chat from this path. Only show what SillyTavern has open.
+- A chat that carries a chapter's line but is not in play (a finished chapter's chat, or one whose world is gone) is left on SillyTavern's own screen. It is neither a chapter to play nor an ordinary chat.
 
 ## Waiting on Dazia
 
-- It starts on **Chapters in Cast Chat**, not off and not on every chat.
-- It acts only at the moment a chat opens, so changing the choice applies from the next chat opened.
+- **It starts on "Chapters in Cast Chat", not on off.** Claude's choice, said in the plan and not confirmed. Chapters already opened in Cast Chat from DWE's own screens, so this makes the other ways of opening one match.
+- **It acts only at the moment a chat opens.** So changing the choice does nothing to the chat already on screen. Claude's choice, said in the plan and not confirmed.
 
 ## Known gaps
 
-- Pictures attached to messages, and whatever other extensions draw into SillyTavern's chat, are not shown in Cast Chat.
-- DES tracker blocks in an ordinary chat's text show as they were written.
-- Not tried in your own SillyTavern, on a real phone, through a tunnel, or with DES running beside it. The group chat test has one member. See [[Not tried for real yet]].
+- Not tried in your own SillyTavern, on a real phone, through the tunnel, or with DES installed beside it. See [[Not tried for real yet]].
 
 ## Where it lives
 
-`src/opensIn.js` (the choice, and the rule for when a chat comes up), `src/plainChat.js` (what counts as an ordinary chat, and what the chapter view is given for one), `src/app.js` (shows the chat), `src/chapterView.js` and `src/chapterScreens.js` (draw it), `src/settingsScreens.js` (the section), `src/dButton.js` (the menu line), `index.js` (told when SillyTavern opens a chat).
+`src/opensIn.js` (the choices, the rule, and the part that hears a chat open), `src/app.js` (`showOpenChat`, `showCurrent`), `src/settingsScreens.js` and `src/settings.js` (the section), `src/sillytavern.js` (`openChat` naming the stage card as in use), `index.js` (wiring).
 
 ## Related
 
-- [[Chapter view]]
-- [[Cast Chat]]
+- [[Ordinary chats in Cast Chat]]
 - [[Settings]]
+- [[Chapter view]]
 - [[D button]]
-- [[Make this chat a chapter]]
+- [[Settings keys]]

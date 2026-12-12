@@ -19,7 +19,7 @@ All under one name, `doomsWorldEngine`, in SillyTavern's extension settings. Sil
 | `marking` | How the narrator is asked to mark who is speaking. | `names` (the start) or `colours` | The chapter's ⋯ options | [[Speaker marks]] |
 | `look` | How Cast Chat lays out a message. | `rows` (the start) or `cards` | The chapter's ⋯ options | [[Cast Chat]] |
 | `accent` | The accent colour. | `gold` (the start), `crimson` or `violet` | Settings | [[Theme and accent]] |
-| `opensIn` | How chats open: on SillyTavern's own screen, or straight in Cast Chat. | `off`, `chapters` (the start) or `all` | Settings | [[How chats open]] |
+| `opensIn` | Where a chat comes up when SillyTavern opens it. | `off` (SillyTavern's own screen), `chapters` (the start: chapters in Cast Chat) or `all` (every chat in Cast Chat) | Settings | [[How chats open]] |
 | `replies` | Two switches: `keep` (replies keep going when the page goes away) and `awake` (the screen stays on while a reply is written). | Both on at the start | Settings | [[Replies when the phone locks]], [[Screen awake]] |
 | `personality` | Whether personalities and quotes are sent (`on`), and how many quotes go out each time (`quotes`). | On, and 5, at the start. From 1 to 12. | Settings | [[Personality tab]] |
 | `dButton` | One switch: `hidden`. | Shown at the start | Settings | [[D button]] |
