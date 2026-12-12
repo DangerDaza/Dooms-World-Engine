@@ -284,7 +284,10 @@ const SCREENS = [
         await p.fill(`${R}.dwe-cv-find`, 'do'); await p.waitForSelector(`${R}.dwe-cv-row:has-text("Doc Hollis")`);
     }],
     ['cast-view-arriving', async (p) => { await p.click(`${R}.dwe-cv-row:has-text("Doc Hollis")`); await p.waitForSelector(`${R}.dwe-cv-arriving`); }],
-    ['chapter-items', async (p) => { await p.click(`${R}.dwe-items-button`); await p.waitForSelector(`${R}.dwe-items[data-mode="list"]`); }],    // the Items panel, in the chapter's drawer
+    ['chapter-items', async (p) => {
+        await p.evaluate(() => { for (const el of document.querySelectorAll('.dwe-cv, .dwe-cv *')) if (el.scrollTop) el.scrollTop = 0; });    // Cast View back at its top: the pictures before this one scrolled it
+        await p.click(`${R}.dwe-items-button`); await p.waitForSelector(`${R}.dwe-items[data-mode="list"]`);
+    }],    // the Items panel, in the chapter's drawer
     ['chapter-item', async (p) => { await p.click(`${R}.dwe-items-box:has-text("Stims")`); await p.waitForSelector(`${R}.dwe-items[data-mode="item"]`); }],
     ['chapter-item-new', async (p) => { await p.click(`${R}[data-action="items-back"]`); await p.click(`${R}.dwe-items-box-add >> nth=0`); await p.waitForSelector(`${R}.dwe-items[data-mode="new"]`); await p.fill(`${R}.dwe-items-form [name="name"]`, 'Lockpicks'); }],
     ['chapter-options', async (p) => {
