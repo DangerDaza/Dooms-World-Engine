@@ -31,6 +31,7 @@
 import { esc } from './html.js';
 import { displayName } from './model.js';
 import { blocksOf, speakerKey } from './speech.js';
+import { ADOPT_LEVEL } from './adoptScreens.js';
 
 /** 'own' (the player wrote it), 'note' (never sent to the AI) or 'reply'. */
 export const kindOf = (m) => (m.is_user ? 'own' : m.is_system ? 'note' : 'reply');
@@ -63,8 +64,11 @@ const headHtml = (name, role = '') => `<div class="dwe-row-head"><span class="dw
  * `key` says what the block's element is (kind, speaker, look), `text` is
  * what goes in its dwe-txt element, `html` the whole element. Two blocks
  * with one key differ only in `text`.
+ * `teller` names whose the unmarked text of a reply is: nobody's in a
+ * chapter, where it is the narrator's; in an ordinary chat, whoever
+ * SillyTavern says wrote the message (src/plainChat.js).
  */
-export function partsOf(m, cast, { streaming = false } = {}) {
+export function partsOf(m, cast, { streaming = false, teller = '' } = {}) {
     const kind = kindOf(m);
     const unwritten = streaming && Array.isArray(m.swipes) && Number.isInteger(m.swipe_id) && m.swipe_id >= m.swipes.length;    // a new version was asked for and hasn't begun
     const text = shownText(m);
@@ -78,7 +82,7 @@ export function partsOf(m, cast, { streaming = false } = {}) {
             before = '';
             const bare = kind !== 'reply' || b.html.startsWith('<hr');    // a note isn't the narrator's, and a scene break needs no name over it
             const cls = `dwe-row dwe-nar${b.kind === 'code' ? ' dwe-nar-code' : ''}${bare ? ' dwe-nar-bare' : ''} dwe-row-new`;
-            return { key: cls, text: b.html, html: `<div class="${cls}"><div class="dwe-row-main">${bare ? '' : headHtml(NARRATOR)}<div class="dwe-row-text dwe-txt">${b.html}</div></div></div>` };
+            return { key: teller && !bare ? `${cls}|${teller}` : cls, text: b.html, html: `<div class="${cls}"><div class="dwe-row-main">${bare ? '' : headHtml(teller || NARRATOR)}<div class="dwe-row-text dwe-txt">${b.html}</div></div></div>` };
         }
         const look = cast.lookOf(b);
         const known = !!look.name;
@@ -151,9 +155,9 @@ export function versionsOf(m) {
  * A whole message, as it first goes on the page.
  * @param {object} [state]  as for footHtml, plus `streaming`; `parts` when the caller has read the message already
  */
-export function messageHtml(m, i, cast, { streaming = false, last = false, open = false, confirming = false, canSwipe = false, locked = false, parts = null } = {}) {
+export function messageHtml(m, i, cast, { streaming = false, last = false, open = false, confirming = false, canSwipe = false, locked = false, parts = null, teller = '' } = {}) {
     const kind = kindOf(m);
-    const body = (parts || partsOf(m, cast, { streaming })).map(p => p.html).join('');
+    const body = (parts || partsOf(m, cast, { streaming, teller })).map(p => p.html).join('');
     const foot = `<div class="dwe-msg-foot">${footHtml({ i, kind, last, open, confirming, canSwipe, locked, versions: versionsOf(m) })}</div>`;
     const at = `data-i="${Number(i)}"`;
     if (kind === 'own') {
@@ -197,10 +201,17 @@ const choicesHtml = (name, action, choices, chosen) => choices.map(([value, labe
  * @param {string} marking  'names' or 'colours' (src/speech.js)
  * @param {string} [look]   'rows' or 'cards'
  * @param {boolean} [reading]  a finished chapter, only read: no replies to come, so only the look is offered
+ * @param {boolean} [plain]    an ordinary SillyTavern chat (src/plainChat.js): the look, and what showing it here does and doesn't do
  */
-export function optionsHtml(marking, look = LOOKS[0], reading = false) {
+export function optionsHtml(marking, look = LOOKS[0], reading = false, plain = false) {
     const looks = `<fieldset class="dwe-fieldset"><legend>How Cast Chat looks</legend><div class="dwe-checks dwe-openings">${choicesHtml('look', 'chapter-look', LOOK_CHOICES, normalizeLook(look))}</div></fieldset>`;
     if (reading) return looks;
+    if (plain) {
+        return `${looks}
+        <fieldset class="dwe-fieldset"><legend>This chat</legend>
+        <p class="dwe-item-meta">An ordinary SillyTavern chat, shown as it is. It is not a chapter, so it belongs to no world and Dooms World Engine adds nothing to what is sent to the model. ✕ shows it on SillyTavern's own screen.</p>
+        <div class="dwe-actions"><button type="button" class="dwe-btn" data-action="go" data-route="${esc(JSON.stringify({ level: ADOPT_LEVEL }))}">Make this chat a chapter</button></div></fieldset>`;
+    }
     return `${looks}
         <fieldset class="dwe-fieldset"><legend>How replies mark who is speaking</legend><div class="dwe-checks dwe-openings">${choicesHtml('marking', 'chapter-marking', MARKING_CHOICES, marking)}</div>
         <p class="dwe-item-meta">Used from the next reply on. Messages already written keep their marks and still show.</p></fieldset>`;
@@ -214,47 +225,67 @@ export const readProgress = (shown, total) => `Showing the first ${shown} of ${t
 
 /**
  * The frame the messages sit in.
- * @param {object} play  the chapter in play (src/play.js): { world, campaign, story, chapter, players, marking }
+ * @param {object} play  the chapter in play (src/play.js): { world, campaign, story, chapter, players, marking };
+ *                       or an ordinary SillyTavern chat (src/plainChat.js): { plain: { name, who }, players, marking }
  * @param {object} [opt]
  * @param {string} [opt.draft]  what was in the message box last time
  * @param {string} [opt.look]   'rows' or 'cards'
  * @param {boolean} [opt.reading]  a finished chapter, only read: a "Finished" tag by its title, and a note where the message box would be
  */
 export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = false } = {}) {
-    const { world, campaign, story, chapter, players } = play;
-    const number = story.chapters.findIndex(c => c.id === chapter.id) + 1;
-    const title = chapter.title || `Chapter ${number || 1}`;
-    const storyRoute = { level: 'story', worldId: world.id, campaignId: campaign.id, storyId: story.id };
-    const crumb = (label, to) => `<button type="button" class="dwe-crumb" data-action="go" data-route="${esc(JSON.stringify(to))}">${esc(label)}</button>`;
-    const sep = '<span class="dwe-crumb-sep" aria-hidden="true">›</span>';
-    const names = players.map(p => p.name).filter(Boolean);
+    const plain = play.plain || null;
+    const to = (route) => `data-action="go" data-route="${esc(JSON.stringify(route))}"`;
+    const names = play.players.map(p => p.name).filter(Boolean);
     const as = names.length ? (names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`) : '';
+    let title = '';
+    let back = '';
+    let where = '';
+    let storyRoute = null;
+    if (plain) {
+        // An ordinary chat has no story to go back to: ‹ leads to the worlds, ✕ to SillyTavern's own screen of this same chat.
+        title = esc(plain.who || 'SillyTavern chat');
+        back = `<button type="button" class="dwe-ch-back" ${to({ level: 'worlds' })} aria-label="To your worlds" title="To your worlds">‹</button>`;
+        where = `<p class="dwe-ch-where dwe-ch-plain"><span class="dwe-ch-kind">SillyTavern chat</span>${plain.name ? `<span class="dwe-ch-file">${esc(plain.name)}</span>` : ''}</p>`;
+    } else {
+        const { world, campaign, story, chapter } = play;
+        const number = story.chapters.findIndex(c => c.id === chapter.id) + 1;
+        storyRoute = { level: 'story', worldId: world.id, campaignId: campaign.id, storyId: story.id };
+        const crumb = (label, route) => `<button type="button" class="dwe-crumb" ${to(route)}>${esc(label)}</button>`;
+        const sep = '<span class="dwe-crumb-sep" aria-hidden="true">›</span>';
+        title = `${esc(chapter.title || `Chapter ${number || 1}`)}${reading ? `<span class="dwe-ch-finished">${LOCK}Finished</span>` : ''}`;
+        back = `<button type="button" class="dwe-ch-back" ${to(storyRoute)} aria-label="Back to the story" title="Back to the story">‹</button>`;
+        where = `<nav class="dwe-ch-where" aria-label="Where you are">${crumb(displayName(world, 'Untitled world'), { level: 'world', worldId: world.id })}${sep}${crumb(displayName(campaign, 'Untitled campaign'), { level: 'campaign', worldId: world.id, campaignId: campaign.id })}${sep}${crumb(displayName(story, 'Untitled story'), storyRoute)}</nav>`;
+    }
+    const what = plain ? 'chat' : 'chapter';
+    const none = reading ? 'Nothing was written in this chapter.'
+        : plain ? 'Nothing has been written yet. Send the first message, or send an empty one to ask for a reply.'
+            : 'Nothing has been written yet. Send the first message, or send an empty one to let the narrator begin.';
     const foot = reading
         ? `<div class="dwe-ch-closed" role="note">
             <p class="dwe-ch-closed-text">${LOCK}This chapter is finished. You can read it here, but not add to it or change it.</p>
-            <button type="button" class="dwe-btn" data-action="go" data-route="${esc(JSON.stringify(storyRoute))}">Back to the chapters</button>
+            <button type="button" class="dwe-btn" ${to(storyRoute)}>Back to the chapters</button>
         </div>`
         : `<form class="dwe-ch-compose" data-action="chapter-send">
             <textarea class="dwe-input dwe-ch-box" name="text" rows="1" maxlength="20000" autocomplete="off" aria-label="Your message" placeholder="${esc(as ? `Write as ${as}` : 'Write your message')}">${esc(draft)}</textarea>
             <button type="submit" class="dwe-btn dwe-btn-main dwe-ch-send">Send</button>
             <button type="button" class="dwe-btn dwe-btn-danger dwe-ch-stop" data-action="chapter-stop" hidden>Stop</button>
         </form>`;
-    return `<div class="dwe-chapter dwe-look-${normalizeLook(look)}${reading ? ' dwe-ch-reading' : ''}">
+    return `<div class="dwe-chapter dwe-look-${normalizeLook(look)}${reading ? ' dwe-ch-reading' : ''}${plain ? ' dwe-ch-ordinary' : ''}">
         <header class="dwe-ch-head">
-            <button type="button" class="dwe-ch-back" data-action="go" data-route="${esc(JSON.stringify(storyRoute))}" aria-label="Back to the story" title="Back to the story">‹</button>
+            ${back}
             <div class="dwe-ch-titles">
-                <h1 class="dwe-ch-title">${esc(title)}${reading ? `<span class="dwe-ch-finished">${LOCK}Finished</span>` : ''}</h1>
-                <nav class="dwe-ch-where" aria-label="Where you are">${crumb(displayName(world, 'Untitled world'), { level: 'world', worldId: world.id })}${sep}${crumb(displayName(campaign, 'Untitled campaign'), { level: 'campaign', worldId: world.id, campaignId: campaign.id })}${sep}${crumb(displayName(story, 'Untitled story'), storyRoute)}</nav>
+                <h1 class="dwe-ch-title">${title}</h1>
+                ${where}
             </div>
-            <button type="button" class="dwe-ch-menu" data-action="chapter-options" aria-expanded="false" aria-label="Chapter options" title="Chapter options">⋯</button>
-            <button type="button" class="dwe-close" data-action="close" title="Back to SillyTavern" aria-label="Back to SillyTavern">✕</button>
+            <button type="button" class="dwe-ch-menu" data-action="chapter-options" aria-expanded="false" aria-label="${plain ? 'Chat options' : 'Chapter options'}" title="${plain ? 'Chat options' : 'Chapter options'}">⋯</button>
+            <button type="button" class="dwe-close" data-action="close" title="${plain ? 'Show this chat on SillyTavern\'s own screen' : 'Back to SillyTavern'}" aria-label="Back to SillyTavern">✕</button>
         </header>
-        <div class="dwe-ch-options" hidden>${optionsHtml(play.marking, look, reading)}</div>
+        <div class="dwe-ch-options" hidden>${optionsHtml(play.marking, look, reading, !!plain)}</div>
         <div class="dwe-ch-main">
             <div class="dwe-ch-scroll" tabindex="-1">
-                <div class="dwe-ch-list" role="log" aria-label="${reading ? 'The finished chapter, as Cast Chat' : 'The chapter so far, as Cast Chat'}" aria-live="off">
+                <div class="dwe-ch-list" role="log" aria-label="${reading ? 'The finished chapter, as Cast Chat' : `The ${what} so far, as Cast Chat`}" aria-live="off">
                     <button type="button" class="dwe-add dwe-ch-earlier" data-action="chapter-earlier" hidden>Show earlier messages</button>
-                    <p class="dwe-empty dwe-ch-none" hidden>${reading ? 'Nothing was written in this chapter.' : 'Nothing has been written yet. Send the first message, or send an empty one to let the narrator begin.'}</p>
+                    <p class="dwe-empty dwe-ch-none" hidden>${none}</p>
                     <div class="dwe-ch-messages"></div>
                     <div class="dwe-ch-sending"></div>
                     <div class="dwe-ch-waiting" hidden>${TYPING}</div>

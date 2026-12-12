@@ -1,8 +1,8 @@
 /**
  * The D button: a small D at the edge of the screen, over SillyTavern's own
  * screen and over Dooms World Engine. Tapping it opens a short menu: open
- * the app, the Workshop, Settings, back to where you were, back to
- * SillyTavern. It can be dragged along either edge and stays where it was
+ * the app, show the open chat in Cast Chat, the Workshop, Settings, back to
+ * where you were, back to SillyTavern. It can be dragged along either edge and stays where it was
  * left, on this device.
  *
  * The first half is pure (what the menu offers, where the button comes to
@@ -52,6 +52,7 @@ export const LEADS_TO = Object.freeze({
     workshop: Object.freeze({ level: 'characters' }),
     settings: Object.freeze({ level: 'settings' }),
     adopt: Object.freeze({ level: 'adopt-chat' }),
+    cast: Object.freeze({ level: 'chat' }),    // SillyTavern's open chat in Cast Chat, as it is (src/plainChat.js)
 });
 
 const WORKSHOP_LEVELS = ['characters', 'character', 'stats', 'import'];
@@ -68,6 +69,7 @@ const BACK_TO = {
     campaign: 'Back to the campaign',
     world: 'Back to the world',
     character: 'Back to the character',
+    chat: 'Back to the chat',
 };
 
 /**
@@ -77,12 +79,14 @@ const BACK_TO = {
  * @param {string} now.level          the screen it is on (a route's level)
  * @param {object|null} now.cameFrom  the route the button led away from, when it took them to the Workshop or Settings from inside the app
  * @param {boolean} [now.chat]        whether SillyTavern has an ordinary chat open that could be made a chapter
- * @returns {{ do: 'open'|'adopt'|'workshop'|'settings'|'back'|'close', label: string }[]}
+ * @param {boolean} [now.cast]        whether SillyTavern has an ordinary chat open that Cast Chat can show as it is
+ * @returns {{ do: 'open'|'cast'|'adopt'|'workshop'|'settings'|'back'|'close', label: string }[]}
  */
-export function menuFor({ open, level = '', cameFrom = null, chat = false }) {
+export function menuFor({ open, level = '', cameFrom = null, chat = false, cast = false }) {
     const here = open ? placeOf(level) : '';
     const items = [];
     if (!open) items.push({ do: 'open', label: 'Open Dooms World Engine' });
+    if (cast && !(open && level === LEADS_TO.cast.level) && !(cameFrom && cameFrom.level === LEADS_TO.cast.level)) items.push({ do: 'cast', label: 'Show this chat in Cast Chat' });    // "Back to the chat" says the same when they came from it
     if (chat && !(open && level === LEADS_TO.adopt.level)) items.push({ do: 'adopt', label: 'Make this chat a chapter' });
     if (here && cameFrom) items.push({ do: 'back', label: BACK_TO[cameFrom.level] || 'Back to where you were' });
     if (here !== 'workshop') items.push({ do: 'workshop', label: 'Workshop' });
@@ -123,6 +127,7 @@ const BUTTON = '<button type="button" class="dwe-d-button" aria-haspopup="menu" 
  * @param {(route: object) => any} deps.host.go     takes it to a screen
  * @param {() => void} deps.host.close       back to SillyTavern
  * @param {() => boolean} [deps.host.chat]   whether SillyTavern has an ordinary chat open that could be made a chapter
+ * @param {() => boolean} [deps.host.cast]   whether SillyTavern has an ordinary chat open that Cast Chat can show as it is
  */
 export function makeDButton({ doc, win, prefs, place, host, log = console }) {
     let wrap = null;
@@ -170,8 +175,9 @@ export function makeDButton({ doc, win, prefs, place, host, log = console }) {
         const level = (host.route() || {}).level || '';
         if (!open || !placeOf(level)) cameFrom = null;    // they have moved on since: there is nothing to go back to
         let chat = false;
-        try { chat = !!(host.chat && host.chat()); } catch (err) { log.warn('[Dooms World Engine] the open chat could not be read', err); }
-        menu.innerHTML = menuHtml(menuFor({ open, level, cameFrom, chat }));
+        let cast = false;
+        try { chat = !!(host.chat && host.chat()); cast = !!(host.cast && host.cast()); } catch (err) { log.warn('[Dooms World Engine] the open chat could not be read', err); }
+        menu.innerHTML = menuHtml(menuFor({ open, level, cameFrom, chat, cast }));
         const box = button.getBoundingClientRect();
         wrap.dataset.drop = box.top + box.height / 2 > win.innerHeight / 2 ? 'up' : 'down';    // towards the middle of the screen, where there is room
         wrap.dataset.open = 'true';
@@ -188,9 +194,9 @@ export function makeDButton({ doc, win, prefs, place, host, log = console }) {
             cameFrom = backAfter(host.isOpen() ? host.route() : null, cameFrom);
             run(host.go({ ...LEADS_TO[what] }));    // before it is shown, so the screen it was left on doesn't flash by
             if (!host.isOpen()) host.open();
-        } else if (what === 'adopt') {
+        } else if (what === 'adopt' || what === 'cast') {
             cameFrom = null;
-            run(host.go({ ...LEADS_TO.adopt }));
+            run(host.go({ ...LEADS_TO[what] }));
             if (!host.isOpen()) host.open();
         } else if (what === 'back') {
             const to = cameFrom;

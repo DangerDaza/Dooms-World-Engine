@@ -12,6 +12,10 @@ import { makeChapterListActions } from './chapterListActions.js';
 import { makeAdoptActions } from './adoptActions.js';
 import { renderScreen } from './screens.js';
 import { keepScroll } from './lorePage.js';
+import { CHAT_LEVEL, castable, chatRecord } from './plainChat.js';
+
+const NO_LIBRARY = Object.freeze({ characters: Object.freeze([]) });    // an ordinary chat is still shown when the characters can't be read
+const OPENING_CHAT = '<main class="dwe-body"><p class="dwe-empty" role="status">Opening the chat…</p></main>';
 
 const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved: false, busyPortrait: false, editingAbout: false, starting: false, draft: null, busy: false, campaignForm: '' };
 
@@ -28,7 +32,7 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {object} [deps.loreSource]  reading SillyTavern's own lorebooks, for the import (src/lorebookActions.js)
  * @param {() => boolean} [deps.loreFeeds]  whether this SillyTavern can take lorebook entries
  * @param {object} [deps.settings]    the Settings screen's controller (src/settings.js)
- * @param {object} [deps.openChat]    SillyTavern's open chat, for making it a chapter (src/adoptActions.js)
+ * @param {object} [deps.openChat]    SillyTavern's open chat, for making it a chapter (src/adoptActions.js) and for showing it as it is (src/plainChat.js)
  */
 export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, openChat = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
@@ -37,6 +41,8 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     let library = null;
     let busy = false;
     let reading = null;    // { chapterId, source } while a finished chapter is up to be read (src/play.js `read`)
+    let plain = null;      // { key, library, source } once an ordinary SillyTavern chat has been up in Cast Chat (src/plainChat.js)
+    let fetchingChat = false;    // the characters are being read for one
 
     const root = () => shell.root();
 
@@ -49,6 +55,17 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             const source = reading && reading.chapterId === route.chapterId ? reading.source : null;
             if (chapter && chapter.mount(el, route.chapterId, source)) return;
             go(storyOf(route));    // SillyTavern has another chat open now: back to the story, where the chapter is one tap away
+            return;
+        }
+        if (route.level === CHAT_LEVEL) {
+            const open = chapter ? chatOpen() : null;
+            if (open && fetchingChat) { chapter.unmount(); el.innerHTML = OPENING_CHAT; return; }
+            if (open) {
+                const characters = library || NO_LIBRARY;
+                if (!plain || plain.key !== open.key || plain.library !== characters) plain = { key: open.key, library: characters, source: { live: true, current: chatRecord(open, characters) } };
+                if (chapter.mount(el, '', plain.source)) return;
+            }
+            go({ level: 'worlds' });    // SillyTavern no longer has an ordinary chat open
             return;
         }
         if (chapter) chapter.unmount();
@@ -67,6 +84,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
 
     async function go(next) {
         if (next.level === 'chapter') { await showChapter(next); return; }
+        if (next.level === CHAT_LEVEL) { await showChat(); return; }
         route = next;
         reading = null;
         ui = { ...BLANK_UI };
@@ -309,16 +327,76 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
 
     const enterChapter = (id) => showChapter({ ...storyOf(route), level: 'chapter', chapterId: id });
 
-    // SillyTavern opened a chat while the chapter view was up: the same chapter read again, or it is no longer the one in play.
+    /** The ordinary chat SillyTavern has open, as src/plainChat.js `castable` gives it, or null: no chat, or a chapter's. */
+    function chatOpen() {
+        if (!openChat) return null;
+        try { return castable(openChat.now(), openChat.ref()); } catch (err) { log.warn('[Dooms World Engine] the open chat could not be read', err); return null; }
+    }
+
+    /**
+     * Shows the ordinary chat SillyTavern has open in Cast Chat, as it is:
+     * not made a chapter, and nothing of ours written to it. With no such
+     * chat open, the Worlds screen.
+     */
+    async function showChat() {
+        if (!chapter || !chatOpen()) { await go({ level: 'worlds' }); return; }
+        route = { level: CHAT_LEVEL };
+        reading = null;
+        ui = { ...BLANK_UI };
+        lore.left();
+        if (!library) {    // marked speakers are found among the characters
+            fetchingChat = true;
+            draw();
+            try { await loadLibrary(); } finally { fetchingChat = false; }
+        }
+        if (route.level === CHAT_LEVEL) draw();
+    }
+
+    /**
+     * Shows the chat SillyTavern has open now in Cast Chat: the chapter in
+     * play, or (unless `ordinary` is false) an ordinary chat as it is.
+     * Unlike `showChapter` it never opens a chat: SillyTavern may be in the
+     * middle of opening the next one (a pick in its recent chats opens the
+     * card's latest chat first and the picked one after), and whichever it
+     * has open is the one wanted. Answers whether one is up.
+     */
+    async function showCurrent({ ordinary = true } = {}) {
+        const current = play && chapter ? play.current() : null;
+        if (current) {
+            if (!world || world.id !== current.world.id) world = current.world;
+            route = { level: 'chapter', worldId: current.world.id, campaignId: current.campaign.id, storyId: current.story.id, chapterId: current.chapter.id };
+            reading = null;
+            ui = { ...BLANK_UI };
+            lore.left();
+            draw();
+            return route.level === 'chapter';
+        }
+        if (!ordinary || !chatOpen()) return false;
+        await showChat();
+        return route.level === CHAT_LEVEL;
+    }
+
+    /** SillyTavern opened a chat while an ordinary one was up in Cast Chat: the same one read again, another, a chapter, or none. */
+    function chatChanged(current) {
+        if (current) { showCurrent(); return; }
+        if (chatOpen()) { draw(); chapter.renew(); return; }    // the same chat stays up as it is; another ordinary one takes its place
+        shell.hide();    // none is open now, and SillyTavern's own screen is where the next one is picked
+    }
+
+    // SillyTavern opened a chat while the chapter view was up: the same chapter read again, another chapter, or none in play any more.
     if (play && chapter) {
         play.onChange((current) => {
-            if (!shell.isOpen() || route.level !== 'chapter' || reading) return;    // a chapter being read is not SillyTavern's chat: what it opens changes nothing here
-            if (current && current.chapter.id === route.chapterId) chapter.renew(); else go(storyOf(route));
+            if (!shell.isOpen()) return;
+            if (route.level === CHAT_LEVEL) { chatChanged(current); return; }
+            if (route.level !== 'chapter' || reading) return;    // a chapter being read is not SillyTavern's chat: what it opens changes nothing here
+            if (current && current.chapter.id === route.chapterId) chapter.renew();
+            else if (current) showCurrent();    // another chapter is the one in play now: that is the one to show
+            else go(storyOf(route));
         });
     }
     if (chapter) {
         shell.onClose(() => chapter.unmount());
-        if (shell.onEscape) shell.onEscape(() => route.level === 'chapter' && chapter.escape());
+        if (shell.onEscape) shell.onEscape(() => (route.level === 'chapter' || route.level === CHAT_LEVEL) && chapter.escape());
     }
 
     function nameOf(id) {
@@ -392,20 +470,33 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         }
     }
 
+    function open() {
+        const el = shell.show();
+        if (!el.dataset.wired) {
+            el.addEventListener('click', onClick);
+            el.addEventListener('submit', onSubmit);
+            el.addEventListener('keydown', onKey);
+            el.addEventListener('change', onChange);
+            el.addEventListener('input', onInput);
+            el.dataset.wired = '1';
+        }
+        draw();
+    }
+
     return {
-        open() {
-            const el = shell.show();
-            if (!el.dataset.wired) {
-                el.addEventListener('click', onClick);
-                el.addEventListener('submit', onSubmit);
-                el.addEventListener('keydown', onKey);
-                el.addEventListener('change', onChange);
-                el.addEventListener('input', onInput);
-                el.dataset.wired = '1';
-            }
-            draw();
-        },
+        open,
         go,
+        /**
+         * Brings the app up on the chat SillyTavern has open (a chat opening
+         * straight in Cast Chat: src/opensIn.js): the chapter in play, or,
+         * where `ordinary` allows, an ordinary chat as it is. The view is
+         * got ready first, so the screen the app was left on doesn't flash
+         * by. The app stays down when there is no such chat, and which chat
+         * SillyTavern has open is never changed from here.
+         */
+        async showOpenChat({ ordinary = true } = {}) {
+            if (await showCurrent({ ordinary }) && !shell.isOpen()) open();
+        },
         state: () => ({ route, ui, world, nameOf }),
     };
 }

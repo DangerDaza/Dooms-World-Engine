@@ -19,6 +19,11 @@
 .dwe-ch-where { display: flex; align-items: center; gap: 2px; font-size: 0.85em; min-width: 0; }
 .dwe-ch-where .dwe-crumb { padding: 2px 4px; min-width: 0; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dwe-ch-where .dwe-crumb:first-child { margin-left: -4px; }
+/* An ordinary SillyTavern chat (src/plainChat.js) has no world to name: in place of the crumbs, what it is and its file's name. */
+.dwe-chapter .dwe-ch-plain { margin: 0; padding: 2px 0; gap: 0; color: var(--dwe-muted); line-height: 1.4; }
+.dwe-chapter .dwe-ch-kind { flex: none; }
+.dwe-chapter .dwe-ch-file { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dwe-chapter .dwe-ch-file::before { content: "\00a0\00b7\00a0"; }
 
 /* Options */
 .dwe-ch-options { flex: none; max-height: 60dvh; overflow-y: auto; scrollbar-width: thin; padding: 12px max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left)); border-bottom: 1px solid var(--dwe-line); }
