@@ -35,6 +35,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **NPC** | A character the narrator plays. | [[Character library]] |
 | **Open chapter** | The one chapter in a campaign that is being played. | [[Chapter list]] |
 | **Opening** | The narrator's first message of a chapter. Can be saved to reuse. | [[Starting a chapter]] |
+| **Ordinary chat** | A SillyTavern chat that is not a chapter. It can be shown in Cast Chat as it is. | [[Ordinary chats in Cast Chat]] |
 | **Personality** | A short description of how a character is. | [[Personality tab]] |
 | **Player character** | A character you play. | [[Character library]] |
 | **Prompt registry** | The one list of everything DWE adds to a prompt. | [[Prompt registry]] |

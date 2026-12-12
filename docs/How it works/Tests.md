@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 1
-changed: PR 14
+changed: PR 20
 updated: 2026-12-12
 ---
 # Tests
@@ -38,14 +38,14 @@ The plain tests are possible only because the working parts of DWE never mention
 - The real-SillyTavern tests start an actual SillyTavern, install DWE into it, point it at the stand-in model, and drive it with a browser. They must be used for anything that touches how replies are sent.
 - The theme test reads the style sheets and fails on a colour written outside `theme.css`.
 - The world-looks test checks that every kind has a drawing.
-- The button test (`test/wayfinding.browser.test.mjs`) presses every breadcrumb part, every tab, the name in the top bar and the D button's Worlds line on 25 screens, at desk and phone size, and checks each lands where it says.
+- The button test (`test/wayfinding.browser.test.mjs`) presses every breadcrumb part, every tab, the name in the top bar and the D button's Worlds line on 26 screens, at desk and phone size, and checks each lands where it says.
 
 ## Rules to keep
 
 - Run `npm test` before every push.
 - A new section brings its own test file, and may bring its own small stand-in page.
 - A new screen gets a line in the button test's list of screens (`SCREENS`).
-- A new line in the [[D button]]'s menu means updating every test that lists the menu's lines: `test/dButton.test.mjs`, `test/adoptChat.test.mjs`, `test/dButton.browser.test.mjs` and the two real-SillyTavern tests for the D button and for chat-to-chapter.
+- A new line in the [[D button]]'s menu means updating every test that lists the menu's lines: `test/dButton.test.mjs`, `test/adoptChat.test.mjs`, `test/opensIn.test.mjs`, `test/dButton.browser.test.mjs`, `test/opensIn.browser.test.mjs`, `test/wayfinding.browser.test.mjs` and the two real-SillyTavern tests for the D button and for chat-to-chapter.
 - Never check a browser element directly for "nothing there". When that check fails, Node tries to print the whole browser and runs out of memory. Count matching elements instead.
 - After changing how the chat looks, run the timing script. It is noisy: compare old and new several times before believing a slowdown.
 
