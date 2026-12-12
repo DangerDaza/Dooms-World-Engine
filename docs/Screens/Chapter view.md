@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 3
-changed: PR 28
+changed: PR 29
 updated: 2026-12-12
 ---
 # Chapter view
@@ -46,7 +46,7 @@ While a reply streams on a phone:
 
 Dazia chose on 11 Dec 2026 to show chats in DWE's own full-screen view with live Cast Chat, not in SillyTavern's chat screen. One of their two worst complaints about DES was that the chat only showed a message after the reply had finished. Here it is drawn live.
 
-Having its own view also means DWE decides what surrounds the chat: today the header and options, later the Cast View, trackers and the rest. See [[Coming next]].
+Having its own view also means DWE decides what surrounds the chat: the header and options, the [[Cast View]] beside the chat, and later the rest. See [[Coming next]].
 
 ## How it works
 
@@ -70,7 +70,7 @@ It was timed against SillyTavern's own chat screen on a 1,500-message chat and c
 - Right after the view opens, scrolling is slower than it should be until the message box is first tapped. Found, not fixed. See [[Known gaps]].
 - Slash-command suggestions do not show in DWE's message box (the commands themselves work).
 - No Finish button inside the view; finish a chapter from the [[Chapter list]].
-- No Cast View, inventory, dice or reading aloud yet. [[Quests]] are there.
+- No inventory, dice or reading aloud yet. The [[Cast View]] and the [[Quests]] are there.
 - The iPhone keyboard has not been tried. See [[Not tried for real yet]].
 
 ## Where it lives

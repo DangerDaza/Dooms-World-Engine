@@ -49,7 +49,7 @@ const freePort = () => new Promise((resolve) => { const s = net.createServer(); 
 
 const PLUGIN_AT = path.join(ST_DIR, 'plugins', 'dooms-world-engine.mjs');
 const hadPlugin = Boolean(ST_DIR) && existsSync(PLUGIN_AT);
-const INSTALLED = ['index.js', 'manifest.json', 'style.css', 'theme.css', 'chapter.css', 'chapter-list.css', 'campaigns.css', 'worlds.css', 'lore.css', 'quests.css', 'character-list.css', 'world-file.css', 'items.css', 'prompt-view.css', 'versions.css', 'src', 'server-plugin'];
+const INSTALLED = ['index.js', 'manifest.json', 'style.css', 'theme.css', 'chapter.css', 'chapter-list.css', 'campaigns.css', 'worlds.css', 'lore.css', 'cast-view.css', 'quests.css', 'character-list.css', 'world-file.css', 'items.css', 'prompt-view.css', 'versions.css', 'src', 'server-plugin'];
 
 /** A throwaway home for SillyTavern: its config as SillyTavern makes it, server plugins switched off. */
 async function newHome() {
