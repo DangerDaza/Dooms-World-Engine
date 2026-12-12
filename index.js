@@ -21,6 +21,9 @@ import { makeAccent } from './src/accent.js';
 import { makeDButton } from './src/dButton.js';
 import { adoptable } from './src/adoptChat.js';
 import { makePersonalitySending } from './src/personality.js';
+import { makeItemStore } from './src/itemStore.js';
+import { makeItems } from './src/itemsPlay.js';
+import { makeItemsPanel } from './src/itemsPanel.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -169,7 +172,9 @@ jQuery(() => {
     });
     const personality = makePersonalitySending({ prefs: settingsPart('personality') });
     const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome(), personality });
-    const chapter = makeChapterView({ st, play, look: lookHome() });
+    const items = makeItems({ store: makeItemStore(disk), play, st, prefs: settingsPart('items'), say });    // what the player characters carry (src/itemsPlay.js)
+    items.start();
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [makeItemsPanel({ items })] });
     let replies = null;
     let setup = null;
     try {
@@ -189,7 +194,7 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, personality }), openChat,
+        settings: makeSettings({ replies, setup, accent, dButton, personality, items }), openChat,
     });
     const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });
     st.onLoreEntriesLoaded((lists) => loreFeed.fill(lists));

@@ -60,6 +60,10 @@
 @media (max-width: 999px) {
     .dwe-ch-drawer { position: absolute; top: 0; right: 0; bottom: 0; z-index: 4; box-shadow: var(--dwe-shadow); }
 }
+@media (min-width: 700px) {
+    /* While the drawer is at the right edge, the D button (style.css) stands at the drawer's own edge and not over what is in it */
+    body:has(.dwe-chapter.dwe-ch-drawer-open) #dwe-d[data-side="right"]:not([data-dragging]) { right: calc(384px + max(var(--dwe-d-gap), env(safe-area-inset-right))); }
+}
 @media (max-width: 699px) {
     /* Sized to the screen itself, as #dwe-root is (style.css says why), less the keyboard when it is up */
     .dwe-ch-drawer { position: fixed; top: 0; left: 0; right: auto; bottom: auto; z-index: 6; width: 100vw; max-width: none; height: calc(100vh - var(--dwe-keyboard, 0px)); height: calc(100dvh - var(--dwe-keyboard, 0px)); border-left: 0; box-shadow: none; }

@@ -9,8 +9,9 @@
  * @param {object|null} [deps.accent] src/accent.js: the accent colour and its choices
  * @param {object|null} [deps.dButton]  src/dButton.js: the D button, to switch it on and off and move it across
  * @param {object|null} [deps.personality]  src/personality.js: whether personalities are sent, and how many quotes
+ * @param {object|null} [deps.items]  src/itemsPlay.js: whether items are tracked, and how
  */
-export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, personality = null }) {
+export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, personality = null, items = null }) {
     let checking = false;
 
     async function check(draw) {
@@ -21,7 +22,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
     }
 
     return {
-        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(personality ? { personality: personality.view() } : {}) }),
+        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(personality ? { personality: personality.view() } : {}), ...(items ? { items: items.settingsView() } : {}) }),
 
         /** Called when the Settings screen is opened: what it shows may be stale. */
         entered(draw) {
@@ -35,6 +36,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
             if (action === 'd-side' && dButton) { dButton.setSide(dButton.view().side === 'left' ? 'right' : 'left'); draw(); return true; }
             if (personality && action === 'personality-toggle') { personality.setOn(!personality.view().on); draw(); return true; }
             if (personality && (action === 'personality-fewer' || action === 'personality-more')) { personality.nudge(action === 'personality-more' ? 1 : -1); draw(); return true; }
+            if (items && action.startsWith('items-') && items.setting(action)) { draw(); return true; }
             if (!replies) return false;
             switch (action) {
                 case 'keep-toggle': replies.setKeep(!replies.view().keep.on); draw(); return true;

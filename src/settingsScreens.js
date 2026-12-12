@@ -6,10 +6,12 @@
  * and view.accent: { chosen, choices: [{ id, name }] }, when there is an accent to choose
  * and view.dButton: { on, side }, when there is a D button
  * and view.personality: { on, quotes, least, most }, when personalities can be sent (src/personalityScreens.js draws it)
+ * and view.items: { on, narrator, notices, packSlots, stashSlots, … }, when items can be tracked (src/itemScreens.js draws it)
  */
 
 import { esc } from './html.js';
 import { personalitySetting } from './personalityScreens.js';
+import { itemsSetting } from './itemScreens.js';
 
 const toggle = (action, on) => `<button type="button" class="dwe-btn" data-action="${action}">${on ? 'Switch off' : 'Switch on'}</button>`;
 
@@ -126,6 +128,7 @@ export function renderSettings(view, { tabs, header }) {
         ? keepBlock(replies.keep, Boolean(view.checking), view.setup || null) + awakeBlock(replies.awake)
         : '<p class="dwe-empty">These settings are only there inside SillyTavern.</p>')
         + (view && view.personality ? personalitySetting(view.personality) : '')
+        + (view && view.items ? itemsSetting(view.items) : '')
         + (dButton ? dButtonBlock(dButton) : '');
     const look = view && view.accent ? accentBlock(view.accent) : '';
     return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${body}</main>`;
