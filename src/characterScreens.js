@@ -183,7 +183,7 @@ function statsTab(c, library, ui) {
 
 export function renderCharacterPage(library, route, ui, { crumbs, header, errorLine, lore = null }) {
     const c = findCharacter(library, route.characterId);
-    if (!c) return `${header('Character', '', crumbs([{ label: 'Characters', to: { level: 'characters' } }]))}<main class="dwe-body"><p class="dwe-error">That character is no longer in the library.</p></main>`;
+    if (!c) return `${header('Character', '', crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: 'Character' }]))}<main class="dwe-body"><p class="dwe-error">That character is no longer in the library.</p></main>`;
     const tab = CHARACTER_TABS.some(([id]) => id === route.tab) ? route.tab : 'sheet';
     const nav = `<nav class="dwe-tabs dwe-subtabs" aria-label="Parts of this character">${CHARACTER_TABS.map(([id, label]) => (id === tab
         ? `<span class="dwe-tab dwe-tab-here" aria-current="page">${label}</span>`

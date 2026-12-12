@@ -125,7 +125,8 @@ test('the D button offers it while an ordinary chat is open, and not on its own 
     const labels = (s) => menuFor(s).map(i => i.do);
     assert.deepEqual(labels({ open: false, chat: true }), ['open', 'adopt', 'workshop', 'settings']);
     assert.deepEqual(labels({ open: true, level: 'worlds', chat: true }), ['adopt', 'workshop', 'settings', 'close']);
-    assert.deepEqual(labels({ open: true, level: 'adopt-chat', chat: true }), ['workshop', 'settings', 'close']);
+    assert.deepEqual(labels({ open: true, level: 'adopt-chat', chat: true }), ['worlds', 'workshop', 'settings', 'close']);
+    assert.deepEqual(labels({ open: true, level: 'story', chat: true }), ['worlds', 'adopt', 'workshop', 'settings', 'close']);
     assert.deepEqual(labels({ open: false }), ['open', 'workshop', 'settings']);
     assert.equal(menuFor({ open: false, chat: true })[1].label, 'Make this chat a chapter');
 });
