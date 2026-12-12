@@ -272,3 +272,31 @@ test('chapter tools: the drawer sits beside the chat on a wide screen, over its 
         assert.equal(await phone.page.isVisible('.dwe-ch-box'), true);
     } finally { await phone.close(); }
 });
+
+test('chapter tools take no part in an ordinary SillyTavern chat shown in Cast Chat: no buttons, and what is sent is what was typed', { skip }, async () => {
+    const t = await open();
+    const { page } = t;
+    try {
+        await page.evaluate(async () => {
+            const { chatRecord } = await import('/ext/src/plainChat.js');
+            window.roll = true;    // the dice would ride on the next message of a chapter
+            const record = chatRecord({ key: 'c:seraphina.png|forest', name: 'forest', who: 'Seraphina', group: false }, { characters: [] });
+            window.plainUp = view.mount(document.getElementById('dwe-root'), '', { current: record, live: true });
+        });
+        assert.equal(await page.evaluate(() => window.plainUp), true);
+        assert.deepEqual(await calls(page), [['items', 'unmount'], ['quests', 'unmount']], 'the chapter\'s tools were told it left, and none was told of the chat');
+        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.dwe-ch-head > button')].map(b => b.dataset.action)), ['go', 'chapter-options', 'close']);
+
+        await page.fill('.dwe-ch-box', 'I look around.');
+        await page.click('.dwe-ch-send');
+        await page.waitForFunction(() => window.sentToSt.length === 1);
+        assert.deepEqual(await page.evaluate(() => window.sentToSt), ['I look around.'], 'nothing rode on it');
+        await page.keyboard.press('Escape');
+        assert.deepEqual(await calls(page), [], 'and no tool heard of the message or the key');
+
+        // the chapter again: its tools are back
+        assert.equal(await page.evaluate(() => mountView()), true);
+        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.dwe-ch-head > button')].map(b => b.dataset.action)), ['go', 'items-open', 'quests-open', 'chapter-options', 'close']);
+        assert.deepEqual(t.errors, []);
+    } finally { await t.close(); }
+});
