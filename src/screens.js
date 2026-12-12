@@ -11,6 +11,7 @@
  *      | { level: 'story', worldId, campaignId, storyId }                (its chapter list: src/chapterListScreens.js)
  *      | the Characters routes (src/characterListScreens.js, src/characterScreens.js) and the Lorebooks routes (src/lorebookScreens.js)
  *      | { level: 'settings' }
+ *      | { level: 'prompt' }                      (the prompt viewer: src/promptViewScreens.js)
  *      | { level: 'world-export', worldId } and { level: 'world-import' }   (src/worldFileScreens.js)
  * ui:    { adding: boolean, renaming: id|'', confirming: id|'', error: '' }
  */
@@ -27,6 +28,7 @@ import { renderSettings } from './settingsScreens.js';
 import { renderCampaignCards, campaignFormOpen } from './campaignScreens.js';
 import { renderChapters, continueStrip } from './chapterListScreens.js';
 import { renderAdopt, ADOPT_LEVEL } from './adoptScreens.js';
+import { renderPromptView, PROMPT_LEVEL } from './promptViewScreens.js';
 import { renderQuests } from './questScreens.js';
 import { renderWorldFile, WORLD_FILE_LEVELS } from './worldFileScreens.js';
 
@@ -150,12 +152,13 @@ export function renderStory(world, campaign, story, ui, library = null, lore = n
  * The whole screen for a route. `world` is the loaded world for any level
  * below Worlds (null while it loads or when it can't be read).
  */
-export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, importState = null, lore = null, settings = null, adopt = null, quests = null, worldFile = null, versions = null, roster = null, focus = null, now = Date.now() } = {}) {
+export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, importState = null, lore = null, settings = null, adopt = null, quests = null, prompt = null, worldFile = null, versions = null, roster = null, focus = null, now = Date.now() } = {}) {
     const u = { adding: false, renaming: '', confirming: '', error: '', ...ui };
     if (route.level === 'worlds') return renderWorlds(worlds, u, { tabs, header }, { focus, now });
     if (LORE_LEVELS.includes(route.level)) return renderLoreScreen(route, lore, u, { tabs, header, errorLine, crumbs: crumbList });
     if (route.level === 'settings') return renderSettings(settings, { tabs, header });
     if (route.level === ADOPT_LEVEL) return renderAdopt(adopt, { header, errorLine });
+    if (route.level === PROMPT_LEVEL) return renderPromptView(prompt, { header, crumbs: crumbList });
     if (WORLD_FILE_LEVELS.includes(route.level)) return renderWorldFile(route, worldFile, { header, errorLine, crumbs: crumbList });
     if (['characters', 'character', 'stats', 'import'].includes(route.level)) {
         if (!library) return `${header('Characters', '', tabs('characters'))}<main class="dwe-body">${u.error ? errorLine(u) : '<p class="dwe-empty">Loading…</p>'}</main>`;

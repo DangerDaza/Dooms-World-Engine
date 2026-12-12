@@ -45,6 +45,8 @@ export const FROM_SHOTS = Object.freeze({
     'chapter-options-desktop': 'chapter-options-desktop',
     'chapter-writing-phone': 'chapter-writing-phone',
     'chapter-finished-desktop': 'chapter-finished-desktop',
+    'prompt-viewer-desktop': 'prompt-viewer-desktop',
+    'prompt-viewer-phone': 'prompt-viewer-phone',
     'items-panel-desktop': 'chapter-items-desktop',
     'items-panel-phone': 'chapter-items-phone',
     'items-item-desktop': 'chapter-item-desktop',
@@ -134,9 +136,22 @@ async function takeHere(browser, names) {
     return taken;
 }
 
+/** The vault's test turns down a picture over 200 KB, so a tall one (Settings, with every section) is squeezed a little harder until it is well under. */
+const ROOMY = 180 * 1024;
+const QUALITIES = [0.8, 0.7, 0.6, 0.5];
+
 /** A PNG as a WebP no wider than `width`, made by the browser so nothing has to be installed for it. */
 async function toWebp(page, png, width) {
-    const data = await page.evaluate(async ({ b64, width }) => {
+    let webp = null;
+    for (const quality of QUALITIES) {
+        webp = await webpAt(page, png, width, quality);
+        if (webp.length <= ROOMY) break;
+    }
+    return webp;
+}
+
+async function webpAt(page, png, width, quality) {
+    const data = await page.evaluate(async ({ b64, width, quality }) => {
         const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
         const scale = Math.min(1, width / bitmap.width);
         const canvas = document.createElement('canvas');
@@ -145,8 +160,8 @@ async function toWebp(page, png, width) {
         const pen = canvas.getContext('2d');
         pen.imageSmoothingQuality = 'high';
         pen.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        return canvas.toDataURL('image/webp', 0.8).split(',')[1];
-    }, { b64: png.toString('base64'), width });
+        return canvas.toDataURL('image/webp', quality).split(',')[1];
+    }, { b64: png.toString('base64'), width, quality });
     return Buffer.from(data, 'base64');
 }
 

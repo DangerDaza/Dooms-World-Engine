@@ -64,6 +64,12 @@ This page is the list of what has only been tried in the workshop. When somethin
 - Whether a real model writes the quest note when a reply opens or settles a quest, and leaves it out otherwise.
 - A real model's reply to **Cut to it**: whether it sums up the time between and stops at the quest's first scene.
 - The drawer on a real phone, with the on-screen keyboard up in its forms.
+**[[Prompt viewer]] and [[Space limits]]**
+
+- The viewer after a real reply from your own model: whether its numbers match what SillyTavern's own prompt viewer says.
+- The shares with your real context size, your real lorebooks and a long chapter.
+- A text-completion, Kobold or NovelAI connection. The tests use a chat-completion stand-in, and token counts are asked for differently there.
+- The viewer and the Settings rows on a real phone.
 
 **[[Personality tab]]**
 

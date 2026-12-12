@@ -3,6 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 6
+changed: PR 28
 updated: 2026-12-12
 ---
 # Picture tool
@@ -39,6 +40,7 @@ With names, only those pictures are retaken.
 - The vault's pictures are shrunk to half size (1,280 pixels wide for desktop, 585 for a phone) and saved as WebP, which keeps each to a few tens of kilobytes. All of them together are about 1 MB.
 - The vault tool's list says which of the first tool's pictures each vault picture is made from. A new picture for the vault is a line in that list.
 - The Workshop's front screen is taken with 60 more made-up characters, so its tiles show as they do in a full library. The vault tool keeps a short list of the pictures taken that way.
+- The reply written for the chapter's pictures is made on a small context (1,000 tokens), so the [[Prompt viewer]]'s picture has something cut short and something left out to show.
 
 ## Rules to keep
 
