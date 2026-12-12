@@ -109,6 +109,13 @@ function bust({ color, hair, skin }, mood = '') {
     </svg>`;
 }
 
+/** The Escrow campaign's Scene Zero intros (src/openings.js): the ways a story in it can begin. */
+const INTROS = [
+    { id: 'op_shot0open1', title: 'Under the overpass', text: 'The rain has not stopped in nine days. Under the overpass on Kessler the puddles hold the neon like spilled paint, and the only dry spot belongs to a woman who is checking the time for the third time.\n\nShe looks up as {{user}} comes in out of the wet.' },
+    { id: 'op_shot0open2', title: 'The noodle bar', text: '{{user}} wakes on a bench in the back of Lucky Tan\'s, with a stranger\'s case under one arm and no memory of taking it.\n\nOut front, somebody is asking the cook a question for the second time, slowly.' },
+    { id: 'op_shot0open3', title: 'Fortieth floor', text: 'The lift stops at forty and will not go on. Below this floor the watch no longer answers calls; above it, nobody has to care.\n\nThe doors open on a corridor with every light broken but one, and {{user}} is not the first to arrive.' },
+];
+
 const portraitOf = (p) => (p.portrait === false ? '' : `dwe-portrait-${p.id}-1.png`);
 const moodFile = (p, mood) => `dwe-expr-${p.id}-${mood}-1.png`;
 
@@ -152,9 +159,9 @@ function library() {
     const quest = (id, title, extra = {}) => ({ id, title, details: '', main: false, status: 'open', from: 'player', addedAt: now - day, addedIn: '', endedAt: 0, endedIn: '', outcome: '', ...extra });
     const city = {
         v: 1, id: ids.city, name: 'Night City', type: 'city', colours: 'neon', seed: 2077, about: LOOKS_LONG, lorebooks: [ids.cityBook], createdAt: now - 40 * day, updatedAt: now,
-        openings: [{ id: 'op_shot0open1', title: 'Under the overpass', text: 'The rain has not stopped in nine days. Under the overpass on Kessler, a woman checks the time.' }],
+        openings: [],
         campaigns: [
-            { id: ids.escrow, name: 'Escrow', icon: 'briefcase', about: 'A deal gone sideways, and the long way back to even.', lorebooks: [ids.gangs], createdAt: now - 30 * day, stories: [
+            { id: ids.escrow, name: 'Escrow', icon: 'briefcase', about: 'A deal gone sideways, and the long way back to even.', lorebooks: [ids.gangs], createdAt: now - 30 * day, openings: INTROS, stories: [
                 { id: ids.jackStory, name: 'Jack', about: 'Jack\'s run: one package, three people who say it is theirs.', lorebooks: [], createdAt: now - 30 * day, chapters: [
                     chapter(ids.drop, 'The drop', { status: 'ended', startedAt: now - 14 * day, playedAt: now - 9 * day, endedAt: now - 9 * day, summary: 'Jack carries a sealed case across the Glen and learns three people think it is theirs.' }),
                     chapter(ids.debt, 'What is owed', { summary: 'Mara calls in the favour. The buyer wants a meeting under the overpass.' }),
@@ -165,7 +172,7 @@ function library() {
                     quest(ids.qGlen, 'Cross the Glen without the watch stopping you', { status: 'done', addedAt: now - 14 * day, addedIn: ids.drop, endedAt: now - 9 * day, endedIn: ids.drop, outcome: 'Made it across, one bribe poorer.' }),
                     quest(ids.qSell, 'Sell the case and leave the city', { status: 'dropped', addedAt: now - 12 * day, addedIn: ids.drop, endedAt: now - 10 * day, endedIn: ids.drop, outcome: 'Nobody would touch it.' }),
                 ] } },
-                { id: ids.eliStory, name: 'Eli Vega', about: '', lorebooks: [], createdAt: now - 12 * day, chapters: [] },
+                { id: ids.eliStory, name: 'Eli Vega', about: '', lorebooks: [], createdAt: now - 12 * day, opening: { title: INTROS[1].title, text: INTROS[1].text, from: INTROS[1].id }, chapters: [] },    // not begun: its own copy of an intro waits for its first chapter
             ] },
             { id: ids.crown, name: 'Paper Crown', about: '', lorebooks: [], createdAt: now - 8 * day, stories: [] },    // no symbol picked and no description: what a campaign from before symbols looks like
             { id: ids.dark, name: 'The Long Dark of Kessler Street', icon: 'moon', about: 'Nine days of rain. The watch has stopped answering calls from below the fortieth floor, the Glen is running out of dry ground, and somebody is buying up every debt in the district. Whoever holds the paper holds the people.', lorebooks: [], createdAt: now - 4 * day, stories: [] },
@@ -271,8 +278,21 @@ const SCREENS = [
     ['world-campaign-edit', async (p) => { await p.click(`${R}.dwe-ccard:has-text("Escrow") [data-action="campaign-edit"]`); await p.waitForSelector(`${R}form.dwe-cform`); }, { full: true }],
     ['world-campaign-delete', async (p) => { await p.click(`${R}[data-action="campaign-delete-ask"]`); await p.waitForSelector(`${R}[data-action="campaign-delete-yes"]`); }, { full: true }],
     ['world-campaign-new', async (p) => { await p.click(`${R}[data-action="campaign-delete-no"]`); await p.click(`${R}[data-action="campaign-cancel"]`); await p.click(`${R}[data-action="campaign-new"]`); await p.waitForSelector(`${R}form.dwe-cform`); }, { full: true }],
-    ['campaign', async (p) => { await p.click(`${R}[data-action="campaign-cancel"]`); await p.click(item('Escrow')); }],
-    ['story', async (p) => { await p.click(item('Jack')); await p.waitForSelector(item('The drop')); }],
+    ['campaign', async (p) => { await p.click(`${R}[data-action="campaign-cancel"]`); await p.click(item('Escrow')); await p.waitForSelector(`${R}.dwe-intros .dwe-intro-row`); }, { full: true }],    // its stories, and its Scene Zero intros
+    ['campaign-story-new', async (p) => {    // a new story: its name, the intro it begins with, who plays, and Start
+        await p.click(`${R}.dwe-add[data-action="story-new-open"]`);
+        await p.waitForSelector(`${R}form[data-action="story-start"]`);
+        await p.fill(`${R}form[data-action="story-start"] input[name="name"]`, 'The long way back');
+        await p.check(`${R}input[name="openingId"][value="${INTROS[1].id}"]`);
+        await p.check(`${R}input[name="players"][value="${ids.jack}"]`);
+    }, { full: true }],
+    ['campaign-story-own', async (p) => {    // the same form with an intro written for this story alone
+        await p.check(`${R}input[name="openingId"][value="new"]`);
+        await p.fill(`${R}textarea[name="opening"]`, 'Nine days of rain, and tonight the power goes out below the fortieth floor.\n\n{{user}} is halfway up a stairwell with a parcel that has started to tick.');
+    }, { full: true }],
+    ['campaign-intro-edit', async (p) => { await p.click(`${R}[data-action="story-new-cancel"]`); await p.click(`${R}.dwe-intro-row:has-text("Under the overpass") [data-action="intro-edit"]`); await p.waitForSelector(`${R}form[data-action="intro-save"]`); }, { full: true }],
+    ['story-intro', async (p) => { await p.click(`${R}[data-action="intro-cancel"]`); await p.click(item('Eli Vega')); await p.waitForSelector(`${R}.dwe-intro-own-story`); }, { full: true }],    // a story that has not begun, with its own copy of an intro
+    ['story', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Escrow")`); await p.click(item('Jack')); await p.waitForSelector(item('The drop')); }],
     ['story-start', async (p) => {
         await p.click(`${R}[data-action="start-open"]`);
         await p.waitForSelector(`${R}form[data-action="chapter-start"]`);

@@ -19,7 +19,7 @@ On the [[Worlds screen]], the panel under the middle world has an **Export** but
 
 The Export screen first looks through the world. It reads every chapter's chat once and changes nothing. Then it says what would go into the file, and lets you choose:
 
-- **Chapters.** The chapters and their chats, ticked to start with. Untick it to hand the world to someone without what you played in it. The campaigns, the stories and the saved openings go either way.
+- **Chapters.** The chapters and their chats, ticked to start with. Untick it to hand the world to someone without what you played in it. The campaigns, the stories and the [[Scene Zero intros]] go either way.
 - **Characters.** One of three:
   - the ones in this world: those who play in a chapter, those tied to one of its campaigns, and those a chapter's text names. This is the choice already made;
   - only the ones who play in it or are tied to one of its campaigns;

@@ -145,7 +145,7 @@ test('full-screen app: open, make a world, campaign and story, rename, delete, c
         await page.waitForSelector('text=Stories');
         await page.click('text=+ New story');
         await page.fill('.dwe-input', 'Jack');
-        await page.keyboard.press('Enter');
+        await page.click('button[value=only]');    // a new story's form can start it as well: this makes it and stays on the campaign
         await page.click('.dwe-item-open:has-text("Jack")');
         await page.waitForSelector('text=No chapters yet');
         await page.screenshot({ path: path.join(ROOT, 'test', 'out-story.png') });
@@ -300,7 +300,7 @@ test('chapters: start one with a player and an opening, play it, come back, ente
         await page.click('.dwe-item-open:has-text("Escrow")');
         await page.click('text=+ New story');
         await page.fill('.dwe-input', 'Jack');
-        await page.keyboard.press('Enter');
+        await page.click('button[value=only]');    // a new story's form can start it as well: this makes it and stays on the campaign
         await page.click('.dwe-item-open:has-text("Jack")');
         await page.waitForSelector('text=No chapters yet');
 
@@ -337,7 +337,7 @@ test('chapters: start one with a player and an opening, play it, come back, ente
         assert.equal(ch.title, 'The deal');
         assert.equal(ch.chat, st.open.file);
         assert.equal(ch.players.length, 1);
-        assert.equal(world.openings[0].text, 'The rain has not stopped in nine days.', 'the opening was saved for reuse');
+        assert.equal(world.campaigns[0].openings[0].text, 'The rain has not stopped in nine days.', 'the opening was kept among the campaign\'s intros');
 
         // SillyTavern's own screen, asked for from the D button, is on the chapter's chat, with a way back
         assert.equal(await page.locator('.dwe-chapter .dwe-close').count(), 0, 'Cast Chat itself has nothing that closes it');

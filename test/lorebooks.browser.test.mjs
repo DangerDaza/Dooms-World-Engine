@@ -283,7 +283,7 @@ test('lorebooks: make a book and an entry by typing, import from SillyTavern, at
         assert.match(await page.textContent('.dwe-links'), /On top of what the world shares: books for what only this campaign knows\. None of its own yet\./);
         await page.click('text=+ New story');
         await page.fill('.dwe-input', 'Roxy');
-        await page.keyboard.press('Enter');
+        await page.click('button[value=only]');    // a new story's form can start it as well: this makes it and stays on the campaign
         await page.click('.dwe-item-open:has-text("Roxy")');
         await page.waitForSelector('text=No chapters yet');
         await page.click('text=Choose lorebooks');

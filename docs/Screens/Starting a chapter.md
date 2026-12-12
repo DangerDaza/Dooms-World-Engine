@@ -3,6 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: step 2b
+changed: PR 37
 updated: 2026-12-12
 ---
 # Starting a chapter
@@ -17,7 +18,7 @@ You fill in three things:
 
 1. **Chapter title.** Leave it empty and it is called "Chapter 4" by its place in the story.
 2. **Who is playing.** Tick one or more player characters from the [[Workshop]]. If there is only one, it is ticked already. With none in the library, the form sends you to the Characters tab to make one.
-3. **Opening.** How the chapter begins: the narrator's first message. Write a new one, or pick one saved earlier in this world. Tick **Save this opening to reuse in this world** to keep what you wrote. An empty opening is fine: send the first message yourself, or send an empty one to let the narrator begin.
+3. **Opening.** How the chapter begins: the narrator's first message. Write a new one, or pick one of the campaign's [[Scene Zero intros]]. On the first chapter of a story that has an intro of its own, that intro is picked already. Tick **Also keep it in this campaign's intros** to keep what you wrote. Write `{{user}}` where the player character's name goes. An empty opening is fine: send the first message yourself, or send an empty one to let the narrator begin.
 
 If the campaign already has an open chapter, a note says which one will be finished.
 
@@ -29,16 +30,19 @@ Pressing **Start chapter**:
 
 From then on, the chat is played under the player characters' names ("Jack", or "Jack and Eli"), and the narrator is told the world, the campaign, the story and who the players are.
 
+A **new story** does not need this form for its first chapter. **+ New story** on the campaign's screen asks for the intro and who plays, and opens the first chapter itself. See [[Scene Zero intros]].
+
 ## Why it's there
 
 - **Picking who plays** answers one of DES's old problems: it guessed who you were playing. Here it is picked once, when the chapter starts, and recorded.
 - **Player characters come from DWE's own library**, not from SillyTavern's personas. Dazia chose that on 11 Dec 2026: build the proper character library first.
-- **Openings:** Dazia wants to be able to enter their own, and to keep an opening generator. Writing and saving your own is here. The generator is not built yet; the form says "An opening generator comes later."
+- **Openings:** Dazia wants to be able to enter their own, and to keep an opening generator. Writing your own, and keeping it in the campaign's intros, is here. The generator is not built yet; the form says "An opening generator comes later."
 
 ## How it works
 
 - Every chapter's chat sits on one hidden SillyTavern character, the [[Stage card]]. The chat's file carries a small note saying which chapter it is, so the chat always knows where it belongs.
-- Saved openings are kept on the world, so any chapter in that world can reuse them.
+- What you keep goes to the campaign's intros, so any story or chapter in that campaign can begin with it. Before PR 37 a saved opening was kept on the world; those were handed to every campaign of their world. See [[Scene Zero intros]].
+- `{{user}}` in the opening becomes the players' names as the chat is written.
 - If the chapter is made but its chat cannot be opened, the screen says so, and the chapter is in the list to try again.
 
 See [[Playing a chapter]] for what happens after.
@@ -46,15 +50,15 @@ See [[Playing a chapter]] for what happens after.
 ## Known gaps
 
 - No opening generator yet.
-- Saved openings can be picked but there is no screen to rename or delete one.
 - The same player picks apply to the whole chapter. There is no way yet to choose which of several players is speaking.
 
 ## Where it lives
 
-`src/chapterListScreens.js` (the form), `src/app.js` (`startChapter`), `src/play.js` (`start`), `src/chapters.js` (the chat file), `src/model.js` (openings).
+`src/chapterListScreens.js` (the form), `src/openingScreens.js` (`introPick`, the choice of an intro), `src/openings.js` (`chosen`, which one was picked), `src/app.js` (`startChapter`, `launch`), `src/play.js` (`start`), `src/chapters.js` (the chat file).
 
 ## Related
 
+- [[Scene Zero intros]]
 - [[Chapter list]]
 - [[Make this chat a chapter]]
 - [[Stage card]]

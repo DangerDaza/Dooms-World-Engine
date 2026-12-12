@@ -3,6 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 1
+changed: PR 37
 updated: 2026-12-12
 ---
 # Worlds model
@@ -17,7 +18,6 @@ The data behind [[World, Campaign, Story, Chapter]]: what each level keeps, and 
 - kind, colours, seed (how its sphere is drawn; see [[World spheres]])
 - lorebooks it uses
 - its campaigns
-- saved openings, reusable in any chapter of this world
 - when it was made and last changed
 
 **A campaign**
@@ -25,6 +25,7 @@ The data behind [[World, Campaign, Story, Chapter]]: what each level keeps, and 
 - name, description, symbol
 - lorebooks it uses
 - its stories
+- its Scene Zero intros: the ways a story in it can begin, up to 40 (see [[Scene Zero intros]])
 - when it was made
 
 **A story**
@@ -32,6 +33,8 @@ The data behind [[World, Campaign, Story, Chapter]]: what each level keeps, and 
 - name, description
 - lorebooks it uses
 - its chapters, in order
+- its own intro: a copy of the one it began with, or none
+- its quests (see [[Quests]])
 - when it was made
 
 **A chapter**
@@ -44,7 +47,7 @@ The data behind [[World, Campaign, Story, Chapter]]: what each level keeps, and 
 - recap: a longer text; the field exists, nothing writes it yet
 - when it started, ended, and was last played
 
-**A saved opening:** a title and the text.
+**An intro:** its own id, a title and the text. The code and the files call the list `openings`, the name it had before. **A story's own intro:** a title, the text, and the id of the campaign intro it was copied from (empty when it was written for that story alone).
 
 ## The rules built in
 
@@ -55,6 +58,10 @@ The data behind [[World, Campaign, Story, Chapter]]: what each level keeps, and 
 - Reading an older file that holds several open chapters keeps the one played last open and finishes the others.
 
 **Nothing changes in place.** Every function takes a world and hands back a new one. The screen saves what it was handed. That is what makes it safe to test and hard to corrupt.
+
+**A story's intro is a copy.** Making a story with an intro copies the title and text onto the story. Nothing afterwards keeps the two in step, on purpose: changing or deleting the campaign's intro leaves every story that began with it as it was.
+
+**A world's older saved openings are handed down.** Before PR 37 a world kept saved openings of its own. Reading such a file gives a copy of each to every campaign in that world, and the world keeps none. A world with no campaign yet holds on to them until it has one.
 
 **Everything is cleaned.** Loading a world runs it through a cleaning step level by level: bad ids, duplicates and malformed parts are dropped; text is trimmed to its limit (see [[Limits]]); a world from before kinds becomes a planet.
 
@@ -68,11 +75,10 @@ It is one plain module with no SillyTavern in it, so the whole structure can be 
 
 - `recap` is kept but nothing fills it.
 - There is no function to delete a chapter, or to move a chapter or story somewhere else.
-- There is no screen to rename or delete a saved opening.
 
 ## Where it lives
 
-`src/model.js`. Tests: `test/model.test.mjs`, `test/chapterList.test.mjs`.
+`src/model.js`, and `src/openings.js` for the intros (adding, changing and deleting one, a story's copy). Tests: `test/model.test.mjs`, `test/chapterList.test.mjs`, `test/openings.test.mjs`.
 
 ## Related
 

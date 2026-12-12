@@ -51,7 +51,7 @@ function progressBlock(text, p, note) {
 /** What the file holds, in lines, from its counts. */
 function heldLines(c) {
     return [
-        `The world, with ${esc(plural(c.campaigns, 'campaign'))}, ${esc(plural(c.stories, 'story', 'stories'))} and ${esc(plural(c.openings, 'saved opening'))}`,
+        `The world, with ${esc(plural(c.campaigns, 'campaign'))}, ${esc(plural(c.stories, 'story', 'stories'))} and ${esc(plural(c.openings, 'intro'))}`,
         c.chapters ? `${esc(plural(c.chapters, 'chapter'))}, with ${esc(plural(c.chats, 'chat'))}${c.messages ? ` (${esc(plural(c.messages, 'message'))})` : ''}` : 'No chapters or chats',
         `${esc(plural(c.characters, 'character'))}${c.pictures ? ` with ${esc(plural(c.pictures, 'picture'))}` : ', without pictures'}`,
         esc(plural(c.lorebooks, 'lorebook')),
@@ -70,7 +70,7 @@ function exportForm(exp) {
     const pick = (value, label) => `<label class="dwe-check"><input type="radio" name="who" value="${value}" data-action="world-export-option"${on(options.who === value)}> <span>${label}</span></label>`;
     const chapterCount = exp.chapters;
     return `<form class="dwe-sheet" data-action="world-export-run">
-        <p>The file always holds the world itself: its ${esc(plural(counts.campaigns, 'campaign'))} and ${esc(plural(counts.stories, 'story', 'stories'))} with their descriptions,${counts.openings ? ` its ${esc(plural(counts.openings, 'saved opening'))},` : ''} and every lorebook they or the characters below link to (${counts.lorebooks || 'none'} as things stand).</p>
+        <p>The file always holds the world itself: its ${esc(plural(counts.campaigns, 'campaign'))} and ${esc(plural(counts.stories, 'story', 'stories'))} with their descriptions,${counts.openings ? ` its campaigns' ${esc(plural(counts.openings, 'intro'))},` : ''} and every lorebook they or the characters below link to (${counts.lorebooks || 'none'} as things stand).</p>
         ${exp.unread.length ? `<p class="dwe-error" role="alert">The chat of ${esc(plural(exp.unread.length, 'chapter'))} could not be read and will not be in the file: ${esc(exp.unread.join(', '))}. It may have been deleted in SillyTavern.</p>` : ''}
         ${exp.replying ? '<p class="dwe-wfile-note">A reply is being written in this world right now. What it adds is not in the file. Wait for it to finish, then open Export again.</p>' : ''}
         <fieldset class="dwe-fieldset"><legend>Chapters</legend>

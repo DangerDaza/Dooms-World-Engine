@@ -191,7 +191,7 @@ test('import: a file made without chapters brings the world with its stories and
     assert.equal(b.st.chats.size, 0);
     const world = await b.store.load(t.world.id);
     assert.deepEqual(world.campaigns[0].stories.map(s => [s.name, s.chapters.length]), [['The long run', 0], ['Side jobs', 0]]);
-    assert.equal(world.openings.length, 1);
+    assert.equal(world.campaigns[0].openings.length, 1, 'the campaign\'s intros come with it');
 });
 
 // ─── Import into a home that has some of it: nothing is written over ───────

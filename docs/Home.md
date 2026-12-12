@@ -45,6 +45,7 @@ What you see and press, in the order you meet them.
 | [[Export and import a world]] | A whole world saved as one file, and a file brought back in. |
 | [[Campaign cards]] | Inside a world: its campaigns as tall cards with symbols. |
 | [[Campaign screen]] | Inside a campaign: its stories, and where you left off. |
+| [[Scene Zero intros]] | A campaign's list of ways a story can begin: pick one, pick who plays, and you are in Cast Chat. |
 | [[Chapter list]] | Inside a story: its chapters like a table of contents. |
 | [[Starting a chapter]] | Who plays, and how it opens. |
 | [[Chapter view]] | Where a chapter is played. |

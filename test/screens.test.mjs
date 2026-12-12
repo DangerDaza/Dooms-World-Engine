@@ -58,7 +58,7 @@ test('a missing campaign or story falls back one level with a note', () => {
 test('add, rename and delete-confirm states render their forms', () => {
     const { w, c, s } = build();
     const r = { level: 'campaign', worldId: w.id, campaignId: c.id };    // a world's campaigns are cards with a form of their own: test/campaigns.test.mjs
-    assert.match(renderScreen(r, { world: w, ui: { adding: true } }), /data-action="add-save"/);
+    assert.match(renderScreen(r, { world: w, ui: { storyForm: true } }), /data-action="story-start"/);    // a new story has a form of its own: test/openings.test.mjs
     assert.match(renderScreen(r, { world: w, ui: { renaming: s.id } }), /value="Jack"/);
     assert.match(renderScreen(r, { world: w, ui: { confirming: s.id } }), /Delete "Jack" and everything in it\?/);
 });
@@ -78,7 +78,7 @@ test('the start form lists player characters and saved openings, and keeps a dra
     const none = renderScreen(route, { world: w, library: { characters: [{ id: 'char_ana00001', name: 'Ana', kind: 'npc' }] }, ui: { starting: true } });
     assert.match(none, /needs at least one player character/);
     const library = { characters: [{ id: 'char_jack0001', name: 'Jack', kind: 'player' }, { id: 'char_eli00001', name: 'Eli', kind: 'player' }, { id: 'char_ana00001', name: 'Ana', kind: 'npc' }] };
-    const world = { ...w, openings: [{ id: 'op_aaaa1111', title: 'Rain', text: 'It rains.' }] };
+    const world = { ...w, campaigns: w.campaigns.map(x => (x.id === c.id ? { ...x, openings: [{ id: 'op_aaaa1111', title: 'Rain', text: 'It rains.' }] } : x)) };    // one of the campaign's intros
     const html = renderScreen(route, { world, library, ui: { starting: true } });
     assert.match(html, /data-action="chapter-start"/);
     assert.match(html, /value="char_jack0001">/);

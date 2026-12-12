@@ -16,7 +16,7 @@ The file is plain text. Each line is one record, complete by itself:
 | Line | What it holds |
 | --- | --- |
 | The first line | That this is a DWE world file, which version of the format, when it was made, the world's name, and the choices it was made with. |
-| `world` | The world as its own file holds it: campaigns, stories, chapter records, saved openings. |
+| `world` | The world as its own file holds it: campaigns with their Scene Zero intros, stories with their own intro and their quests, and chapter records. |
 | `stats` | The stat list the characters' sheets point at. |
 | `lorebook` | One whole lorebook. A line for each. |
 | `character` | One whole character, as the [[Character library]] holds it. A line for each. |

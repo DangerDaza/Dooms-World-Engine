@@ -21,9 +21,9 @@ flowchart TD
 
 | Level | What it is | What it keeps |
 | --- | --- | --- |
-| **World** | A place: a planet, a city, a realm, a land or a station. There can be many. | Name, description, its kind and colours (how its [[World spheres\|sphere]] is drawn), its lorebooks, its campaigns, and saved openings. |
-| **Campaign** | One run of play in that world. A world can have many. | Name, description, a [[Campaign symbols\|symbol]], its lorebooks, its stories. |
-| **Story** | An umbrella that keeps related chapters together, such as one character's run or one arc. | Name, description, its lorebooks, its chapters in order. |
+| **World** | A place: a planet, a city, a realm, a land or a station. There can be many. | Name, description, its kind and colours (how its [[World spheres\|sphere]] is drawn), its lorebooks, and its campaigns. |
+| **Campaign** | One run of play in that world. A world can have many. | Name, description, a [[Campaign symbols\|symbol]], its lorebooks, its stories, and its [[Scene Zero intros]]: the ways a story in it can begin. |
+| **Story** | An umbrella that keeps related chapters together, such as one character's run or one arc. | Name, description, its lorebooks, its chapters in order, its quests, and its own copy of the intro it began with. |
 | **Chapter** | One stretch of play. What DES called a scene. | Title, whether it is open or finished, who plays it, its chat's file name, a one-line summary, when it started, ended and was last played. |
 | **Chat** | The chapter's messages. | An ordinary SillyTavern chat file on the hidden [[Stage card]]. |
 

@@ -58,6 +58,21 @@ Told in the plan, not answered. See [[Export and import a world]] and [[World fi
 - **The chapter list stays on the story's screen.**
 - **The one-line summary is typed by you.** Nothing writes it.
 
+## Scene Zero intros
+
+Told in the plan, not answered. See [[Scene Zero intros]].
+
+- **The word on screen is "intro".** Dazia said "scene zero intro"; main said "opening". Asked which, not answered.
+- **A world's older saved openings were handed to every campaign in that world.** That replaced the saved openings a world kept.
+- **Nothing is picked for you on the new story form.** While the campaign has intros, you choose one, write one, or choose "No intro" before it will start.
+- **"Only make the story"** makes a story without playing it yet. Dazia described only the way straight into Cast Chat.
+- **A story with no name takes its intro's title.**
+- **`{{user}}` is the one placeholder,** and with two players it becomes both names.
+- **A campaign keeps up to 40 intros.**
+- **Any later chapter can open with a campaign intro too,** from the form that starts a chapter.
+- **The list sits under the stories on the campaign's screen.**
+- **Enter in the story's name box does not start the story.**
+
 ## Quests
 
 See [[Quests]].

@@ -55,7 +55,8 @@ These are faults, not missing features.
 - **Deleting a world or a story leaves its chapters' chat files** in SillyTavern. See [[Storage]].
 - **A finished chapter's chat can still be opened by hand** from SillyTavern's own chat list and typed in there. DWE treats it as not in play. See [[Finished chapters]].
 - **With several players in one chapter, all your messages go under the joined names.** Choosing which one is speaking is not built. See [[Playing a chapter]].
-- **No opening generator yet,** and no screen to rename or delete a saved opening. See [[Starting a chapter]].
+- **No opening generator yet,** and a SillyTavern character card's intros cannot be copied into a campaign's list: you paste them. See [[Scene Zero intros]].
+- **A campaign's intros cannot be put in a different order,** and one cannot be copied to another campaign. Only `{{user}}` is filled in; other placeholders are left as typed.
 - **Stories are plain rows.** They have no look of their own the way worlds and campaigns have. See [[Campaign screen]].
 
 ## Dice

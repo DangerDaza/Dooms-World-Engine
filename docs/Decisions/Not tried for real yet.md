@@ -125,6 +125,12 @@ This page is the list of what has only been tried in the workshop. When somethin
 - The copy on top of the chapters that were copied by hand, which it should recognise by their titles.
 - Making a real, long chat a chapter.
 
+**[[Scene Zero intros]]**
+
+- Starting a story from the campaign's form in your own SillyTavern, on a phone and through the tunnel: the intro arriving as the first message, and the on-screen keyboard's Go key in the name box.
+- A real, long intro pasted from a character card, with its own marks and placeholders.
+- A world of yours from before this change: its saved openings turning up in each campaign's intros.
+
 **[[Export and import a world]]**
 
 - Saving the file on a real phone, and in Safari, where a download behaves differently from a desk browser.

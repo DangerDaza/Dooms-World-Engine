@@ -85,7 +85,7 @@ test('a world exported and brought back in, in a real SillyTavern', { skip, time
         for (const [button, name] of [['+ New campaign', 'Bloodwine'], ['+ New story', 'Vael']]) {
             await page.click(`${R}>> text=${button}`);
             await page.fill(`${R}input[name=name]`, name);
-            await page.keyboard.press('Enter');
+            if (button === '+ New story') await page.click(`${R}button[value=only]`); else await page.keyboard.press('Enter');    // a new story's form can start it as well: this makes it and stays on the campaign
             await page.click(`${R}.dwe-item-open:has-text("${name}")`);
         }
         await page.click(`${R}>> text=+ Start chapter`);

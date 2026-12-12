@@ -24,7 +24,7 @@ Whatever comes next joins the chapter the same way the [[Quests]], the [[Items]]
 Decided or agreed in principle, with no work begun.
 
 - **Casting, talents and NPC tiers for the dice.** DES's dice had them. They need fields in the Workshop first. Whether they come next is asked and not answered. See [[Dice]].
-- **Opening generator.** Dazia: keep the scene opening generator, beside openings you write yourself. See [[Starting a chapter]].
+- **Opening generator, and copying a character card's intros.** Dazia: keep the scene opening generator, beside openings you write yourself. Announced as the second step of the [[Scene Zero intros]]: a "write one for me" beside the box an intro is typed in, and a way to copy a SillyTavern card's first message and alternate greetings into a campaign's list.
 - **Quest ideas on request.** DES could suggest quest hooks when asked. Announced as the second step of the [[Quests]]; waits on Dazia's word.
 - **Relationships overhaul.** Dazia: relationships are to be fully overhauled. The first part is on main: memory keeps track of how characters stand with each other, and the narrator is told it. See [[Canon memory]]. What else the overhaul should cover is Dazia's to say.
 - **A home for maps, places, clocks and world news.** DES had them. [[Copy from DES]] saves them untouched in a holding file so they can be filled in from it. Nothing is designed yet.

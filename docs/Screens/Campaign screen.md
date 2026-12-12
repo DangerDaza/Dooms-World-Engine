@@ -3,6 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 1
+changed: PR 37
 updated: 2026-12-12
 ---
 # Campaign screen
@@ -19,11 +20,14 @@ Top to bottom:
 2. **The campaign's description**, which the narrator is told in every chapter of this campaign. **Edit description** changes it.
 3. **Lorebooks** attached to this campaign. The books it already gets from its world are shown above them, so you can see the layers. See [[Lorebook layers]].
 4. **Stories.** A row for each, with how many chapters it holds. Each row opens its story, and has **Rename** and **Delete**. Delete asks first: "Delete … and everything in it?"
-5. **+ New story.**
+5. **+ New story.** Opens a form: the story's name, how it begins, and who plays. **Start the story** takes you straight into its first chapter. See [[Scene Zero intros]].
+6. **Scene Zero intros.** The campaign's list of ways a story can begin.
 
 ## Why it's there
 
 A story keeps related chapters together, such as one character's run or one arc. The campaign screen is where those stories are listed.
+
+The intros and the new story form came on 12 Dec 2026, when Dazia asked for scenarios to play through when starting a new story, in place of a character card's intros.
 
 The **Continue** strip came with the chapter list (PR 8). A campaign has only one open chapter, so the campaign can always offer one button that takes you straight back to it.
 
@@ -42,9 +46,10 @@ The strip asks the world's data for the campaign's open chapter. There can only 
 
 ## Where it lives
 
-`src/screens.js` (`renderCampaign`), `src/chapterListScreens.js` (the Continue strip), `src/app.js` (new, rename and delete a story).
+`src/screens.js` (`renderCampaign`), `src/chapterListScreens.js` (the Continue strip), `src/openingScreens.js` and `src/openingActions.js` (the new story form and the intros), `src/app.js` (rename and delete a story).
 
 ## Related
 
 - [[Campaign cards]]
+- [[Scene Zero intros]]
 - [[Chapter list]]

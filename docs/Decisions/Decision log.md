@@ -83,6 +83,8 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | A prompt viewer. | Offered as "a panel that shows exactly what DWE added to the last prompt (canon, relationships, personality, lorebooks). With this much being injected, it's the fastest way to see why a character acted off", in a list of things to build: "All of those except four are good to go." On main the same day. | [[Prompt viewer]] |
 | Space limits for each kind of text. | Offered in the same list as "a set share of the context for each kind of injected info, so memory never crowds out the chat itself", and approved with it. On main the same day. | [[Space limits]], [[Settings]] |
 | A world as one file. | Offered as "World export: save a whole world, with its characters and lorebooks, as one file for backup or sharing", in a list of things to build: "All of those except four are good to go." On main the same day. | [[Export and import a world]], [[World file]] |
+| Scene Zero intros, kept by the campaign. | "We need to add a scene zero intro option to campaigns so you have some senarios to play through when you start a new story. Or should I be attached to stories? This is a replacement for character card intros". Offered: the campaign holds the pool, and each new story takes a copy of the one you pick, so editing a story's copy never changes the campaign's list. "Send it". | [[Scene Zero intros]], [[Campaign screen]] |
+| How a new story starts. | "So you go to campaign and you select new story, and you select an intro, and you select a user character and it drops you into the cast chat" | [[Scene Zero intros]] |
 
 ## Related
 

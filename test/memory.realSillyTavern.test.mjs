@@ -82,7 +82,7 @@ test('memory in a real SillyTavern: one request outside the chat, what it files,
         for (const [button, name] of [['+ New world', 'Night City'], ['+ New campaign', 'Escrow'], ['+ New story', 'Jack']]) {
             await page.click(`${R}>> text=${button}`);
             await page.fill(`${R}.dwe-input`, name);
-            await page.keyboard.press('Enter');
+            if (button === '+ New story') await page.click(`${R}button[value=only]`); else await page.keyboard.press('Enter');    // a new story's form can start it as well: this makes it and stays on the campaign
             await page.click(`${R}.dwe-item-open:has-text("${name}")`);
         }
         await page.click(`${R}>> text=+ Start chapter`);

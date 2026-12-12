@@ -19,7 +19,7 @@ When a world, campaign, story, chapter, character, lorebook, entry, stat or skil
 | `c_` | a campaign |
 | `s_` | a story |
 | `ch_` | a chapter |
-| `op_` | a saved opening |
+| `op_` | an intro in a campaign's list (see [[Scene Zero intros]]) |
 | `char_` | a character |
 | `attr_` | a stat (attribute) |
 | `sk_` | a skill |

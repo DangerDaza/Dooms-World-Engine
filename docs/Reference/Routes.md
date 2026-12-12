@@ -24,7 +24,7 @@ This page lists every route. For how they are used, see [[How screens are built]
 | Route | Also names | Screen | Page |
 | --- | --- | --- | --- |
 | `world` | the world | A world: its campaigns as cards, its description, its lorebooks. | [[Campaign cards]] |
-| `campaign` | the world, the campaign | A campaign: its stories, the Continue strip, its lorebooks. | [[Campaign screen]] |
+| `campaign` | the world, the campaign | A campaign: its stories, the Continue strip, its lorebooks, the new story form and its Scene Zero intros. | [[Campaign screen]], [[Scene Zero intros]] |
 | `story` | the world, the campaign, the story | A story: its chapter list. | [[Chapter list]] |
 | `chapter` | the world, the campaign, the story, the chapter | The chapter view. An open chapter is played; a finished one is read. | [[Chapter view]], [[Finished chapters]] |
 
