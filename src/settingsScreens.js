@@ -5,6 +5,7 @@
  *         setup: { place, command, canCopy, copied } | null }
  * and view.accent: { chosen, choices: [{ id, name }] }, when there is an accent to choose
  * and view.dButton: { on, side }, when there is a D button
+ * and view.opensIn: { chosen, choices: [{ id, name, about }] }, when chats can open in Cast Chat (src/opensIn.js)
  * and view.personality: { on, quotes, least, most }, when personalities can be sent (src/personalityScreens.js draws it)
  */
 
@@ -119,6 +120,21 @@ function accentBlock({ chosen, choices }) {
     </section>`;
 }
 
+/**
+ * How chats open (src/opensIn.js): on SillyTavern's own screen, or straight in Cast Chat. One of the choices is
+ * always taken, so they are radio buttons; each carries its own action, and a click on one is the choice.
+ */
+function opensInBlock({ chosen, choices }) {
+    const list = choices.map(c => `<label class="dwe-check dwe-opening"><input type="radio" name="opensIn" value="${esc(c.id)}" data-action="opens-in-${esc(c.id)}"${c.id === chosen ? ' checked' : ''}>
+        <span><strong>${esc(c.name)}</strong><span class="dwe-item-meta">${esc(c.about)}</span></span></label>`).join('');
+    return `<section class="dwe-setting">
+        <h2 class="dwe-h2">How chats open</h2>
+        <p class="dwe-setting-about">What comes up when SillyTavern opens a chat: its own chat screen, or Cast Chat with that screen hidden.</p>
+        <div class="dwe-checks dwe-openings" role="radiogroup" aria-label="How chats open">${list}</div>
+        <p class="dwe-setting-about dwe-setting-after">Used from the next chat that is opened. In Cast Chat, ✕ shows the same chat on SillyTavern's own screen, and it stays there until another chat is opened.</p>
+    </section>`;
+}
+
 export function renderSettings(view, { tabs, header }) {
     const replies = view && view.replies;
     const dButton = view && view.dButton;
@@ -128,5 +144,6 @@ export function renderSettings(view, { tabs, header }) {
         + (view && view.personality ? personalitySetting(view.personality) : '')
         + (dButton ? dButtonBlock(dButton) : '');
     const look = view && view.accent ? accentBlock(view.accent) : '';
-    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${body}</main>`;
+    const opens = view && view.opensIn ? opensInBlock(view.opensIn) : '';
+    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${opens}${body}</main>`;
 }
