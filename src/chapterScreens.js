@@ -232,7 +232,7 @@ export function optionsHtml(marking, look = LOOKS[0], reading = false, plain = f
     if (plain) {
         return `${looks}
         <fieldset class="dwe-fieldset"><legend>This chat</legend>
-        <p class="dwe-item-meta">An ordinary SillyTavern chat, shown as it is. It is not a chapter, so it belongs to no world and Dooms World Engine adds nothing to what is sent to the model. ✕ shows it on SillyTavern's own screen.</p>
+        <p class="dwe-item-meta">An ordinary SillyTavern chat, shown as it is. It is not a chapter, so it belongs to no world and Dooms World Engine adds nothing to what is sent to the model.</p>
         <div class="dwe-actions"><button type="button" class="dwe-btn" data-action="go" data-route="${esc(JSON.stringify({ level: ADOPT_LEVEL }))}">Make this chat a chapter</button></div></fieldset>`;
     }
     return `${looks}
@@ -283,7 +283,7 @@ export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = fals
     let where = '';
     let storyRoute = null;
     if (plain) {
-        // An ordinary chat has no story to go back to: ‹ leads to the worlds, ✕ to SillyTavern's own screen of this same chat.
+        // An ordinary chat has no story to go back to: ‹ leads to the worlds.
         title = esc(plain.who || 'SillyTavern chat');
         back = `<button type="button" class="dwe-ch-back" ${to({ level: 'worlds' })} aria-label="To your worlds" title="To your worlds">‹</button>`;
         where = `<p class="dwe-ch-where dwe-ch-plain"><span class="dwe-ch-kind">SillyTavern chat</span>${plain.name ? `<span class="dwe-ch-file">${esc(plain.name)}</span>` : ''}</p>`;
@@ -319,7 +319,6 @@ export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = fals
                 ${where}
             </div>
             ${tools}<button type="button" class="dwe-ch-menu" data-action="chapter-options" aria-expanded="false" aria-label="${plain ? 'Chat options' : 'Chapter options'}" title="${plain ? 'Chat options' : 'Chapter options'}">⋯</button>
-            <button type="button" class="dwe-close" data-action="close" title="${plain ? 'Show this chat on SillyTavern\'s own screen' : 'Back to SillyTavern'}" aria-label="Back to SillyTavern">✕</button>
         </header>
         <div class="dwe-ch-options" hidden>${optionsHtml(play.marking, look, reading, !!plain)}</div>
         <div class="dwe-ch-main">

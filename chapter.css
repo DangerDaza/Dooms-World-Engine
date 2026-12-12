@@ -13,7 +13,8 @@
 .dwe-ch-menu { font-size: 1.2em; border: 1px solid var(--dwe-line-strong); }
 .dwe-ch-back:hover, .dwe-ch-back:focus-visible, .dwe-ch-menu:hover, .dwe-ch-menu:focus-visible { background: var(--dwe-hover); }
 .dwe-ch-menu[aria-expanded="true"] { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); color: var(--dwe-accent); }
-.dwe-ch-head .dwe-close { margin-left: 0; }
+/* Under SillyTavern's top bar (style.css, body.dwe-under) the bar has already taken the room a notch needs */
+body.dwe-under .dwe-ch-head { padding-top: 8px; }
 /* A tool's button in the header (src/chapterView.js): round like the ⋯ beside it, lit while its drawer is open.
    What it shows is the tool's own: a drawn symbol, and dwe-ch-tool-count for a small number on its corner. */
 .dwe-ch-tool { position: relative; flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; background: none; border: 1px solid var(--dwe-line-strong); border-radius: 50%; color: var(--dwe-text); font: inherit; line-height: 1; cursor: pointer; }
@@ -70,9 +71,10 @@
     body:has(.dwe-chapter.dwe-ch-drawer-open) #dwe-d[data-side="right"]:not([data-dragging]) { right: calc(384px + max(var(--dwe-d-gap), env(safe-area-inset-right))); }
 }
 @media (max-width: 699px) {
-    /* Sized to the screen itself, as #dwe-root is (style.css says why), less the keyboard when it is up */
-    .dwe-ch-drawer { position: fixed; top: 0; left: 0; right: auto; bottom: auto; z-index: 6; width: 100vw; max-width: none; height: calc(100vh - var(--dwe-keyboard, 0px)); height: calc(100dvh - var(--dwe-keyboard, 0px)); border-left: 0; box-shadow: none; }
+    /* Sized to the screen itself, as #dwe-root is (style.css says why), less the keyboard when it is up, and less SillyTavern's top bar while Cast Chat stands under it (--dwe-top, style.css) */
+    .dwe-ch-drawer { position: fixed; top: var(--dwe-top, 0px); left: 0; right: auto; bottom: auto; z-index: 6; width: 100vw; max-width: none; height: calc(100vh - var(--dwe-top, 0px) - var(--dwe-keyboard, 0px)); height: calc(100dvh - var(--dwe-top, 0px) - var(--dwe-keyboard, 0px)); border-left: 0; box-shadow: none; }
     .dwe-ch-drawer-head { padding-top: max(5px, env(safe-area-inset-top)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+    body.dwe-under .dwe-ch-drawer-head { padding-top: 5px; }
     .dwe-ch-head { gap: 6px; }
 }
 

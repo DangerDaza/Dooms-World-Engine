@@ -17,8 +17,9 @@ const ROLE_SYSTEM = 0;
  * @param {() => object} ctx  SillyTavern.getContext
  * @param {object} [opt]
  * @param {() => Promise<object>} [opt.loadScript]  SillyTavern's script.js, for setting the player's name
+ * @param {() => Promise<object>} [opt.loadGroups]  SillyTavern's scripts/group-chats.js, for opening a group's chat again at the start
  */
-export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), fetchFn = (...a) => fetch(...a), log = console } = {}) {
+export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), loadGroups = () => import('/scripts/group-chats.js'), fetchFn = (...a) => fetch(...a), log = console } = {}) {
     let script = null;
     const scriptFns = async () => {
         if (!script) { try { script = await loadScript(); } catch (err) { log.warn('[Dooms World Engine] script.js not reachable', err); script = {}; } }
@@ -74,10 +75,10 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
         /**
          * Opens a chapter's chat. SillyTavern is then told the stage card
          * is the one in use, as a tap on a card in its own list tells it:
-         * that is what its "Auto-load Last Chat" goes by, so with that
-         * switched on, loading the page again brings the chapter back
-         * (and src/opensIn.js shows it in Cast Chat). A chat opened from
-         * here would otherwise never count as the last one.
+         * that is what its "Auto-load Last Chat" goes by, so where that
+         * is switched on, the chat it brings back as the page loads is
+         * the chapter and not whichever card was tapped before it. With
+         * it switched off, src/opensIn.js opens the last chat itself.
          */
         async openChat(fileName) {
             const i = await ensureStage();
@@ -92,6 +93,60 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
 
         /** The chapter the open chat belongs to, or null. */
         currentRef: () => refOfMetadata(ctx().chatMetadata),
+
+        // ─── The last chat, at the start (src/opensIn.js) ───────────────────
+
+        /**
+         * Calls fn once SillyTavern has finished starting: its settings
+         * and characters are read, and a chat can be opened. SillyTavern
+         * calls it at once when it had finished already.
+         */
+        onReady(fn) {
+            const c = ctx();
+            const type = (c.eventTypes || {}).APP_READY;
+            if (type) c.eventSource.on(type, fn);
+        },
+
+        /**
+         * Whether SillyTavern is opening its own last chat as it starts:
+         * its "Auto-load Last Chat" is switched on, and the character or
+         * group it names as last in use is still there. It starts on that
+         * before it says it is ready and does not wait for it, so a chat
+         * opened from here at the same moment would cross it.
+         */
+        async autoLoads() {
+            const c = ctx();
+            if (!c.powerUserSettings || !c.powerUserSettings.auto_load_chat) return false;
+            const s = await scriptFns();
+            if (s.active_character) return (c.characters || []).some(x => x && x.avatar === s.active_character);
+            if (s.active_group) return (c.groups || []).some(g => g && String(g.id) === String(s.active_group));
+            return false;
+        },
+
+        /**
+         * Opens the chat a character's card was last in, as a tap on the
+         * card in SillyTavern's own list does. `avatar` is the card's
+         * file. Answers whether that card's chat is the one open now;
+         * false for a card that is gone.
+         */
+        async openCard(avatar) {
+            const c = ctx();
+            const i = (c.characters || []).findIndex(x => x && x.avatar === avatar);
+            if (i < 0) return false;
+            await c.selectCharacterById(i);
+            const now = ctx();
+            return !now.groupId && String(now.characterId) === String(i);
+        },
+
+        /** Opens the chat a group was last in. Answers whether that group's chat is the one open now; false for a group that is gone. */
+        async openGroup(id) {
+            if (!(ctx().groups || []).some(g => g && String(g.id) === String(id))) return false;
+            let fns = null;
+            try { fns = await loadGroups(); } catch (err) { log.warn('[Dooms World Engine] SillyTavern\'s group chats are not reachable', err); return false; }
+            if (!fns || typeof fns.openGroupById !== 'function') return false;
+            await fns.openGroupById(String(id));    // its own answer is false for a group that was selected already, so it is not gone by
+            return String(ctx().groupId || '') === String(id);
+        },
 
         /**
          * A chapter's chat as its file holds it: its messages, in order.
@@ -153,7 +208,8 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
 
         /**
          * The open chat: a key that names it, its messages as they stand, and whether it is a group's;
-         * also its name and whose it is (a card's or a group's name), for the screens.
+         * also its name and whose it is (a card's or a group's name), for the screens, and the card's
+         * file or the group's id, by which it is opened again at the start (src/opensIn.js).
          */
         chatNow() {
             const c = ctx();
@@ -167,6 +223,8 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
                 group: Boolean(c.groupId),
                 name: id ? String(id) : '',
                 who: String((group && group.name) || (card && card.name) || ''),
+                card: card ? String(card.avatar || '') : '',
+                groupId: c.groupId ? String(c.groupId) : '',
             };
         },
 

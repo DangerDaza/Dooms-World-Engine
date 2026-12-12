@@ -417,7 +417,7 @@ test('chapter view: leaving and coming back, on a phone-sized screen', { skip },
         // Only the view hears a reply's tokens; the parts that hear the chat while it is away (items) hear whole events alone.
         const watching = () => page.evaluate(() => stctx.eventSource.count('stream_token_received'));
         assert.equal(await watching(), 1);
-        assert.deepEqual(await page.evaluate(() => { const r = document.querySelector('.dwe-chapter').getBoundingClientRect(); return [r.top, r.height]; }), [0, 760], 'fills the screen');
+        assert.deepEqual(await page.evaluate(() => { const r = document.querySelector('.dwe-chapter').getBoundingClientRect(); const bar = document.getElementById('top-bar').getBoundingClientRect(); return [r.top - bar.bottom, r.bottom, bar.top]; }), [0, 760, 0], 'fills the screen under SillyTavern\'s top bar');
         assert.equal(await page.evaluate(() => { const b = document.querySelector('.dwe-ch-compose').getBoundingClientRect(); return b.bottom <= 760 && b.top > 600; }), true, 'the message box sits at the bottom');
 
         // on a phone Enter makes a new line; a half-written message survives leaving
@@ -437,8 +437,10 @@ test('chapter view: leaving and coming back, on a phone-sized screen', { skip },
         assert.match(await page.inputValue('.dwe-ch-box'), /^Half a thought/);
         await page.screenshot({ path: path.join(ROOT, 'test', 'out-chapter-phone.png') });
 
-        // ✕ shows SillyTavern on the same chat; its button comes back to the chapter
-        await page.click('.dwe-close');
+        // the D button's last line shows SillyTavern's own screen on the same chat; its button comes back to the chapter
+        assert.equal(await page.locator('.dwe-chapter .dwe-close').count(), 0, 'the chapter view has no ✕');
+        await page.tap('#dwe-d .dwe-d-button');
+        await page.tap('#dwe-d .dwe-d-item:has-text("Show SillyTavern\'s own screen")');
         await page.waitForSelector('#dwe-root', { state: 'detached' });
         assert.equal(await watching(), 0);
         assert.equal(await page.isVisible('#dwe-back'), true);
@@ -455,11 +457,18 @@ test('chapter view: leaving and coming back, on a phone-sized screen', { skip },
         assert.equal(await page.evaluate(() => stctx.chat.length), 1);
         await page.evaluate(() => { stctx.onlineStatus = 'Valid'; });
 
-        // SillyTavern moves to another chat underneath (a slash command can): back to the story, not a dead view
-        await page.evaluate(async () => { stctx.chatMetadata = {}; stctx.chat.length = 0; await stctx.eventSource.emit('chat_id_changed'); });
+        // SillyTavern closes the chat underneath (a slash command can): back to the story, not a dead view
+        await page.evaluate(() => stctx.closeChat());
         await page.waitForSelector('.dwe-item-open:has-text("The deal")');
         assert.equal(await page.locator('.dwe-chapter').count(), 0);
         assert.equal(await watching(), 0);
+
+        // and when it moves to a chat that is no chapter, that chat takes the chapter's place in Cast Chat, as it is
+        await page.click('.dwe-item-open:has-text("The deal")');
+        await page.waitForSelector('.dwe-chapter .dwe-ch-box');
+        await page.evaluate(async () => { stctx.chatMetadata = {}; await stctx.eventSource.emit('chat_id_changed'); });
+        await page.waitForSelector('.dwe-chapter.dwe-ch-ordinary');
+        assert.equal(await watching(), 1);
         assert.deepEqual(t.errors, []);
     } finally {
         await t.close();

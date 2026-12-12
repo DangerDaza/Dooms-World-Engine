@@ -21,15 +21,29 @@ const EVENTS = {
     USER_MESSAGE_RENDERED: 'user_message_rendered', CHARACTER_MESSAGE_RENDERED: 'character_message_rendered',
     GENERATION_STARTED: 'generation_started', GENERATION_ENDED: 'generation_ended', GENERATION_STOPPED: 'generation_stopped', STREAM_TOKEN_RECEIVED: 'stream_token_received',
     WORLDINFO_ENTRIES_LOADED: 'worldinfo_entries_loaded',    // so the Lorebooks tab sees a SillyTavern new enough to take its entries; this page never gathers any
+    APP_READY: 'app_ready',    // SillyTavern has finished starting. This page says so only when a test calls stReady(), after it has put its files in place
 };
 
 const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/ext/style.css">
 <style>
+  /* Laid out as SillyTavern 1.19 lays its page out: a top bar as wide as the chat column, its buttons and drawers in
+     a holder over it, and the chat column under it. The sizes are SillyTavern's own variables, which our sheets read. */
+  :root { --topBarBlockSize: 36px; --sheldWidth: 50vw; }
+  @media (max-width: 1000px) { :root { --sheldWidth: 100vw; } }
   html { transform: translateZ(0); }
   body { margin: 0; height: 100dvh; overflow: hidden; background: #16181d; }
   body.phone { position: fixed; touch-action: none; }
+  #top-bar { position: absolute; left: 0; right: 0; margin: 0 auto; width: var(--sheldWidth); height: var(--topBarBlockSize); z-index: 3005; background: #2a2d35; }
+  #top-settings-holder { position: relative; z-index: 3005; display: flex; justify-content: center; margin: 0 auto; width: var(--sheldWidth); height: var(--topBarBlockSize); }
+  .drawer-content { display: none; position: absolute; top: var(--topBarBlockSize); left: 0; right: 0; margin: 0 auto; padding: 12px; background: #2a2d35; color: #ddd; }
+  .drawer-content.openDrawer { display: block; }
+  #sheld { position: absolute; top: var(--topBarBlockSize); left: 0; right: 0; margin: 0 auto; width: var(--sheldWidth); z-index: 30; }
+  /* SillyTavern's wand menu is a popup; here it stays open at the side, over its chat and under Cast Chat, so a test can press it from SillyTavern's own screen */
+  #extensionsMenu { position: absolute; top: calc(var(--topBarBlockSize) + 48px); left: 0; z-index: 31; }
 </style></head><body>
-<div id="top-bar"><button id="st-button">SillyTavern button</button></div>
+<div id="top-bar"></div>
+<div id="top-settings-holder"><button id="st-button" onclick="document.getElementById('st-drawer').classList.toggle('openDrawer')">SillyTavern button</button>
+  <div id="st-drawer" class="drawer-content"><button id="st-in-drawer">In SillyTavern's drawer</button></div></div>
 <div id="sheld"><div id="chat"></div><textarea id="send_textarea"></textarea></div>
 <div id="extensionsMenu"></div>
 <div id="toast-container"></div>
@@ -45,6 +59,7 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
   window.pace = { ms: 8, chars: 6 };
   window.shown = 100;         // how many of the latest messages SillyTavern's own screen draws
   window.log = [];            // what was asked of SillyTavern, in order
+  window.cardChats = {};      // the chat a card was last in, by the card's file: selecting that card opens it, as SillyTavern does. A card not named here is only selected
   const T = ${JSON.stringify(EVENTS)};
   const listeners = {};
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -137,8 +152,14 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
       async emit(t, ...a) { for (const fn of [...(listeners[t] || [])]) await fn(...a); },
       count: (t) => (listeners[t] || []).length,
     },
+    groups: [],
+    powerUserSettings: { auto_load_chat: false },
     async getCharacters() {},
-    async selectCharacterById(i) { stctx.characterId = String(i); },
+    async selectCharacterById(i) {
+      stctx.characterId = String(i);
+      const last = cardChats[(stctx.characters[i] || {}).avatar];
+      if (last && openFile !== last) await stctx.openCharacterChat(last);
+    },
     async openCharacterChat(file) {
       const lines = chats[file];
       if (!lines) throw new Error('no such chat');
@@ -206,6 +227,8 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
     },
   };
   window.SillyTavern = { getContext: () => stctx };
+  /** SillyTavern has finished starting: what a test calls once its files and settings are in place. */
+  window.stReady = () => emit(T.APP_READY);
   const realFetch = window.fetch.bind(window);
   window.fetch = async (url, opt = {}) => {
     const u = String(url);
@@ -238,7 +261,7 @@ export function serveStandIn(root = ROOT) {
     return new Promise((resolve) => {
         const server = http.createServer(async (req, res) => {
             if (req.url === '/') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(PAGE); return; }
-            if (req.url === '/script.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end('export function setUserName(n) { window.stctx.name1 = n; }\nexport function closeCurrentChat() { return window.stctx.closeChat(); }\nexport function setActiveCharacter(key) { window.stctx.activeCharacter = key; }'); return; }
+            if (req.url === '/script.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end('export function setUserName(n) { window.stctx.name1 = n; }\nexport function closeCurrentChat() { return window.stctx.closeChat(); }\nexport let active_character = \'\';\nexport let active_group = \'\';\nexport function setActiveCharacter(key) { window.stctx.activeCharacter = key; active_character = key; }\nexport function setActiveGroup(key) { active_group = key; }'); return; }
             if (req.url.startsWith('/ext/')) {
                 const file = path.join(root, req.url.slice(5).split('?')[0]);
                 if (!file.startsWith(root)) { res.writeHead(403); res.end(); return; }

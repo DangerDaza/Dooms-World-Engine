@@ -25,9 +25,10 @@ const SHEETS = ['style.css', 'chapter.css', 'chapter-list.css', 'campaigns.css',
  * Variables that are not the theme's to set: a character's own colours
  * (written on the element by the screens), how much of the screen the
  * phone keyboard covers (written by the chapter view), and SillyTavern's
- * text size and top bar height.
+ * text size, top bar height and chat width (the room a pinned side panel of
+ * its has, beside Cast Chat).
  */
-const FROM_ELSEWHERE = new Set(['--dwe-char', '--dwe-fill', '--dwe-ink', '--dwe-keyboard', '--mainFontSize', '--topBarBlockSize']);
+const FROM_ELSEWHERE = new Set(['--dwe-char', '--dwe-fill', '--dwe-ink', '--dwe-keyboard', '--mainFontSize', '--topBarBlockSize', '--sheldWidth']);
 
 /** Every colour CSS knows by name. `transparent`, `currentColor` and `inherit` are not on it: they name no colour of their own. */
 const NAMED = new Set(`aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue

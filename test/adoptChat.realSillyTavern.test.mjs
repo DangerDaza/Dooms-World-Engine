@@ -63,6 +63,11 @@ test('an ordinary chat made a chapter, in a real SillyTavern', { skip, timeout: 
             await c.selectCharacterById(i);
         });
         await until(() => page.evaluate(() => SillyTavern.getContext().chat.length >= 1), 'Seraphina\'s greeting');
+        // her chat comes up in Cast Chat; this exchange is written on SillyTavern's own screen, asked for from the D button
+        await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box', { timeout: 30000 });
+        await page.click(D);
+        await page.click('#dwe-d [data-do=own]');
+        await page.waitForFunction(() => !document.body.classList.contains('dwe-open'));
         await page.fill('#send_textarea', 'I wake up in the forest.');
         await page.click('#send_but');
         await until(() => page.evaluate(() => SillyTavern.getContext().chat.length >= 3), 'the model\'s reply');
@@ -72,7 +77,7 @@ test('an ordinary chat made a chapter, in a real SillyTavern', { skip, timeout: 
         const seraphinaDir = path.join(st.dataRoot, 'default-user', 'chats', before.folder);
         const original = await readFile(path.join(seraphinaDir, `${before.id}.jsonl`), 'utf8');
 
-        // Cancel first: back to SillyTavern on the same chat, and the app opens next where it was left (the story), not on the form
+        // Cancel first: back to SillyTavern's own screen on the same chat, and the app opens next where it was left (the chat, in Cast Chat), not on the form
         await page.click(D);
         await page.click('#dwe-d [data-do=adopt]');
         await page.waitForSelector('form[data-action=adopt-save]');
@@ -82,7 +87,8 @@ test('an ordinary chat made a chapter, in a real SillyTavern', { skip, timeout: 
         await page.click(D);
         assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#dwe-d .dwe-d-item')].map(b => b.textContent)), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Workshop', 'Settings']);
         await page.click('#dwe-d [data-do=open]');
-        await page.waitForSelector(`${R}.dwe-crumb-here:has-text("Scene zero")`);
+        await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box');
+        assert.equal(await page.locator('.dwe-chapter .dwe-msg').count(), 3);
         assert.equal(await page.locator('form[data-action=adopt-save]').count(), 0);
 
         // from that deep, the D button's "Worlds" is the top
@@ -90,7 +96,8 @@ test('an ordinary chat made a chapter, in a real SillyTavern', { skip, timeout: 
         await page.click('#dwe-d [data-do=worlds]');
         await page.waitForSelector(`${R}.dwe-tab-here:has-text("Worlds")`);
         await page.waitForSelector(`${R}.dwe-slide-here:has-text("The Eld")`);
-        await page.click(`${R}[data-action=close]`);
+        await page.click(`${R}[data-action=close]`);    // ✕ leads back to the chat
+        await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box');
 
         await page.click(D);
         await page.click('#dwe-d [data-do=adopt]');

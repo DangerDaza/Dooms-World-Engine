@@ -217,7 +217,7 @@ test('quests in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
             assert.match(await page.textContent(`${R}.dwe-quest-fold`), /Ended quests \(1\)/);
         });
 
-        await t.test('on a phone: the offers over the message box and the drawer as the whole screen', async () => {
+        await t.test('on a phone: the offers over the message box and the drawer as the whole screen under SillyTavern\'s bar', async () => {
             const phone = await browser.newPage({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: Math.max(SCALE, 2) });
             phone.on('pageerror', e => errors.push(String(e)));
             await openSillyTavern(phone, st.url);
@@ -247,8 +247,8 @@ test('quests in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
 
             await phone.click('.dwe-quest-button');
             await phone.waitForSelector('.dwe-quest-drawer');
-            const up = await phone.evaluate(() => { const p = document.querySelector('.dwe-ch-drawer').getBoundingClientRect(); return [Math.round(p.left), Math.round(p.top), Math.round(p.width), Math.round(p.height)]; });
-            assert.deepEqual(up, [0, 0, 390, 780], 'the whole screen');
+            const up = await phone.evaluate(() => { const p = document.querySelector('.dwe-ch-drawer').getBoundingClientRect(); const bar = document.getElementById('top-bar').getBoundingClientRect(); return [Math.round(p.left), Math.round(p.top - bar.bottom), Math.round(p.width), Math.round(p.bottom)]; });
+            assert.deepEqual(up, [0, 0, 390, 780], 'the whole screen under SillyTavern\'s top bar');
             assert.equal(await sideways(), 0);
             await shot(phone, 'chapter-drawer-phone');
             await phone.close();

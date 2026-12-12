@@ -73,7 +73,7 @@ export const KEEP = 60;
 const NEAR = 8;              // this close to the bottom, in pixels, counts as reading the newest
 const RECAST_EVERY = 30;     // frames between looks at who a streaming reply has named (colour marking only)
 
-const NOT_CONNECTED = 'SillyTavern isn\'t connected to a model, so nobody can reply. Close this view with ✕, connect under the plug icon, then come back. Your message is still in the box.';
+const NOT_CONNECTED = 'SillyTavern isn\'t connected to a model, so nobody can reply. Connect under the plug icon in SillyTavern\'s bar at the top, then send again. Your message is still in the box.';
 const NOT_TAKEN = 'SillyTavern didn\'t take the message, so nothing was sent. It is back in the box. SillyTavern\'s own notice says why.';
 const BUSY = 'Wait for the reply to finish, or press Stop, before changing a message.';
 

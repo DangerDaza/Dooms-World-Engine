@@ -200,6 +200,7 @@ const offered = async (page) => {
     return labels;
 };
 const pick = async (page, label) => { await page.click(D); await page.click(`#dwe-d .dwe-d-item:has-text("${label}")`); };
+const OWN = 'Show SillyTavern\'s own screen';    // the D button's last line while the app is up: SillyTavern's own screen, kept until the app is opened again
 
 /** An ordinary SillyTavern chat with Seraphina, open underneath: one that could be made a chapter. */
 const ordinaryChat = (page) => page.evaluate(async () => {
@@ -408,32 +409,38 @@ test('away and back: the app opens where it was left, "Worlds" opens it at the t
         await page.click(`${R}.dwe-close`);
         assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Workshop', 'Settings'], 'left on Worlds now');
 
-        // left in the open chapter: back to it, by "open" and by the Chapter button over SillyTavern's chat
+        // left in the open chapter, for SillyTavern's own screen: back to it, by "open" and by the Chapter button over SillyTavern's chat
         await pick(page, 'Open Dooms World Engine');
         for (const name of ['Night City', 'Escrow', 'The long run', 'What is owed']) await page.click(item(name));
         await arrive(page, 'What is owed');
-        await page.click(`${R}.dwe-close`);
+        assert.equal(await page.locator(`${R}.dwe-close`).count(), 0, 'Cast Chat has no ✕: the D button\'s last line is the way to SillyTavern\'s own screen');
+        await pick(page, OWN);
+        await arrive(page, 'SillyTavern');
         await page.click('#dwe-back');
         await arrive(page, 'What is owed');
-        await page.click(`${R}.dwe-close`);
+        await pick(page, OWN);
+        await arrive(page, 'SillyTavern');
         await pick(page, 'Open Dooms World Engine');
         await arrive(page, 'What is owed');
 
         // "Worlds" from the chapter while the app is away: the top, and the chapter's chat stays as it is underneath
-        await page.click(`${R}.dwe-close`);
+        await pick(page, OWN);
         await page.evaluate(() => { window.opens = 0; const real = stctx.openCharacterChat; stctx.openCharacterChat = async (...a) => { window.opens++; return real(...a); }; });
         await pick(page, 'Worlds');
         await arrive(page, 'Worlds');
         assert.equal(await page.locator('.dwe-chapter').count(), 0);
-        await page.click(`${R}.dwe-close`);
-        assert.equal(await page.isVisible('#dwe-back'), true, 'the Chapter button is still over SillyTavern\'s chat');
 
-        // SillyTavern has moved to another chat: the app opens on the chapter's story, and opens no chat by itself
-        await pick(page, 'Open Dooms World Engine');
-        for (const name of ['Night City', 'Escrow', 'The long run', 'What is owed']) await page.click(item(name));
-        await arrive(page, 'What is owed');
+        // ✕ on Worlds leads back to the chapter in Cast Chat, and opens no chat to get there
         await page.click(`${R}.dwe-close`);
+        await arrive(page, 'What is owed');
+        assert.equal(await page.evaluate(() => window.opens), 0, 'the chat was already SillyTavern\'s: it was only shown');
+
+        // SillyTavern has moved to another chat while its own screen was up: the app opens on the chapter's story, and opens no chat by itself
+        await pick(page, OWN);
+        await arrive(page, 'SillyTavern');
+        assert.equal(await page.isVisible('#dwe-back'), true, 'the Chapter button is over SillyTavern\'s chat');
         await ordinaryChat(page);
+        assert.equal((await where(page)).title, 'SillyTavern', 'SillyTavern\'s own screen was asked for: the new chat stays on it');
         await pick(page, 'Open Dooms World Engine');
         await arrive(page, 'The long run');
         assert.equal(await page.evaluate(() => window.opens), 0, 'no chat was opened by coming back');
@@ -442,7 +449,9 @@ test('away and back: the app opens where it was left, "Worlds" opens it at the t
         // a finished chapter being read is still up when the app comes back
         await page.click(item('The drop'));
         await arrive(page, 'The dropFinished');
-        await page.click(`${R}.dwe-close`);
+        assert.equal(await page.locator(`${R}.dwe-close`).count(), 0);
+        await pick(page, OWN);
+        await arrive(page, 'SillyTavern');
         await pick(page, 'Open Dooms World Engine');
         await arrive(page, 'The dropFinished');
         assert.equal(await page.locator('.dwe-ch-reading').count(), 1);
@@ -455,14 +464,32 @@ test('"Make this chat a chapter" is a visit: Cancel goes back to where it was op
     const { page } = t;
     try {
         await ordinaryChat(page);
+        await arrive(page, 'Seraphina');    // the chat SillyTavern opened comes up in Cast Chat
 
-        // from SillyTavern's screen: Cancel is back to SillyTavern, and the app opens next where it was before (never opened: Worlds)
+        // from SillyTavern's own screen, asked for from the D button: Cancel puts that screen back, and the app opens next where it was before (the chat)
+        await pick(page, OWN);
+        await arrive(page, 'SillyTavern');
         await pick(page, 'Make this chat a chapter');
         await page.waitForSelector(`${R}form[data-action="adopt-save"]`);
         await page.click(`${R}[data-action="adopt-cancel"]`);
         await arrive(page, 'SillyTavern');
-        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Workshop', 'Settings']);
+        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Workshop', 'Settings']);
+        await page.evaluate(() => stctx.eventSource.emit(stctx.eventTypes.CHAT_CHANGED, 'Tavern night'));    // SillyTavern reads the chat again
+        await page.waitForTimeout(150);
+        assert.equal((await where(page)).title, 'SillyTavern', 'SillyTavern\'s own screen is still kept after the visit');
         await pick(page, 'Open Dooms World Engine');
+        await arrive(page, 'Seraphina');
+
+        // from Cast Chat: Cancel, and ✕ on the form, both lead back to the chat
+        await pick(page, 'Make this chat a chapter');
+        await page.waitForSelector(`${R}form[data-action="adopt-save"]`);
+        await page.click(`${R}[data-action="adopt-cancel"]`);
+        await arrive(page, 'Seraphina');
+        await pick(page, 'Make this chat a chapter');
+        await page.waitForSelector(`${R}form[data-action="adopt-save"]`);
+        await page.click(`${R}.dwe-close`);
+        await arrive(page, 'Seraphina');
+        await pick(page, 'Worlds');
         await arrive(page, 'Worlds');
         assert.equal(await page.locator(`${R}.dwe-slide-here`).count(), 1);
 
@@ -471,27 +498,27 @@ test('"Make this chat a chapter" is a visit: Cancel goes back to where it was op
         await arrive(page, 'The long run');
         await pick(page, 'Make this chat a chapter');
         await page.waitForSelector(`${R}form[data-action="adopt-save"]`);
-        assert.deepEqual(await offered(page), ['Worlds', 'Show this chat in Cast Chat', 'Workshop', 'Settings', 'Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Worlds', 'Back to the chat', 'Workshop', 'Settings', OWN]);
         await page.click(`${R}[data-action="adopt-cancel"]`);
         await arrive(page, 'The long run');
         assert.equal(await page.locator(item('What is owed')).count(), 1, 'with its chapters');
 
-        // closed while it was up: SillyTavern, and the app opens next on the story again, not on the form
+        // put away while it was up: SillyTavern, and the app opens next on the story again, not on the form
         await pick(page, 'Make this chat a chapter');
         await page.waitForSelector(`${R}form[data-action="adopt-save"]`);
-        await page.click(`${R}.dwe-close`);
+        await pick(page, OWN);
         await arrive(page, 'SillyTavern');
         assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Workshop', 'Settings']);
         await page.click('#dwe-menu-open');    // SillyTavern's own menu entry opens it the same way
         await arrive(page, 'The long run');
         assert.equal(await page.locator(item('What is owed')).count(), 1);
 
-        // from a lorebook: closed with "Back to SillyTavern", and opened again on that lorebook, read afresh
+        // from a lorebook: put away for SillyTavern's own screen, and opened again on that lorebook, read afresh
         await jump(page, { level: 'lorebook', bookId: ids.cityBook }, 'Lorebooks');
         await page.waitForSelector(`${R}.dwe-lore-row-open:has-text("The Glen")`);
         await pick(page, 'Make this chat a chapter');
         await page.waitForSelector(`${R}form[data-action="adopt-save"]`);
-        await pick(page, 'Back to SillyTavern');
+        await pick(page, OWN);
         await arrive(page, 'SillyTavern');
         await pick(page, 'Open Dooms World Engine');
         await arrive(page, 'Lorebooks');
@@ -502,7 +529,7 @@ test('"Make this chat a chapter" is a visit: Cancel goes back to where it was op
         await page.waitForSelector(`${R}form[data-action="adopt-save"]`);
         await pick(page, 'Workshop');
         await arrive(page, 'Characters');
-        assert.deepEqual(await offered(page), ['Worlds', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Settings', 'Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Worlds', 'Back to the chat', 'Make this chat a chapter', 'Settings', OWN]);
 
         // with no chat to make a chapter of, its one button says where it leads
         await page.evaluate(() => stctx.closeChat());

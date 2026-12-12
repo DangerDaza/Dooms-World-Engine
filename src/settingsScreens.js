@@ -100,7 +100,7 @@ function awakeBlock({ on, supported }) {
 function dButtonBlock({ on, side }) {
     const status = on
         ? 'On. A small D floats at the edge of the screen, here and over SillyTavern. Tap it to open Dooms World Engine, the Workshop or these settings. Drag it up or down to move it. It stays where you leave it on this device.'
-        : 'Switched off. Dooms World Engine still opens from the wand menu beside SillyTavern\'s message box, and Settings is the last tab on the top screens.';
+        : 'Switched off. From Cast Chat, the ‹ at the top left leads to the story or to Worlds, and Settings is the last tab on the top screens. On SillyTavern\'s own screen, Dooms World Engine opens from the wand menu beside the message box.';
     const across = on ? `<button type="button" class="dwe-btn" data-action="d-side">Move it to the ${side === 'left' ? 'right' : 'left'} edge</button>` : '';
     return `<section class="dwe-setting">
         <h2 class="dwe-h2">The D button</h2>
@@ -123,17 +123,16 @@ function accentBlock({ chosen, choices }) {
 }
 
 /**
- * How chats open (src/opensIn.js): on SillyTavern's own screen, or straight in Cast Chat. One of the choices is
- * always taken, so they are radio buttons; each carries its own action, and a click on one is the choice.
+ * SillyTavern's own chat screen (src/opensIn.js): chats open in Cast Chat and that screen stays hidden behind it,
+ * so this is the way to it when something looks wrong. The D button's menu has the same line; this one is here
+ * for when the D button is switched off.
  */
-function opensInBlock({ chosen, choices }) {
-    const list = choices.map(c => `<label class="dwe-check dwe-opening"><input type="radio" name="opensIn" value="${esc(c.id)}" data-action="opens-in-${esc(c.id)}"${c.id === chosen ? ' checked' : ''}>
-        <span><strong>${esc(c.name)}</strong><span class="dwe-item-meta">${esc(c.about)}</span></span></label>`).join('');
+function ownScreenBlock() {
     return `<section class="dwe-setting">
-        <h2 class="dwe-h2">How chats open</h2>
-        <p class="dwe-setting-about">What comes up when SillyTavern opens a chat: its own chat screen, or Cast Chat with that screen hidden.</p>
-        <div class="dwe-checks dwe-openings" role="radiogroup" aria-label="How chats open">${list}</div>
-        <p class="dwe-setting-about dwe-setting-after">Used from the next chat that is opened. In Cast Chat, ✕ shows the same chat on SillyTavern's own screen, and it stays there until another chat is opened.</p>
+        <h2 class="dwe-h2">SillyTavern's own chat screen</h2>
+        <p class="dwe-setting-about">Every chat opens in Cast Chat, under SillyTavern's top bar, and SillyTavern's own chat screen stays hidden behind it. When this page loads, the last chat you used opens by itself.</p>
+        <p class="dwe-setting-about">If something looks wrong in Cast Chat, you can still have SillyTavern's own screen. It stays up, whatever chat you open, until you open Dooms World Engine again or load the page again. The D button's menu has the same line.</p>
+        <div class="dwe-actions"><button type="button" class="dwe-btn" data-action="own-screen">Show SillyTavern's own screen</button></div>
     </section>`;
 }
 
@@ -147,6 +146,6 @@ export function renderSettings(view, { tabs, header }) {
         + (view && view.items ? itemsSetting(view.items) : '')
         + (dButton ? dButtonBlock(dButton) : '');
     const look = view && view.accent ? accentBlock(view.accent) : '';
-    const opens = view && view.opensIn ? opensInBlock(view.opensIn) : '';
-    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${opens}${body}</main>`;
+    const own = view && view.ownScreen ? ownScreenBlock() : '';
+    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${own}${body}</main>`;
 }

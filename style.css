@@ -277,6 +277,15 @@ select.dwe-input { appearance: none; padding-right: 34px; background-image: line
 @media (pointer: coarse) {
     .dwe-input { font-size: max(16px, 1em); }
 }
+/* Cast Chat stands where SillyTavern's chat was (src/shell.js, cover 'chat'). SillyTavern's top bar stays up, and its
+   drawers, menus and popups (2000 and up) come over the view as they do over its own chat. The view starts at the top
+   of the screen and keeps the bar's height clear, so the strip either side of the bar on a wide screen is its own and
+   no wallpaper shows through. A side panel pinned open keeps the room it has beside SillyTavern's chat. */
+body.dwe-under #dwe-root { --dwe-top: var(--topBarBlockSize, 0px); z-index: 999; padding-top: var(--dwe-top); background: var(--dwe-bar); }
+@media (min-width: 1001px) {
+    body.dwe-under:has(#left-nav-panel.pinnedOpen.openDrawer) #dwe-root { padding-left: calc((100vw - var(--sheldWidth, 50vw)) / 2); }
+    body.dwe-under:has(#right-nav-panel.pinnedOpen.openDrawer) #dwe-root { padding-right: calc((100vw - var(--sheldWidth, 50vw)) / 2); }
+}
 @media (prefers-reduced-motion: no-preference) {
     #dwe-root { animation: dwe-in 0.15s ease-out; }
     @keyframes dwe-in { from { opacity: 0; } to { opacity: 1; } }
@@ -331,6 +340,7 @@ select.dwe-input { appearance: none; padding-right: 34px; background-image: line
     text-shadow: none;
 }
 body.dwe-open #dwe-d { z-index: 3010; }    /* over the app */
+body.dwe-under #dwe-d { z-index: 1000; }    /* Cast Chat is under SillyTavern's bar and drawers, and so is the button over it */
 #dwe-d[hidden] { display: none; }
 #dwe-d[data-side="left"] { left: max(var(--dwe-d-gap), env(safe-area-inset-left)); }
 #dwe-d[data-side="right"] { right: max(var(--dwe-d-gap), env(safe-area-inset-right)); }

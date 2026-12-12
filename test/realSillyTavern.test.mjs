@@ -182,9 +182,12 @@ test('in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
         });
 
         let saved = null;
-        await t.test('closing shows SillyTavern on the same chat, without the speaker marks; its button comes back', async () => {
-            await page.click('.dwe-close');
+        await t.test('SillyTavern\'s own screen, asked for from the D button, shows the same chat without the speaker marks; its button comes back', async () => {
+            assert.equal(await page.locator('.dwe-chapter .dwe-close').count(), 0, 'Cast Chat has no ✕ of its own');
+            await page.click('#dwe-d .dwe-d-button');
+            await page.click('#dwe-d .dwe-d-item[data-do="own"]');
             await page.waitForSelector('#dwe-root', { state: 'detached' });
+            assert.equal(await page.isVisible('#sheld'), true);
             const shown = await page.evaluate(() => [...document.querySelectorAll('#chat .mes .mes_text')].map(e => e.innerText).join('\n'));
             assert.match(shown, /"Good\."/);
             assert.match(shown, /"Inside\. Now\."/);
@@ -196,14 +199,17 @@ test('in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
             await page.waitForTimeout(1500);    // SillyTavern saves its settings a moment after they change
         });
 
-        await t.test('after the page is loaded again, the chapter is entered from its story with everything as it was', async () => {
+        await t.test('after the page is loaded again, the chapter comes back by itself, and is entered from its story, with everything as it was', async () => {
             await page.reload();
-            await page.waitForSelector('#dwe-menu-open', { state: 'attached', timeout: 120000 });
+            await page.waitForSelector('#dwe-root .dwe-chapter .dwe-ch-box', { timeout: 120000 });    // the last chat used, without SillyTavern's "Auto-load Last Chat"
             await page.waitForFunction(() => !document.getElementById('preloader'), null, { timeout: 60000 });
-            await page.evaluate(() => document.getElementById('dwe-menu-open').click());
-            for (const name of ['Night City', 'Escrow', 'Jack', 'The deal']) await page.click(`${R}.dwe-item-open:has-text("${name}")`);
-            await page.waitForSelector('.dwe-chapter', { timeout: 30000 });
+            assert.equal(await page.textContent('.dwe-ch-title'), 'The deal');
             assert.deepEqual(await chatOf(page), saved, 'SillyTavern saved every change');
+            await page.click('.dwe-ch-back');
+            await page.waitForSelector(`${R}.dwe-toc-here`);
+            await page.click(`${R}.dwe-item-open:has-text("The deal")`);
+            await page.waitForSelector('.dwe-chapter .dwe-ch-box', { timeout: 30000 });
+            assert.deepEqual(await chatOf(page), saved);
             assert.equal(await page.isChecked('input[name=marking][value=colours]'), true, 'the choice of marking was kept');
             assert.deepEqual(await lines(page), [['Mara', '"Good."', '#e0707c'], ['Unknown', '"Sit."', '#22aa66']]);
             assert.equal(await page.evaluate(() => SillyTavern.getContext().name1), 'Jack');
