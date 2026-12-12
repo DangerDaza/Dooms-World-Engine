@@ -515,7 +515,7 @@ export function rulesText({ rules, attributes, players = [] }) {
     const names = players.map(p => p.name).filter(Boolean);
     const example = attributes.find(a => a.skills.length) || attributes[0];
     const exampleSkill = example.skills.length ? ` skill="${example.skills[example.skills.length - 1].name}"` : '';
-    const second = attributes[Math.min(4, attributes.length - 1)];
+    const second = attributes[Math.max(0, attributes.length - 2)];    // two stats for the example of resisting: the last two on the list
     const last = attributes[attributes.length - 1];
     return [
         'Dice. Some outcomes are decided by a roll, not by you. When a character attempts something that could plausibly fail, and failing would matter to the story, call for a roll at that moment instead of deciding how it goes. Write one tag and end your reply right there:',

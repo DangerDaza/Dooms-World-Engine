@@ -209,7 +209,8 @@ test('the narrator is told how to call for a roll only when it may, with this li
     assert.match(text, /<check who="Mara" stat="Strength" skill="Athletics" difficulty="hard" why="the lamps are lit"\/>/);
     assert.match(text, /- stat: Strength, Dexterity, Wisdom or Charisma\. skill, when one fits \(leave it out otherwise\): Athletics, Stealth, Sleight of hand, Insight or Persuasion\./);
     assert.match(text, /- who: the one whose own attempt is uncertain: Jack, or anyone else in the scene\./);
-    assert.match(text, /<save who="Ines" stat="Charisma" against="Muzen" with="Charisma"/);
+    assert.match(text, /<save who="Ines" stat="Wisdom" against="Muzen" with="Charisma"/, 'the example of resisting names two different stats when the list has two');
+    assert.match(D.rulesText({ rules, attributes: library.attributes.slice(0, 1) }), /<save who="Ines" stat="Strength" against="Muzen" with="Strength"/);
     assert.match(text, /Most replies need no roll\./);
     assert.match(D.rulesText({ rules: D.normalizeRules({ others: false, often: 'freely' }), attributes: library.attributes, players: [jack] }), /Only Jack may be called on\.[\s\S]*Call for a roll whenever an attempt could plausibly fail\./);
     assert.equal(D.rulesText({ rules: D.normalizeRules({ narrator: false }), attributes: library.attributes }), '');
