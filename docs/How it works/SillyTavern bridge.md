@@ -24,7 +24,8 @@ Everything DWE asks of SillyTavern goes through one object. The rest of the code
 | Let me add lorebook entries before you scan | [[How lore reaches a reply]] |
 | Ask the model a question outside the chat; keep a small note with the open chat | [[Canon memory]] |
 | List and read your own lorebooks | [[Import from SillyTavern]] |
-| List a character's mood pictures | [[Import from DES]] |
+| List a character's mood pictures | [[Copy from DES]] |
+| A card's name and description, and a chat on any card, only read | [[Copy from DES]] |
 | Read and write a file in the user files | [[Storage]] |
 
 `index.js` is the entry point. It is the only file that reaches for SillyTavern directly: it builds every part, hands each one what it needs, and wires them together.

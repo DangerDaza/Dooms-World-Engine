@@ -20,6 +20,7 @@ All in one flat folder, all starting `dwe-`. This is everything DWE owns. Copy t
 | `dwe-lorebook-<id>.json` | Lorebook | One book and all its entries. |
 | `dwe-items-<campaignId>.json` | Campaign | What the player characters carry in that campaign: a pack for each, the party's stash, and the list of changes replies have made. Written the first time something is carried. See [[Items]]. |
 | `dwe-memory-<charId>.json` | Character with any memory | What that character remembers: their past and how they stand with others, in a part for each campaign. A character with no memory has no file. See [[Canon memory]] and [[Memory tab]]. |
+| `dwe-des-kept.json` | The whole of DWE | What [[Copy from DES]] found in DES that has no home here yet, untouched: maps, places, clocks, a world's cast, world news, and DES's own records of its worlds, stories and scenes. Written again on every copy. Nothing reads it yet. |
 | `dwe-portrait-<charId>-<n>.<ext>` | Character, or one of their versions | A character's picture. Two versions share a file until one of them changes its own. |
 | `dwe-expr-<charId>-<label>-<n>.<ext>` | Mood | A character's picture for one mood. Shared between versions the same way. |
 
@@ -71,7 +72,7 @@ Bringing such a file in writes the ordinary files above: a world's file, charact
 ## What DWE never writes
 
 - SillyTavern's lorebook files, and which of its books are switched on.
-- DES's data. The import only reads it.
+- DES's data: its settings, its chats, its cards and its pictures. [[Copy from DES]] only reads them.
 - A chat that is not a chapter. [[Make this chat a chapter]] reads the open chat and writes a copy.
 - Anything of yours that a world's file would replace, unless you chose that and said yes when asked. A chat and a picture file are never written over at all. See [[Export and import a world]].
 - SillyTavern's `config.yaml` or `plugins` folder from the page. Only the setup file, run by hand, does that.

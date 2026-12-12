@@ -29,7 +29,7 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Openings. | You can enter your own, and the opening generator is to be kept. | [[Starting a chapter]], [[Coming next]] |
 | A proper character library first. | Not SillyTavern's personas. | [[Character library]], [[Workshop]] |
 | DWE's own chapter view. | Chats show in DWE's own full-screen view, drawn live, not SillyTavern's chat screen. | [[Chapter view]] |
-| The Workshop, and what comes over from DES. | Basics, expressions, voice, relationships, stats. Not knives, not LoRAs. A one-time import that can be run again and never writes back. Relationships to be fully overhauled later. | [[Workshop]], [[Import from DES]] |
+| The Workshop, and what comes over from DES. | Basics, expressions, voice, relationships, stats. Not knives, not LoRAs. A one-time import that can be run again and never writes back. Relationships to be fully overhauled later. | [[Workshop]], [[Copy from DES]] |
 | Two names. | DES's bubble chat is **Cast Chat**. DES's present characters panel is the **Cast View**. | [[Glossary]] |
 | The one exception to fresh code. | "The presentation of the bubble chat was solely mine in DES you can copy that part over. like the styling" | [[Cast Chat]] |
 | Work in parallel. | Split the build into several threads at once. | [[How the work is done]] |
@@ -58,7 +58,8 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Decision | In Dazia's words, or what was chosen | Where it shows |
 | --- | --- | --- |
 | Make the current chat a chapter. | "We need a way to make the current chat a chapter." | [[Make this chat a chapter]] |
-| Copy, never move. | When play was brought over from DES by hand: "copy it into DWE, not move it". DES is left untouched. | [[Import from DES]] |
+| Copy, never move. | When play was brought over from DES by hand: "copy it into DWE, not move it". DES is left untouched. | [[Copy from DES]] |
+| One step that copies everything from DES. | Offered one step that brings characters with their versions and pictures, campaigns and stories, chats, lorebooks, relationships, inventory, quests and settings, with a preview before anything is written: "Make it "copy" not move but yes". The older Import from DES became part of it. | [[Copy from DES]] |
 | Check every button. | "we need to verify that all buttons go to the correct places. There was an instance where I was a few levels deep in the world section and I could not go back to the top by using the D button" | [[Getting around]], [[D button]] |
 | This vault. | "I'd like to build a obsidian vault that has every aspect of dwe in it and it is explained what it does and why it's there". Kept in the repository's `docs` folder, not in a separate vault. | [[Keeping this vault current]] |
 | What a player brings. | By voice: "We need to make a list of expectations that we expect the user to do. Like things that they need to bring to the system to make it work. And then we need to cover everything outside of that." The user is a player setting up their own SillyTavern. The list is written down and kept in this vault. | [[What you bring and what DWE does]] |

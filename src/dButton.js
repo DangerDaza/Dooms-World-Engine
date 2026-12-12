@@ -58,7 +58,7 @@ export const LEADS_TO = Object.freeze({
     prompt: Object.freeze({ level: 'prompt' }),    // the prompt viewer (src/promptViewScreens.js)
 });
 
-const WORKSHOP_LEVELS = ['characters', 'character', 'stats', 'import'];
+const WORKSHOP_LEVELS = ['characters', 'character', 'stats'];
 
 /** Which of the menu's places a screen belongs to: 'workshop', 'settings', or '' for the rest of the app. */
 export function placeOf(level) {

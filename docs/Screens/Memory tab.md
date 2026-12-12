@@ -28,7 +28,7 @@ Everything on the tab is told to the narrator whenever the character is in the s
 
 **A relationship has two sides.** This tab shows this character's side. The other character's view is on their own tab.
 
-**Text from DES.** A character brought over with [[Import from DES]] may have relationship text from there. It is shown, marked "Brought over from DES", and used until memory or you write how they stand now. DES kept that text for each campaign's version of a character too. In a campaign's block, the text of that campaign's version is used first, and the character's own only where the version says nothing.
+**Text from DES.** A character brought over with [[Copy from DES]] may have relationship text from there. It is shown, marked "Brought over from DES", and used until memory or you write how they stand now. DES kept that text for each campaign's version of a character too. In a campaign's block, the text of that campaign's version is used first, and the character's own only where the version says nothing.
 
 ## Why it's there
 

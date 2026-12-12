@@ -144,8 +144,11 @@ See [[Canon memory]], [[Memory panel]] and [[Memory tab]].
 
 ## Bringing things from DES
 
-- **A DES campaign's versions come over only once you say which campaign here it is.** One left unpicked is skipped, and can be brought on a later run. See [[Import from DES]].
-- **DES worlds cannot be imported.** Researched, not built. See [[Coming next]].
+- **A DES campaign's versions come over only once you say which campaign here it is.** One left unpicked is skipped, and can be brought on a later run. See [[Copy from DES]].
+- **Maps, places, clocks, a world's cast and world news come over only into a holding file.** Nothing shows them yet. A scene's place, cast, in-story dates and notes are in that file too, and not on the chapter.
+- **Scene and place pictures are not copied.**
+- **A chapter deleted here comes back on the next copy,** since nothing says it was removed on purpose. A whole story deleted and copied again brings its items a second time.
+- **A scene whose chat DES no longer has** comes in as a finished chapter with its title and record only.
 
 ## Replies when the phone locks
 

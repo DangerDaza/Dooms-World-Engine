@@ -63,7 +63,7 @@ What you see and press, in the order you meet them.
 | [[Personality tab]] | How a character is and how they talk, kept in front of the narrator. |
 | [[Campaign versions]] | A character's own version for a campaign, and how a character belongs to one. |
 | [[Memory tab]] | What a character remembers and where they stand with others, a part for each campaign. |
-| [[Import from DES]] | Copies Workshop characters over from DES, once. |
+| [[Copy from DES]] | Copies what you have in DES over, with a preview first: characters, campaigns, stories and their chats, lorebooks, items, quests and settings. |
 | [[Lorebooks tab]] | Every lorebook on one screen, in three panels. |
 | [[Import from SillyTavern]] | Copies SillyTavern's lorebooks over. |
 | [[Settings]] | Accent colour, how chats open, replies when the phone locks, screen awake, personalities, the scene tracker, items, dice, the D button, space in the prompt, memory. |

@@ -103,7 +103,7 @@ const SCREENS = [
     ['a character that is gone', { level: 'character', characterId: 'char_waygone1' }, 'Character'],
     ['the stat list', { level: 'stats' }, 'Stat list'],
     ['the stat list, from a character', { level: 'stats', back: ids.jack }, 'Stat list'],
-    ['Import from DES', { level: 'import' }, 'Import from DES'],
+    ['Copy from DES', { level: 'des-copy' }, 'Copy from DES'],
     ['Lorebooks', { level: 'lorebooks' }, 'Lorebooks'],
     ['a lorebook', { level: 'lorebook', bookId: ids.cityBook }, 'Lorebooks'],
     ['a lorebook entry', { level: 'lore-entry', bookId: ids.cityBook, entryId: ids.glen }, 'Lorebooks'],

@@ -123,7 +123,7 @@ The rebuild was also the chance to leave DES's quest troubles behind (see [[Why 
 - Not tried in your own SillyTavern, with a real model, or on a real phone. Whether a real model writes the `quests` note when it should, and only then, is not known. See [[Not tried for real yet]].
 - The narrator can only point out a new quest or a completed one. It cannot suggest abandoning one or changing its words.
 - A quest has no steps, no reward and no giver of its own. Write those in "what is known about it".
-- Quests are not part of [[Make this chat a chapter]] or the [[Import from DES]]: quests kept in DES are not brought over.
+- Quests are not part of [[Make this chat a chapter]]. The quests DES kept for a story do come over with [[Copy from DES]], once for each story.
 
 ## Where it lives
 

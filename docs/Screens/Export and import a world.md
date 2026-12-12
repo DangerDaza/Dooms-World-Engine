@@ -120,4 +120,4 @@ Told in the plan, not answered:
 - [[Worlds screen]]
 - [[Storage]]
 - [[Saved files]]
-- [[Import from DES]]
+- [[Copy from DES]]

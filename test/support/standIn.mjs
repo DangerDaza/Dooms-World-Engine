@@ -274,6 +274,8 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
     if (u === '/api/characters/create') { const b = JSON.parse(opt.body); stctx.characters.push({ name: b.ch_name, avatar: b.file_name + '.png' }); return new Response(b.file_name + '.png'); }
     if (u === '/api/chats/save') { const b = JSON.parse(opt.body); chats[b.file_name] = b.chat; return new Response('{}'); }
     if (u === '/api/chats/get') { const b = JSON.parse(opt.body); log.push('read ' + b.file_name); return new Response(JSON.stringify(chats[b.file_name] || [])); }
+    if (u === '/api/settings/get') return new Response(JSON.stringify({ world_names: Object.keys(window.worldInfo || {}) }));    // SillyTavern's own lorebooks: window.worldInfo is { name: { entries } }
+    if (u === '/api/worldinfo/get') { const b = JSON.parse(opt.body); return new Response(JSON.stringify((window.worldInfo || {})[b.name] || null)); }
     if (u === '/api/files/delete') { const b = JSON.parse(opt.body); delete files[b.path.replace('user/files/', '')]; delete pictures[b.path.replace('user/files/', '')]; return new Response('{}'); }
     return realFetch(url, opt);
   };

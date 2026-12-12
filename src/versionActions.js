@@ -2,7 +2,7 @@
  * What the versions strip's buttons do (src/versionScreens.js): making a
  * campaign's version of a character and removing one. It also keeps the
  * list of every campaign a version can be for, read from the worlds'
- * files, which the import from DES uses too.
+ * files.
  *
  * The app (src/app.js) owns the screen and hands this a small `host`.
  */
@@ -87,7 +87,7 @@ export function makeVersionActions(host, { store, characters, now = () => Date.n
 
         /** Called when a Characters screen is opened. Answers (later) whether there is something new to draw. */
         entered(route) {
-            return ['characters', 'character', 'import'].includes(route.level) ? refresh() : Promise.resolve(false);
+            return ['characters', 'character'].includes(route.level) ? refresh() : Promise.resolve(false);
         },
 
         click(action, btn) {

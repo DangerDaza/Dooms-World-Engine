@@ -53,6 +53,19 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `src/worldFileActions.js` | What those two screens' buttons do. | [[Export and import a world]] |
 | `world-file.css` | Those two screens' sheet. | [[Export and import a world]] |
 
+## Copying from DES
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/desWorlds.js` | Reads what DES saved besides characters: its worlds, campaigns, stories and scenes, what each story carried (items, quests, the canon ledger), and the settings that have a match here. Plain, and only ever reads. | [[Copy from DES]] |
+| `src/desChat.js` | Cleans a copy of a DES chat: takes out the tracker blocks and tags DES had the narrator write, and everything DES kept on the messages. Plain. | [[Copy from DES]] |
+| `src/desCopyPlan.js` | The preview: where each DES campaign and story would go, which chapters are new and which are already here, and the counts. Does nothing itself. Plain. | [[Copy from DES]] |
+| `src/desCopyRun.js` | Looks at DES and at what is here, and does the copy in an order that can be stopped and run again. | [[Copy from DES]] |
+| `src/desCopyScreens.js` | The Copy from DES screen's markup: looking, the preview, the copy running, and what came. Plain. | [[Copy from DES]] |
+| `src/desCopyActions.js` | What that screen's boxes and buttons do. | [[Copy from DES]] |
+
+The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Characters below.
+
 ## Chapters and play
 
 | File | What it holds | Page |
@@ -146,14 +159,14 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `src/characterListScreens.js` | The Workshop's front screen: every character as a picture tile, the find box, the choice of a world or campaign, and the choice of who is shown. Plain. | [[Workshop]] |
 | `src/characterListPage.js` | The only Characters file that touches the page: hides the tiles the find box leaves out, and puts in the choice of a world or campaign once they are read, both without a redraw. | [[Workshop]] |
 | `character-list.css` | The picture tiles' sheet. | [[Workshop]] |
-| `src/characterScreens.js` | The other Characters screens' markup: a character's tabs, the stat list, the import. Plain. | [[Workshop]] |
+| `src/characterScreens.js` | The other Characters screens' markup: a character's tabs and the stat list. Plain. | [[Workshop]] |
 | `src/workshop.js` | What the Characters screens' buttons do, and what is typed and chosen on the front screen while a character is looked at. | [[Workshop]] |
 | `src/images.js` | Turns a picked picture into a portrait of a sensible size. | [[Workshop]] |
-| `src/desImport.js`, `src/desImportRun.js` | The import of DES's Workshop characters and their campaign versions: reading DES's data, and running the copy. Never writes DES. | [[Import from DES]] |
+| `src/desImport.js`, `src/desImportRun.js` | The characters' part of the copy from DES: reading DES's Workshop characters and their campaign versions, adding them, and copying their pictures. Never writes DES. | [[Copy from DES]] |
 | `src/versions.js` | A character's versions, one for a campaign: the character or the whole library as a campaign has them, making, changing and removing a version, and who belongs to which campaign and world. Plain. | [[Campaign versions]] |
 | `src/versionScreens.js` | The strip of tiles above a character's tabs: Base, each campaign's version, and the form that makes one. Plain. | [[Campaign versions]] |
 | `src/versionActions.js` | What the strip's buttons do, and the list of campaigns a version can be for, read from every world's file. | [[Campaign versions]] |
-| `versions.css` | The strip's sheet, and the campaign picker on the import screen. | [[Campaign versions]] |
+| `versions.css` | The strip's sheet, and the boxes that pick a place on the Copy from DES screen. | [[Campaign versions]] |
 
 ## Memory
 
@@ -221,6 +234,7 @@ The tests themselves are the files in the `test` folder whose names end in `.tes
 | `test/support/shots.mjs` | Not a test: saves a picture of every screen. | [[Picture tool]] |
 | `test/support/vaultPictures.mjs` | Not a test: retakes this vault's pictures. | [[Picture tool]] |
 | `test/support/memoryPage.mjs` | What memory's three browser test files share: the stand-in page with a small cast, an answer for a memory update, and the steps they all take. They are three files so they run side by side and none is long. | [[Canon memory]] |
+| `test/support/desHome.mjs` | A made-up DES for the Copy from DES tests (its settings, narrator cards, chats and lorebooks), and a whole home in memory to copy it into. The picture tool uses it too. | [[Copy from DES]] |
 | `test/support/worldFileHome.mjs` | A whole home kept in memory (worlds, characters, lorebooks, chats, pictures) for the world file's tests. | [[World file]] |
 | `test/helpers/standInServer.mjs` | A stand-in for SillyTavern's server, with the plugin mounted, for the phone-lock tests. | [[Tests]] |
 | `test/helpers/modelStandIn.mjs` | A stand-in model that streams slowly and records what became of each request. | [[Tests]] |

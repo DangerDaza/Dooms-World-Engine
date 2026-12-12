@@ -78,6 +78,20 @@ Asked in the plan, not answered. See [[Make this chat a chapter]].
 - **The old chat's header is not carried over** (author's note, variables, another extension's trackers).
 - **The story must already exist.** No "new story" choice on the screen.
 
+## Copy from DES
+
+Told to Dazia in the plan on 12 Dec 2026, not answered. See [[Copy from DES]].
+
+- **Where each DES campaign starts out in the preview:** the campaign of the same name when there is exactly one, otherwise a new campaign in the world that matches its DES world.
+- **A chapter with the same title as a DES scene counts as already copied,** so the chapters copied by hand are not brought twice.
+- **Items, quests and canon are copied once for each story,** into the story that holds its latest scene.
+- **Items from two DES stories that land in one campaign are put together.**
+- **What DES's canon ledger says about a Workshop character goes to that character's memory;** the rest goes to the story's Canon lorebook, and scene recaps become its history.
+- **Settings are ticked the first time only,** a part DES had switched off is never switched off here, and the tracker setting is not copied.
+- **A DES campaign with no world of its own becomes a new world,** unless another place is picked.
+- **Maps, places, clocks and world news are saved in one holding file** until they have a home here.
+- **The button is on both the Worlds screen and the Workshop's list,** and the screen's way up is Worlds.
+
 ## Cast Chat
 
 See [[Cast Chat]] and [[Speaker marks]].
@@ -94,7 +108,7 @@ See [[Cast Chat]] and [[Speaker marks]].
 - **That "the new workshop" means the Characters tab.** That was a reading of what Dazia said by voice.
 - **How the picture tiles look:** upright tiles with a thin line in the character's colour under the picture, player characters first, and a wider screen on a desk.
 - **The find box,** which was not asked for, and **"with a picture" as a choice of who is shown,** not as an order.
-- **The buttons at the top of the tiles,** with Stat list and Import from DES as quiet words.
+- **The buttons at the top of the tiles,** with Stat list and Copy from DES as quiet words.
 - **"Sort by world" and "sort by campaign" as one Where choice that narrows the tiles,** with how many characters are in each place, not as a new order or as headings.
 - **With a campaign chosen, a tile shows that campaign's picture and opens that version;** with a world chosen it shows Base. "No campaign yet" means no version at all.
 
@@ -130,7 +144,7 @@ See [[Campaign versions]].
 - **Personality and quotes are a version's own.**
 - **Name, also known as, pronouns, colours and stats are shared** by every version of a character.
 - **A version is a whole copy.** A later change to Base does not reach it.
-- **The import from DES asks which campaign here each DES campaign is,** and suggests one only when the names match.
+- **The copy from DES asks where each DES campaign goes here,** and suggests a campaign you have only when exactly one has its name.
 - **A character keeps at most 40 versions.**
 
 ## Dice

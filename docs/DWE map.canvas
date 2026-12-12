@@ -178,7 +178,7 @@
 		{
 			"id": "import-from-des",
 			"type": "text",
-			"text": "**[[Import from DES]]**\nCharacters, copied once.",
+			"text": "**[[Copy from DES]]**\nEverything in DES, copied over with a preview first.",
 			"x": 1400,
 			"y": -150,
 			"width": 270,

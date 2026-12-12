@@ -203,7 +203,7 @@ test('versions: make one for a campaign, give it its own text and picture, go ba
     }
 });
 
-test('versions from DES: the import asks which campaign each DES campaign is, and brings its versions over', { skip }, async () => {
+test('versions from DES: the copy asks where each DES campaign goes, and brings its versions over', { skip }, async () => {
     const browser = await chromium.launch();
     const t = await open(browser, { viewport: { width: 1280, height: 900 }, deviceScaleFactor: SCALE }, { v: 1, attributes: [], characters: [] });
     const { page } = t;
@@ -222,16 +222,17 @@ test('versions from DES: the import asks which campaign each DES campaign is, an
                 campaignProfiles: { camp_wine: { Mara: { injection: { description: 'Mara of the court.' } } }, camp_run: { Mara: { injection: { description: 'Mara on the Kessler run.' } }, Rook: { injection: { description: 'Rook on the Kessler run.' } } } },
             };
         }, pic);
-        await goTo(page, { level: 'import' });
-        await page.waitForSelector('#dwe-root select[name="link:camp_wine"]');
-        await page.waitForFunction((id) => document.querySelector('#dwe-root select[name="link:camp_wine"]').value === id, ids.wine);    // the worlds were read: the campaign of the same name is picked
-        assert.equal(await page.locator('#dwe-root select[name="link:camp_run"]').inputValue(), '', 'no campaign here has the other one\'s name: nothing is guessed');
-        assert.match((await page.locator('#dwe-root .dwe-vimport').innerText()).replace(/\s+/g, ' '), /Bloodwine: 1 version to bring .*The Kessler run: 2 versions to bring/);
-        await page.selectOption('#dwe-root select[name="link:camp_run"]', ids.escrow);
+        await goTo(page, { level: 'des-copy' });
+        await page.waitForSelector('#dwe-root select[name="campaign:camp_wine"]');
+        assert.equal(await page.locator('#dwe-root select[name="campaign:camp_wine"]').inputValue(), `c:${ids.eld}:${ids.wine}`, 'the campaign of the same name is picked');
+        assert.equal(await page.locator('#dwe-root select[name="campaign:camp_run"]').inputValue(), 'new:n', 'no campaign here has the other one\'s name: it would be made new');
+        assert.match((await page.locator('#dwe-root .dwe-vimport').first().innerText()).replace(/\s+/g, ' '), /Bloodwine: 1 character version .*The Kessler run: 2 character versions/);
+        await page.selectOption('#dwe-root select[name="campaign:camp_run"]', `c:${ids.city}:${ids.escrow}`);
+        await page.waitForFunction(() => !/new campaign/.test(document.querySelector('#dwe-root .dwe-import-go').textContent));    // the plan followed the choice
         await shot(page, 'versions-import');
-        await page.click('#dwe-root form[data-action="import-run"] button[type=submit]');
+        await page.click('#dwe-root form[data-action="des-copy-run"] button[type=submit]');
         await page.waitForSelector('#dwe-root .dwe-import-progress:has-text("Done.")');
-        assert.match(await page.locator('#dwe-root .dwe-import-progress').innerText(), /Brought over 3 characters and 3 campaign versions/);
+        assert.match(await page.locator('#dwe-root .dwe-body').innerText(), /3 characters and 3 campaign versions/);
         const saved = await t.saved();
         const mara = saved.characters.find(c => c.name === 'Mara');
         assert.equal(mara.description, 'Mara the fixer.');
@@ -246,9 +247,9 @@ test('versions from DES: the import asks which campaign each DES campaign is, an
         await goTo(page, { level: 'character', characterId: mara.id });
         await page.waitForSelector('#dwe-root .dwe-vstrip-row');
         assert.deepEqual(await t.tiles(), ['Base', 'Bloodwine', 'Escrow']);
-        await goTo(page, { level: 'import' });
+        await goTo(page, { level: 'des-copy' });
         await page.waitForSelector('#dwe-root .dwe-saved:has-text("Everything from DES is already here.")');
-        assert.equal(await page.locator('#dwe-root select[name="link:camp_run"]').isDisabled(), true);
+        assert.equal(await page.locator('#dwe-root select[name="campaign:camp_run"]').inputValue(), `c:${ids.city}:${ids.escrow}`, 'where its versions went is remembered');
         assert.deepEqual(t.errors, []);
     } finally {
         await t.close();

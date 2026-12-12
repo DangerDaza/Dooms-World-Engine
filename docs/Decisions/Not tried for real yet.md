@@ -21,7 +21,7 @@ This page is the list of what has only been tried in the workshop. When somethin
 | **A real phone** | Touch, the on-screen keyboard, the browser's bars coming and going, the back swipe at the screen's edge, a locked screen. |
 | **A real tunnel** | Connections cut and resumed by something in the middle, and its error pages. |
 | **Safari** | Every test browser is Chromium. Safari on an iPhone and on a Mac is untried. |
-| **DES installed beside DWE** | Whether the two get in each other's way: two D buttons, two sets of prompts. The import from DES needs both installed. |
+| **DES installed beside DWE** | Whether the two get in each other's way: two D buttons, two sets of prompts. The copy from DES needs both installed. |
 
 ## By part
 
@@ -39,7 +39,7 @@ This page is the list of what has only been tried in the workshop. When somethin
 
 - The picture tiles with a real library of hundreds of characters and their real portraits, on a real phone. They were measured with 428 made-up characters on a test page slowed down fourfold.
 - The find box with a phone's on-screen keyboard.
-- The Where choice with your real worlds and campaigns. Your characters were copied over by hand and may have no campaign versions yet, so every campaign may say nobody is in it until versions are made or brought over with [[Import from DES]].
+- The Where choice with your real worlds and campaigns. Your characters were copied over by hand and may have no campaign versions yet, so every campaign may say nobody is in it until versions are made or brought over with [[Copy from DES]].
 
 **[[Chapter view]] and [[Cast Chat]]**
 
@@ -117,9 +117,10 @@ This page is the list of what has only been tried in the workshop. When somethin
 - SillyTavern in Docker, or with its data folder moved.
 - Installing the plugin with SillyTavern's own plugin installer.
 
-**[[Import from DES]], [[Import from SillyTavern]], [[Make this chat a chapter]]**
+**[[Copy from DES]], [[Import from SillyTavern]], [[Make this chat a chapter]]**
 
-- An import run from the screen against a real, large DES library. A copy was made by hand once, outside the screen, with DWE's own import code.
+- A copy run from the screen against a real DES: real worlds, stories and long chats, and a large library. It has only met a made-up DES, in a test browser and in a real SillyTavern started for the tests. A copy was made by hand once, outside the screen, with DWE's own import code.
+- The copy on top of the chapters that were copied by hand, which it should recognise by their titles.
 - Making a real, long chat a chapter.
 
 **[[Export and import a world]]**

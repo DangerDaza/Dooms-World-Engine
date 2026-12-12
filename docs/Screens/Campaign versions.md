@@ -37,7 +37,7 @@ A character can be a different person in each campaign. The Workshop keeps a **B
 
 ![[campaign-versions-phone.webp]]
 
-**From DES.** [[Import from DES]] brings over the campaign versions DES kept, and asks which campaign here each of DES's campaigns is.
+**From DES.** [[Copy from DES]] brings over the campaign versions DES kept, and asks where each of DES's campaigns goes here.
 
 ## Why it's there
 
@@ -94,6 +94,6 @@ All of these are Claude's choices, told to Dazia and not confirmed.
 - [[Workshop]]
 - [[Character library]]
 - [[Personality tab]]
-- [[Import from DES]]
+- [[Copy from DES]]
 - [[Playing a chapter]]
 - [[Three libraries side by side]]

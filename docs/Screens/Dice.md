@@ -85,7 +85,7 @@ The short version: a roll is written into the message it belongs to, and nothing
 
 ## Waiting on Dazia
 
-- **Magic, talents and NPC tiers.** DES's dice also had casting, talents and tiers for NPCs. Asked: with the dice now, or after? Claude recommended "the core dice now, those next" and built that. They need fields in the Workshop first, and the import from DES does not bring them. Not answered.
+- **Magic, talents and NPC tiers.** DES's dice also had casting, talents and tiers for NPCs. Asked: with the dice now, or after? Claude recommended "the core dice now, those next" and built that. They need fields in the Workshop first, and the copy from DES does not bring them. Not answered.
 - **The rules as they start:** the numbers above, natural 20 and 1 deciding, the narrator calling sparingly, and carrying on at once after its roll.
 - **Two things DES did were left out.** DES had the model ask for a roll through a separate tool call, and made one more call to have the AI rate the difficulty. Here the narrator names the difficulty in the call it writes, and no extra request is made for it.
 - **Three times in a row** is how often a reply may carry on by itself before it waits for you.

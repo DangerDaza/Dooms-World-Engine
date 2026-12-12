@@ -176,7 +176,7 @@ test('the import copies pictures, says what it could not copy, and carries on af
     assert.equal(planImport(r.library, found).pending.length, 0);
 });
 
-test('a character\'s page has its tabs, and the import screen says what it will do', () => {
+test('a character\'s page has its tabs', () => {
     const found = readDes(desSettings());
     let lib = importInto(L.emptyLibrary(), found, { now: 5, random: rnd }).library;
     const roxy = lib.characters.find(c => c.name === 'Roxy');
@@ -193,11 +193,4 @@ test('a character\'s page has its tabs, and the import screen says what it will 
     assert.match(page('stats'), /name="skill" value="sk_[a-z0-9]+" checked> Sleight of Hand/);
     assert.match(renderScreen({ level: 'stats' }, { library: lib }), /name="name"[^>]*value="Strength"/);
     assert.match(renderScreen({ level: 'stats' }, { library: L.emptyLibrary() }), /Start with the classic six/);
-
-    const imp = (state) => renderScreen({ level: 'import' }, { library: lib, importState: state });
-    assert.match(imp({ status: 'none' }), /No Doom's Enhancement Suite characters were found/);
-    assert.match(imp({ status: 'ready', plan: { total: 4, fresh: 3, pending: 1, colours: 0, already: 1, players: 1, npcs: 2 } }), /3 are new: 1 player character and 2 NPCs[\s\S]*1 is here but still waiting for pictures[\s\S]*Bring over 3 characters/);
-    assert.match(imp({ status: 'ready', plan: { total: 4, fresh: 0, pending: 0, colours: 0, already: 4, players: 0, npcs: 0 } }), /Everything from DES is already here/);
-    assert.match(imp({ status: 'running', plan: {}, progress: { done: 2, total: 4, name: 'Roxy' } }), /Copying pictures: 2 of 4 \(Roxy\)/);
-    assert.match(imp({ status: 'done', result: { added: 4, pictures: 2, expressions: 1, missed: ['Ghost'] } }), /Brought over 4 characters, with 2 portraits and 1 mood picture[\s\S]*could not be copied for: Ghost/);
 });
