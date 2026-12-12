@@ -75,6 +75,14 @@ test('the D button in a real SillyTavern', { skip, timeout: 600000 }, async (t) 
             await page.click('#dwe-root [data-action="d-toggle"]');
             assert.equal(await page.isVisible(D), true);
 
+            // "Worlds" is the way to the top from any screen of the app
+            await page.click(D);
+            assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#dwe-d .dwe-d-item')].map(b => b.textContent)), ['Worlds', 'Workshop', 'Back to SillyTavern']);
+            await shot(page, 'settings-desktop-menu');
+            await page.click('#dwe-d .dwe-d-item:has-text("Worlds")');
+            await page.waitForSelector('#dwe-root .dwe-tab-here:has-text("Worlds")');
+            assert.equal(await page.textContent('#dwe-root .dwe-title'), 'Worlds');
+
             await page.click(D);
             await page.click('#dwe-d .dwe-d-item:has-text("Back to SillyTavern")');
             assert.equal(await page.isVisible('#sheld'), true);
@@ -114,6 +122,18 @@ test('the D button in a real SillyTavern', { skip, timeout: 600000 }, async (t) 
             await page.waitForSelector('#dwe-root .dwe-title');
             assert.equal(await onTop(page), true);
             await shot(page, 'app-phone');
+
+            // left on another screen and put away: "Worlds" opens the app at the top, straight from SillyTavern's screen
+            await page.tap('#dwe-root .dwe-tab:has-text("Settings")');
+            await page.waitForSelector('#dwe-root .dwe-tab-here:has-text("Settings")');
+            await page.tap('#dwe-root .dwe-close');
+            await page.tap(D);
+            assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#dwe-d .dwe-d-item')].map(b => b.textContent)), ['Open Dooms World Engine', 'Worlds', 'Workshop', 'Settings']);
+            await shot(page, 'st-phone-menu-worlds');
+            await page.tap('#dwe-d .dwe-d-item:has-text("Worlds")');
+            await page.waitForSelector('#dwe-root .dwe-tab-here:has-text("Worlds")');
+            assert.equal(await page.evaluate(() => document.body.classList.contains('dwe-open')), true);
+            assert.equal(await onTop(page), true);
             assert.deepEqual(errors, []);
             await page.close();
         });
