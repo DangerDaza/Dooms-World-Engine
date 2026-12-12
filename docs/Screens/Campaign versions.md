@@ -44,7 +44,7 @@ A character can be a different person in each campaign. The Workshop keeps a **B
 > [!quote] Dazia, 12 Dec 2026
 > "as far as characters go I think we're going to have to go back to using the version per campaign system that we had in DES"
 
-The question was how a character comes to belong to a world or a campaign, so the Workshop's list can sort and filter by it. Three ways were offered: tick the places on the character, work it out from the chapters they have played in, or both. Dazia turned all three down and asked for DES's way.
+The question was how a character comes to belong to a world or a campaign, so the Workshop's tiles can be narrowed by it. Three ways were offered: tick the places on the character, work it out from the chapters they have played in, or both. Dazia turned all three down and asked for DES's way.
 
 It also settles something DWE had put off as "looks, later": the same character can look, sound and act differently from one campaign to the next.
 
@@ -81,7 +81,7 @@ All of these are Claude's choices, told to Dazia and not confirmed.
 ## Known gaps
 
 - Not tried in your own SillyTavern, on a real phone, or against your real DES data. See [[Not tried for real yet]].
-- The Workshop's list does not yet show or filter by world and campaign. The picture tiles being built will use this. See [[Coming next]].
+- The Workshop's picture tiles cannot yet be narrowed by world or by campaign. That is the next step for them. See [[Coming next]].
 - When a campaign or a world is deleted, a character's version for it stays on the character. Its tile says "A campaign that was deleted", and it can be removed from there.
 - A version cannot be moved to another campaign. It can be made again there as a copy.
 - The form that starts a chapter does not say which version each player will be played as.

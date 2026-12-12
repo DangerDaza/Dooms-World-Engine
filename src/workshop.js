@@ -17,11 +17,15 @@ import { attributesFromRows, clampScore, CLASSIC_SIX } from './stats.js';
 import { planImport, suggestLinks } from './desImport.js';
 import { runDesImport } from './desImportRun.js';
 import { characterIn, updateIn, stagedOn, unusedFiles } from './versions.js';
+import { narrowRoster } from './characterListPage.js';
+import { SHOWS } from './characterListScreens.js';
 
 const COLOR = /^#[0-9a-f]{6}$/i;
+const SCREENS = ['characters', 'character', 'stats', 'import'];    // the Characters screens; the first is the list
+const inside = (route) => !!route && SCREENS.includes(route.level);
 
 /**
- * @param {object} host  { library(), setLibrary(l), setUi(patch), draw(), change(fn, failMessage), go(route), route() }
+ * @param {object} host  { root(), library(), setLibrary(l), setUi(patch), draw(), change(fn, failMessage), go(route), route() }
  * @param {object} deps
  * @param {object} deps.characters   the library store
  * @param {(file: Blob) => Promise<{type: string, base64: string}>} deps.readPicture
@@ -30,6 +34,8 @@ const COLOR = /^#[0-9a-f]{6}$/i;
  */
 export function makeWorkshop(host, { characters, readPicture, des = null, campaigns = null, now = () => Date.now(), log = console }) {
     let imp = null;    // the import screen's state (see renderImport)
+    const FRESH = Object.freeze({ find: '', show: 'all', scroll: 0 });
+    let roster = { ...FRESH };    // the list: what its find box holds, which characters it shows, and how far down it was when a character was opened from it
 
     const save = async (library) => { host.setLibrary(await characters.save(library)); };
     /** Removes picture files nothing points at any more. A file another version still uses is kept: versions share pictures until one changes its own. */
@@ -280,9 +286,57 @@ export function makeWorkshop(host, { characters, readPicture, des = null, campai
         }
     }
 
+    // ─── The list ──────────────────────────────────────────────────────────
+
+    /**
+     * Called before the app goes from one screen to another. The list keeps
+     * what was typed in its find box, and its place, while a character (or
+     * the stat list, or the import) is looked at; going anywhere else, or
+     * coming in from anywhere else, starts it afresh.
+     */
+    function leaving(from, to) {
+        const fromList = inside(from) && from.level === 'characters';
+        if (!inside(from) || !inside(to) || (fromList && to.level === 'characters')) { roster = { ...FRESH }; return; }
+        if (!fromList) return;
+        const el = host.root ? host.root() : null;
+        roster = { ...roster, scroll: el ? el.scrollTop : 0 };
+    }
+
+    /** Called once a Characters screen is drawn: back on the list, it is put where it was left. */
+    function arrived(route) {
+        if (route.level !== 'characters' || !roster.scroll) return;
+        const el = host.root ? host.root() : null;
+        if (el) el.scrollTop = roster.scroll;
+        roster = { ...roster, scroll: 0 };
+    }
+
+    /**
+     * Something in the list's bar was typed in or chosen. Typing in the find
+     * box narrows the tiles where they stand, with no redraw. A choice (which
+     * characters are shown) draws the list again.
+     */
+    function input(target) {
+        const kind = target && target.dataset ? target.dataset.rosterInput : '';
+        if (kind === 'find') {
+            roster = { ...roster, find: String(target.value || '').slice(0, 80) };
+            narrowRoster(host.root ? host.root() : null, roster.find);
+            return true;
+        }
+        if (kind === 'show') {
+            roster = { ...roster, show: SHOWS.includes(target.value) ? target.value : 'all' };
+            host.draw();
+            return true;
+        }
+        return false;
+    }
+
     return {
         add,
         importState: () => imp,
+        roster: () => roster,
+        leaving,
+        arrived,
+        input,
         /** Called when a Characters screen is opened. */
         entered(route) { if (route.level === 'import') lookAtDes(); },
 
@@ -296,6 +350,7 @@ export function makeWorkshop(host, { characters, readPicture, des = null, campai
                 case 'quote-remove': changeQuoteBoxes(id, btn, (quotes) => ({ quotes: quotes.filter((_, i) => i !== Number(btn.dataset.index)), focus: null })); return true;
                 case 'statdefs-classic': saveStatList(CLASSIC_SIX.map(a => ({ id: '', ...a }))); return true;
                 case 'import-run': runImport(); return true;
+                case 'roster-clear': roster = { ...FRESH }; host.draw(); return true;
                 default: return false;
             }
         },

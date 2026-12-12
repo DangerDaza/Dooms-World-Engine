@@ -46,6 +46,8 @@ export const FROM_SHOTS = Object.freeze({
     'chapter-writing-phone': 'chapter-writing-phone',
     'chapter-finished-desktop': 'chapter-finished-desktop',
     'workshop-list-desktop': 'characters-desktop',
+    'workshop-list-phone': 'characters-phone',
+    'workshop-find-desktop': 'characters-find-desktop',
     'workshop-identity-desktop': 'character-desktop',
     'workshop-personality-desktop': 'character-personality-desktop',
     'workshop-expressions-desktop': 'character-moods-desktop',
@@ -63,6 +65,10 @@ export const FROM_SHOTS = Object.freeze({
     'ordinary-chat-desktop': 'chat-ordinary-desktop',
     'ordinary-chat-phone': 'chat-ordinary-phone',
 });
+
+/** The pictures taken with a fuller library (shots.mjs --crowd), so the Workshop's tiles show as they do with a real one, and how many are added. */
+export const CROWDED = Object.freeze(['workshop-list-desktop', 'workshop-list-phone', 'workshop-find-desktop']);
+const CROWD = 60;
 
 /** The two taken here, over the stand-in page: the D button's menu, and the screen it leads to from an ordinary chat. */
 export const TAKEN_HERE = Object.freeze(['d-button-menu', 'make-chat-a-chapter-desktop']);
@@ -144,18 +150,21 @@ async function main() {
 
     const fromShots = names.filter(n => FROM_SHOTS[n]);
     const temp = await mkdtemp(path.join(os.tmpdir(), 'dwe-vault-'));
+    const folderOf = (name) => path.join(temp, CROWDED.includes(name) ? 'crowd' : 'plain');
     const browser = await chromium.launch();
     try {
-        if (fromShots.length) {
-            const only = fromShots.every(n => n.endsWith('-phone')) ? ['--only', 'phone'] : fromShots.every(n => n.endsWith('-desktop')) ? ['--only', 'desktop'] : [];
-            const run = spawnSync(process.execPath, [path.join(ROOT, 'test', 'support', 'shots.mjs'), '--out', temp, ...only], { stdio: 'inherit' });
+        for (const crowded of [false, true]) {    // shots.mjs once for each kind of library that is asked for
+            const wanted = fromShots.filter(n => CROWDED.includes(n) === crowded);
+            if (!wanted.length) continue;
+            const only = wanted.every(n => n.endsWith('-phone')) ? ['--only', 'phone'] : wanted.every(n => n.endsWith('-desktop')) ? ['--only', 'desktop'] : [];
+            const run = spawnSync(process.execPath, [path.join(ROOT, 'test', 'support', 'shots.mjs'), '--out', folderOf(wanted[0]), ...only, ...(crowded ? ['--crowd', String(CROWD)] : [])], { stdio: 'inherit' });
             if (run.status !== 0) throw new Error('shots.mjs did not finish');
         }
         const here = await takeHere(browser, names.filter(n => TAKEN_HERE.includes(n)));
         await mkdir(OUT, { recursive: true });
         const page = await browser.newPage();
         for (const name of fromShots) {
-            const webp = await toWebp(page, await readFile(path.join(temp, `${FROM_SHOTS[name]}.png`)), name.endsWith('-phone') ? PHONE : WIDE);
+            const webp = await toWebp(page, await readFile(path.join(folderOf(name), `${FROM_SHOTS[name]}.png`)), name.endsWith('-phone') ? PHONE : WIDE);
             await writeFile(path.join(OUT, `${name}.webp`), webp);
             console.log(`${name}.webp  ${Math.round(webp.length / 1024)} KB`);
         }

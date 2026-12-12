@@ -73,7 +73,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             return;
         }
         if (chapter) chapter.unmount();
-        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), versions: versions.view(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), focus, now: now() });
+        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), versions: versions.view(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), roster: workshop.roster(), focus, now: now() });
         if (worlds.draw(el, route.level === 'worlds' ? { list: store.list(), ui, now: now(), html } : null)) return;    // the Worlds screen keeps its row of spheres between draws
         const scroll = el.scrollTop;
         const panels = keepScroll(el);    // panels that scroll on their own (the Lorebooks tab) stay where they were
@@ -91,6 +91,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (next.level === CHAT_LEVEL) { await showChat(); return; }
         const mine = ++trip;
         if (adopt.owns(next.level) && !adopt.owns(route.level)) aside = { route, open: shell.isOpen() };
+        workshop.leaving(route, next);    // the Characters list keeps its place while a character is looked at
         route = next;
         stale = false;
         reading = null;
@@ -113,9 +114,10 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             if (!library) { draw(); await loadLibrary(); if (mine !== trip) return; }
             workshop.entered(route);
             draw();
+            workshop.arrived(route);
             const fresh = await versions.entered(next);    // the campaigns a version can be for, once the worlds are read
             if (mine !== trip) return;
-            if (fresh) { workshop.entered(route); draw(); }
+            if (fresh && route.level !== 'characters') { workshop.entered(route); draw(); }    // the list of tiles shows none of it, and is not drawn a second time
             return;
         }
         if (!world || world.id !== route.worldId) {
@@ -173,6 +175,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     }
 
     const workshop = makeWorkshop({
+        root,
         library: () => library,
         setLibrary(next) { library = next; },
         setUi(patch) { ui = { ...ui, ...patch }; draw(); },
@@ -519,9 +522,10 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         else if (chapter && e.target.closest('input[data-action]')) chapter.change(e.target.closest('input[data-action]'));
     }
 
-    /** Something was typed. Only the Lorebooks screens act on that as it happens. */
+    /** Something was typed. Only the Lorebooks screens and the Characters list's find box act on that as it happens. */
     function onInput(e) {
         lore.input(e.target);
+        workshop.input(e.target);
     }
 
     function onKey(e) {

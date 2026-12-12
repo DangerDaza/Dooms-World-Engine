@@ -243,7 +243,7 @@ test('characters: make one, fill in the sheet, add and change a picture, delete'
         await page.setViewportSize({ width: 390, height: 800 });
         await page.screenshot({ path: path.join(ROOT, 'test', 'out-characters-phone.png') });
         await page.setViewportSize({ width: 1280, height: 800 });
-        assert.match(await page.textContent('#dwe-root'), /he\/him · A fixer with a long memory\./);
+        assert.equal(await page.locator('.dwe-tile:has-text("Eli Vega") img.dwe-tile-img').count(), 1, 'the list shows the character as a tile: their picture, with their name under it');
 
         await page.click('text=Eli Vega');
         await page.click('text=Delete character');

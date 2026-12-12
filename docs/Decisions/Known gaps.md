@@ -58,7 +58,6 @@ These are faults, not missing features.
 
 See [[Campaign versions]].
 
-- **The Workshop's list does not show or filter by world and campaign yet.** A character's versions say where they belong; the list does not use that yet. See [[Coming next]].
 - **Deleting a campaign or a world leaves a character's version for it** on the character. Its tile says "A campaign that was deleted", and it can be removed from there.
 - **A version cannot be moved to another campaign.** It can be made again there as a copy.
 - **The form that starts a chapter does not say which version each player will be played as.**
@@ -89,6 +88,11 @@ See [[Replies when the phone locks]], [[Server plugin]] and [[Reply pickup]].
 - **Picking up after a thrown-away page** works for a new reply, a regenerate and a continue. Not for a new swipe, and not in group chats.
 - **Kept replies do not survive a restart of SillyTavern.**
 - **Restarting SillyTavern after the setup is a step you do by hand.** See [[Server plugin setup]].
+
+## Workshop
+
+- **The picture tiles can't be narrowed by world or by campaign yet.** A character's [[Campaign versions]] now say where they belong; the tiles do not use that yet. See [[Workshop]] and [[Coming next]].
+- **A picture whose file has gone missing shows as an empty box** on its tile, not the character's letter.
 
 ## Settings and look
 
