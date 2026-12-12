@@ -21,6 +21,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Cast View** | The panel beside the chat that shows the scene and a card for everyone in it. DES called it the Present Characters Panel. | [[Cast View]] |
 | **Scene tracker** | The short hidden block the narrator ends each reply with: time, weather, place, and who is in the scene. DES called its own the tracker. | [[Scene tracker]] |
 | **Chapter** | One stretch of play; one chat. DES called it a scene. | [[Chapter list]] |
+| **Check** | A roll to see whether an attempt works: a d20 plus what the character's sheet adds, against a difficulty. | [[Dice]] |
 | **Chapter view** | DWE's own full-screen place where a chapter is played. | [[Chapter view]] |
 | **Cut to it** | Skipping the story ahead to a quest: the next reply sums up the time between and opens the quest. | [[Quests]] |
 | **D button** | The small D at the edge of the screen. | [[D button]] |
@@ -49,6 +50,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Party stash** | The items the party shares. | [[Items]] |
 | **Personality** | A short description of how a character is. | [[Personality tab]] |
 | **Piece** | One part of what DWE adds to a prompt that is sent whole, cut short or left out by itself: one description, one character's personality, one lorebook entry. | [[Space limits]] |
+| **Practised** | Said of a skill a character is good at, or a stat they resist well with. It adds a bonus to the roll. | [[Stats]] |
 | **Player character** | A character you play. | [[Character library]] |
 | **Prompt registry** | The one list of everything DWE adds to a prompt. | [[Prompt registry]] |
 | **Prompt viewer** | The screen that shows what DWE added to the last prompt, and what it left out. | [[Prompt viewer]] |
@@ -56,6 +58,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Quill** | The button at the top of a chapter that opens the Memory panel. | [[Memory panel]] |
 | **Quote** | Something a character would say, kept to show the narrator their voice. | [[Personality tab]] |
 | **Relationship** | How one character stands with another now, and what has happened between them. Kept with the first, for each campaign. | [[Memory tab]] |
+| **Saving throw** | A roll to resist something done to a character. | [[Dice]] |
 | **Seed** | A number that fixes the shapes of a world's sphere. | [[World spheres]] |
 | **Server part** | The server plugin, as the screens call it. | [[Server plugin]] |
 | **Share** | How much of the room in a prompt one kind of DWE's text may take, as a percentage. | [[Space limits]] |

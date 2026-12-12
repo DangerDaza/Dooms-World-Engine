@@ -153,7 +153,7 @@ test('the registry: the narrator\'s task and the speaking rules are always sent;
         marking: 'names', present: [],
     };
     const whole = buildPrompts(play);
-    assert.deepEqual(whole.map(p => p.key), ['dwe-narrator', 'dwe-speech', 'dwe-here', 'dwe-arrivals', 'dwe-cast', 'dwe-player-past', 'dwe-item-rules', 'dwe-items', 'dwe-quest-rules', 'dwe-quests', 'dwe-quest-cut']);
+    assert.deepEqual(whole.map(p => p.key), ['dwe-narrator', 'dwe-speech', 'dwe-here', 'dwe-arrivals', 'dwe-cast', 'dwe-player-past', 'dwe-item-rules', 'dwe-items', 'dwe-quest-rules', 'dwe-quests', 'dwe-quest-cut', 'dwe-dice-rules', 'dwe-dice-verdict']);
     assert.match(whole[0].text, /^You are the narrator[^\n]+\n\nWorld: Night City\nW{400}\nCampaign: Escrow\nC{400}\nStory: Jack\nS{400}\nChapter: The deal\n\nPlayer characters, played by the user:\n- Jack \(he\/him\): A courier\.$/);
     assert.ok(clearedPrompts().length === whole.length && clearedPrompts().every(p => p.text === ''), 'every entry is cleared');
 

@@ -81,6 +81,13 @@ This page is the list of what has only been tried in the workshop. When somethin
 
 - Whether a real model keeps a character in voice with five quotes placed four messages from the end. Those numbers are first guesses.
 
+**[[Dice]]**
+
+- Whether a real model calls for rolls when it should, writes the tag as asked, and plays a result out without softening it.
+- A real model's stream being stopped at a roll and carried on, at its real pace.
+- The picker on a real phone, with the keyboard up.
+- A reply with a roll in it that is picked up after the phone locked. See [[Reply pickup]].
+
 **[[Canon memory]], the [[Memory panel]] and the [[Memory tab]]**
 
 - A real model answering a memory update. The tests use a stand-in that always answers in the form asked for. Whether yours does, every time, is the first thing to find out, and what it costs in time and tokens the second.

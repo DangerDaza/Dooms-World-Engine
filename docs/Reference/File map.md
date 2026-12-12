@@ -93,7 +93,7 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `src/chapterView.js` | The only file that touches the chapter view's page: keeps it in step with the chat while a reply streams. | [[Chapter view]] |
 | `src/chapterScreens.js` | The chapter view's markup: the header, the options, a message as rows or cards, the message box. Plain. | [[Cast Chat]] |
 | `chapter.css` | The chapter view's sheet, holding the look brought over from DES. | [[Cast Chat]] |
-| `src/stChat.js` | SillyTavern's open chat for the chapter view: its messages, its events, and send, stop, regenerate, swipe, continue, edit, delete. | [[Chapter view]] |
+| `src/stChat.js` | SillyTavern's open chat for the chapter view: its messages, its events, and send, stop, regenerate, swipe, continue, edit, delete, and putting a reply's text right before it is saved. | [[Chapter view]] |
 | `src/readChat.js` | A finished chapter's messages, a page at a time, for reading only. Plain. | [[Finished chapters]] |
 | `src/speech.js` | Reads a message: who speaks each line, and in what mood. Plain. | [[Speaker marks]] |
 | `src/inline.js` | Bold, italics, quotes and the like inside a line, to safe markup. Plain. | [[Speaker marks]] |
@@ -124,6 +124,15 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `src/castViewScreens.js` | The Cast View's markup: the scene, the cards, and the sheets. Plain. | [[Cast View]] |
 | `src/castView.js` | The only file that touches the Cast View's part of the page: keeps the cards in step while a reply is written. | [[Cast View]] |
 | `cast-view.css` | The Cast View's sheet. | [[Cast View]] |
+## Dice
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/dice.js` | The dice: the rules and their numbers, a d20 with what a Workshop sheet adds, saving throws, the tag a roll is written as and its seal, which rolls a reply must play out, and the words the narrator is told. Plain. | [[How a roll is kept]] |
+| `src/diceScreens.js` | A roll's box in Cast Chat, the picker and the waiting roll by the message box, and the Dice section of Settings, as markup. Plain. | [[Dice]] |
+| `src/dicePlay.js` | Dice in play: stops a reply at the roll it calls for, rolls it, and carries the reply on. Also what the Dice settings' buttons change. | [[How a roll is kept]] |
+| `src/diceTray.js` | The only dice file that touches the page: the die button, the picker, and the roll that waits for your next message. | [[Dice]] |
+| `dice.css` | The sheet for the roll's box, the picker and the Dice settings. | [[Dice]] |
 
 ## Characters
 

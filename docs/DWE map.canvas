@@ -37,7 +37,7 @@
 			"x": -30,
 			"y": -60,
 			"width": 750,
-			"height": 1240,
+			"height": 1390,
 			"color": "5"
 		},
 		{
@@ -437,6 +437,15 @@
 			"height": 100
 		},
 		{
+			"id": "dice",
+			"type": "text",
+			"text": "**[[Dice]]**\nChecks and saving throws.",
+			"x": 420,
+			"y": 1200,
+			"width": 270,
+			"height": 100
+		},
+		{
 			"id": "space-limits",
 			"type": "text",
 			"text": "**[[Space limits]]**\nEach kind of text keeps to its share of the prompt.",
@@ -764,6 +773,14 @@
 			"toNode": "how-chats-open",
 			"toSide": "top",
 			"label": "chooses"
+		},
+		{
+			"id": "dice--cast-chat",
+			"fromNode": "dice",
+			"fromSide": "left",
+			"toNode": "cast-chat",
+			"toSide": "bottom",
+			"label": "rolls show in"
 		},
 		{
 			"id": "chapter-view--quests",

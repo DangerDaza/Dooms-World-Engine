@@ -12,7 +12,7 @@ The one list of everything DWE adds to a prompt.
 
 ## What it does
 
-Every piece of text DWE puts in front of the AI is an entry in one list. Each entry has a key, a label, where it goes, and a function that builds its text from the chapter in play. Today there are eleven:
+Every piece of text DWE puts in front of the AI is an entry in one list. Each entry has a key, a label, where it goes, and a function that builds its text from the chapter in play. Today there are thirteen:
 
 | Entry | What it tells the narrator |
 | --- | --- |
@@ -27,6 +27,8 @@ Every piece of text DWE puts in front of the AI is an entry in one list. Each en
 | **Cut to a quest** | For one reply and its new versions only: skip ahead to a quest you picked. Placed at the very end of the chat. See [[Quests]]. |
 | **How items are recorded** | That the player characters carry items, to keep to the list, and how to say in a small tag at the end of a reply that one changed hands. Empty while items are off or the narrator may not change them. See [[Items]]. |
 | **Items carried now** | What each player character and the party's stash hold. Placed inside the chat, one message from the end, because it changes. See [[Items]]. |
+| **Dice: how the narrator calls for a roll** | The tag to write, the stats and skills by name, the difficulty words, and how often to call. Empty when the dice are off or there are no stats. See [[Dice]]. |
+| **Dice: the rolls this reply must play out** | Each roll that has been made and not yet told, in plain words, and that it is final. Placed at the very end of the chat. Empty when there is none. See [[How a roll is kept]]. |
 
 When no chapter is in play, every entry's text is empty, which clears it.
 
@@ -52,7 +54,7 @@ With one registry:
 - The pieces are listed with what matters most first. When a kind is over its share, what is left out comes from the end of the list.
 - SillyTavern waits while this is done, so the prompt it builds always has the fitted text.
 - They are handed to SillyTavern through its own way for extensions to add prompt text, as system text placed with the character card, before the chat.
-- An entry can also be placed inside the chat, a set number of messages from the end. The cast in the scene is placed that way.
+- An entry can also be placed inside the chat, a set number of messages from the end. The cast in the scene is placed that way, and the rolls to play out sit at the very end.
 - For a new message the entries are built twice: when SillyTavern starts on the reply, and again once your message is in the chat, because at the start it is not there yet. See [[Who is in the scene]].
 
 ## Rules to keep
@@ -80,4 +82,5 @@ With one registry:
 - [[Playing a chapter]]
 - [[Parts inside a chapter]]
 - [[Quests]]
+- [[Dice]]
 - [[Canon memory]]

@@ -93,13 +93,13 @@ test('messages are read as plain words, each spoken line under its speaker', () 
 test('tags meant for another part of the app are not read as the story', () => {
     const messages = [
         { name: 'Narrator', is_user: false, mes: 'Mara slides a key across the bar.\n\n<items>+1 Brass key (Jack)</items>\n<quests>Find the buyer</quests>\n<scene>\nTime: Dusk\nCast: Mara | mood: wary\n</scene>' },
-        { name: 'Jack', is_user: true, mes: 'I pocket it. <items>typed by hand</items>' },
+        { name: 'Jack', is_user: true, mes: 'I pocket it. <items>typed by hand</items> <check who="Jack" stat="Agility" dc="15" roll="12"/>' },
     ];
     const lines = P.linesOf(messages, 0, messages.length);
     assert.match(lines[0].text, /Mara slides a key across the bar\./);
     assert.doesNotMatch(lines[0].text, /Brass key|Find the buyer|Dusk|wary|<items|<quests|<scene/, 'an item gained, a quest pointed out and the scene tracker\'s block are another part\'s notes');
     assert.match(lines[1].text, /I pocket it\./);
-    assert.doesNotMatch(lines[1].text, /<items|<\/items/, 'no tag is left in what the player wrote');
+    assert.doesNotMatch(lines[1].text, /<items|<\/items|<check|Agility/, 'no tag is left in what the player wrote, a roll made by hand included');
 });
 
 test('a very long message loses its middle, and too many messages lose the oldest', () => {
