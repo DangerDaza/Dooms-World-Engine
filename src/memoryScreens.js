@@ -196,7 +196,7 @@ function relationBlock(c, rel, part, library, tab, now) {
     const name = other ? (other.name || 'Unnamed') : 'Someone no longer in the Workshop';
     const key = `rel:${part.scope}:${rel.to}`;
     const data = `data-scope="${esc(part.scope)}" data-to="${esc(rel.to)}"`;
-    const old = !rel.now && other ? importedStanding(c, other) : '';
+    const old = !rel.now && other ? importedStanding(c, other, part.scope) : '';
     let standing;
     if (tab.editing === key) {
         standing = `<form class="dwe-mem-form" data-action="mem-standing-save" ${data}>

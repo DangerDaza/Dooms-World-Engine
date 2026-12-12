@@ -2,6 +2,7 @@
 tags:
   - dwe/big-picture
 status: on main
+changed: PR 17
 updated: 2026-12-12
 ---
 # Three libraries side by side
@@ -30,6 +31,7 @@ flowchart LR
     S -. uses .-> B
     P -. carries .-> B
     Ch -. played by .-> P
+    P -. has a version for .-> C
 ```
 
 ## Why nothing owns anything
@@ -49,17 +51,20 @@ So:
 | A world, a campaign, a story | lorebooks | The books every chapter under it uses. See [[Lorebook layers]]. |
 | A character | lorebooks | Their own books, which go with them into any chapter they play in. |
 | A chapter | player characters | Who plays it, picked when it starts. See [[Starting a chapter]]. |
+| A character | campaigns | The campaigns it has its own version for. That is how a character belongs to a campaign, and to its world. See [[Campaign versions]]. |
 
-A campaign never names a character. See [[World, Campaign, Story, Chapter]].
+A campaign never names a character. The link to a campaign is the character's own, and a campaign needs none to be played. See [[World, Campaign, Story, Chapter]].
 
 ## What happens when something is removed
 
 - **A lorebook is deleted:** it is taken off everything it was attached to.
 - **A character is deleted:** chapters that named them simply stop showing that name. The chapter's chat is not touched.
+- **A campaign is deleted:** a character's version for it stays on the character, marked as for a campaign that was deleted, until it is removed in the Workshop.
 - **A world is deleted:** its campaigns, stories and chapter records go with it. Characters and lorebooks stay. The chapters' chat files stay in SillyTavern.
 
 ## Related
 
 - [[Storage]]
 - [[Character library]]
+- [[Campaign versions]]
 - [[Lorebook library]]

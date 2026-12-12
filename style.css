@@ -12,6 +12,7 @@
 @import url("items.css");           /* the Items panel in a chapter */
 @import url("memory.css");          /* memory: the chapter's Memory panel, a character's Memory tab */
 @import url("prompt-view.css");     /* the prompt viewer, and the space limits in Settings */
+@import url("versions.css");        /* a character's versions: Base and one for a campaign */
 
 /* Dooms World Engine. Every class starts with dwe-. No colour is named in
    this file: each one is a --dwe-… variable from theme.css. The size of the

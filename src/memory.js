@@ -301,26 +301,39 @@ export function forget(memory, to, now = Date.now()) {
 
 // ─── What came over from DES ───────────────────────────────────────────────
 
-/**
- * How a character brought over from DES stood with `other` there, as one
- * line, or ''. DES kept a relationship with each player by the player's
- * name, and one more with "the player" in general. It stands in until a
- * pass or the person writes how they stand now.
- */
-export function importedStanding(character, other) {
-    const im = character && character.imported;
-    if (!im || !other) return '';
+/** What one set of DES's notes (a character's, or one of their versions') says of `other`, as one line, or ''. */
+function standingIn(im, other) {
+    if (!im) return '';
     const names = [other.name, ...(other.aliases || [])].map(n => oneLine(n).toLowerCase()).filter(Boolean);
     const side = (im.with || []).find(w => names.includes(oneLine(w.player).toLowerCase()));
     if (side) return clip([side.relationship, side.description].filter(Boolean).map(sentence).join(' '), MAX_NOW);
     return other.kind === 'player' && im.relationship ? clip(im.relationship, MAX_NOW) : '';
 }
 
+/**
+ * How a character brought over from DES stood with `other` there, as one
+ * line, or ''. DES kept a relationship with each player by the player's
+ * name, and one more with "the player" in general. It stands in until a
+ * pass or the person writes how they stand now.
+ *
+ * DES kept that text for each campaign's version of a character as well
+ * (`versions[].imported`, src/library.js). So for the part of one
+ * campaign (`scope`, its id) the version for that campaign is asked
+ * first, and the character's own notes only when it says nothing of
+ * `other`: memory is kept apart for each campaign, and what stands in
+ * for it is too.
+ */
+export function importedStanding(character, other, scope = '') {
+    if (!character || !other) return '';
+    const version = scope ? (character.versions || []).find(v => v && v.campaign === scope) : null;
+    return (version && standingIn(version.imported, other)) || standingIn(character.imported, other);
+}
+
 /** How `character` stands with `other` now: what the part says, or what came over from DES. { now, from: 'memory'|'des'|'' } */
 export function standingWith(character, part, other) {
     const rel = relationWith(part, other.id);
     if (rel && rel.now) return { now: rel.now, from: 'memory' };
-    const old = importedStanding(character, other);
+    const old = importedStanding(character, other, part ? part.scope : '');
     return old ? { now: old, from: 'des' } : { now: '', from: '' };
 }
 

@@ -139,6 +139,28 @@ test('what came over from DES stands in until there is a standing of their own',
     assert.deepEqual(Y.standingWith(mara, Y.emptyPart(ELD), renn), { now: '', from: '' });
 });
 
+test('in a campaign that has its own version of a character, that version\'s text from DES stands in first', () => {
+    const OTHER = 'c_other00001';
+    const jack = { id: JACK, name: 'Jack', aliases: [], kind: 'player' };
+    const eli = { id: 'char_eli0000001', name: 'Eli', aliases: [], kind: 'player' };
+    const mara = {
+        id: MARA, name: 'Mara',
+        imported: { from: 'des', relationship: 'Rival', with: [{ player: 'Jack', relationship: 'Stranger', description: '' }, { player: 'Eli', relationship: 'Old friend', description: '' }] },
+        versions: [
+            { campaign: ELD, imported: { from: 'des', campaign: 'eld', relationship: '', with: [{ player: 'Jack', relationship: 'Wife', description: 'Married in the Eld' }] } },
+            { campaign: OTHER, imported: null },
+        ],
+    };
+    assert.equal(Y.importedStanding(mara, jack, ELD), 'Wife. Married in the Eld.', 'the Eld\'s version says how she stands with him there');
+    assert.equal(Y.importedStanding(mara, eli, ELD), 'Old friend.', 'what that version says nothing of is still read from the character\'s own notes');
+    assert.equal(Y.importedStanding(mara, jack, OTHER), 'Stranger.', 'a version that brought no notes leaves the character\'s own');
+    assert.equal(Y.importedStanding(mara, jack, 'c_none000001'), 'Stranger.', 'and so does a campaign with no version');
+    assert.equal(Y.importedStanding(mara, jack), 'Stranger.', 'and no campaign at all');
+    assert.deepEqual(Y.standingWith(mara, Y.emptyPart(ELD), jack), { now: 'Wife. Married in the Eld.', from: 'des' });
+    assert.deepEqual(Y.standingWith(mara, Y.emptyPart(OTHER), jack), { now: 'Stranger.', from: 'des' });
+    assert.deepEqual(Y.standingWith(mara, Y.setStanding(Y.emptyPart(ELD), JACK, 'Done with him.'), jack), { now: 'Done with him.', from: 'memory' });
+});
+
 test('the AI is told how a character stands with the others in the scene first, then their past', () => {
     const mara = { id: MARA, name: 'Mara' };
     const jack = { id: JACK, name: 'Jack', aliases: [] };

@@ -57,6 +57,7 @@ What you see and press, in the order you meet them.
 | [[Ordinary chats in Cast Chat]] | A SillyTavern chat that is not a chapter, shown in Cast Chat as it is. |
 | [[Workshop]] | The Characters tab: every character, shared by every world. |
 | [[Personality tab]] | How a character is and how they talk, kept in front of the narrator. |
+| [[Campaign versions]] | A character's own version for a campaign, and how a character belongs to one. |
 | [[Memory tab]] | What a character remembers and where they stand with others, a part for each campaign. |
 | [[Import from DES]] | Copies Workshop characters over from DES, once. |
 | [[Lorebooks tab]] | Every lorebook on one screen, in three panels. |

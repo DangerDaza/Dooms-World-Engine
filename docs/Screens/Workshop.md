@@ -33,7 +33,9 @@ Finding someone:
 
 ![[workshop-find-desktop.webp]]
 
-**A character's page** has seven tabs.
+**A character's page** has a strip of tiles at the top and seven tabs under it.
+
+**The strip:** Base, and one tile for each campaign that has its own version of the character. Every tab shows and edits the version whose tile is lit, but for Memory: what a character remembers belongs to the character, and that tab has a block for each campaign whichever tile is lit. It has its own page: [[Campaign versions]].
 
 **Identity:**
 
@@ -75,14 +77,14 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 - **Outside the worlds.** Dazia asked for characters to be stored outside and parallel to World and Campaign, so every part can use them. See [[Three libraries side by side]].
 - **What a character has** follows what Dazia asked to bring from DES's Workshop: the basics, expressions, voice, relationships and stats. Not knives and not LoRAs. See [[Left behind from DES]].
 - **Picture tiles.** Dazia asked on 12 Dec 2026: "I also want to change the character view to be tiles with the characters picture and their name under it", and then made clear which screen: "Sorry not character view but the workshop character workshop".
-- **Ways to narrow them.** Dazia, the same day: "I'd like ways to sort them like sort from campaigns sort by world sort by characters with pictures". The picture choice is here. By world and by campaign comes next, because a character belongs to a campaign through their version for it. See [[Coming next]].
+- **Ways to narrow them.** Dazia, the same day: "I'd like ways to sort them like sort from campaigns sort by world sort by characters with pictures". The picture choice is here. By world and by campaign comes next, because a character belongs to a campaign through their version for it. See [[Campaign versions]] and [[Coming next]].
 - **The name.** The tab says Characters; the screen's first line calls it the Workshop, and the [[D button]]'s menu says **Workshop**, because that is the word Dazia uses for it.
 
 ## How it works
 
 - The front screen is built for a library of hundreds. A picture is only fetched when its tile comes near the screen, so opening the screen does not fetch every picture at once.
 - Typing in the find box does not draw the screen again. The tiles that don't match are hidden where they stand, so a phone keeps its keyboard up and nothing jumps.
-- All characters are kept in one file. Pictures are separate files named by the character's id. See [[Character library]] and [[Saved files]].
+- All characters are kept in one file, each with their versions for campaigns. Pictures are separate files named by the character's id. See [[Character library]] and [[Saved files]].
 - A new picture gets a new file name and the old file is removed, so a browser never shows a stale one.
 - The stat list is kept with the library, so a character's sheet means the same thing in every world. Stats and skills have ids, so renaming one keeps everyone's scores. See [[Stats]].
 - Voices are the 30 stock voices of Google's Gemini text-to-speech, or a voice made elsewhere, kept by its id and label. See [[Voices]].
@@ -112,17 +114,18 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 - Voices are stored, but nothing reads aloud yet.
 - A character's scores are used by the [[Dice]], and are not told to the narrator.
 - Relationships: the [[Memory tab]] is their first editor, and memory keeps them as you play. The text brought over from DES is still kept and shown, and stands in until something newer is written. The rest of the overhaul is on [[Coming next]].
-- **No sorting by world or by campaign yet.** It waits on a character's version per campaign. See [[Coming next]].
+- **No sorting by world or by campaign yet.** A character's [[Campaign versions]] say where they belong; the tiles do not use that yet. See [[Coming next]].
 - **A picture whose file has gone missing shows as an empty box,** not the character's letter.
 - **No small copies of pictures.** A tile shows the full portrait, shrunk by the browser. It was quick in tests with 428 characters; it has not been tried on a real phone.
 
 ## Where it lives
 
-`src/characterListScreens.js` (the front screen's markup), `src/characterListPage.js` (hiding the tiles the find box leaves out), `character-list.css` (its sheet), `src/characterScreens.js` (a character's page, the stat list, the import), `src/personalityScreens.js` (the Personality tab), `src/memoryScreens.js` and `src/memoryActions.js` (the Memory tab), `src/workshop.js` (what the buttons do), `src/library.js`, `src/stats.js`, `src/voices.js`, `src/personality.js` (the data), `src/images.js` (shrinking a picture), `src/store.js` (the file).
+`src/characterListScreens.js` (the front screen's markup), `src/characterListPage.js` (hiding the tiles the find box leaves out), `character-list.css` (its sheet), `src/characterScreens.js` (a character's page, the stat list, the import), `src/personalityScreens.js` (the Personality tab), `src/versionScreens.js` (the strip of versions), `src/memoryScreens.js` and `src/memoryActions.js` (the Memory tab), `src/workshop.js` (what the buttons do), `src/library.js`, `src/stats.js`, `src/voices.js`, `src/personality.js` (the data), `src/images.js` (shrinking a picture), `src/store.js` (the file).
 
 ## Related
 
 - [[Personality tab]]
+- [[Campaign versions]]
 - [[Memory tab]]
 - [[Import from DES]]
 - [[Character library]]

@@ -120,6 +120,18 @@ See [[Personality tab]] and [[Who is in the scene]].
 - **A character keeps at most 40 quotes.**
 - **The Identity tab's "How they speak" box is gone.** Its lines became the character's first quotes.
 
+## Campaign versions
+
+See [[Campaign versions]].
+
+- **Mood pictures are a version's own.** DES shared them between a character's versions. Asked on 12 Dec 2026, not answered.
+- **Player characters can have versions too,** like NPCs.
+- **Personality and quotes are a version's own.**
+- **Name, also known as, pronouns, colours and stats are shared** by every version of a character.
+- **A version is a whole copy.** A later change to Base does not reach it.
+- **The import from DES asks which campaign here each DES campaign is,** and suggests one only when the names match.
+- **A character keeps at most 40 versions.**
+
 ## Dice
 
 See [[Dice]] and [[How a roll is kept]].
@@ -167,7 +179,8 @@ See [[Canon memory]], [[Memory panel]] and [[Memory tab]].
 - **One call does everything, on the same connection and model as your replies.** A second pass, or a cheaper model for memory, can be added.
 - **The list to look over is a panel inside the chapter,** opened with a quill at its top. It keeps the last eight updates.
 - **The narrator is told the past of the characters you play, never how they feel about anyone.**
-- **Text brought over from DES stands in for how two characters stand,** until memory or you write it.
+- **Text brought over from DES stands in for how two characters stand,** until memory or you write it. In a campaign that has its own version of the character, that version's text from DES is used first.
+- **The Memory tab shows every campaign's block** whichever campaign version is lit above it. It could narrow to the lit campaign instead.
 - **How much is told:** about 1,400 characters for a character in the scene and 700 for a player character's past, the newest first.
 - **When memory is over its share of the prompt, relationships are kept longest.** The past of the characters in the scene goes first, then the past of the characters you play. See [[Space limits]].
 - **Deleting a character deletes their memory. Deleting a story leaves its Canon lorebook** in the Lorebooks tab.

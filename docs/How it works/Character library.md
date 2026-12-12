@@ -28,6 +28,9 @@ The data behind the [[Workshop]]: every character, in one file.
 | stats | Their sheet. See [[Stats]]. |
 | lorebooks | Their own books. See [[Lorebook layers]]. |
 | imported | What came with a character brought over from DES, kept as it was. |
+| versions | Their versions for campaigns, one for a campaign at most. Each names its campaign and world, and has its own description, personality, quotes, appearance, portrait, mood pictures and voice. See [[Campaign versions]]. |
+
+The fields above are the character's **Base**. Everything not listed under `versions` (name, kind, aliases, pronouns, colours, stats, lorebooks) is the same in every version.
 
 The library also holds the **stat list**, once, for every character.
 
@@ -42,7 +45,8 @@ The library also holds the **stat list**, once, for every character.
 - **Pictures are files of their own**, named by the character's id and a version number. Only files that belong to that character are accepted.
 - **Moods** start from the 28 labels SillyTavern's expression pictures use, and a character can have others. A mood's label is stored in a plain form: "Smug Grin" becomes `smug_grin`.
 - **`imported`** holds what DES had that DWE has no home for yet: the relationship text (and the relationship with each player character), and the name of the lorebook DES linked. It also holds the key that lets a second import recognise the character, and whether pictures are still waiting to be copied. See [[Import from DES]].
-- Deleting a character removes their picture files as well, and their memory.
+- **A campaign's view.** Anything that needs a character as one campaign has them asks for that view: the campaign's version laid over the shared fields, or Base when there is none. The stored library is never changed to show a version, and a view cannot be saved. See [[Campaign versions]].
+- Deleting a character removes their picture files as well, every version's, and their memory.
 - **What a character remembers is not on their record.** It is a file of its own beside the library, so the library stays small and memory never writes it. See [[Canon memory]] and [[Memory tab]].
 
 ## Rules to keep
@@ -54,15 +58,15 @@ The library also holds the **stat list**, once, for every character.
 
 - A player character's name, pronouns and description reach the narrator, and any character's personality and quotes do while they are in the scene. An NPC's description, and anyone's appearance, are stored and not yet used.
 - The relationship text under `imported` is only a stand-in now. Relationships are kept by memory and edited on the [[Memory tab]].
-- A character has one version for everything. A version for each campaign, as DES had, was asked for on 12 Dec 2026 and is being built. See [[Coming next]].
 
 ## Where it lives
 
-`src/library.js`. Saved by `src/store.js` (`makeLibraryStore`). Tests: `test/library.test.mjs`, `test/workshop.test.mjs`.
+`src/library.js`, and `src/versions.js` for a campaign's view. Saved by `src/store.js` (`makeLibraryStore`). Tests: `test/library.test.mjs`, `test/workshop.test.mjs`, `test/versions.test.mjs`.
 
 ## Related
 
 - [[Workshop]]
+- [[Campaign versions]]
 - [[Saved files]]
 - [[Who is in the scene]]
 - [[Personality tab]]

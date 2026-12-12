@@ -11,6 +11,7 @@ import { makeCampaignActions } from './campaignActions.js';
 import { makeChapterListActions } from './chapterListActions.js';
 import { makeAdoptActions } from './adoptActions.js';
 import { makeMemoryActions } from './memoryActions.js';
+import { makeVersionActions } from './versionActions.js';
 import { makePromptViewActions } from './promptViewActions.js';
 import { makeWorldFileActions } from './worldFileActions.js';
 import { renderScreen } from './screens.js';
@@ -81,7 +82,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             return;
         }
         if (chapter) chapter.unmount();
-        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), memory: memo.state(), quests: quests ? quests.view() : null, prompt: promptView.view(), worldFile: files.view(), roster: workshop.roster(), focus, now: now() });
+        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), versions: versions.view(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), memory: memo.state(), quests: quests ? quests.view() : null, prompt: promptView.view(), worldFile: files.view(), roster: workshop.roster(), focus, now: now() });
         if (worlds.draw(el, route.level === 'worlds' ? { list: store.list(), ui, now: now(), html } : null)) return;    // the Worlds screen keeps its row of spheres between draws
         const scroll = el.scrollTop;
         const panels = keepScroll(el);    // panels that scroll on their own (the Lorebooks tab) stay where they were
@@ -128,6 +129,9 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             workshop.entered(route);
             draw();
             workshop.arrived(route);
+            const fresh = await versions.entered(next);    // the campaigns a version can be for, once the worlds are read
+            if (mine !== trip) return;
+            if (fresh && route.level !== 'characters') { workshop.entered(route); draw(); }    // the list of tiles shows none of it, and is not drawn a second time
             return;
         }
         if (!world || world.id !== route.worldId) {
@@ -193,7 +197,17 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         change,
         go: (next) => go(next),
         route: () => route,
-    }, { characters, readPicture: readPortrait, des, gone: (id) => { if (memories) memories.remove(id).catch(err => log.warn('[Dooms World Engine] a deleted character\'s memory was not removed', err)); }, now, log });
+    }, { characters, readPicture: readPortrait, des, campaigns: { known: () => versions.view().places, read: () => versions.places() }, gone: (id) => { if (memories) memories.remove(id).catch(err => log.warn('[Dooms World Engine] a deleted character\'s memory was not removed', err)); }, now, log });
+
+    const versions = makeVersionActions({
+        library: () => library,
+        setLibrary(next) { library = next; },
+        setUi(patch) { ui = { ...ui, ...patch }; draw(); },
+        showUi(patch) { ui = { ...BLANK_UI, ...patch }; draw(); },
+        change,
+        go: (next) => go(next),
+        route: () => route,
+    }, { store, characters, now, log });
 
     const lore = makeLorebookActions({
         root,
@@ -520,7 +534,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
             case 'start-open': openStart(); break;
             case 'chapter-enter': enterChapter(id); break;
-            default: if (!promptView.click(btn.dataset.action) && !(quests && quests.click(btn.dataset.action, btn)) && !adopt.click(btn.dataset.action) && !files.click(btn.dataset.action, btn) && !campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw, btn)) && !workshop.click(btn.dataset.action, btn) && !memo.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
+            default: if (!promptView.click(btn.dataset.action) && !(quests && quests.click(btn.dataset.action, btn)) && !adopt.click(btn.dataset.action) && !files.click(btn.dataset.action, btn) && !campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw, btn)) && !versions.click(btn.dataset.action, btn) && !workshop.click(btn.dataset.action, btn) && !memo.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
         }
     }
 
@@ -536,6 +550,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (files.submit(form.dataset.action, form)) return;
         if (campaigns.submit(form.dataset.action, form)) return;
         if (chapterList.submit(form.dataset.action, form)) return;
+        if (versions.submit(form.dataset.action, form)) return;
         if (workshop.submit(form.dataset.action, form)) return;
         if (memo.submit(form.dataset.action, form)) return;
         if (lore.submit(form.dataset.action, form)) return;

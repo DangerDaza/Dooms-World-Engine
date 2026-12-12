@@ -19,6 +19,14 @@ export const MAX_APPEARANCE = 2000;
 export const MAX_ALIASES = 12;
 
 /**
+ * What a campaign's version of a character has a copy of its own of
+ * (src/versions.js). Every other field is the same in every version. A
+ * field named here is per version; one left out is shared.
+ */
+export const VERSIONED = Object.freeze(['portrait', 'expressions', 'description', 'appearance', 'personality', 'quotes', 'voice']);
+export const MAX_VERSIONS = 40;
+
+/**
  * The moods a character can have a picture for, to start with: the
  * emotion labels SillyTavern's expression classifier uses, so pictures
  * made for it fit. A character can have others too.
@@ -35,6 +43,8 @@ const text = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().
 const longText = (v, max) => (typeof v === 'string' ? v.replace(/\r\n/g, '\n').trim().slice(0, max) : '');
 const time = (v) => (Number.isFinite(v) && v > 0 ? v : 0);
 const ID = /^char_[a-z0-9]{4,32}$/;
+const CAMPAIGN = /^c_[a-z0-9]{4,32}$/;
+const WORLD = /^w_[a-z0-9]{4,32}$/;
 const COLOR = /^#[0-9a-f]{6}$/i;
 const PORTRAIT = /^dwe-portrait-char_[a-z0-9]{4,32}-\d+\.(png|jpe?g|webp|gif)$/i;
 const LABEL = /^[a-z0-9_-]{1,32}$/;
@@ -81,6 +91,18 @@ function normalizeExpressions(raw, id) {
     return out;
 }
 
+/** The relationship text DES kept for each of the player's characters: [{ player, relationship, description }]. */
+function normalizeSides(raw) {
+    const sides = [];
+    for (const w of Array.isArray(raw) ? raw : []) {
+        if (!isObj(w)) continue;
+        const side = { player: text(w.player, 80), relationship: text(w.relationship, 200), description: longText(w.description, MAX_DESCRIPTION) };
+        if (side.player && (side.relationship || side.description)) sides.push(side);
+        if (sides.length >= 12) break;
+    }
+    return sides;
+}
+
 /**
  * What came with a character brought over from another app, kept as it
  * was until Dooms World Engine has its own home for it (relationships,
@@ -91,23 +113,57 @@ function normalizeImported(raw) {
     if (!isObj(raw) || raw.from !== 'des') return null;
     const key = typeof raw.key === 'string' ? raw.key.trim().slice(0, 140) : '';
     if (!key) return null;
-    const sides = [];
-    for (const w of Array.isArray(raw.with) ? raw.with : []) {
-        if (!isObj(w)) continue;
-        const side = { player: text(w.player, 80), relationship: text(w.relationship, 200), description: longText(w.description, MAX_DESCRIPTION) };
-        if (side.player && (side.relationship || side.description)) sides.push(side);
-        if (sides.length >= 12) break;
-    }
     return {
         from: 'des',
         key,
         name: text(raw.name, 80),
         lorebook: text(raw.lorebook, 120),
         relationship: text(raw.relationship, 200),
-        with: sides,
+        with: normalizeSides(raw.with),
         pending: raw.pending === true,
         at: time(raw.at),
     };
+}
+
+/**
+ * The same for one campaign's version brought over from DES: which DES
+ * campaign it was the version for (`campaign`, DES's own id for it, and
+ * its `name` there), and the relationship text that version carried.
+ */
+function normalizeVersionImported(raw) {
+    if (!isObj(raw) || raw.from !== 'des') return null;
+    const campaign = typeof raw.campaign === 'string' ? raw.campaign.trim().slice(0, 140) : '';
+    if (!campaign) return null;
+    return {
+        from: 'des',
+        campaign,
+        name: text(raw.name, 80),
+        relationship: text(raw.relationship, 200),
+        with: normalizeSides(raw.with),
+        pending: raw.pending === true,
+        at: time(raw.at),
+    };
+}
+
+/**
+ * A character's versions for campaigns: at most one for a campaign, each
+ * with its own copy of the VERSIONED fields, read the way the character's
+ * own are. `world` is the world that campaign is in.
+ */
+function normalizeVersions(raw, id) {
+    const out = [];
+    const seen = new Set();
+    for (const v of Array.isArray(raw) ? raw : []) {
+        if (!isObj(v) || !CAMPAIGN.test(v.campaign) || seen.has(v.campaign)) continue;
+        const read = normalizeCharacter({ ...v, id, versions: null });
+        if (!read) continue;
+        seen.add(v.campaign);
+        const version = { campaign: v.campaign, world: WORLD.test(v.world) ? v.world : '' };
+        for (const field of VERSIONED) version[field] = read[field];
+        out.push({ ...version, imported: normalizeVersionImported(v.imported), createdAt: time(v.createdAt), updatedAt: time(v.updatedAt) });
+        if (out.length >= MAX_VERSIONS) break;
+    }
+    return out;
 }
 
 export function newCharacterId(random = Math.random) {
@@ -136,6 +192,7 @@ export function normalizeCharacter(raw) {
         stats: normalizeSheet(raw.stats),
         lorebooks: bookIds(raw.lorebooks),    // their own books, used in any chapter they play in
         imported: normalizeImported(raw.imported),
+        versions: normalizeVersions(raw.versions, raw.id),    // one campaign's own take on them, each (src/versions.js)
         createdAt: time(raw.createdAt),
         updatedAt: time(raw.updatedAt),
     };
@@ -213,5 +270,8 @@ export function expressionLabelsOf(character) {
     return [...EXPRESSION_LABELS, ...extra];
 }
 
-/** Every file a character owns (portrait and mood pictures), for cleaning up after a delete. */
-export const filesOf = (character) => [character.portrait, ...Object.values(character.expressions)].filter(Boolean);
+/** Every file a character owns (the portrait and mood pictures of every version), each once, for cleaning up after a delete. */
+export function filesOf(character) {
+    const files = [character, ...(character.versions || [])].flatMap(v => [v.portrait, ...Object.values(v.expressions || {})]);
+    return [...new Set(files.filter(Boolean))];
+}

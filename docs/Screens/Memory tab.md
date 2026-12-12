@@ -28,7 +28,7 @@ Everything on the tab is told to the narrator whenever the character is in the s
 
 **A relationship has two sides.** This tab shows this character's side. The other character's view is on their own tab.
 
-**Text from DES.** A character brought over with [[Import from DES]] may have relationship text from there. It is shown, marked "Brought over from DES", and used until memory or you write how they stand now.
+**Text from DES.** A character brought over with [[Import from DES]] may have relationship text from there. It is shown, marked "Brought over from DES", and used until memory or you write how they stand now. DES kept that text for each campaign's version of a character too. In a campaign's block, the text of that campaign's version is used first, and the character's own only where the version says nothing.
 
 ## Why it's there
 
@@ -50,6 +50,7 @@ It is also the first editor relationships have had in DWE.
 - Every change is saved at once. There is no Save button for the tab as a whole.
 - While the tab is open and nothing on it is being edited, it picks up what a memory update writes meanwhile.
 - Deleting a character deletes their memory with them.
+- Memory belongs to the character, not to one version of them. The strip of [[Campaign versions]] above the tabs changes nothing here: the tab shows every campaign's block whichever version is lit.
 
 ## Rules to keep
 
@@ -70,7 +71,7 @@ It is also the first editor relationships have had in DWE.
 - A block for a campaign that has since been deleted stays, under the name it had.
 - What a character remembers of someone who was deleted from the Workshop stays, under "Someone no longer in the Workshop", until you delete it here. It is never told to the narrator.
 - A block cannot be moved or copied to another campaign.
-- A character's version per campaign is not on main yet, so the tab does not follow the version picked.
+- The tab does not narrow to the campaign whose version is lit in the strip above. It always shows every campaign's block.
 - The characters you play have a tab too. Their past is told to the narrator; their side of a relationship is kept and shown, and never told.
 
 ## Where it lives
@@ -81,6 +82,7 @@ It is also the first editor relationships have had in DWE.
 
 - [[Canon memory]]
 - [[Memory panel]]
+- [[Campaign versions]]
 - [[Workshop]]
 - [[Character library]]
 - [[Personality tab]]

@@ -126,6 +126,7 @@ export function makeLibraryStore(disk) {
             return cached;
         },
         async save(library) {
+            if (library && library.view) throw new Error('A campaign\'s view of the library is for reading; save the library itself');    // src/versions.js libraryIn
             const clean = normalizeLibrary(library);
             await disk.write(LIBRARY_FILE, JSON.stringify(clean, null, 2));
             cached = clean;
