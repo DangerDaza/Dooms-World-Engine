@@ -1,0 +1,88 @@
+/* Quests (src/questScreens.js): a story's quests on its screen, the same
+   list in the chapter view's drawer, the Quests button in a chapter's
+   header, what the narrator pointed out above the message box, and the
+   line a quest note leaves in a reply. Loaded from the top of style.css, before that sheet's own rules, so
+   a rule here that must beat one of those names two classes. Every class
+   starts with dwe-quest. No colour is named here: each one is a --dwe-…
+   variable from theme.css.
+
+       .dwe-quest  +  .dwe-quest-main | .dwe-quest-over | .dwe-quest-editing
+           .dwe-quest-text      a tag, the title, what is known, where it came from
+           .dwe-quest-tools     Complete, Cut to it, Edit, More
+           .dwe-quest-extra     what More holds, or the question before a delete
+           .dwe-quest-form      adding, changing, or when a cut begins */
+
+.dwe-quest-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dwe-quest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; padding: 12px 10px 12px 16px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-quest.dwe-quest-main { border-color: var(--dwe-accent); background: linear-gradient(var(--dwe-accent-soft), var(--dwe-accent-soft)), var(--dwe-surface); }
+.dwe-quest-text { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.dwe-quest-title { font-size: 1.06em; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.dwe-quest .dwe-quest-details { margin: 0; max-width: 70ch; font-size: 0.95em; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-line; }
+.dwe-quest-tag { display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid var(--dwe-line-strong); border-radius: 999px; color: var(--dwe-muted); font-size: 0.72em; font-weight: 600; letter-spacing: 0.05em; line-height: 1.3; text-transform: uppercase; white-space: nowrap; }
+.dwe-quest-tag-main { border-color: var(--dwe-accent); color: var(--dwe-accent); }
+.dwe-quest-tag-done { border-color: var(--dwe-good); color: var(--dwe-good); }
+.dwe-quest-over .dwe-quest-title { color: var(--dwe-muted); }
+.dwe-quest-over .dwe-quest-details { color: var(--dwe-muted); }
+
+/* A quest's buttons: quiet until wanted, all of them in plain sight */
+.dwe-quest-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; margin-left: auto; }
+.dwe-quest-tools .dwe-btn:not(.dwe-btn-danger) { min-height: 34px; padding: 4px 10px; background: none; border-color: transparent; color: var(--dwe-muted); }
+.dwe-quest-tools .dwe-btn:not(.dwe-btn-danger):hover, .dwe-quest-tools .dwe-btn:not(.dwe-btn-danger):focus-visible { background: var(--dwe-pressed); color: var(--dwe-text); }
+.dwe-quest-tools .dwe-btn.dwe-quest-done { border-color: var(--dwe-line-strong); color: var(--dwe-text); }
+.dwe-quest-tools .dwe-btn.dwe-quest-done:hover, .dwe-quest-tools .dwe-btn.dwe-quest-done:focus-visible { border-color: var(--dwe-good); color: var(--dwe-good); }
+.dwe-quest-tools .dwe-btn.dwe-quest-more[aria-expanded="true"] { background: var(--dwe-raised); color: var(--dwe-text); }
+.dwe-quest-extra { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--dwe-line); }
+.dwe-quest-extra .dwe-confirm { flex: 1 1 240px; }
+
+/* Adding a quest, changing one, and saying when a cut begins */
+.dwe-quest.dwe-quest-editing { display: block; padding: 14px 16px; }
+.dwe-quest.dwe-quest-new { margin-top: 10px; }
+.dwe-quest-form.dwe-add-form { flex: 1 0 100%; display: grid; gap: 10px; margin: 0; }
+.dwe-quest-form.dwe-quest-cutform { padding-top: 10px; border-top: 1px solid var(--dwe-line); }
+.dwe-quest-form .dwe-quest-ask { margin: 0; color: var(--dwe-muted); line-height: 1.45; }
+.dwe-quest-form .dwe-textarea { field-sizing: content; max-height: 40dvh; }
+
+/* No quests yet, the ended ones folded away, and the narrator's switch */
+.dwe-quests .dwe-quest-none, .dwe-quest-drawer .dwe-quest-none { padding: 4px 0 2px; }
+.dwe-quest-fold { display: flex; align-items: center; gap: 10px; width: 100%; margin: 14px 0 0; padding: 8px 4px; background: none; border: 0; border-radius: var(--dwe-radius-small); color: var(--dwe-muted); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.dwe-quest-fold:hover, .dwe-quest-fold:focus-visible { color: var(--dwe-text); }
+.dwe-quest-fold-mark { flex: none; width: 8px; height: 8px; margin: 0 2px 2px 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); }
+.dwe-quest-fold[aria-expanded="true"] .dwe-quest-fold-mark { margin-bottom: 5px; transform: rotate(45deg); }
+.dwe-quest-list.dwe-quest-list-over { margin-top: 6px; }
+.dwe-quest-narrator.dwe-check { display: flex; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--dwe-line); }
+.dwe-quest-narrator > span { display: grid; gap: 2px; }
+
+/* What the narrator pointed out, each with its two answers; and the cut that is on */
+.dwe-quest-offers { display: grid; gap: 6px; margin-bottom: 10px; }
+.dwe-quest-offer, .dwe-quest-cutting { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 10px 8px 14px; border: 1px solid var(--dwe-accent); border-radius: var(--dwe-radius-small); background: linear-gradient(var(--dwe-accent-soft), var(--dwe-accent-soft)), var(--dwe-surface); }
+.dwe-quest-offer-text, .dwe-quest-cutting > span { flex: 1 1 200px; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.dwe-quest-offer-text strong { margin-right: 4px; color: var(--dwe-accent); font-weight: 650; }
+.dwe-quest-offer-tools { display: flex; gap: 6px; margin-left: auto; }
+.dwe-quest-offer .dwe-btn, .dwe-quest-cutting .dwe-btn { min-height: 34px; padding: 4px 12px; }
+.dwe-quest-cutting { margin-bottom: 10px; }
+
+/* ── In the chapter view ──────────────────────────────────────────────── */
+
+/* The Quests button in the header (its shape and the number on its corner are chapter.css's): ringed while the narrator has pointed something out */
+.dwe-ch-tool.dwe-quest-button-new { border-color: var(--dwe-accent); color: var(--dwe-accent); }
+
+/* What the narrator pointed out, over the message box, so it is seen with the drawer shut */
+.dwe-quest-bar { flex: none; display: grid; gap: 6px; width: 100%; max-width: 844px; margin: 0 auto; padding: 8px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
+.dwe-quest-bar-more { justify-self: start; padding: 2px 4px; background: none; border: 0; color: var(--dwe-accent); font: inherit; font-size: 0.9em; text-decoration: underline; cursor: pointer; }
+
+/* The quests in the drawer the chapter's tools share: the same list, set out for a narrow column */
+.dwe-quest-drawer .dwe-quest { padding-left: 14px; background: var(--dwe-raised); }
+.dwe-quest-drawer .dwe-quest.dwe-quest-main { background: linear-gradient(var(--dwe-accent-soft), var(--dwe-accent-soft)), var(--dwe-raised); }
+.dwe-quest-drawer .dwe-quest-text { flex-basis: 100%; }
+.dwe-quest-drawer .dwe-quest-tools { justify-content: flex-start; margin-left: -8px; }
+.dwe-quest-drawer .dwe-quest-tools .dwe-btn:not(.dwe-btn-danger):hover, .dwe-quest-drawer .dwe-quest-tools .dwe-btn:not(.dwe-btn-danger):focus-visible { background: var(--dwe-pressed); }
+
+/* A reply's quest note, where its tag stood in the message (the row itself is chapter.css's dwe-tagnote) */
+.dwe-quest-note { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.dwe-quest-note-one b { color: var(--dwe-text); font-weight: 600; }
+
+@media (max-width: 700px) {
+    .dwe-quests .dwe-quest { padding-left: 14px; }
+    .dwe-quests .dwe-quest-text { flex-basis: 100%; }
+    .dwe-quests .dwe-quest-tools { justify-content: flex-start; margin-left: -8px; }
+}
