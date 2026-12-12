@@ -81,6 +81,9 @@ See [[Cast Chat]] and [[Speaker marks]].
 
 - **Whether the tab should be renamed from "Characters" to "Workshop".** Asked, not answered. See [[Workshop]].
 - **That "the new workshop" means the Characters tab.** That was a reading of what Dazia said by voice.
+- **How the picture tiles look:** upright tiles with a thin line in the character's colour under the picture, player characters first, and a wider screen on a desk.
+- **The find box,** which was not asked for, and **"with a picture" as a choice of who is shown,** not as an order.
+- **The buttons at the top of the tiles,** with Stat list and Import from DES as quiet words.
 
 ## Personalities
 
