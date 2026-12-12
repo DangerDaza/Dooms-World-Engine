@@ -33,7 +33,8 @@ See [[Worlds model]] and [[Chapter list]].
 | --- | --- |
 | Description | 8,000 characters |
 | Appearance | 2,000 characters |
-| How they speak | 3,000 characters |
+| Personality | 1,500 characters |
+| Quotes | 40, each up to 600 characters |
 | Other names | 12 |
 | Mood pictures | 60, from a list of 28 named moods plus your own |
 | A portrait's longer side | 1,024 pixels (a bigger picture is made smaller) |
@@ -41,6 +42,17 @@ See [[Worlds model]] and [[Chapter list]].
 | Stock voices to pick from | 30 |
 
 See [[Character library]] and [[Voices]].
+
+## What the narrator is told about the cast
+
+| What | Number |
+| --- | --- |
+| Quotes sent for one character with each reply | 5 to start with; 1 to 12 in Settings |
+| Characters who get a note in one reply | 8, the most recently named first |
+| Messages read back for who is in the scene | 6 |
+| Where the note sits | Inside the chat, 4 messages from the end |
+
+See [[Who is in the scene]].
 
 ## Stats
 

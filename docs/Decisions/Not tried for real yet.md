@@ -40,6 +40,10 @@ This page is the list of what has only been tried in the workshop. When somethin
 - The iPhone keyboard: whether the message box stays above it and the chat stays in place.
 - A real model's stream, at its real pace, with its real habits about the [[Speaker marks]].
 
+**[[Personality tab]]**
+
+- Whether a real model keeps a character in voice with five quotes placed four messages from the end. Those numbers are first guesses.
+
 **[[Replies when the phone locks]]**
 
 - A real phone locking its screen in the middle of a reply, on iOS Safari and on Android Chrome.

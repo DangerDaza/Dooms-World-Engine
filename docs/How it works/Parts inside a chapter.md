@@ -24,7 +24,7 @@ A part that plays inside a chapter needs three things. Each now has one agreed p
 
 A tag is read in the narrator's replies. A part can ask for its tag to be read in your own messages too.
 
-**2. What the part knows about the chapter in play.** A part can add what it knows (what you carry, which quests are open) to the chapter in play, so its piece of the prompt can be built from it. When its data changes between two replies, it asks for the prompts to be written again.
+**2. What the part knows about the chapter in play.** A part can add what it knows (what you carry, which quests are open) to the chapter in play, so its piece of the prompt can be built from it. What it adds is fetched each time the prompts are written, after DWE knows [[Who is in the scene]], and is waited for. When its data changes between two replies, it asks for the prompts to be written again.
 
 **3. A place in the chapter view (a "tool").** A part can put a button in the chapter's header and open a panel. There is **one drawer** for every tool, so two panels never fight for the screen: opening one closes the other. The drawer sits beside the chat on a wide screen, over its edge on a narrow one, and takes the whole screen on a phone.
 
@@ -67,3 +67,4 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 - [[Speaker marks]]
 - [[Prompt registry]]
 - [[Playing a chapter]]
+- [[Who is in the scene]]

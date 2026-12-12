@@ -17,7 +17,7 @@ From the Workshop's list, **Import from DES** opens a screen that says how many 
 
 **What comes across:**
 
-- Name, aliases, pronouns, description, example lines, appearance, dialogue and fill colours.
+- Name, aliases, pronouns, description, appearance, dialogue and fill colours. Example lines become quotes on the [[Personality tab]], one to a line.
 - The portrait and every mood picture, copied into DWE's own files.
 - The voice and its delivery note, and stats with their skills.
 - Relationships and the lorebook link, kept as they were until their new homes are built.

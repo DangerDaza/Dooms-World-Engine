@@ -77,3 +77,4 @@ Reading a message is done in two steps, by two small modules:
 - [[Cast Chat]]
 - [[Prompt registry]]
 - [[Parts inside a chapter]]
+- [[Who is in the scene]]

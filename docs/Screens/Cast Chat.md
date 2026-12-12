@@ -88,3 +88,4 @@ This is the one exception to "fresh code only" (see [[Ground rules]]). What came
 - [[Chapter view]]
 - [[Speaker marks]]
 - [[Workshop]]
+- [[Who is in the scene]]

@@ -3,6 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: step 2a
+changed: PR 15
 updated: 2026-12-12
 ---
 # Character library
@@ -16,7 +17,8 @@ The data behind the [[Workshop]]: every character, in one file.
 | kind | player character or NPC |
 | name, aliases, pronouns | Who they are called. Up to 12 aliases. |
 | description | Who they are. For a player character, the AI is told this. |
-| dialogue | A few example lines of how they speak. |
+| personality | How they are, in short. Told to the narrator while they are in the scene. See [[Personality tab]]. |
+| quotes | Things they would say, up to 40. An older file's example lines (`dialogue`) are read as these. |
 | appearance | How they look, for pictures of them. |
 | color | Their dialogue colour in [[Cast Chat]]. |
 | bubble | Whether their lines are filled, and with which fill and ink colour. (The old word is still the field's name. See [[Glossary]].) |
@@ -49,7 +51,7 @@ The library also holds the **stat list**, once, for every character.
 
 ## Known gaps
 
-- Only player characters' name, pronouns and description reach the narrator. NPC sheets, example lines and appearance are stored and not yet used.
+- A player character's name, pronouns and description reach the narrator, and any character's personality and quotes do while they are in the scene. An NPC's description, and anyone's appearance, are stored and not yet used.
 - Relationships have no editor and no effect yet.
 - A character has one version for everything. A version for each campaign, as DES had, was asked for on 12 Dec 2026 and is being built. See [[Coming next]].
 
@@ -61,3 +63,5 @@ The library also holds the **stat list**, once, for every character.
 
 - [[Workshop]]
 - [[Saved files]]
+- [[Who is in the scene]]
+- [[Personality tab]]

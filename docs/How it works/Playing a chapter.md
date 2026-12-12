@@ -33,7 +33,7 @@ sequenceDiagram
 - If it is an open chapter: DWE loads the world and the players, writes its prompts, sets your name to the players' names, and shows the **Chapter** button on SillyTavern's own screen.
 - If it is anything else (an ordinary chat, or a finished chapter): DWE clears its prompts, puts your own name back, and hides the button.
 
-**Before every reply**, DWE reads the chapter again and rewrites its prompts. So an edit to a world's, campaign's or story's description applies from the very next reply.
+**Before every reply**, DWE reads the chapter again and rewrites its prompts. So an edit to a world's, campaign's or story's description applies from the very next reply. For a new message it does this twice: when SillyTavern starts on the reply, and again once your message is in the chat. While it reads the chapter it also works out [[Who is in the scene]].
 
 **While you play**, DWE notes when the chapter was last played, at most once every two minutes.
 
@@ -78,3 +78,4 @@ It is also what guarantees an ordinary SillyTavern chat is left alone: when the 
 - [[Prompt registry]]
 - [[How lore reaches a reply]]
 - [[Parts inside a chapter]]
+- [[Who is in the scene]]

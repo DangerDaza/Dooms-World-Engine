@@ -70,6 +70,16 @@ See [[Cast Chat]] and [[Speaker marks]].
 - **Whether the tab should be renamed from "Characters" to "Workshop".** Asked, not answered. See [[Workshop]].
 - **That "the new workshop" means the Characters tab.** That was a reading of what Dazia said by voice.
 
+## Personalities
+
+See [[Personality tab]] and [[Who is in the scene]].
+
+- **Five quotes go out at a time,** and a character with more takes turns through them.
+- **The note sits four messages from the end of the chat.**
+- **Six messages are read back for who is in the scene, and at most eight characters get a note.**
+- **A character keeps at most 40 quotes.**
+- **The Identity tab's "How they speak" box is gone.** Its lines became the character's first quotes.
+
 ## Lorebooks
 
 See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].

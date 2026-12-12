@@ -51,6 +51,7 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 | Relationships | To be overhauled. The old text is kept on imported characters. |
 | The scene opening generator | Planned. |
 | Reading aloud | Voices are stored. Nothing reads yet. |
+| Example lines on a character | Now quotes on the [[Personality tab]], and sent to the narrator. On main. |
 | The map, places and clocks of a world | No home in DWE yet. |
 | World news, hooks, the canon ledger, continuity | No home in DWE yet. |
 

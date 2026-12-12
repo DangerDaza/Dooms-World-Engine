@@ -6,6 +6,7 @@ since: step 2a
 aliases:
   - Characters tab
   - Character Workshop
+changed: PR 15
 updated: 2026-12-12
 ---
 # Workshop
@@ -18,7 +19,7 @@ The **Characters** tab: every character, player or NPC, in one library that ever
 
 **The list.** Player characters first, then NPCs, each by name. Buttons: **New player character**, **New NPC**, **Stat list**, and **Import from DES**.
 
-**A character's page** has five tabs.
+**A character's page** has six tabs.
 
 **Identity:**
 
@@ -26,12 +27,13 @@ The **Characters** tab: every character, player or NPC, in one library that ever
 
 - Name, kind (player character or NPC), pronouns, and "also known as" (other names they go by, which Cast Chat also recognises).
 - **Description:** who they are. For a player character, the AI is told this.
-- **How they speak:** a few example lines.
 - **Appearance:** how they look, for pictures of them.
 - **Colours:** their dialogue colour, and whether their lines in [[Cast Chat]] are filled, with which fill and ink colour.
 - **Portrait:** pick a picture file. It is shrunk to at most 1,024 pixels on its long side.
 - **Delete character**, which asks first and removes their pictures too.
 - For a character brought over from DES, a section **Brought over from DES** shows the relationship text and lorebook link that came with them.
+
+**Personality:** a short description of how they are, and quotes, things they would say. The narrator is reminded of both while the character is in the scene. It has its own page: [[Personality tab]].
 
 **Expressions:** a picture for each mood. Cast Chat shows the picture that fits the mood of each line.
 
@@ -72,19 +74,20 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 
 ## Known gaps
 
-- **Only player characters are told to the narrator**, and only their name, pronouns and description. An NPC's sheet is not sent yet. A player character's lorebooks go with them into a chapter; an NPC's do not yet.
-- "How they speak" and "Appearance" are stored but not used by anything yet.
+- **An NPC's Identity description is not told to the narrator.** A player character's name, pronouns and description are. An NPC's personality and quotes are, while they are in the scene. A player character's lorebooks go with them into a chapter; an NPC's do not yet.
+- "Appearance" is stored but not used by anything yet.
 - Voices are stored, but nothing reads aloud yet.
 - Stats are stored, but nothing rolls yet.
 - Relationships: the text brought over from DES is kept and shown, but there is no editor. Relationships are to be fully overhauled. See [[Coming next]].
-- The list is plain rows. Picture tiles and sorting are being built, and so is a Personality tab. See [[Coming next]].
+- The list is plain rows. Picture tiles and sorting are being built. See [[Coming next]].
 
 ## Where it lives
 
-`src/characterScreens.js` (the markup), `src/workshop.js` (what the buttons do), `src/library.js`, `src/stats.js`, `src/voices.js` (the data), `src/images.js` (shrinking a picture), `src/store.js` (the file).
+`src/characterScreens.js` (the markup), `src/personalityScreens.js` (the Personality tab), `src/workshop.js` (what the buttons do), `src/library.js`, `src/stats.js`, `src/voices.js`, `src/personality.js` (the data), `src/images.js` (shrinking a picture), `src/store.js` (the file).
 
 ## Related
 
+- [[Personality tab]]
 - [[Import from DES]]
 - [[Character library]]
 - [[Cast Chat]]

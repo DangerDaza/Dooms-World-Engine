@@ -20,6 +20,7 @@ All under one name, `doomsWorldEngine`, in SillyTavern's extension settings. Sil
 | `look` | How Cast Chat lays out a message. | `rows` (the start) or `cards` | The chapter's ⋯ options | [[Cast Chat]] |
 | `accent` | The accent colour. | `gold` (the start), `crimson` or `violet` | Settings | [[Theme and accent]] |
 | `replies` | Two switches: `keep` (replies keep going when the page goes away) and `awake` (the screen stays on while a reply is written). | Both on at the start | Settings | [[Replies when the phone locks]], [[Screen awake]] |
+| `personality` | Whether personalities and quotes are sent (`on`), and how many quotes go out each time (`quotes`). | On, and 5, at the start. From 1 to 12. | Settings | [[Personality tab]] |
 | `dButton` | One switch: `hidden`. | Shown at the start | Settings | [[D button]] |
 | `nameBefore` | The name SillyTavern had for you before a chapter put the player's name in its place, so it can be put back. | A name, or empty | DWE itself, on entering and leaving a chapter | [[Playing a chapter]] |
 

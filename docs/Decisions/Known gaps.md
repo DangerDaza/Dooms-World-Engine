@@ -24,8 +24,10 @@ These are faults, not missing features.
 
 ## What the narrator is told
 
-- **Only player characters are told to the narrator,** and only their name, pronouns and description. An NPC's sheet is not sent. See [[Prompt registry]].
-- **"How they speak" and "Appearance" are stored and not used.** See [[Character library]].
+- **An NPC's Identity description is not told to the narrator.** A player character's name, pronouns and description are, and any character's personality and quotes are while they are in the scene. See [[Prompt registry]] and [[Personality tab]].
+- **"In the scene" means "named lately"** until the Cast View is built. Someone only talked about gets their note sent too. See [[Who is in the scene]].
+- **A name typed without its capital letter** in your own message does not bring that character into the scene.
+- **"Appearance" is stored and not used.** See [[Character library]].
 - **Stats are not told to the narrator, and nothing rolls.** See [[Stats]].
 - **Relationships have no editor and no effect.** The text brought over from DES is kept and shown. See [[Workshop]].
 - **An NPC's lorebook links are stored and not used.** Only the player characters' books go into a chapter, because chapters have no cast of NPCs yet. See [[Lorebook layers]].

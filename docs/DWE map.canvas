@@ -17,7 +17,7 @@
 			"x": 950,
 			"y": 840,
 			"width": 1170,
-			"height": 520,
+			"height": 670,
 			"color": "3"
 		},
 		{
@@ -287,8 +287,8 @@
 			"id": "parts-inside-a-chapter",
 			"type": "text",
 			"text": "**[[Parts inside a chapter]]**\nWhere items, dice, quests join.",
-			"x": 1400,
-			"y": 1050,
+			"x": 980,
+			"y": 1350,
 			"width": 270,
 			"height": 100
 		},
@@ -315,7 +315,7 @@
 			"type": "text",
 			"text": "**[[Replies when the phone locks]]**\nThe reply carries on.",
 			"x": 1400,
-			"y": 1200,
+			"y": 1350,
 			"width": 270,
 			"height": 100
 		},
@@ -379,6 +379,24 @@
 			"text": "**[[Coming next]]**\nNot on main yet.",
 			"x": 2300,
 			"y": 750,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "who-is-in-the-scene",
+			"type": "text",
+			"text": "**[[Who is in the scene]]**\nOne list, one note per character.",
+			"x": 1400,
+			"y": 1050,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "personality-tab",
+			"type": "text",
+			"text": "**[[Personality tab]]**\nHow a character is and talks.",
+			"x": 1400,
+			"y": 1200,
 			"width": 270,
 			"height": 100
 		}
@@ -569,14 +587,6 @@
 			"label": "opens the chat on"
 		},
 		{
-			"id": "parts-inside-a-chapter--prompt-registry",
-			"fromNode": "parts-inside-a-chapter",
-			"fromSide": "top",
-			"toNode": "prompt-registry",
-			"toSide": "bottom",
-			"label": "adds what it knows"
-		},
-		{
 			"id": "prompt-registry--sillytavern-bridge",
 			"fromNode": "prompt-registry",
 			"fromSide": "right",
@@ -621,8 +631,32 @@
 			"fromNode": "replies-when-the-phone-locks",
 			"fromSide": "right",
 			"toNode": "server-plugin",
-			"toSide": "left",
+			"toSide": "bottom",
 			"label": "needs"
+		},
+		{
+			"id": "who-is-in-the-scene--prompt-registry",
+			"fromNode": "who-is-in-the-scene",
+			"fromSide": "top",
+			"toNode": "prompt-registry",
+			"toSide": "bottom",
+			"label": "one note in"
+		},
+		{
+			"id": "personality-tab--who-is-in-the-scene",
+			"fromNode": "personality-tab",
+			"fromSide": "top",
+			"toNode": "who-is-in-the-scene",
+			"toSide": "bottom",
+			"label": "what is said of each"
+		},
+		{
+			"id": "parts-inside-a-chapter--speaker-marks",
+			"fromNode": "parts-inside-a-chapter",
+			"fromSide": "top",
+			"toNode": "speaker-marks",
+			"toSide": "bottom",
+			"label": "its tags are read with"
 		}
 	]
 }

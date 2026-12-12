@@ -47,17 +47,18 @@ What you see and press, in the order you meet them.
 | [[Finished chapters]] | A finished chapter opens to read, and nothing can change it. |
 | [[Make this chat a chapter]] | Copies the chat open in SillyTavern into a new chapter. |
 | [[Workshop]] | The Characters tab: every character, shared by every world. |
+| [[Personality tab]] | How a character is and how they talk, kept in front of the narrator. |
 | [[Import from DES]] | Copies Workshop characters over from DES, once. |
 | [[Lorebooks tab]] | Every lorebook on one screen, in three panels. |
 | [[Import from SillyTavern]] | Copies SillyTavern's lorebooks over. |
-| [[Settings]] | Accent colour, replies when the phone locks, screen awake, the D button. |
+| [[Settings]] | Accent colour, replies when the phone locks, screen awake, personalities, the D button. |
 
 ## How it works
 
 Under the hood, for when you want to know why something behaves the way it does.
 
 - Saving: [[Storage]], [[Ids, not names]], [[Worlds model]], [[Character library]], [[Stats]], [[Voices]], [[Lorebook library]]
-- Playing: [[Stage card]], [[Playing a chapter]], [[Prompt registry]], [[Speaker marks]], [[Lorebook layers]], [[How lore reaches a reply]], [[Parts inside a chapter]]
+- Playing: [[Stage card]], [[Playing a chapter]], [[Prompt registry]], [[Who is in the scene]], [[Speaker marks]], [[Lorebook layers]], [[How lore reaches a reply]], [[Parts inside a chapter]]
 - Inside SillyTavern: [[SillyTavern bridge]], [[Full-screen shell]], [[How screens are built]]
 - The phone: [[Replies when the phone locks]], [[Server plugin]], [[Server plugin setup]], [[Reply pickup]], [[Screen awake]]
 - The look: [[Theme and accent]], [[World spheres]], [[Campaign symbols]]

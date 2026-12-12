@@ -51,6 +51,8 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `src/chapters.js` | A chapter as a SillyTavern chat: its file's name and the line in its header that says which chapter it is. Plain. | [[Stage card]] |
 | `src/play.js` | Starting, entering, reading, finishing and making a chapter from a chat, and keeping SillyTavern set up while one is open. | [[Playing a chapter]] |
 | `src/prompts.js` | The one prompt registry. Every piece of text sent to the narrator is an entry here. Plain. | [[Prompt registry]] |
+| `src/scene.js` | Who is in the scene now: the Workshop characters named lately, never the chapter's own players. Plain. | [[Who is in the scene]] |
+| `src/castPrompt.js` | The note the narrator gets on each character in the scene, put together from parts. Plain. | [[Who is in the scene]] |
 | `src/adoptChat.js`, `src/adoptScreens.js`, `src/adoptActions.js` | Make this chat a chapter: what can be made one, the copy, the screen, and what it does. | [[Make this chat a chapter]] |
 
 ## The chapter view and Cast Chat
@@ -72,6 +74,8 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | File | What it holds | Page |
 | --- | --- | --- |
 | `src/library.js` | The character library: sheet, other names, colours, mood pictures, voice, stats. Plain. | [[Character library]] |
+| `src/personality.js` | A character's personality and quotes: how they are kept, which quotes go out this time, and the two choices in Settings. Plain. | [[Personality tab]] |
+| `src/personalityScreens.js` | The Personality tab's markup, and the Personalities section of Settings. Plain. | [[Personality tab]] |
 | `src/stats.js` | The stat list and a character's sheet of scores. Plain. | [[Stats]] |
 | `src/voices.js` | The list of voices and a character's voice. Plain. | [[Voices]] |
 | `src/characterScreens.js` | The Characters screens' markup: the list, a character's tabs, the stat list, the import. Plain. | [[Workshop]] |

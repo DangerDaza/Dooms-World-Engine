@@ -15,6 +15,7 @@ It is the successor to Doom's Enhancement Suite (DES), rebuilt from the ground u
 - **A structure for play.** [[World, Campaign, Story, Chapter]]: many worlds, each with many campaigns, each with stories that group chapters. A chapter is a chat.
 - **Three libraries.** Worlds, characters and lorebooks sit [[Three libraries side by side|side by side]]. Characters and lorebooks belong to no world, so every world can use them.
 - **Its own place to play.** A chapter is played in DWE's own [[Chapter view]], drawn as [[Cast Chat]]: each speaker's lines with their picture, name and colours, appearing live while the reply is written.
+- **Characters who stay themselves.** Each character's [[Personality tab|personality and quotes]] are kept in front of the narrator while that character is in the scene.
 - **Replies that survive a locked phone.** With a small server part installed, a reply [[Replies when the phone locks|carries on being written]] when the page goes away.
 - **A look of its own.** A dark theme that does not change with SillyTavern's, with an [[Theme and accent|accent colour]] you choose.
 - **A way in from anywhere.** The [[D button]] sits at the edge of the screen over SillyTavern and over DWE.
