@@ -6,7 +6,7 @@ since: step 2a
 aliases:
   - Characters tab
   - Character Workshop
-changed: PR 15
+changed: PR 17
 updated: 2026-12-12
 ---
 # Workshop
@@ -19,7 +19,9 @@ The **Characters** tab: every character, player or NPC, in one library that ever
 
 **The list.** Player characters first, then NPCs, each by name. Buttons: **New player character**, **New NPC**, **Stat list**, and **Import from DES**.
 
-**A character's page** has six tabs.
+**A character's page** has a strip of tiles at the top and six tabs under it.
+
+**The strip:** Base, and one tile for each campaign that has its own version of the character. Every tab shows and edits the version whose tile is lit. It has its own page: [[Campaign versions]].
 
 **Identity:**
 
@@ -62,7 +64,7 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 
 ## How it works
 
-- All characters are kept in one file. Pictures are separate files named by the character's id. See [[Character library]] and [[Saved files]].
+- All characters are kept in one file, each with their versions for campaigns. Pictures are separate files named by the character's id. See [[Character library]] and [[Saved files]].
 - A new picture gets a new file name and the old file is removed, so a browser never shows a stale one.
 - The stat list is kept with the library, so a character's sheet means the same thing in every world. Stats and skills have ids, so renaming one keeps everyone's scores. See [[Stats]].
 - Voices are the 30 stock voices of Google's Gemini text-to-speech, or a voice made elsewhere, kept by its id and label. See [[Voices]].
@@ -79,15 +81,16 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 - Voices are stored, but nothing reads aloud yet.
 - Stats are stored, but nothing rolls yet.
 - Relationships: the text brought over from DES is kept and shown, but there is no editor. Relationships are to be fully overhauled. See [[Coming next]].
-- The list is plain rows. Picture tiles and sorting are being built. See [[Coming next]].
+- The list is plain rows, and does not show which world or campaign a character belongs to. Picture tiles and sorting are being built. See [[Coming next]].
 
 ## Where it lives
 
-`src/characterScreens.js` (the markup), `src/personalityScreens.js` (the Personality tab), `src/workshop.js` (what the buttons do), `src/library.js`, `src/stats.js`, `src/voices.js`, `src/personality.js` (the data), `src/images.js` (shrinking a picture), `src/store.js` (the file).
+`src/characterScreens.js` (the markup), `src/personalityScreens.js` (the Personality tab), `src/versionScreens.js` (the strip of versions), `src/workshop.js` (what the buttons do), `src/library.js`, `src/stats.js`, `src/voices.js`, `src/personality.js` (the data), `src/images.js` (shrinking a picture), `src/store.js` (the file).
 
 ## Related
 
 - [[Personality tab]]
+- [[Campaign versions]]
 - [[Import from DES]]
 - [[Character library]]
 - [[Cast Chat]]

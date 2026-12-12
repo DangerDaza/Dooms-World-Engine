@@ -408,6 +408,15 @@
 			"y": 1200,
 			"width": 270,
 			"height": 100
+		},
+		{
+			"id": "campaign-versions",
+			"type": "text",
+			"text": "**[[Campaign versions]]**\nA character's own version for a campaign.",
+			"x": 980,
+			"y": 450,
+			"width": 270,
+			"height": 100
 		}
 	],
 	"edges": [
@@ -674,6 +683,22 @@
 			"toNode": "how-chats-open",
 			"toSide": "top",
 			"label": "chooses"
+		},
+		{
+			"id": "character-library--campaign-versions",
+			"fromNode": "character-library",
+			"fromSide": "left",
+			"toNode": "campaign-versions",
+			"toSide": "right",
+			"label": "keeps"
+		},
+		{
+			"id": "campaign-versions--worlds-model",
+			"fromNode": "campaign-versions",
+			"fromSide": "top",
+			"toNode": "worlds-model",
+			"toSide": "bottom",
+			"label": "names a campaign, by id"
 		}
 	]
 }

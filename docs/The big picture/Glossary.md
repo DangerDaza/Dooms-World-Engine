@@ -14,6 +14,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Alpha** | The stage DWE is at. Shown as a tag in the top bar. | [[How the work is done]] |
 | **Attach** | To say that a world, campaign, story or character uses a lorebook. | [[Lorebook layers]] |
 | **Attribute** | One stat, such as Strength, with its skills. | [[Stats]] |
+| **Base** | Who a character is wherever a campaign has no version of its own. | [[Campaign versions]] |
 | **Campaign** | One run of play inside a world. | [[World, Campaign, Story, Chapter]] |
 | **Cast Chat** | The chat drawn with each speaker's picture, name and colours. DES called it bubble chat. | [[Cast Chat]] |
 | **Cast View** | The panel of characters present in a scene. DES called it the Present Characters Panel. Not built yet. | [[Coming next]] |
@@ -48,6 +49,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Summary** | A chapter's one line in the chapter list. | [[Chapter list]] |
 | **Symbol** | The drawing on a campaign's card. | [[Campaign symbols]] |
 | **Tool** | A part of the app with a button in the chapter's header and a panel in its one drawer. | [[Parts inside a chapter]] |
+| **Version** | A character as one campaign has them: their own picture, description, personality and voice there. Not the versions of a reply, which are SillyTavern's swipes. | [[Campaign versions]] |
 | **Workshop** | The Characters tab: the character library and its screens. | [[Workshop]] |
 | **World** | A place that holds campaigns. | [[World, Campaign, Story, Chapter]] |
 

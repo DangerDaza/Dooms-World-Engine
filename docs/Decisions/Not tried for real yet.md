@@ -51,6 +51,12 @@ This page is the list of what has only been tried in the workshop. When somethin
 
 - Whether a real model keeps a character in voice with five quotes placed four messages from the end. Those numbers are first guesses.
 
+**[[Campaign versions]]**
+
+- Making, switching and removing a version with a finger on a real phone.
+- A real chapter played with a campaign's version, with a real model.
+- Bringing DES's campaign versions over from a real DES library. It is not known whether the characters already copied had versions in DES.
+
 **[[Replies when the phone locks]]**
 
 - A real phone locking its screen in the middle of a reply, on iOS Safari and on Android Chrome.

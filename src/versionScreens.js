@@ -61,7 +61,7 @@ function addForm(character, staged, free, view) {
             <label class="dwe-field"><span>Campaign</span><select class="dwe-input" name="campaign" required autofocus>${campaignChoice(free)}</select></label>
             <label class="dwe-field"><span>Start as a copy of</span><select class="dwe-input" name="from">${from}</select></label>
         </div>
-        <p class="dwe-item-meta">The new version starts with the same picture, mood pictures, description, example lines, appearance and voice, and is its own from then on. Name, other names, pronouns, colours, stats and lorebooks stay the same in every version.</p>
+        <p class="dwe-item-meta">The new version starts with the same picture, mood pictures, description, personality, quotes, appearance and voice, and is its own from then on. Name, other names, pronouns, colours, stats and lorebooks stay the same in every version.</p>
         <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main">Make the version</button><button type="button" class="dwe-btn" data-action="version-add-cancel">Cancel</button></div>
     </form>`;
 }
@@ -81,7 +81,7 @@ function note(character, staged, view, ui) {
            <button type="button" class="dwe-btn dwe-btn-danger" data-action="version-remove-yes" data-id="${esc(character.id)}" data-version="${esc(staged)}">Remove</button>
            <button type="button" class="dwe-btn" data-action="delete-no">Keep</button>`
         : `<button type="button" class="dwe-btn" data-action="version-remove-ask" data-version="${esc(staged)}">Remove this version</button>`;
-    return `<p class="dwe-vstrip-note">${place ? `${esc(who)} in ${esc(name)}, a campaign of ${esc(place.worldName)}.` : `${esc(who)} in ${esc(name.charAt(0).toLowerCase() + name.slice(1))}.`} The picture, mood pictures, description, example lines, appearance and voice are this version's own. Everything else is the same in every version.</p>
+    return `<p class="dwe-vstrip-note">${place ? `${esc(who)} in ${esc(name)}, a campaign of ${esc(place.worldName)}.` : `${esc(who)} in ${esc(name.charAt(0).toLowerCase() + name.slice(1))}.`} The picture, mood pictures, description, personality, quotes, appearance and voice are this version's own. Everything else is the same in every version.</p>
         <div class="dwe-actions dwe-vstrip-tools">${tools}</div>`;
 }
 

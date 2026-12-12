@@ -47,7 +47,7 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 | The present characters panel | The **Cast View**. Being built. |
 | Inventory, dice, quests | Being built, each written fresh. |
 | Canon memory | Being rebuilt, with relationships. |
-| A character's version per campaign | Being built. |
+| A character's version per campaign | Back, as [[Campaign versions]], with nothing swapped behind your back. On main. |
 | Relationships | To be overhauled. The old text is kept on imported characters. |
 | The scene opening generator | Planned. |
 | Reading aloud | Voices are stored. Nothing reads yet. |

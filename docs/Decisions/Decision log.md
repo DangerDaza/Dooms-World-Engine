@@ -65,7 +65,7 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Canon memory with relationships. | Canon facts go to lorebooks and onto each character, so history travels between stories. Relationships between all characters who interact are stored on the characters. Being built. | [[Coming next]] |
 | A Personality tab. | A tab on each character with a short personality and a place for quotes, sent to the model while the character is present. On main the same day. | [[Personality tab]] |
 | Cast View, inventory, dice, quests. | All written fresh, not copied. Being built. | [[Coming next]] |
-| A character's version per campaign. | "go back to the version per campaign system". This replaces the earlier "looks, later". Being built. | [[Coming next]] |
+| A character's version per campaign. | "as far as characters go I think we're going to have to go back to using the version per campaign system that we had in DES". Said when asked how a character should come to belong to a world or a campaign: ticking places and working it out from chapters were both turned down. This replaces the earlier "looks, later". On main. | [[Campaign versions]] |
 | No "previously on" recap. | A recap at the start of a chapter was offered and **declined**. | [[Chapter list]] |
 
 ## Related

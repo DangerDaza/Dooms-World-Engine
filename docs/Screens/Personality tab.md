@@ -3,6 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 15
+changed: PR 17
 updated: 2026-12-12
 ---
 # Personality tab
@@ -43,6 +44,7 @@ It is also the first time an NPC's own words reach the narrator at all. Before t
 - **Example lines have moved here.** The Identity tab's "How they speak" box is gone. Lines a character already had there, and the ones [[Import from DES]] brings, are read as that character's first quotes, one to a line.
 - The note goes out as one entry in the [[Prompt registry]], placed inside the chat four messages from the end. Everything said about one character is said under one heading, so the cast is never listed twice.
 - "What the narrator is told" on the tab is made by the same code that makes the real prompt, so the two cannot drift apart.
+- **A campaign's version has its own personality and quotes.** The tab shows and saves the version whose tile is lit above the tabs, and in a chapter the narrator hears the version that chapter's campaign has, or Base when it has none. See [[Campaign versions]].
 
 ## Rules to keep
 
@@ -70,6 +72,7 @@ It is also the first time an NPC's own words reach the narrator at all. Before t
 ## Related
 
 - [[Workshop]]
+- [[Campaign versions]]
 - [[Who is in the scene]]
 - [[Prompt registry]]
 - [[Settings]]

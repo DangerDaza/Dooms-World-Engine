@@ -15,11 +15,11 @@ All in one flat folder, all starting `dwe-`. This is everything DWE owns. Copy t
 | File | One per | What is in it |
 | --- | --- | --- |
 | `dwe-world-<id>.json` | World | The whole world: its name, description, look, saved openings, and every campaign, story and chapter record in it. See [[Worlds model]]. |
-| `dwe-characters.json` | Library | Every character, and the stat list. See [[Character library]] and [[Stats]]. |
+| `dwe-characters.json` | Library | Every character with their versions for campaigns, and the stat list. See [[Character library]], [[Campaign versions]] and [[Stats]]. |
 | `dwe-lorebooks.json` | Library | The short list of lorebooks: name, description, how many entries. See [[Lorebook library]]. |
 | `dwe-lorebook-<id>.json` | Lorebook | One book and all its entries. |
-| `dwe-portrait-<charId>-<n>.<ext>` | Character | A character's picture. |
-| `dwe-expr-<charId>-<label>-<n>.<ext>` | Mood | A character's picture for one mood. |
+| `dwe-portrait-<charId>-<n>.<ext>` | Character, or one of their versions | A character's picture. Two versions share a file until one of them changes its own. |
+| `dwe-expr-<charId>-<label>-<n>.<ext>` | Mood | A character's picture for one mood. Shared between versions the same way. |
 
 Names use only letters, digits, `_`, `-` and `.`, because SillyTavern refuses anything else. A new picture gets a new name and the old file is removed, so a browser never shows a stale one.
 
