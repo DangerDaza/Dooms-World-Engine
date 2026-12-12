@@ -122,7 +122,7 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 - **An NPC's Identity description is not told to the narrator.** A player character's name, pronouns and description are. An NPC's personality and quotes are, while they are in the scene. A player character's lorebooks go with them into a chapter; an NPC's do not yet.
 - "Appearance" is stored but not used by anything yet.
 - Voices are stored, but nothing reads aloud yet.
-- Stats are stored, but nothing rolls yet.
+- A character's scores are used by the [[Dice]], and are not told to the narrator.
 - Relationships: the text brought over from DES is kept and shown, but there is no editor. Relationships are to be fully overhauled. See [[Coming next]].
 - **A character whose only version is for a deleted campaign** is found under Everywhere only: not under any world, and not under "no campaign yet".
 - **A world that could not be read** is left out of the Where choice, with its campaigns.

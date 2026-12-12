@@ -98,13 +98,27 @@ See [[Cast Chat]] and [[Speaker marks]].
 - **"Sort by world" and "sort by campaign" as one Where choice that narrows the tiles,** with how many characters are in each place, not as a new order or as headings.
 - **With a campaign chosen, a tile shows that campaign's picture and opens that version;** with a world chosen it shows Base. "No campaign yet" means no version at all.
 
+## Cast View and the scene tracker
+
+See [[Cast View]] and [[Scene tracker]].
+
+- **Which details the tracker keeps for each character.** Asked on 12 Dec 2026 with three choices (mood, action, outfit and thoughts; mood and action only; or everything DES had, with relationships). Not answered. It keeps the first: mood, doing, wearing, thinks.
+- **The scene's starting facts are time, date, weather and place,** and you can untick any or add your own.
+- **The tracker's choices are one set for the whole app,** not one per world or campaign.
+- **The Cast View's column is on the left** of the chat on a wide screen. On a phone it is a row above the message box, which hides while you type.
+- **Hide takes a card off the Cast View for that chapter only,** and the narrator is still told the character is there.
+- **Someone brought in is announced to the narrator once,** in the next reply.
+- **Everyone who has left is kept under "Earlier in this chapter".**
+- **Left out from DES's panel:** thought bubbles drawn over the chat, relationship badges, stats bars on the cards, the panel's own themes.
+- **Folding the Cast View, the items and the quests into one panel** was floated and not decided. Today the Cast View is its own column and the others share a drawer.
+
 ## Personalities
 
 See [[Personality tab]] and [[Who is in the scene]].
 
 - **Five quotes go out at a time,** and a character with more takes turns through them.
 - **The note sits four messages from the end of the chat.**
-- **Six messages are read back for who is in the scene, and at most eight characters get a note.**
+- **At most eight characters get a note.** Who is in the scene now comes from the [[Scene tracker]]; six messages are read back only when a reply has no block.
 - **A character keeps at most 40 quotes.**
 - **The Identity tab's "How they speak" box is gone.** Its lines became the character's first quotes.
 
@@ -120,6 +134,17 @@ See [[Campaign versions]].
 - **The import from DES asks which campaign here each DES campaign is,** and suggests one only when the names match.
 - **A character keeps at most 40 versions.**
 
+## Dice
+
+See [[Dice]] and [[How a roll is kept]].
+
+- **Casting, talents and NPC tiers: with the dice, or after?** Asked on 12 Dec 2026, not answered. "The core dice now, those next" was recommended and is what was built.
+- **A roll is kept in its message,** as a small tag, with no list of rolls beside the chat.
+- **A roll the narrator calls stops its reply,** is made on the spot, and the reply carries on by itself. At most three times in a row.
+- **The rules as they start:** practised adds 2; Easy 10, Medium 15, Hard 20, Very hard 25, Nearly impossible 30; a natural 20 and 1 decide; the narrator calls sparingly, and for other characters too.
+- **Resisting another character:** the number to reach is 8, plus the practised bonus, plus their bonus.
+- **Two things DES did were left out:** the model asking for a roll through a separate tool call, and one more call to have the AI rate the difficulty.
+- **Your own roll is made when the message is sent,** not when it is picked.
 ## Items
 
 See [[Items]].

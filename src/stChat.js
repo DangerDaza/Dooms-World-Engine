@@ -147,6 +147,25 @@ export function makeStChat(ctx, { doc = globalThis.document, log = console } = {
         },
 
         /**
+         * Puts a message's text right without it counting as the player's
+         * edit: no edit events, and names in braces are left as written. For
+         * a reply SillyTavern is still handing over (src/dicePlay.js rolls
+         * its calls then). The text is changed before this first waits, so
+         * with `save: false` SillyTavern's own save, which follows, keeps it.
+         */
+        async rewrite(i, text, { save = true } = {}) {
+            const c = ctx();
+            const m = c.chat[i];
+            if (!m) return false;
+            m.mes = text;
+            if (Array.isArray(m.swipes) && Number.isInteger(m.swipe_id) && m.swipe_id >= 0 && m.swipe_id < m.swipes.length) m.swipes[m.swipe_id] = text;
+            if (m.extra && typeof m.extra === 'object') delete m.extra.display_text;
+            if (drawnBySillyTavern(i)) c.updateMessageBlock(i, m);
+            if (save) await c.saveChat();
+            return true;
+        },
+
+        /**
          * Deletes one message. SillyTavern's own delete does it when its chat
          * screen holds the message; an older one is taken out of the list,
          * saved, and the chat read again so SillyTavern's screen matches.

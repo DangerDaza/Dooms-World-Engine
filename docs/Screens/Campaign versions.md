@@ -29,7 +29,7 @@ A character can be a different person in each campaign. The Workshop keeps a **B
 
 **Removing a version.** **Remove this version**, under the tiles, asks first. That campaign goes back to Base. Base itself is never removed this way. Pictures only that version used are deleted. A picture that Base or another version still shows is kept.
 
-**While you play.** A chapter uses every character as its campaign has them: the campaign's own version where there is one, Base where there is not. That covers what the narrator is told about your player characters, the note on [[Who is in the scene]], and the pictures and mood pictures in [[Cast Chat]]. There is nothing to switch on. It follows the chapter.
+**While you play.** A chapter uses every character as its campaign has them: the campaign's own version where there is one, Base where there is not. That covers what the narrator is told about your player characters, the note on [[Who is in the scene]], the pictures and mood pictures in [[Cast Chat]], and the cards and sheets of the [[Cast View]]. There is nothing to switch on. It follows the chapter.
 
 **Belonging.** A character with a version for a campaign belongs to that campaign and to its world. A character with only Base belongs to none, and can still be played anywhere.
 

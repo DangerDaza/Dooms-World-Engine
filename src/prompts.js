@@ -4,7 +4,8 @@
  * one place writes them all, one place clears them all, and the prompt
  * viewer can list them. Pure: entries build text from the chapter in play
  * ({ world, campaign, story, chapter, players, marking, present, scene },
- * and what other parts add to it, such as `items`; see src/play.js).
+ * and what other parts add to it, such as `items`, and Cast View's `cast`,
+ * `castFrom` and `castFields` (src/castKeeper.js); see src/play.js).
  *
  * `where`: 'prompt' (with the character card, before the chat) or 'chat'
  * (inside the chat history at `depth` messages from the end).
@@ -26,6 +27,9 @@ import { SAY_TAG, SAY_NAME, SAY_MOOD } from './speech.js';
 import { colorOf } from './cast.js';
 import { gather, makePlan } from './promptPlan.js';
 import { castPieces, ABOUT_GROUP } from './castPrompt.js';
+import { arrivingNames } from './castHere.js';
+import { sceneRule } from './sceneTracker.js';
+import { rulesText, verdictText } from './dice.js';
 import { itemRulesText, itemsCarriedText } from './itemPrompt.js';
 import { questsPrompt, questRulesPrompt, cutPrompt } from './quests.js';
 
@@ -91,6 +95,27 @@ function speechRules({ marking, players = [], present = [] }) {
 }
 
 /**
+ * The scene tracker: asks the narrator to end each reply with a hidden
+ * block saying what the scene is like and who is in it (src/sceneTracker.js
+ * writes the words and reads the block; src/speech.js keeps it off the
+ * page). Which facts are asked for is the person's choice, kept by Cast
+ * View (`castFields`).
+ */
+function hereRule(play) {
+    if (play.castFrom !== 'tracker' || !play.castFields) return '';
+    return sceneRule({ fields: play.castFields, players: (play.players || []).map(p => p.name).filter(Boolean) });
+}
+
+/** "Sable", "Sable and Rook", "Sable, Rook and Mara". */
+const listed = (names) => (names.length <= 1 ? names[0] || '' : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
+
+/** Tells the narrator that someone was brought into the scene by hand (Cast View's "Bring in"), until it has answered. */
+function arrivalsNote(names) {
+    if (!names.length) return '';
+    return `[${listed(names)} ${names.length === 1 ? 'comes' : 'come'} into the scene now. Write their arrival into this reply.]`;
+}
+
+/**
  * The notes on the cast as pieces, so each part of each character is
  * measured by itself, and what is trimmed comes off the end: the
  * character named longest ago goes first.
@@ -120,6 +145,22 @@ export const REGISTRY = Object.freeze([
         depth: 0,
         section: 'rules',
         build: (play) => speechRules(play),
+    },
+    {
+        key: 'dwe-here',
+        label: 'Scene tracker',
+        where: 'prompt',
+        depth: 0,
+        section: 'rules',    // an instruction the reply depends on: never trimmed
+        build: (play) => hereRule(play),    // `castFrom`, `castFields` and `cast` come from Cast View (src/castKeeper.js)
+    },
+    {
+        key: 'dwe-arrivals',
+        label: 'Someone brought into the scene',
+        where: 'chat',
+        depth: 0,
+        section: 'rules',
+        build: (play) => arrivalsNote(arrivingNames(play.cast)),
     },
     {
         // Who the characters in the scene are: personality, quotes, and whatever else is kept about a character (src/castPrompt.js).
@@ -173,6 +214,24 @@ export const REGISTRY = Object.freeze([
         depth: 0,
         section: 'rules',
         build: ({ story, chapter, players = [] }) => cutPrompt(story && story.quests, { chapterId: chapter && chapter.id, players: players.map(p => p.name) }),
+    },
+    // Dice (src/dice.js words both; `dice` is added to the chapter in play by src/dicePlay.js).
+    {
+        key: 'dwe-dice-rules',
+        label: 'Dice: how the narrator calls for a roll',
+        where: 'prompt',
+        depth: 0,
+        section: 'rules',
+        build: ({ dice, players }) => (dice ? rulesText({ ...dice, players }) : ''),
+    },
+    {
+        // What this one reply must tell, so it is a rule: cut short or left out, the narrator would decide a roll the dice already made.
+        key: 'dwe-dice-verdict',
+        label: 'Dice: the rolls this reply must play out',
+        where: 'chat',
+        depth: 0,
+        section: 'rules',
+        build: ({ dice }) => (dice ? verdictText(dice.due, { continuing: dice.continuing }) : ''),
     },
 ]);
 

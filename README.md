@@ -36,8 +36,8 @@ Dooms World Engine decides how you find and enter a chat.
   and never changes DES.
 - Personalities: a character's **Personality** tab holds a short
   description of how they are and a list of quotes, things they would say,
-  one to a box. While a character is in the scene (named in the last few
-  messages, or in the message being sent) the narrator is reminded of
+  one to a box. While a character is in the scene (on the Cast View's list, or
+  named in the message being sent) the narrator is reminded of
   both with each reply, inside the chat a few messages from the end, so
   the character stays themselves. The characters being played in the
   chapter are left out. A character with more quotes than go out at once
@@ -65,6 +65,20 @@ Dooms World Engine decides how you find and enter a chat.
   name (and mood, which picks the mood picture) or, DES-style, by colour;
   the ⋯ menu swaps between those two as well. ✕ shows SillyTavern's own
   chat screen, where a "Chapter" button comes back.
+- **Cast View** and the scene tracker: beside the chat (a column on a wide
+  screen, a row above the message box on a phone) is the scene as it
+  stands: time, date, weather and place, and a card for everyone in it,
+  with who is speaking and who has just arrived. Press a card for what
+  the tracker last said of that character (mood, what they are doing,
+  what they are wearing, a private thought) and what the Workshop knows;
+  press + to bring a Workshop character into the scene, which the
+  narrator is told with the next reply. It is fed by a short hidden block
+  the narrator ends each reply with. The block is plain lines read
+  forgivingly, only the newest one is sent back to the narrator, and when
+  a reply has none the chat itself says who is here. Which facts are
+  tracked, and any of your own, are chosen on the scene's sheet; the
+  tracker can be switched off there. This list is also the one answer to
+  who is in the scene for everything told to the narrator about the cast.
 - The chapter list: a story's chapters are rows in order, like a table of
   contents, each with its number, name, a one-line summary and when it was
   last played. A campaign has one open chapter at a time, across all its
@@ -149,6 +163,25 @@ Dooms World Engine decides how you find and enter a chat.
   they come under this repository's licence and no other; a campaign made
   before symbols shows a plain banner until one is picked. Your own
   picture on a card comes later.
+- Dice: a roll is a d20 plus what the character's Workshop sheet adds (the
+  stat's modifier, and a bonus when the skill or saving throw is one they
+  practise), against a difficulty: Easy 10, Medium 15, Hard 20, Very hard
+  25, Nearly impossible 30. The **die button** by a chapter's message box
+  picks your own roll (who, which stat, a skill or a saving throw, how
+  hard, advantage or disadvantage, what could go wrong); it waits, is
+  rolled when you send your message, and the narrator has the result
+  before it writes a word. The narrator can call for a roll too, for a
+  player character or anyone else in the scene with a sheet: its reply
+  stops at the call, the die is rolled at once, and the reply carries on
+  with the result (or waits for you, if you'd rather). Every roll shows in
+  Cast Chat as a small box where it happened: who, what, the die, the
+  total, what it was against, passed or failed. The dice decide and the
+  narrator only plays the result out; a result the narrator writes by
+  itself is thrown away and rolled for real. Rolls are kept in the
+  message they belong to, so they are still there in other versions of a
+  reply, in a copy of the chat and in a finished chapter. **Settings >
+  Dice** has the switches and the numbers. Not here yet: casting, talents
+  and tiers, and setting a result by hand.
 - A world as one file: **Export** on the Worlds screen saves the world in
   the middle as one file on your device (its name ends in `.dweworld`):
   the world with its campaigns, stories and saved openings, its chapters

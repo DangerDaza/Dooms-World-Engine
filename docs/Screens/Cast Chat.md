@@ -18,6 +18,7 @@ A reply is not shown as one block of text. It is split, top to bottom, into:
 - **Narration:** paragraphs under "Narrator".
 - **Spoken lines:** each with the speaker's picture (or the first letter of their name), their name, and their dialogue colour. When the same speaker carries on, the picture and name are not repeated.
 - **What you wrote:** under your player character's picture and name.
+- **A roll:** a small box where it was made, in a reply or in your own message. See [[Dice]].
 
 The picture follows the **mood** the narrator gave the line: a line marked "amusement" shows that character's amusement picture, if they have one in the [[Workshop]]. Otherwise their portrait.
 

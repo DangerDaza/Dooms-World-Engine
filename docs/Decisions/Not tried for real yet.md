@@ -53,6 +53,13 @@ This page is the list of what has only been tried in the workshop. When somethin
 - A group chat with more than one member.
 - DES installed beside DWE while an ordinary chat is shown in Cast Chat.
 
+**[[Cast View]] and the [[Scene tracker]]**
+
+- A real model writing the scene block: whether it keeps to the lines, how often it leaves the block out, and what it costs in words on every reply.
+- The row of faces on a real phone, with a real finger, and the row stepping aside for the real keyboard.
+- DES installed beside DWE in a chapter: two trackers asking the narrator for two blocks.
+- A chapter made from a DES chat, whose replies carry DES's own tracker blocks and none of DWE's.
+
 **[[Items]]**
 
 - Whether a real model writes the items tag at the end of a reply, in the form asked for, and only when something changed hands.
@@ -80,6 +87,13 @@ This page is the list of what has only been tried in the workshop. When somethin
 - Making, switching and removing a version with a finger on a real phone.
 - A real chapter played with a campaign's version, with a real model.
 - Bringing DES's campaign versions over from a real DES library. It is not known whether the characters already copied had versions in DES.
+
+**[[Dice]]**
+
+- Whether a real model calls for rolls when it should, writes the tag as asked, and plays a result out without softening it.
+- A real model's stream being stopped at a roll and carried on, at its real pace.
+- The picker on a real phone, with the keyboard up.
+- A reply with a roll in it that is picked up after the phone locked. See [[Reply pickup]].
 
 **[[Replies when the phone locks]]**
 
