@@ -275,9 +275,19 @@ const SCREENS = [
     ['lore-attach', async (p) => { await p.click(`${R}[data-action="book-attach-open"]`); await p.waitForSelector(`${R}form[data-action="book-attach-save"]`); }, { full: true }],
     ['lore-entry', async (p) => { await p.click(`${R}[data-action="book-attach-cancel"]`); await p.click(row('Kessler overpass')); await p.waitForSelector(`${R}form[data-action="entry-save"]`); }, { full: true }],
     ['settings', async (p) => { await p.click(tab('Settings')); await p.waitForSelector(`${R}.dwe-setting`); await p.waitForFunction(() => !/Checking/.test(document.querySelector('#dwe-root').textContent)); }, { full: true }],
+    ['chat-ordinary', async (p, w) => {    // an ordinary SillyTavern chat in Cast Chat, from the D button's menu
+        await w.openOrdinary(p, ORDINARY);
+        await p.click('#dwe-d .dwe-d-button'); await p.click('#dwe-d [data-do="cast"]');
+        await p.waitForFunction((n) => document.querySelectorAll('#dwe-root .dwe-ch-ordinary .dwe-ch-messages > .dwe-msg').length === n, ORDINARY.length);
+    }],
+    ['chat-ordinary-options', async (p) => { await p.click(`${R}.dwe-ch-menu`); }],
+    ['chat-ordinary-d-menu', async (p) => {    // back on SillyTavern's own screen, where the D button offers the way in again
+        await p.click(`${R}.dwe-ch-menu`); await p.click(`${R}.dwe-ch-head .dwe-close`);
+        await p.click('#dwe-d .dwe-d-button'); await p.waitForSelector('#dwe-d [data-do="cast"]');
+    }],
     // Memory, last, so its notice is in no other picture: "Update now" in the open chapter's panel, then what it noted with a character.
     ['chapter-memory', async (p, w) => {
-        await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());
+        await p.click('#dwe-d [data-do="worlds"]');    // the D button's menu is still up over SillyTavern's own screen
         await p.waitForSelector(`${R}.dwe-slide-here`);
         if (!await p.locator(`${R}.dwe-slide-here:has-text("Night City")`).count()) { await p.click(item('Night City')); await p.waitForSelector(`${R}.dwe-slide-here:has-text("Night City")`); }
         await p.click(`${R}.dwe-worlds-tools [data-action="go"]`); await p.click(item('Escrow')); await p.click(item('Jack')); await p.click(item('The deal'));
@@ -293,6 +303,17 @@ const SCREENS = [
         await p.click(tab('Characters')); await p.click(item('Mara')); await p.click(tab('Memory')); await p.waitForSelector(`${R}.dwe-mem-part`);
     }, { full: true }],
     ['character-memory-edit', async (p) => { await p.click(`${R}.dwe-mem-now [data-action="mem-edit"]`); await p.waitForSelector(`${R}form[data-action="mem-standing-save"]`); }, { full: true }],
+];
+
+/**
+ * An ordinary SillyTavern chat, not a chapter, written the way Doom's
+ * Enhancement Suite has the model write: each speaker's lines in their
+ * colour. For the pictures of such a chat in Cast Chat (src/plainChat.js).
+ */
+const ORDINARY = [
+    { name: 'Seraphina', is_user: false, mes: 'The glade is quiet tonight. Seraphina kneels by the fire and turns a strip of bark over in her fingers, listening to something you can\'t hear.\n\n"You are safe here," she says. "Rest."' },
+    { name: 'Dazia', is_user: true, mes: 'I sit up slowly. "Who else is out there?"' },
+    { name: 'Seraphina', is_user: false, mes: 'Two shapes step out of the trees, shaking rain from their coats. Mara looks the camp over as if pricing it; Rook counts the bedrolls, twice.\n\n<font color=#e0707c>"So this is where you hide when a job goes bad."</font>\n\n<font color=#cfae3c>"Three bedrolls. You said two."</font>\n\nSeraphina only smiles and puts another branch on the fire.' },
 ];
 
 /** The whole of a long screen: the app scrolls inside itself, so it is made as tall as what it holds for the picture. */
@@ -324,6 +345,12 @@ async function standIn() {
         },
         answerSlowly: (page, text) => page.evaluate((reply) => { replies.push(reply); pace.ms = 60; pace.chars = 3; }, text),
         answerMemory: (page, text) => page.evaluate((answer) => { answers.push(answer); }, text),
+        openOrdinary: (page, messages) => page.evaluate(async (messages) => {
+            const name = 'Seraphina - 2026-12-12@19h04m';
+            chats[name] = [{ user_name: stctx.name1, character_name: 'Seraphina', chat_metadata: {} }, ...messages.map(m => ({ is_system: false, extra: {}, ...m }))];
+            stctx.characterId = '0';
+            await stctx.openCharacterChat(name);
+        }, messages),
         forget: (page, name) => page.evaluate((file) => { (window.forgotten ||= {})[file] = files[file]; delete files[file]; }, name),
         putBack: (page, name) => page.evaluate((file) => { if (window.forgotten?.[file] !== undefined) files[file] = window.forgotten[file]; }, name),
         close: async () => server.close(),
@@ -349,6 +376,16 @@ async function realSillyTavern() {
         },
         async answerSlowly(page, text) { model.state.delayMs = 60; model.state.chunk = 3; model.state.replies.push(text); },
         async answerMemory(page, text) { model.state.memoryReplies.push(text); },
+        /** SillyTavern's own Seraphina and her chat, with these messages in place of her greeting. */
+        openOrdinary: (page, messages) => page.evaluate(async (messages) => {
+            const c = SillyTavern.getContext();
+            await c.selectCharacterById(c.characters.findIndex(x => x.name === 'Seraphina'));
+            for (let i = 0; i < 100 && (!c.getCurrentChatId() || SillyTavern.getContext().chatMetadata.dwe); i++) await new Promise(r => setTimeout(r, 100));
+            c.chat.length = 0;
+            for (const m of messages) c.chat.push({ is_system: false, extra: {}, send_date: new Date().toISOString(), ...m });
+            await c.saveChat();
+            await c.reloadCurrentChat();
+        }, messages),
         forget: async (page, name) => { forgotten.set(name, await readFile(path.join(folder, name))); await rm(path.join(folder, name), { force: true }); },
         putBack: async (page, name) => { if (forgotten.has(name)) await writeFile(path.join(folder, name), forgotten.get(name)); },
         close: async () => { await st.stop(); await model.close(); },

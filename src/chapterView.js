@@ -22,6 +22,12 @@
  * chat: from its first message, a page at a time, with no message box and
  * no buttons on a message, and nothing here that could change it.
  *
+ * An ordinary SillyTavern chat (src/plainChat.js, handed to `mount` too)
+ * is SillyTavern's open chat like a chapter in play, drawn and written to
+ * the same way. Only who is in it differs: nobody plays, the cast is
+ * whoever its text names, and unmarked text goes under the name
+ * SillyTavern keeps on the message.
+ *
  * Tools. Another part of the app that lives in this view (the Items panel,
  * a quest list, Cast View, the dice) is handed to makeChapterView as a
  * tool: a small object, every member optional.
@@ -54,8 +60,9 @@
  */
 
 import { chapterFrame, messageHtml, editHtml, partsOf, footHtml, kindOf, ownLook, thoughtsOf, versionsOf, sendingHtml, shownText, readProgress, LOOKS, normalizeLook } from './chapterScreens.js';
-import { makeCast } from './cast.js';
+import { makeCast, makePresence } from './cast.js';
 import { makeReadChat } from './readChat.js';
+import { tellerOf } from './plainChat.js';
 
 export const PAGE = 30;      // messages drawn on entering, and more with each "Show earlier"
 export const MOST = 150;     // past this many drawn, the oldest are let go while the newest are being read
@@ -83,6 +90,9 @@ const blankUi = () => ({ editing: -1, confirming: -1, open: -1 });
 export function makeChapterView({ st, play, look = null, tools = [], win = globalThis.window, log = console }) {
     let chat = st.chat;          // the messages being shown: SillyTavern's open chat, or a finished chapter's (src/readChat.js)
     let reading = null;          // what `mount` was handed for a finished chapter, while one is being read
+    let given = null;            // what `mount` was handed in place of the chapter in play: a finished chapter, or an ordinary chat
+    let plain = false;           // an ordinary SillyTavern chat is up (src/plainChat.js)
+    const presence = makePresence();    // who an ordinary chat's text has named
     let chosenLook = LOOKS[0];
     const looks = look || { get: () => chosenLook, set: (v) => { chosenLook = v; } };
     const drafts = new Map();    // chapter id → what was left in the message box
@@ -115,16 +125,19 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
 
     let drawerOwner = '';        // the name of the tool whose drawer is open, or ''
 
+    /** The tools that take part: every one in a chapter, none in an ordinary chat, which has no chapter for them to work on and is sent as it was written. */
+    const toolsHere = () => (plain ? [] : tools);
+
     /** Calls fn with each tool. One tool failing never stops the view or the other tools. */
     function eachTool(fn) {
-        for (const tool of tools) {
+        for (const tool of toolsHere()) {
             try { fn(tool); } catch (err) { log.error('[Dooms World Engine] a chapter tool failed', err); }
         }
     }
 
     /** Offers something to each tool in turn until one says it was theirs. */
     function someTool(method, ...args) {
-        for (const tool of tools) {
+        for (const tool of toolsHere()) {
             if (typeof tool[method] !== 'function') continue;
             try { if (tool[method](...args)) return true; } catch (err) { log.error('[Dooms World Engine] a chapter tool failed', err); return true; }
         }
@@ -174,10 +187,17 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
 
     const idsOf = (list) => list.map(c => c.id).join(' ');
 
+    /** Who an ordinary chat's text has named so far: the cast its coloured lines are matched against. */
+    const presentHere = () => presence(now.library, [], chat.messages());
+
+    /** Whose a message's unmarked text is: the narrator's in a chapter (''), the message's own name in an ordinary chat. */
+    const teller = (m) => (plain ? tellerOf(m) : '');
+
     function castFrom(current) {
         now = current;
-        presentKey = idsOf(now.present || []);
-        cast = makeCast(now.library, now.players, now.present);
+        const present = plain ? presentHere() : (now.present || []);
+        presentKey = idsOf(present);
+        cast = makeCast(now.library, now.players, present);
         castVersion++;
     }
 
@@ -188,8 +208,8 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
      */
     function recast() {
         sinceCast = 0;
-        if (reading || now.marking !== 'colours') return false;    // a finished chapter's cast was worked out when it was read
-        const present = play.present();
+        if (reading || (!plain && now.marking !== 'colours')) return false;    // a finished chapter's cast was worked out when it was read
+        const present = plain ? presentHere() : play.present();    // an ordinary chat may hold marks of either kind, so who it names is always kept up
         const key = idsOf(present);
         if (key === presentKey) return false;
         presentKey = key;
@@ -229,7 +249,7 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
 
     function build(m, i, n, streaming) {
         if (ui.editing === i) return stamp({ el: fromHtml(editHtml(m, i)) }, m, i, null, streaming, '');
-        const parts = partsOf(m, cast, { streaming });
+        const parts = partsOf(m, cast, { streaming, teller: teller(m) });
         const state = footState(i, m, n);
         return stamp({ el: fromHtml(messageHtml(m, i, cast, { ...state, streaming, parts })) }, m, i, parts, streaming, footHtml(state));
     }
@@ -262,7 +282,7 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
         const text = shownText(m);
         const versions = Array.isArray(m.swipes) ? m.swipes.length : 0;
         if (item.text !== text || item.streaming !== streaming || item.version !== m.swipe_id || item.versions !== versions || item.cast !== castVersion) {
-            drawParts(item, partsOf(m, cast, { streaming }));
+            drawParts(item, partsOf(m, cast, { streaming, teller: teller(m) }));
             item.text = text;
             item.streaming = streaming;
             item.version = m.swipe_id;
@@ -330,7 +350,7 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
         }
     }
 
-    const follow = () => { if (!reading && stuck && !holding) { el.scroll.scrollTop = el.scroll.scrollHeight; lastTop = el.scroll.scrollTop; } };    // a chapter being read stays where its reader is
+    const follow = () => { if (el && !reading && stuck && !holding) { el.scroll.scrollTop = el.scroll.scrollHeight; lastTop = el.scroll.scrollTop; } };    // a chapter being read stays where its reader is
 
     function tick() {
         frame = 0;
@@ -366,7 +386,7 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
      * is neither.
      */
     function onScroll() {
-        if (holding) return;
+        if (!el || holding) return;    // a scroll the browser reports late, after the view has left the page, is nobody's
         const s = el.scroll;
         if (s.scrollHeight - s.scrollTop - s.clientHeight <= NEAR) stuck = true;
         else if (s.scrollTop < lastTop - 1) stuck = false;
@@ -555,6 +575,7 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
 
     /** Takes up the chapter in play again: its cast, and how speakers are marked. */
     function renew() {
+        if (plain) { if (root && recast()) wake(); return; }    // an ordinary chat has no chapter to read again: only who it names may have changed
         const current = play.current();
         if (!current || !root || reading) return;
         castFrom(current);
@@ -572,6 +593,12 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
         if (stopWatching) stopWatching();
         if (sizeWatch) sizeWatch.disconnect();
         if (win.visualViewport) { win.visualViewport.removeEventListener('resize', fit); win.visualViewport.removeEventListener('scroll', fit); }
+        if (el && el.scroll) {    // the browser may still have a scroll to report for a list that is about to go
+            el.scroll.removeEventListener('scroll', onScroll);
+            el.scroll.removeEventListener('touchstart', onTouchStart);
+            el.scroll.removeEventListener('touchend', onTouchEnd);
+            el.scroll.removeEventListener('touchcancel', onTouchEnd);
+        }
         root.querySelector('.dwe-chapter')?.remove();
         root.classList.remove('dwe-root-chapter');
         root.style.removeProperty('--dwe-keyboard');
@@ -583,6 +610,8 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
         sizeWatch = null;
         chat = st.chat;
         reading = null;
+        given = null;
+        plain = false;
     }
 
     /**
@@ -590,16 +619,20 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
      * isn't the one in play (SillyTavern has another chat open, or none).
      * @param {Element} target
      * @param {string} chapterId
-     * @param {{ current: object, messages: object[] } | null} [source]  a finished chapter to read (src/play.js `read`), in place of the one in play
+     * @param {{ current: object, messages: object[] } | { current: object, live: true } | null} [source]
+     *   in place of the chapter in play: a finished chapter to read (src/play.js `read`), or, with `live`, an
+     *   ordinary chat that SillyTavern has open (src/plainChat.js `chatRecord`), shown and written to as it is
      */
     function mount(target, chapterId, source = null) {
         const current = source ? source.current : play.current();
         if (!current || (chapterId && current.chapter.id !== chapterId)) { unmount(); return false; }
-        if (root === target && now && now.chapter.id === current.chapter.id && reading === source && target.querySelector('.dwe-chapter')) return true;
+        if (root === target && now && now.chapter.id === current.chapter.id && given === source && target.querySelector('.dwe-chapter')) return true;
         unmount();
         root = target;
-        reading = source;
-        chat = source ? makeReadChat(source.messages) : st.chat;
+        given = source;
+        plain = !!(source && source.live);
+        reading = plain ? null : source;
+        chat = reading ? makeReadChat(source.messages) : st.chat;
         castFrom(current);
         ui = blankUi();
         root.classList.add('dwe-root-chapter');
@@ -648,6 +681,8 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
         mounted: () => !!root,
         /** Whether what is up is a finished chapter, only read. */
         reading: () => !!reading,
+        /** Whether what is up is an ordinary SillyTavern chat, not a chapter. */
+        plain: () => plain,
         chapterId: () => (now ? now.chapter.id : ''),
         click,
         submit,

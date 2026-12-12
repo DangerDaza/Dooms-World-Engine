@@ -145,6 +145,7 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
       const lines = chats[file];
       if (!lines) throw new Error('no such chat');
       openFile = file;
+      stctx.chatId = file;    // what SillyTavern's getCurrentChatId answers: the open chat's file name
       stctx.chatMetadata = structuredClone(lines[0].chat_metadata || {});
       chat.length = 0;
       chat.push(...structuredClone(lines.slice(1)));
@@ -178,6 +179,7 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
     async closeChat() {
       log.push('close');
       openFile = '';
+      stctx.chatId = undefined;
       stctx.chatMetadata = {};
       chat.length = 0;
       draw();
@@ -238,7 +240,7 @@ export function serveStandIn(root = ROOT) {
     return new Promise((resolve) => {
         const server = http.createServer(async (req, res) => {
             if (req.url === '/') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(PAGE); return; }
-            if (req.url === '/script.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end('export function setUserName(n) { window.stctx.name1 = n; }\nexport function closeCurrentChat() { return window.stctx.closeChat(); }'); return; }
+            if (req.url === '/script.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end('export function setUserName(n) { window.stctx.name1 = n; }\nexport function closeCurrentChat() { return window.stctx.closeChat(); }\nexport function setActiveCharacter(key) { window.stctx.activeCharacter = key; }'); return; }
             if (req.url.startsWith('/ext/')) {
                 const file = path.join(root, req.url.slice(5).split('?')[0]);
                 if (!file.startsWith(root)) { res.writeHead(403); res.end(); return; }
