@@ -14,11 +14,20 @@
 .dwe-ch-back:hover, .dwe-ch-back:focus-visible, .dwe-ch-menu:hover, .dwe-ch-menu:focus-visible { background: var(--dwe-hover); }
 .dwe-ch-menu[aria-expanded="true"] { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); color: var(--dwe-accent); }
 .dwe-ch-head .dwe-close { margin-left: 0; }
+/* A tool's button in the header (src/chapterView.js): round like the ⋯ beside it, lit while its drawer is open.
+   What it shows is the tool's own: a drawn symbol, and dwe-ch-tool-count for a small number on its corner. */
+.dwe-ch-tool { position: relative; flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; background: none; border: 1px solid var(--dwe-line-strong); border-radius: 50%; color: var(--dwe-text); font: inherit; line-height: 1; cursor: pointer; }
+.dwe-ch-tool:hover, .dwe-ch-tool:focus-visible { background: var(--dwe-hover); }
+.dwe-ch-tool[aria-expanded="true"] { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); color: var(--dwe-accent); }
+.dwe-ch-tool .dwe-icon { width: 21px; height: 21px; }
+.dwe-ch-tool-count { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--dwe-accent-fill); color: var(--dwe-on-accent); font-size: 0.68em; font-weight: 700; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; pointer-events: none; }
 .dwe-ch-titles { flex: 1; min-width: 0; }
 .dwe-ch-title { margin: 0; color: var(--dwe-text); font-family: inherit; font-size: 1.1em; font-weight: 650; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dwe-ch-where { display: flex; align-items: center; gap: 2px; font-size: 0.85em; min-width: 0; }
 .dwe-ch-where .dwe-crumb { padding: 2px 4px; min-width: 0; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dwe-ch-where .dwe-crumb:first-child { margin-left: -4px; }
+.dwe-ch-where .dwe-ch-top { display: none; }    /* "Worlds", the way to the top: only where there is room for it (below) */
+.dwe-ch-where .dwe-ch-top + .dwe-ch-top + .dwe-crumb { margin-left: -4px; }    /* the world's name starts the line while it is hidden */
 
 /* Options */
 .dwe-ch-options { flex: none; max-height: 60dvh; overflow-y: auto; scrollbar-width: thin; padding: 12px max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left)); border-bottom: 1px solid var(--dwe-line); }
@@ -37,6 +46,26 @@
 .dwe-chapter .dwe-ch-earlier { margin: 0 16px 14px; padding: 10px; width: calc(100% - 32px); min-height: 0; }
 .dwe-chapter .dwe-ch-none { margin: 0 16px; padding: 14px 0; }
 .dwe-chapter .dwe-ch-latest { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); border-radius: 999px; box-shadow: var(--dwe-shadow); }
+
+/* The drawer the tools share (src/chapterView.js): one panel, whichever tool has it. Beside the chat on a wide
+   screen, over its right edge on a narrower one, the whole screen on a phone. A tool styles only what it puts
+   in .dwe-ch-drawer-body, under its own class. */
+.dwe-ch-drawer { flex: none; display: flex; flex-direction: column; width: 384px; max-width: 100%; min-height: 0; background: var(--dwe-surface); border-left: 1px solid var(--dwe-line); }
+.dwe-ch-drawer:focus { outline: none; }
+.dwe-ch-drawer-head { flex: none; display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 5px 8px 5px 16px; border-bottom: 1px solid var(--dwe-line); }
+.dwe-ch-drawer-title { flex: 1; min-width: 0; margin: 0; color: var(--dwe-text); font-family: inherit; font-size: 1.02em; font-weight: 650; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dwe-ch-drawer-close { flex: none; width: 40px; height: 40px; background: none; border: 0; border-radius: 50%; color: var(--dwe-muted); font: inherit; font-size: 1.05em; line-height: 1; cursor: pointer; }
+.dwe-ch-drawer-close:hover, .dwe-ch-drawer-close:focus-visible { color: var(--dwe-text); background: var(--dwe-hover); }
+.dwe-ch-drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: thin; padding: 14px 16px max(18px, env(safe-area-inset-bottom)); }
+@media (max-width: 999px) {
+    .dwe-ch-drawer { position: absolute; top: 0; right: 0; bottom: 0; z-index: 4; box-shadow: var(--dwe-shadow); }
+}
+@media (max-width: 699px) {
+    /* Sized to the screen itself, as #dwe-root is (style.css says why), less the keyboard when it is up */
+    .dwe-ch-drawer { position: fixed; top: 0; left: 0; right: auto; bottom: auto; z-index: 6; width: 100vw; max-width: none; height: calc(100vh - var(--dwe-keyboard, 0px)); height: calc(100dvh - var(--dwe-keyboard, 0px)); border-left: 0; box-shadow: none; }
+    .dwe-ch-drawer-head { padding-top: max(5px, env(safe-area-inset-top)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+    .dwe-ch-head { gap: 6px; }
+}
 
 .dwe-msg { margin: 0; contain: layout style; }
 .dwe-msg-body { display: flex; flex-direction: column; width: 100%; line-height: 1.55; overflow-wrap: anywhere; }
@@ -131,6 +160,12 @@
 .dwe-look-cards .dwe-row-new:has(+ .dwe-row-again) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .dwe-look-cards .dwe-row.dwe-say-filled { background: var(--dwe-fill); }
 
+/* A note tag's row (src/noteTags.js): what a part of the app left where its tag stood in the message. Small
+   and quiet, nobody's line, in both looks; what is inside it is styled by the part that drew it. */
+.dwe-chapter .dwe-row.dwe-tagnote { margin-top: 0; padding-top: 3px; padding-bottom: 3px; background: none; border: 0; border-left: 3px solid transparent; border-radius: 0; }
+.dwe-chapter .dwe-tagnote .dwe-row-text, .dwe-chapter .dwe-par.dwe-tagnote { color: var(--dwe-muted); font-size: 0.85em; font-style: normal; line-height: 1.45; }
+.dwe-chapter .dwe-par.dwe-tagnote { margin-top: 0.4em; }
+
 /* Left out on purpose: in DES a row lights up faintly, with a short fade,
    while the mouse is over it. Here that made scrolling with a mouse slower
    than SillyTavern's own screen (rows changing as they pass under the
@@ -188,6 +223,8 @@
 
 @media (min-width: 700px) {
     .dwe-ch-list { padding-top: 20px; }
+    .dwe-ch-where .dwe-ch-top { display: inline-block; }
+    .dwe-ch-where .dwe-ch-top + .dwe-ch-top + .dwe-crumb { margin-left: 0; }
 }
 
 /* The button back to the chapter belongs over SillyTavern's chat, not under the open app */
