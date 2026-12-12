@@ -3,18 +3,20 @@ tags:
   - dwe/screen
 status: on main
 since: PR 4
-changed: PR 15
+changed: PR 20
 updated: 2026-12-12
 ---
 # Settings
 
-The last tab. Five sections.
+The last tab. Six sections.
 
 ![[settings-desktop.webp]]
 
 ## What it does
 
 **Accent colour.** Gold, crimson or violet-blue: the colour of the main buttons and highlights. Each choice shows the colour it would give. It changes as soon as you pick one and is remembered. See [[Theme and accent]].
+
+**How chats open.** Where a chat comes up when SillyTavern opens it: on SillyTavern's own screen, chapters in Cast Chat (the start), or every chat in Cast Chat. Used from the next chat that is opened. See [[How chats open]].
 
 **Replies when the phone locks.** Says, in words, where things stand:
 

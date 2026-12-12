@@ -30,6 +30,8 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | 14 | 12 Dec 2026 | The D button leads to Worlds from any screen, and every button was checked to land where it says. | [[Getting around]], [[D button]] |
 | 15 | 12 Dec 2026 | A Personality tab on every character, told to the narrator while they are in the scene. One list of who is in the scene. | [[Personality tab]], [[Who is in the scene]] |
 | 16 | 12 Dec 2026 | Groundwork for the parts that play inside a chapter (items, quests, dice, Cast View). No change for a player yet. | [[Parts inside a chapter]] |
+| 20 | 12 Dec 2026 | How chats open: a Settings choice for chats to come up straight in Cast Chat (chapters, or every chat). An ordinary SillyTavern chat shown in Cast Chat as it is, and a D button line for it. | [[How chats open]], [[Ordinary chats in Cast Chat]], [[D button]], [[Settings]] |
+| 22 | 12 Dec 2026 | The vault's pages for how chats open. The vault had landed a minute before number 20, so they came after it. | [[How chats open]], [[Ordinary chats in Cast Chat]] |
 
 Number 15 was opened before number 16 and merged a few minutes after it.
 
