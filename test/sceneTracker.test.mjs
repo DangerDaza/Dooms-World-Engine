@@ -61,6 +61,15 @@ test('however a model dresses it up, each line that can be read is read', () => 
     ]);
 });
 
+test('a sign other than the colon between a name and its value: "=", a dash, or for the usual fields nothing at all', () => {
+    const scene = readScene(block('Time 10 PM', '**Weather** = Drizzle', 'Place — Dock 9: the pier', 'Moon = Full', 'whatever this is', 'Cast', '- Mara - wary', '- Rook'));
+    assert.deepEqual(scene.facts, { time: '10 PM', weather: 'Drizzle', place: 'Dock 9: the pier', moon: 'Full' }, 'a line with no name is passed over');
+    assert.deepEqual(scene.people, [{ name: 'Mara', details: {} }, { name: 'Rook', details: {} }], '"Cast" on a line by itself opens the list, and the name is what comes before a dash');
+    assert.deepEqual(readScene(block('Time: 9 - 10 PM', 'Weather: Rain - heavy')).facts, { time: '9 - 10 PM', weather: 'Rain - heavy' }, 'a dash inside a value stays in it');
+    assert.deepEqual(readScene(block('Timeless rain falls', 'Cast = Mara; Rook')).facts, {}, 'a word that only starts like a field is not one');
+    assert.deepEqual(readScene(block('Cast = Mara; Rook')).people.map(p => p.name), ['Mara', 'Rook']);
+});
+
 test('a character\'s line with bars is theirs wherever it stands, and a scene line after "Cast:" is still the scene\'s', () => {
     const scene = readScene(block('Mara | Mood: wary', 'Time: noon', 'Cast:', '- Rook', 'Weather: Dry', 'Place: The yard'));
     assert.deepEqual(scene.people.map(p => p.name), ['Mara', 'Rook']);
@@ -213,6 +222,18 @@ test('only the newest block is sent: older replies go out without theirs, and th
     assert.equal(sent[1], mine);
     assert.equal(sent[2], second, 'the newest block stays where it is');
     assert.equal(sent[3], third);
+});
+
+test('with the tracker switched off, every block is taken out of what is sent', () => {
+    const chat = [
+        { is_user: false, mes: `One.\n${block('Time: noon', 'Cast: Mara')}` },
+        { is_user: true, mes: 'I wait.' },
+        { is_user: false, mes: `Two.\n\n${block('Time: one', 'Cast: Mara')}` },
+    ];
+    const sent = chat.map(m => m);
+    assert.equal(trimScenes(sent, { keepNewest: false }), 2);
+    assert.deepEqual(sent.map(m => m.mes), ['One.', 'I wait.', 'Two.']);
+    assert.ok(chat[2].mes.includes('<scene>'), 'the chat itself keeps them');
 });
 
 test('nothing to take out: no blocks, one block, or something that is not a list', () => {

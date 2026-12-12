@@ -178,7 +178,9 @@ function personOf(line) {
     const rest = parts.slice(1);
     // "Mara: wary, waiting" with no bars: the name, and what follows as it stands
     const colon = first.search(/[:：]/);
-    if (colon > 0 && !rest.length) { rest.push(...first.slice(colon + 1).split(';')); first = first.slice(0, colon); } else if (colon > 0) {
+    const dash = colon < 0 && !rest.length ? first.match(/^(.+?)\s+[-–—]\s+/) : null;
+    if (dash) { rest.push(...first.slice(dash[0].length).split(';')); first = dash[1]; }    // "Mara - wary": the name is what comes before the dash
+    else if (colon > 0 && !rest.length) { rest.push(...first.slice(colon + 1).split(';')); first = first.slice(0, colon); } else if (colon > 0) {
         // "Name: Mara | Mood: wary": the first piece names itself
         const k = fieldKey(first.slice(0, colon));
         if (k === 'name' || k === 'character') first = first.slice(colon + 1);
@@ -230,12 +232,13 @@ export function readScene(text) {
     for (const rawLine of note.inner.split('\n')) {
         const line = tidyLine(rawLine);
         if (!line) continue;
-        const colon = line.search(/[:：]/);
-        const key = colon > 0 ? fieldKey(line.slice(0, colon)) : '';
-        if (key && CAST_WORDS.has(key) && !line.slice(0, colon).includes('|')) {
+        const cut = cutOf(line);
+        const key = cut ? fieldKey(line.slice(0, cut[0])) : '';
+        if (!cut && CAST_WORDS.has(fieldKey(line))) { inCast = true; people = people || []; continue; }    // "Cast" on a line by itself, with no colon
+        if (key && CAST_WORDS.has(key) && !line.slice(0, cut[0]).includes('|')) {
             inCast = true;
             people = people || [];
-            const rest = line.slice(colon + 1).trim();
+            const rest = line.slice(cut[1]).trim();
             if (!rest || NOTHING.test(rest)) continue;
             if (rest.includes('|')) add(personOf(rest));
             else for (const name of rest.split(/[;,]/)) add(personOf(name));
@@ -247,7 +250,7 @@ export function readScene(text) {
             continue;
         }
         if (!key || nFacts >= MAX_FACTS) continue;
-        const value = tidyValue(line.slice(colon + 1), FACT_LENGTH);
+        const value = tidyValue(line.slice(cut[1]), FACT_LENGTH);
         if (!value) continue;
         if (!(key in facts)) nFacts++;
         facts[key] = value;
@@ -257,6 +260,21 @@ export function readScene(text) {
 
 /** The usual scene fields by every name they go by: such a line is the scene's even when it comes after "Cast:". */
 const SCENE_KEYS = new Set(SCENE_FIELDS.flatMap(f => [f.id, fieldKey(f.label), ...f.also]));
+
+/**
+ * Where a line's name ends and its value starts, as [end, start], or
+ * null when the line has no name. "Time: 9 PM" as asked for, and what a
+ * model writes in its place: "Time = 9 PM", "Time - 9 PM", and for the
+ * usual scene fields alone, "Time 9 PM".
+ */
+function cutOf(line) {
+    const mark = line.search(/[:：=]/);
+    const dash = line.match(/^(.{1,48}?)\s+[-–—]\s+/);
+    if (dash && (mark < 0 || dash[1].length < mark)) return [dash[1].length, dash[0].length];
+    if (mark > 0) return [mark, mark + 1];
+    const word = mark < 0 ? line.match(/^(\S+)\s+\S/) : null;
+    return word && SCENE_KEYS.has(fieldKey(word[1])) ? [word[1].length, word[1].length] : null;
+}
 
 /** A message's text without its scene blocks. */
 export const withoutScene = (text) => (hasScene(text) ? reader.strip(String(text)) : String(text ?? ''));
@@ -271,11 +289,12 @@ export const withoutScene = (text) => (hasScene(text) ? reader.strip(String(text
  * the weather was. A changed message is replaced by a copy, so the chat
  * itself is never touched.
  * @param {object[]} messages  changed in place: some of its places get a copy with a shorter `mes`
+ * @param {{ keepNewest?: boolean }} [o]  false takes every block out: with the tracker switched off, a block left in the newest reply would only teach the narrator to go on writing them
  * @returns {number} how many messages were shortened
  */
-export function trimScenes(messages) {
+export function trimScenes(messages, { keepNewest = true } = {}) {
     if (!Array.isArray(messages)) return 0;
-    let kept = false;
+    let kept = !keepNewest;
     let n = 0;
     for (let i = messages.length - 1; i >= 0; i--) {
         const m = messages[i];

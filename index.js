@@ -202,7 +202,7 @@ jQuery(() => {
     const castKeeper = makeCastKeeper({ store, characters, st, play, prefs: settingsPart('castView') });
     play.sceneFrom((record, messages) => castKeeper.scene(record, messages));    // Cast View keeps the one list of who is in the scene
     play.addPart((record) => castKeeper.part(record));    // that list and what the scene tracker asks for, for the prompts
-    beforePrompt.push((chat) => { if (play.current()) trimScenes(chat); });    // only the newest scene block is sent
+    beforePrompt.push((chat) => { if (play.current()) trimScenes(chat, { keepNewest: castKeeper.from() === 'tracker' }); });    // only the newest scene block is sent, and none while the tracker is off
     const castView = makeCastView({ keeper: castKeeper, play, place: castPlaceHome() });
     const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView] });
     let replies = null;
