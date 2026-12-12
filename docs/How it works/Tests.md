@@ -12,7 +12,7 @@ How DWE checks itself. One command: `npm test`.
 
 ## What it does
 
-`npm test` runs every test file in the `test` folder, a little over 300 tests in about half a minute. There are four kinds:
+`npm test` runs every test file in the `test` folder, close to 400 tests in under a minute. There are four kinds:
 
 | Kind | What it checks | Needs |
 | --- | --- | --- |
