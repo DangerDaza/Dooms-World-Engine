@@ -4,7 +4,8 @@
  * Pure: data in, markup out.
  *
  *     main.dwe-roster
- *         .dwe-roster-bar          .dwe-roster-narrow: the find box and the "show" choice (everyone, with a picture, without)
+ *         .dwe-roster-bar          .dwe-roster-narrow: the find box, the "where" choice (a world, one of its campaigns,
+ *                                  or no campaign yet) and the "show" choice (everyone, with a picture, without)
  *                                  .dwe-roster-tools: "+ New …", Stat list, Import from DES
  *                                  (or, in the bar's place, the form that names a new character)
  *         section.dwe-roster-group[data-roster-group]     one for player characters, one for NPCs
@@ -21,14 +22,20 @@
  * (loading="lazy"). And typing in the find box redraws nothing:
  * src/characterListPage.js hides the tiles that don't match, with the same
  * functions this file draws them with, so the two always agree. A choice
- * made in the bar (which characters are shown) does redraw: the characters
- * it leaves out get no tile at all, so the find box only ever hides tiles
- * among the ones that are there.
+ * made in the bar (where, and which characters are shown) does redraw: the
+ * characters it leaves out get no tile at all, so the find box only ever
+ * hides tiles among the ones that are there.
+ *
+ * Where a character belongs is theirs to say: they are in a campaign, and
+ * through it a world, when they have a version for it (src/versions.js).
+ * With a campaign chosen, each tile shows the character as that campaign
+ * has them, and opens them on that version.
  */
 
 import { esc } from './html.js';
 import { sortedCharacters, KINDS } from './library.js';
 import { fileUrl } from './characterScreens.js';
+import { characterIn } from './versions.js';
 
 const routeAttr = (route) => esc(JSON.stringify(route));
 
@@ -52,7 +59,7 @@ const GROUPS = Object.freeze({
     npc: { title: 'NPCs', one: 'NPC', empty: 'None yet.' },
 });
 
-function tile(c, words) {
+function tile(c, words, campaign = '') {
     const name = c.name || 'Unnamed';
     const colour = c.color ? ` style="--dwe-char:${esc(c.color)}"` : '';
     const picture = c.portrait
@@ -60,7 +67,7 @@ function tile(c, words) {
         : `<span class="dwe-tile-pic dwe-tile-blank" aria-hidden="true">${esc(name.trim().charAt(0).toUpperCase() || '?')}</span>`;
     const found = findTextOf(c);
     return `<li class="dwe-tile" data-find="${esc(found)}"${isFound(found, words) ? '' : ' hidden'}>
-        <button type="button" class="dwe-item-open dwe-tile-open" data-action="go" data-route="${routeAttr({ level: 'character', characterId: c.id })}" title="${esc(name)}"${colour}>
+        <button type="button" class="dwe-item-open dwe-tile-open" data-action="go" data-route="${routeAttr({ level: 'character', characterId: c.id, ...(campaign ? { version: campaign } : {}) })}" title="${esc(name)}"${colour}>
             ${picture}<span class="dwe-tile-label"><span class="dwe-tile-name${c.name ? '' : ' dwe-tile-unnamed'}">${esc(name)}</span></span>
         </button></li>`;
 }
@@ -72,13 +79,75 @@ const SHOW_LABEL = { all: 'Everyone', with: 'With a picture', without: 'No pictu
 /** Whether a character is one of those the "show" choice keeps. */
 export const isShown = (c, show) => (show === 'with' ? !!c.portrait : show === 'without' ? !c.portrait : true);
 
+/** The "where" choice's value for characters with no version for any campaign. */
+export const NOWHERE = 'none';
+const PLACE = /^[wc]:[A-Za-z0-9_-]{1,60}$/;
+
+/** Whether a value is one the "where" choice can hold: '' (everywhere), NOWHERE, `w:<world id>` or `c:<campaign id>`. */
+export const isWhere = (value) => value === '' || value === NOWHERE || PLACE.test(String(value));
+
+/** The world or the campaign a "where" value names: { world, campaign }, each '' when it is not that. */
+const placeIn = (where) => ({ world: where.startsWith('w:') ? where.slice(2) : '', campaign: where.startsWith('c:') ? where.slice(2) : '' });
+
 /**
- * The bar over the tiles. First what narrows them: the find box and the
- * "show" choice. Then what is done from here: a new character, the stat
+ * Whether a character belongs where the "where" choice says. They are in a
+ * campaign when they have a version for it, in a world when they have one
+ * for any of its campaigns, and nowhere yet when they have none at all.
+ * `places` is every campaign there is (src/versions.js placesIn).
+ */
+export function isPlaced(c, where, places = []) {
+    const versions = c.versions || [];
+    if (!where) return true;
+    if (where === NOWHERE) return versions.length === 0;
+    const { world, campaign } = placeIn(where);
+    if (campaign) return versions.some(v => v.campaign === campaign);
+    return versions.some(v => v.world === world || places.some(p => p.campaign === v.campaign && p.world === world));
+}
+
+/** What a "where" value is called: the world's or the campaign's name, or '' when it names neither. */
+function placeName(where, places) {
+    const { world, campaign } = placeIn(where);
+    const place = places.find(p => (campaign ? p.campaign === campaign : p.world === world));
+    return place ? (campaign ? place.campaignName : place.worldName) : '';
+}
+
+/**
+ * The "where" choice: everywhere, each world with its campaigns under it,
+ * and "no campaign yet", each with how many characters are there. Nothing
+ * at all until there is a campaign to choose. It is a part of the bar that
+ * can be put in by itself (src/characterListPage.js fillRosterPart), since
+ * the campaigns are read from the worlds' files after the screen is up.
+ *
+ * @param {Array} places     every campaign there is: [{ world, worldName, campaign, campaignName }]
+ * @param {object} library   the character library
+ * @param {string} where     the value chosen
+ */
+export function whereChoice(places, library, where = '') {
+    const all = places || [];
+    if (!all.length) return '';
+    const people = (library && library.characters) || [];
+    const count = (value) => people.filter(c => isPlaced(c, value, all)).length;
+    const option = (value, label) => `<option value="${esc(value)}"${where === value ? ' selected' : ''}>${esc(label)} (${count(value)})</option>`;
+    const worlds = [];
+    for (const p of all) {
+        let w = worlds.find(x => x.id === p.world);
+        if (!w) { w = { id: p.world, name: p.worldName, campaigns: [] }; worlds.push(w); }
+        w.campaigns.push(p);
+    }
+    return `<select class="dwe-input dwe-roster-pick dwe-roster-where" data-roster-input="where" aria-label="Which world or campaign the characters are in">
+        <option value=""${where ? '' : ' selected'}>Everywhere</option>
+        ${worlds.map(w => `<optgroup label="${esc(w.name)}">${option(`w:${w.id}`, `All of ${w.name}`)}${w.campaigns.map(p => option(`c:${p.campaign}`, p.campaignName)).join('')}</optgroup>`).join('')}
+        ${option(NOWHERE, 'No campaign yet')}
+    </select>`;
+}
+
+/**
+ * The bar over the tiles. First what narrows them: the find box, the
+ * "where" choice and the "show" choice. Then what is done from here: a new character, the stat
  * list, the import. While a new character is being named, the form for
  * that stands in the bar's place.
  */
-function bar(ui, view) {
+function bar(ui, view, places, library) {
     const kind = KINDS.includes(ui.adding) ? ui.adding : '';
     if (kind) {
         return `<form class="dwe-add-form dwe-roster-bar" data-action="add-save"><input type="hidden" name="kind" value="${kind}">
@@ -89,6 +158,7 @@ function bar(ui, view) {
     return `<div class="dwe-roster-bar">
         <div class="dwe-roster-narrow">
             <input class="dwe-input dwe-roster-find" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" data-roster-input="find" maxlength="80" value="${esc(view.find)}" placeholder="Find a character" aria-label="Find a character by name">
+            <span class="dwe-roster-part" data-roster-part="where">${whereChoice(places, library, view.where)}</span>
             <select class="dwe-input dwe-roster-pick" data-roster-input="show" aria-label="Which characters are shown">${SHOWS.map(v => `<option value="${v}"${view.show === v ? ' selected' : ''}>${SHOW_LABEL[v]}</option>`).join('')}</select>
         </div>
         <div class="dwe-roster-tools">
@@ -101,24 +171,34 @@ function bar(ui, view) {
     </div>`;
 }
 
-/** What the list is narrowed to, from what src/workshop.js keeps: { find, show }. Anything missing or odd is "everyone". */
-export function rosterView(roster) {
+/**
+ * What the list is narrowed to, from what src/workshop.js keeps:
+ * { find, where, show }. Anything missing or odd is "everyone", and so is
+ * a world or campaign that is not among `places` (it was deleted, or the
+ * campaigns have not been read yet).
+ */
+export function rosterView(roster, places = []) {
     const r = roster || {};
-    return { find: typeof r.find === 'string' ? r.find : '', show: SHOWS.includes(r.show) ? r.show : 'all' };
+    const where = typeof r.where === 'string' && isWhere(r.where) && (r.where === '' || r.where === NOWHERE || placeName(r.where, places)) ? r.where : '';
+    return { find: typeof r.find === 'string' ? r.find : '', where, show: SHOWS.includes(r.show) ? r.show : 'all' };
 }
 
 /**
  * @param {object} library   the character library
  * @param {object} ui        the screen's state (`adding`: the kind being named, `error`)
- * @param {object} parts     { tabs, header, errorLine } from src/screens.js
- * @param {{ find?: string, show?: string }} [roster]   what the list is narrowed to (kept by src/workshop.js)
+ * @param {object} parts     { tabs, header, errorLine, versions } from src/screens.js; `versions.places` is every campaign there is
+ * @param {{ find?: string, where?: string, show?: string }} [roster]   what the list is narrowed to (kept by src/workshop.js)
  */
-export function renderCharacterList(library, ui, { tabs, header, errorLine }, roster = null) {
-    const view = rosterView(roster);
+export function renderCharacterList(library, ui, { tabs, header, errorLine, versions = null }, roster = null) {
+    const places = (versions && versions.places) || [];
+    const view = rosterView(roster, places);
     const words = findWords(view.find);
     const finding = words.length > 0;
-    const choosing = view.show !== 'all';
-    const everyone = sortedCharacters(library);
+    const choosing = view.show !== 'all' || view.where !== '';
+    const { campaign } = placeIn(view.where);
+    const there = sortedCharacters(library).filter(c => isPlaced(c, view.where, places));
+    const everyone = campaign ? there.map(c => characterIn(c, campaign)) : there;    // with a campaign chosen, each as that campaign has them
+    const nobodyThere = view.where && view.where !== NOWHERE && !there.length ? placeName(view.where, places) : '';
     let shownInAll = 0;
     const groups = KINDS.map(kind => {
         const g = GROUPS[kind];
@@ -129,13 +209,13 @@ export function renderCharacterList(library, ui, { tabs, header, errorLine }, ro
         const none = all.length || choosing ? '' : `<p class="dwe-empty">${g.empty}</p>`;    // nobody of this kind in the library at all
         return `<section class="dwe-roster-group" data-roster-group="${kind}"${shown || (none && !finding) ? '' : ' hidden'}>
             <h2 class="dwe-h2">${g.title}${people.length ? ` <span class="dwe-roster-count">${countLabel(shown, people.length, finding)}</span>` : ''}</h2>
-            ${people.length ? `<ul class="dwe-roster-grid">${people.map(c => tile(c, words)).join('')}</ul>` : none}
+            ${people.length ? `<ul class="dwe-roster-grid">${people.map(c => tile(c, words, campaign)).join('')}</ul>` : none}
         </section>`;
     }).join('');
     return `${header('Characters', 'The Workshop: one library beside the worlds. Every world, campaign and chapter draws on it.', tabs('characters'))}
-        <main class="dwe-body dwe-roster">${errorLine(ui)}${bar(ui, view)}${groups}
+        <main class="dwe-body dwe-roster">${errorLine(ui)}${bar(ui, view, places, library)}${groups}
         <div class="dwe-roster-none" data-choosing="${choosing}"${(finding || choosing) && !shownInAll ? '' : ' hidden'}>
-            <p class="dwe-empty">No character matches what is typed and chosen above.</p>
+            <p class="dwe-empty">${nobodyThere ? `Nobody is in ${esc(nobodyThere)} yet. A character joins a campaign when they have a version for it: open them and press "Version for a campaign".` : 'No character matches what is typed and chosen above.'}</p>
             <button type="button" class="dwe-btn" data-action="roster-clear">Show everyone</button>
         </div></main>`;
 }

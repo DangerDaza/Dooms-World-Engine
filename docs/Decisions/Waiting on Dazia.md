@@ -95,6 +95,8 @@ See [[Cast Chat]] and [[Speaker marks]].
 - **How the picture tiles look:** upright tiles with a thin line in the character's colour under the picture, player characters first, and a wider screen on a desk.
 - **The find box,** which was not asked for, and **"with a picture" as a choice of who is shown,** not as an order.
 - **The buttons at the top of the tiles,** with Stat list and Import from DES as quiet words.
+- **"Sort by world" and "sort by campaign" as one Where choice that narrows the tiles,** with how many characters are in each place, not as a new order or as headings.
+- **With a campaign chosen, a tile shows that campaign's picture and opens that version;** with a world chosen it shows Base. "No campaign yet" means no version at all.
 
 ## Cast View and the scene tracker
 

@@ -21,7 +21,6 @@ Whatever comes next joins the chapter the same way the [[Quests]], the [[Items]]
 
 | What | What was asked for | Will touch |
 | --- | --- | --- |
-| **Workshop by world and by campaign** | The picture tiles are on main. Still to come: narrowing them by world and by campaign. A character's [[Campaign versions]] are what place them in one, and those are on main now. | [[Workshop]] |
 | **Canon memory with relationships** | Every so many messages, one call reads the recent ones and writes down what is now true. Canon facts go to a lorebook for the story and onto each character, so history travels between stories. Relationships between all characters who interact are kept on the characters and given to the narrator for those in the scene. With a step to review what was written. | [[Lorebook library]], [[Character library]], [[Who is in the scene]] |
 
 ## Planned, not started
