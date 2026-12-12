@@ -4,7 +4,7 @@
  * a chat) is put into the stand-in SillyTavern, and each screen is saved
  * as a PNG, once at desktop size and once at phone size.
  *
- *     node test/support/shots.mjs [--out folder] [--root checkout] [--only desktop|phone] [--accent crimson] [--set "--dwe-bg=#101418"]
+ *     node test/support/shots.mjs [--out folder] [--root checkout] [--only desktop|phone] [--accent crimson] [--set "--dwe-bg=#101418"] [--crowd 420]
  *     DWE_ST_DIR=/path/to/sillytavern node test/support/shots.mjs --st [--out folder] …
  *
  * --out   where the pictures go (test/shots by default, which git ignores)
@@ -14,6 +14,9 @@
  *         crimson or violet; src/accent.js)
  * --set   a theme variable to change for this run (may be given more than
  *         once), for trying a colour without editing theme.css
+ * --crowd  how many more made-up characters to add to the library, for
+ *         seeing the Workshop with as many as a real one holds (some have
+ *         no picture, some no colour, some a long name)
  * --st    inside a real SillyTavern (see realSt.mjs) instead of the
  *         stand-in, so its own styles are on the page too: the way to see
  *         whether any of them leak into these screens
@@ -33,6 +36,7 @@ const FROM = path.resolve(arg('root', ROOT));
 const ONLY = arg('only');
 const REAL = process.argv.includes('--st');
 const ACCENT = arg('accent');
+const CROWD = Math.max(0, Math.min(5000, Number(arg('crowd', '0')) || 0));
 const SET = args('set').map(s => s.split('=')).filter(p => p.length === 2 && p[0].startsWith('--dwe-'));
 
 const ids = {
@@ -54,7 +58,33 @@ const PEOPLE = [
     { id: ids.rook, kind: 'npc', name: 'Rook', pronouns: 'he/him', color: '#cfae3c', hair: '#c9c9cf', skin: '#8f6a55', description: 'Muscle for hire. Counts everything twice.', bubble: { fill: true } },
     { id: ids.sable, kind: 'npc', name: 'Sable', pronouns: 'she/her', color: '#a583ee', hair: '#101018', skin: '#caa58f', description: 'The buyer. Grey coat, no name on the contract.' },
     { id: ids.doc, kind: 'npc', name: 'Doc Hollis', pronouns: 'he/him', color: '', hair: '#6a6f7a', skin: '#c79a7e', description: 'A ripperdoc with steady hands and an unsteady licence.', portrait: false },
+    ...crowd(CROWD),
 ];
+
+/** More people, for --crowd: made up from a few lists, the same every run. Mostly NPCs, as a real library is. */
+function crowd(n) {
+    const first = ['Ada', 'Bram', 'Cass', 'Dov', 'Esme', 'Finn', 'Greta', 'Hale', 'Iris', 'Joss', 'Kira', 'Lorne', 'Mina', 'Nico', 'Oona', 'Pax', 'Quill', 'Rhea', 'Soren', 'Tamsin', 'Ulric', 'Vesper', 'Wren', 'Xan', 'Yara', 'Zoë'];
+    const last = ['Ashdown', 'Blackwood', 'Calloway', 'Dray', 'Evermoor', 'Flameveil', 'Graves', 'Holloway', 'Ironwood', 'Jessamine', 'Kessler', 'Lark', 'Marrow', 'Nightingale', 'Oakhart', 'Pike', 'Quince', 'Ravensworth-Montgomery', 'Stone', 'Thorne', 'Underhill', 'Vance', 'Whitlock'];
+    const hair = ['#2b2f3a', '#5a3a22', '#3a1420', '#c9c9cf', '#101018', '#6a6f7a', '#8a5a2c', '#b8894a', '#7a2f2f'];
+    const skin = ['#d9a98a', '#b98566', '#e2b49a', '#8f6a55', '#caa58f', '#c79a7e', '#6f4e3c', '#f0c9b0'];
+    const hex = (v) => Math.round(v).toString(16).padStart(2, '0');
+    const colour = (i) => {    // a hue for each, bright enough to read on the dark page
+        const h = (i * 47) % 360;
+        const f = (k) => { const a = (k + h / 30) % 12; return 255 * (0.62 - 0.28 * Math.max(-1, Math.min(a - 3, 9 - a, 1))); };
+        return `#${hex(f(0))}${hex(f(8))}${hex(f(4))}`;
+    };
+    return Array.from({ length: n }, (_, i) => ({
+        id: `char_crowd${String(i).padStart(5, '0')}`,
+        kind: i % 17 === 3 ? 'player' : 'npc',
+        name: `${first[i % first.length]} ${last[(i * 7 + Math.floor(i / first.length)) % last.length]}`,
+        aliases: i % 5 === 0 ? [`The ${last[(i * 3) % last.length]}`] : [],
+        pronouns: ['she/her', 'he/him', 'they/them'][i % 3],
+        color: i % 13 === 6 ? '' : colour(i),
+        hair: hair[i % hair.length], skin: skin[(i * 5) % skin.length],
+        description: 'One of the crowd.',
+        portrait: i % 9 !== 4,
+    }));
+}
 
 /** A stand-in portrait: a plain bust in the character's colours. Drawn here so the pictures need no files. */
 function bust({ color, hair, skin }, mood = '') {
@@ -230,7 +260,9 @@ const SCREENS = [
     ['chapter-finished', async (p) => { await p.click(`${R}[data-action="toc-cancel"]`); await p.click(item('The drop')); await p.waitForSelector(`${R}.dwe-ch-reading .dwe-msg`, { timeout: 30000 }); }],
     ['campaign-continue', async (p) => { await p.click(`${R}.dwe-ch-where .dwe-crumb:has-text("Escrow")`); await p.waitForSelector(`${R}.dwe-toc-continue`); }],
     ['characters', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Worlds")`); await p.click(tab('Characters')); await p.waitForSelector(item('Mara')); }],
-    ['character', async (p) => { await p.click(item('Jack')); await p.waitForSelector(`${R}form[data-action="char-save"]`); }, { full: true }],
+    ['characters-find', async (p) => { await p.fill(`${R}.dwe-roster-find`, 'ro'); await p.waitForSelector(`${R}.dwe-tile[hidden]`, { state: 'attached' }); }],    // the find box leaves the names that hold what was typed
+    ['characters-new', async (p) => { await p.fill(`${R}.dwe-roster-find`, ''); await p.click(`${R}[data-action="add-open"][data-kind="npc"]`); await p.waitForSelector(`${R}form[data-action="add-save"]`); }],
+    ['character', async (p) => { await p.click(`${R}[data-action="add-cancel"]`); await p.click(item('Jack')); await p.waitForSelector(`${R}form[data-action="char-save"]`); }, { full: true }],
     ['character-moods', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Mara')); await p.click(tab('Expressions')); await p.waitForSelector(`${R}.dwe-expr-grid`); }],
     ['character-personality', async (p) => { await p.click(tab('Personality')); await p.waitForSelector(`${R}form[data-action="personality-save"]`); }, { full: true }],
     ['character-stats', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Jack')); await p.click(tab('Stats')); await p.waitForSelector(`${R}.dwe-stats`); }],
@@ -256,6 +288,27 @@ const SCREENS = [
     ['lore-attach', async (p) => { await p.click(`${R}[data-action="book-attach-open"]`); await p.waitForSelector(`${R}form[data-action="book-attach-save"]`); }, { full: true }],
     ['lore-entry', async (p) => { await p.click(`${R}[data-action="book-attach-cancel"]`); await p.click(row('Kessler overpass')); await p.waitForSelector(`${R}form[data-action="entry-save"]`); }, { full: true }],
     ['settings', async (p) => { await p.click(tab('Settings')); await p.waitForSelector(`${R}.dwe-setting`); await p.waitForFunction(() => !/Checking/.test(document.querySelector('#dwe-root').textContent)); }, { full: true }],
+    ['chat-ordinary', async (p, w) => {    // an ordinary SillyTavern chat in Cast Chat, from the D button's menu
+        await w.openOrdinary(p, ORDINARY);
+        await p.click('#dwe-d .dwe-d-button'); await p.click('#dwe-d [data-do="cast"]');
+        await p.waitForFunction((n) => document.querySelectorAll('#dwe-root .dwe-ch-ordinary .dwe-ch-messages > .dwe-msg').length === n, ORDINARY.length);
+    }],
+    ['chat-ordinary-options', async (p) => { await p.click(`${R}.dwe-ch-menu`); }],
+    ['chat-ordinary-d-menu', async (p) => {    // back on SillyTavern's own screen, where the D button offers the way in again
+        await p.click(`${R}.dwe-ch-menu`); await p.click(`${R}.dwe-ch-head .dwe-close`);
+        await p.click('#dwe-d .dwe-d-button'); await p.waitForSelector('#dwe-d [data-do="cast"]');
+    }],
+];
+
+/**
+ * An ordinary SillyTavern chat, not a chapter, written the way Doom's
+ * Enhancement Suite has the model write: each speaker's lines in their
+ * colour. For the pictures of such a chat in Cast Chat (src/plainChat.js).
+ */
+const ORDINARY = [
+    { name: 'Seraphina', is_user: false, mes: 'The glade is quiet tonight. Seraphina kneels by the fire and turns a strip of bark over in her fingers, listening to something you can\'t hear.\n\n"You are safe here," she says. "Rest."' },
+    { name: 'Dazia', is_user: true, mes: 'I sit up slowly. "Who else is out there?"' },
+    { name: 'Seraphina', is_user: false, mes: 'Two shapes step out of the trees, shaking rain from their coats. Mara looks the camp over as if pricing it; Rook counts the bedrolls, twice.\n\n<font color=#e0707c>"So this is where you hide when a job goes bad."</font>\n\n<font color=#cfae3c>"Three bedrolls. You said two."</font>\n\nSeraphina only smiles and puts another branch on the fire.' },
 ];
 
 /** The whole of a long screen: the app scrolls inside itself, so it is made as tall as what it holds for the picture. */
@@ -286,6 +339,12 @@ async function standIn() {
             await page.click('#dwe-menu-open');
         },
         answerSlowly: (page, text) => page.evaluate((reply) => { replies.push(reply); pace.ms = 60; pace.chars = 3; }, text),
+        openOrdinary: (page, messages) => page.evaluate(async (messages) => {
+            const name = 'Seraphina - 2026-12-12@19h04m';
+            chats[name] = [{ user_name: stctx.name1, character_name: 'Seraphina', chat_metadata: {} }, ...messages.map(m => ({ is_system: false, extra: {}, ...m }))];
+            stctx.characterId = '0';
+            await stctx.openCharacterChat(name);
+        }, messages),
         forget: (page, name) => page.evaluate((file) => { (window.forgotten ||= {})[file] = files[file]; delete files[file]; }, name),
         putBack: (page, name) => page.evaluate((file) => { if (window.forgotten?.[file] !== undefined) files[file] = window.forgotten[file]; }, name),
         close: async () => server.close(),
@@ -310,6 +369,16 @@ async function realSillyTavern() {
             await page.evaluate(() => document.getElementById('dwe-menu-open').click());
         },
         async answerSlowly(page, text) { model.state.delayMs = 60; model.state.chunk = 3; model.state.replies.push(text); },
+        /** SillyTavern's own Seraphina and her chat, with these messages in place of her greeting. */
+        openOrdinary: (page, messages) => page.evaluate(async (messages) => {
+            const c = SillyTavern.getContext();
+            await c.selectCharacterById(c.characters.findIndex(x => x.name === 'Seraphina'));
+            for (let i = 0; i < 100 && (!c.getCurrentChatId() || SillyTavern.getContext().chatMetadata.dwe); i++) await new Promise(r => setTimeout(r, 100));
+            c.chat.length = 0;
+            for (const m of messages) c.chat.push({ is_system: false, extra: {}, send_date: new Date().toISOString(), ...m });
+            await c.saveChat();
+            await c.reloadCurrentChat();
+        }, messages),
         forget: async (page, name) => { forgotten.set(name, await readFile(path.join(folder, name))); await rm(path.join(folder, name), { force: true }); },
         putBack: async (page, name) => { if (forgotten.has(name)) await writeFile(path.join(folder, name), forgotten.get(name)); },
         close: async () => { await st.stop(); await model.close(); },

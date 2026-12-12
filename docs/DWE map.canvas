@@ -1,0 +1,679 @@
+{
+	"nodes": [
+		{
+			"id": "group-the-look-and-the-reasons",
+			"type": "group",
+			"label": "The look, and the reasons",
+			"x": 2270,
+			"y": -60,
+			"width": 330,
+			"height": 970,
+			"color": "6"
+		},
+		{
+			"id": "group-what-happens-when-a-reply-is-asked-for",
+			"type": "group",
+			"label": "What happens when a reply is asked for",
+			"x": 950,
+			"y": 840,
+			"width": 1170,
+			"height": 670,
+			"color": "3"
+		},
+		{
+			"id": "group-the-three-libraries-and-how-they-are-saved",
+			"type": "group",
+			"label": "The three libraries, and how they are saved",
+			"x": 950,
+			"y": -210,
+			"width": 1170,
+			"height": 790,
+			"color": "4"
+		},
+		{
+			"id": "group-the-screens-from-the-way-in-down-to-the-chat",
+			"type": "group",
+			"label": "The screens: from the way in down to the chat",
+			"x": -30,
+			"y": -60,
+			"width": 750,
+			"height": 1240,
+			"color": "5"
+		},
+		{
+			"id": "d-button",
+			"type": "text",
+			"text": "**[[D button]]**\nThe way in, from anywhere.",
+			"x": 0,
+			"y": 0,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "getting-around",
+			"type": "text",
+			"text": "**[[Getting around]]**\nTop bar, tabs, the way back.",
+			"x": 420,
+			"y": 0,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "worlds-screen",
+			"type": "text",
+			"text": "**[[Worlds screen]]**\nA row of spheres, one per world.",
+			"x": 0,
+			"y": 150,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "campaign-cards",
+			"type": "text",
+			"text": "**[[Campaign cards]]**\nA world's campaigns.",
+			"x": 0,
+			"y": 300,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "settings",
+			"type": "text",
+			"text": "**[[Settings]]**\nAccent, replies, the D button.",
+			"x": 420,
+			"y": 300,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "campaign-screen",
+			"type": "text",
+			"text": "**[[Campaign screen]]**\nA campaign's stories.",
+			"x": 0,
+			"y": 450,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "how-chats-open",
+			"type": "text",
+			"text": "**[[How chats open]]**\nStraight in Cast Chat, or not.",
+			"x": 420,
+			"y": 450,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "chapter-list",
+			"type": "text",
+			"text": "**[[Chapter list]]**\nA story's chapters.",
+			"x": 0,
+			"y": 600,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "finished-chapters",
+			"type": "text",
+			"text": "**[[Finished chapters]]**\nRead only.",
+			"x": 420,
+			"y": 600,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "starting-a-chapter",
+			"type": "text",
+			"text": "**[[Starting a chapter]]**\nWho plays, how it opens.",
+			"x": 0,
+			"y": 750,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "make-this-chat-a-chapter",
+			"type": "text",
+			"text": "**[[Make this chat a chapter]]**\nCopies the open chat in.",
+			"x": 420,
+			"y": 750,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "chapter-view",
+			"type": "text",
+			"text": "**[[Chapter view]]**\nWhere a chapter is played.",
+			"x": 0,
+			"y": 900,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "cast-chat",
+			"type": "text",
+			"text": "**[[Cast Chat]]**\nHow the chat looks, drawn live.",
+			"x": 0,
+			"y": 1050,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "ids-not-names",
+			"type": "text",
+			"text": "**[[Ids, not names]]**\nWhy a rename breaks nothing.",
+			"x": 980,
+			"y": -150,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "import-from-des",
+			"type": "text",
+			"text": "**[[Import from DES]]**\nCharacters, copied once.",
+			"x": 1400,
+			"y": -150,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "import-from-sillytavern",
+			"type": "text",
+			"text": "**[[Import from SillyTavern]]**\nLorebooks, copied.",
+			"x": 1820,
+			"y": -150,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "three-libraries-side-by-side",
+			"type": "text",
+			"text": "**[[Three libraries side by side]]**\nNothing owns anything.",
+			"x": 980,
+			"y": 0,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "workshop",
+			"type": "text",
+			"text": "**[[Workshop]]**\nThe Characters tab.",
+			"x": 1400,
+			"y": 0,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "lorebooks-tab",
+			"type": "text",
+			"text": "**[[Lorebooks tab]]**\nEvery book, in three panels.",
+			"x": 1820,
+			"y": 0,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "worlds-model",
+			"type": "text",
+			"text": "**[[Worlds model]]**\nWorld, campaign, story, chapter.",
+			"x": 980,
+			"y": 150,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "character-library",
+			"type": "text",
+			"text": "**[[Character library]]**\nEvery character, for every world.",
+			"x": 1400,
+			"y": 150,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "lorebook-library",
+			"type": "text",
+			"text": "**[[Lorebook library]]**\nBooks and their entries.",
+			"x": 1820,
+			"y": 150,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "storage",
+			"type": "text",
+			"text": "**[[Storage]]**\nOne file per world, per book.",
+			"x": 1400,
+			"y": 300,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "lorebook-layers",
+			"type": "text",
+			"text": "**[[Lorebook layers]]**\nWorld, campaign, story, character.",
+			"x": 1820,
+			"y": 450,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "playing-a-chapter",
+			"type": "text",
+			"text": "**[[Playing a chapter]]**\nSets SillyTavern up for it.",
+			"x": 980,
+			"y": 900,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "prompt-registry",
+			"type": "text",
+			"text": "**[[Prompt registry]]**\nEverything the narrator is told.",
+			"x": 1400,
+			"y": 900,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "how-lore-reaches-a-reply",
+			"type": "text",
+			"text": "**[[How lore reaches a reply]]**\nThrough SillyTavern's engine.",
+			"x": 1820,
+			"y": 900,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "stage-card",
+			"type": "text",
+			"text": "**[[Stage card]]**\nThe card every chapter hangs from.",
+			"x": 980,
+			"y": 1050,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "parts-inside-a-chapter",
+			"type": "text",
+			"text": "**[[Parts inside a chapter]]**\nWhere items, dice, quests join.",
+			"x": 980,
+			"y": 1350,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "sillytavern-bridge",
+			"type": "text",
+			"text": "**[[SillyTavern bridge]]**\nThe one door to SillyTavern.",
+			"x": 1820,
+			"y": 1050,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "speaker-marks",
+			"type": "text",
+			"text": "**[[Speaker marks]]**\nWho says each line.",
+			"x": 980,
+			"y": 1200,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "replies-when-the-phone-locks",
+			"type": "text",
+			"text": "**[[Replies when the phone locks]]**\nThe reply carries on.",
+			"x": 1400,
+			"y": 1350,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "server-plugin",
+			"type": "text",
+			"text": "**[[Server plugin]]**\nRuns inside SillyTavern's server.",
+			"x": 1820,
+			"y": 1200,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "why-it-was-rebuilt",
+			"type": "text",
+			"text": "**[[Why it was rebuilt]]**\nThe reasons behind all of it.",
+			"x": 2300,
+			"y": 0,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "theme-and-accent",
+			"type": "text",
+			"text": "**[[Theme and accent]]**\nEvery colour, in one place.",
+			"x": 2300,
+			"y": 150,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "world-spheres",
+			"type": "text",
+			"text": "**[[World spheres]]**\nDrawn from a world's kind.",
+			"x": 2300,
+			"y": 300,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "campaign-symbols",
+			"type": "text",
+			"text": "**[[Campaign symbols]]**\nDrawn for this project.",
+			"x": 2300,
+			"y": 450,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "decision-log",
+			"type": "text",
+			"text": "**[[Decision log]]**\nWhat Dazia decided, and when.",
+			"x": 2300,
+			"y": 600,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "coming-next",
+			"type": "text",
+			"text": "**[[Coming next]]**\nNot on main yet.",
+			"x": 2300,
+			"y": 750,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "who-is-in-the-scene",
+			"type": "text",
+			"text": "**[[Who is in the scene]]**\nOne list, one note per character.",
+			"x": 1400,
+			"y": 1050,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "personality-tab",
+			"type": "text",
+			"text": "**[[Personality tab]]**\nHow a character is and talks.",
+			"x": 1400,
+			"y": 1200,
+			"width": 270,
+			"height": 100
+		}
+	],
+	"edges": [
+		{
+			"id": "d-button--worlds-screen",
+			"fromNode": "d-button",
+			"fromSide": "bottom",
+			"toNode": "worlds-screen",
+			"toSide": "top",
+			"label": "opens"
+		},
+		{
+			"id": "worlds-screen--campaign-cards",
+			"fromNode": "worlds-screen",
+			"fromSide": "bottom",
+			"toNode": "campaign-cards",
+			"toSide": "top",
+			"label": "open a world"
+		},
+		{
+			"id": "campaign-cards--campaign-screen",
+			"fromNode": "campaign-cards",
+			"fromSide": "bottom",
+			"toNode": "campaign-screen",
+			"toSide": "top",
+			"label": "open a campaign"
+		},
+		{
+			"id": "campaign-screen--chapter-list",
+			"fromNode": "campaign-screen",
+			"fromSide": "bottom",
+			"toNode": "chapter-list",
+			"toSide": "top",
+			"label": "open a story"
+		},
+		{
+			"id": "chapter-list--starting-a-chapter",
+			"fromNode": "chapter-list",
+			"fromSide": "bottom",
+			"toNode": "starting-a-chapter",
+			"toSide": "top",
+			"label": "start one"
+		},
+		{
+			"id": "chapter-list--finished-chapters",
+			"fromNode": "chapter-list",
+			"fromSide": "right",
+			"toNode": "finished-chapters",
+			"toSide": "left",
+			"label": "a finished one"
+		},
+		{
+			"id": "starting-a-chapter--chapter-view",
+			"fromNode": "starting-a-chapter",
+			"fromSide": "bottom",
+			"toNode": "chapter-view",
+			"toSide": "top",
+			"label": "opens in"
+		},
+		{
+			"id": "make-this-chat-a-chapter--chapter-view",
+			"fromNode": "make-this-chat-a-chapter",
+			"fromSide": "bottom",
+			"toNode": "chapter-view",
+			"toSide": "right",
+			"label": "opens in"
+		},
+		{
+			"id": "chapter-view--cast-chat",
+			"fromNode": "chapter-view",
+			"fromSide": "bottom",
+			"toNode": "cast-chat",
+			"toSide": "top",
+			"label": "shown as"
+		},
+		{
+			"id": "worlds-screen--worlds-model",
+			"fromNode": "worlds-screen",
+			"fromSide": "right",
+			"toNode": "worlds-model",
+			"toSide": "left",
+			"label": "what it shows"
+		},
+		{
+			"id": "workshop--character-library",
+			"fromNode": "workshop",
+			"fromSide": "bottom",
+			"toNode": "character-library",
+			"toSide": "top",
+			"label": "edits"
+		},
+		{
+			"id": "lorebooks-tab--lorebook-library",
+			"fromNode": "lorebooks-tab",
+			"fromSide": "bottom",
+			"toNode": "lorebook-library",
+			"toSide": "top",
+			"label": "edits"
+		},
+		{
+			"id": "import-from-des--workshop",
+			"fromNode": "import-from-des",
+			"fromSide": "bottom",
+			"toNode": "workshop",
+			"toSide": "top",
+			"label": "fills"
+		},
+		{
+			"id": "import-from-sillytavern--lorebooks-tab",
+			"fromNode": "import-from-sillytavern",
+			"fromSide": "bottom",
+			"toNode": "lorebooks-tab",
+			"toSide": "top",
+			"label": "fills"
+		},
+		{
+			"id": "worlds-model--character-library",
+			"fromNode": "worlds-model",
+			"fromSide": "right",
+			"toNode": "character-library",
+			"toSide": "left",
+			"label": "points at, by id"
+		},
+		{
+			"id": "character-library--lorebook-library",
+			"fromNode": "character-library",
+			"fromSide": "right",
+			"toNode": "lorebook-library",
+			"toSide": "left",
+			"label": "points at, by id"
+		},
+		{
+			"id": "worlds-model--storage",
+			"fromNode": "worlds-model",
+			"fromSide": "bottom",
+			"toNode": "storage",
+			"toSide": "left",
+			"label": "saved by"
+		},
+		{
+			"id": "character-library--storage",
+			"fromNode": "character-library",
+			"fromSide": "bottom",
+			"toNode": "storage",
+			"toSide": "top",
+			"label": "saved by"
+		},
+		{
+			"id": "lorebook-library--storage",
+			"fromNode": "lorebook-library",
+			"fromSide": "bottom",
+			"toNode": "storage",
+			"toSide": "right",
+			"label": "saved by"
+		},
+		{
+			"id": "lorebook-layers--how-lore-reaches-a-reply",
+			"fromNode": "lorebook-layers",
+			"fromSide": "bottom",
+			"toNode": "how-lore-reaches-a-reply",
+			"toSide": "top",
+			"label": "the chapter's books"
+		},
+		{
+			"id": "chapter-view--playing-a-chapter",
+			"fromNode": "chapter-view",
+			"fromSide": "right",
+			"toNode": "playing-a-chapter",
+			"toSide": "left",
+			"label": "plays through"
+		},
+		{
+			"id": "playing-a-chapter--prompt-registry",
+			"fromNode": "playing-a-chapter",
+			"fromSide": "right",
+			"toNode": "prompt-registry",
+			"toSide": "left",
+			"label": "builds"
+		},
+		{
+			"id": "playing-a-chapter--stage-card",
+			"fromNode": "playing-a-chapter",
+			"fromSide": "bottom",
+			"toNode": "stage-card",
+			"toSide": "top",
+			"label": "opens the chat on"
+		},
+		{
+			"id": "prompt-registry--sillytavern-bridge",
+			"fromNode": "prompt-registry",
+			"fromSide": "right",
+			"toNode": "sillytavern-bridge",
+			"toSide": "left",
+			"label": "sent through"
+		},
+		{
+			"id": "how-lore-reaches-a-reply--sillytavern-bridge",
+			"fromNode": "how-lore-reaches-a-reply",
+			"fromSide": "bottom",
+			"toNode": "sillytavern-bridge",
+			"toSide": "top",
+			"label": "handed over through"
+		},
+		{
+			"id": "prompt-registry--speaker-marks",
+			"fromNode": "prompt-registry",
+			"fromSide": "left",
+			"toNode": "speaker-marks",
+			"toSide": "right",
+			"label": "asks for"
+		},
+		{
+			"id": "speaker-marks--cast-chat",
+			"fromNode": "speaker-marks",
+			"fromSide": "left",
+			"toNode": "cast-chat",
+			"toSide": "right",
+			"label": "read by"
+		},
+		{
+			"id": "sillytavern-bridge--server-plugin",
+			"fromNode": "sillytavern-bridge",
+			"fromSide": "bottom",
+			"toNode": "server-plugin",
+			"toSide": "top",
+			"label": "replies kept going by"
+		},
+		{
+			"id": "replies-when-the-phone-locks--server-plugin",
+			"fromNode": "replies-when-the-phone-locks",
+			"fromSide": "right",
+			"toNode": "server-plugin",
+			"toSide": "bottom",
+			"label": "needs"
+		},
+		{
+			"id": "who-is-in-the-scene--prompt-registry",
+			"fromNode": "who-is-in-the-scene",
+			"fromSide": "top",
+			"toNode": "prompt-registry",
+			"toSide": "bottom",
+			"label": "one note in"
+		},
+		{
+			"id": "personality-tab--who-is-in-the-scene",
+			"fromNode": "personality-tab",
+			"fromSide": "top",
+			"toNode": "who-is-in-the-scene",
+			"toSide": "bottom",
+			"label": "what is said of each"
+		},
+		{
+			"id": "parts-inside-a-chapter--speaker-marks",
+			"fromNode": "parts-inside-a-chapter",
+			"fromSide": "top",
+			"toNode": "speaker-marks",
+			"toSide": "bottom",
+			"label": "its tags are read with"
+		},
+		{
+			"id": "settings--how-chats-open",
+			"fromNode": "settings",
+			"fromSide": "bottom",
+			"toNode": "how-chats-open",
+			"toSide": "top",
+			"label": "chooses"
+		}
+	]
+}

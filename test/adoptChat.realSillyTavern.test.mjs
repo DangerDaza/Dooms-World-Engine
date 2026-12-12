@@ -80,7 +80,7 @@ test('an ordinary chat made a chapter, in a real SillyTavern', { skip, timeout: 
         await page.waitForFunction(() => !document.body.classList.contains('dwe-open'));
         assert.equal(await page.evaluate(() => SillyTavern.getContext().getCurrentChatId()), before.id);
         await page.click(D);
-        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#dwe-d .dwe-d-item')].map(b => b.textContent)), ['Open Dooms World Engine', 'Worlds', 'Make this chat a chapter', 'Workshop', 'Settings']);
+        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#dwe-d .dwe-d-item')].map(b => b.textContent)), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Workshop', 'Settings']);
         await page.click('#dwe-d [data-do=open]');
         await page.waitForSelector(`${R}.dwe-crumb-here:has-text("Scene zero")`);
         assert.equal(await page.locator('form[data-action=adopt-save]').count(), 0);
