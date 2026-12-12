@@ -411,11 +411,15 @@ test('chapter view: speakers by name or by colour, swapped from the options', { 
 });
 
 test('chapter view: leaving and coming back, on a phone-sized screen', { skip }, async () => {
-    const t = await open({ phone: true });
+    const t = await open({ phone: true, enter: false });
     const { page } = t;
     try {
-        // Only the view hears a reply's tokens; the parts that hear the chat while it is away (items) hear whole events alone.
-        const watching = () => page.evaluate(() => stctx.eventSource.count('stream_token_received'));
+        // The view hears a reply's tokens, and so do the dice, which only look whether the reply has made a call, to stop it there
+        // (src/dicePlay.js). The parts that hear the chat while the view is away (items) hear whole events alone.
+        const tokens = () => page.evaluate(() => stctx.eventSource.count('stream_token_received'));
+        assert.equal(await tokens(), 1, 'with no chapter up, the dice alone');
+        const watching = async () => await tokens() - 1;    // the view's own
+        await enterSeeded(page);
         assert.equal(await watching(), 1);
         assert.deepEqual(await page.evaluate(() => { const r = document.querySelector('.dwe-chapter').getBoundingClientRect(); const bar = document.getElementById('top-bar').getBoundingClientRect(); return [r.top - bar.bottom, r.bottom, bar.top]; }), [0, 760, 0], 'fills the screen under SillyTavern\'s top bar');
         assert.equal(await page.evaluate(() => { const b = document.querySelector('.dwe-ch-compose').getBoundingClientRect(); return b.bottom <= 760 && b.top > 600; }), true, 'the message box sits at the bottom');

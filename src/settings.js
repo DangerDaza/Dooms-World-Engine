@@ -10,9 +10,12 @@
  * @param {object|null} [deps.dButton]  src/dButton.js: the D button, to switch it on and off and move it across
  * @param {(() => void)|null} [deps.ownScreen]  puts the app away for SillyTavern's own chat screen, and keeps that screen up (src/opensIn.js `hold`)
  * @param {object|null} [deps.personality]  src/personality.js: whether personalities are sent, and how many quotes
+ * @param {{ view(): { on: boolean, fields: object }, setOn(on: boolean): void }|null} [deps.tracker]  the scene tracker (src/castKeeper.js): whether the narrator keeps it
  * @param {object|null} [deps.items]  src/itemsPlay.js: whether items are tracked, and how
+ * @param {object|null} [deps.dice]  src/dicePlay.js: the dice's rules, and what the Dice section's buttons change
+ * @param {object|null} [deps.limits]  src/promptLimits.js: how much of the context each kind of added text may take
  */
-export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, ownScreen = null, personality = null, items = null }) {
+export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, ownScreen = null, personality = null, tracker = null, items = null, dice = null, limits = null }) {
     let checking = false;
 
     async function check(draw) {
@@ -23,7 +26,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
     }
 
     return {
-        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(ownScreen ? { ownScreen: true } : {}), ...(personality ? { personality: personality.view() } : {}), ...(items ? { items: items.settingsView() } : {}) }),
+        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(ownScreen ? { ownScreen: true } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}), ...(limits ? { limits: limits.view() } : {}) }),
 
         /** Called when the Settings screen is opened: what it shows may be stale. */
         entered(draw) {
@@ -31,14 +34,23 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
             if (setup) setup.find().then(draw, () => {});
         },
 
-        click(action, draw) {
+        /** Something typed or picked in a box. Answers whether it was one of this screen's. */
+        change(input, draw) {
+            if (limits && limits.change(input)) { draw(); return true; }
+            return false;
+        },
+
+        click(action, draw, btn = null) {
+            if (limits && limits.click(action, btn)) { draw(); return true; }
             if (accent && action.startsWith('accent-') && accent.choose(action.slice('accent-'.length))) { draw(); return true; }
             if (ownScreen && action === 'own-screen') { ownScreen(); return true; }
             if (action === 'd-toggle' && dButton) { dButton.setShown(!dButton.view().on); draw(); return true; }
             if (action === 'd-side' && dButton) { dButton.setSide(dButton.view().side === 'left' ? 'right' : 'left'); draw(); return true; }
             if (personality && action === 'personality-toggle') { personality.setOn(!personality.view().on); draw(); return true; }
+            if (tracker && action === 'tracker-toggle') { tracker.setOn(!tracker.view().on); draw(); return true; }
             if (personality && (action === 'personality-fewer' || action === 'personality-more')) { personality.nudge(action === 'personality-more' ? 1 : -1); draw(); return true; }
             if (items && action.startsWith('items-') && items.setting(action)) { draw(); return true; }
+            if (dice && dice.act(action)) { draw(); return true; }
             if (!replies) return false;
             switch (action) {
                 case 'keep-toggle': replies.setKeep(!replies.view().keep.on); draw(); return true;

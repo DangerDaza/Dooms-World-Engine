@@ -13,9 +13,14 @@ import { makeApp } from './src/app.js';
 import { makeSillyTavern } from './src/sillytavern.js';
 import { makePlay } from './src/play.js';
 import { makeChapterView } from './src/chapterView.js';
+import { makeCastKeeper } from './src/castKeeper.js';
+import { trimScenes } from './src/sceneTracker.js';
+import { makeCastView } from './src/castView.js';
 import { findDes, readDes } from './src/desImport.js';
 import { makeReplies, pageOf } from './src/replies.js';
 import { makeSettings } from './src/settings.js';
+import { makeDicePlay } from './src/dicePlay.js';
+import { makeDiceTray } from './src/diceTray.js';
 import { makeSetupHelp } from './src/setupHelp.js';
 import { makeAccent } from './src/accent.js';
 import { makeDButton } from './src/dButton.js';
@@ -24,6 +29,9 @@ import { makeOpensIn } from './src/opensIn.js';
 import { locateChapter } from './src/model.js';
 import { castable } from './src/plainChat.js';
 import { makePersonalitySending } from './src/personality.js';
+import { makePromptPipe } from './src/promptPipe.js';
+import { makeLoreSpace } from './src/loreSpace.js';
+import { makePromptLimits } from './src/promptLimits.js';
 import { makeItemStore } from './src/itemStore.js';
 import { makeItems } from './src/itemsPlay.js';
 import { makeItemsPanel } from './src/itemsPanel.js';
@@ -96,6 +104,40 @@ function dPlaceHome() {
     return {
         get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
         set(place) { localStorage.setItem(KEY, JSON.stringify(place)); },
+    };
+}
+
+/**
+ * What is done to the messages a prompt is about to be built from, in
+ * order. SillyTavern calls `dweBeforePrompt` (manifest.json,
+ * `generate_interceptor`) with its own list for this one prompt, which
+ * holds copies: a function here may put a changed copy of a message in a
+ * place of that list (`chat[i] = { ...chat[i], mes }`), and must never
+ * change a message itself. An extension gets one such function, so every
+ * part of the app that needs this adds to the list.
+ */
+const beforePrompt = [];
+globalThis.dweBeforePrompt = (chat, contextSize, abort, type) => {
+    for (const fn of beforePrompt) {
+        try { fn(chat, type); } catch (err) { console.error('[Dooms World Engine] before a prompt', err); }
+    }
+};
+
+/** Whether Cast View is unfolded, kept in this browser only: a phone and a desk want different answers. */
+function castPlaceHome() {
+    const KEY = 'dwe-cast-open';
+    return {
+        get() { try { const v = localStorage.getItem(KEY); return v == null ? null : v === '1'; } catch { return null; } },
+        set(open) { try { localStorage.setItem(KEY, open ? '1' : '0'); } catch { /* it stays as it is until the page is left */ } },
+    };
+}
+
+/** What was added to the last prompt, kept in this browser so a page that went away and came back (a phone does that) still has it to show. */
+function lastPromptHome() {
+    const KEY = 'dwe-last-prompt';
+    return {
+        get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
+        set(record) { try { localStorage.setItem(KEY, JSON.stringify(record)); } catch { /* no room for it: it is there for this visit only */ } },
     };
 }
 
@@ -187,6 +229,9 @@ jQuery(() => {
     const lorebooks = makeLorebookStore(disk);
     const shell = makeShell(document);
     const st = makeSillyTavern(ctx);
+    const limits = settingsPart('limits');
+    const prompts = makePromptPipe({ st, limits, keep: lastPromptHome() });    // everything added to a prompt goes through here: measured, kept to its share, remembered for the viewer
+    st.plannedBy(prompts);
     let app = null;
     const backButton = makeBackButton((ref) => {
         app.open();
@@ -194,15 +239,24 @@ jQuery(() => {
     });
     const personality = makePersonalitySending({ prefs: settingsPart('personality') });
     const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome(), personality });
+    const dice = makeDicePlay({ st, play, prefs: settingsPart('dice') });
+    dice.start();    // before the first chapter is read, so the dice are part of it; and before the items, which then read a reply with its roll made and what ran past it gone
+    const castKeeper = makeCastKeeper({ store, characters, st, play, prefs: settingsPart('castView') });
+    play.sceneFrom((record, messages) => castKeeper.scene(record, messages));    // Cast View keeps the one list of who is in the scene
+    play.addPart((record) => castKeeper.part(record));    // that list and what the scene tracker asks for, for the prompts
+    beforePrompt.push((chat) => { if (play.current()) trimScenes(chat, { keepNewest: castKeeper.from() === 'tracker' }); });    // only the newest scene block is sent, and none while the tracker is off
+    const castView = makeCastView({ keeper: castKeeper, play, place: castPlaceHome() });
     const items = makeItems({ store: makeItemStore(disk), play, st, prefs: settingsPart('items'), say });    // what the player characters carry (src/itemsPlay.js)
     items.start();
     // Quests show on a story's screen and in a panel of the chapter view; the app's screens are reached through `app` once it is made.
     const quests = makeQuestActions({ world: () => app.state().world, setWorld: (next) => app.setWorld(next), route: () => app.state().route, draw: () => app.redraw() }, { store, play, chat: st.chat });
-    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [quests.tool, makeItemsPanel({ items })] });
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice })] });
     let replies = null;
     let setup = null;
+    let copy = null;
     try {
         const page = pageOf(window);
+        copy = page.copy || null;
         replies = makeReplies({ st, page, prefs: settingsPart('replies'), say });
         setup = makeSetupHelp({ fetchFn: page.fetch, headers: () => st.headers(), moduleUrl: import.meta.url, copy: page.copy });
     } catch (err) {
@@ -236,12 +290,12 @@ jQuery(() => {
     const showable = () => !!play.current() || !!castable(openChat.now(), openChat.ref());    // a chat is open that Cast Chat can show
     const dButton = makeDButton({
         doc: document, win: window, prefs: settingsPart('dButton'), place: dPlaceHome(),
-        host: { isOpen: () => shell.isOpen(), route: () => app.state().route, open: () => app.open(), go: (to) => app.go(to), own: ownScreen, chat: () => !!adoptable(openChat.now(), openChat.ref()), cast: showable },
+        host: { isOpen: () => shell.isOpen(), route: () => app.state().route, open: () => app.open(), go: (to) => app.go(to), own: ownScreen, chat: () => !!adoptable(openChat.now(), openChat.ref()), cast: showable, chapter: () => !!play.current() },
     });
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items }), openChat, quests,
+        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy,
         worldFiles: { disk, st, page: fileSaver() }, ownScreen,
     });
     // After the app's own listener: the chat SillyTavern has just opened comes up in Cast Chat, and is remembered as the last one used.
@@ -250,14 +304,21 @@ jQuery(() => {
         opensIn.opened({ key: chat.key, chapter: current ? ref : null, ordinary: !!castable(chat, ref), card: chat.card, group: chat.groupId });
     });
     const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });
-    st.onLoreEntriesLoaded((lists) => loreFeed.fill(lists));
+    const loreSpace = makeLoreSpace({ feed: loreFeed, lorebooks, limits, context: () => st.promptRoom(), count: (text) => prompts.count(text), report: (result) => prompts.lore(result) });
+    st.onLoreEntriesLoaded((lists) => loreSpace.fill(lists));
+    st.onLoreScanDone((args) => loreSpace.scanDone(args));    // lorebook entries over their share are taken back out of what SillyTavern picked
+    st.onGeneration('started', (type, _options, dryRun) => prompts.started(type, dryRun));
+    st.onGeneration('afterData', (request, dryRun) => { prompts.sent(request, dryRun); });
     addMenuEntry(() => app.open());
     dButton.mount();
     st.onChatChanged(() => play.sync());
+    st.onGenerationStarted((type) => castKeeper.starting(type));    // before the prompts are built just below: Cast View must know when the newest reply is being written again
     st.onGenerationStarted((type, options, dryRun) => quests.beforeGeneration(type, options, dryRun));    // before play hears it: a cut the story moved past is ended before the prompts are built
     st.onMessageSent(() => quests.messageSent());    // before play hears it: the player's message ends a cut
     st.onGenerationStarted((type) => play.beforeGeneration(type));
     st.onMessageSent(() => play.beforeGeneration());    // the player's new message is in the chat now: who it names is in the scene
+    st.onGeneration('ended', () => castKeeper.ended());
+    st.onGeneration('stopped', () => castKeeper.ended());
     play.sync();
     st.onReady(() => opensIn.start());    // SillyTavern has read its characters: the last chat used is opened, and comes up in Cast Chat
     console.log('[Dooms World Engine] ready');

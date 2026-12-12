@@ -52,6 +52,13 @@ This page is the list of what has only been tried in the workshop. When somethin
 - A group chat with more than one member.
 - DES installed beside DWE while an ordinary chat is shown in Cast Chat.
 
+**[[Cast View]] and the [[Scene tracker]]**
+
+- A real model writing the scene block: whether it keeps to the lines, how often it leaves the block out, and what it costs in words on every reply.
+- The row of faces on a real phone, with a real finger, and the row stepping aside for the real keyboard.
+- DES installed beside DWE in a chapter: two trackers asking the narrator for two blocks.
+- A chapter made from a DES chat, whose replies carry DES's own tracker blocks and none of DWE's.
+
 **[[Items]]**
 
 - Whether a real model writes the items tag at the end of a reply, in the form asked for, and only when something changed hands.
@@ -63,10 +70,23 @@ This page is the list of what has only been tried in the workshop. When somethin
 - Whether a real model writes the quest note when a reply opens or settles a quest, and leaves it out otherwise.
 - A real model's reply to **Cut to it**: whether it sums up the time between and stops at the quest's first scene.
 - The drawer on a real phone, with the on-screen keyboard up in its forms.
+**[[Prompt viewer]] and [[Space limits]]**
+
+- The viewer after a real reply from your own model: whether its numbers match what SillyTavern's own prompt viewer says.
+- The shares with your real context size, your real lorebooks and a long chapter.
+- A text-completion, Kobold or NovelAI connection. The tests use a chat-completion stand-in, and token counts are asked for differently there.
+- The viewer and the Settings rows on a real phone.
 
 **[[Personality tab]]**
 
 - Whether a real model keeps a character in voice with five quotes placed four messages from the end. Those numbers are first guesses.
+
+**[[Dice]]**
+
+- Whether a real model calls for rolls when it should, writes the tag as asked, and plays a result out without softening it.
+- A real model's stream being stopped at a roll and carried on, at its real pace.
+- The picker on a real phone, with the keyboard up.
+- A reply with a roll in it that is picked up after the phone locked. See [[Reply pickup]].
 
 **[[Replies when the phone locks]]**
 

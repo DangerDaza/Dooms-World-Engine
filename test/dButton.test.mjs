@@ -33,8 +33,17 @@ test('the D button\'s menu: the way in from SillyTavern, Worlds, the Workshop an
     }
 });
 
+test('the D button\'s menu: the prompt viewer while a chapter is in play, from SillyTavern\'s screen and from the app', () => {
+    assert.deepEqual(labels({ open: false, chapter: true }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings', 'prompt: Prompt viewer']);
+    assert.deepEqual(labels({ open: true, level: 'chapter', chapter: true }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'prompt: Prompt viewer', 'own: Show SillyTavern\'s own screen']);
+    assert.deepEqual(labels({ open: true, level: 'settings', chapter: true }), ['worlds: Worlds', 'workshop: Workshop', 'prompt: Prompt viewer', 'own: Show SillyTavern\'s own screen']);
+    assert.deepEqual(labels({ open: true, level: 'prompt', chapter: true }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'own: Show SillyTavern\'s own screen'], 'not offered on the viewer itself');
+    assert.deepEqual(labels({ open: true, level: 'chapter', chapter: false }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'own: Show SillyTavern\'s own screen'], 'no chapter in play: there is no prompt of ours to show');
+    assert.equal(backAfter({ level: 'prompt' }, null), null, 'from the viewer to the Workshop or Settings: the menu has its own line for the viewer, so no "back"');
+});
+
 test('Worlds, the top of the app, is in the D button\'s menu on every screen but Worlds itself', () => {
-    const LEVELS = ['world', 'campaign', 'story', 'chapter', 'characters', 'character', 'stats', 'import', 'lorebooks', 'lorebook', 'lore-entry', 'lore-import', 'settings', 'adopt-chat'];
+    const LEVELS = ['world', 'campaign', 'story', 'chapter', 'characters', 'character', 'stats', 'import', 'lorebooks', 'lorebook', 'lore-entry', 'lore-import', 'settings', 'adopt-chat', 'prompt'];
     for (const level of LEVELS) {
         for (const open of [true, false]) {
             const items = menuFor({ open, level, chat: true, cameFrom: { level: 'story' } });
@@ -47,7 +56,7 @@ test('Worlds, the top of the app, is in the D button\'s menu on every screen but
 });
 
 test('the D button leads to the Workshop\'s front page and to Settings, and knows which screens are which', () => {
-    assert.deepEqual(LEADS_TO, { worlds: { level: 'worlds' }, workshop: { level: 'characters' }, settings: { level: 'settings' }, adopt: { level: 'adopt-chat' }, cast: { level: 'chat' } });
+    assert.deepEqual(LEADS_TO, { worlds: { level: 'worlds' }, workshop: { level: 'characters' }, settings: { level: 'settings' }, adopt: { level: 'adopt-chat' }, cast: { level: 'chat' }, prompt: { level: 'prompt' } });
     assert.deepEqual(['settings', 'characters', 'character', 'stats', 'import'].map(placeOf), ['settings', 'workshop', 'workshop', 'workshop', 'workshop']);
     assert.deepEqual(['worlds', 'world', 'campaign', 'story', 'chapter', 'lorebooks', 'lorebook', '', undefined].map(placeOf), ['', '', '', '', '', '', '', '', '']);
 });

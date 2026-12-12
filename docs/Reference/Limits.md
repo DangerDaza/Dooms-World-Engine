@@ -65,10 +65,24 @@ See [[Character library]] and [[Voices]].
 | --- | --- |
 | Quotes sent for one character with each reply | 5 to start with; 1 to 12 in Settings |
 | Characters who get a note in one reply | 8, the most recently named first |
-| Messages read back for who is in the scene | 6 |
+| Messages read back for who is in the scene, when a reply has no scene block | 6 |
 | Where the note sits | Inside the chat, 4 messages from the end |
 
 See [[Who is in the scene]].
+
+## The scene tracker and the Cast View
+
+| What | Limit |
+| --- | --- |
+| Facts about the scene that can be asked for | 12 |
+| Details about each character that can be asked for | 8 |
+| The name of a fact of your own | 32 characters, and 120 for what to put there |
+| Read from one block | 16 facts, 24 characters, 12 details each |
+| A fact's value | 200 characters; a character's detail 300; a name 80 |
+| Characters brought in by hand and remembered on one chapter | 24 |
+| Characters shown at once in "Bring someone in" | 30; type to find the rest |
+
+See [[Scene tracker]] and [[Cast View]].
 
 ## Items
 
@@ -86,6 +100,17 @@ See [[Who is in the scene]].
 | Where the list of what is carried sits | Inside the chat, 1 message from the end |
 
 See [[Items]].
+## Space in the prompt
+
+| What | Number |
+| --- | --- |
+| The share one kind of text may take | 0% to 90% of the room, set in Settings |
+| The shares to start with | Setting 10%, personality 8%, relationships 7%, canon 10%, lorebooks 10%, items and quests 7%, everything else 3%: 55% of the room in all |
+| The narrator's rules | No limit. Always sent whole. |
+| The least of a piece worth sending when it is cut short | 80 characters. With less room than that left, the piece is left out. |
+| Prompts the viewer remembers | 1, the last |
+
+See [[Space limits]] and [[Prompt viewer]].
 
 ## Stats
 
@@ -96,6 +121,18 @@ See [[Items]].
 | Skills in the stat list | 24 |
 
 See [[Stats]].
+
+## Dice
+
+| What | Number |
+| --- | --- |
+| What being practised adds | 2 to start with; 0 to 10 in Settings |
+| The number behind a difficulty word | Easy 10, Medium 15, Hard 20, Very hard 25, Nearly impossible 30 to start with; each 1 to 40 in Settings |
+| The number to reach when resisting another character | 8, plus the practised bonus, plus their bonus |
+| Times in a row a reply carries on by itself after a roll | 3 |
+| What could go wrong, on a roll | 200 characters |
+
+See [[Dice]].
 
 ## Lorebooks
 

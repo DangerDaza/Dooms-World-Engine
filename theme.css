@@ -80,6 +80,22 @@
     --dwe-cc-tag: rgba(255, 255, 255, 0.06);        /* the "Speaking" tag on a card */
     --dwe-cc-tag-text: #888888;
 
+    /* Cast View: the cards of who is in the scene */
+    --dwe-cv-scrim: rgba(8, 9, 13, 0.8);        /* behind a name or a word written over a picture */
+    --dwe-cv-on-pic: #f2f4f8;                   /* that name, that word */
+    /* The prompt viewer: the colour that stands for each kind of added text, in its bar and beside its name.
+       In the order the bar shows them, and checked as a set against --dwe-surface so that neighbours are
+       told apart by people who see colour differently too. Change one and check the set again. */
+    --dwe-pv-rules: #338ced;
+    --dwe-pv-setting: #e76624;
+    --dwe-pv-personality: #00a888;
+    --dwe-pv-relationships: #d28e05;
+    --dwe-pv-canon: #e24d8b;
+    --dwe-pv-lorebooks: #0aac23;
+    --dwe-pv-trackers: #9887ef;
+    --dwe-pv-other: #eb6263;
+    --dwe-pv-rest: #5a6273;             /* the chat and SillyTavern's own text: not ours, so no colour of its own */
+
     /* Shape and type. Not colours, but a theme may want its own. */
     --dwe-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --dwe-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

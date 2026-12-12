@@ -237,7 +237,8 @@ export function optionsHtml(marking, look = LOOKS[0], reading = false, plain = f
     }
     return `${looks}
         <fieldset class="dwe-fieldset"><legend>How replies mark who is speaking</legend><div class="dwe-checks dwe-openings">${choicesHtml('marking', 'chapter-marking', MARKING_CHOICES, marking)}</div>
-        <p class="dwe-item-meta">Used from the next reply on. Messages already written keep their marks and still show.</p></fieldset>`;
+        <p class="dwe-item-meta">Used from the next reply on. Messages already written keep their marks and still show.</p></fieldset>
+        <div class="dwe-ch-more"><button type="button" class="dwe-btn" data-action="prompt-open">Prompt viewer</button><span class="dwe-item-meta">What Dooms World Engine added to the last prompt, and what it left out.</span></div>`;
 }
 
 /** A small padlock for a finished chapter, drawn here so it is the same on every device. */

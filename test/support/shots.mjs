@@ -28,6 +28,9 @@ import path from 'node:path';
 import { serveStandIn, ROOT } from './standIn.mjs';
 import { findChromium, startSillyTavern, openSillyTavern } from './realSt.mjs';
 import { makeMockModel } from './mockModel.mjs';
+import { CHECK, SAVE, normalizeRules, rollCall, writeRoll } from '../../src/dice.js';
+import { normalizeLibrary } from '../../src/library.js';
+import { makeCast } from '../../src/cast.js';
 
 const arg = (name, fallback = '') => { const i = process.argv.indexOf(`--${name}`); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback; };
 const args = (name) => process.argv.flatMap((a, i) => (a === `--${name}` && process.argv[i + 1] ? [process.argv[i + 1]] : []));
@@ -110,10 +113,13 @@ const say = (name, mood, line) => `<say name="${name}" mood="${mood}">"${line}"<
 const CHAT = [
     { name: 'Narrator', is_user: false, mes: `The rain has not stopped in nine days. Under the overpass on Kessler the puddles hold the neon like spilled paint, and the only dry spot belongs to a woman who is checking the time for the third time.\n\n${say('Mara', 'annoyance', 'You\'re late, Jack.')}` },
     { name: 'Jack', is_user: true, mes: 'I shake the rain off my jacket and hold up both hands. "Traffic. You know how it is."\n\nI nod at the door behind her. "Is the buyer here?"' },
-    { name: 'Narrator', is_user: false, mes: `Mara pushes off the wall and looks you over, *slowly*, the way she looks at anything she might have to pay for.\n\n${say('Mara', 'amusement', 'Nine days of rain and *you* pick tonight to be late?')} She flicks a credit chip between her fingers.\n\n${say('Mara', 'neutral', 'The buyer is inside. Grey coat. Don\'t stare at her hands.')}\n\nThe door opens before either of you reaches it. A broad man fills the frame and counts the two of you, twice.\n\n${say('Rook', 'neutral', 'That him? He\'s smaller than you said.')}\n\n${say('Guard', 'annoyance', 'Arms out. Both of you.')}` },
+    { name: 'Narrator', is_user: false, mes: `Mara pushes off the wall and looks you over, *slowly*, the way she looks at anything she might have to pay for.\n\n${say('Mara', 'amusement', 'Nine days of rain and *you* pick tonight to be late?')} She flicks a credit chip between her fingers.\n\n${say('Mara', 'neutral', 'The buyer is inside. Grey coat. Don\'t stare at her hands.')}\n\nThe door opens before either of you reaches it. A broad man fills the frame and counts the two of you, twice.\n\n${say('Rook', 'neutral', 'That him? He\'s smaller than you said.')}\n\n${say('Guard', 'annoyance', 'Arms out. Both of you.')}\n\n<scene>\nTime: 9:40 PM\nDate: Tuesday, the ninth day of rain\nWeather: Heavy rain, cold\nPlace: Under the Kessler overpass\nCast:\n- Mara | Mood: impatient | Doing: waiting by the door | Wearing: long grey raincoat, hood down | Thinks: Late again. It had better be worth it.\n- Rook | Mood: unimpressed | Doing: filling the doorway | Wearing: armoured vest | Thinks: This is the courier?\n- Guard | Mood: bored | Doing: scanning for weapons\n</scene>` },
     { name: 'Jack', is_user: true, mes: '"Smaller, sure. Faster, though." I hold my arms out and let the guard do his job.' },
-    { name: 'Narrator', is_user: false, swipe_id: 1, swipes: ['…', '…'], mes: `The guard's scanner hums over your ribs and stops at the knife in your boot. He takes it, presses a brass tag into your palm, and waves you through.\n\nInside, the air is warm and smells of solder. A woman in a grey coat sits with her back to the wall, a case on the table in front of her.\n\n${say('Sable', 'neutral', 'You have something of mine, courier. And I have something of yours.')}\n\n<items>Jack -1 flick knife; Jack +1 brass tag (for the knife, from the guard at the door)</items>` },
+    { name: 'Narrator', is_user: false, swipe_id: 1, swipes: ['…', '…'], mes: `The guard's scanner hums over your ribs and stops at the knife in your boot. He takes it, presses a brass tag into your palm, and waves you through.\n\nInside, the air is warm and smells of solder. A woman in a grey coat sits with her back to the wall, a case on the table in front of her.\n\n${say('Sable', 'neutral', 'You have something of mine, courier. And I have something of yours.')}\n\n<items>Jack -1 flick knife; Jack +1 brass tag (for the knife, from the guard at the door)</items>\n\n<scene>\nTime: 9:55 PM\nDate: Tuesday, the ninth day of rain\nWeather: Heavy rain, cold\nPlace: The back room, Kessler Street\nCast:\n- Sable | Mood: composed | Doing: sitting with her back to the wall | Wearing: grey coat, gloves | Thinks: He is shorter than his reputation.\n- Mara | Mood: watchful | Doing: standing by the door | Thinks: Don't say anything stupid, Jack.\n- Rook | Mood: alert | Doing: watching Jack's hands\n</scene>` },    // the hidden scene block Cast View reads: the guard stayed at the door
 ];
+
+/** The room a prompt has while the prompt viewer's pictures are taken: small, so the limits bite. */
+const TIGHT_ROOM = 1000;
 
 const LOOKS_LONG = 'Rain, neon and debt. Night City never forgets what it is owed.\nThe Glen is run by whoever paid the watch last; the corporations own everything above the fortieth floor.';
 
@@ -232,8 +238,8 @@ const row = (text) => `${R}.dwe-lore-row-open:has-text("${text}")`;    // a book
 /**
  * Each screen: its file name, and how to get there from the screen before
  * it. `w` is the world the pictures are taken in: the stand-in page or a
- * real SillyTavern, each with its own way to forget a file, to put it back, and to say what
- * the model answers next.
+ * real SillyTavern, each with its own way to forget a file, to put it back, to say what
+ * the model answers next, and to say how much room a prompt has.
  */
 const SCREENS = [
     ['worlds', async (p) => { await p.waitForSelector(`${R}.dwe-slide-here:has-text("Night City")`); }],
@@ -268,7 +274,26 @@ const SCREENS = [
         await p.evaluate(() => { document.querySelector('.dwe-ch-scroll').scrollTop = 0; });
     }],
     ['chapter-rows-end', async (p) => { await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; }); await p.fill(`${R}.dwe-ch-box`, 'I set the package on the table, but keep one hand on it.'); }],
-    ['chapter-items', async (p) => { await p.click(`${R}.dwe-items-button`); await p.waitForSelector(`${R}.dwe-items[data-mode="list"]`); }],    // the Items panel, in the chapter's drawer
+    ['cast-view-character', async (p) => {    // Cast View: a tap on Mara's card opens what the Workshop knows of her
+        await p.evaluate(() => document.activeElement && document.activeElement.blur());    // a phone folds the row of faces away while the message box is typed in
+        await p.click(`${R}.dwe-cv-here .dwe-cv-card[title="Mara"]`); await p.waitForSelector(`${R}.dwe-cv-detail`);
+    }],
+    ['cast-view-scene', async (p) => {    // the scene's sheet: what the tracker last said, and the tick boxes for what it keeps
+        await p.click(`${R}.dwe-cv-x`); await p.click(`${R}.dwe-cv-scene`); await p.waitForSelector(`${R}.dwe-cv-scene-sheet .dwe-cv-field`);
+    }],
+    ['cast-view-stranger', async (p, w, { phone }) => {    // someone the narrator made up: on a wide screen under "Earlier in this chapter", on a narrow one in the sheet
+        if (phone) { await p.click(`${R}.dwe-cv-plus`); await p.click(`${R}.dwe-cv-row:has-text("Guard")`); } else { await p.click(`${R}.dwe-cv-was-toggle`); await p.click(`${R}.dwe-cv-was .dwe-cv-card[title="Guard"]`); }
+        await p.waitForSelector(`${R}.dwe-cv-detail [data-action="cast-adopt"]`);
+    }],
+    ['cast-view-bring-in', async (p, w, { phone }) => {
+        await p.click(`${R}.dwe-cv-x`); await p.click(`${R}${phone ? '.dwe-cv-plus' : '.dwe-cv-add'}`); await p.waitForSelector(`${R}.dwe-cv-manage`);
+        await p.fill(`${R}.dwe-cv-find`, 'do'); await p.waitForSelector(`${R}.dwe-cv-row:has-text("Doc Hollis")`);
+    }],
+    ['cast-view-arriving', async (p) => { await p.click(`${R}.dwe-cv-row:has-text("Doc Hollis")`); await p.waitForSelector(`${R}.dwe-cv-arriving`); }],
+    ['chapter-items', async (p) => {
+        await p.evaluate(() => { for (const el of document.querySelectorAll('.dwe-cv, .dwe-cv *')) if (el.scrollTop) el.scrollTop = 0; });    // Cast View back at its top: the pictures before this one scrolled it
+        await p.click(`${R}.dwe-items-button`); await p.waitForSelector(`${R}.dwe-items[data-mode="list"]`);
+    }],    // the Items panel, in the chapter's drawer
     ['chapter-item', async (p) => { await p.click(`${R}.dwe-items-box:has-text("Stims")`); await p.waitForSelector(`${R}.dwe-items[data-mode="item"]`); }],
     ['chapter-item-new', async (p) => { await p.click(`${R}[data-action="items-back"]`); await p.click(`${R}.dwe-items-box-add >> nth=0`); await p.waitForSelector(`${R}.dwe-items[data-mode="new"]`); await p.fill(`${R}.dwe-items-form [name="name"]`, 'Lockpicks'); }],
     ['chapter-options', async (p) => {
@@ -280,6 +305,7 @@ const SCREENS = [
     ['chapter-cards-end', async (p) => { await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; }); }],
     ['chapter-writing', async (p, w) => {
         await p.click(`${R}.dwe-ch-menu`); await p.click(`${R}input[name="look"][value="rows"]`); await p.click(`${R}.dwe-ch-menu`);
+        await w.room(p, TIGHT_ROOM);    // a small context for this reply, so the prompt viewer has something cut short and something left out to show
         await w.answerSlowly(p, `Sable does not look at the package. She looks at your hand on it.\n\n${say('Sable', 'neutral', 'Careful, courier. It bites.')}\n\nSomewhere behind you, Rook shifts his weight, and the guard at the door stops pretending not to listen. Nobody in the room is in a hurry except you.\n\n<quests>\nnew: Find out what is in the case\n</quests>`);    // the reply ends by pointing out a quest (src/quests.js)
         await p.click(`${R}.dwe-ch-send`);
         await p.waitForFunction(() => document.querySelectorAll('#dwe-root .dwe-ch-messages > .dwe-msg:last-child .dwe-say').length >= 1 && !document.querySelector('#dwe-root .dwe-ch-stop').hidden, null, { timeout: 30000 });
@@ -290,12 +316,34 @@ const SCREENS = [
         await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; });
     }],
     ['chapter-quests', async (p) => { await p.click(`${R}.dwe-quest-button`); await p.waitForSelector(`${R}.dwe-quest-drawer .dwe-quest`); }],    // the story's quests, in the chapter view's drawer
+    ['chapter-dice', async (p) => {    // rolls in Cast Chat (src/dice.js): the player's own, and one the narrator called on someone else
+        await p.click(`${R}[data-action="chapter-drawer-close"]`);    // the quests' drawer, open for the picture before this one
+        await p.evaluate(async (more) => {
+            const c = SillyTavern.getContext();
+            for (const m of more) c.chat.push({ is_system: false, extra: {}, send_date: new Date().toISOString(), ...m, name: m.is_user ? c.name1 : m.name });
+            await c.saveChat();
+            await c.reloadCurrentChat();
+        }, diceChat());
+        await p.waitForFunction(() => document.querySelectorAll('#dwe-root .dwe-ch-messages .dwe-roll').length >= 2);
+        await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; });
+    }],
+    ['chapter-dice-picker', async (p) => {    // the die button by the message box, and what it opens
+        await p.click(`${R}.dwe-dice-open`); await p.waitForSelector(`${R}.dwe-dice-pick`);
+        await p.click(`${R}.dwe-dice-pick input[name="attributeId"][value="${ids.tech}"]`);
+        await p.click(`${R}.dwe-dice-pick input[name="how"][value="sk_shotlock01"]`);
+        await p.click(`${R}.dwe-dice-pick input[name="difficulty"][value="hard"]`);
+    }],
+    ['chapter-dice-waiting', async (p) => {    // picked, and waiting for the next message to be sent
+        await p.click(`${R}.dwe-dice-pick button[type="submit"]`); await p.waitForSelector(`${R}.dwe-dice-wait`);
+        await p.fill(`${R}.dwe-ch-box`, 'I ease the case open an inch, under the table.');
+    }],
     ['story-chapters', async (p) => {    // the chapter list once a third chapter is started: two finished, one open
-        await p.click(`${R}[data-action="chapter-drawer-close"]`);
         await p.click(`${R}.dwe-ch-back`); await p.waitForSelector(item('The deal'));
     }],
     ['story-quests', async (p) => { await p.click(`${R}[data-action="quest-ended"]`); await p.waitForSelector(`${R}.dwe-quests .dwe-quest-over`); }, { full: true }],    // the whole of a story's screen: its chapters, then its quests with the ended ones unfolded
-    ['story-finish', async (p) => { await p.click(`${R}[data-action="toc-finish-ask"]`); await p.waitForSelector(`${R}form[data-action="toc-finish-save"]`); }],
+    ['prompt-viewer', async (p) => { await p.click('#dwe-d .dwe-d-button'); await p.click('#dwe-d [data-do="prompt"]'); await p.waitForSelector(`${R}.dwe-pv-section`); }, { full: true }],    // what was added to the reply just written
+    ['prompt-viewer-text', async (p) => { await p.click(`${R}[data-action="prompt-all"]`); await p.waitForSelector(`${R}.dwe-pv details[open]`); }, { full: true }],
+    ['story-finish', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Jack")`); await p.waitForSelector(item('The deal')); await p.click(`${R}[data-action="toc-finish-ask"]`); await p.waitForSelector(`${R}form[data-action="toc-finish-save"]`); }],
     ['story-edit', async (p) => { await p.click(`${R}[data-action="toc-cancel"]`); await p.click(`${R}.dwe-toc-row:has-text("The drop") [data-action="toc-edit-open"]`); await p.waitForSelector(`${R}form[data-action="toc-edit-save"]`); }],
     ['chapter-finished', async (p) => { await p.click(`${R}[data-action="toc-cancel"]`); await p.click(item('The drop')); await p.waitForSelector(`${R}.dwe-ch-reading .dwe-msg`, { timeout: 30000 }); }],
     ['campaign-continue', async (p) => { await p.click(`${R}.dwe-ch-where .dwe-crumb:has-text("Escrow")`); await p.waitForSelector(`${R}.dwe-toc-continue`); }],
@@ -382,6 +430,23 @@ const ORDINARY = [
     { name: 'Seraphina', is_user: false, mes: 'Two shapes step out of the trees, shaking rain from their coats. Mara looks the camp over as if pricing it; Rook counts the bedrolls, twice.\n\n<font color=#e0707c>"So this is where you hide when a job goes bad."</font>\n\n<font color=#cfae3c>"Three bedrolls. You said two."</font>\n\nSeraphina only smiles and puts another branch on the fire.' },
 ];
 
+/**
+ * Two more messages for the pictures of dice, with their rolls already
+ * made on the made-up library's sheets (the faces are fixed, so the
+ * pictures come out the same each time): the player's own roll riding on
+ * a message, and a saving throw the narrator called on someone else,
+ * with the reply carried on after it.
+ */
+function diceChat() {
+    const lib = normalizeLibrary(JSON.parse(library().files['dwe-characters.json']));
+    const table = { find: makeCast(lib, [lib.characters.find(c => c.id === ids.jack)]).find, attributes: lib.attributes, rules: normalizeRules({}) };
+    const rolled = (kind, call, face) => writeRoll(kind, rollCall(kind, call, table, () => face - 1), { sealed: true });
+    return [
+        { name: 'Jack', is_user: true, mes: `I keep her eyes on mine and let my other hand find the lock of the case, under the table.\n\n${rolled(CHECK, { who: 'Jack', stat: 'Tech', skill: 'Locks', difficulty: 'hard', why: 'Sable hears the lock' }, 17)}` },
+        { name: 'Narrator', is_user: false, mes: `The lock gives with a click no louder than a held breath. Sable's eyes stay on yours.\n\n${say('Sable', 'neutral', 'Tell me again who sent you.')}\n\nYou tell her. It is a good story, and most of it is even true.\n\n${rolled(SAVE, { who: 'Sable', stat: 'Cool', against: 'Jack', with: 'Cool', why: 'She believes every word' }, 9)}\n\nShe weighs it for a long moment, then nods, slowly, and slides the case an inch towards you.\n\n${say('Sable', 'neutral', 'Then we have a deal, courier.')}` },
+    ];
+}
+
 /** The whole of a long screen: the app scrolls inside itself, so it is made as tall as what it holds for the picture. */
 async function shoot(page, file, full) {
     if (!full) { await page.screenshot({ path: file }); return; }
@@ -411,6 +476,7 @@ async function standIn() {
             await page.click('#dwe-menu-open');
         },
         answerSlowly: (page, text) => page.evaluate((reply) => { replies.push(reply); pace.ms = 60; pace.chars = 3; }, text),
+        room: (page, tokens) => page.evaluate((n) => { window.context = n; }, tokens),
         openOrdinary: (page, messages) => page.evaluate(async (messages) => {
             const name = 'Seraphina - 2026-12-12@19h04m';
             chats[name] = [{ user_name: stctx.name1, character_name: 'Seraphina', chat_metadata: {} }, ...messages.map(m => ({ is_system: false, extra: {}, ...m }))];
@@ -441,6 +507,7 @@ async function realSillyTavern() {
             await page.evaluate(() => document.getElementById('dwe-menu-open').click());
         },
         async answerSlowly(page, text) { model.state.delayMs = 60; model.state.chunk = 3; model.state.replies.push(text); },
+        room: (page, tokens) => page.evaluate((n) => { const s = SillyTavern.getContext().chatCompletionSettings; s.openai_max_context = n + s.openai_max_tokens; }, tokens),
         /** SillyTavern's own Seraphina and her chat, with these messages in place of her greeting. */
         openOrdinary: (page, messages) => page.evaluate(async (messages) => {
             const c = SillyTavern.getContext();
@@ -471,7 +538,7 @@ async function run(browser, world, kind) {
     if (SET.length) await page.addStyleTag({ content: `#dwe-root, #dwe-back, #dwe-d { ${SET.map(([k, v]) => `${k}: ${v} !important;`).join(' ')} }` });
     for (const [name, reach, opt = {}] of SCREENS) {
         try {
-            await reach(page, world);
+            await reach(page, world, { phone });
             await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
             await page.waitForTimeout(200);    // the screen's own short fade, and pictures arriving
             await shoot(page, path.join(OUT, `${name}-${kind}.png`), opt.full);

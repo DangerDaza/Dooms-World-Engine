@@ -96,16 +96,41 @@ See [[Cast Chat]] and [[Speaker marks]].
 - **The find box,** which was not asked for, and **"with a picture" as a choice of who is shown,** not as an order.
 - **The buttons at the top of the tiles,** with Stat list and Import from DES as quiet words.
 
+## Cast View and the scene tracker
+
+See [[Cast View]] and [[Scene tracker]].
+
+- **Which details the tracker keeps for each character.** Asked on 12 Dec 2026 with three choices (mood, action, outfit and thoughts; mood and action only; or everything DES had, with relationships). Not answered. It keeps the first: mood, doing, wearing, thinks.
+- **The scene's starting facts are time, date, weather and place,** and you can untick any or add your own.
+- **The tracker's choices are one set for the whole app,** not one per world or campaign.
+- **The Cast View's column is on the left** of the chat on a wide screen. On a phone it is a row above the message box, which hides while you type.
+- **Hide takes a card off the Cast View for that chapter only,** and the narrator is still told the character is there.
+- **Someone brought in is announced to the narrator once,** in the next reply.
+- **Everyone who has left is kept under "Earlier in this chapter".**
+- **Left out from DES's panel:** thought bubbles drawn over the chat, relationship badges, stats bars on the cards, the panel's own themes.
+- **Folding the Cast View, the items and the quests into one panel** was floated and not decided. Today the Cast View is its own column and the others share a drawer.
+
 ## Personalities
 
 See [[Personality tab]] and [[Who is in the scene]].
 
 - **Five quotes go out at a time,** and a character with more takes turns through them.
 - **The note sits four messages from the end of the chat.**
-- **Six messages are read back for who is in the scene, and at most eight characters get a note.**
+- **At most eight characters get a note.** Who is in the scene now comes from the [[Scene tracker]]; six messages are read back only when a reply has no block.
 - **A character keeps at most 40 quotes.**
 - **The Identity tab's "How they speak" box is gone.** Its lines became the character's first quotes.
 
+## Dice
+
+See [[Dice]] and [[How a roll is kept]].
+
+- **Casting, talents and NPC tiers: with the dice, or after?** Asked on 12 Dec 2026, not answered. "The core dice now, those next" was recommended and is what was built.
+- **A roll is kept in its message,** as a small tag, with no list of rolls beside the chat.
+- **A roll the narrator calls stops its reply,** is made on the spot, and the reply carries on by itself. At most three times in a row.
+- **The rules as they start:** practised adds 2; Easy 10, Medium 15, Hard 20, Very hard 25, Nearly impossible 30; a natural 20 and 1 decide; the narrator calls sparingly, and for other characters too.
+- **Resisting another character:** the number to reach is 8, plus the practised bonus, plus their bonus.
+- **Two things DES did were left out:** the model asking for a roll through a separate tool call, and one more call to have the AI rate the difficulty.
+- **Your own roll is made when the message is sent,** not when it is picked.
 ## Items
 
 See [[Items]].
@@ -117,6 +142,18 @@ See [[Items]].
 - **16 boxes in a pack and 8 in the stash to start with,** and a full pack turns a new kind of item down.
 - **The 69 item symbols were drawn for the project,** and one is picked from the item's name.
 - **The narrator records a change with a tag at the end of its reply.** DES's other way, a tool the model calls, was not brought over.
+## The prompt viewer and space in the prompt
+
+See [[Prompt viewer]] and [[Space limits]].
+
+- **The starting shares:** setting 10%, personality 8%, relationships 7%, canon 10%, lorebooks 10%. Asked in the plan, not answered.
+- **Items and quests share one share of 7%, and everything else has 3%.** They landed while this was built, so this was not in the plan. It makes 55% in all, where the plan said half: at least 45% is always the chat's.
+- **What is left out first when a kind is over its share:** what matters least (the character named longest ago, the lorebook entry lowest in its order, the broadest description). The other way offered was trimming everything of that kind evenly. Asked in the plan, not answered.
+- **The narrator's rules have no limit** and are always sent whole.
+- **The limits are on from the start,** with a switch in Settings.
+- **A share can be set from 0 to 90,** and together they may add up to more than 100. Settings shows the total.
+- **The viewer is a full screen,** not a panel over the chat, and **keeps the last prompt only.**
+- **It is offered from the D button and the chapter's options only while a chapter is in play.**
 
 ## Lorebooks
 

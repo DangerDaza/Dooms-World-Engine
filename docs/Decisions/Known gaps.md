@@ -25,15 +25,20 @@ These are faults, not missing features.
 ## What the narrator is told
 
 - **An NPC's Identity description is not told to the narrator.** A player character's name, pronouns and description are, and any character's personality and quotes are while they are in the scene. See [[Prompt registry]] and [[Personality tab]].
-- **"In the scene" means "named lately"** until the Cast View is built. Someone only talked about gets their note sent too. See [[Who is in the scene]].
+- **Who is in the scene depends on the narrator writing the scene block.** When a reply has none, "in the scene" falls back on "spoke or was named lately", and someone only talked about can count. See [[Scene tracker]].
+- **The scene's time, weather and place are shown and nothing else uses them yet.** See [[Scene tracker]].
+- **What the tracker says cannot be corrected from the [[Cast View]].** Edit the block in the reply, or say it in the story.
 - **A name typed without its capital letter** in your own message does not bring that character into the scene.
 - **"Appearance" is stored and not used.** See [[Character library]].
-- **Stats are not told to the narrator, and nothing rolls.** See [[Stats]].
+- **A character's scores are not told to the narrator.** The dice read them when a roll is made; the narrator is given only the names of the stats and skills. See [[Stats]] and [[Dice]].
 - **Relationships have no editor and no effect.** The text brought over from DES is kept and shown. See [[Workshop]].
 - **An NPC's lorebook links are stored and not used.** Only the player characters' books go into a chapter, because chapters have no cast of NPCs yet. See [[Lorebook layers]].
 - **Books switched on in SillyTavern itself still apply** in a chapter, on top of DWE's. See [[How lore reaches a reply]].
 - **SillyTavern's persona description, or a persona locked to a chat, may still feed into a chapter** or override the name. See [[Stage card]].
 - **Cast Chat depends on the model following the marking instructions.** A model that ignores them gives narration only. See [[Speaker marks]].
+- **Canon and Relationships have a share of the prompt and nothing to fill it** until Canon memory is on main. See [[Space limits]].
+- **The prompt viewer shows the last prompt only, and only what DWE added.** No history; background requests are not shown; lorebook entries from books switched on in SillyTavern itself are not listed. It is kept in one browser, so a reply made on the phone is not in the viewer on the desk. See [[Prompt viewer]].
+- **A world's, campaign's or story's description is at most 2,000 characters,** so on a model with a large context the Setting share is rarely reached. See [[Space limits]].
 
 ## Chapters and stories
 
@@ -45,6 +50,16 @@ These are faults, not missing features.
 - **With several players in one chapter, all your messages go under the joined names.** Choosing which one is speaking is not built. See [[Playing a chapter]].
 - **No opening generator yet,** and no screen to rename or delete a saved opening. See [[Starting a chapter]].
 - **Stories are plain rows.** They have no look of their own the way worlds and campaigns have. See [[Campaign screen]].
+
+## Dice
+
+See [[Dice]] and [[How a roll is kept]].
+
+- **No casting, talents or NPC tiers,** and no rolls that mark a vital. DES's dice had them.
+- **A result cannot be set by hand.** The rule for it is written; there is no button.
+- **On SillyTavern's own chat screen a chapter's rolls are made, but no box is drawn.**
+- **A model that never calls for a roll never rolls,** and one that ignores a result is not caught.
+- **With "Carry on at once", each roll the narrator calls asks the model one more time.**
 
 ## Quests
 
@@ -92,7 +107,7 @@ See [[Export and import a world]] and [[World file]].
 
 ## Lorebooks
 
-- **No view of which lore was used in the last reply.**
+- **An entry SillyTavern's own lorebook budget left out is not listed anywhere.** The [[Prompt viewer]] lists the entries that were sent and the ones DWE's share left out, and says when SillyTavern's budget ran out.
 - **No drag to reorder entries,** no copying or moving entries between books, no switching several on or off, no deleting several books at once. See [[Lorebooks tab]].
 - **An entry that was tied to certain SillyTavern character cards loses that tie** when imported. The import says how many. See [[Import from SillyTavern]].
 - **On a SillyTavern older than 1.13.2 no lore is handed over.** The Lorebooks screens say so.
