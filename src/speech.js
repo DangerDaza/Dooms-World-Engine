@@ -73,7 +73,9 @@ const clean = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, m
  * Keep each part's function in that part's own pure module, and have that
  * module read tags with src/noteTags.js, never by bringing this file in.
  */
-export const NOTE_TAGS = Object.freeze({});
+export const NOTE_TAGS = Object.freeze({
+    scene: { draw: () => '' },    // the scene tracker's block (src/sceneTracker.js): read by Cast View, never drawn among the words
+});
 
 const noteReaders = new WeakMap();
 /** The reader for a list of note tags, made once for each list. */

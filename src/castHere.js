@@ -1,19 +1,18 @@
 /**
- * Who is in the scene: the list Cast View shows. Pure.
+ * Who is in the scene, and what the scene is like: the list Cast View
+ * shows. Pure.
  *
  * Three things say who is here, in this order:
  *
  * 1. The narrator's own word. It is asked (src/prompts.js, `dwe-here`) to
- *    end each reply with one hidden line,
- *
- *        <cast>Mara; Rook; Guard</cast>
- *
- *    naming everyone in the scene but the player characters. The newest
- *    finished reply's line is who is here, and whoever speaks in a reply
- *    still being written joins them at once.
- * 2. The chat itself, when that reply has no such line (an older chat, a
- *    copied one, a model that left it out): whoever spoke, or was named in
- *    the narration or by the player, in the last few messages.
+ *    end each reply with a hidden scene block (src/sceneTracker.js), whose
+ *    "Cast:" lines name everyone in the scene but the player characters.
+ *    The newest finished reply's block is who is here, and whoever speaks
+ *    in a reply still being written joins them at once.
+ * 2. The chat itself, when that reply has no block, or one that doesn't
+ *    say (an older chat, a copied one, a model that left it out or broke
+ *    it): whoever spoke, or was named in the narration or by the player,
+ *    in the last few messages.
  * 3. The person. Someone they brought in is here until the narrator has
  *    answered, and someone they hid is not shown at all. Both are kept on
  *    the chapter (`chapter.cast`; src/model.js normalizeCastKept).
@@ -25,28 +24,35 @@
  *
  * An entry:
  *
- *     { key, id, name, character, player, mood, speaking, arriving, firstAt, lastAt }
+ *     { key, id, name, character, player, mood, details, speaking, arriving, firstAt, lastAt }
  *
  * `key` is the character's id, or `~` and the name in small letters for
  * someone the library doesn't know (then `id` is '' and `character` null).
- * `firstAt` and `lastAt` are places in the chat (-1 for a player who has
- * not been seen in it).
+ * `details` is what the scene blocks have said of them, by field
+ * (`{ doing: 'checking the time' }`): each field as the newest reply that
+ * gave it had it. `firstAt` and `lastAt` are places in the chat (-1 for a
+ * player who has not been seen in it).
+ *
+ * The scene's own facts (`scene`: `{ time: '9:40 PM', … }`) are kept the
+ * same way: a reply that leaves the weather out doesn't lose it.
+ *
+ * Everything is read from the chat as it stands, each time. Nothing a
+ * reply said is copied anywhere, so swiping, editing or deleting a reply
+ * can leave nothing behind.
  */
 
-import { segmentsOf, speakerKey, HERE_TAG, withoutHereLine } from './speech.js';
+import { segmentsOf, speakerKey } from './speech.js';
 import { makeNameScanner } from './cast.js';
 import { normalizeCastKept } from './model.js';
+import { readScene, withoutScene } from './sceneTracker.js';
 
-export const CAST_TAG = HERE_TAG;
 /** How many of the latest messages are read when no reply says who is here. */
 export const RECENT = 6;
 export const MAX_LISTED = 24;
-/** The two ways of knowing who is here: the narrator says, or the chat alone is read. */
-export const HERE_FROM = Object.freeze(['narrator', 'chat']);
+/** The two ways of knowing who is here: the narrator keeps the scene tracker, or the chat alone is read. */
+export const HERE_FROM = Object.freeze(['tracker', 'chat']);
 export const normalizeHereFrom = (v) => (HERE_FROM.includes(v) ? v : HERE_FROM[0]);
 
-const LINE = new RegExp(`<${CAST_TAG}\\b[^<>]*>([\\s\\S]*?)<\\/${CAST_TAG}\\s*>`, 'gi');
-const NOBODY = /^(?:none|nobody|no ?one|n\/a|empty|-+)\.?$/i;
 const NARRATOR = 'narrator';
 
 const tidyName = (v) => String(v ?? '')
@@ -58,28 +64,30 @@ const tidyName = (v) => String(v ?? '')
     .slice(0, 80);
 
 /**
- * Who a reply's hidden line names, as written: [] when it says nobody
- * else is there, null when the reply has no finished line.
+ * Who a reply's scene block names, as written, each with what it says of
+ * them: [{ name, details }]. [] when it says nobody else is there, null
+ * when the reply has no block or its block doesn't say.
  */
-export function listedIn(text) {
-    let inside = null;
-    for (const m of String(text ?? '').matchAll(LINE)) inside = m[1];
-    if (inside === null) return null;
+function peopleIn(scene) {
+    if (!scene || !scene.people) return null;
     const out = [];
     const had = new Set();
-    for (const part of inside.split(/[;,\n|]/)) {
-        const name = tidyName(part);
+    for (const p of scene.people) {
+        const name = tidyName(p.name);
         const k = speakerKey(name);
-        if (!k || NOBODY.test(name) || had.has(k)) continue;
+        if (!k || had.has(k)) continue;
         had.add(k);
-        out.push(name);
+        out.push({ name, details: p.details });
         if (out.length >= MAX_LISTED) break;
     }
     return out;
 }
 
-/** A message's text with the hidden line taken out, finished or not (src/speech.js keeps it off the page the same way). */
-export const withoutLine = withoutHereLine;
+/** The names a reply's scene block lists: [] for nobody else, null when it doesn't say. */
+export function listedIn(text) {
+    const people = peopleIn(readScene(text));
+    return people ? people.map(p => p.name) : null;
+}
 
 /** The key of someone the library doesn't know. */
 export const strangerKey = (name) => `~${speakerKey(name)}`;
@@ -106,11 +114,11 @@ const isOwn = (m) => !!m && !!m.is_user && !m.is_system && typeof m.mes === 'str
 /** What one message says about the scene. Depends on the library only for `named`. */
 function factsOf(m, scan) {
     const text = m.mes;
-    if (!isReply(m)) return { text, listed: null, voices: [], last: '', named: scan(text) };
+    if (!isReply(m)) return { text, listed: null, closed: true, scene: null, voices: [], last: '', named: scan(text) };
     const voices = new Map();    // speaker key → { name, color, mood }, in the order they first spoke
     const named = new Set();
     let last = '';
-    for (const seg of segmentsOf(withoutLine(text))) {
+    for (const seg of segmentsOf(withoutScene(text))) {
         if (seg.kind !== 'speech') {
             if (!seg.text.trim()) continue;
             for (const id of scan(seg.text)) named.add(id);
@@ -123,7 +131,16 @@ function factsOf(m, scan) {
         if (had) { if (seg.mood) had.mood = seg.mood; } else voices.set(k, { name: seg.name, color: seg.color, mood: seg.mood });
         last = k;
     }
-    return { text, listed: listedIn(text), voices: [...voices.entries()].map(([k, v]) => ({ k, ...v })), last, named };
+    const block = readScene(text);
+    return {
+        text,
+        listed: peopleIn(block),                 // [{ name, details }] | null
+        closed: block ? block.closed : true,     // false: the block is still being written, or was cut short
+        scene: block ? block.facts : null,
+        voices: [...voices.entries()].map(([k, v]) => ({ k, ...v })),
+        last,
+        named,
+    };
 }
 
 /**
@@ -144,7 +161,7 @@ export function makeHereReader() {
      * @param {{ in: { id: string, at: number }[], out: string[] }} [o.kept]  what the person asked for
      * @param {boolean} [o.busy]  a reply is being written
      * @param {boolean} [o.redo]  the newest reply is about to be written again (regenerate, a new swipe): it doesn't count
-     * @returns {{ here: object[], earlier: object[], hidden: object[] }}
+     * @returns {{ here: object[], earlier: object[], hidden: object[], scene: Record<string, string> }}
      */
     return function read({ library = null, cast, players = [], messages = [], kept = emptyKept(), busy = false, redo = false }) {
         if (library !== scannedFor) { scan = makeNameScanner(library); scannedFor = library; seen = new WeakMap(); }
@@ -164,10 +181,16 @@ export function makeHereReader() {
         const note = (who, at, mood = '') => {
             if (!who || playerIds.has(who.id)) return null;
             let e = known.get(who.key);
-            if (!e) { e = { key: who.key, id: who.id, name: who.name, character: who.character, player: false, mood: '', speaking: false, arriving: false, firstAt: at, lastAt: at }; known.set(who.key, e); }
+            if (!e) { e = { key: who.key, id: who.id, name: who.name, character: who.character, player: false, mood: '', details: {}, speaking: false, arriving: false, firstAt: at, lastAt: at }; known.set(who.key, e); }
             if (at >= e.lastAt) { e.lastAt = at; if (mood) e.mood = mood; }
             if (at < e.firstAt) e.firstAt = at;
             return e;
+        };
+        /** What a scene block says of someone: each field as the newest reply that gave it had it. A mood they spoke with in that reply stands. */
+        const tell = (e, details, spoke) => {
+            if (!e || !details) return;
+            for (const k in details) e.details[k] = details[k];
+            if (details.mood && !spoke.has(e.key)) e.mood = details.mood;
         };
         const whoCache = new Map();
         /** The character a name or a colour belongs to, or a stranger by that name; null for nobody. */
@@ -185,23 +208,28 @@ export function makeHereReader() {
         const ofCharacter = (c) => ({ key: c.id, id: c.id, name: c.name || 'Unnamed', character: c });
 
         const replies = [];
+        const scene = {};          // the scene's own facts, each as the newest reply that gave it had it
         for (let i = 0; i < n; i++) {
             const m = messages[i];
             if (!isReply(m)) continue;
             replies.push(i);
             const f = facts(i);
-            for (const v of f.voices) note(who(v.name, v.color), i, v.mood);
-            for (const name of f.listed || []) note(who(name), i);
+            const spoke = new Set();
+            for (const v of f.voices) { const e = note(who(v.name, v.color), i, v.mood); if (e && v.mood) spoke.add(e.key); }
+            for (const p of f.listed || []) tell(note(who(p.name), i), p.details, spoke);
+            if (f.scene) for (const k in f.scene) scene[k] = f.scene[k];
         }
         const last = replies.length ? replies[replies.length - 1] : -1;
         const writing = busy && last === n - 1 && last >= 0;
-        const base = writing && facts(last).listed === null ? (replies.length > 1 ? replies[replies.length - 2] : -1) : last;
+        // a block still being written doesn't yet say who is here: until it closes, the reply before it does
+        const unsaid = writing && (facts(last).listed === null || !facts(last).closed);
+        const base = unsaid ? (replies.length > 1 ? replies[replies.length - 2] : -1) : last;
         const said = base >= 0 ? facts(base).listed : null;
 
         const here = new Map();    // key → entry
         const put = (e) => { if (e && !here.has(e.key)) here.set(e.key, e); };
         if (said) {
-            for (const name of said) put(note(who(name), base));
+            for (const p of said) put(note(who(p.name), base));
             for (const i of replies) if (i > base) for (const v of facts(i).voices) put(note(who(v.name, v.color), i, v.mood));
         } else {
             for (let i = Math.max(0, n - RECENT); i < n; i++) {
@@ -230,7 +258,7 @@ export function makeHereReader() {
             if (e) e.speaking = true;
         }
 
-        const playing = players.map(p => ({ key: p.id, id: p.id, name: p.name || 'Unnamed', character: p, player: true, mood: '', speaking: false, arriving: false, firstAt: -1, lastAt: -1 }));
+        const playing = players.map(p => ({ key: p.id, id: p.id, name: p.name || 'Unnamed', character: p, player: true, mood: '', details: {}, speaking: false, arriving: false, firstAt: -1, lastAt: -1 }));
         const byFirst = (a, b) => a.firstAt - b.firstAt || a.name.localeCompare(b.name);
         const byLast = (a, b) => b.lastAt - a.lastAt || a.name.localeCompare(b.name);
         const gone = [];
@@ -238,12 +266,13 @@ export function makeHereReader() {
             const e = known.get(k);
             const c = byId.get(k);
             if (e) gone.push(e);
-            else if (c && !playerIds.has(k)) gone.push({ ...ofCharacter(c), player: false, mood: '', speaking: false, arriving: false, firstAt: -1, lastAt: -1 });
+            else if (c && !playerIds.has(k)) gone.push({ ...ofCharacter(c), player: false, mood: '', details: {}, speaking: false, arriving: false, firstAt: -1, lastAt: -1 });
         }
         return {
             here: [...playing, ...[...here.values()].sort(byFirst)],
             earlier: [...known.values()].filter(e => !here.has(e.key) && !out.has(e.key)).sort(byLast),
             hidden: gone.sort((a, b) => a.name.localeCompare(b.name)),
+            scene,
         };
     };
 }

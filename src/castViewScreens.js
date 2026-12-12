@@ -1,14 +1,16 @@
 /**
- * Cast View's markup: the people in the scene as portrait cards, the
- * sheet that opens over them (one character's details, or bringing
- * someone in), and the button for the chapter's header. Pure: data in,
- * HTML out. src/castView.js puts it on the page and keeps it in step with
- * the chat; cast-view.css draws it as a column beside the chat on a wide
- * screen and as a row of faces above the message box on a narrow one.
+ * Cast View's markup: the scene (time, weather, place) and the people in
+ * it as portrait cards, the sheet that opens over them (the scene and
+ * what its tracker keeps, one character's details, or bringing someone
+ * in), and the button for the chapter's header. Pure: data in, HTML out.
+ * src/castView.js puts it on the page and keeps it in step with the chat;
+ * cast-view.css draws it as a column beside the chat on a wide screen and
+ * as a row of faces above the message box on a narrow one.
  *
  *     <aside class="dwe-cv">
  *         <div class="dwe-cv-head">…title, how many are here, the + button…</div>
  *         <div class="dwe-cv-scroll">
+ *             <button class="dwe-cv-scene">…the scene's facts…</button>
  *             <div class="dwe-cv-cards dwe-cv-here">…a card for each one here…</div>
  *             <button class="dwe-cv-plus">+</button>                    (the row's own +, narrow screens)
  *             <button class="dwe-cv-was-toggle">Earlier in this chapter</button>
@@ -27,6 +29,7 @@ import { fileUrl } from './characterScreens.js';
 import { colorOf, spareColor } from './cast.js';
 import { scoreOf, modifier, formatModifier } from './stats.js';
 import { HERE_FROM, normalizeHereFrom } from './castHere.js';
+import { SCENE_FIELDS, PERSON_FIELDS, MAX_SCENE_FIELDS, MAX_PERSON_FIELDS, shownOf } from './sceneTracker.js';
 
 /** How much of a description a sheet shows before "Open in the Workshop" is the way to the rest. */
 export const ABOUT_SHOWN = 700;
@@ -38,7 +41,7 @@ const PEOPLE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="tru
 
 /** The button in the chapter's header that shows and hides Cast View. */
 export function toggleHtml(open, count = 0) {
-    return `<button type="button" class="dwe-cv-toggle" data-action="cast-toggle" aria-pressed="${open ? 'true' : 'false'}" aria-label="Cast View: who is in the scene" title="${open ? 'Hide Cast View' : 'Show Cast View'}">${PEOPLE}<span class="dwe-cv-badge"${count ? '' : ' hidden'}>${Number(count)}</span></button>`;
+    return `<button type="button" class="dwe-ch-tool dwe-cv-toggle" data-action="cast-toggle" aria-expanded="${open ? 'true' : 'false'}" aria-label="Cast View: who is in the scene" title="${open ? 'Hide Cast View' : 'Show Cast View'}">${PEOPLE}<span class="dwe-ch-tool-count dwe-cv-badge"${count ? '' : ' hidden'}>${Number(count)}</span></button>`;
 }
 
 /** How an entry looks: its colour, its picture for the mood it is in, the letter that stands in for a missing picture. */
@@ -85,6 +88,35 @@ export const countText = (list, reading = false) => (reading ? plural(list.here.
 /** The words on the button that unfolds those who were here earlier. */
 export const wasText = (n) => `Earlier in this chapter · ${n}`;
 
+// ─── The scene ─────────────────────────────────────────────────────────────
+
+/** How many of the scene's facts the panel itself shows; the sheet has them all. */
+export const FACTS_SHOWN = 6;
+
+/**
+ * What stands inside the scene's button: its facts, in the order they are
+ * asked for, or a word saying there are none yet.
+ * @param {Record<string, string>} scene   what the scene blocks have said (src/castHere.js)
+ * @param {{ scene: object[] }} fields     what is asked for (src/sceneTracker.js)
+ * @param {object} [o]
+ * @param {string} [o.from]  'tracker' or 'chat'
+ */
+export function sceneHtml(scene, fields, { from = HERE_FROM[0], reading = false } = {}) {
+    const shown = shownOf(scene, fields.scene);
+    if (!shown.length) {
+        const why = reading ? 'Nothing was tracked' : normalizeHereFrom(from) === 'chat' ? 'Tracker off' : fields.scene.length ? 'Filled in by the next reply' : 'Nothing is tracked';
+        return `<span class="dwe-cv-scene-word">Scene</span><span class="dwe-cv-scene-none">${why}</span>`;
+    }
+    return shown.slice(0, FACTS_SHOWN).map(({ field, value }) => `<span class="dwe-cv-fact"><span class="dwe-cv-fact-label">${esc(field.label)}</span><span class="dwe-cv-fact-value">${esc(value)}</span></span>`).join('')
+        + (shown.length > FACTS_SHOWN ? `<span class="dwe-cv-scene-more">and ${shown.length - FACTS_SHOWN} more</span>` : '');
+}
+
+/** What a screen reader hears for the scene's button. */
+export function sceneLabel(scene, fields) {
+    const shown = shownOf(scene, fields.scene);
+    return shown.length ? `The scene: ${shown.map(({ field, value }) => `${field.label} ${value}`).join(', ')}` : 'The scene and its tracker';
+}
+
 /**
  * The panel as it first goes on the page: empty, filled by src/castView.js.
  * @param {object} [o]
@@ -99,6 +131,7 @@ export function panelHtml({ reading = false } = {}) {
             ${add('dwe-cv-add', '<span aria-hidden="true">+</span> Bring in')}
         </div>
         <div class="dwe-cv-scroll">
+            <button type="button" class="dwe-cv-scene" data-action="cast-scene" aria-expanded="false" title="The scene, and what its tracker keeps"></button>
             <div class="dwe-cv-cards dwe-cv-here" role="list" aria-label="${reading ? 'Who was in this chapter' : 'In the scene now'}"></div>
             ${add('dwe-cv-plus', '<span aria-hidden="true">+</span>')}
             <button type="button" class="dwe-cv-was-toggle" data-action="cast-earlier" aria-expanded="false" hidden></button>
@@ -145,21 +178,25 @@ const paragraphs = (text) => esc(text).split(/\n{2,}/).map(p => `<p>${p.replace(
  * @param {string} [o.error]
  * @param {boolean} [o.busy]   something asked for is still being saved
  */
-export function detailHtml(e, { where = 'here', library = null, reading = false, error = '', busy = false } = {}) {
+export function detailHtml(e, { where = 'here', library = null, fields = null, reading = false, error = '', busy = false } = {}) {
     const look = lookOfEntry(e);
     const c = e.character;
     const mood = expressionLabel(e.mood);
+    const told = fields ? shownOf(e.details, fields.person) : [];
     const meta = [
         e.player ? 'You play them' : c ? (c.kind === 'player' ? 'Player character' : 'NPC') : 'Not in the Workshop',
         c && c.pronouns ? c.pronouns : '',
         where === 'here' && e.arriving ? 'Arriving' : where === 'was' ? 'Was here earlier' : where === 'hidden' ? 'Hidden' : '',
-        mood && where === 'here' ? `Mood: ${mood.replace(/_/g, ' ')}` : '',
+        mood && where === 'here' && !told.some(t => t.field.id === 'mood') ? `Mood: ${mood.replace(/_/g, ' ')}` : '',
     ].filter(Boolean);
+    // what the scene tracker last said of them
+    const now = told.length
+        ? `<dl class="dwe-cv-now" aria-label="${where === 'here' && !reading ? 'Right now' : 'When last seen'}">${told.map(({ field, value }) => `<div class="dwe-cv-now-row${field.id === 'thinks' ? ' dwe-cv-thinks' : ''}"><dt>${esc(field.label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>` : '';
     const about = c
-        ? `${c.description ? `<div class="dwe-cv-about">${paragraphs(startOf(c.description))}</div>` : '<p class="dwe-cv-none">Nothing is written about them yet.</p>'}
+        ? `${now}${c.description ? `<div class="dwe-cv-about">${paragraphs(startOf(c.description))}</div>` : '<p class="dwe-cv-none">Nothing is written about them yet.</p>'}
            ${c.appearance ? `<div class="dwe-cv-about dwe-cv-looks"><h4>Looks</h4>${paragraphs(startOf(c.appearance, 300))}</div>` : ''}
            ${statsHtml(library, c)}`
-        : `<p class="dwe-cv-none">The narrator brought ${esc(look.name)} into the story. Add them to the Workshop to give them a picture, a colour and a description of their own.</p>`;
+        : `${now}<p class="dwe-cv-none">The narrator brought ${esc(look.name)} into the story. Add them to the Workshop to give them a picture, a colour and a description of their own.</p>`;
     const off = busy ? ' disabled' : '';
     const buttons = [];
     if (c) buttons.push(`<button type="button" class="dwe-btn" data-action="go" data-route="${esc(JSON.stringify({ level: 'character', characterId: c.id }))}">Open in the Workshop</button>`);
@@ -203,17 +240,12 @@ export function findable(library, list, query = '', max = FIND_SHOWN) {
     return { shown: all.slice(0, max), total: all.length, was };
 }
 
-const FROM_CHOICES = {
-    narrator: ['The narrator says', 'Each reply ends with a short hidden line naming who is in the scene. Exact; costs a few words a reply. The chat is read when a reply has no line.'],
-    chat: ['Worked out from the chat', 'Nothing is asked of the narrator. Whoever spoke or was named in the last few messages counts as here.'],
-};
-
 /**
  * What changes in the "Bring someone in" sheet as its box is typed in:
- * the characters found, and under them who was here earlier, who is
- * hidden, and how Cast View knows who is here.
+ * the characters found, and under them who was here earlier and who is
+ * hidden.
  */
-export function manageBodyHtml(list, { library = null, query = '', from = HERE_FROM[0], busy = false } = {}) {
+export function manageBodyHtml(list, { library = null, query = '', busy = false } = {}) {
     const found = findable(library, list, query);
     const asEntry = (c) => ({ key: c.id, id: c.id, name: c.name, character: c, mood: '' });
     const results = found.shown.length
@@ -225,18 +257,74 @@ export function manageBodyHtml(list, { library = null, query = '', from = HERE_F
         ? `<h4 class="dwe-cv-sub">Here earlier, not in the Workshop</h4><div class="dwe-cv-rows">${strangers.map(e => rowHtml(e, 'cast-card', `data-key="${esc(e.key)}"`)).join('')}</div>` : '';
     const gone = list.hidden.length
         ? `<h4 class="dwe-cv-sub">Hidden from Cast View</h4><div class="dwe-cv-rows">${list.hidden.map(e => rowHtml(e, 'cast-show', `data-key="${esc(e.key)}"${busy ? ' disabled' : ''}`, 'Show again')).join('')}</div>` : '';
-    const chosen = normalizeHereFrom(from);
-    const how = `<fieldset class="dwe-fieldset dwe-cv-from"><legend>How Cast View knows who is here</legend><div class="dwe-checks dwe-openings">${HERE_FROM.map(v => `<label class="dwe-check dwe-opening"><input type="radio" name="cast-from" value="${v}" data-action="cast-from"${chosen === v ? ' checked' : ''}>
-        <span><strong>${FROM_CHOICES[v][0]}</strong><span class="dwe-item-meta">${esc(FROM_CHOICES[v][1])}</span></span></label>`).join('')}</div></fieldset>`;
-    return `<div class="dwe-cv-rows dwe-cv-found">${results}</div>${more}${others}${gone}${how}`;
+    return `<div class="dwe-cv-rows dwe-cv-found">${results}</div>${more}${others}${gone}`;
 }
 
 /** The "Bring someone in" sheet. Its box is drawn once; what is under it is manageBodyHtml, swapped as the box is typed in. */
-export function manageHtml(list, { library = null, query = '', from = HERE_FROM[0], error = '', busy = false } = {}) {
+export function manageHtml(list, { library = null, query = '', error = '', busy = false } = {}) {
     return `<div class="dwe-cv-sheet-in dwe-cv-manage" role="dialog" aria-label="Bring someone in">
         <div class="dwe-cv-sheet-head"><div class="dwe-cv-who"><h3 class="dwe-cv-sheet-name">Bring someone in</h3><p class="dwe-cv-meta">They join the scene, and the narrator is told they have arrived.</p></div>${closeBtn}</div>
         <input type="search" class="dwe-input dwe-cv-find" name="cast-find" value="${esc(query)}" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Find a character in the Workshop" placeholder="Find a character in the Workshop">
         <div class="dwe-cv-error">${errorHtml(error)}</div>
-        <div class="dwe-cv-sheet-body dwe-cv-manage-body">${manageBodyHtml(list, { library, query, from, busy })}</div>
+        <div class="dwe-cv-sheet-body dwe-cv-manage-body">${manageBodyHtml(list, { library, query, busy })}</div>
+    </div>`;
+}
+
+// ─── The scene's sheet ─────────────────────────────────────────────────────
+
+const FROM_CHOICES = {
+    tracker: ['Scene tracker', 'Each reply ends with a short hidden block: the scene, and who is in it. Exact, and costs some words on every reply. The chat is read when a reply has no block.'],
+    chat: ['Off: read the chat', 'Nothing is asked of the narrator. Whoever spoke or was named in the last few messages counts as here, and no time, weather or details are kept.'],
+};
+
+/** The scene's facts in full, for the top of its sheet. */
+export function sceneFactsHtml(scene, fields, { from = HERE_FROM[0], reading = false } = {}) {
+    const shown = shownOf(scene, fields.scene);
+    if (shown.length) return `<dl class="dwe-cv-now dwe-cv-facts">${shown.map(({ field, value }) => `<div class="dwe-cv-now-row"><dt>${esc(field.label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
+    if (reading) return '<p class="dwe-cv-none">This chapter has no scene tracker blocks.</p>';
+    if (normalizeHereFrom(from) === 'chat') return '<p class="dwe-cv-none">The scene tracker is off, so nothing is kept about the scene.</p>';
+    return `<p class="dwe-cv-none">${fields.scene.length ? 'Nothing yet. The next reply fills this in.' : 'Nothing about the scene is tracked. Tick something below.'}</p>`;
+}
+
+/** The tick boxes for one kind of field: the usual ones, then the person's own, and a box to add one. */
+function fieldsHtml(kind, chosen, { busy = false } = {}) {
+    const usual = kind === 'person' ? PERSON_FIELDS : SCENE_FIELDS;
+    const most = kind === 'person' ? MAX_PERSON_FIELDS : MAX_SCENE_FIELDS;
+    const on = new Set(chosen.map(f => f.id));
+    const own = chosen.filter(f => f.own);
+    const tick = (id, label, checked, hint = '') => `<label class="dwe-check dwe-cv-field"${hint ? ` title="${esc(hint)}"` : ''}><input type="checkbox" data-action="cast-field" data-kind="${kind}" value="${esc(id)}"${checked ? ' checked' : ''}${busy ? ' disabled' : ''}><span>${esc(label)}</span></label>`;
+    const full = chosen.length >= most;
+    return `<div class="dwe-cv-fields">${usual.map(f => tick(f.id, f.label, on.has(f.id), f.ask)).join('')}${own.map(f => tick(f.id, f.label, true, f.ask || 'Your own. Untick it to stop tracking it.')).join('')}</div>
+        <form class="dwe-cv-add-field" data-action="cast-field-add" data-kind="${kind}">
+            <input type="text" class="dwe-input" name="field" maxlength="150" autocomplete="off" enterkeyhint="done" aria-label="${kind === 'person' ? 'Something else to track about each character' : 'Something else to track about the scene'}" placeholder="${full ? `No room for more (${most})` : kind === 'person' ? 'Add your own, such as Injuries' : 'Add your own, such as Moon phase'}"${full || busy ? ' disabled' : ''}>
+            <button type="submit" class="dwe-btn"${full || busy ? ' disabled' : ''}>Add</button>
+        </form>`;
+}
+
+/** What the tracker keeps: on or off, and the tick boxes. Drawn again only when a choice changes, so a box being typed in is left alone. */
+export function sceneSetupHtml(fields, { from = HERE_FROM[0], busy = false } = {}) {
+    const chosen = normalizeHereFrom(from);
+    const how = `<fieldset class="dwe-fieldset dwe-cv-from"><legend>How Cast View knows the scene</legend><div class="dwe-checks dwe-openings">${HERE_FROM.map(v => `<label class="dwe-check dwe-opening"><input type="radio" name="cast-from" value="${v}" data-action="cast-from"${chosen === v ? ' checked' : ''}>
+        <span><strong>${FROM_CHOICES[v][0]}</strong><span class="dwe-item-meta">${esc(FROM_CHOICES[v][1])}</span></span></label>`).join('')}</div></fieldset>`;
+    if (chosen === 'chat') return how;
+    return `${how}
+        <fieldset class="dwe-fieldset dwe-cv-keeps"><legend>About the scene</legend>${fieldsHtml('scene', fields.scene, { busy })}</fieldset>
+        <fieldset class="dwe-fieldset dwe-cv-keeps"><legend>About each character in it</legend>${fieldsHtml('person', fields.person, { busy })}</fieldset>
+        <p class="dwe-item-meta dwe-cv-keeps-note">Used from the next reply on, in every chapter. To have the narrator told what to write, add your own as "Name: what to put there". To correct what a reply reported, edit that reply: the block is at its end.</p>`;
+}
+
+/**
+ * The scene's sheet: its facts, and what the tracker keeps. The facts and
+ * the choices are two parts (`dwe-cv-scene-facts`, `dwe-cv-scene-setup`),
+ * each swapped on its own by src/castView.js.
+ */
+export function sceneSheetHtml(scene, fields, { from = HERE_FROM[0], reading = false, error = '', busy = false } = {}) {
+    return `<div class="dwe-cv-sheet-in dwe-cv-scene-sheet" role="dialog" aria-label="The scene">
+        <div class="dwe-cv-sheet-head"><div class="dwe-cv-who"><h3 class="dwe-cv-sheet-name">The scene</h3><p class="dwe-cv-meta">${reading ? 'As the last reply of the chapter left it.' : 'As the narrator last reported it.'}</p></div>${closeBtn}</div>
+        <div class="dwe-cv-error">${errorHtml(error)}</div>
+        <div class="dwe-cv-sheet-body">
+            <div class="dwe-cv-scene-facts">${sceneFactsHtml(scene, fields, { from, reading })}</div>
+            ${reading ? '' : `<div class="dwe-cv-scene-setup">${sceneSetupHtml(fields, { from, busy })}</div>`}
+        </div>
     </div>`;
 }

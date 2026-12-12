@@ -4,7 +4,7 @@
  * one place writes them all, one place clears them all, and an inspector
  * can list them. Pure: entries build text from the chapter in play
  * ({ world, campaign, story, chapter, players, marking, present }; see
- * src/play.js; Cast View adds `cast` and `castFrom`, src/castKeeper.js).
+ * src/play.js; Cast View adds `cast`, `castFrom` and `castFields`, src/castKeeper.js).
  *
  * `where`: 'prompt' (with the character card, before the chat) or 'chat'
  * (inside the chat history at `depth` messages from the end).
@@ -13,7 +13,8 @@
 import { EXPRESSION_LABELS } from './library.js';
 import { SAY_TAG, SAY_NAME, SAY_MOOD } from './speech.js';
 import { colorOf } from './cast.js';
-import { CAST_TAG, arrivingNames } from './castHere.js';
+import { arrivingNames } from './castHere.js';
+import { sceneRule } from './sceneTracker.js';
 
 const lines = (...parts) => parts.filter(p => p && String(p).trim()).join('\n');
 
@@ -57,19 +58,15 @@ function speechRules({ marking, players = [], present = [] }) {
 }
 
 /**
- * Asks the narrator to end each reply with one hidden line naming who is
- * in the scene. src/castHere.js reads it, for Cast View; src/speech.js
- * keeps it off the page.
+ * The scene tracker: asks the narrator to end each reply with a hidden
+ * block saying what the scene is like and who is in it (src/sceneTracker.js
+ * writes the words and reads the block; src/speech.js keeps it off the
+ * page). Which facts are asked for is the person's choice, kept by Cast
+ * View (`castFields`).
  */
-function hereRule({ marking }) {
-    return lines(
-        `End every reply with one last line that says who is in the scene at that moment, inside a ${CAST_TAG} tag:`,
-        `<${CAST_TAG}>Mara; Rook; Guard</${CAST_TAG}>`,
-        '- List every character who is there, whether or not they spoke, with a semicolon between them. Leave out the player characters, anyone who has left, and anyone who is only talked about.',
-        marking === 'colours' ? '- Spell each name the same way every time.' : `- Spell each name as in the ${SAY_TAG} tags, the same way every time.`,
-        `- When nobody else is there, write <${CAST_TAG}></${CAST_TAG}>.`,
-        'The line is read by the app and never shown to the player. Write nothing after it.',
-    );
+function hereRule(play) {
+    if (play.castFrom !== 'tracker' || !play.castFields) return '';
+    return sceneRule({ fields: play.castFields, players: (play.players || []).map(p => p.name).filter(Boolean) });
 }
 
 /** "Sable", "Sable and Rook", "Sable, Rook and Mara". */
@@ -107,16 +104,18 @@ export const REGISTRY = Object.freeze([
     },
     {
         key: 'dwe-here',
-        label: 'Who is in the scene',
+        label: 'Scene tracker',
         where: 'prompt',
         depth: 0,
-        build: (play) => (play.castFrom === 'narrator' ? hereRule(play) : ''),    // `castFrom` and `cast` come from Cast View (src/castKeeper.js)
+        section: 'rules',    // an instruction the reply depends on: never trimmed
+        build: (play) => hereRule(play),    // `castFrom`, `castFields` and `cast` come from Cast View (src/castKeeper.js)
     },
     {
         key: 'dwe-arrivals',
         label: 'Someone brought into the scene',
         where: 'chat',
         depth: 0,
+        section: 'rules',
         build: (play) => arrivalsNote(arrivingNames(play.cast)),
     },
 ]);

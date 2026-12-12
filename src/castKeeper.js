@@ -6,8 +6,9 @@
  *
  * Other parts of the app ask here who is in the scene:
  *
- *     keeper.list()        { here, earlier, hidden } as of now, or null when no chapter is in play (src/castHere.js)
- *     keeper.part(play)    { cast, castFrom } for the chapter in play as its prompts are built (src/prompts.js)
+ *     keeper.list()        { here, earlier, hidden, scene } as of now, or null when no chapter is in play (src/castHere.js)
+ *     keeper.part(play)    { cast, castFrom, castFields } for the chapter in play as its prompts are built (src/prompts.js)
+ *     keeper.fields()      what the scene tracker asks for: { scene, person } (src/sceneTracker.js)
  *
  * What the person asked for is kept on the chapter (`chapter.cast`) in
  * its world's file, through `store.update`, so it survives a reload and
@@ -18,6 +19,7 @@ import { setChapter, locateChapter } from './model.js';
 import { addCharacter, updateCharacter } from './library.js';
 import { makeCast, spareColor } from './cast.js';
 import { makeHereReader, broughtIn, hidden, shownAgain, emptyKept, normalizeHereFrom, isStrangerKey, HERE_FROM } from './castHere.js';
+import { normalizeFields, savedFields } from './sceneTracker.js';
 
 /** The kinds of reply that write the newest reply again: it doesn't count while its prompt is built. */
 const REDO = ['regenerate', 'swipe'];
@@ -28,7 +30,8 @@ const REDO = ['regenerate', 'swipe'];
  * @param {object} deps.characters  the character library (makeLibraryStore)
  * @param {object} deps.st          src/sillytavern.js
  * @param {object} deps.play        src/play.js
- * @param {{ get(): object | undefined, set(v: object): void }} [deps.prefs]  the `castView` part of the settings: { from }
+ * @param {{ get(): object | undefined, set(v: object): void }} [deps.prefs]  the `castView` part of the settings:
+ *        { from, scene, person }: how Cast View knows who is here, and the facts the tracker asks for
  */
 export function makeCastKeeper({ store, characters, st, play, prefs = { get: () => ({}), set() {} }, now = () => Date.now(), log = console }) {
     const reader = makeHereReader();
@@ -38,6 +41,12 @@ export function makeCastKeeper({ store, characters, st, play, prefs = { get: () 
     let castFor = null;          // { library, players, key, cast }: remade only when one of those differs
 
     const from = () => normalizeHereFrom((prefs.get() || {}).from);
+    let fieldsFor = null;        // { scene, person, fields }: worked out again only when the saved lists differ
+    const fields = () => {
+        const saved = prefs.get() || {};
+        if (!fieldsFor || fieldsFor.scene !== saved.scene || fieldsFor.person !== saved.person) fieldsFor = { scene: saved.scene, person: saved.person, fields: normalizeFields(saved) };
+        return fieldsFor.fields;
+    };
     const keptOf = (chapter) => asked.get(chapter.id) || chapter.cast || emptyKept();
     const tell = () => { for (const fn of listeners) { try { fn(); } catch (err) { log.error('[Dooms World Engine] Cast View', err); } } };
 
@@ -115,13 +124,13 @@ export function makeCastKeeper({ store, characters, st, play, prefs = { get: () 
             const list = makeHereReader()({ library: record.library, cast: makeCast(record.library, record.players, record.present || []), players: record.players, messages, kept: record.chapter.cast || emptyKept() });
             const players = list.here.filter(e => e.player);
             const rest = [...list.here.filter(e => !e.player), ...list.earlier].sort((a, b) => a.firstAt - b.firstAt || a.name.localeCompare(b.name));
-            return { here: [...players, ...rest], earlier: [], hidden: [] };
+            return { here: [...players, ...rest], earlier: [], hidden: [], scene: list.scene };
         },
 
         /** For the chapter in play as its prompts are built: who is in the scene, and whether the narrator is asked to say so. */
         part(record) {
             if (!record || !record.chapter || record.chapter.status !== 'open') return {};
-            return { cast: listOf(record, { again: redo }), castFrom: from() };
+            return { cast: listOf(record, { again: redo }), castFrom: from(), castFields: fields() };
         },
 
         /** A reply is about to be asked for; `type` is SillyTavern's word for which kind. Call before the prompts are built. */
@@ -131,6 +140,19 @@ export function makeCastKeeper({ store, characters, st, play, prefs = { get: () 
 
         from,
         choices: HERE_FROM,
+        fields,
+        /**
+         * Changes what the tracker asks for, from the next reply on.
+         * @param {'scene' | 'person'} kind
+         * @param {object[]} list  the fields now asked for (src/sceneTracker.js)
+         */
+        async setFields(kind, list) {
+            if (kind !== 'scene' && kind !== 'person') return;
+            prefs.set({ ...(prefs.get() || {}), [kind]: savedFields(list) });
+            tell();
+            await prompt();
+            tell();
+        },
         /** Switches how Cast View knows who is here, from the next reply on. */
         async setFrom(value) {
             prefs.set({ ...(prefs.get() || {}), from: normalizeHereFrom(value) });
