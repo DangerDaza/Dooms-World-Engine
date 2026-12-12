@@ -192,7 +192,7 @@ function statsTab(c, library, ui) {
  */
 export function renderCharacterPage(library, route, ui, { crumbs, header, errorLine, lore = null, versions = null }) {
     const whole = findCharacter(library, route.characterId);
-    if (!whole) return `${header('Character', '', crumbs([{ label: 'Characters', to: { level: 'characters' } }]))}<main class="dwe-body"><p class="dwe-error">That character is no longer in the library.</p></main>`;
+    if (!whole) return `${header('Character', '', crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: 'Character' }]))}<main class="dwe-body"><p class="dwe-error">That character is no longer in the library.</p></main>`;
     const staged = stagedOn(route, whole);
     const c = characterIn(whole, staged);
     const tab = CHARACTER_TABS.some(([id]) => id === route.tab) ? route.tab : 'sheet';

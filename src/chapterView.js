@@ -21,6 +21,36 @@
  * file (src/readChat.js, handed to `mount`), never from SillyTavern's open
  * chat: from its first message, a page at a time, with no message box and
  * no buttons on a message, and nothing here that could change it.
+ *
+ * Tools. Another part of the app that lives in this view (the Items panel,
+ * a quest list, Cast View, the dice) is handed to makeChapterView as a
+ * tool: a small object, every member optional.
+ *
+ *   name                          a short word of its own; it names the tool's drawer
+ *   headHtml(play, { reading })   its button or buttons for the header. They are drawn before ⋯, in the order
+ *                                 the tools were given. One that opens the drawer carries the class dwe-ch-tool
+ *                                 and data-drawer="<name>", and is marked aria-expanded while that drawer is open
+ *   mount(frame, play, ctx)       the view is on the page. `frame` is its .dwe-chapter element and `ctx` is
+ *                                 { reading, chat, drawer }: whether a finished chapter is being read, the chat
+ *                                 being shown (SillyTavern's open one, or the finished chapter's: `messages()`),
+ *                                 and the drawer (below)
+ *   renew(play)                   the chapter in play was read again
+ *   unmount()                     the view is leaving the page; its elements go with it
+ *   click(action, btn), submit(action, form), change(input)
+ *                                 for any action that doesn't start with `chapter-`; answer true when it was the tool's
+ *   escape()                      Escape was pressed; answer true when the tool had something of its own to undo
+ *   outgoing(text)                the player is sending `text`; answers the text to hand SillyTavern in its place
+ *   sent(taken)                   afterwards: whether SillyTavern took the message
+ *   drawerClosed()                the tool's drawer was closed (✕, Escape, or another tool opened it)
+ *
+ * The drawer is one panel shared by every tool, so two never fight for the
+ * screen: `drawer.open(name, title)` opens it for a tool, closing whichever
+ * tool had it, and answers the element to draw into; `drawer.close()`,
+ * `drawer.owner()` (the name of the tool that has it, or '') and
+ * `drawer.body()` (that element while it is open, or null) are the rest.
+ * Its shell (title, close button, where it sits) is in chapter.css, as is
+ * the look of a header button (dwe-ch-tool, and dwe-ch-tool-count for a
+ * small number on it).
  */
 
 import { chapterFrame, messageHtml, editHtml, partsOf, footHtml, kindOf, ownLook, thoughtsOf, versionsOf, sendingHtml, shownText, readProgress, LOOKS, normalizeLook } from './chapterScreens.js';
@@ -47,9 +77,10 @@ const blankUi = () => ({ editing: -1, confirming: -1, open: -1 });
  * @param {object} deps.st    src/sillytavern.js (its `chat` is the open chat)
  * @param {object} deps.play  src/play.js: the chapter in play
  * @param {{ get(): string, set(look: string): void }} [deps.look]  where the chosen look of Cast Chat is kept ('rows' or 'cards'); kept here when left out
+ * @param {object[]} [deps.tools]  the parts of the app that live in this view (see the top of this file)
  * @param {Window} [deps.win]
  */
-export function makeChapterView({ st, play, look = null, win = globalThis.window, log = console }) {
+export function makeChapterView({ st, play, look = null, tools = [], win = globalThis.window, log = console }) {
     let chat = st.chat;          // the messages being shown: SillyTavern's open chat, or a finished chapter's (src/readChat.js)
     let reading = null;          // what `mount` was handed for a finished chapter, while one is being read
     let chosenLook = LOOKS[0];
@@ -79,6 +110,65 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
     const growsByHand = !(win.CSS && win.CSS.supports && win.CSS.supports('field-sizing', 'content'));
     const q = (sel) => root.querySelector(sel);
     const fromHtml = (html) => { const t = root.ownerDocument.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+
+    // ─── Tools and their drawer ─────────────────────────────────────────────
+
+    let drawerOwner = '';        // the name of the tool whose drawer is open, or ''
+
+    /** Calls fn with each tool. One tool failing never stops the view or the other tools. */
+    function eachTool(fn) {
+        for (const tool of tools) {
+            try { fn(tool); } catch (err) { log.error('[Dooms World Engine] a chapter tool failed', err); }
+        }
+    }
+
+    /** Offers something to each tool in turn until one says it was theirs. */
+    function someTool(method, ...args) {
+        for (const tool of tools) {
+            if (typeof tool[method] !== 'function') continue;
+            try { if (tool[method](...args)) return true; } catch (err) { log.error('[Dooms World Engine] a chapter tool failed', err); return true; }
+        }
+        return false;
+    }
+
+    const markDrawerButtons = () => { for (const b of root.querySelectorAll('.dwe-ch-head [data-drawer]')) b.setAttribute('aria-expanded', b.dataset.drawer === drawerOwner ? 'true' : 'false'); };
+
+    function closeDrawer() {
+        if (!root || !drawerOwner) return false;
+        const name = drawerOwner;
+        const had = el.drawer.contains(root.ownerDocument.activeElement);
+        drawerOwner = '';
+        el.drawer.hidden = true;
+        el.drawerBody.innerHTML = '';
+        delete el.drawer.dataset.tool;
+        el.frame.classList.remove('dwe-ch-drawer-open');
+        markDrawerButtons();
+        eachTool((tool) => { if (tool.name === name && tool.drawerClosed) tool.drawerClosed(); });
+        if (had) { const btn = root.querySelector(`.dwe-ch-head [data-drawer="${name}"]`); if (btn) btn.focus(); }    // back to the button that opened it
+        follow();
+        return true;
+    }
+
+    const drawer = {
+        open(name, title = '') {
+            if (!root || !name) return null;
+            if (drawerOwner && drawerOwner !== name) closeDrawer();
+            const fresh = drawerOwner !== name;
+            drawerOwner = name;
+            el.drawerTitle.textContent = title;
+            el.drawer.setAttribute('aria-label', title);
+            el.drawer.dataset.tool = name;
+            el.drawer.hidden = false;
+            el.frame.classList.add('dwe-ch-drawer-open');
+            markDrawerButtons();
+            if (fresh) { el.drawerBody.innerHTML = ''; el.drawerBody.scrollTop = 0; el.drawer.focus({ preventScroll: true }); }
+            follow();
+            return el.drawerBody;
+        },
+        close: () => closeDrawer(),
+        owner: () => drawerOwner,
+        body: () => (root && drawerOwner ? el.drawerBody : null),
+    };
 
     // ─── The cast ───────────────────────────────────────────────────────────
 
@@ -315,17 +405,20 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
         showError('');
         if (!chat.connected()) { showError(NOT_CONNECTED); return; }
         const chapterId = now.chapter.id;
+        let out = text;    // what SillyTavern is handed: the player's words, and whatever a tool rides on them (a roll)
+        eachTool((tool) => { if (tool.outgoing) { const next = tool.outgoing(out); if (typeof next === 'string') out = next; } });
         sending = { text, from: chat.messages().length };
         setBox('');
-        if (text.trim()) el.sending.innerHTML = sendingHtml(text, st.userName(), cast);
+        if (out.trim()) el.sending.innerHTML = sendingHtml(out, st.userName(), cast);
         ui = blankUi();
         stuck = true;
         el.latest.hidden = true;
         follow();
         wake();
         let taken = false;
-        try { taken = await chat.send(text); } catch (err) { log.error('[Dooms World Engine] sending failed', err); }
+        try { taken = await chat.send(out); } catch (err) { log.error('[Dooms World Engine] sending failed', err); }
         sending = null;
+        eachTool((tool) => { if (tool.sent) tool.sent(taken); });
         if (!root || !now || now.chapter.id !== chapterId) {    // the view moved on while the reply was written
             if (!taken) drafts.set(chapterId, text);
             return;
@@ -381,7 +474,9 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
     }
 
     function click(action, btn) {
-        if (!root || !action.startsWith('chapter-')) return false;
+        if (!root) return false;
+        if (!action.startsWith('chapter-')) return someTool('click', action, btn);
+        if (action === 'chapter-drawer-close') { closeDrawer(); return true; }
         if (reading && !READING_ACTIONS.includes(action)) return true;    // nothing that changes a finished chapter
         const i = Number(btn.dataset.i);
         switch (action) {
@@ -410,7 +505,8 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
     }
 
     function submit(action, form) {
-        if (!root || !action.startsWith('chapter-')) return false;
+        if (!root) return false;
+        if (!action.startsWith('chapter-')) return someTool('submit', action, form);
         if (reading) return true;
         if (action === 'chapter-send') send();
         else if (action === 'chapter-edit-save') {
@@ -423,7 +519,9 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
 
     /** A choice in the options changed. */
     function change(input) {
-        if (!root || !input.checked) return false;
+        if (!root) return false;
+        if (someTool('change', input)) return true;
+        if (!input.checked) return false;
         if (input.dataset.action === 'chapter-look') {
             const chosen = normalizeLook(input.value);
             looks.set(chosen);
@@ -445,6 +543,8 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
     /** Escape here undoes the nearest thing: an edit, a question, the options, a reply being written. False: nothing to undo. */
     function escape() {
         if (!root) return false;
+        if (someTool('escape')) return true;
+        if (closeDrawer()) return true;
         if (ui.editing >= 0 || ui.confirming >= 0 || ui.open >= 0) { ui = blankUi(); redraw(); return true; }
         if (!el.options.hidden) { el.options.hidden = true; el.menu.setAttribute('aria-expanded', 'false'); return true; }
         if (chat.busy()) { chat.stop(); wake(); return true; }
@@ -458,11 +558,14 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
         const current = play.current();
         if (!current || !root || reading) return;
         castFrom(current);
+        eachTool((tool) => { if (tool.renew) tool.renew(now); });
         wake();
     }
 
     function unmount() {
         if (!root) return;
+        eachTool((tool) => { if (tool.unmount) tool.unmount(); });
+        drawerOwner = '';
         if (now && el && el.box) drafts.set(now.chapter.id, el.box.value);
         if (frame) win.cancelAnimationFrame(frame);
         frame = 0;
@@ -500,13 +603,17 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
         castFrom(current);
         ui = blankUi();
         root.classList.add('dwe-root-chapter');
-        root.innerHTML = chapterFrame(now, { draft: drafts.get(now.chapter.id) || '', look: normalizeLook(looks.get()), reading: !!reading });
+        let heads = '';
+        eachTool((tool) => { if (tool.headHtml) heads += tool.headHtml(now, { reading: !!reading }) || ''; });
+        root.innerHTML = chapterFrame(now, { draft: drafts.get(now.chapter.id) || '', look: normalizeLook(looks.get()), reading: !!reading, tools: heads });
         el = {
             frame: q('.dwe-chapter'), scroll: q('.dwe-ch-scroll'), list: q('.dwe-ch-list'), messages: q('.dwe-ch-messages'), earlier: q('.dwe-ch-earlier'), none: q('.dwe-ch-none'),
             sending: q('.dwe-ch-sending'), waiting: q('.dwe-ch-waiting'), latest: q('.dwe-ch-latest'), error: q('.dwe-ch-error'),
             box: q('.dwe-ch-box'), send: q('.dwe-ch-send'), stop: q('.dwe-ch-stop'), options: q('.dwe-ch-options'), menu: q('.dwe-ch-menu'),
             later: q('.dwe-ch-later'), shown: q('.dwe-ch-shown'),
+            drawer: q('.dwe-ch-drawer'), drawerTitle: q('.dwe-ch-drawer-title'), drawerBody: q('.dwe-ch-drawer-body'),
         };
+        drawerOwner = '';
         first = reading ? 0 : Math.max(0, chat.messages().length - PAGE);    // a finished chapter is read from its start
         items = [];
         stuck = !reading;
@@ -528,6 +635,8 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
         if (win.ResizeObserver) { sizeWatch = new win.ResizeObserver(follow); sizeWatch.observe(el.scroll); }
         if (win.visualViewport) { win.visualViewport.addEventListener('resize', fit); win.visualViewport.addEventListener('scroll', fit); fit(); }
         if (chat.busy()) wake();
+        const ctx = { reading: !!reading, chat, drawer };
+        eachTool((tool) => { if (tool.mount) tool.mount(el.frame, now, ctx); });
         return true;
     }
 
