@@ -50,6 +50,8 @@ flowchart TD
 
 ## What it needs from SillyTavern
 
+The whole list of what a player brings, SillyTavern's settings included, is on [[What you bring and what DWE does]]. In short:
+
 - SillyTavern 1.13.2 or newer for lorebooks to reach replies. Older ones cannot take entries from an extension, and the Lorebooks screens say so.
 - The tests run against SillyTavern 1.19.1.
 - For replies that survive a locked phone: server plugins switched on, once, on the SillyTavern computer. See [[Server plugin setup]].
@@ -60,5 +62,6 @@ SillyTavern is under the AGPL licence. DWE uses SillyTavern's field names as a f
 
 ## Related
 
+- [[What you bring and what DWE does]]
 - [[SillyTavern bridge]]
 - [[Playing a chapter]]

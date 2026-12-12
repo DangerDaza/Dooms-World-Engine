@@ -10,6 +10,13 @@ What DWE does not do yet, and the faults that were found and not fixed. Each pag
 
 What is being built right now is on [[Coming next]]. What has never been tried on real equipment is on [[Not tried for real yet]].
 
+## Setting up
+
+See [[What you bring and what DWE does]].
+
+- **A player cannot install DWE yet.** The repository is private, and how players will get the extension is not decided.
+- **Nothing checks your SillyTavern when DWE first opens.** DWE says what is missing only when it matters: no model when you send, an old SillyTavern on the Lorebooks screens, the server part in Settings.
+
 ## Found and not fixed
 
 These are faults, not missing features.
