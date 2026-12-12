@@ -32,7 +32,7 @@ All under one name, `doomsWorldEngine`, in SillyTavern's extension settings. Sil
 
 That is the whole of it. Worlds, characters, lorebooks and what is carried are **not** in the settings; they are files. See [[Saved files]].
 
-Settings saved between PR 20 and PR 31 may still hold `opensIn`, the three-way choice of how chats open. It is no longer read or written, and does no harm.
+Settings saved between PR 20 and PR 35 may still hold `opensIn`, the three-way choice of how chats open. It is no longer read or written, and does no harm.
 
 ## In the browser
 

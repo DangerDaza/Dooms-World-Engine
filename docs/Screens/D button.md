@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 7
-changed: PR 31
+changed: PR 35
 updated: 2026-12-12
 ---
 # D button
@@ -51,7 +51,7 @@ The **Worlds** line came a day later (PR 14):
 
 With DWE open the menu had only Workshop, Settings and Back to SillyTavern, and "Open Dooms World Engine" reopens where it was left. On a phone the chapter view had no link to Worlds at all. So deep in a world there was no way to the top.
 
-The last line became **Show SillyTavern's own screen** (PR 31) when every chat began to open in Cast Chat. Dazia's assistant had put it to them as "a line in the D menu to show ST's screen, for when something breaks", and Dazia said "Send it" (12 Dec 2026).
+The last line became **Show SillyTavern's own screen** (PR 35) when every chat began to open in Cast Chat. Dazia's assistant had put it to them as "a line in the D menu to show ST's screen, for when something breaks", and Dazia said "Send it" (12 Dec 2026).
 
 ## How it works
 
