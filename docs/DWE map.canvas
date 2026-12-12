@@ -27,7 +27,7 @@
 			"x": 950,
 			"y": -210,
 			"width": 1170,
-			"height": 790,
+			"height": 940,
 			"color": "4"
 		},
 		{
@@ -480,6 +480,15 @@
 			"y": 1350,
 			"width": 270,
 			"height": 100
+		},
+		{
+			"id": "campaign-versions",
+			"type": "text",
+			"text": "**[[Campaign versions]]**\nA character's own version for a campaign.",
+			"x": 1400,
+			"y": 600,
+			"width": 270,
+			"height": 100
 		}
 	],
 	"edges": [
@@ -826,6 +835,22 @@
 			"toNode": "who-is-in-the-scene",
 			"toSide": "right",
 			"label": "says who is here"
+		},
+		{
+			"id": "character-library--campaign-versions",
+			"fromNode": "character-library",
+			"fromSide": "right",
+			"toNode": "campaign-versions",
+			"toSide": "right",
+			"label": "keeps"
+		},
+		{
+			"id": "campaign-versions--playing-a-chapter",
+			"fromNode": "campaign-versions",
+			"fromSide": "bottom",
+			"toNode": "playing-a-chapter",
+			"toSide": "top",
+			"label": "a chapter plays its campaign's"
 		}
 	]
 }

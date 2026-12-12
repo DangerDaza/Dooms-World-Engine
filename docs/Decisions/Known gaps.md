@@ -78,6 +78,14 @@ See [[Quests]].
 - **Pictures attached to messages are not drawn** in Cast Chat, nor anything another extension draws into SillyTavern's chat. This shows most in an ordinary chat. See [[Ordinary chats in Cast Chat]].
 - **In an ordinary chat, DES tracker blocks show as they were written,** and a coloured line is matched only to characters the chat's text names.
 
+## Characters and their versions
+
+See [[Campaign versions]].
+
+- **Deleting a campaign or a world leaves a character's version for it** on the character. Its tile says "A campaign that was deleted", and it can be removed from there.
+- **A version cannot be moved to another campaign.** It can be made again there as a copy.
+- **The form that starts a chapter does not say which version each player will be played as.**
+
 ## Items
 
 See [[Items]].
@@ -114,7 +122,7 @@ See [[Export and import a world]] and [[World file]].
 
 ## Bringing things from DES
 
-- **Campaign versions of a DES character are not imported,** only the version for every campaign. See [[Import from DES]].
+- **A DES campaign's versions come over only once you say which campaign here it is.** One left unpicked is skipped, and can be brought on a later run. See [[Import from DES]].
 - **DES worlds cannot be imported.** Researched, not built. See [[Coming next]].
 
 ## Replies when the phone locks
@@ -128,7 +136,7 @@ See [[Replies when the phone locks]], [[Server plugin]] and [[Reply pickup]].
 
 ## Workshop
 
-- **The picture tiles can't be narrowed by world or by campaign yet.** That waits on a character's version per campaign. See [[Workshop]] and [[Coming next]].
+- **The picture tiles can't be narrowed by world or by campaign yet.** A character's [[Campaign versions]] now say where they belong; the tiles do not use that yet. See [[Workshop]] and [[Coming next]].
 - **A picture whose file has gone missing shows as an empty box** on its tile, not the character's letter.
 
 ## Settings and look

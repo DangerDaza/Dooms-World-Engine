@@ -8,6 +8,7 @@ import { findCharacter } from './library.js';
 import { chatFileName, chapterRef } from './chapters.js';
 import { normalizeMarking } from './speech.js';
 import { makePresence } from './cast.js';
+import { libraryIn } from './versions.js';
 import { sceneOf, makeSceneScanner } from './scene.js';
 import { normalizeSending } from './personality.js';
 
@@ -35,6 +36,8 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
     /**
      * The chapter in play, for the open chat, or null:
      * { world, campaign, story, chapter, players, library, marking, present, scene, turn, personality }.
+     * `library` and `players` are the characters as the chapter's campaign
+     * has them: its own version of each where it has one, Base otherwise.
      * `present` (the library characters the chapter's text has named) is only
      * worked out when speakers are marked by colour, which is all it is for.
      * `scene` is who is in the scene now (src/scene.js): what is told about a
@@ -54,7 +57,7 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
     async function recordOf(world, chapterId) {
         const where = world && locateChapter(world, chapterId);
         if (!where) return null;
-        const library = await characters.load();
+        const library = libraryIn(await characters.load(), where.campaign.id);    // everyone as this chapter's campaign has them (src/versions.js)
         const players = where.chapter.players.map(id => findCharacter(library, id)).filter(Boolean);
         return { world, ...where, players, library, marking: normalizeMarking(marking.get()), present: [], scene: [], turn: 0, personality: normalizeSending(personality.get()) };
     }

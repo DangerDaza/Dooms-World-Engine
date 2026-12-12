@@ -51,7 +51,7 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 | Dice | On main, written fresh: checks and saving throws. See [[Dice]]. Casting, talents and NPC tiers are not rebuilt. |
 | Quests | Rebuilt fresh, and on main: see [[Quests]]. Quest ideas on request are not rebuilt yet. |
 | Canon memory | Being rebuilt, with relationships. |
-| A character's version per campaign | Being built. |
+| A character's version per campaign | Back, as [[Campaign versions]], with nothing swapped behind your back. On main. |
 | Relationships | To be overhauled. The old text is kept on imported characters. |
 | The scene opening generator | Planned. |
 | Reading aloud | Voices are stored. Nothing reads yet. |

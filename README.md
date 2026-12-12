@@ -45,6 +45,16 @@ Dooms World Engine decides how you find and enter a chat.
   what the narrator is told. **Settings > Personalities** switches it off
   or changes how many quotes go out. Example lines from before (and from
   DES) are the character's first quotes.
+- Campaign versions: a character can have a version for each campaign,
+  as in DES. A strip above the character's tabs shows **Base** and each
+  version; **Version for a campaign** copies Base (or another version) for a
+  campaign, and from then on that version has its own picture, mood
+  pictures, description, appearance, personality, quotes and voice. Name,
+  aliases, pronouns, colours and stats stay the same everywhere. A
+  chapter uses the version for its campaign, or Base when there is none.
+  Having a version is what puts a character in a campaign and its world;
+  a campaign itself still needs no character. Import from DES brings
+  DES's campaign versions over too, asking which campaign each belongs to.
 - Step 2c: the chapter view and **Cast Chat**. A chapter is played in Dooms
   World Engine's own full-screen view, as Cast Chat: narration under the
   narrator's name, each spoken line with its speaker's picture, name and

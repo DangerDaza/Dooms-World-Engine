@@ -52,12 +52,13 @@ See [[Quests]].
 | Personality | 1,500 characters |
 | Quotes | 40, each up to 600 characters |
 | Other names | 12 |
+| Versions of one character | 40, one for a campaign at most |
 | Mood pictures | 60, from a list of 28 named moods plus your own |
 | A portrait's longer side | 1,024 pixels (a bigger picture is made smaller) |
 | A note on a voice | 300 characters |
 | Stock voices to pick from | 30 |
 
-See [[Character library]] and [[Voices]].
+See [[Character library]], [[Campaign versions]] and [[Voices]].
 
 ## What the narrator is told about the cast
 
