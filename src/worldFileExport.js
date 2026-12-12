@@ -37,7 +37,7 @@ export async function lookAtWorld(worldId, { store, characters, lorebooks, st },
     if (!world) throw new Error('That world could not be read');
     const library = await characters.load();
     const bookList = await lorebooks.list();
-    const scan = makeNameScanner(library, { exact: true });
+    const scan = makeNameScanner(library, { sameCase: true });    // "Hope" the character, not "I hope so": a wrong guess would be carried along for good
     const named = new Set();
     for (const text of textsOf(world)) for (const id of scan(text)) named.add(id);
 

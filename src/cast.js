@@ -67,26 +67,30 @@ export function inkOn(hex) {
  * Finds which library characters a text names: by name or alias, whole
  * words only, any letter case. Returns a function from text to a Set of
  * character ids, so a long chat is read once per message, not once per
- * character. With `exact`, a name only counts written with its own
- * capitals ("Will", not "will"): for deciding who belongs to a world
- * (src/worldFileExport.js), where a wrong guess is carried along for good.
+ * character.
+ *
+ * With `sameCase`, a name counts only when its first letter is written as
+ * the Workshop writes it: "Hope" is the character, "I hope so" is not.
+ * Among a few hundred characters some are bound to be called Will, Hope or
+ * Rose, so anything that acts on who was named asks for this.
  */
-export function makeNameScanner(library, { exact = false } = {}) {
-    const key = exact ? (n) => String(n ?? '').replace(/\s+/g, ' ').trim() : keyOf;
-    const owner = new Map();
+export function makeNameScanner(library, { sameCase = false } = {}) {
+    const owner = new Map();    // name, lower case → { id, first: its first letter as written }
     for (const c of (library && library.characters) || []) {
         for (const n of [c.name, ...(c.aliases || [])]) {
-            const k = key(n);
-            if (k.length >= 2 && !owner.has(k)) owner.set(k, c.id);
+            const k = keyOf(n);
+            if (k.length >= 2 && !owner.has(k)) owner.set(k, { id: c.id, first: String(n).trim().charAt(0) });
         }
     }
     if (!owner.size) return () => new Set();
     const names = [...owner.keys()].sort((a, b) => b.length - a.length).map(k => escapeRegExp(k).replace(/ /g, '\\s+'));
-    const pattern = new RegExp(`(?<![\\p{L}\\p{N}])(?:${names.join('|')})(?![\\p{L}\\p{N}])`, exact ? 'gu' : 'giu');
+    const pattern = new RegExp(`(?<![\\p{L}\\p{N}])(?:${names.join('|')})(?![\\p{L}\\p{N}])`, 'giu');
     return (text) => {
         const found = new Set();
-        for (const m of String(text ?? '').matchAll(pattern)) found.add(owner.get(key(m[0])));
-        found.delete(undefined);
+        for (const m of String(text ?? '').matchAll(pattern)) {
+            const hit = owner.get(keyOf(m[0]));
+            if (hit && (!sameCase || m[0].charAt(0) === hit.first)) found.add(hit.id);
+        }
         return found;
     };
 }

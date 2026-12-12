@@ -14,6 +14,7 @@ import {
 import { normalizeWorld, locateChapter } from '../src/model.js';
 import { normalizeCharacter, findCharacter } from '../src/library.js';
 import { normalizeAttributes, normalizeSheet } from '../src/stats.js';
+import { makeNameScanner } from '../src/cast.js';
 import { home, nightCity, counter, PNG, PNG2 } from './support/worldFileHome.mjs';
 
 const lines = (...records) => records.map(lineOf).join('');
@@ -520,6 +521,14 @@ test('plan: a version the file has for a campaign mine has none for is added, wh
 });
 
 // ─── Small things ──────────────────────────────────────────────────────────
+
+test('who a text names, for the export: a name counts only with its first letter as the Workshop writes it', () => {
+    const library = libraryOf(person('char_hope000001', 'Hope', { aliases: ['the Fixer'] }), person('char_will000001', 'Will'));
+    const scan = makeNameScanner(library, { sameCase: true });
+    assert.deepEqual([...scan('I hope so. Hope nods; the Fixer will not.')], ['char_hope000001']);
+    assert.deepEqual([...scan('Will she? she will. The Fixer shrugs.')], ['char_will000001'], 'an alias written another way does not count either');
+    assert.deepEqual([...makeNameScanner(library)('i hope so')], ['char_hope000001'], 'without it, any letter case counts');
+});
 
 test('a chat\'s name: the one wanted when it is free, or the next number, whatever the capitals', () => {
     assert.equal(freeName('Dusk - ch_aaaa000001', new Set()), 'Dusk - ch_aaaa000001');
