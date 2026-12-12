@@ -107,7 +107,7 @@ export function pickLine(read, { named = true } = {}) {
 
 /**
  * The picker: who rolls, on what, how hard it is.
- * @param {object} pick   { who, attributeId, how ('' plain, a skill's id, or 'save'), difficulty, edge, why }
+ * @param {object} pick   { who, attributeId, how ('' plain, a skill's id, or 'save'), difficulty, edge, why, more (the fold is open) }
  * @param {object} table  { players, attributes, rules }
  */
 export function pickerHtml(pick, table) {
@@ -134,7 +134,7 @@ export function pickerHtml(pick, table) {
     return `<form class="dwe-dice-pick" data-action="dice-ready" aria-label="Roll a check">
         <div class="dwe-dice-pick-head"><h2 class="dwe-h2">Roll a check</h2>${close}</div>
         ${who}${stats}${hows}${levels}
-        <details class="dwe-dice-more"${read.edge || read.why ? ' open' : ''}><summary>More</summary>
+        <details class="dwe-dice-more"${read.edge || read.why || pick.more ? ' open' : ''}><summary>More</summary>
             ${edges}
             <label class="dwe-dice-why"><span>What could go wrong (optional)</span><input class="dwe-input" type="text" name="why" maxlength="200" autocomplete="off" value="${esc(read.why)}"></label>
         </details>
