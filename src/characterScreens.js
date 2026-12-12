@@ -10,11 +10,12 @@ import { findCharacter, expressionLabelsOf, KINDS } from './library.js';
 import { STOCK_VOICES, customVoicesOf, voiceKey, voiceName } from './voices.js';
 import { scoreOf, modifier, formatModifier, MIN_SCORE, MAX_SCORE } from './stats.js';
 import { renderCharacterBooks } from './lorebookScreens.js';
+import { renderPersonality } from './personalityScreens.js';
 
 export const fileUrl = (file) => (file ? `/user/files/${encodeURIComponent(file)}` : '');
 export const portraitUrl = fileUrl;
 const KIND_LABEL = { player: 'Player character', npc: 'NPC' };
-export const CHARACTER_TABS = Object.freeze([['sheet', 'Identity'], ['expressions', 'Expressions'], ['voice', 'Voice'], ['stats', 'Stats'], ['lorebooks', 'Lorebooks']]);
+export const CHARACTER_TABS = Object.freeze([['sheet', 'Identity'], ['personality', 'Personality'], ['expressions', 'Expressions'], ['voice', 'Voice'], ['stats', 'Stats'], ['lorebooks', 'Lorebooks']]);
 const on = (yes) => (yes ? ' checked' : '');
 const routeAttr = (route) => esc(JSON.stringify(route));
 
@@ -71,7 +72,6 @@ function sheetTab(c, ui) {
             </div>
             <label class="dwe-field"><span>Also known as</span><input class="dwe-input" name="aliases" maxlength="400" value="${esc(c.aliases.join(', '))}" placeholder="Other names, with commas between them"></label>
             <label class="dwe-field"><span>Description: who they are. The AI is told this.</span><textarea class="dwe-input dwe-textarea" name="description" maxlength="8000" rows="8" placeholder="Who they are, what they want, how they carry themselves.">${esc(c.description)}</textarea></label>
-            <label class="dwe-field"><span>How they speak: a few example lines</span><textarea class="dwe-input dwe-textarea dwe-textarea-short" name="dialogue" maxlength="3000" rows="4" placeholder="&quot;You're late. Again.&quot;">${esc(c.dialogue)}</textarea></label>
             <label class="dwe-field"><span>Appearance: how they look, for pictures of them</span><textarea class="dwe-input dwe-textarea dwe-textarea-short" name="appearance" maxlength="2000" rows="4" placeholder="Build, face, hair, what they wear.">${esc(c.appearance)}</textarea></label>
             <fieldset class="dwe-fieldset"><legend>Colours</legend>
                 ${colourField('Dialogue colour', 'color', c.color, '#c9a227', 'colorNone', 'No colour of their own')}
@@ -154,7 +154,7 @@ function statsTab(c, library, ui) {
     </form>`;
 }
 
-export function renderCharacterPage(library, route, ui, { crumbs, header, errorLine, lore = null }) {
+export function renderCharacterPage(library, route, ui, { crumbs, header, errorLine, lore = null, sending = null }) {
     const c = findCharacter(library, route.characterId);
     if (!c) return `${header('Character', '', crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: 'Character' }]))}<main class="dwe-body"><p class="dwe-error">That character is no longer in the library.</p></main>`;
     const tab = CHARACTER_TABS.some(([id]) => id === route.tab) ? route.tab : 'sheet';
@@ -162,7 +162,7 @@ export function renderCharacterPage(library, route, ui, { crumbs, header, errorL
         ? `<span class="dwe-tab dwe-tab-here" aria-current="page">${label}</span>`
         : `<button type="button" class="dwe-tab" data-action="go" data-route="${routeAttr({ level: 'character', characterId: c.id, tab: id })}">${label}</button>`)).join('')}</nav>`;
     const body = tab === 'expressions' ? expressionsTab(c, ui) : tab === 'voice' ? voiceTab(c, library, ui) : tab === 'stats' ? statsTab(c, library, ui)
-        : tab === 'lorebooks' ? renderCharacterBooks(c, lore, ui) : sheetTab(c, ui);
+        : tab === 'lorebooks' ? renderCharacterBooks(c, lore, ui) : tab === 'personality' ? renderPersonality(c, ui, { sending }) : sheetTab(c, ui);
     return `${header(c.name || 'Unnamed', KIND_LABEL[c.kind], crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: c.name || 'Unnamed' }]))}
     <main class="dwe-body">${nav}${errorLine(ui)}${body}</main>`;
 }
@@ -230,7 +230,7 @@ export function renderImport(imp, ui, { crumbs, header, errorLine }) {
         <main class="dwe-body">${errorLine(ui)}${body}
         <h2 class="dwe-h2">What comes across</h2>
         <ul class="dwe-plain">
-            <li>Name, aliases, pronouns, description, example lines, appearance, dialogue and fill colours.</li>
+            <li>Name, aliases, pronouns, description, appearance, dialogue and fill colours. Example lines become quotes on the Personality tab.</li>
             <li>The portrait and every mood picture, copied into Dooms World Engine's own files.</li>
             <li>The voice and its delivery note, and stats with their skills.</li>
             <li>Relationships and the lorebook link, kept as they were until their new homes are built.</li>

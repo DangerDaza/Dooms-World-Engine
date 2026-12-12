@@ -197,6 +197,16 @@ select.dwe-input { appearance: none; padding-right: 34px; background-image: line
 .dwe-import-progress { font-size: 1.1em; }
 .dwe-import-go { margin: 14px 0 6px; }
 
+/* A character's Personality tab: a box for each quote with its Remove beside it, and what the narrator is told */
+.dwe-quotes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dwe-quote { display: flex; align-items: flex-start; gap: 8px; margin: 0; }
+.dwe-quote > .dwe-input { flex: 1 1 auto; min-width: 0; min-height: 64px; resize: vertical; line-height: 1.5; scrollbar-width: thin; }
+.dwe-quote > .dwe-btn { flex: none; width: 40px; padding: 0; color: var(--dwe-muted); }
+.dwe-fieldset > .dwe-add { margin-top: 0; }
+.dwe-told { margin-top: 26px; display: grid; gap: 10px; }
+.dwe-told > .dwe-h2, .dwe-told > p { margin: 0; }
+.dwe-told > .dwe-empty { padding: 0; }
+
 /* ── A world, campaign or story: its description, starting a chapter ────── */
 .dwe-about { margin: 0 0 8px; display: grid; gap: 10px; justify-items: start; }
 .dwe-about.dwe-add-form { display: grid; justify-items: stretch; }

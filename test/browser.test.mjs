@@ -389,7 +389,6 @@ test('workshop: the sheet\'s extras, mood pictures, voice, stats, and the import
 
         // the sheet
         await page.fill('input[name=aliases]', 'Rox, Roxanne, rox');
-        await page.fill('textarea[name=dialogue]', '"You\'re late."');
         await page.fill('textarea[name=appearance]', 'Tall, silver hair.');
         let lib = await saved();
         assert.deepEqual(lib.characters[0].aliases, ['Rox', 'Roxanne']);

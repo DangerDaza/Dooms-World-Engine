@@ -52,7 +52,9 @@ const ids = {
 const PEOPLE = [
     { id: ids.jack, kind: 'player', name: 'Jack', pronouns: 'he/him', color: '#7fb4ff', hair: '#2b2f3a', skin: '#d9a98a', description: 'A courier who owes everyone in the Glen a favour, and half of them money.\nQuick hands, quicker mouth, and a habit of taking the job nobody else will.', dialogue: '"Traffic. You know how it is."', appearance: 'Lean, rain-dark jacket, a chrome port behind the left ear.' },
     { id: ids.eli, kind: 'player', name: 'Eli Vega', pronouns: 'they/them', color: '#86bd5c', hair: '#5a3a22', skin: '#b98566', description: 'A netrunner between crews, sleeping in the back of a noodle bar.' },
-    { id: ids.mara, kind: 'npc', name: 'Mara', aliases: ['The Fixer'], pronouns: 'she/her', color: '#e0707c', hair: '#3a1420', skin: '#e2b49a', description: 'A fixer who has never once been early and never once been wrong.', moods: ['amusement', 'annoyance', 'neutral', 'joy'] },
+    { id: ids.mara, kind: 'npc', name: 'Mara', aliases: ['The Fixer'], pronouns: 'she/her', color: '#e0707c', hair: '#3a1420', skin: '#e2b49a', description: 'A fixer who has never once been early and never once been wrong.', moods: ['amusement', 'annoyance', 'neutral', 'joy'],
+        personality: 'Dry, guarded and exact. Loyal once won over, and she never forgets a slight. Hates being rushed; goes quiet when she is angry, not loud.',
+        quotes: ['You\'re late. Again.', 'I don\'t do favours. I do trades.', 'Money first. Feelings never.', 'Nobody is late twice.', '*not looking up* "Sit. Don\'t touch anything."', 'If I wanted your opinion, I would have billed you for it.', 'Careful is free. Sorry costs extra.'] },
     { id: ids.rook, kind: 'npc', name: 'Rook', pronouns: 'he/him', color: '#cfae3c', hair: '#c9c9cf', skin: '#8f6a55', description: 'Muscle for hire. Counts everything twice.', bubble: { fill: true } },
     { id: ids.sable, kind: 'npc', name: 'Sable', pronouns: 'she/her', color: '#a583ee', hair: '#101018', skin: '#caa58f', description: 'The buyer. Grey coat, no name on the contract.' },
     { id: ids.doc, kind: 'npc', name: 'Doc Hollis', pronouns: 'he/him', color: '', hair: '#6a6f7a', skin: '#c79a7e', description: 'A ripperdoc with steady hands and an unsteady licence.', portrait: false },
@@ -149,7 +151,7 @@ function library() {
             { id: ids.tech, name: 'Tech', abbr: 'TECH', skills: [{ id: 'sk_shotlock01', name: 'Locks' }] },
         ],
         characters: PEOPLE.map(p => ({
-            id: p.id, kind: p.kind, name: p.name, aliases: p.aliases || [], pronouns: p.pronouns, color: p.color, description: p.description, dialogue: p.dialogue || '', appearance: p.appearance || '',
+            id: p.id, kind: p.kind, name: p.name, aliases: p.aliases || [], pronouns: p.pronouns, color: p.color, description: p.description, personality: p.personality || '', ...(p.quotes ? { quotes: p.quotes } : { dialogue: p.dialogue || '' }), appearance: p.appearance || '',
             bubble: p.bubble || {}, portrait: portraitOf(p), expressions: Object.fromEntries((p.moods || []).map(m => [m, moodFile(p, m)])),
             voice: p.id === ids.jack ? { source: 'stock', id: 'onyx', note: 'Dry, a little too fast.' } : null,
             stats: p.id === ids.jack ? { scores: { [ids.body]: 9, [ids.cool]: 15, [ids.tech]: 12 }, skills: ['sk_shotblff01', 'sk_shotlock01'], saves: [ids.cool] } : {},
@@ -262,6 +264,7 @@ const SCREENS = [
     ['characters-new', async (p) => { await p.fill(`${R}.dwe-roster-find`, ''); await p.click(`${R}[data-action="add-open"][data-kind="npc"]`); await p.waitForSelector(`${R}form[data-action="add-save"]`); }],
     ['character', async (p) => { await p.click(`${R}[data-action="add-cancel"]`); await p.click(item('Jack')); await p.waitForSelector(`${R}form[data-action="char-save"]`); }, { full: true }],
     ['character-moods', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Mara')); await p.click(tab('Expressions')); await p.waitForSelector(`${R}.dwe-expr-grid`); }],
+    ['character-personality', async (p) => { await p.click(tab('Personality')); await p.waitForSelector(`${R}form[data-action="personality-save"]`); }, { full: true }],
     ['character-stats', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Jack')); await p.click(tab('Stats')); await p.waitForSelector(`${R}.dwe-stats`); }],
     ['character-voice', async (p) => { await p.click(tab('Voice')); await p.waitForSelector(`${R}form[data-action="voice-save"]`); await p.click(`${R}form[data-action="voice-save"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-saved`); }],
     ['import-des', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(`${R}.dwe-btn:has-text("Import from DES")`); await p.waitForSelector(`${R}.dwe-plain`); }],
