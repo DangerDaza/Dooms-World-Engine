@@ -37,8 +37,8 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
      */
     let current = null;
     const listeners = [];
+    const parts = [];    // what other parts of the app add to the chapter in play (addPart)
     const presence = makePresence();
-    const parts = [];    // what other parts of the app add to the chapter in play (see addPart)
     const sameRef = (a, b) => !!a && !!b && a.worldId === b.worldId && a.chapterId === b.chapterId;
 
     /** A chapter with what drawing and prompting it needs, or null when it isn't in that world any more. */
@@ -59,13 +59,8 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
         const play = await recordOf(await store.load(ref.worldId), ref.chapterId);
         if (!play || play.chapter.status !== 'open') return null;
         play.present = presentIn(play);
-        return withParts(play);
-    }
-
-    /** Adds what each part has to say (Cast View's `cast`, say) to a chapter in play, before its prompts are built. */
-    function withParts(play) {
-        for (const fn of parts) {
-            try { Object.assign(play, fn(play) || {}); } catch (err) { log.error('[Dooms World Engine] a part of the chapter in play failed', err); }
+        for (const part of parts) {
+            try { Object.assign(play, await part(play, ref)); } catch (err) { log.warn('[Dooms World Engine] a part of the chapter in play could not be read', err); }    // the chapter still plays without it
         }
         return play;
     }
@@ -127,19 +122,29 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
         onChange(fn) { listeners.push(fn); },
 
         /**
-         * Lets another part of the app add fields to the chapter in play:
-         * fn(play) answers an object of them (or nothing), each time the
-         * chapter is read and before its prompts are built, so a prompt
-         * entry in src/prompts.js can use them.
+         * Lets another part of the app add what it knows to the chapter in
+         * play, so its prompts (src/prompts.js) can be built from it.
+         * `fn(play, ref)` answers the fields to add, such as { items }, and
+         * may be async. It runs each time the chapter in play is read: when
+         * its chat opens, before every reply, and on `refresh`. A part that
+         * fails is left out and the chapter plays on.
          */
         addPart(fn) { parts.push(fn); },
 
-        /** Reads the chapter in play again and builds its prompts again: for when a part's own data changed. */
+        /**
+         * Reads the chapter in play again and writes its prompts again:
+         * for a part whose own data changed (an item picked up, a quest
+         * done) between two replies. Answers the chapter in play.
+         */
         async refresh() {
             const ref = st.currentRef();
-            if (!ref) { st.applyPrompts(null); return; }
-            try { current = await playOf(ref); } catch (err) { log.warn('[Dooms World Engine] chapter not re-read', err); }
+            if (!ref) return current;
+            let next = null;
+            try { next = await playOf(ref); } catch (err) { log.warn('[Dooms World Engine] chapter not re-read', err); return current; }
+            if (!sameRef(st.currentRef(), ref)) return current;    // SillyTavern opened another chat meanwhile; sync() has that one
+            current = next;
             st.applyPrompts(current);
+            return current;
         },
 
         /** Switches how replies mark who is speaking, from the next reply on. */
