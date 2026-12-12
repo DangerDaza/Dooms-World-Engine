@@ -3,14 +3,15 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 16
+changed: PR PRNUMBER
 updated: 2026-12-12
 ---
 # Parts inside a chapter
 
 The three places where a part of DWE that plays inside a chapter joins in. Built for the inventory, the quests, the dice and the Cast View, which are all being written at once.
 
-> [!info] Nothing to see yet
-> This is groundwork. It adds no button, no panel and no tag of its own. A player sees no change until the first part that uses it is on main. See [[Coming next]].
+> [!info] Groundwork
+> This adds no button, no panel and no tag of its own. The first part to use it is [[Items]], which is on main. The others are on [[Coming next]].
 
 ## What it does
 
@@ -40,6 +41,8 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 
 - **Finding tags** is its own small file that knows nothing else. The list of which tags exist, and which part draws each, is kept with the [[Speaker marks]], because both are read from the same message in one pass.
 - A part reads its own tags out of a message with the tag finder, never by reaching into the speaker marks' file. That would make the two depend on each other in a circle.
+- What a part adds to the chapter in play is also told which kind of reply is being asked for, and which messages it will be answering. So a reply that is being asked for again is left out of what the part reads.
+- A part may listen to the open chat, but only for whole events: a reply finished, a message changed, a chat opened. Only the chapter view hears a reply word by word.
 - **A tool** is a small object handed to the chapter view. Every member is optional: its header button, what to do when the view arrives or leaves, what to do with a click or a form of its own, what Escape should undo, and a chance to add to what you send.
 - Clicks and forms whose name starts with `chapter-` belong to the chapter view. Anything else is offered to each tool in turn until one says it was theirs.
 - The app's main file needs no line for a new tool.
@@ -54,7 +57,7 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 
 ## Known gaps
 
-- The list of note tags is empty, and no tool is given to the chapter view yet. The first parts to use them are being built.
+- One part uses all three so far: [[Items]]. The others are being built.
 - Not tried in a real SillyTavern.
 
 ## Where it lives
@@ -68,3 +71,4 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 - [[Prompt registry]]
 - [[Playing a chapter]]
 - [[Who is in the scene]]
+- [[Items]]

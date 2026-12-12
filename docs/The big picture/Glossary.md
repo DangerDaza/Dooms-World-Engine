@@ -25,6 +25,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Expression** | A mood picture: a character's picture for one mood. | [[Workshop]] |
 | **Finished chapter** | A chapter that can only be read. | [[Finished chapters]] |
 | **In the scene** | Said of a character the narrator is voicing right now. For now: named in the last few messages. | [[Who is in the scene]] |
+| **Items** | What the characters you play carry. DES called it the inventory. | [[Items]] |
 | **Kind** | What sort of place a world is: planet, city, realm, land or station. | [[World spheres]] |
 | **Layer** | Where a lorebook is attached: world, campaign, story or character. | [[Lorebook layers]] |
 | **Library** | One of the three stores: worlds, characters, lorebooks. | [[Three libraries side by side]] |
@@ -36,6 +37,8 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Open chapter** | The one chapter in a campaign that is being played. | [[Chapter list]] |
 | **Opening** | The narrator's first message of a chapter. Can be saved to reuse. | [[Starting a chapter]] |
 | **Ordinary chat** | A SillyTavern chat that is not a chapter. It can be shown in Cast Chat as it is. | [[Ordinary chats in Cast Chat]] |
+| **Pack** | One player character's items, as a grid of boxes. Kept for the whole campaign. | [[Items]] |
+| **Party stash** | The items the party shares. | [[Items]] |
 | **Personality** | A short description of how a character is. | [[Personality tab]] |
 | **Player character** | A character you play. | [[Character library]] |
 | **Prompt registry** | The one list of everything DWE adds to a prompt. | [[Prompt registry]] |
