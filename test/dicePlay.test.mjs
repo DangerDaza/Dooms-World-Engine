@@ -29,7 +29,8 @@ function setUp({ rules = {}, faces = [10], inPlay = true } = {}) {
     const current = inPlay ? { world: {}, campaign: {}, story: {}, chapter: { id: 'ch_one000001' }, players: [jack], library, marking: 'names', present: [] } : null;
     const st = {
         /** As src/sillytavern.js does it: every registry prompt, built from the chapter handed over, at once. */
-        applyPrompts(p) {
+        applyPrompts(p, { only } = {}) {
+            assert.deepEqual(only, ['dwe-dice-rules', 'dwe-dice-verdict'], 'the dice write their own two prompts and nobody else\'s');
             calls.told += 1;
             calls.verdict = buildPrompts({ world: {}, campaign: {}, story: {}, chapter: {}, ...p }).find(e => e.key === 'dwe-dice-verdict').text;
         },
@@ -75,6 +76,52 @@ test('a reply that makes a call is stopped as soon as it writes past it', () => 
     t.chat[0].mes += ' it';
     t.fire('STREAM_TOKEN_RECEIVED');
     assert.equal(t.calls.stop, 1, 'stopped once, at the first word after the call');
+});
+
+test('a reply written a few letters at a time is stopped at its call, however long it is and whatever rolls it began with', async () => {
+    // A reply that is carried on already holds a roll; that one is done with, and the call written after it is the one that ends the reply.
+    const t = setUp({ faces: [12] });
+    t.chat.push(says('One. <check who="Jack" stat="Dexterity"/>'));
+    t.fire('GENERATION_STARTED', 'normal', {}, false);
+    t.fire('MESSAGE_RECEIVED', 0, 'normal');
+    await t.settled();
+    t.fire('GENERATION_STARTED', 'continue', {}, false);
+    const more = ` ${'He waits by the gate, counting the guards. '.repeat(40)}Then he moves. <save who="Jack" stat="Dexterity" against="15"/> The`;
+    const stoppedAt = [];
+    for (let n = 0; n < more.length; n += 3) {
+        t.chat[0].mes += more.slice(n, n + 3);
+        t.fire('STREAM_TOKEN_RECEIVED');
+        if (t.calls.stop && !stoppedAt.length) stoppedAt.push(t.chat[0].mes);
+    }
+    assert.equal(t.calls.stop, 1, 'stopped once');
+    assert.match(stoppedAt[0], /against="15"\/> T?h?e?$/, 'at the first letters after the call, not before and not later');
+
+    // The same when the text it is given is not the text it looked through (SillyTavern may hand a reply over rewritten).
+    const u = setUp();
+    u.fire('GENERATION_STARTED', 'normal', {}, false);
+    u.chat.push(says('A long way round, past the pumps and the old sign.'));
+    u.fire('STREAM_TOKEN_RECEIVED');
+    u.chat[0].mes = 'Short. <check who="Jack" stat="Dexterity"/> And';
+    u.fire('STREAM_TOKEN_RECEIVED');
+    assert.equal(u.calls.stop, 1);
+});
+
+test('a reply that ends on its call and an items note is left to end, keeps the note, and is carried on', async () => {
+    const t = setUp({ faces: [16] });
+    t.fire('GENERATION_STARTED', 'normal', {}, false);
+    const whole = 'Jack pockets the key and goes for the gate. <check who="Jack" stat="Dexterity"/>\n<items>Jack +1 iron key (opens the cellar)</items>';
+    t.chat.push(says(''));
+    for (let n = 0; n < whole.length; n += 4) {
+        t.chat[0].mes = whole.slice(0, n + 4);
+        t.fire('STREAM_TOKEN_RECEIVED');
+    }
+    assert.equal(t.calls.stop, 0, 'an items note after the call is not the story going on');
+    t.fire('MESSAGE_RECEIVED', 0, 'normal');
+    assert.match(t.chat[0].mes, /seal="[^"]+"\/>\n<items>Jack \+1 iron key \(opens the cellar\)<\/items>$/, 'rolled, and the note still there for the items to read');
+    await t.settled();
+    assert.equal(t.calls.carriedOn, 1);
+    t.fire('GENERATION_STARTED', 'continue', {}, false);
+    assert.match(t.calls.verdict, /Jack, Dexterity check/, 'the roll is still to be played out, note or no note');
 });
 
 test('the call is rolled when the reply is handed over, what ran past it is dropped, and the reply is carried on', async () => {

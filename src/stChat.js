@@ -42,6 +42,9 @@ export function makeStChat(ctx, { doc = globalThis.document, log = console } = {
         /** Whether a reply is being made, or something started here is still running. */
         busy: () => running > 0 || doc.body.dataset.generating === 'true',
 
+        /** Whether SillyTavern is writing a reply right now: its newest message may be half there. */
+        writing: () => doc.body.dataset.generating === 'true',
+
         /** Whether SillyTavern is connected to a model. */
         connected: () => ctx().onlineStatus !== 'no_connection',
 
@@ -53,15 +56,28 @@ export function makeStChat(ctx, { doc = globalThis.document, log = console } = {
         /**
          * Calls fn(what, ...details) after anything that may change the chat.
          * `what` is SillyTavern's event name, such as 'MESSAGE_RECEIVED'.
+         * When fn answers a promise, SillyTavern waits for it before it
+         * goes on, as it does for any listener. `only` names the events to
+         * hear when not all of them are wanted: a part that works while
+         * the chapter view is off the page should not be called for every
+         * token of a reply.
+         * @param {(what: string, ...details: any[]) => any} fn
+         * @param {{ only?: string[] }} [opt]
          * @returns {() => void} stop watching
          */
-        watch(fn) {
+        watch(fn, { only = null } = {}) {
             const c = ctx();
             const hooks = [];
-            for (const what of WATCHED) {
+            for (const what of only ? WATCHED.filter(w => only.includes(w)) : WATCHED) {
                 const type = c.eventTypes && c.eventTypes[what];
                 if (!type) continue;
-                const hook = (...details) => { try { fn(what, ...details); } catch (err) { log.error('[Dooms World Engine] chapter view', err); } };
+                const failed = (err) => { log.error('[Dooms World Engine] after a change to the chat', err); };
+                const hook = (...details) => {
+                    try {
+                        const done = fn(what, ...details);
+                        return done && typeof done.then === 'function' ? done.catch(failed) : done;
+                    } catch (err) { failed(err); return undefined; }
+                };
                 c.eventSource.on(type, hook);
                 hooks.push([type, hook]);
             }

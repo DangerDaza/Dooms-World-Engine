@@ -117,6 +117,17 @@ See [[Dice]] and [[How a roll is kept]].
 - **Resisting another character:** the number to reach is 8, plus the practised bonus, plus their bonus.
 - **Two things DES did were left out:** the model asking for a roll through a separate tool call, and one more call to have the AI rate the difficulty.
 - **Your own roll is made when the message is sent,** not when it is picked.
+## Items
+
+See [[Items]].
+
+- **A pack belongs to one character in one campaign.** Asked on 12 Dec 2026, with two other choices offered: the pack follows the character into every campaign, or each story has its own. Not answered.
+- **Items are switched on from the start.**
+- **Only the characters you play have packs.** What NPCs carry is not tracked.
+- **A pack and a shared stash, as boxes.** No separate lists for clothing, for things stored in named places, or for property.
+- **16 boxes in a pack and 8 in the stash to start with,** and a full pack turns a new kind of item down.
+- **The 69 item symbols were drawn for the project,** and one is picked from the item's name.
+- **The narrator records a change with a tag at the end of its reply.** DES's other way, a tool the model calls, was not brought over.
 
 ## Lorebooks
 

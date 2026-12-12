@@ -140,10 +140,15 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
             return typeof s.closeCurrentChat === 'function' ? !!(await s.closeCurrentChat()) : false;
         },
 
-        /** Writes every registry prompt for the chapter in play (null clears them all). */
-        applyPrompts(play) {
+        /**
+         * Writes every registry prompt for the chapter in play (null clears them all).
+         * `only` names the entries to write when a part writes its own again
+         * between two readings of the chapter: the rest are left as they were
+         * last written, never written from a chapter read a moment ago.
+         */
+        applyPrompts(play, { only = null } = {}) {
             const c = ctx();
-            for (const p of buildPrompts(play, REGISTRY)) c.setExtensionPrompt(p.key, p.text, POSITION[p.where], p.depth, false, ROLE_SYSTEM);
+            for (const p of buildPrompts(play, only ? REGISTRY.filter(entry => only.includes(entry.key)) : REGISTRY)) c.setExtensionPrompt(p.key, p.text, POSITION[p.where], p.depth, false, ROLE_SYSTEM);
         },
 
         // ─── Replies (src/replies.js) ───────────────────────────────────────

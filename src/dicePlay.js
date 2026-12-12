@@ -21,12 +21,31 @@
 
 import { normalizeRules, settle, newCalls, readRolls, dueRolls, rollCall, ownRoll, fairInt, difficultyTable, DIFFICULTIES, MIN_DC, MAX_DC, MAX_PROFICIENCY, OFTEN, SAVE, ROLL_TAGS } from './dice.js';
 import { makeCast } from './cast.js';
+import { makeNoteReader } from './noteTags.js';
+import { NOTE_TAGS } from './speech.js';
 
 /** How many times one reply may be carried on after a roll, one after another, before it waits for the player. */
 export const MOST_IN_A_ROW = 3;
 const IDLE_EVERY = 60;        // how often, in ms, to look whether SillyTavern has finished with a reply
 const IDLE_TRIES = 250;       // … and how many looks before giving up (15 s)
 const ANY_ROLL = new RegExp(`<(?:${ROLL_TAGS.join('|')})\\b`, 'i');
+/**
+ * What of SillyTavern's chat the dice hear. A reply's tokens are among
+ * them, which no other part but the chapter view hears: a reply has to be
+ * stopped at its call, and nothing else says a call was just written. All
+ * that is done per token is one look through the reply for a roll's tag
+ * (a few millionths of a second on a long reply), and the reply is read
+ * again each time rather than remembered, since SillyTavern may hand the
+ * same reply over rewritten.
+ */
+/**
+ * The notes other parts of the app keep in a reply (an items tag, a quests
+ * tag). They are not the story's words: a reply that ends on a call and
+ * its closing notes has not run past the call, and the notes stay.
+ */
+const OTHER_NOTES = makeNoteReader(Object.fromEntries(Object.entries(NOTE_TAGS).filter(([name]) => !ROLL_TAGS.includes(name))));
+const OWN_PROMPTS = ['dwe-dice-rules', 'dwe-dice-verdict'];    // the dice's entries in the prompt registry (src/prompts.js)
+const HEARD = ['GENERATION_STARTED', 'MESSAGE_SENT', 'STREAM_TOKEN_RECEIVED', 'GENERATION_STOPPED', 'MESSAGE_RECEIVED', 'GENERATION_ENDED', 'CHAT_CHANGED'];
 
 /**
  * @param {object} deps
@@ -65,8 +84,8 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
     function dueNow() {
         if (!rules().on) return [];
         const list = st.chat.messages();
-        if (about === 'continue') return dueRolls(list, { type: 'continue' });
-        return dueRolls(replaced >= 0 ? list.slice(0, replaced) : list);
+        if (about === 'continue') return dueRolls(list, { type: 'continue', notes: OTHER_NOTES });
+        return dueRolls(replaced >= 0 ? list.slice(0, replaced) : list, { notes: OTHER_NOTES });
     }
 
     /**
@@ -88,16 +107,18 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
     }
 
     /**
-     * Writes the prompts again, now, with the dice as they stand, from the
-     * chapter as it was last read. Nothing is read and nothing is waited
-     * for: what st.chat.watch calls can't make SillyTavern wait, and it
-     * builds its prompt soon after it starts a reply or takes a message.
-     * (src/play.js writes them at those two moments as well, once it has
+     * Writes the dice's own two prompts again, now, with the dice as they
+     * stand, from the chapter as it was last read. Nothing is read and
+     * nothing is waited for, so they are right whichever listener
+     * SillyTavern calls first when it starts a reply or takes a message.
+     * (src/play.js writes every prompt at those two moments, once it has
      * read the chapter again; it reads the dice through the same part.)
+     * No other part's prompt is touched: the chapter as it was last read
+     * may be behind on what they hold.
      */
     function tell() {
         const current = play.current();
-        if (current) st.applyPrompts(current.dice ? current : { ...current, ...part(current) });
+        if (current) st.applyPrompts(current.dice ? current : { ...current, ...part(current) }, { only: OWN_PROMPTS });
     }
 
     /** Resolves true once SillyTavern has finished with the reply, false when it never seemed to. */
@@ -137,7 +158,7 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
         const list = st.chat.messages();
         const last = list[list.length - 1];
         if (!isReply(last) || !ANY_ROLL.test(last.mes)) return;
-        const found = newCalls(last.mes, { from });
+        const found = newCalls(last.mes, { from, notes: OTHER_NOTES });
         if (found && found.tail) {
             cutting = true;
             st.chat.stop();
@@ -152,7 +173,7 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
         const r = rules();
         if (!isReply(m) || !current || !r.on || !r.narrator) return;
         const table = tableOf(current, r);
-        const done = settle(m.mes, { from: type === 'first_message' ? Infinity : from, roll: (kind, fields) => rollCall(kind, fields, table, int) });
+        const done = settle(m.mes, { from: type === 'first_message' ? Infinity : from, notes: OTHER_NOTES, roll: (kind, fields) => rollCall(kind, fields, table, int) });
         if (!done) return;
         st.chat.rewrite(i, done.text, { save: false }).catch(err => log.warn('[Dooms World Engine] a roll was made but SillyTavern\'s own screen was not updated', err));    // SillyTavern saves the reply itself, right after this
         from = readRolls(done.text).length;
@@ -203,7 +224,7 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
         start() {
             if (stopWatching) return;
             play.addPart(part);
-            stopWatching = st.chat.watch(on);
+            stopWatching = st.chat.watch(on, { only: HEARD });
         },
 
         rules,

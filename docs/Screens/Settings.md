@@ -3,12 +3,12 @@ tags:
   - dwe/screen
 status: on main
 since: PR 4
-changed: PR 23
+changed: PR 26
 updated: 2026-12-12
 ---
 # Settings
 
-The last tab. Seven sections.
+The last tab. Eight sections.
 
 ![[settings-desktop.webp]]
 
@@ -33,6 +33,7 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 
 **Personalities.** On: while a character is in the scene, the narrator is told their personality and some of their quotes with each reply. **Switch off** stops that; what you wrote stays on your characters. **Fewer quotes** and **More quotes** set how many go out each time, from 1 to 12, starting at 5. See [[Personality tab]].
 
+**Items.** On: each character you play has a pack and the party shares a stash, kept for the whole campaign. **Switch off** stops all of it; what is carried is kept. Two switches of its own: whether the narrator records changes, and whether a short notice says what changed. Then how many boxes a pack has (8 to 32) and how many the party stash has (4 to 24). See [[Items]].
 **Dice.** On: a chapter has a die button by its message box, and the narrator may call for rolls. Here you switch the dice off, say whether the narrator may call for rolls and for whom, how often, whether its reply carries on by itself after a roll or waits for you, whether a natural 20 and 1 decide, and the numbers: what being practised adds, the number behind each difficulty word, and the usual difficulty. Each change counts from the next roll. See [[Dice]].
 
 **The D button.** Switch it off or on, and **Move it to the left/right edge**. See [[D button]].
@@ -64,11 +65,12 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 
 ## Where it lives
 
-`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/dicePlay.js` and `src/diceScreens.js` (the Dice section), `src/dButton.js`.
+`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/itemsPlay.js` and `src/itemScreens.js` (the Items section), `src/dicePlay.js` and `src/diceScreens.js` (the Dice section), `src/dButton.js`.
 
 ## Related
 
 - [[Settings keys]]
 - [[Theme and accent]]
 - [[Personality tab]]
+- [[Items]]
 - [[Dice]]

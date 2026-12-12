@@ -3,8 +3,8 @@
  * a prompt is an entry here, with a key, a label and where it goes, so
  * one place writes them all, one place clears them all, and an inspector
  * can list them. Pure: entries build text from the chapter in play
- * ({ world, campaign, story, chapter, players, marking, present, scene };
- * see src/play.js).
+ * ({ world, campaign, story, chapter, players, marking, present, scene },
+ * and what other parts add to it, such as `items`; see src/play.js).
  *
  * `where`: 'prompt' (with the character card, before the chat) or 'chat'
  * (inside the chat history at `depth` messages from the end).
@@ -15,6 +15,7 @@ import { SAY_TAG, SAY_NAME, SAY_MOOD } from './speech.js';
 import { colorOf } from './cast.js';
 import { castText } from './castPrompt.js';
 import { rulesText, verdictText } from './dice.js';
+import { itemRulesText, itemsCarriedText } from './itemPrompt.js';
 import { questsPrompt, questRulesPrompt, cutPrompt } from './quests.js';
 
 const lines = (...parts) => parts.filter(p => p && String(p).trim()).join('\n');
@@ -90,6 +91,22 @@ export const REGISTRY = Object.freeze([
         where: 'chat',
         depth: 4,
         build: (play) => castText(play),
+    },
+    {
+        // How the narrator records a change to what the player characters carry (src/itemPrompt.js). Empty while items are off.
+        key: 'dwe-item-rules',
+        label: 'Items: how to record a change',
+        where: 'prompt',
+        depth: 0,
+        build: (play) => itemRulesText(play),
+    },
+    {
+        // What the player characters carry now. In the chat, just before its last message: it changes often, and the text before it stays as it was.
+        key: 'dwe-items',
+        label: 'Items carried now',
+        where: 'chat',
+        depth: 1,
+        build: (play) => itemsCarriedText(play),
     },
     {
         key: 'dwe-quest-rules',

@@ -180,8 +180,39 @@ const SEAL = 'seal';
 const TAG = new RegExp(`<(${ROLL_TAGS.join('|')})\\b([^<>]*?)\\/?>(?:\\s*<\\/\\1\\s*>)?`, 'gi');
 const ATTR = /([a-z][\w-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>/]+))/gi;
 const HAS_WORDS = /[\p{L}\p{N}]/u;
-/** Whether a stretch of a message says anything, once its tags are set aside. */
-const worded = (text) => HAS_WORDS.test(text.replace(/<[^<>]*>/g, ''));
+const HALF_TAG = /<\/?(?:[a-z][^<>]*)?$/i;    // the start of a tag at the very end, whose `>` hasn't been written yet
+const NO_NOTES = Object.freeze({ cut: (text) => (text ? [{ text }] : []) });
+/**
+ * Whether a stretch of a message says anything of the story. Its tags are
+ * set aside, and so are the notes other parts of the app keep in a reply
+ * (an items tag, a quests tag): `notes` is a reader for their tags, as
+ * src/noteTags.js makes one. A note is not narration, so one may stand
+ * after a call without the reply having run past it.
+ */
+function worded(text, notes = NO_NOTES) {
+    const words = notes.cut(String(text ?? '')).map(piece => piece.text || '').join(' ');
+    return HAS_WORDS.test(words.replace(HALF_TAG, '').replace(/<[^<>]*>/g, ''));
+}
+
+/**
+ * The notes of other parts that stand straight after a call, before any
+ * of the story's words. They stay when what was written past the call is
+ * dropped: the part a note belongs to still wants it. One that was never
+ * closed is nothing yet, and goes with the rest.
+ */
+function notesAfter(tail, notes) {
+    let kept = '';
+    let upTo = 0;
+    for (const piece of notes.cut(tail)) {
+        if (piece.note) {
+            if (!piece.note.closed) break;
+            kept += piece.note.raw;
+            upTo = kept.length;
+        } else if (worded(piece.text)) break;
+        else kept += piece.text;
+    }
+    return kept.slice(0, upTo);
+}
 
 /** A value as it is kept in a tag: one line, nothing that could end the tag early. */
 const clean = (v, max) => String(v ?? '').replace(/["<>]/g, (ch) => (ch === '"' ? '\'' : '')).replace(/\s+/g, ' ').trim().slice(0, max);
@@ -351,39 +382,43 @@ export function setDie(roll, face, { crits = true } = {}) {
  * the model writes after that is taken on trust), or when it isn't
  * sealed. The first new call ends what the narrator may write: only calls
  * straight after it, with no words between, are rolled with it, and
- * everything after is `tail`.
+ * everything after is `tail`. Notes of other parts of the app (`notes`,
+ * a reader for their tags from src/noteTags.js) are not words.
  *
  * @returns {{ calls: object[], end: number, tail: boolean } | null}  null when nothing is new
  */
-export function newCalls(text, { from = Infinity } = {}) {
+export function newCalls(text, { from = Infinity, notes = NO_NOTES } = {}) {
     const src = String(text ?? '');
     const all = readRolls(src);
     const first = all.findIndex((r, n) => n >= from || !r.rolled);
     if (first < 0) return null;
     const calls = [all[first]];
     for (let n = first + 1; n < all.length; n++) {
-        if (worded(src.slice(calls[calls.length - 1].end, all[n].start))) break;
+        if (worded(src.slice(calls[calls.length - 1].end, all[n].start), notes)) break;
         calls.push(all[n]);
     }
     const end = calls[calls.length - 1].end;
-    return { calls, end, tail: worded(src.slice(end)) };
+    return { calls, end, tail: worded(src.slice(end), notes) };
 }
 
 /**
  * A reply with its new calls rolled: the text now ends at the last of
  * them (what the narrator wrote past its own call is dropped, since it
  * was written without knowing the result), and each call's tag says how
- * it came out. Null when there was nothing to roll.
+ * it came out. Notes of other parts of the app that stand straight after
+ * the call are kept (`notes`, as for newCalls). Null when there was
+ * nothing to roll.
  *
  * @param {string} text
  * @param {object} opt
  * @param {number} [opt.from]  as for newCalls
  * @param {(kind: string, fields: object) => object} opt.roll  a call to its rolled fields (rollCall)
+ * @param {object} [opt.notes]  a reader for the other parts' note tags
  * @returns {{ text: string, rolled: { kind: string, fields: object }[], cut: boolean } | null}
  */
-export function settle(text, { from = Infinity, roll }) {
+export function settle(text, { from = Infinity, roll, notes = NO_NOTES }) {
     const src = String(text ?? '');
-    const found = newCalls(src, { from });
+    const found = newCalls(src, { from, notes });
     if (!found) return null;
     const rolled = found.calls.map(c => ({ kind: c.kind, fields: roll(c.kind, c.fields) }));
     let out = src.slice(0, found.calls[0].start);
@@ -391,17 +426,18 @@ export function settle(text, { from = Infinity, roll }) {
         out += writeRoll(c.kind, rolled[n].fields, { sealed: true });
         if (n < found.calls.length - 1) out += src.slice(c.end, found.calls[n + 1].start);
     });
+    out += notesAfter(src.slice(found.end), notes);
     return { text: out, rolled, cut: found.tail };
 }
 
 // ─── What the next reply must play out ──────────────────────────────────────
 
-/** A message's rolls after which it says nothing more. */
-function trailing(text) {
+/** A message's rolls after which it says nothing more of the story. */
+function trailing(text, notes) {
     const src = String(text ?? '');
     const all = readRolls(src);
     let n = all.length;
-    while (n > 0 && !worded(src.slice(all[n - 1].end, n < all.length ? all[n].start : src.length))) n--;
+    while (n > 0 && !worded(src.slice(all[n - 1].end, n < all.length ? all[n].start : src.length), notes)) n--;
     return all.slice(n).filter(r => r.rolled);
 }
 
@@ -418,18 +454,19 @@ const isReply = (m) => !!m && !m.is_user && !m.is_system;
  * @param {object[]} messages  SillyTavern's chat
  * @param {object} [opt]
  * @param {string} [opt.type]  what SillyTavern is about to do: 'continue' carries on the newest message; 'regenerate' and 'swipe' replace the newest reply, which is then left out
+ * @param {object} [opt.notes]  a reader for the other parts' note tags: a note after a roll is not narration
  */
-export function dueRolls(messages, { type = 'normal' } = {}) {
+export function dueRolls(messages, { type = 'normal', notes = NO_NOTES } = {}) {
     let list = Array.isArray(messages) ? messages : [];
     if ((type === 'regenerate' || type === 'swipe') && isReply(list[list.length - 1])) list = list.slice(0, -1);
     const pick = (rolls) => rolls.map(r => ({ kind: r.kind, fields: r.fields }));
-    if (type === 'continue') return list.length ? pick(trailing(list[list.length - 1].mes)) : [];
+    if (type === 'continue') return list.length ? pick(trailing(list[list.length - 1].mes, notes)) : [];
     const out = [];
     for (let i = list.length - 1; i >= 0; i--) {
         const m = list[i];
         if (!m || m.is_system) continue;
         if (m.is_user) { out.unshift(...pick(readRolls(m.mes).filter(r => r.rolled))); continue; }
-        out.unshift(...pick(trailing(m.mes)));
+        out.unshift(...pick(trailing(m.mes, notes)));
         break;
     }
     return out;
@@ -520,7 +557,7 @@ export function rulesText({ rules, attributes, players = [] }) {
     return [
         'Dice. Some outcomes are decided by a roll, not by you. When a character attempts something that could plausibly fail, and failing would matter to the story, call for a roll at that moment instead of deciding how it goes. Write one tag and end your reply right there:',
         `<${CHECK} who="Mara" stat="${example.name}"${exampleSkill} difficulty="hard" why="the lamps are lit"/>`,
-        'The dice are rolled outside the story and the result is added to the tag; you are then asked to narrate it. Never write a result or a number in a tag yourself, and never narrate past a call you have made.',
+        'The dice are rolled outside the story and the result is added to the tag; you are then asked to narrate it. Never write a result or a number in a tag yourself, and never narrate past a call you have made. If you are asked elsewhere for a note at the end of a reply, it goes after the call; the story itself stops at the call.',
         `- who: the one whose own attempt is uncertain${rules.others ? (names.length ? `: ${joined(names)}, or anyone else in the scene` : '') : (names.length ? `. Only ${joined(names)} may be called on` : '')}.`,
         `- stat: ${joined(stats)}.${skills.length ? ` skill, when one fits (leave it out otherwise): ${joined(skills)}.` : ''}`,
         `- difficulty: ${joined(DIFFICULTIES.map(d => d.label.toLowerCase()))}. Judge the task and the circumstances, never who attempts it: their ability is added by the dice. Medium is the usual call.`,

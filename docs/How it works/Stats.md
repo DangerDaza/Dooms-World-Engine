@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: step 2 (the Workshop)
-changed: PR 23
+changed: PR 26
 updated: 2026-12-12
 ---
 # Stats

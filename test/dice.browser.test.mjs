@@ -405,3 +405,37 @@ test('dice: Settings switches them, and a finished chapter still shows its rolls
         await read.close();
     }
 });
+
+test('dice and items in one reply: the items note at the call is kept and counted, what came after the cut is not', { skip }, async () => {
+    const t = await open();
+    const { page, ids } = t;
+    try {
+        const reply = 'Jack lifts the key off its hook and goes for the gate.\n\n<check who="Jack" stat="Dexterity" skill="Stealth" why="The hinge squeals"/>\n<items>Jack +1 iron key (opens the cellar)</items>\n\nHe is through before anyone looks up, and lifts a purse on the way.\n\n<items>Jack +1 purse</items>';
+        const after = '\n\nThe hinge squeals. Heads turn.';
+        await page.evaluate(({ reply, after }) => { replies.push(reply, after); faces.push(4); pace.ms = 12; pace.chars = 5; }, { reply, after });
+        await send(page, 'I take the key and slip out through the gate.');
+        await page.waitForFunction(() => log.includes('generate continue'));
+        await idle(page);
+
+        // The items note straight after the call did not stop the reply; the words after it did. The note is still there, the purse is not.
+        assert.deepEqual(await logOf(page), ['generate normal', 'stop', 'generate continue']);
+        const chat = await chatOf(page);
+        assert.match(chat[2], /seal="[^"]+"\/>\n<items>Jack \+1 iron key \(opens the cellar\)<\/items>\n\nThe hinge squeals\. Heads turn\.$/);
+        assert.ok(!chat[2].includes('purse'));
+        assert.match((await page.evaluate(() => told)).at(-1), /Jack, Dexterity \(Stealth\) check against DC 15 \(Medium\): d20 4, \+5, total 9\. FAILURE/, 'a roll with a note after it is still played out');
+
+        // The pack holds what the reply as it stands says, and nothing from the words that were dropped.
+        const pack = () => page.evaluate((jack) => {
+            const kept = files['dwe-items-c_test000001.json'] ? JSON.parse(files['dwe-items-c_test000001.json']) : null;
+            return kept ? (kept.packs[jack] || []).map(x => `${x.count} ${x.name.toLowerCase()}`) : null;
+        }, ids.jack);
+        await page.waitForFunction((jack) => { const f = files['dwe-items-c_test000001.json']; return !!f && (JSON.parse(f).packs[jack] || []).length > 0; }, ids.jack);
+        assert.deepEqual(await pack(), ['1 iron key']);
+        const drawn = await page.evaluate(() => [...document.querySelectorAll('.dwe-ch-messages > .dwe-msg:last-child .dwe-msg-body > *')].map(e => (e.querySelector('.dwe-roll') ? 'roll' : e.textContent.trim().slice(0, 12))));
+        assert.equal(drawn.filter(d => d === 'roll').length, 1);
+        assert.equal(await page.locator('.dwe-ch-messages').getByText('<items>').count(), 0, 'neither tag is shown as words');
+        assert.deepEqual(t.errors, []);
+    } finally {
+        await t.close();
+    }
+});

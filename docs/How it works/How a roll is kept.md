@@ -2,7 +2,7 @@
 tags:
   - dwe/how-it-works
 status: on main
-since: PR 23
+since: PR 26
 updated: 2026-12-12
 ---
 # How a roll is kept
@@ -57,6 +57,8 @@ All of this is Claude's design, told to Dazia in the plan and not yet confirmed.
 - **A name the Workshop does not know** rolls with nothing added, and the roll says so. A guessed sheet would be worse than none.
 - **The narrator may write loosely.** "very_hard", "DC 18", a stat's short form, or a stat and skill in one piece ("Dexterity (Stealth)") are all understood. The rolled tag is rewritten in one tidy form.
 - **A reply being asked for again or swiped** is written without the reply it replaces, so that reply's own rolls are not handed back to it as due.
+- **A note from another part is not the story going on.** An [[Items]] or [[Quests]] note written straight after a call does not stop the reply, and it stays when the rest is dropped, so a key picked up just before the roll is still counted. A note that came after dropped words goes with them. The dice roll a reply before the items read it, so the items never count something that was cut away.
+- **The dice listen to a reply as it is written,** even when the chapter view is not showing. All they do with each piece is look for a roll's tag, which takes a few millionths of a second.
 - **The rules** are read from the settings each time they are needed, so a change in Settings counts from the next roll, and the narrator is told at once.
 
 ## Rules to keep
@@ -65,7 +67,9 @@ All of this is Claude's design, told to Dazia in the plan and not yet confirmed.
 - **A result is only ever the dice's own.** A tag without a fitting seal is not a roll, and a tag in a reply being written is always rolled.
 - **Due rolls are read from the chat when the prompts are written,** never remembered between replies.
 - **A reply stops at its call.** Do not let narration run past a roll that has not been made.
-- **Nothing the dice do while a reply starts may wait.** What they are told by the chat is not waited for by SillyTavern, so they write the prompts at once, from the chapter as it was last read.
+- **The dice write the prompts at once when a reply starts,** from the chapter as it was last read, without reading or waiting for anything. That way they are right whichever part SillyTavern tells first.
+- **A note from another part may follow a call and is kept.** The dice start before the items, so the items read a reply with its roll already made.
+- **Nothing more is done per piece of a reply** than looking for a roll's tag, and how far a reply was looked through is not remembered.
 - The plain rules file knows nothing of SillyTavern or the page, so every rule can be tested on its own. See [[Tests]].
 
 ## Known gaps
@@ -86,3 +90,4 @@ All of this is Claude's design, told to Dazia in the plan and not yet confirmed.
 - [[Prompt registry]]
 - [[Playing a chapter]]
 - [[Stats]]
+- [[Items]]

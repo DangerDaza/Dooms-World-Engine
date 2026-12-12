@@ -37,7 +37,8 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | 22 | 12 Dec 2026 | The vault's pages for how chats open. The vault had landed a minute before number 20, so they came after it. | [[How chats open]], [[Ordinary chats in Cast Chat]] |
 | 23 | 12 Dec 2026 | A world as one file: Export saves a whole world with its characters, their pictures, its lorebooks and its chapters' chats; Import a world brings such a file in, and writes over nothing unless you choose it. | [[Export and import a world]], [[World file]], [[Worlds screen]] |
 | 24 | 12 Dec 2026 | Quests, written fresh: kept on the story, shown on its screen and beside the chat, pointed out by the narrator and decided by you, with Cut to it to skip ahead to one. | [[Quests]], [[Parts inside a chapter]], [[Prompt registry]] |
-| 25 | 12 Dec 2026 | Dice: checks and saving throws on the Workshop's stats. A die button by the message box, rolls the narrator calls for made on the spot, each roll kept in its own message, and a Dice section in Settings. | [[Dice]], [[How a roll is kept]], [[Settings]], [[Stats]] |
+| 25 | 12 Dec 2026 | Items, the inventory written fresh: a pack for each player character and a stash for the party, kept for the whole campaign, told to the narrator and kept up to date by it, with a panel beside the chat. | [[Items]], [[Parts inside a chapter]], [[Prompt registry]], [[Settings]] |
+| 26 | 12 Dec 2026 | Dice: checks and saving throws on the Workshop's stats. A die button by the message box, rolls the narrator calls for made on the spot, each roll kept in its own message, and a Dice section in Settings. | [[Dice]], [[How a roll is kept]], [[Settings]], [[Stats]] |
 
 The numbers are in the order the pull requests were opened, which is not always the order they merged: 15 merged a few minutes after 16, and 21 after 22. Number 17 is not on main yet. See [[Coming next]].
 

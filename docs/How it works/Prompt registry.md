@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: step 2b
-changed: PR 25
+changed: PR 26
 updated: 2026-12-12
 ---
 # Prompt registry
@@ -12,7 +12,7 @@ The one list of everything DWE adds to a prompt.
 
 ## What it does
 
-Every piece of text DWE puts in front of the AI is an entry in one list. Each entry has a key, a label, where it goes, and a function that builds its text from the chapter in play. Today there are eight:
+Every piece of text DWE puts in front of the AI is an entry in one list. Each entry has a key, a label, where it goes, and a function that builds its text from the chapter in play. Today there are ten:
 
 | Entry | What it tells the narrator |
 | --- | --- |
@@ -22,6 +22,8 @@ Every piece of text DWE puts in front of the AI is an entry in one list. Each en
 | **The story's quests** | The main quest, the side quests and the last few that ended, and that it must never complete or advance one for the player characters. Placed inside the chat, one message from the end. Empty when the story has no quests. See [[Quests]]. |
 | **How a reply points out a quest** | How to note a new goal or a settled quest at the end of a reply, in a tag that is never shown. Only while the story's switch is on. See [[Quests]]. |
 | **Cut to a quest** | For one reply and its new versions only: skip ahead to a quest you picked. Placed at the very end of the chat. See [[Quests]]. |
+| **How items are recorded** | That the player characters carry items, to keep to the list, and how to say in a small tag at the end of a reply that one changed hands. Empty while items are off or the narrator may not change them. See [[Items]]. |
+| **Items carried now** | What each player character and the party's stash hold. Placed inside the chat, one message from the end, because it changes. See [[Items]]. |
 | **Dice: how the narrator calls for a roll** | The tag to write, the stats and skills by name, the difficulty words, and how often to call. Empty when the dice are off or there are no stats. See [[Dice]]. |
 | **Dice: the rolls this reply must play out** | Each roll that has been made and not yet told, in plain words, and that it is final. Placed at the very end of the chat. Empty when there is none. See [[How a roll is kept]]. |
 
