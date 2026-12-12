@@ -46,6 +46,16 @@ These are faults, not missing features.
 - **No opening generator yet,** and no screen to rename or delete a saved opening. See [[Starting a chapter]].
 - **Stories are plain rows.** They have no look of their own the way worlds and campaigns have. See [[Campaign screen]].
 
+## Quests
+
+See [[Quests]].
+
+- **The narrator can only point out a new quest or a completed one.** Not an abandoned one, and not a change of words.
+- **A quest has no steps, reward or giver of its own.** They go in "what is known about it".
+- **No quest ideas on request.** See [[Coming next]].
+- **Quests kept in DES are not brought over.**
+- **The D button's starting spot sits over the top corner of the chapter's drawer** on a wide screen. It can be dragged away.
+
 ## Cast Chat
 
 - **Two characters who share a first name** get no picture from the first name alone. See [[Cast Chat]].

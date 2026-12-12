@@ -17,7 +17,7 @@ A feature stays here as one line until its pull request merges. Then it gets a p
 
 Asked for by Dazia on 12 Dec 2026. Each is its own piece of work, built at the same time as the others.
 
-The Cast View, the inventory, the dice and the quests all join the chapter the same way. That groundwork is on main already: see [[Parts inside a chapter]]. So is the one list of who is in the scene, which memory and the Cast View build on: see [[Who is in the scene]].
+The Cast View, the inventory and the dice all join the chapter the same way, as the [[Quests]] already do. That groundwork is on main: see [[Parts inside a chapter]]. So is the one list of who is in the scene, which memory and the Cast View build on: see [[Who is in the scene]].
 
 | What | What was asked for | Will touch |
 | --- | --- | --- |
@@ -27,7 +27,6 @@ The Cast View, the inventory, the dice and the quests all join the chapter the s
 | **Cast View** | The panel of characters present in the scene, written fresh. It will become the source of who is in the scene. | [[Chapter view]], [[Who is in the scene]] |
 | **Inventory** | Written fresh. | [[Chapter view]] |
 | **Dice** | Written fresh. Gives the stored stats something to do. | [[Stats]] |
-| **Quests** | Written fresh. | [[Chapter view]] |
 | **Prompt viewer** | A screen showing what is sent to the narrator, with a limit on the room each part may take. | [[Prompt registry]] |
 | **World export** | A whole world saved as one file. | [[Storage]] |
 
@@ -36,6 +35,7 @@ The Cast View, the inventory, the dice and the quests all join the chapter the s
 Decided or agreed in principle, with no work begun.
 
 - **Opening generator.** Dazia: keep the scene opening generator, beside openings you write yourself. See [[Starting a chapter]].
+- **Quest ideas on request.** DES could suggest quest hooks when asked. Announced as the second step of the [[Quests]]; waits on Dazia's word.
 - **Relationships overhaul.** Dazia: relationships are to be fully overhauled. Canon memory, above, is the first part of it.
 - **Import worlds from DES.** Researched on 11 Dec 2026. A one-time import that can be run again and only reads DES, like the character import. Worlds, campaigns, stories and scenes have a home in DWE. Maps, places, clocks and the like do not yet, and would be kept untouched in a holding file. Waits on Dazia's go.
 - **Reading aloud.** Voices are stored for it. See [[Voices]].

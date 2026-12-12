@@ -3,6 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 8
+changed: PR 23
 updated: 2026-12-12
 ---
 # Chapter list
@@ -13,7 +14,7 @@ A story's own screen. Its chapters are set out like a book's table of contents.
 
 ## What it does
 
-The screen shows the story's description, then its chapters, then the lorebooks attached to the story.
+The screen shows the story's description, then its chapters, then its [[Quests]], then the lorebooks attached to the story.
 
 **Each chapter is a row**, in order, with:
 
