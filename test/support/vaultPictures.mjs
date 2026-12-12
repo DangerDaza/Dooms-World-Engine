@@ -1,0 +1,171 @@
+/**
+ * The vault's pictures (docs/Pictures): the screens as shots.mjs takes
+ * them, and two it doesn't reach, each saved as a small WebP for the pages
+ * of the vault to show.
+ *
+ *     node test/support/vaultPictures.mjs                             every picture
+ *     node test/support/vaultPictures.mjs worlds-desktop settings-desktop     only these
+ *
+ * Give the names of the pictures a change touched, so the others stay as
+ * they are in git: a picture taken again is never the same file byte for
+ * byte, even when nothing on it moved.
+ *
+ * Not a test: it makes pictures for a person to look at. Needs Playwright,
+ * like shots.mjs.
+ */
+import { spawnSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { serveStandIn, seedChapter, ROOT } from './standIn.mjs';
+import { findChromium } from './realSt.mjs';
+
+export const OUT = path.join(ROOT, 'docs', 'Pictures');
+
+/** A wide picture is saved this wide, a phone's this wide: half of what was taken, which is plenty on a page. */
+const WIDE = 1280;
+const PHONE = 585;
+
+/** The vault's name for a picture: the picture of shots.mjs it is made from. A new picture for the vault is a line here. */
+export const FROM_SHOTS = Object.freeze({
+    'worlds-desktop': 'worlds-desktop',
+    'worlds-phone': 'worlds-phone',
+    'worlds-edit-desktop': 'worlds-edit-desktop',
+    'campaign-cards-desktop': 'world-desktop',
+    'campaign-cards-phone': 'world-phone',
+    'campaign-form-desktop': 'world-campaign-edit-desktop',
+    'campaign-desktop': 'campaign-continue-desktop',
+    'chapter-list-desktop': 'story-chapters-desktop',
+    'chapter-start-desktop': 'story-start-desktop',
+    'chapter-finish-desktop': 'story-finish-desktop',
+    'cast-chat-rows-desktop': 'chapter-rows-desktop',
+    'cast-chat-cards-desktop': 'chapter-cards-desktop',
+    'cast-chat-rows-phone': 'chapter-rows-end-phone',
+    'chapter-options-desktop': 'chapter-options-desktop',
+    'chapter-writing-phone': 'chapter-writing-phone',
+    'chapter-finished-desktop': 'chapter-finished-desktop',
+    'workshop-list-desktop': 'characters-desktop',
+    'workshop-identity-desktop': 'character-desktop',
+    'workshop-personality-desktop': 'character-personality-desktop',
+    'workshop-expressions-desktop': 'character-moods-desktop',
+    'workshop-voice-desktop': 'character-voice-desktop',
+    'workshop-stats-desktop': 'character-stats-desktop',
+    'import-from-des-desktop': 'import-des-desktop',
+    'lorebooks-desktop': 'lore-entry-desktop',
+    'lorebooks-attach-desktop': 'lore-attach-desktop',
+    'lorebooks-select-several-desktop': 'lore-select-attach-desktop',
+    'lorebooks-phone': 'lorebook-phone',
+    'settings-desktop': 'settings-desktop',
+});
+
+/** The two taken here, over the stand-in page: the D button's menu, and the screen it leads to from an ordinary chat. */
+export const TAKEN_HERE = Object.freeze(['d-button-menu', 'make-chat-a-chapter-desktop']);
+
+const ORDINARY_CHAT = [
+    { name: 'Seraphina', is_user: false, is_system: false, mes: 'The forest is quiet tonight.', extra: {}, send_date: 'December 1, 2026 9:00pm' },
+    { name: 'Jack', is_user: true, is_system: false, mes: 'I light a fire.', extra: {}, send_date: 'December 1, 2026 9:01pm' },
+];
+
+/** The two pictures shots.mjs has no way to: [{ name, png, width }]. */
+async function takeHere(browser, names) {
+    if (!names.length) return [];
+    const server = await serveStandIn();
+    const page = await browser.newPage({ viewport: { width: 1200, height: 660 }, deviceScaleFactor: 2 });
+    const taken = [];
+    try {
+        await page.goto(server.url);
+        await page.waitForSelector('#dwe-d .dwe-d-button');
+        await seedChapter(page);
+        await page.click('#dwe-d .dwe-d-button');    // the app is left in the Workshop first, so the menu has its "Worlds" line: the way to the top
+        await page.click('#dwe-d [data-do=workshop]');
+        await page.waitForSelector('#dwe-root .dwe-tab-here');
+        await page.click('#dwe-d .dwe-d-button');
+        await page.click('#dwe-d [data-do=close]');
+        await page.waitForSelector('#dwe-root', { state: 'detached' });
+        await page.evaluate((lines) => {    // an ordinary chat, open in SillyTavern
+            stctx.chatId = 'Seraphina - 2026-12-01';
+            stctx.chatMetadata = {};
+            stctx.chat.push(...structuredClone(lines));
+        }, ORDINARY_CHAT);
+        await page.click('#dwe-d .dwe-d-button');
+        await page.waitForSelector('#dwe-d [data-do=adopt]');
+        if (names.includes('d-button-menu')) {
+            const box = await page.locator('#dwe-d .dwe-d-menu').boundingBox();
+            const button = await page.locator('#dwe-d .dwe-d-button').boundingBox();
+            const left = Math.max(0, Math.min(box.x, button.x) - 24);
+            const top = Math.max(0, Math.min(box.y, button.y) - 24);
+            const clip = { x: left, y: top, width: Math.max(box.x + box.width, button.x + button.width) + 24 - left, height: Math.max(box.y + box.height, button.y + button.height) + 24 - top };
+            taken.push({ name: 'd-button-menu', png: await page.screenshot({ clip }), width: Math.round(clip.width) });
+        }
+        if (names.includes('make-chat-a-chapter-desktop')) {
+            await page.click('#dwe-d [data-do=adopt]');
+            await page.waitForSelector('form[data-action=adopt-save]');
+            await page.fill('input[name=title]', 'By the fire');
+            await page.waitForTimeout(300);    // the app fades in: a picture taken at once comes out dim
+            taken.push({ name: 'make-chat-a-chapter-desktop', png: await page.screenshot(), width: 1200 });
+        }
+    } finally {
+        await page.close();
+        await server.close();
+    }
+    return taken;
+}
+
+/** A PNG as a WebP no wider than `width`, made by the browser so nothing has to be installed for it. */
+async function toWebp(page, png, width) {
+    const data = await page.evaluate(async ({ b64, width }) => {
+        const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+        const scale = Math.min(1, width / bitmap.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        const pen = canvas.getContext('2d');
+        pen.imageSmoothingQuality = 'high';
+        pen.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/webp', 0.8).split(',')[1];
+    }, { b64: png.toString('base64'), width });
+    return Buffer.from(data, 'base64');
+}
+
+async function main() {
+    const asked = process.argv.slice(2);
+    const known = [...Object.keys(FROM_SHOTS), ...TAKEN_HERE];
+    const unknown = asked.filter(n => !known.includes(n));
+    if (unknown.length) { console.error(`Not one of the vault's pictures: ${unknown.join(', ')}.\nThey are: ${known.join(', ')}`); process.exit(1); }
+    const names = asked.length ? asked : known;
+    const chromium = findChromium();
+    if (!chromium) { console.error('Playwright is not installed, so no pictures can be taken.'); process.exit(1); }
+
+    const fromShots = names.filter(n => FROM_SHOTS[n]);
+    const temp = await mkdtemp(path.join(os.tmpdir(), 'dwe-vault-'));
+    const browser = await chromium.launch();
+    try {
+        if (fromShots.length) {
+            const only = fromShots.every(n => n.endsWith('-phone')) ? ['--only', 'phone'] : fromShots.every(n => n.endsWith('-desktop')) ? ['--only', 'desktop'] : [];
+            const run = spawnSync(process.execPath, [path.join(ROOT, 'test', 'support', 'shots.mjs'), '--out', temp, ...only], { stdio: 'inherit' });
+            if (run.status !== 0) throw new Error('shots.mjs did not finish');
+        }
+        const here = await takeHere(browser, names.filter(n => TAKEN_HERE.includes(n)));
+        await mkdir(OUT, { recursive: true });
+        const page = await browser.newPage();
+        for (const name of fromShots) {
+            const webp = await toWebp(page, await readFile(path.join(temp, `${FROM_SHOTS[name]}.png`)), name.endsWith('-phone') ? PHONE : WIDE);
+            await writeFile(path.join(OUT, `${name}.webp`), webp);
+            console.log(`${name}.webp  ${Math.round(webp.length / 1024)} KB`);
+        }
+        for (const { name, png, width } of here) {
+            const webp = await toWebp(page, png, width);
+            await writeFile(path.join(OUT, `${name}.webp`), webp);
+            console.log(`${name}.webp  ${Math.round(webp.length / 1024)} KB`);
+        }
+        console.log(`The vault's pictures are in ${OUT}`);
+    } finally {
+        await browser.close();
+        await rm(temp, { recursive: true, force: true });
+    }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    main().catch((err) => { console.error(err); process.exit(1); });
+}
