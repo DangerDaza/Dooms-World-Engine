@@ -69,7 +69,8 @@
 .dwe-chapter .dwe-dice-group legend { padding: 0; margin-bottom: 5px; color: var(--dwe-muted); font-size: 0.82em; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
 .dwe-chapter .dwe-dice-opts { display: flex; flex-wrap: wrap; gap: 6px; }
 .dwe-chapter .dwe-dice-opt { position: relative; display: inline-flex; cursor: pointer; }
-.dwe-chapter .dwe-dice-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; appearance: none; -webkit-appearance: none; }
+/* The choice itself is the whole pill: the round button style.css draws for every radio is laid over it, unseen. Named from #dwe-root, as that rule is, to win over it. */
+#dwe-root .dwe-dice-opt input[type="radio"] { position: absolute; inset: 0; display: block; width: 100%; height: 100%; margin: 0; background: none; border: 0; border-radius: 999px; opacity: 0; cursor: pointer; }
 .dwe-chapter .dwe-dice-opt span { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 12px; border: 1px solid var(--dwe-line-strong); border-radius: 999px; background: var(--dwe-raised); color: var(--dwe-text); white-space: nowrap; }
 .dwe-chapter .dwe-dice-opt span b { color: var(--dwe-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
 .dwe-chapter .dwe-dice-opt input:checked + span { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); color: var(--dwe-accent); }
@@ -89,7 +90,7 @@
 .dwe-dice-setting .dwe-dice-rules { display: grid; gap: 0; margin-top: 14px; border-top: 1px solid var(--dwe-line); }
 .dwe-dice-setting .dwe-dice-rule { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 0; border-bottom: 1px solid var(--dwe-line); }
 .dwe-dice-setting .dwe-dice-rule-text { flex: 1 1 260px; min-width: 0; display: grid; gap: 2px; }
-.dwe-dice-setting .dwe-dice-rule .dwe-actions { flex: none; margin: 0; flex-wrap: wrap; }
+.dwe-dice-setting .dwe-dice-rule .dwe-actions { flex: 0 1 auto; min-width: 0; max-width: 100%; margin: 0; flex-wrap: wrap; }    /* a row of choices wraps on a phone, and never runs off the edge */
 .dwe-dice-setting .dwe-dice-chosen { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); color: var(--dwe-accent); }
 .dwe-dice-setting .dwe-dice-numbers { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px 24px; padding: 12px 0; border-bottom: 1px solid var(--dwe-line); }
 .dwe-dice-setting .dwe-dice-h3 { grid-column: 1 / -1; margin: 0; font-size: 1em; font-weight: 600; }

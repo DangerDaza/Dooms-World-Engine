@@ -331,6 +331,16 @@ test('dice: on a phone the picker fits, and its button is never under the fold',
         await page.waitForSelector('.dwe-dice-wait');
         const chip = await page.locator('.dwe-dice-wait').boundingBox();
         assert.ok(chip.x >= 0 && chip.x + chip.width <= 390);
+
+        // Settings on a phone: every button of the Dice section is on the screen, none runs off its edge.
+        await page.tap('.dwe-ch-back');
+        await page.waitForSelector('.dwe-item-open');
+        await page.tap('.dwe-crumb:has-text("Worlds")');
+        await page.tap('.dwe-tab:has-text("Settings")');
+        await page.waitForSelector('.dwe-dice-setting');
+        const off = await page.evaluate(() => [...document.querySelectorAll('.dwe-dice-setting [data-action]')].filter(b => { const r = b.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; }).map(b => b.dataset.action));
+        assert.deepEqual(off, [], 'no button of the Dice settings is cut off');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         assert.deepEqual(t.errors, []);
     } finally {
         await t.close();
