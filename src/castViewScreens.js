@@ -280,7 +280,8 @@ const FROM_CHOICES = {
 /** The scene's facts in full, for the top of its sheet. */
 export function sceneFactsHtml(scene, fields, { from = HERE_FROM[0], reading = false } = {}) {
     const shown = shownOf(scene, fields.scene);
-    if (shown.length) return `<dl class="dwe-cv-now dwe-cv-facts">${shown.map(({ field, value }) => `<div class="dwe-cv-now-row"><dt>${esc(field.label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
+    // `dwe-cv-facts-few`: a wide screen's panel already shows them all, just above the sheet, so there they are not said twice
+    if (shown.length) return `<dl class="dwe-cv-now dwe-cv-facts${shown.length <= FACTS_SHOWN ? ' dwe-cv-facts-few' : ''}">${shown.map(({ field, value }) => `<div class="dwe-cv-now-row"><dt>${esc(field.label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
     if (reading) return '<p class="dwe-cv-none">This chapter has no scene tracker blocks.</p>';
     if (normalizeHereFrom(from) === 'chat') return '<p class="dwe-cv-none">The scene tracker is off, so nothing is kept about the scene.</p>';
     return `<p class="dwe-cv-none">${fields.scene.length ? 'Nothing yet. The next reply fills this in.' : 'Nothing about the scene is tracked. Tick something below.'}</p>`;

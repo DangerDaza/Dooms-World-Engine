@@ -14,6 +14,7 @@ import { makeSillyTavern } from './src/sillytavern.js';
 import { makePlay } from './src/play.js';
 import { makeChapterView } from './src/chapterView.js';
 import { makeCastKeeper } from './src/castKeeper.js';
+import { trimScenes } from './src/sceneTracker.js';
 import { makeCastView } from './src/castView.js';
 import { findDes, readDes } from './src/desImport.js';
 import { makeReplies, pageOf } from './src/replies.js';
@@ -95,6 +96,22 @@ function dPlaceHome() {
 }
 
 /** Whether Cast View is unfolded, kept in this browser only: a phone and a desk want different answers. */
+/**
+ * What is done to the messages a prompt is about to be built from, in
+ * order. SillyTavern calls `dweBeforePrompt` (manifest.json,
+ * `generate_interceptor`) with its own list for this one prompt, which
+ * holds copies: a function here may put a changed copy of a message in a
+ * place of that list (`chat[i] = { ...chat[i], mes }`), and must never
+ * change a message itself. An extension gets one such function, so every
+ * part of the app that needs this adds to the list.
+ */
+const beforePrompt = [];
+globalThis.dweBeforePrompt = (chat, contextSize, abort, type) => {
+    for (const fn of beforePrompt) {
+        try { fn(chat, type); } catch (err) { console.error('[Dooms World Engine] before a prompt', err); }
+    }
+};
+
 function castPlaceHome() {
     const KEY = 'dwe-cast-open';
     return {
@@ -181,7 +198,9 @@ jQuery(() => {
     const personality = makePersonalitySending({ prefs: settingsPart('personality') });
     const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome(), personality });
     const castKeeper = makeCastKeeper({ store, characters, st, play, prefs: settingsPart('castView') });
-    play.addPart((record) => castKeeper.part(record));    // who is in the scene and what its tracker asks for, for the prompts
+    play.sceneFrom((record, messages) => castKeeper.scene(record, messages));    // Cast View keeps the one list of who is in the scene
+    play.addPart((record) => castKeeper.part(record));    // that list and what the scene tracker asks for, for the prompts
+    beforePrompt.push((chat) => { if (play.current()) trimScenes(chat); });    // only the newest scene block is sent
     const castView = makeCastView({ keeper: castKeeper, play, place: castPlaceHome() });
     const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView] });
     let replies = null;

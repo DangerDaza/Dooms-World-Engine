@@ -1,10 +1,10 @@
 /**
- * Who is in the scene (src/castHere.js): the narrator's hidden line, the
+ * Who is in the scene (src/castHere.js): the narrator's scene block, the
  * chat when there is none, and what the person asked for.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { listedIn, withoutLine, makeHereReader, broughtIn, hidden, shownAgain, emptyKept, voicedHere, arrivingNames, strangerKey, RECENT, MAX_LISTED } from '../src/castHere.js';
+import { listedIn, makeHereReader, broughtIn, hidden, shownAgain, emptyKept, voicedHere, arrivingNames, strangerKey, RECENT, MAX_LISTED } from '../src/castHere.js';
 import { makeCast } from '../src/cast.js';
 import { normalizeLibrary } from '../src/library.js';
 import { normalizeChapter } from '../src/model.js';
@@ -26,24 +26,21 @@ const reply = (mes) => ({ name: 'Narrator', is_user: false, is_system: false, me
 const own = (mes) => ({ name: 'Jack', is_user: true, is_system: false, mes });
 const note = (mes) => ({ name: 'Note', is_user: false, is_system: true, mes });
 
+/** A scene block that only says who is here. */
+const here = (...who) => `<scene>Cast: ${who.length ? who.join('; ') : 'none'}</scene>`;
+
 const read = (messages, more = {}) => makeHereReader()({ library, cast, players, messages, ...more });
 const names = (list) => list.map(e => e.name);
 
-test('the hidden line: names as written, the last one in a reply, and nobody', () => {
-    assert.deepEqual(listedIn('Rain. <cast>Mara; Rook</cast>'), ['Mara', 'Rook']);
-    assert.deepEqual(listedIn('<cast>Mara</cast> more <cast> Rook , "Guard" ; Mara (asleep)\nrook </cast>'), ['Rook', 'Guard', 'Mara']);
-    assert.deepEqual(listedIn('Alone at last. <cast></cast>'), []);
-    assert.deepEqual(listedIn('<cast>nobody</cast>'), []);
-    assert.equal(listedIn('No line here.'), null);
-    assert.equal(listedIn('Half written <cast>Mara; Ro'), null, 'a line still being written says nothing yet');
-    assert.equal(listedIn(`<cast>${Array.from({ length: 40 }, (_, i) => `N${i}`).join(';')}</cast>`).length, MAX_LISTED);
-});
-
-test('the hidden line is taken out of a text, finished or not', () => {
-    assert.equal(withoutLine('Rain falls. <cast>Mara</cast>'), 'Rain falls. ');
-    assert.equal(withoutLine('Rain falls. <cast>Mara; Ro'), 'Rain falls. ');
-    assert.equal(withoutLine('Rain falls. <cast'), 'Rain falls. ');
-    assert.equal(withoutLine('A <castle> stands.'), 'A <castle> stands.');
+test('the scene block: names as written, the last block in a reply, and nobody', () => {
+    assert.deepEqual(listedIn(`Rain. ${here('Mara', 'Rook')}`), ['Mara', 'Rook']);
+    assert.deepEqual(listedIn(`${here('Mara')} more <scene>\nCast: Rook , "Guard" ; Mara (asleep); rook\n</scene>`), ['Rook', 'Guard', 'Mara']);
+    assert.deepEqual(listedIn('Rain.\n<scene>\nTime: noon\nCast:\n- Mara | Mood: wary\n- Rook\n</scene>'), ['Mara', 'Rook']);
+    assert.deepEqual(listedIn(`Alone at last. ${here()}`), []);
+    assert.deepEqual(listedIn('<scene>Cast: nobody</scene>'), []);
+    assert.equal(listedIn('No block here.'), null);
+    assert.equal(listedIn('<scene>Time: noon</scene>'), null, 'a block that leaves the cast out doesn\'t say');
+    assert.equal(listedIn(`<scene>Cast: ${Array.from({ length: 40 }, (_, i) => `N${i}`).join(';')}</scene>`).length, MAX_LISTED);
 });
 
 test('the players are always here, first, even in an empty chat', () => {
@@ -53,11 +50,11 @@ test('the players are always here, first, even in an empty chat', () => {
     assert.deepEqual(list.earlier, []);
 });
 
-test('the newest reply\'s line says who is here; those it leaves out were here earlier', () => {
+test('the newest reply\'s block says who is here; those it leaves out were here earlier', () => {
     const list = read([
-        reply(`${say('Mara', 'annoyance', 'Late.')} ${say('Rook', 'neutral', 'Very.')} <cast>Mara; Rook</cast>`),
+        reply(`${say('Mara', 'annoyance', 'Late.')} ${say('Rook', 'neutral', 'Very.')} <scene>Cast: Mara; Rook</scene>`),
         own('I shrug.'),
-        reply(`Rook leaves. ${say('Mara', 'joy', 'Good.')} ${say('Guard', 'neutral', 'Halt.')} <cast>Mara; Guard</cast>`),
+        reply(`Rook leaves. ${say('Mara', 'joy', 'Good.')} ${say('Guard', 'neutral', 'Halt.')} <scene>Cast: Mara; Guard</scene>`),
     ]);
     assert.deepEqual(names(list.here), ['Jack', 'Mara', 'Guard']);
     assert.deepEqual(names(list.earlier), ['Rook']);
@@ -71,19 +68,19 @@ test('the newest reply\'s line says who is here; those it leaves out were here e
     assert.equal(guard.id, '');
 });
 
-test('someone listed but silent is here; a player named in the line is not listed twice', () => {
-    const list = read([reply('The room is quiet. <cast>Jack; Sable; The Fixer</cast>')]);
-    assert.deepEqual(names(list.here), ['Jack', 'Mara', 'Sable']);
+test('someone listed but silent is here; a player named in the block is not listed twice', () => {
+    const list = read([reply('The room is quiet. <scene>Cast: Jack; Sable; The Fixer</scene>')]);
+    assert.deepEqual(names(list.here), ['Jack', 'Sable', 'Mara'], 'in the order the block lists them; "The Fixer" is Mara');
     assert.equal(list.here.filter(e => e.name === 'Jack').length, 1);
 });
 
-test('an empty line means only the players are here', () => {
-    const list = read([reply(`${say('Mara', 'joy', 'Bye.')} <cast>Mara</cast>`), own('I leave.'), reply('The street is empty. <cast></cast>')]);
+test('"Cast: none" means only the players are here', () => {
+    const list = read([reply(`${say('Mara', 'joy', 'Bye.')} <scene>Cast: Mara</scene>`), own('I leave.'), reply('The street is empty. <scene>Cast: none</scene>')]);
     assert.deepEqual(names(list.here), ['Jack']);
     assert.deepEqual(names(list.earlier), ['Mara']);
 });
 
-test('with no line, whoever spoke or was named in the last few messages is here', () => {
+test('with no block, whoever spoke or was named in the last few messages is here', () => {
     const old = Array.from({ length: RECENT }, () => own('I wait.'));
     const list = read([
         reply(say('Sable', 'neutral', 'Long ago.')),
@@ -94,7 +91,7 @@ test('with no line, whoever spoke or was named in the last few messages is here'
     assert.deepEqual(names(list.earlier), ['Sable']);
 });
 
-test('with no line, someone the player names is here', () => {
+test('with no block, someone the player names is here', () => {
     const list = read([reply('Rain.'), own('I turn to Rook.')]);
     assert.deepEqual(names(list.here), ['Jack', 'Rook']);
 });
@@ -104,9 +101,9 @@ test('a note that is never sent to the AI says nothing about the scene', () => {
     assert.deepEqual(names(list.here), ['Jack']);
 });
 
-test('while a reply is written: the last line stands, speakers join at once, and the one talking is marked', () => {
+test('while a reply is written: the last block stands, speakers join at once, and the one talking is marked', () => {
     const messages = [
-        reply(`${say('Mara', 'neutral', 'Wait.')} <cast>Mara</cast>`),
+        reply(`${say('Mara', 'neutral', 'Wait.')} <scene>Cast: Mara</scene>`),
         own('I wait.'),
         reply(`The door opens. ${say('Rook', 'neutral', 'That him?')} <say name="Mara" mood="amusement">"That's`),
     ];
@@ -115,21 +112,21 @@ test('while a reply is written: the last line stands, speakers join at once, and
     assert.deepEqual(list.here.filter(e => e.speaking).map(e => e.name), ['Mara']);
     assert.equal(list.here[1].mood, 'amusement');
 
-    messages[2] = reply(`${messages[2].mes} him."</say> Rook grunts. <cast>Ro`);
+    messages[2] = reply(`${messages[2].mes} him."</say> Rook grunts. <scene>Cast: Ro`);
     const later = read(messages, { busy: true });
     assert.deepEqual(names(later.here), ['Jack', 'Mara', 'Rook'], 'a half-written line changes nothing');
     assert.deepEqual(later.here.filter(e => e.speaking), [], 'narration has taken over');
 
-    messages[2] = reply(`${messages[2].mes}ok</cast>`);
+    messages[2] = reply(`${messages[2].mes}ok</scene>`);
     const done = read(messages, { busy: false });
-    assert.deepEqual(names(done.here), ['Jack', 'Rook'], 'the finished line is the narrator\'s word');
+    assert.deepEqual(names(done.here), ['Jack', 'Rook'], 'the finished block is the narrator\'s word');
     assert.deepEqual(names(done.earlier), ['Mara']);
 });
 
 test('order: players, then the others by when the chapter first saw them', () => {
     const list = read([
-        reply(`${say('Rook', 'neutral', 'First.')} <cast>Rook</cast>`),
-        reply(`${say('Mara', 'neutral', 'Second.')} <cast>Mara; Rook</cast>`),
+        reply(`${say('Rook', 'neutral', 'First.')} <scene>Cast: Rook</scene>`),
+        reply(`${say('Mara', 'neutral', 'Second.')} <scene>Cast: Mara; Rook</scene>`),
     ]);
     assert.deepEqual(names(list.here), ['Jack', 'Rook', 'Mara']);
 });
@@ -145,7 +142,7 @@ test('a line in a say tag named Narrator is not a character', () => {
 });
 
 test('someone brought in is here, arriving, until the narrator has answered', () => {
-    const messages = [reply(`${say('Mara', 'neutral', 'Wait.')} <cast>Mara</cast>`)];
+    const messages = [reply(`${say('Mara', 'neutral', 'Wait.')} <scene>Cast: Mara</scene>`)];
     const kept = broughtIn(emptyKept(), ids.sable, messages.length);
     let list = read(messages, { kept });
     assert.deepEqual(names(list.here), ['Jack', 'Mara', 'Sable']);
@@ -157,25 +154,25 @@ test('someone brought in is here, arriving, until the narrator has answered', ()
     messages.push(reply('The door ope'));
     assert.deepEqual(arrivingNames(read(messages, { kept, busy: true })), ['Sable'], 'the reply that brings them in is still being written');
 
-    messages[2] = reply(`The door opens. ${say('Sable', 'neutral', 'Evening.')} <cast>Mara; Sable</cast>`);
+    messages[2] = reply(`The door opens. ${say('Sable', 'neutral', 'Evening.')} <scene>Cast: Mara; Sable</scene>`);
     list = read(messages, { kept });
     assert.deepEqual(names(list.here), ['Jack', 'Mara', 'Sable']);
     assert.deepEqual(arrivingNames(list), [], 'the narrator has answered');
 
-    messages[2] = reply('Nobody comes. <cast>Mara</cast>');
+    messages[2] = reply('Nobody comes. <scene>Cast: Mara</scene>');
     list = read(messages, { kept });
-    assert.deepEqual(names(list.here), ['Jack', 'Mara'], 'the narrator\'s line has the last word');
+    assert.deepEqual(names(list.here), ['Jack', 'Mara'], 'the narrator\'s block has the last word');
     assert.deepEqual(names(list.earlier), ['Sable']);
 });
 
 test('when the reply after an arrival is written again, they are arriving again', () => {
-    const messages = [reply('Rain. <cast></cast>'), own('I wait.'), reply('Nobody comes. <cast></cast>')];
+    const messages = [reply('Rain. <scene>Cast: none</scene>'), own('I wait.'), reply('Nobody comes. <scene>Cast: none</scene>')];
     const kept = broughtIn(emptyKept(), ids.sable, 1);
     assert.deepEqual(arrivingNames(read(messages, { kept })), []);
     assert.deepEqual(arrivingNames(read(messages, { kept, redo: true })), ['Sable']);
 });
 
-test('with no lines at all, someone brought in stays for the last few messages', () => {
+test('with no blocks at all, someone brought in stays for the last few messages', () => {
     const messages = [reply('Rain.'), own('I wait.'), reply('More rain.')];
     const kept = broughtIn(emptyKept(), ids.sable, 1);
     assert.deepEqual(names(read(messages, { kept }).here), ['Jack', 'Sable']);
@@ -185,7 +182,7 @@ test('with no lines at all, someone brought in stays for the last few messages',
 });
 
 test('someone hidden is shown nowhere but in the hidden list, and can be shown again', () => {
-    const messages = [reply(`${say('Mara', 'neutral', 'Hm.')} ${say('Guard', 'neutral', 'Halt.')} <cast>Mara; Guard; Rook</cast>`)];
+    const messages = [reply(`${say('Mara', 'neutral', 'Hm.')} ${say('Guard', 'neutral', 'Halt.')} <scene>Cast: Mara; Guard; Rook</scene>`)];
     let kept = hidden(hidden(emptyKept(), ids.mara), strangerKey('Guard'));
     let list = read(messages, { kept });
     assert.deepEqual(names(list.here), ['Jack', 'Rook']);
@@ -212,14 +209,14 @@ test('a chapter keeps what was asked, and drops anything malformed', () => {
 });
 
 test('the characters the narrator voices: everyone here the library knows, players left out', () => {
-    const list = read([reply(`${say('Guard', 'neutral', 'Halt.')} <cast>Mara; Guard; Eli Vega</cast>`)]);
+    const list = read([reply(`${say('Guard', 'neutral', 'Halt.')} <scene>Cast: Mara; Guard; Eli Vega</scene>`)]);
     assert.deepEqual(voicedHere(list).map(c => c.name).sort(), ['Eli Vega', 'Mara'], 'a player character who is not played in this chapter is voiced by the narrator');
     assert.deepEqual(voicedHere(null), []);
 });
 
 test('a long chat is read once: only new or changed messages are read again', () => {
     const reader = makeHereReader();
-    const messages = Array.from({ length: 400 }, (_, i) => reply(`${say(i % 2 ? 'Mara' : 'Rook', 'neutral', `Line ${i}.`)} <cast>Mara; Rook</cast>`));
+    const messages = Array.from({ length: 400 }, (_, i) => reply(`${say(i % 2 ? 'Mara' : 'Rook', 'neutral', `Line ${i}.`)} <scene>Cast: Mara; Rook</scene>`));
     let reads = 0;
     for (const m of messages) {
         let text = m.mes;
@@ -230,6 +227,63 @@ test('a long chat is read once: only new or changed messages are read again', ()
     const first = reads;
     ask();
     assert.ok(reads - first < first, 'the second look reads less than the first');
-    messages[399].mes = `${say('Sable', 'neutral', 'New.')} <cast>Sable</cast>`;
+    messages[399].mes = `${say('Sable', 'neutral', 'New.')} <scene>Cast: Sable</scene>`;
     assert.deepEqual(names(ask().here), ['Jack', 'Sable']);
+});
+
+test('with no block, a name counts only with its capital: "I hope so" is not Hope', () => {
+    const lib = normalizeLibrary({ characters: [{ id: ids.jack, kind: 'player', name: 'Jack' }, { id: ids.sable, kind: 'npc', name: 'Hope' }] });
+    const me = [lib.characters[0]];
+    const ask = (messages) => makeHereReader()({ library: lib, cast: makeCast(lib, me, lib.characters), players: me, messages });
+    assert.deepEqual(names(ask([reply('Rain.'), own('I hope so.')]).here), ['Jack']);
+    assert.deepEqual(names(ask([reply('Rain.'), own('I look for Hope.')]).here), ['Jack', 'Hope']);
+});
+
+test('what the blocks say of someone is kept field by field, the newest word on each', () => {
+    const list = read([
+        reply('Rain.\n<scene>\nCast:\n- Mara | Mood: wary | Doing: checking the time | Wearing: grey coat\n- Rook | Doing: blocking the door\n</scene>'),
+        own('I nod.'),
+        reply('She smiles.\n<scene>\nCast:\n- Mara | Mood: amused | Doing: counting the money\n- Rook\n</scene>'),
+    ]);
+    assert.deepEqual(list.here[1].details, { mood: 'amused', doing: 'counting the money', wearing: 'grey coat' }, 'the coat is still on though the newest block left it out');
+    assert.deepEqual(list.here[2].details, { doing: 'blocking the door' });
+    assert.deepEqual(list.here[0].details, {}, 'nothing is tracked of a player');
+});
+
+test('the scene\'s own facts are kept the same way, and the newest reply need not repeat them', () => {
+    const list = read([
+        reply(`Rain.\n<scene>\nTime: 9:40 PM\nWeather: Heavy rain\nPlace: Kessler overpass\n${'Cast: Mara'}\n</scene>`),
+        own('We go in.'),
+        reply('Inside.\n<scene>\nTime: 9:55 PM\nPlace: The back room\nCast: Mara; Sable\n</scene>'),
+        own('I sit.'),
+        reply('A reply with no block at all.'),
+    ]);
+    assert.deepEqual(list.scene, { time: '9:55 PM', weather: 'Heavy rain', place: 'The back room' });
+    assert.deepEqual(read([reply('Rain.')]).scene, {});
+});
+
+test('a mood from the block shows when they did not speak with one in that reply; a spoken mood stands', () => {
+    const silent = read([reply('Mara waits.\n<scene>\nCast:\n- Mara | Mood: anger\n</scene>')]);
+    assert.equal(silent.here[1].mood, 'anger');
+    const spoke = read([reply(`${say('Mara', 'joy', 'At last.')}\n<scene>\nCast:\n- Mara | Mood: relieved\n</scene>`)]);
+    assert.equal(spoke.here[1].mood, 'joy', 'the mood of the say tag picks the picture');
+    assert.equal(spoke.here[1].details.mood, 'relieved', 'and the block\'s word is still kept');
+});
+
+test('someone hidden from Cast View is still voiced while the story has them here', () => {
+    const messages = [reply(`${say('Mara', 'neutral', 'Hm.')} ${here('Mara', 'Rook')}`)];
+    const list = read(messages, { kept: hidden(emptyKept(), ids.mara) });
+    assert.deepEqual(names(list.here), ['Jack', 'Rook']);
+    assert.deepEqual(voicedHere(list).map(c => c.name).sort(), ['Mara', 'Rook']);
+    messages.push(own('I wait.'), reply(`Mara leaves. ${here('Rook')}`));
+    assert.deepEqual(voicedHere(read(messages, { kept: hidden(emptyKept(), ids.mara) })).map(c => c.name), ['Rook'], 'once she has left she is not');
+});
+
+test('the characters the narrator voices come whoever was last heard of first', () => {
+    const list = read([
+        reply(`${say('Rook', 'neutral', 'First.')} ${here('Rook', 'Mara')}`),
+        own('And?'),
+        reply(`${say('Sable', 'neutral', 'Last.')}`),
+    ], { busy: true });
+    assert.deepEqual(voicedHere(list).map(c => c.name), ['Sable', 'Rook', 'Mara']);
 });

@@ -46,6 +46,8 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
     const parts = [];    // what other parts of the app add to the chapter in play (addPart)
     const presence = makePresence();
     const sceneScanner = makeSceneScanner();
+    /** Who is in the scene. The chat's names until something that keeps a list of its own takes this over (`sceneFrom`: Cast View does). */
+    let sceneFor = (play, messages) => sceneOf(play.library, { players: play.players, messages, scan: sceneScanner(play.library) });
     const sameRef = (a, b) => !!a && !!b && a.worldId === b.worldId && a.chapterId === b.chapterId;
 
     /** A chapter with what drawing and prompting it needs, or null when it isn't in that world any more. */
@@ -67,7 +69,7 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
         if (!play || play.chapter.status !== 'open') return null;
         play.present = presentIn(play);
         const messages = storyFor(type);
-        play.scene = sceneOf(play.library, { players: play.players, messages, scan: sceneScanner(play.library) });
+        play.scene = sceneFor(play, messages);
         play.turn = messages.reduce((n, m) => n + (m && m.is_user ? 1 : 0), 0);
         for (const part of parts) {    // after `scene`, so a part can fetch what it holds on who is here
             try { Object.assign(play, await part(play, ref)); } catch (err) { log.warn('[Dooms World Engine] a part of the chapter in play could not be read', err); }    // the chapter still plays without it
@@ -152,6 +154,15 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
          * and the chapter plays on.
          */
         addPart(fn) { parts.push(fn); },
+
+        /**
+         * Hands "who is in the scene" to the one part of the app that keeps
+         * that list (Cast View). `fn(play, messages)` answers library
+         * character records, the most recently active first, without the
+         * chapter's players; `messages` is the chat a reply will be written
+         * from. There is one answer, so there is one such function.
+         */
+        sceneFrom(fn) { if (typeof fn === 'function') sceneFor = fn; },
 
         /**
          * Reads the chapter in play again and writes its prompts again:

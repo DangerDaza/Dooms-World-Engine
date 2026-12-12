@@ -7,7 +7,8 @@
  *
  * It is one of the chapter view's tools (src/chapterView.js `tools`): a
  * button in the chapter's header, and a panel of its own inside the
- * chapter's frame.
+ * chapter's frame. It doesn't use the tools' shared drawer: it stays up
+ * beside the chat while another tool has the drawer.
  *
  * How it stays light:
  * - While a reply is written it looks at the chat a few times a second,
@@ -16,16 +17,20 @@
  *   the word on it and its ring are changed in place, so a face doesn't
  *   blink when its mood changes.
  * - While someone types in the "Bring someone in" box only the list under
- *   the box is replaced, so a phone keeps its keyboard.
+ *   the box is replaced, so a phone keeps its keyboard. The scene's sheet
+ *   is two parts for the same reason: what the scene is like changes with
+ *   every reply, and the tick boxes under it only when one is ticked.
  */
 
-import { panelHtml, toggleHtml, cardOf, countText, wasText, detailHtml, manageHtml, manageBodyHtml } from './castViewScreens.js';
+import { panelHtml, toggleHtml, cardOf, countText, wasText, detailHtml, manageHtml, manageBodyHtml, sceneHtml, sceneLabel, sceneSheetHtml, sceneFactsHtml, sceneSetupHtml } from './castViewScreens.js';
+import { withField } from './sceneTracker.js';
 
 /** How often the chat is looked at while a reply is being written, in milliseconds. */
 export const LIVE_EVERY = 250;
 /** From this width a sheet's box is typed in at once; under it a phone's keyboard would cover the sheet it had just opened. */
 const WIDE = '(min-width: 1000px)';
 const NOT_SAVED = 'That could not be saved. Nothing was changed; try again.';
+const NOT_A_FIELD = 'That is already tracked, or has no name the tracker can use. Try a short name, such as "Moon phase".';
 
 /**
  * @param {object} deps
@@ -44,9 +49,12 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
     let el = null;
     let chat = null;         // the chat being shown
     let reading = null;      // the finished chapter's record while one is read
-    let sheet = null;        // null | { kind: 'detail', key } | { kind: 'manage', find }
+    let sheet = null;        // null | { kind: 'detail', key } | { kind: 'manage', find } | { kind: 'scene' }
     let sheetHtml = '';
     let bodyHtml = '';
+    let sceneDrawn = null;   // what stands in the scene's button
+    let factsDrawn = '';     // the two parts of the scene's sheet
+    let setupDrawn = '';
     let wasOpen = false;     // those here earlier are unfolded
     let error = '';
     let busy = false;        // something asked for is being saved
@@ -111,9 +119,29 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         return null;
     }
 
+    /** Replaces the tick boxes of the scene's sheet, and puts the key focus back on the one that had it. */
+    function swapSetup(html) {
+        const part = el.sheet.querySelector('.dwe-cv-scene-setup');
+        if (!part) return;
+        const had = part.contains(aside.ownerDocument.activeElement) ? aside.ownerDocument.activeElement : null;
+        const mark = had && had.matches('input[data-action]') ? [had.dataset.action, had.dataset.kind || '', had.value] : null;
+        part.innerHTML = html;
+        if (!mark) return;
+        const again = [...part.querySelectorAll('input[data-action]')].find(i => i.dataset.action === mark[0] && (i.dataset.kind || '') === mark[1] && i.value === mark[2]);
+        if (again) again.focus({ preventScroll: true });
+    }
+
+    function setError(line) {
+        if (!line) return;
+        if ((line.firstElementChild ? line.firstElementChild.textContent : '') === error) return;
+        line.innerHTML = error ? '<p class="dwe-error" role="alert"></p>' : '';
+        if (error) line.firstElementChild.textContent = error;
+    }
+
     function drawSheet(list) {
         const current = record();
         const library = current ? current.library : null;
+        const fields = keeper.fields();
         let found = null;
         if (sheet && sheet.kind === 'detail') {
             found = whereOf(list, sheet.key);
@@ -124,17 +152,27 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
             sheetHtml = '';
             bodyHtml = '';
         } else if (sheet.kind === 'detail') {
-            const html = detailHtml(found.e, { where: found.where, library, reading: !!reading, error, busy });
+            const html = detailHtml(found.e, { where: found.where, library, fields, reading: !!reading, error, busy });
             if (html !== sheetHtml) { el.sheet.innerHTML = html; sheetHtml = html; bodyHtml = ''; }
             el.sheet.hidden = false;
+        } else if (sheet.kind === 'scene') {
+            const o = { from: keeper.from(), reading: !!reading, error };
+            const facts = sceneFactsHtml(list.scene, fields, o);
+            const setup = reading ? '' : sceneSetupHtml(fields, o);
+            if (!el.sheet.querySelector('.dwe-cv-scene-sheet')) { el.sheet.innerHTML = sceneSheetHtml(list.scene, fields, o); factsDrawn = facts; setupDrawn = setup; } else {
+                if (facts !== factsDrawn) { el.sheet.querySelector('.dwe-cv-scene-facts').innerHTML = facts; factsDrawn = facts; }
+                if (setup !== setupDrawn) { swapSetup(setup); setupDrawn = setup; }
+                setError(el.sheet.querySelector('.dwe-cv-error'));
+            }
+            sheetHtml = '';
+            bodyHtml = '';
+            el.sheet.hidden = false;
         } else {
-            const o = { library, query: sheet.find, from: keeper.from(), error, busy };
+            const o = { library, query: sheet.find, error, busy };
             const body = manageBodyHtml(list, o);
             if (!el.sheet.querySelector('.dwe-cv-manage')) { el.sheet.innerHTML = manageHtml(list, o); bodyHtml = body; } else {
                 if (body !== bodyHtml) { el.sheet.querySelector('.dwe-cv-manage-body').innerHTML = body; bodyHtml = body; }
-                const line = el.sheet.querySelector('.dwe-cv-error');
-                const want = error ? `<p class="dwe-error" role="alert"></p>` : '';
-                if ((line.firstElementChild ? line.firstElementChild.textContent : '') !== error) { line.innerHTML = want; if (error) line.firstElementChild.textContent = error; }
+                setError(el.sheet.querySelector('.dwe-cv-error'));
             }
             sheetHtml = '';
             el.sheet.hidden = false;
@@ -143,6 +181,7 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         for (const node of aside.querySelectorAll('.dwe-cv-card[aria-current]')) if (node.dataset.key !== chosen) node.removeAttribute('aria-current');
         if (chosen) for (const node of aside.querySelectorAll('.dwe-cv-card')) if (node.dataset.key === chosen) node.setAttribute('aria-current', 'true');
         for (const btn of aside.querySelectorAll('[data-action="cast-manage"]')) btn.setAttribute('aria-expanded', sheet && sheet.kind === 'manage' ? 'true' : 'false');
+        el.scene.setAttribute('aria-expanded', sheet && sheet.kind === 'scene' ? 'true' : 'false');
         aside.classList.toggle('dwe-cv-sheet-open', !!sheet);
     }
 
@@ -152,6 +191,14 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         if (!list) return;
         const count = countText(list, !!reading);
         if (el.count.textContent !== count) el.count.textContent = count;
+        const fields = keeper.fields();
+        const scene = sceneHtml(list.scene, fields, { from: keeper.from(), reading: !!reading });
+        if (scene !== sceneDrawn) {
+            el.scene.innerHTML = scene;
+            el.scene.setAttribute('aria-label', sceneLabel(list.scene, fields));
+            el.scene.classList.toggle('dwe-cv-scene-empty', !el.scene.querySelector('.dwe-cv-fact'));
+            sceneDrawn = scene;
+        }
         if (el.badge) {
             const n = String(list.here.length);
             if (el.badge.textContent !== n) el.badge.textContent = n;
@@ -195,7 +242,7 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         if (!frame) return;
         frame.dataset.cv = open ? 'open' : 'closed';
         const btn = frame.querySelector('.dwe-cv-toggle');
-        if (btn) { btn.setAttribute('aria-pressed', open ? 'true' : 'false'); btn.title = open ? 'Hide Cast View' : 'Show Cast View'; }
+        if (btn) { btn.setAttribute('aria-expanded', open ? 'true' : 'false'); btn.title = open ? 'Hide Cast View' : 'Show Cast View'; }
         if (!open) { sheet = null; error = ''; }
         draw();
     }
@@ -232,6 +279,7 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
             case 'cast-card': openSheet(sheet && sheet.kind === 'detail' && sheet.key === key ? null : { kind: 'detail', key }); break;
             case 'cast-sheet-close': openSheet(null); break;
             case 'cast-manage': openSheet(sheet && sheet.kind === 'manage' ? null : { kind: 'manage', find: '' }); break;
+            case 'cast-scene': openSheet(sheet && sheet.kind === 'scene' ? null : { kind: 'scene' }); break;
             case 'cast-earlier': wasOpen = !wasOpen; draw(); break;
             case 'cast-bring': {
                 const id = btn.dataset.id || '';
@@ -247,10 +295,38 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         return true;
     }
 
-    /** A choice in the sheet changed. */
+    /** Changes what the tracker asks for, and says so when it could not be. */
+    function keep(kind, next) {
+        error = next ? '' : NOT_A_FIELD;
+        if (next) keeper.setFields(kind, next).catch(err => log.error('[Dooms World Engine] Cast View', err));
+        draw();
+    }
+
+    /** A choice in the scene's sheet changed: the tracker on or off, or one of its tick boxes. */
     function change(input) {
-        if (!aside || !input || input.dataset.action !== 'cast-from' || !input.checked || reading) return false;
-        keeper.setFrom(input.value).catch(err => log.error('[Dooms World Engine] Cast View', err));
+        if (!aside || !input || reading) return false;
+        const action = input.dataset.action;
+        if (action === 'cast-from') {
+            if (input.checked) keeper.setFrom(input.value).catch(err => log.error('[Dooms World Engine] Cast View', err));
+            return true;
+        }
+        if (action !== 'cast-field') return false;
+        const kind = input.dataset.kind === 'person' ? 'person' : 'scene';
+        const now = keeper.fields()[kind];
+        keep(kind, input.checked ? withField(now, input.value, kind) || now : now.filter(f => f.id !== input.value));
+        return true;
+    }
+
+    /** "Add" beside a box in the scene's sheet: a field of the person's own. */
+    function submit(action, form) {
+        if (!aside || action !== 'cast-field-add' || reading) return false;
+        const kind = form.dataset.kind === 'person' ? 'person' : 'scene';
+        const box = form.querySelector('input[name="field"]');
+        const typed = box ? box.value : '';
+        if (!typed.trim()) return true;
+        const next = withField(keeper.fields()[kind], typed, kind);
+        if (next && box) box.value = '';
+        keep(kind, next);
         return true;
     }
 
@@ -290,6 +366,9 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         sheet = null;
         sheetHtml = '';
         bodyHtml = '';
+        sceneDrawn = null;
+        factsDrawn = '';
+        setupDrawn = '';
         error = '';
         busy = false;
         drawn = false;
@@ -317,6 +396,7 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         el = {
             count: aside.querySelector('.dwe-cv-count'), here: aside.querySelector('.dwe-cv-here'), was: aside.querySelector('.dwe-cv-was'),
             wasToggle: aside.querySelector('.dwe-cv-was-toggle'), sheet: aside.querySelector('.dwe-cv-sheet'), badge: frame.querySelector('.dwe-cv-toggle .dwe-cv-badge'),
+            scene: aside.querySelector('.dwe-cv-scene'),
         };
         frame.dataset.cv = isOpen() ? 'open' : 'closed';
         aside.addEventListener('input', onInput);
@@ -330,13 +410,16 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
     keeper.onChange(() => { readList = null; wake(); });
 
     return {
+        name: 'cast',
         /** The button for the chapter's header. */
         headHtml: () => toggleHtml(isOpen()),
         mount,
         unmount,
         click,
-        submit: () => false,
+        submit,
         change,
+        /** The chapter in play was read again: the library, the players or what is kept on the chapter may differ. */
+        renew: () => wake(),
         escape,
         mounted: () => !!aside,
     };

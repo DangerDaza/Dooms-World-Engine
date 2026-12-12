@@ -1,5 +1,5 @@
-/* Cast View (src/castView.js, src/castViewScreens.js): who is in the scene,
-   as portrait cards. A column to the left of the chat on a wide screen (the
+/* Cast View (src/castView.js, src/castViewScreens.js): the scene and who is
+   in it, as portrait cards. A column to the left of the chat on a wide screen (the
    right edge is where the D button waits, and where other panels open); a
    row of faces between the messages and the message box on a narrow one. Loaded
    from the top of style.css. Every class starts with dwe-cv. No colour is
@@ -20,11 +20,8 @@
     --dwe-cv-row: 69px;      /* the row's height: a face, the room above and below it, and its top edge */
 }
 
-/* The button in the chapter's header: round, like the options button beside it */
-.dwe-cv-toggle { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: 0; padding: 0; border: 1px solid var(--dwe-line-strong); border-radius: 50%; background: none; color: var(--dwe-text); font: inherit; line-height: 1; cursor: pointer; }
-.dwe-cv-toggle:hover, .dwe-cv-toggle:focus-visible { background: var(--dwe-hover); }
-.dwe-cv-toggle[aria-pressed="true"] { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); color: var(--dwe-accent); }
-.dwe-cv-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border: 1px solid var(--dwe-line-strong); border-radius: 999px; background: var(--dwe-raised); color: var(--dwe-text); font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+/* The button in the chapter's header is a chapter tool's button (dwe-ch-tool, chapter.css); its number is drawn quieter than a count of new things */
+.dwe-chapter .dwe-cv-badge { border: 1px solid var(--dwe-line-strong); background: var(--dwe-raised); color: var(--dwe-text); font-variant-numeric: tabular-nums; }
 
 /* ── Narrow screens: a row of faces ─────────────────────────────────────── */
 .dwe-chapter[data-cv] .dwe-ch-main { flex-direction: column; }
@@ -35,6 +32,15 @@
 .dwe-cv-cards { display: flex; gap: 6px; }
 .dwe-cv .dwe-cv-was, .dwe-cv .dwe-cv-was-toggle { display: none; }    /* on a narrow screen those who were here earlier are in the sheet */
 .dwe-chapter[data-cv="open"] .dwe-ch-latest { bottom: calc(var(--dwe-cv-row) + 10px); }
+
+/* The scene: what the tracker last said of it. In the row, a tile of three short lines. */
+.dwe-cv-scene { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 1px; width: 108px; height: var(--dwe-cv-face-h); margin: 0; padding: 3px 8px; border: 1px solid var(--dwe-line); border-radius: 8px; background: var(--dwe-raised); color: var(--dwe-text); font: inherit; font-size: 0.72em; line-height: 1.3; text-align: left; cursor: pointer; overflow: hidden; }
+.dwe-cv-scene:hover, .dwe-cv-scene:focus-visible, .dwe-cv-scene[aria-expanded="true"] { border-color: var(--dwe-accent); }
+.dwe-cv-scene[hidden] { display: none; }
+.dwe-cv-fact { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dwe-cv-fact:nth-child(n+4), .dwe-cv-fact-label, .dwe-cv-scene-more { display: none; }
+.dwe-cv-scene-word { font-weight: 600; }
+.dwe-cv-scene-none { color: var(--dwe-muted); white-space: normal; }
 
 /* A card: a face, a name and a word. The row shows the face alone. */
 .dwe-cv-card { position: relative; flex: none; display: block; width: var(--dwe-cv-face-w); height: var(--dwe-cv-face-h); margin: 0; padding: 0; border: 0; border-bottom: 3px solid var(--dwe-char, var(--dwe-line-strong)); border-radius: 8px; background: var(--dwe-cc-pic); color: inherit; font: inherit; text-align: left; cursor: pointer; overflow: hidden; }
@@ -75,6 +81,22 @@
 .dwe-cv-detail > .dwe-error, .dwe-cv-error > .dwe-error { margin: 0 12px 8px; }
 .dwe-cv .dwe-cv-find { flex: none; width: auto; margin: 0 12px 8px; }
 
+/* What the tracker says: of one character, or of the scene */
+.dwe-cv-now { display: grid; gap: 6px; margin: 0 0 12px; padding: 9px 10px; border: 1px solid var(--dwe-line); border-radius: 8px; background: var(--dwe-raised); }
+.dwe-cv-now-row { display: grid; grid-template-columns: minmax(0, 5.2em) minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.dwe-cv-now dt { color: var(--dwe-muted); font-size: 0.78em; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; }
+.dwe-cv-now dd { margin: 0; overflow-wrap: anywhere; }
+.dwe-cv-thinks dd { font-style: italic; }
+
+/* The scene's sheet: what is tracked, as tick boxes */
+.dwe-cv .dwe-cv-keeps { margin-top: 14px; }
+.dwe-cv-fields { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.dwe-cv .dwe-cv-field { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; margin: 0; padding: 4px 11px 4px 9px; border: 1px solid var(--dwe-line); border-radius: 999px; cursor: pointer; }
+.dwe-cv .dwe-cv-field:has(input:checked) { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); }
+.dwe-cv-add-field { display: flex; gap: 8px; margin-top: 10px; }
+.dwe-cv .dwe-cv-add-field .dwe-input { flex: 1; min-width: 0; width: auto; margin: 0; }
+.dwe-cv .dwe-cv-keeps-note { margin: 10px 0 0; }
+
 /* A line in the sheet's lists: a small face and a name */
 .dwe-cv-rows { display: grid; gap: 2px; }
 .dwe-cv-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0; padding: 3px 8px 3px 4px; border: 0; border-radius: 8px; background: none; color: var(--dwe-text); font: inherit; text-align: left; cursor: pointer; }
@@ -104,6 +126,12 @@
     .dwe-cv-add:hover, .dwe-cv-add:focus-visible { background: var(--dwe-pressed); }
     .dwe-cv-add[aria-expanded="true"] { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); color: var(--dwe-accent); }
     .dwe-cv-scroll { display: block; min-height: 0; padding: 4px 12px 14px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; touch-action: pan-y; }
+    .dwe-cv-scene { display: grid; gap: 4px; width: 100%; height: auto; margin: 0 0 10px; padding: 9px 10px; border-radius: 10px; font-size: 0.86em; line-height: 1.35; }
+    .dwe-cv-fact, .dwe-cv-fact:nth-child(n+4) { display: grid; grid-template-columns: minmax(0, 5.2em) minmax(0, 1fr); gap: 10px; align-items: baseline; white-space: normal; }
+    .dwe-cv-fact-label { display: block; color: var(--dwe-muted); font-size: 0.82em; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dwe-cv-fact-value { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+    .dwe-cv-scene-more { display: block; color: var(--dwe-muted); font-size: 0.86em; }
+    .dwe-cv-scene-empty { grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: baseline; }
     .dwe-cv-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .dwe-cv-card { width: auto; height: auto; aspect-ratio: 100 / 128; border-radius: 10px; }
     .dwe-cv-letter { font-size: 2.4em; }
@@ -123,6 +151,7 @@
     .dwe-cv-was .dwe-cv-name { padding: 14px 5px 4px; font-size: 0.72em; }
     .dwe-cv-was .dwe-cv-letter { font-size: 1.6em; }
     .dwe-cv-sheet { position: static; flex: none; max-height: 64%; border-radius: 0; box-shadow: none; }
+    .dwe-cv-facts-few { display: none; }    /* the panel shows these, just above */
 }
 
 /* Someone new steps in, once. */

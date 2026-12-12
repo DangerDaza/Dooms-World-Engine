@@ -6,9 +6,13 @@
  * narrator about a character while they are around (src/castPrompt.js).
  * The chapter in play carries it as `scene` (src/play.js).
  *
- * Until the Cast View keeps a list of its own, the answer is worked out
- * from the chat: everyone named, by name or alias, in the last few
- * messages, the player's newest one included. A name counts only when it
+ * In the app the Cast View keeps the list (src/castKeeper.js `scene`,
+ * handed to src/play.js with `sceneFrom`): who the scene tracker says is
+ * here, and whoever the player's newest message names. What is here is
+ * how the answer is worked out from the chat alone, which is what the
+ * Cast View falls back on and what stands when nothing else was handed
+ * in: everyone named, by name or alias, in the last few messages, the
+ * player's newest one included. A name counts only when it
  * is written with its capital, so "I hope so" does not bring in Hope.
  * The chapter's own player characters are never in it: the person plays
  * them, the narrator does not, and they are `players` already.

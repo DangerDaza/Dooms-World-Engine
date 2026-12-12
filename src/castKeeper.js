@@ -9,6 +9,8 @@
  *     keeper.list()        { here, earlier, hidden, scene } as of now, or null when no chapter is in play (src/castHere.js)
  *     keeper.part(play)    { cast, castFrom, castFields } for the chapter in play as its prompts are built (src/prompts.js)
  *     keeper.fields()      what the scene tracker asks for: { scene, person } (src/sceneTracker.js)
+ *     keeper.scene(play, messages)   the library characters the narrator is voicing, for `scene` on the chapter in
+ *                          play (src/play.js `sceneFrom`): the one answer to who is here for whatever is told about them
  *
  * What the person asked for is kept on the chapter (`chapter.cast`) in
  * its world's file, through `store.update`, so it survives a reload and
@@ -18,7 +20,8 @@
 import { setChapter, locateChapter } from './model.js';
 import { addCharacter, updateCharacter } from './library.js';
 import { makeCast, spareColor } from './cast.js';
-import { makeHereReader, broughtIn, hidden, shownAgain, emptyKept, normalizeHereFrom, isStrangerKey, HERE_FROM } from './castHere.js';
+import { makeHereReader, broughtIn, hidden, shownAgain, emptyKept, normalizeHereFrom, isStrangerKey, voicedHere, arrivingNames, HERE_FROM } from './castHere.js';
+import { sceneOf, makeSceneScanner } from './scene.js';
 import { normalizeFields, savedFields } from './sceneTracker.js';
 
 /** The kinds of reply that write the newest reply again: it doesn't count while its prompt is built. */
@@ -35,9 +38,12 @@ const REDO = ['regenerate', 'swipe'];
  */
 export function makeCastKeeper({ store, characters, st, play, prefs = { get: () => ({}), set() {} }, now = () => Date.now(), log = console }) {
     const reader = makeHereReader();
+    const namesIn = makeSceneScanner();
+    const lists = new WeakMap();    // the chapter in play as its prompts are built → its list, so `scene` and `part` read the chat once
     const asked = new Map();     // chapter id → what the person asked for, as last changed here
     const listeners = [];
     let redo = false;
+    let announced = false;       // the prompts as last built tell the narrator of someone arriving
     let castFor = null;          // { library, players, key, cast }: remade only when one of those differs
 
     const from = () => normalizeHereFrom((prefs.get() || {}).from);
@@ -58,17 +64,23 @@ export function makeCastKeeper({ store, characters, st, play, prefs = { get: () 
         return castFor.cast;
     }
 
-    /** The list for a chapter in play. `record` is shaped like play.current(). */
-    function listOf(record, { again = false } = {}) {
+    /**
+     * The list for a chapter in play. `record` is shaped like play.current().
+     * For the page it is the chat as it stands, a reply being written
+     * included; for a prompt (`messages` given, or `again`) it is the chat
+     * the reply will be written from.
+     */
+    function listOf(record, { again = false, messages = null } = {}) {
         const present = record.present && record.present.length ? record.present : play.present();
+        const prompting = again || !!messages;
         return reader({
             library: record.library,
             cast: castOf(record, present || []),
             players: record.players,
-            messages: st.chat.messages(),
+            messages: messages || st.chat.messages(),
             kept: keptOf(record.chapter),
-            busy: st.chat.busy(),
-            redo: again,
+            busy: prompting ? false : st.chat.busy(),
+            redo: messages ? false : again,
         });
     }
 
@@ -123,20 +135,52 @@ export function makeCastKeeper({ store, characters, st, play, prefs = { get: () 
         listRead(record, messages) {
             const list = makeHereReader()({ library: record.library, cast: makeCast(record.library, record.players, record.present || []), players: record.players, messages, kept: record.chapter.cast || emptyKept() });
             const players = list.here.filter(e => e.player);
-            const rest = [...list.here.filter(e => !e.player), ...list.earlier].sort((a, b) => a.firstAt - b.firstAt || a.name.localeCompare(b.name));
+            const rest = [...list.here.filter(e => !e.player), ...list.earlier].sort((a, b) => a.firstAt - b.firstAt || a.nth - b.nth);
             return { here: [...players, ...rest], earlier: [], hidden: [], scene: list.scene };
         },
 
-        /** For the chapter in play as its prompts are built: who is in the scene, and whether the narrator is asked to say so. */
+        /**
+         * The library characters the narrator is voicing now, for `scene`
+         * on the chapter in play: everyone Cast View has as here whom the
+         * Workshop knows, whoever was last heard of first, and before them
+         * anyone the player's newest message names (the narrator has not
+         * answered it yet, so no reply could have said so). Never a player.
+         * @param {object} record     the chapter in play, as its prompts are built
+         * @param {object[]} messages the chat the reply will be written from
+         */
+        scene(record, messages) {
+            if (!record || !record.chapter) return [];
+            const list = listOf(record, { messages });
+            lists.set(record, list);
+            const out = [];
+            const last = messages[messages.length - 1];
+            if (last && last.is_user) out.push(...sceneOf(record.library, { players: record.players, messages, last: 1, scan: namesIn(record.library) }));
+            for (const c of voicedHere(list)) if (!out.includes(c)) out.push(c);
+            return out;
+        },
+
+        /** For the chapter in play as its prompts are built: who is in the scene, whether the narrator keeps the tracker, and what it asks for. */
         part(record) {
             if (!record || !record.chapter || record.chapter.status !== 'open') return {};
-            return { cast: listOf(record, { again: redo }), castFrom: from(), castFields: fields() };
+            const cast = lists.get(record) || listOf(record, { again: redo });
+            announced = arrivingNames(cast).length > 0;
+            return { cast, castFrom: from(), castFields: fields() };
         },
 
         /** A reply is about to be asked for; `type` is SillyTavern's word for which kind. Call before the prompts are built. */
         starting(type) { redo = REDO.includes(type); },
-        /** The reply is finished or was stopped. */
-        ended() { redo = false; },
+        /**
+         * The reply is finished or was stopped. When it was told of someone
+         * arriving, the prompts are built again now, so that note is gone
+         * as soon as it is answered and not only when the next reply starts.
+         */
+        async ended() {
+            redo = false;
+            if (!announced) return;
+            announced = false;
+            await prompt();
+            tell();
+        },
 
         from,
         choices: HERE_FROM,
@@ -156,6 +200,7 @@ export function makeCastKeeper({ store, characters, st, play, prefs = { get: () 
         /** Switches how Cast View knows who is here, from the next reply on. */
         async setFrom(value) {
             prefs.set({ ...(prefs.get() || {}), from: normalizeHereFrom(value) });
+            tell();
             await prompt();
             tell();
         },

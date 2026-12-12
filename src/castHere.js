@@ -31,7 +31,9 @@
  * `details` is what the scene blocks have said of them, by field
  * (`{ doing: 'checking the time' }`): each field as the newest reply that
  * gave it had it. `firstAt` and `lastAt` are places in the chat (-1 for a
- * player who has not been seen in it).
+ * player who has not been seen in it). Someone on the hidden list carries
+ * `inScene` when the story still has them here: hiding takes a card off
+ * Cast View, never a character out of the story.
  *
  * The scene's own facts (`scene`: `{ time: '9:40 PM', … }`) are kept the
  * same way: a reply that leaves the weather out doesn't lose it.
@@ -164,7 +166,7 @@ export function makeHereReader() {
      * @returns {{ here: object[], earlier: object[], hidden: object[], scene: Record<string, string> }}
      */
     return function read({ library = null, cast, players = [], messages = [], kept = emptyKept(), busy = false, redo = false }) {
-        if (library !== scannedFor) { scan = makeNameScanner(library); scannedFor = library; seen = new WeakMap(); }
+        if (library !== scannedFor) { scan = makeNameScanner(library, { sameCase: true }); scannedFor = library; seen = new WeakMap(); }    // sameCase: "I hope so" doesn't bring in Hope
         let n = messages.length;
         if (redo && n && isReply(messages[n - 1])) n--;
         const facts = (i) => {
@@ -181,7 +183,7 @@ export function makeHereReader() {
         const note = (who, at, mood = '') => {
             if (!who || playerIds.has(who.id)) return null;
             let e = known.get(who.key);
-            if (!e) { e = { key: who.key, id: who.id, name: who.name, character: who.character, player: false, mood: '', details: {}, speaking: false, arriving: false, firstAt: at, lastAt: at }; known.set(who.key, e); }
+            if (!e) { e = { key: who.key, id: who.id, name: who.name, character: who.character, player: false, mood: '', details: {}, speaking: false, arriving: false, firstAt: at, lastAt: at, nth: known.size }; known.set(who.key, e); }
             if (at >= e.lastAt) { e.lastAt = at; if (mood) e.mood = mood; }
             if (at < e.firstAt) e.firstAt = at;
             return e;
@@ -208,21 +210,20 @@ export function makeHereReader() {
         const ofCharacter = (c) => ({ key: c.id, id: c.id, name: c.name || 'Unnamed', character: c });
 
         const replies = [];
+        for (let i = 0; i < n; i++) if (isReply(messages[i])) replies.push(i);
+        const last = replies.length ? replies[replies.length - 1] : -1;
+        const writing = busy && last === n - 1 && last >= 0;
+        // A block still being written says nothing yet: a name or a value may be half there. Until it closes, the reply before it stands.
+        const unsaid = writing && (facts(last).listed === null || !facts(last).closed);
         const scene = {};          // the scene's own facts, each as the newest reply that gave it had it
-        for (let i = 0; i < n; i++) {
-            const m = messages[i];
-            if (!isReply(m)) continue;
-            replies.push(i);
+        for (const i of replies) {
             const f = facts(i);
             const spoke = new Set();
             for (const v of f.voices) { const e = note(who(v.name, v.color), i, v.mood); if (e && v.mood) spoke.add(e.key); }
+            if (i === last && writing && !f.closed) continue;
             for (const p of f.listed || []) tell(note(who(p.name), i), p.details, spoke);
             if (f.scene) for (const k in f.scene) scene[k] = f.scene[k];
         }
-        const last = replies.length ? replies[replies.length - 1] : -1;
-        const writing = busy && last === n - 1 && last >= 0;
-        // a block still being written doesn't yet say who is here: until it closes, the reply before it does
-        const unsaid = writing && (facts(last).listed === null || !facts(last).closed);
         const base = unsaid ? (replies.length > 1 ? replies[replies.length - 2] : -1) : last;
         const said = base >= 0 ? facts(base).listed : null;
 
@@ -248,7 +249,8 @@ export function makeHereReader() {
         }
 
         const out = new Set(kept.out);
-        for (const k of out) here.delete(k);
+        const stillHere = new Set();    // hidden from Cast View, but in the scene all the same
+        for (const k of out) if (here.delete(k)) stillHere.add(k);
 
         if (writing) {
             const f = facts(last);
@@ -259,13 +261,13 @@ export function makeHereReader() {
         }
 
         const playing = players.map(p => ({ key: p.id, id: p.id, name: p.name || 'Unnamed', character: p, player: true, mood: '', details: {}, speaking: false, arriving: false, firstAt: -1, lastAt: -1 }));
-        const byFirst = (a, b) => a.firstAt - b.firstAt || a.name.localeCompare(b.name);
+        const byFirst = (a, b) => a.firstAt - b.firstAt || a.nth - b.nth;    // in one reply: in the order they spoke, then as its block lists them
         const byLast = (a, b) => b.lastAt - a.lastAt || a.name.localeCompare(b.name);
         const gone = [];
         for (const k of out) {
             const e = known.get(k);
             const c = byId.get(k);
-            if (e) gone.push(e);
+            if (e) { e.inScene = stillHere.has(k); gone.push(e); }
             else if (c && !playerIds.has(k)) gone.push({ ...ofCharacter(c), player: false, mood: '', details: {}, speaking: false, arriving: false, firstAt: -1, lastAt: -1 });
         }
         return {
@@ -277,8 +279,12 @@ export function makeHereReader() {
     };
 }
 
-/** The library characters in the scene whom the narrator voices: everyone here that the library knows, the players left out. */
-export const voicedHere = (list) => (list ? list.here.filter(e => e.character && !e.player).map(e => e.character) : []);
+/**
+ * The library characters in the scene whom the narrator voices: everyone
+ * here that the library knows, those hidden from Cast View included, the
+ * players left out, whoever was last heard of first.
+ */
+export const voicedHere = (list) => (list ? [...list.here, ...list.hidden.filter(e => e.inScene)].filter(e => e.character && !e.player).sort((a, b) => b.lastAt - a.lastAt).map(e => e.character) : []);
 
 /** The names of those just brought in, for telling the narrator. */
 export const arrivingNames = (list) => (list ? list.here.filter(e => e.arriving).map(e => e.name) : []);

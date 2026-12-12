@@ -128,7 +128,8 @@ export function withField(fields, typed, kind) {
     const f = fieldOf(String(typed ?? ''), known);
     if (!f || fields.some(x => x.key === f.key)) return null;
     if (fields.length >= (kind === 'person' ? MAX_PERSON_FIELDS : MAX_SCENE_FIELDS)) return null;
-    return [...fields, f];
+    const place = (x) => (x.own ? known.length : known.findIndex(k => k.id === x.id));
+    return [...fields, f].map((x, i) => [x, i]).sort((a, b) => place(a[0]) - place(b[0]) || a[1] - b[1]).map(([x]) => x);    // the usual ones in their usual order, then the person's own as they were added
 }
 
 /** What a field holds in what was read (an object by key), under its own name or one of its other names; '' when nothing. */
@@ -152,7 +153,14 @@ const tidyValue = (v, most) => {
     const out = String(v ?? '').replace(/<[^<>]*>/g, ' ').replace(/\s+/g, ' ').trim().replace(/^["“]+|["”]+$/g, '').trim().slice(0, most).trim();
     return NOTHING.test(out) ? '' : out;
 };
-const tidyName = (v) => String(v ?? '').replace(/<[^<>]*>/g, ' ').replace(/^[\s"'“‘[(@]+|[\s"'”’\]):.,;]+$/g, '').replace(/\s+/g, ' ').trim().slice(0, NAME_LENGTH).trim();
+const tidyName = (v) => String(v ?? '')
+    .replace(/<[^<>]*>/g, ' ')
+    .replace(/\s*\([^()]*\)\s*$/, '')    // "Mara (asleep)" is Mara
+    .replace(/^[\s"'“‘[@]+|[\s"'”’\]:.,;]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, NAME_LENGTH)
+    .trim();
 
 /** "Mood: wary" → ['mood', 'wary'], or null when the piece has no name of its own. */
 function pairOf(piece, most) {
