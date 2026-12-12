@@ -18,7 +18,7 @@ The vault is only worth having while it is true. So it is part of the work, not 
 4. **[[Waiting on Dazia]].** Any choice the thread made that Dazia has not confirmed. Take a line off when they answer, and record the answer in the decision log.
 5. **[[Known gaps]]** and **[[Not tried for real yet]].** What is missing, limited or untested. Take a line off when it is fixed or tried.
 6. **[[Coming next]].** Take the feature off once it is on main.
-7. **[[Pull requests]].** One line for the pull request.
+7. **[[Pull requests]].** One line for the pull request. Its number is only known once it is opened, so open it first, add the line, and push before merging.
 8. **Reference pages**, when they apply: [[Saved files]], [[Settings keys]], [[Routes]], [[Limits]], [[Glossary]].
 9. **Pictures**, when a screen looks different: retake them with the [[Picture tool]].
 10. **The top of every page touched:** `updated:` set to the day, and `changed:` set to the pull request, when the part itself changed.
