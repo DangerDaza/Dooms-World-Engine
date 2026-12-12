@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 6
-changed: PR 28
+changed: PR 31
 updated: 2026-12-12
 ---
 # Picture tool
@@ -29,6 +29,8 @@ node test/support/vaultPictures.mjs worlds-desktop settings-desktop
 
 With names, only those pictures are retaken.
 
+Three pictures are taken inside a real SillyTavern, because SillyTavern's own top bar or chat screen is what they show: the two on [[How chats open]] of Cast Chat under the bar, and the one of SillyTavern's own screen. They need a SillyTavern folder named in `DWE_ST_DIR`. Without one they are left as they are when every picture is retaken, and asking for one of them by name says what is missing.
+
 ## Why it's there
 
 - The first tool was made with the dark theme, so a change to the look can be seen on every screen at once instead of clicking through them. It is also the way to catch SillyTavern's styles leaking in. See [[Theme and accent]].
@@ -41,6 +43,7 @@ With names, only those pictures are retaken.
 - The vault tool's list says which of the first tool's pictures each vault picture is made from. A new picture for the vault is a line in that list.
 - The Workshop's front screen is taken with 60 more made-up characters, so its tiles show as they do in a full library. The vault tool keeps a short list of the pictures taken that way.
 - The reply written for the chapter's pictures is made on a small context (1,000 tokens), so the [[Prompt viewer]]'s picture has something cut short and something left out to show.
+- The stand-in page has a plain strip labelled "SillyTavern's top bar" where SillyTavern has its row of buttons. Pictures of a chapter taken on the stand-in show that strip above Cast Chat. The vault tool keeps a second short list for the pictures that must show the real bar.
 
 ## Rules to keep
 

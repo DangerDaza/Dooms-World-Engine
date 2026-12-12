@@ -170,9 +170,12 @@ See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].
 - **Gold is the default accent.** That was a recommendation. Which stays the default, and whether all three accents stay, is Dazia's to say after trying them. See [[Theme and accent]].
 - **Lists drawn as cards, and DWE's own tick boxes and radio buttons.**
 - **Replies that keep going cover every SillyTavern chat,** not only DWE chapters, with a switch to turn it off. Chosen because the question was not answered. See [[Replies when the phone locks]].
-- **How chats open starts on "Chapters in Cast Chat",** not on off. Asked in the plan ("Would you rather it started switched off?"), not answered. See [[How chats open]].
-- **A chat comes up in Cast Chat only at the moment it is opened,** so ✕ keeps SillyTavern's screen up until the next chat, and changing the setting does nothing to the chat already on screen. See [[How chats open]].
-- **"Every chat" shows an ordinary chat as it is:** usable from Cast Chat, not made a chapter, with nothing of DWE's sent to the model. Dazia left this to be decided; the result is not confirmed. See [[Ordinary chats in Cast Chat]].
+- **SillyTavern's top bar shows above Cast Chat only.** DWE's other screens (Worlds, the Workshop, Lorebooks, Settings) still cover the whole page. Asked on a card ("Only above Cast Chat" or "Above every DWE screen"), not answered; built as the first. See [[How chats open]].
+- **Cast Chat runs the full width of the screen under SillyTavern's bar,** wider than SillyTavern's own chat column. See [[How chats open]].
+- **SillyTavern's own screen, once asked for, stays up until DWE is opened again or the page is loaded again,** whatever chat is opened meanwhile. See [[How chats open]].
+- **✕ and Escape on DWE's other screens lead back to the chat in Cast Chat,** not to SillyTavern's screen. See [[Getting around]].
+- **At the start, an ordinary chat comes back as its character's latest chat; a finished chapter or a deleted character opens nothing, and nothing is said about it.** See [[How chats open]].
+- **An ordinary chat is shown as it is:** usable from Cast Chat, not made a chapter, with nothing of DWE's sent to the model. Dazia left this to be decided; the result is not confirmed. See [[Ordinary chats in Cast Chat]].
 
 ## This vault
 

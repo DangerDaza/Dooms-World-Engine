@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 4
-changed: PR 29
+changed: PR 31
 updated: 2026-12-12
 ---
 # Settings
@@ -16,7 +16,7 @@ The last tab. Ten sections.
 
 **Accent colour.** Gold, crimson or violet-blue: the colour of the main buttons and highlights. Each choice shows the colour it would give. It changes as soon as you pick one and is remembered. See [[Theme and accent]].
 
-**How chats open.** Where a chat comes up when SillyTavern opens it: on SillyTavern's own screen, chapters in Cast Chat (the start), or every chat in Cast Chat. Used from the next chat that is opened. See [[How chats open]].
+**SillyTavern's own chat screen.** Says that every chat opens in Cast Chat and that the last chat you used opens by itself when the page loads, and has one button, **Show SillyTavern's own screen**, for when something looks wrong in Cast Chat. It is the same as the last line of the D button's menu, here for when the D button is switched off. There is nothing to choose: the three-way choice that was here (PR 20) is gone. See [[How chats open]].
 
 **Replies when the phone locks.** Says, in words, where things stand:
 

@@ -345,6 +345,12 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
         },
 
         onChatChanged(fn) { const c = ctx(); c.eventSource.on(c.eventTypes.CHAT_CHANGED, fn); },
+        /** Calls fn each time SillyTavern becomes connected to a model (not when the connection goes). An older SillyTavern that doesn't say so is left alone. */
+        onConnected(fn) {
+            const c = ctx();
+            const name = c.eventTypes && c.eventTypes.ONLINE_STATUS_CHANGED;
+            if (name) c.eventSource.on(name, (status) => { if (status && status !== 'no_connection') fn(); });
+        },
         /** Calls fn(type) when SillyTavern starts on a reply; `type` is its word for the kind ('normal', 'regenerate', 'swipe', 'continue', …). It waits for fn. */
         onGenerationStarted(fn) { const c = ctx(); c.eventSource.on(c.eventTypes.GENERATION_STARTED, fn); },
         /**

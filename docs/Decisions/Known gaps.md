@@ -77,6 +77,8 @@ See [[Quests]].
 - **Nothing reads aloud.** Voices are stored. See [[Voices]].
 - **Pictures attached to messages are not drawn** in Cast Chat, nor anything another extension draws into SillyTavern's chat. This shows most in an ordinary chat. See [[Ordinary chats in Cast Chat]].
 - **In an ordinary chat, DES tracker blocks show as they were written,** and a coloured line is matched only to characters the chat's text names.
+- **Other extensions' floating buttons and panels show over Cast Chat.** Only SillyTavern's chat area is hidden under it, so anything another extension floats over the page (DES's own D, for one) is no longer hidden. See [[How chats open]].
+- **At the start, a finished chapter or a deleted character opens nothing,** and nothing says why. SillyTavern starts on its welcome screen. See [[How chats open]].
 
 ## Items
 

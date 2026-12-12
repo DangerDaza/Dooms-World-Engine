@@ -247,8 +247,9 @@ test('quests in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
 
             await phone.click('.dwe-quest-button');
             await phone.waitForSelector('.dwe-quest-drawer');
-            const up = await phone.evaluate(() => { const p = document.querySelector('.dwe-ch-drawer').getBoundingClientRect(); const bar = document.getElementById('top-bar').getBoundingClientRect(); return [Math.round(p.left), Math.round(p.top - bar.bottom), Math.round(p.width), Math.round(p.bottom)]; });
-            assert.deepEqual(up, [0, 0, 390, 780], 'the whole screen under SillyTavern\'s top bar');
+            const up = await phone.evaluate(() => { const p = document.querySelector('.dwe-ch-drawer').getBoundingClientRect(); const view = document.querySelector('.dwe-chapter').getBoundingClientRect(); const bar = document.getElementById('top-bar').getBoundingClientRect(); return { box: [Math.round(p.left), Math.round(p.top - view.top), Math.round(p.width), Math.round(p.bottom)], gap: Math.abs(view.top - bar.bottom) }; });
+            assert.deepEqual(up.box, [0, 0, 390, 780], 'the whole of the chapter view');
+            assert.ok(up.gap < 1, `which starts where SillyTavern's top bar ends (${up.gap}px off)`);
             assert.equal(await sideways(), 0);
             await shot(phone, 'chapter-drawer-phone');
             await phone.close();

@@ -19,7 +19,7 @@ All under one name, `doomsWorldEngine`, in SillyTavern's extension settings. Sil
 | `marking` | How the narrator is asked to mark who is speaking. | `names` (the start) or `colours` | The chapter's ⋯ options | [[Speaker marks]] |
 | `look` | How Cast Chat lays out a message. | `rows` (the start) or `cards` | The chapter's ⋯ options | [[Cast Chat]] |
 | `accent` | The accent colour. | `gold` (the start), `crimson` or `violet` | Settings | [[Theme and accent]] |
-| `opensIn` | Where a chat comes up when SillyTavern opens it. | `off` (SillyTavern's own screen), `chapters` (the start: chapters in Cast Chat) or `all` (every chat in Cast Chat) | Settings | [[How chats open]] |
+| `lastChat` | The last chat used, so it can be opened again when the page loads: `key` (which chat it was), and how to open it again: `ref` (the world, campaign, story and chapter, for a chapter), `card` (the character's file, for an ordinary chat) or `group` (the group's id, for a group chat). | Empty at the start | DWE itself, each time SillyTavern opens a chat that Cast Chat can show | [[How chats open]] |
 | `replies` | Two switches: `keep` (replies keep going when the page goes away) and `awake` (the screen stays on while a reply is written). | Both on at the start | Settings | [[Replies when the phone locks]], [[Screen awake]] |
 | `personality` | Whether personalities and quotes are sent (`on`), and how many quotes go out each time (`quotes`). | On, and 5, at the start. From 1 to 12. | Settings | [[Personality tab]] |
 | `castView` | The scene tracker's choices: `from` (whether the narrator keeps the tracker), `scene` (the facts of the scene it is asked for) and `person` (the details of each character). | `tracker` at the start, or `chat` for off. The lists start as time, date, weather, place and mood, doing, wearing, thinks; your own are kept as you typed them. | The scene's sheet in the Cast View; the switch is in Settings too | [[Scene tracker]] |
@@ -30,6 +30,8 @@ All under one name, `doomsWorldEngine`, in SillyTavern's extension settings. Sil
 | `nameBefore` | The name SillyTavern had for you before a chapter put the player's name in its place, so it can be put back. | A name, or empty | DWE itself, on entering and leaving a chapter | [[Playing a chapter]] |
 
 That is the whole of it. Worlds, characters, lorebooks and what is carried are **not** in the settings; they are files. See [[Saved files]].
+
+Settings saved between PR 20 and PR 31 may still hold `opensIn`, the three-way choice of how chats open. It is no longer read or written, and does no harm.
 
 ## In the browser
 

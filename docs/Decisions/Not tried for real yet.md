@@ -48,9 +48,11 @@ This page is the list of what has only been tried in the workshop. When somethin
 **[[How chats open]] and [[Ordinary chats in Cast Chat]]**
 
 - Your own chats coming up in Cast Chat: long ones, ones written with DES, ones with pictures.
-- SillyTavern's Auto-load Last Chat on your own setup, on a phone and through the tunnel.
+- Cast Chat under SillyTavern's top bar with your own SillyTavern theme, your own chat width, and SillyTavern's panels pinned or moved about.
+- SillyTavern's drawers opened over Cast Chat with a finger, on a real phone.
+- The last chat opening by itself on your own setup, on a phone and through the tunnel, with SillyTavern's Auto-load Last Chat off and with it on.
 - A group chat with more than one member.
-- DES installed beside DWE while an ordinary chat is shown in Cast Chat.
+- DES installed beside DWE: its own floating button is no longer hidden while Cast Chat is up.
 
 **[[Cast View]] and the [[Scene tracker]]**
 

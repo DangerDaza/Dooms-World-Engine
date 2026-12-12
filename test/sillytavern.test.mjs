@@ -154,9 +154,18 @@ test('in a real SillyTavern: replies keep going when the page goes away', { skip
         await openChat(page);
         await sleep(1500);
     }
+    /**
+     * The chat with the stock character, on SillyTavern's own screen. A chat that opens comes up in Cast Chat (and
+     * after the page is loaded anew the last chat is opened by itself), and these tests are of SillyTavern's own
+     * way of sending, so its screen is asked for from the D button's menu, where it then stays.
+     */
     async function openChat(page) {
         await page.evaluate(async () => { const c = SillyTavern.getContext(); if (!c.getCurrentChatId()) await c.selectCharacterById(0); });
         await page.waitForFunction(() => SillyTavern.getContext().getCurrentChatId() && SillyTavern.getContext().chat.length > 0, null, { timeout: 30000 });
+        await page.waitForSelector('#dwe-root .dwe-chapter .dwe-ch-box', { timeout: 30000 });
+        await page.click('#dwe-d .dwe-d-button');
+        await page.click('#dwe-d [data-do="own"]');
+        await page.waitForFunction(() => !document.body.classList.contains('dwe-open'));
     }
     const setKeep = (page, keep) => page.evaluate((keep) => { const c = SillyTavern.getContext(); c.extensionSettings.doomsWorldEngine = { ...(c.extensionSettings.doomsWorldEngine || {}), replies: { keep, awake: true } }; }, keep);
     const setStream = (page, on) => page.evaluate((on) => window.jQuery('#stream_toggle').prop('checked', on).trigger('input').trigger('change'), on);
@@ -269,10 +278,12 @@ test('in a real SillyTavern: replies keep going when the page goes away', { skip
             await sleep(60 * 150 + 2000);
             assert.deepEqual(model.saw(), ['stream:finished'], 'the reply finished with no page anywhere');
 
+            // The last chat used is opened again by itself, so nobody has to find the chat: the reply is picked up
+            // there as soon as the model is connected again.
             page = await open();
-            await page.waitForSelector('#toast-container .toast-message', { timeout: 30000 });
-            assert.match(await page.textContent('#toast-container'), /A reply was still being written while you were away\. Open the chat/);
+            const told = page.waitForFunction(() => /A reply was still being written while you were away\. Picking it up\./.test(document.getElementById('toast-container')?.textContent || ''), null, { timeout: 60000 });
             await backInChat(page);
+            await told;
             await page.waitForFunction(([full, before]) => { const c = SillyTavern.getContext(); const m = c.chat[before + 1]; return c.chat.length === before + 2 && m && !m.is_user && m.mes === full && !document.body.dataset.generating; }, [model.full, before], { timeout: 60000 });
             assert.deepEqual(model.saw(), ['stream:finished'], 'and the model was not asked again');
             await sleep(2500);
@@ -323,9 +334,9 @@ test('in a real SillyTavern: replies keep going when the page goes away', { skip
         });
 
         await t.test('the Settings screen shows it working, and the switch is kept', async () => {
-            await page.evaluate(() => document.getElementById('dwe-menu-open').click());
-            await page.waitForSelector('#dwe-root');
-            await page.click('#dwe-root .dwe-tab:has-text("Settings")');
+            await page.click('#dwe-d .dwe-d-button');    // the app was left on the chat: Settings is a line of the D button's menu
+            await page.click('#dwe-d [data-do="settings"]');
+            await page.waitForSelector('#dwe-root .dwe-tab-here:has-text("Settings")');
             await page.waitForFunction(() => /Working\. A reply now carries on/.test(document.querySelector('.dwe-setting-status')?.textContent || ''), null, { timeout: 15000 });
             await page.click('[data-action="keep-toggle"]');
             assert.match(await page.textContent('.dwe-setting-status'), /Switched off/);

@@ -20,6 +20,8 @@ Everything DWE asks of SillyTavern goes through one object. The rest of the code
 | Add prompt text | [[Prompt registry]] |
 | The open chat's messages, and send, stop, regenerate, swipe, continue, edit, delete | [[Chapter view]] |
 | Tell me when a chat opens, when a reply starts and ends | [[Playing a chapter]], [[Replies when the phone locks]] |
+| Tell me when you have finished starting; say whether your own Auto-load Last Chat will open a chat; open a character's or a group's latest chat | [[How chats open]] |
+| Tell me when you become connected to a model | [[Reply pickup]] |
 | Let me add lorebook entries before you scan | [[How lore reaches a reply]] |
 | List and read your own lorebooks | [[Import from SillyTavern]] |
 | List a character's mood pictures | [[Import from DES]] |

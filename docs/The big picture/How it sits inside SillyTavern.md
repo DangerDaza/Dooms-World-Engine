@@ -38,9 +38,10 @@ flowchart TD
 
 ## What you see of SillyTavern
 
-- While DWE is open, SillyTavern's own screen is hidden. Its popups and notices still show on top. See [[Full-screen shell]].
-- Close DWE with ✕ or Escape and SillyTavern is exactly as it was.
-- While a chapter's chat is open in SillyTavern's own screen, a small **Chapter** button there leads back to the chapter view.
+- **In Cast Chat, its top bar.** Every chat opens in Cast Chat, which stands where SillyTavern's chat area was. The bar above it is SillyTavern's own and keeps working: the model connection, presets, extensions and the rest open over Cast Chat. See [[How chats open]].
+- **On DWE's other screens, nothing.** Worlds, the Workshop, Lorebooks and Settings cover the whole page. SillyTavern's popups and notices still show on top. See [[Full-screen shell]].
+- ✕ or Escape on those screens leads back to the chat. With no chat open it shows SillyTavern, exactly as it was.
+- SillyTavern's own chat screen is still there when asked for: the last line of the [[D button]]'s menu. While a chapter's chat is open on it, a small **Chapter** button there leads back to the chapter view.
 - DWE does not follow SillyTavern's theme. Only its text size. See [[Theme and accent]].
 
 ## Ways in

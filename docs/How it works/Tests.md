@@ -41,6 +41,8 @@ The plain tests are possible only because the working parts of DWE never mention
 - The world file's tests run a whole export and import against a home kept in memory (`test/support/worldFileHome.mjs`), and compare everything before and after an import to prove nothing was written over. One more makes a file in one stand-in SillyTavern and brings it into a second. See [[World file]].
 - The space limits' real-SillyTavern test (`test/promptView.realSillyTavern.test.mjs`) plays a chapter on a small context and reads the request the stand-in model was sent: what was cut is really not in it, what the viewer calls sent really is, and with the limits off everything goes out whole. See [[Space limits]].
 - The items' real-SillyTavern test (`test/items.realSillyTavern.test.mjs`) plays a chapter with a pretend narrator that hands things over, and reads each request it was sent: the list of what is carried is right before every reply, a reply asked for again has given its change back first, a change made by hand is in the next request, a deleted reply takes its items with it, and with items switched off nothing about them is sent. See [[Items]].
+- The stand-in page is laid out the way SillyTavern lays its page out: a top bar with a button and a drawer, and the chat area under it. So a test can check that Cast Chat stands under the bar, that a drawer opens over it, and that nothing else of SillyTavern's is hidden.
+- How chats open has a real-SillyTavern test of its own (`test/opensIn.realSillyTavern.test.mjs`): Cast Chat under SillyTavern's real top bar, its real drawers opened over it, a side panel pinned beside it, the page loaded again for a chapter, an ordinary chat and a group chat, at desk and phone size, with SillyTavern's Auto-load Last Chat off and on. See [[How chats open]].
 - The button test (`test/wayfinding.browser.test.mjs`) presses every breadcrumb part, every tab, the name in the top bar and the D button's Worlds line on 29 screens, at desk and phone size, and checks each lands where it says.
 
 ## Rules to keep
@@ -49,6 +51,8 @@ The plain tests are possible only because the working parts of DWE never mention
 - A new section brings its own test file, and may bring its own small stand-in page.
 - A new screen gets a line in the button test's list of screens (`SCREENS`).
 - A new line in the [[D button]]'s menu means updating every test that lists the menu's lines: `test/dButton.test.mjs`, `test/adoptChat.test.mjs`, `test/opensIn.test.mjs`, `test/dButton.browser.test.mjs`, `test/opensIn.browser.test.mjs`, `test/wayfinding.browser.test.mjs` and the two real-SillyTavern tests for the D button and for chat-to-chapter.
+- A test leaves Cast Chat for SillyTavern's own screen through the D button's last line (`[data-do="own"]`). Cast Chat has no ✕, and a chat that opens comes up in Cast Chat by itself, so a test that writes on SillyTavern's own screen asks for that screen first.
+- A phone-sized check of the chapter view or one of its panels measures from the bottom of SillyTavern's top bar, not from the top of the screen.
 - Never check a browser element directly for "nothing there". When that check fails, Node tries to print the whole browser and runs out of memory. Count matching elements instead.
 - After changing how the chat looks, run the timing script. It is noisy: compare old and new several times before believing a slowdown.
 

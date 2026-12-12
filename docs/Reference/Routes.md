@@ -78,8 +78,10 @@ This one is a visit, not a place. DWE never reopens on it, and its Cancel goes b
 - **Going somewhere.** A button carries a route. The app reads what that screen needs (a world's file, the character library) and then shows it.
 - **The last press wins.** If the reading is slow and another button is pressed meanwhile, the slow screen is dropped.
 - **Coming back.** DWE remembers the route it was on when it was closed, and opens there. A chapter that is no longer SillyTavern's open chat falls back to its story, because opening DWE never opens a chat by itself.
-- **The D button** leads to six routes by name: `worlds`, `characters` (as "Workshop"), `settings`, `adopt-chat`, `chat` (as "Show this chat in Cast Chat") and `prompt` (as "Prompt viewer", while a chapter is in play). See [[D button]].
-- **A chat opening in SillyTavern** can bring a route up by itself: the chapter in play, or `chat`. Only when DWE is down, and only as chosen in Settings. See [[How chats open]].
+- **The D button** leads to six routes by name: `worlds`, `characters` (as "Workshop"), `settings`, `adopt-chat`, the open chat in Cast Chat (the chapter in play or `chat`, as "Show this chat in Cast Chat" or "Back to the chat") and `prompt` (as "Prompt viewer", while a chapter is in play). See [[D button]].
+- **A chat opening in SillyTavern** brings a route up by itself: the chapter in play, or `chat`. Only when DWE is down and SillyTavern's own screen was not asked for. See [[How chats open]].
+- **Two routes stand under SillyTavern's top bar,** with only its chat area hidden: `chapter` and `chat`. Every other route covers the whole page. See [[Full-screen shell]].
+- **✕ and Escape** on a route that covers the whole page lead to the open chat's route when SillyTavern has a chat that Cast Chat can show.
 
 ## Rules to keep
 
