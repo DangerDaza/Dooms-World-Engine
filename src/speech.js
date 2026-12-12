@@ -29,6 +29,19 @@ export const SAY_TAG = 'say';
 export const SAY_NAME = 'name';
 export const SAY_MOOD = 'mood';
 
+/**
+ * The tag of the hidden line a reply may end with, naming who is in the
+ * scene: <cast>Mara; Rook</cast>. src/prompts.js asks for it and
+ * src/castHere.js reads the names, for Cast View; here it is only kept
+ * off the page.
+ */
+export const HERE_TAG = 'cast';
+const HERE_LINE = new RegExp(`<${HERE_TAG}\\b[^<>]*>[\\s\\S]*?<\\/${HERE_TAG}\\s*>`, 'gi');
+/** That line still being written (or cut short), at the very end of a reply. */
+const HERE_HALF = new RegExp(`<${HERE_TAG}\\b[^<>]*(?:>(?:(?!<\\/${HERE_TAG}\\s*>)[\\s\\S])*)?$`, 'i');
+/** A reply's text with the hidden line taken out, finished or not. */
+export const withoutHereLine = (text) => String(text ?? '').replace(HERE_LINE, '').replace(HERE_HALF, '');
+
 /** The two ways a speaker can be marked. */
 export const MARKINGS = Object.freeze(['names', 'colours']);
 export const normalizeMarking = (v) => (MARKINGS.includes(v) ? v : MARKINGS[0]);
@@ -142,6 +155,7 @@ function proseInto(out, chunk, speech) {
  */
 export function blocksOf(text, { streaming = false, speech = true } = {}) {
     let src = String(text ?? '').replace(/\r\n?/g, '\n');
+    if (speech) src = withoutHereLine(src);    // who is in the scene is Cast View's to show, not the chat's
     if (streaming) src = src.replace(HALF_TAG, '').replace(EMPTY_MARK, '');
     const raw = [];
     let at = 0;
@@ -161,4 +175,4 @@ export function blocksOf(text, { streaming = false, speech = true } = {}) {
 }
 
 /** The words of a message with the say tags taken out: for a preview line or for reading aloud. */
-export const plainText = (text) => String(text ?? '').replace(MARK, '').replace(/\s+/g, ' ').trim();
+export const plainText = (text) => withoutHereLine(text).replace(MARK, '').replace(/\s+/g, ' ').trim();

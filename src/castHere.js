@@ -33,11 +33,11 @@
  * not been seen in it).
  */
 
-import { segmentsOf, speakerKey } from './speech.js';
+import { segmentsOf, speakerKey, HERE_TAG, withoutHereLine } from './speech.js';
 import { makeNameScanner } from './cast.js';
 import { normalizeCastKept } from './model.js';
 
-export const CAST_TAG = 'cast';
+export const CAST_TAG = HERE_TAG;
 /** How many of the latest messages are read when no reply says who is here. */
 export const RECENT = 6;
 export const MAX_LISTED = 24;
@@ -46,8 +46,6 @@ export const HERE_FROM = Object.freeze(['narrator', 'chat']);
 export const normalizeHereFrom = (v) => (HERE_FROM.includes(v) ? v : HERE_FROM[0]);
 
 const LINE = new RegExp(`<${CAST_TAG}\\b[^<>]*>([\\s\\S]*?)<\\/${CAST_TAG}\\s*>`, 'gi');
-/** A line still being written, at the very end of a reply. */
-const HALF_LINE = new RegExp(`<${CAST_TAG}\\b[^<>]*(?:>(?:(?!<\\/${CAST_TAG})[\\s\\S])*)?$`, 'i');
 const NOBODY = /^(?:none|nobody|no ?one|n\/a|empty|-+)\.?$/i;
 const NARRATOR = 'narrator';
 
@@ -80,8 +78,8 @@ export function listedIn(text) {
     return out;
 }
 
-/** A message's text with the hidden line taken out, finished or not. */
-export const withoutLine = (text) => String(text ?? '').replace(LINE, '').replace(HALF_LINE, '');
+/** A message's text with the hidden line taken out, finished or not (src/speech.js keeps it off the page the same way). */
+export const withoutLine = withoutHereLine;
 
 /** The key of someone the library doesn't know. */
 export const strangerKey = (name) => `~${speakerKey(name)}`;
@@ -216,7 +214,7 @@ export function makeHereReader() {
         for (const { id, at } of kept.in) {
             const c = byId.get(id);
             if (!c || playerIds.has(id)) continue;
-            const e = note(ofCharacter(c), Math.min(at, Math.max(0, n - 1)));
+            const e = note(ofCharacter(c), at);    // where they came in, so the newest arrival stands last and stays there once answered
             const answered = replies.some(i => i >= at && !(writing && i === last));
             if (!answered) { e.arriving = true; put(e); } else if (!said && at >= n - RECENT) put(e);
         }

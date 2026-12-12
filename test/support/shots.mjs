@@ -77,9 +77,9 @@ const say = (name, mood, line) => `<say name="${name}" mood="${mood}">"${line}"<
 const CHAT = [
     { name: 'Narrator', is_user: false, mes: `The rain has not stopped in nine days. Under the overpass on Kessler the puddles hold the neon like spilled paint, and the only dry spot belongs to a woman who is checking the time for the third time.\n\n${say('Mara', 'annoyance', 'You\'re late, Jack.')}` },
     { name: 'Jack', is_user: true, mes: 'I shake the rain off my jacket and hold up both hands. "Traffic. You know how it is."\n\nI nod at the door behind her. "Is the buyer here?"' },
-    { name: 'Narrator', is_user: false, mes: `Mara pushes off the wall and looks you over, *slowly*, the way she looks at anything she might have to pay for.\n\n${say('Mara', 'amusement', 'Nine days of rain and *you* pick tonight to be late?')} She flicks a credit chip between her fingers.\n\n${say('Mara', 'neutral', 'The buyer is inside. Grey coat. Don\'t stare at her hands.')}\n\nThe door opens before either of you reaches it. A broad man fills the frame and counts the two of you, twice.\n\n${say('Rook', 'neutral', 'That him? He\'s smaller than you said.')}\n\n${say('Guard', 'annoyance', 'Arms out. Both of you.')}` },
+    { name: 'Narrator', is_user: false, mes: `Mara pushes off the wall and looks you over, *slowly*, the way she looks at anything she might have to pay for.\n\n${say('Mara', 'amusement', 'Nine days of rain and *you* pick tonight to be late?')} She flicks a credit chip between her fingers.\n\n${say('Mara', 'neutral', 'The buyer is inside. Grey coat. Don\'t stare at her hands.')}\n\nThe door opens before either of you reaches it. A broad man fills the frame and counts the two of you, twice.\n\n${say('Rook', 'neutral', 'That him? He\'s smaller than you said.')}\n\n${say('Guard', 'annoyance', 'Arms out. Both of you.')}\n\n<cast>Mara; Rook; Guard</cast>` },
     { name: 'Jack', is_user: true, mes: '"Smaller, sure. Faster, though." I hold my arms out and let the guard do his job.' },
-    { name: 'Narrator', is_user: false, swipe_id: 1, swipes: ['…', '…'], mes: `The guard's scanner hums over your ribs and stops at the port behind your ear. He grunts and waves you through.\n\nInside, the air is warm and smells of solder. A woman in a grey coat sits with her back to the wall, a case on the table in front of her.\n\n${say('Sable', 'neutral', 'You have something of mine, courier. And I have something of yours.')}` },
+    { name: 'Narrator', is_user: false, swipe_id: 1, swipes: ['…', '…'], mes: `The guard's scanner hums over your ribs and stops at the port behind your ear. He grunts and waves you through.\n\nInside, the air is warm and smells of solder. A woman in a grey coat sits with her back to the wall, a case on the table in front of her.\n\n${say('Sable', 'neutral', 'You have something of mine, courier. And I have something of yours.')}\n\n<cast>Sable; Mara; Rook</cast>` },    // the hidden line Cast View reads: the guard stayed at the door
 ];
 
 const LOOKS_LONG = 'Rain, neon and debt. Night City never forgets what it is owed.\nThe Glen is run by whoever paid the watch last; the corporations own everything above the fortieth floor.';
@@ -210,6 +210,19 @@ const SCREENS = [
         await p.evaluate(() => { document.querySelector('.dwe-ch-scroll').scrollTop = 0; });
     }],
     ['chapter-rows-end', async (p) => { await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; }); await p.fill(`${R}.dwe-ch-box`, 'I set the package on the table, but keep one hand on it.'); }],
+    ['cast-view-character', async (p) => {    // Cast View: a tap on Mara's card opens what the Workshop knows of her
+        await p.evaluate(() => document.activeElement && document.activeElement.blur());    // a phone folds the row of faces away while the message box is typed in
+        await p.click(`${R}.dwe-cv-here .dwe-cv-card[title="Mara"]`); await p.waitForSelector(`${R}.dwe-cv-detail`);
+    }],
+    ['cast-view-stranger', async (p, w, { phone }) => {    // someone the narrator made up: on a wide screen under "Earlier in this chapter", on a narrow one in the sheet
+        if (phone) { await p.click(`${R}.dwe-cv-plus`); await p.click(`${R}.dwe-cv-row:has-text("Guard")`); } else { await p.click(`${R}.dwe-cv-was-toggle`); await p.click(`${R}.dwe-cv-was .dwe-cv-card[title="Guard"]`); }
+        await p.waitForSelector(`${R}.dwe-cv-detail [data-action="cast-adopt"]`);
+    }],
+    ['cast-view-bring-in', async (p, w, { phone }) => {
+        await p.click(`${R}.dwe-cv-x`); await p.click(`${R}${phone ? '.dwe-cv-plus' : '.dwe-cv-add'}`); await p.waitForSelector(`${R}.dwe-cv-manage`);
+        await p.fill(`${R}.dwe-cv-find`, 'do'); await p.waitForSelector(`${R}.dwe-cv-row:has-text("Doc Hollis")`);
+    }],
+    ['cast-view-arriving', async (p) => { await p.click(`${R}.dwe-cv-row:has-text("Doc Hollis")`); await p.waitForSelector(`${R}.dwe-cv-arriving`); }],
     ['chapter-options', async (p) => { await p.click(`${R}.dwe-ch-menu`); }],
     ['chapter-cards', async (p) => { await p.click(`${R}input[name="look"][value="cards"]`); await p.click(`${R}.dwe-ch-menu`); await p.evaluate(() => { document.querySelector('.dwe-ch-scroll').scrollTop = 0; }); }],
     ['chapter-cards-end', async (p) => { await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; }); }],
@@ -327,7 +340,7 @@ async function run(browser, world, kind) {
     if (SET.length) await page.addStyleTag({ content: `#dwe-root, #dwe-back, #dwe-d { ${SET.map(([k, v]) => `${k}: ${v} !important;`).join(' ')} }` });
     for (const [name, reach, opt = {}] of SCREENS) {
         try {
-            await reach(page, world);
+            await reach(page, world, { phone });
             await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
             await page.waitForTimeout(200);    // the screen's own short fade, and pictures arriving
             await shoot(page, path.join(OUT, `${name}-${kind}.png`), opt.full);

@@ -38,7 +38,7 @@ const PEOPLE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="tru
 
 /** The button in the chapter's header that shows and hides Cast View. */
 export function toggleHtml(open, count = 0) {
-    return `<button type="button" class="dwe-ch-menu dwe-cv-toggle" data-action="cast-toggle" aria-pressed="${open ? 'true' : 'false'}" aria-label="Cast View: who is in the scene" title="${open ? 'Hide Cast View' : 'Show Cast View'}">${PEOPLE}<span class="dwe-cv-badge"${count ? '' : ' hidden'}>${Number(count)}</span></button>`;
+    return `<button type="button" class="dwe-cv-toggle" data-action="cast-toggle" aria-pressed="${open ? 'true' : 'false'}" aria-label="Cast View: who is in the scene" title="${open ? 'Hide Cast View' : 'Show Cast View'}">${PEOPLE}<span class="dwe-cv-badge"${count ? '' : ' hidden'}>${Number(count)}</span></button>`;
 }
 
 /** How an entry looks: its colour, its picture for the mood it is in, the letter that stands in for a missing picture. */

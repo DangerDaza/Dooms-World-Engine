@@ -13,6 +13,8 @@ import { makeApp } from './src/app.js';
 import { makeSillyTavern } from './src/sillytavern.js';
 import { makePlay } from './src/play.js';
 import { makeChapterView } from './src/chapterView.js';
+import { makeCastKeeper } from './src/castKeeper.js';
+import { makeCastView } from './src/castView.js';
 import { findDes, readDes } from './src/desImport.js';
 import { makeReplies, pageOf } from './src/replies.js';
 import { makeSettings } from './src/settings.js';
@@ -88,6 +90,15 @@ function dPlaceHome() {
     return {
         get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
         set(place) { localStorage.setItem(KEY, JSON.stringify(place)); },
+    };
+}
+
+/** Whether Cast View is unfolded, kept in this browser only: a phone and a desk want different answers. */
+function castPlaceHome() {
+    const KEY = 'dwe-cast-open';
+    return {
+        get() { try { const v = localStorage.getItem(KEY); return v == null ? null : v === '1'; } catch { return null; } },
+        set(open) { try { localStorage.setItem(KEY, open ? '1' : '0'); } catch { /* it stays as it is until the page is left */ } },
     };
 }
 
@@ -167,7 +178,10 @@ jQuery(() => {
         if (ref) app.go({ level: 'chapter', ...ref });
     });
     const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome() });
-    const chapter = makeChapterView({ st, play, look: lookHome() });
+    const castKeeper = makeCastKeeper({ store, characters, st, play, prefs: settingsPart('castView') });
+    play.addPart((record) => castKeeper.part(record));    // who is in the scene, for the prompts
+    const castView = makeCastView({ keeper: castKeeper, play, place: castPlaceHome() });
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView] });
     let replies = null;
     let setup = null;
     try {
@@ -194,7 +208,10 @@ jQuery(() => {
     addMenuEntry(() => app.open());
     dButton.mount();
     st.onChatChanged(() => play.sync());
+    st.onGenerationStarted((type) => castKeeper.starting(type));    // before the prompts are built just below: Cast View must know when the newest reply is being written again
     st.onGenerationStarted(() => play.beforeGeneration());
+    st.onGeneration('ended', () => castKeeper.ended());
+    st.onGeneration('stopped', () => castKeeper.ended());
     play.sync();
     console.log('[Dooms World Engine] ready');
 });

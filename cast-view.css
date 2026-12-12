@@ -1,6 +1,7 @@
 /* Cast View (src/castView.js, src/castViewScreens.js): who is in the scene,
-   as portrait cards. A column beside the chat on a wide screen; a row of
-   faces between the messages and the message box on a narrow one. Loaded
+   as portrait cards. A column to the left of the chat on a wide screen (the
+   right edge is where the D button waits, and where other panels open); a
+   row of faces between the messages and the message box on a narrow one. Loaded
    from the top of style.css. Every class starts with dwe-cv. No colour is
    named here: each one is a --dwe-… variable from theme.css, and a
    character's own colour arrives on their card as --dwe-char.
@@ -19,9 +20,10 @@
     --dwe-cv-row: 69px;      /* the row's height: a face, the room above and below it, and its top edge */
 }
 
-/* The button in the chapter's header */
-.dwe-chapter .dwe-cv-toggle { position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
-.dwe-chapter .dwe-cv-toggle[aria-pressed="true"] { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); color: var(--dwe-accent); }
+/* The button in the chapter's header: round, like the options button beside it */
+.dwe-cv-toggle { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: 0; padding: 0; border: 1px solid var(--dwe-line-strong); border-radius: 50%; background: none; color: var(--dwe-text); font: inherit; line-height: 1; cursor: pointer; }
+.dwe-cv-toggle:hover, .dwe-cv-toggle:focus-visible { background: var(--dwe-hover); }
+.dwe-cv-toggle[aria-pressed="true"] { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); color: var(--dwe-accent); }
 .dwe-cv-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border: 1px solid var(--dwe-line-strong); border-radius: 999px; background: var(--dwe-raised); color: var(--dwe-text); font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; }
 
 /* ── Narrow screens: a row of faces ─────────────────────────────────────── */
@@ -48,7 +50,7 @@
 .dwe-cv-plus:hover, .dwe-cv-plus:focus-visible, .dwe-cv-plus[aria-expanded="true"] { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); color: var(--dwe-accent); }
 
 /* ── The sheet: one character, or bringing someone in ───────────────────── */
-.dwe-cv-sheet { position: absolute; left: 0; right: 0; bottom: 100%; z-index: 3; display: flex; flex-direction: column; max-height: min(62dvh, 560px); border-top: 1px solid var(--dwe-line-strong); border-radius: 14px 14px 0 0; background: var(--dwe-surface); box-shadow: var(--dwe-shadow); overflow: hidden; }
+.dwe-cv-sheet { position: absolute; left: 0; right: 0; bottom: 100%; z-index: 3; display: flex; flex-direction: column; max-height: min(54dvh, 520px); border-top: 1px solid var(--dwe-line-strong); border-radius: 14px 14px 0 0; background: var(--dwe-surface); box-shadow: var(--dwe-shadow); overflow: hidden; }
 .dwe-cv-sheet-in { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .dwe-cv-sheet-head { flex: none; display: flex; align-items: flex-start; gap: 10px; padding: 12px 10px 8px 12px; }
 .dwe-cv-pic-big { flex: none; width: 60px; height: 77px; border-bottom: 3px solid var(--dwe-char, var(--dwe-line-strong)); border-radius: 8px; background: var(--dwe-cc-pic); }
@@ -93,8 +95,8 @@
 /* ── Wide screens: a column of portrait cards beside the chat ───────────── */
 @media (min-width: 1000px) {
     .dwe-chapter[data-cv] .dwe-ch-main { flex-direction: row; }
-    .dwe-chapter[data-cv="open"] .dwe-ch-latest { bottom: 10px; left: calc(50% - var(--dwe-cv-w) / 2); }
-    .dwe-cv { flex-direction: column; width: var(--dwe-cv-w); border-top: 0; border-left: 1px solid var(--dwe-line); }
+    .dwe-chapter[data-cv="open"] .dwe-ch-latest { bottom: 10px; left: calc(50% + var(--dwe-cv-w) / 2); }
+    .dwe-cv { order: -1; flex-direction: column; width: var(--dwe-cv-w); border-top: 0; border-right: 1px solid var(--dwe-line); }
     .dwe-cv-head { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 10px 6px 14px; }
     .dwe-cv-title { margin: 0; color: var(--dwe-muted); font-family: inherit; font-size: 0.78em; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
     .dwe-cv-count { flex: 1; min-width: 0; color: var(--dwe-faint); font-size: 0.82em; white-space: nowrap; }

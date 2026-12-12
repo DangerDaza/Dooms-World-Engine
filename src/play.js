@@ -38,6 +38,7 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
     let current = null;
     const listeners = [];
     const presence = makePresence();
+    const parts = [];    // what other parts of the app add to the chapter in play (see addPart)
     const sameRef = (a, b) => !!a && !!b && a.worldId === b.worldId && a.chapterId === b.chapterId;
 
     /** A chapter with what drawing and prompting it needs, or null when it isn't in that world any more. */
@@ -58,6 +59,14 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
         const play = await recordOf(await store.load(ref.worldId), ref.chapterId);
         if (!play || play.chapter.status !== 'open') return null;
         play.present = presentIn(play);
+        return withParts(play);
+    }
+
+    /** Adds what each part has to say (Cast View's `cast`, say) to a chapter in play, before its prompts are built. */
+    function withParts(play) {
+        for (const fn of parts) {
+            try { Object.assign(play, fn(play) || {}); } catch (err) { log.error('[Dooms World Engine] a part of the chapter in play failed', err); }
+        }
         return play;
     }
 
@@ -116,6 +125,22 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
         currentRef: () => st.currentRef(),
         /** Calls fn(current, ref) each time SillyTavern has opened a chat and it has been read. */
         onChange(fn) { listeners.push(fn); },
+
+        /**
+         * Lets another part of the app add fields to the chapter in play:
+         * fn(play) answers an object of them (or nothing), each time the
+         * chapter is read and before its prompts are built, so a prompt
+         * entry in src/prompts.js can use them.
+         */
+        addPart(fn) { parts.push(fn); },
+
+        /** Reads the chapter in play again and builds its prompts again: for when a part's own data changed. */
+        async refresh() {
+            const ref = st.currentRef();
+            if (!ref) { st.applyPrompts(null); return; }
+            try { current = await playOf(ref); } catch (err) { log.warn('[Dooms World Engine] chapter not re-read', err); }
+            st.applyPrompts(current);
+        },
 
         /** Switches how replies mark who is speaking, from the next reply on. */
         async setMarking(value) {

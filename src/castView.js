@@ -51,6 +51,7 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
     let error = '';
     let busy = false;        // something asked for is being saved
     let drawn = false;       // the cards have been drawn once: a card added later is an arrival
+    let seen = 0;            // how many messages the chat had when the cards were last drawn
     let frameAsk = 0;
     let timer = 0;
     let stopWatching = null;
@@ -156,7 +157,10 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
             if (el.badge.textContent !== n) el.badge.textContent = n;
             el.badge.hidden = !list.here.length;
         }
-        reconcile(el.here, list.here.map(e => cardOf(e)), { arrivals: drawn });
+        // someone arrives with a new message, a reply being written, or "Bring in"; a whole chat loading at once is not an arrival
+        const n = reading ? 0 : chat.messages().length;
+        reconcile(el.here, list.here.map(e => cardOf(e)), { arrivals: drawn && Math.abs(n - seen) <= 1 });
+        seen = n;
         const was = list.earlier;
         el.wasToggle.hidden = !was.length;
         if (was.length) {
@@ -289,6 +293,7 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         error = '';
         busy = false;
         drawn = false;
+        seen = 0;
         stopWatching = null;
     }
 

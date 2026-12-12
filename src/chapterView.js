@@ -47,9 +47,13 @@ const blankUi = () => ({ editing: -1, confirming: -1, open: -1 });
  * @param {object} deps.st    src/sillytavern.js (its `chat` is the open chat)
  * @param {object} deps.play  src/play.js: the chapter in play
  * @param {{ get(): string, set(look: string): void }} [deps.look]  where the chosen look of Cast Chat is kept ('rows' or 'cards'); kept here when left out
+ * @param {object[]} [deps.tools]  other parts of the app that live in the chapter's frame (Cast View is one). Each may have:
+ *   `headHtml(play, { reading })` its button for the header; `mount(frame, play, { reading, chat })` and `unmount()`;
+ *   `click(action, btn)`, `submit(action, form)`, `change(input)` and `escape()`, each answering whether it was theirs.
+ *   Their actions never start with `chapter-`.
  * @param {Window} [deps.win]
  */
-export function makeChapterView({ st, play, look = null, win = globalThis.window, log = console }) {
+export function makeChapterView({ st, play, look = null, tools = [], win = globalThis.window, log = console }) {
     let chat = st.chat;          // the messages being shown: SillyTavern's open chat, or a finished chapter's (src/readChat.js)
     let reading = null;          // what `mount` was handed for a finished chapter, while one is being read
     let chosenLook = LOOKS[0];
@@ -77,6 +81,10 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
     let sizeWatch = null;
 
     const growsByHand = !(win.CSS && win.CSS.supports && win.CSS.supports('field-sizing', 'content'));
+    /** Asks each tool in turn; true as soon as one says it was theirs. A tool that fails is not the chapter's failure. */
+    const anyTool = (what, ...args) => tools.some(t => {
+        try { return typeof t[what] === 'function' && !!t[what](...args); } catch (err) { log.error('[Dooms World Engine] a chapter view tool failed', err); return false; }
+    });
     const q = (sel) => root.querySelector(sel);
     const fromHtml = (html) => { const t = root.ownerDocument.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 
@@ -381,7 +389,8 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
     }
 
     function click(action, btn) {
-        if (!root || !action.startsWith('chapter-')) return false;
+        if (!root) return false;
+        if (!action.startsWith('chapter-')) return anyTool('click', action, btn);
         if (reading && !READING_ACTIONS.includes(action)) return true;    // nothing that changes a finished chapter
         const i = Number(btn.dataset.i);
         switch (action) {
@@ -410,7 +419,8 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
     }
 
     function submit(action, form) {
-        if (!root || !action.startsWith('chapter-')) return false;
+        if (!root) return false;
+        if (!action.startsWith('chapter-')) return anyTool('submit', action, form);
         if (reading) return true;
         if (action === 'chapter-send') send();
         else if (action === 'chapter-edit-save') {
@@ -423,7 +433,9 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
 
     /** A choice in the options changed. */
     function change(input) {
-        if (!root || !input.checked) return false;
+        if (!root) return false;
+        if (anyTool('change', input)) return true;
+        if (!input.checked) return false;
         if (input.dataset.action === 'chapter-look') {
             const chosen = normalizeLook(input.value);
             looks.set(chosen);
@@ -445,6 +457,7 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
     /** Escape here undoes the nearest thing: an edit, a question, the options, a reply being written. False: nothing to undo. */
     function escape() {
         if (!root) return false;
+        if (anyTool('escape')) return true;
         if (ui.editing >= 0 || ui.confirming >= 0 || ui.open >= 0) { ui = blankUi(); redraw(); return true; }
         if (!el.options.hidden) { el.options.hidden = true; el.menu.setAttribute('aria-expanded', 'false'); return true; }
         if (chat.busy()) { chat.stop(); wake(); return true; }
@@ -469,6 +482,7 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
         if (stopWatching) stopWatching();
         if (sizeWatch) sizeWatch.disconnect();
         if (win.visualViewport) { win.visualViewport.removeEventListener('resize', fit); win.visualViewport.removeEventListener('scroll', fit); }
+        anyTool('unmount');    // each answers nothing, so every tool is asked
         root.querySelector('.dwe-chapter')?.remove();
         root.classList.remove('dwe-root-chapter');
         root.style.removeProperty('--dwe-keyboard');
@@ -500,7 +514,8 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
         castFrom(current);
         ui = blankUi();
         root.classList.add('dwe-root-chapter');
-        root.innerHTML = chapterFrame(now, { draft: drafts.get(now.chapter.id) || '', look: normalizeLook(looks.get()), reading: !!reading });
+        const heads = tools.map(t => { try { return typeof t.headHtml === 'function' ? t.headHtml(now, { reading: !!reading }) : ''; } catch (err) { log.error('[Dooms World Engine] a chapter view tool failed', err); return ''; } }).join('');
+        root.innerHTML = chapterFrame(now, { draft: drafts.get(now.chapter.id) || '', look: normalizeLook(looks.get()), reading: !!reading, tools: heads });
         el = {
             frame: q('.dwe-chapter'), scroll: q('.dwe-ch-scroll'), list: q('.dwe-ch-list'), messages: q('.dwe-ch-messages'), earlier: q('.dwe-ch-earlier'), none: q('.dwe-ch-none'),
             sending: q('.dwe-ch-sending'), waiting: q('.dwe-ch-waiting'), latest: q('.dwe-ch-latest'), error: q('.dwe-ch-error'),
@@ -528,6 +543,7 @@ export function makeChapterView({ st, play, look = null, win = globalThis.window
         if (win.ResizeObserver) { sizeWatch = new win.ResizeObserver(follow); sizeWatch.observe(el.scroll); }
         if (win.visualViewport) { win.visualViewport.addEventListener('resize', fit); win.visualViewport.addEventListener('scroll', fit); fit(); }
         if (chat.busy()) wake();
+        anyTool('mount', el.frame, now, { reading: !!reading, chat });    // each answers nothing, so every tool is asked
         return true;
     }
 

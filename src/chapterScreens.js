@@ -222,8 +222,9 @@ export const readProgress = (shown, total) => `Showing the first ${shown} of ${t
  * @param {string} [opt.draft]  what was in the message box last time
  * @param {string} [opt.look]   'rows' or 'cards'
  * @param {boolean} [opt.reading]  a finished chapter, only read: a "Finished" tag by its title, and a note where the message box would be
+ * @param {string} [opt.tools]     the header buttons of the chapter view's tools (src/chapterView.js), put before the ⋯ button
  */
-export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = false } = {}) {
+export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = false, tools = '' } = {}) {
     const { world, campaign, story, chapter, players } = play;
     const number = story.chapters.findIndex(c => c.id === chapter.id) + 1;
     const title = chapter.title || `Chapter ${number || 1}`;
@@ -249,7 +250,7 @@ export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = fals
                 <h1 class="dwe-ch-title">${esc(title)}${reading ? `<span class="dwe-ch-finished">${LOCK}Finished</span>` : ''}</h1>
                 <nav class="dwe-ch-where" aria-label="Where you are">${TOP}${crumb(displayName(world, 'Untitled world'), { level: 'world', worldId: world.id })}${sep}${crumb(displayName(campaign, 'Untitled campaign'), { level: 'campaign', worldId: world.id, campaignId: campaign.id })}${sep}${crumb(displayName(story, 'Untitled story'), storyRoute)}</nav>
             </div>
-            <button type="button" class="dwe-ch-menu" data-action="chapter-options" aria-expanded="false" aria-label="Chapter options" title="Chapter options">⋯</button>
+            ${tools}<button type="button" class="dwe-ch-menu" data-action="chapter-options" aria-expanded="false" aria-label="Chapter options" title="Chapter options">⋯</button>
             <button type="button" class="dwe-close" data-action="close" title="Back to SillyTavern" aria-label="Back to SillyTavern">✕</button>
         </header>
         <div class="dwe-ch-options" hidden>${optionsHtml(play.marking, look, reading)}</div>
