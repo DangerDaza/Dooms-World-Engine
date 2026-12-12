@@ -30,8 +30,9 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | 14 | 12 Dec 2026 | The D button leads to Worlds from any screen, and every button was checked to land where it says. | [[Getting around]], [[D button]] |
 | 15 | 12 Dec 2026 | A Personality tab on every character, told to the narrator while they are in the scene. One list of who is in the scene. | [[Personality tab]], [[Who is in the scene]] |
 | 16 | 12 Dec 2026 | Groundwork for the parts that play inside a chapter (items, quests, dice, Cast View). No change for a player yet. | [[Parts inside a chapter]] |
+| 18 | 12 Dec 2026 | This vault: a page for every part of DWE, and the check in the tests that keeps it current. | [[Keeping this vault current]], [[How to use this vault]] |
 
-Number 15 was opened before number 16 and merged a few minutes after it.
+Number 15 was opened before number 16 and merged a few minutes after it. Number 17 is not on main yet. See [[Coming next]].
 
 ## Before the pull requests
 
@@ -58,7 +59,7 @@ Since then the work has been named by what it does, not by a step number.
 
 ## Rules to keep
 
-- Every merged pull request gets a line here, in the same pull request that adds its page. See [[Keeping this vault current]].
+- Every merged pull request gets a line here, in the same pull request that adds its page. A pull request's number is only known once it is opened: open it, add the line with its number, push, then merge. See [[Keeping this vault current]].
 - The line says what a player or a builder gained, in plain words.
 
 ## Related
