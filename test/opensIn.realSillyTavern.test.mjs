@@ -1,10 +1,11 @@
 /**
- * Chats opening straight in Cast Chat, inside a real SillyTavern with a
- * stand-in model and its "Auto-load Last Chat" switched on: a chapter
- * SillyTavern opens by itself (as the last chat when the page loads, and
- * picked on its own screen), then, with "Every chat in Cast Chat" chosen,
- * SillyTavern's own Seraphina chat and a group chat, shown as they are,
- * written in, and left ordinary chats on disk.
+ * Every chat in Cast Chat, inside a real SillyTavern with a stand-in model:
+ * Cast Chat stands under SillyTavern's own top bar with only its chat area
+ * hidden, so its drawers still open over it; the last chat used comes back
+ * by itself when the page loads, with SillyTavern's "Auto-load Last Chat"
+ * off (as it starts out) and with it on; SillyTavern's own Seraphina chat
+ * and a group chat are shown as they are, written in, and left ordinary
+ * chats on disk; and SillyTavern's own screen is there when asked for.
  * Skipped unless a SillyTavern is at hand: set DWE_ST_DIR
  * (test/support/realSt.mjs says how to get one).
  */
@@ -28,6 +29,14 @@ const until = async (check, what, ms = 30000) => {
 };
 const idle = (page) => page.waitForFunction(() => document.body.dataset.generating !== 'true', null, { timeout: 60000 });
 const appUp = (page) => page.evaluate(() => document.body.classList.contains('dwe-open') && !!document.getElementById('dwe-root')?.isConnected);
+/** Where things stand on the page: Cast Chat under SillyTavern's bar, and SillyTavern's chat area behind it. */
+const layout = (page) => page.evaluate(() => {
+    const box = (sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom), width: Math.round(r.width), height: Math.round(r.height) }; };
+    const sheld = document.getElementById('sheld');
+    return { under: document.body.classList.contains('dwe-under'), bar: box('#top-bar'), chapter: box('.dwe-chapter'), sheld: box('#sheld'), sheldInert: !!sheld?.inert, wide: innerWidth, tall: innerHeight, sideways: document.documentElement.scrollWidth - innerWidth };
+});
+const OWN = 'Show SillyTavern\'s own screen';
+const loaded = (page) => page.waitForFunction(() => !document.getElementById('preloader'), null, { timeout: 60000 });
 const names = (page) => page.evaluate(() => [...document.querySelectorAll('.dwe-chapter .dwe-row-name')].map(n => n.textContent));
 const stState = (page) => page.evaluate(() => { const c = SillyTavern.getContext(); return { id: c.getCurrentChatId(), ref: c.chatMetadata.dwe || null, name1: c.name1, count: c.chat.length, group: c.groupId || null }; });
 const pick = async (page, label) => { await page.click(D); await page.click(`#dwe-d .dwe-d-item:has-text("${label}")`); };
@@ -78,72 +87,86 @@ const stPicks = (page, find) => page.evaluate((find) => {
     card.click();
 }, find);
 
-test('chats opening in Cast Chat, in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
+test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Chat off', { skip, timeout: 600000 }, async (t) => {
     const model = await makeMockModel({ delayMs: 10, chunk: 8 });
-    const st = await startSillyTavern({ modelUrl: model.url, settings: (s) => { s.power_user.auto_load_chat = true; } });    // SillyTavern opens the last chat again when its page loads
+    const st = await startSillyTavern({ modelUrl: model.url });    // "Auto-load Last Chat" is off, as SillyTavern starts out
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
     const errors = [];
     page.on('pageerror', e => errors.push(String(e)));
     try {
         await openSillyTavern(page, st.url);
+        assert.equal(await page.evaluate(() => SillyTavern.getContext().powerUserSettings.auto_load_chat), false);
         const user = (await stState(page)).name1;
         await startChapter(page);
 
-        await t.test('a chapter opened in the app counts as SillyTavern\'s last chat: the page loaded again brings it back, in Cast Chat', async () => {
+        await t.test('a chapter stands under SillyTavern\'s top bar: only its chat area is hidden', async () => {
+            await page.waitForSelector('.dwe-chapter .dwe-ch-box');
+            const at = await layout(page);
+            assert.equal(at.under, true);
+            assert.ok(at.bar.height > 20, 'SillyTavern\'s bar is on the screen');
+            assert.equal(at.chapter.top, at.bar.bottom, 'Cast Chat starts where the bar ends');
+            assert.deepEqual([at.chapter.left, at.chapter.right, at.chapter.bottom], [0, at.wide, at.tall], 'and has the rest of the screen');
+            assert.equal(at.sheldInert, true);
+            assert.equal(at.sheld.width, 0, 'SillyTavern\'s chat area is not drawn');
+            assert.equal(await page.locator('.dwe-ch-head .dwe-close').count(), 0, 'no ✕: there is nothing behind it to go back to');
+            assert.equal(await page.isVisible('#top-settings-holder #sys-settings-button .drawer-toggle'), true);
+        });
+
+        await t.test('SillyTavern\'s drawers open over Cast Chat and can be used; a press on Cast Chat shuts them', async () => {
+            await page.click('#sys-settings-button .drawer-toggle');
+            await page.waitForSelector('#rm_api_block.openDrawer');
+            await page.waitForTimeout(400);    // SillyTavern slides it open
+            const over = await page.evaluate(() => { const r = document.getElementById('main_api').getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return at?.id || at?.closest('[id]')?.id; });
+            assert.equal(over, 'main_api', 'the connection drawer is on top, and its boxes are the ones under the pointer');
+            await page.keyboard.press('Escape');
+            assert.equal(await page.locator('.dwe-chapter .dwe-ch-box').count(), 1, 'Escape with a drawer open is SillyTavern\'s');
+            assert.equal((await layout(page)).under, true);
+            await page.click('.dwe-ch-box');
+            await page.waitForSelector('#rm_api_block:not(.openDrawer)');
+            assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('dwe-ch-box')), true);
+
+            // the list of characters, on the right
+            await page.click('#rightNavHolder .drawer-toggle');
+            await page.waitForSelector('#right-nav-panel.openDrawer');
+            await page.waitForTimeout(400);
+            assert.equal(await page.evaluate(() => { const p = document.getElementById('right-nav-panel').getBoundingClientRect(); return !!document.elementFromPoint(p.left + p.width / 2, p.top + 120)?.closest('#right-nav-panel'); }), true);
+            await page.click('.dwe-ch-box');
+            await page.waitForSelector('#right-nav-panel:not(.openDrawer)');
+        });
+
+        await t.test('a side panel pinned open keeps its room beside Cast Chat', async () => {
+            await page.click('#ai-config-button .drawer-toggle');
+            await page.waitForSelector('#left-nav-panel.openDrawer');
+            await page.evaluate(() => document.getElementById('lm_button_panel_pin').click());
+            await page.waitForSelector('#left-nav-panel.pinnedOpen.openDrawer');
+            await page.waitForTimeout(400);
+            const beside = await page.evaluate(() => { const p = document.getElementById('left-nav-panel').getBoundingClientRect(); const c = document.querySelector('.dwe-chapter').getBoundingClientRect(); return { panel: Math.round(p.right), chapter: Math.round(c.left), right: Math.round(c.right) }; });
+            assert.ok(beside.panel > 100 && beside.chapter >= beside.panel, `Cast Chat starts at ${beside.chapter}, the panel ends at ${beside.panel}`);
+            assert.equal(beside.right, 1100);
+            await page.click('.dwe-ch-box');
+            await page.waitForTimeout(300);
+            assert.equal(await page.locator('#left-nav-panel.pinnedOpen.openDrawer').count(), 1, 'a pinned panel stays');
+            await page.evaluate(() => document.getElementById('lm_button_panel_pin').click());
+            await page.click('.dwe-ch-box');
+            await page.waitForSelector('#left-nav-panel:not(.openDrawer)');
+            assert.equal((await layout(page)).chapter.left, 0);
+        });
+
+        await t.test('the page is loaded again: the last chapter comes back by itself, in Cast Chat', async () => {
             await settingsSaved(page);
             await page.reload();
             await page.waitForSelector('#dwe-root .dwe-chapter .dwe-ch-box', { timeout: 120000 });
             assert.equal(await page.textContent('.dwe-ch-title'), 'The deal');
             assert.deepEqual(await names(page), ['Narrator', 'Mara']);
-            await page.waitForFunction(() => !document.getElementById('preloader'), null, { timeout: 60000 });
-            assert.equal((await stState(page)).name1, 'Jack');
+            await loaded(page);
+            const now = await stState(page);
+            assert.equal(now.name1, 'Jack');
+            assert.ok(now.ref, 'the chapter\'s chat is SillyTavern\'s open chat');
+            assert.equal((await layout(page)).under, true);
         });
 
-        await page.click('.dwe-ch-head .dwe-close');
-        assert.equal(await appUp(page), false);
-
-        await t.test('nothing chosen: an ordinary chat stays on SillyTavern\'s screen, a chapter comes up in Cast Chat', async () => {
-            await stPicks(page, { name: 'Seraphina' });
-            await until(async () => (await stState(page)).count >= 1 && !(await stState(page)).ref, 'Seraphina\'s chat');
-            await page.waitForTimeout(500);
-            assert.equal(await appUp(page), false, 'an ordinary chat is left alone');
-            assert.equal((await stState(page)).name1, user);
-
-            await stPicks(page, { avatar: 'dooms-world-engine-stage.png' });
-            await page.waitForSelector('#dwe-root .dwe-chapter .dwe-ch-box', { timeout: 30000 });
-            assert.equal(await page.textContent('.dwe-ch-title'), 'The deal');
-            assert.deepEqual(await names(page), ['Narrator', 'Mara']);
-            assert.equal((await stState(page)).name1, 'Jack');
-        });
-
-        await t.test('✕ shows the chapter on SillyTavern\'s own screen, and a chat read again doesn\'t bring Cast Chat back', async () => {
-            await page.click('.dwe-ch-head .dwe-close');
-            assert.equal(await appUp(page), false);
-            assert.equal(await page.locator('#chat .mes').count(), 1);
-            await page.evaluate(() => SillyTavern.getContext().reloadCurrentChat());
-            await page.waitForTimeout(800);
-            assert.equal(await appUp(page), false);
-        });
-
-        await t.test('the page is loaded again after the chapter was picked on SillyTavern\'s side: it comes up in Cast Chat by itself', async () => {
-            await settingsSaved(page);
-            await page.reload();
-            await page.waitForSelector('#dwe-root .dwe-chapter .dwe-ch-box', { timeout: 120000 });
-            assert.equal(await page.textContent('.dwe-ch-title'), 'The deal');
-            assert.deepEqual(await names(page), ['Narrator', 'Mara']);
-            await page.waitForFunction(() => !document.getElementById('preloader'), null, { timeout: 60000 });
-            assert.equal(await page.evaluate(() => { const box = document.querySelector('.dwe-ch-scroll'); return box.scrollHeight - box.scrollTop - box.clientHeight <= 8; }), true);
-        });
-
-        await t.test('"Every chat in Cast Chat": Seraphina\'s chat comes up as it is', async () => {
-            await pick(page, 'Settings');
-            await page.waitForSelector('input[name=opensIn]');
-            await page.click('label:has-text("Every chat in Cast Chat")');
-            await page.waitForSelector('input[name=opensIn][value=all]:checked');
-            await page.click(`${R}.dwe-head .dwe-close`);
-            assert.equal(await appUp(page), false);
-
+        await t.test('a character picked in SillyTavern\'s own list: the chat takes the chapter\'s place in Cast Chat, as it is', async () => {
             await stPicks(page, { name: 'Seraphina' });
             await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box', { timeout: 30000 });
             assert.equal(await page.textContent('.dwe-ch-title'), 'Seraphina');
@@ -153,6 +176,7 @@ test('chats opening in Cast Chat, in a real SillyTavern', { skip, timeout: 60000
             const now = await stState(page);
             assert.equal(now.ref, null);
             assert.equal(now.name1, user, 'the user\'s own name, not a player character\'s');
+            assert.equal((await layout(page)).under, true);
         });
 
         await t.test('it is written in from Cast Chat, with nothing of ours sent to the model, and stays an ordinary chat on disk', async () => {
@@ -189,30 +213,67 @@ test('chats opening in Cast Chat, in a real SillyTavern', { skip, timeout: 60000
             assert.equal(file[file.length - 1].mes, 'The trees are silent.');
         });
 
-        await t.test('✕ shows the same chat on SillyTavern\'s own screen; the D button brings Cast Chat back', async () => {
+        await t.test('"Show SillyTavern\'s own screen" in the D button\'s menu: its screen stays up, whatever chat is opened, until Cast Chat is asked for', async () => {
             const count = (await stState(page)).count;
-            await page.click('.dwe-ch-head .dwe-close');
+            await pick(page, OWN);
             assert.equal(await appUp(page), false);
+            const at = await layout(page);
+            assert.equal(at.sheldInert, false);
+            assert.ok(at.sheld.width > 300, 'SillyTavern\'s chat area is back');
             assert.equal(await page.locator('#chat .mes').count(), count);
             await page.evaluate(() => SillyTavern.getContext().reloadCurrentChat());
             await page.waitForTimeout(800);
             assert.equal(await appUp(page), false, 'read again by SillyTavern: still its own screen');
+
+            await stPicks(page, { avatar: 'dooms-world-engine-stage.png' });    // another chat: the chapter
+            await until(async () => !!(await stState(page)).ref, 'the chapter\'s chat');
+            await page.waitForTimeout(800);
+            assert.equal(await appUp(page), false, 'another chat opened: still its own screen');
+            assert.equal(await page.locator('#chat .mes').count(), 1);
+
             await pick(page, 'Show this chat in Cast Chat');
-            await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box');
+            await page.waitForSelector('#dwe-root .dwe-chapter:not(.dwe-ch-ordinary) .dwe-ch-box');
+            assert.equal(await page.textContent('.dwe-ch-title'), 'The deal');
+            assert.equal((await stState(page)).name1, 'Jack');
+
+            // and from then on chats come up in Cast Chat again
+            await stPicks(page, { name: 'Seraphina' });
+            await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box', { timeout: 30000 });
             assert.equal(await page.locator('.dwe-chapter .dwe-msg').count(), count);
         });
 
+        await t.test('another screen of ours covers everything, and its ✕ and Escape lead back to the chat', async () => {
+            await pick(page, 'Worlds');
+            await page.waitForSelector(`${R}.dwe-slide-here`);
+            const at = await layout(page);
+            assert.equal(at.under, false);
+            assert.equal(at.bar.width, 0, 'SillyTavern\'s bar is behind it');
+            await page.click(`${R}.dwe-head .dwe-close`);
+            await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box');
+            assert.equal((await layout(page)).under, true);
+            await pick(page, 'Settings');
+            await page.waitForSelector(`${R}[data-action="own-screen"]`);
+            assert.equal(await page.locator('input[name=opensIn]').count(), 0, 'no choice of how chats open any more');
+            await page.keyboard.press('Escape');
+            await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box');
+        });
+
         await t.test('the page is loaded again: the last chat, an ordinary one this time, comes up in Cast Chat by itself', async () => {
+            const before = await stState(page);
             await settingsSaved(page);
             await page.reload();
             await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box', { timeout: 120000 });
             assert.equal(await page.textContent('.dwe-ch-title'), 'Seraphina');
-            await page.waitForFunction(() => !document.getElementById('preloader'), null, { timeout: 60000 });
+            await loaded(page);
+            const now = await stState(page);
+            assert.equal(now.id, before.id, 'the same chat as before');
+            assert.equal(now.count, before.count);
+            assert.equal(now.name1, user);
         });
 
+        let groupId = '';
         await t.test('a group chat comes up too, each member\'s text under their own name', async () => {
-            await page.click('.dwe-ch-head .dwe-close');
-            const made = await page.evaluate(async () => {
+            groupId = await page.evaluate(async () => {
                 const c = SillyTavern.getContext();
                 const seraphina = c.characters.find(x => x.name === 'Seraphina');
                 const res = await fetch('/api/groups/create', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({ name: 'The camp', members: [seraphina.avatar], avatar_url: '', allow_self_responses: false, activation_strategy: 0, generation_mode: 0, disabled_members: [], chat_metadata: {}, fav: false, chat_id: 'The camp - first night', chats: ['The camp - first night'] }) });
@@ -223,9 +284,8 @@ test('chats opening in Cast Chat, in a real SillyTavern', { skip, timeout: 60000
                 await groups.openGroupById(group.id);
                 return group.id;
             });
-            await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box', { timeout: 30000 });
-            assert.equal(await page.textContent('.dwe-ch-title'), 'The camp');
-            assert.equal((await stState(page)).group, made);
+            await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-title:has-text("The camp")', { timeout: 30000 });
+            assert.equal((await stState(page)).group, groupId);
 
             const asked = model.state.requests.length;
             const count = (await stState(page)).count;
@@ -238,6 +298,102 @@ test('chats opening in Cast Chat, in a real SillyTavern', { skip, timeout: 60000
             assert.equal((await stState(page)).count, count + 2);
             const last = await page.evaluate(() => [...document.querySelectorAll('.dwe-ch-messages > .dwe-msg:last-child .dwe-row-name')].map(n => n.textContent));
             assert.deepEqual(last, ['Seraphina']);
+        });
+
+        await t.test('the page is loaded again: the group chat comes back by itself', async () => {
+            await page.waitForTimeout(1500);    // SillyTavern saves the chat after a reply
+            await settingsSaved(page);
+            await page.reload();
+            await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-title:has-text("The camp")', { timeout: 120000 });
+            await loaded(page);
+            assert.equal((await stState(page)).group, groupId);
+            await page.waitForSelector('.dwe-chapter .dwe-row:has-text("pokes at the embers")');
+        });
+
+        await t.test('on a phone: Cast Chat fits under the bar, a drawer covers it, and the D button\'s menu is in reach', async () => {
+            await stPicks(page, { avatar: 'dooms-world-engine-stage.png' });
+            await page.waitForSelector('#dwe-root .dwe-chapter:not(.dwe-ch-ordinary) .dwe-ch-box', { timeout: 30000 });
+            await settingsSaved(page);
+            const phone = await browser.newPage({ viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true });
+            phone.on('pageerror', e => errors.push(`phone: ${e}`));
+            try {
+                await phone.goto(st.url);
+                await phone.waitForSelector('#dwe-root .dwe-chapter .dwe-ch-box', { timeout: 120000 });
+                await loaded(phone);
+                assert.equal(await phone.textContent('.dwe-ch-title'), 'The deal', 'the last chat follows to another device');
+                const at = await layout(phone);
+                assert.equal(at.under, true);
+                assert.deepEqual([at.bar.left, at.bar.width], [0, 390], 'SillyTavern\'s bar runs the width of a phone');
+                assert.equal(at.chapter.top, at.bar.bottom);
+                assert.deepEqual([at.chapter.left, at.chapter.right, at.chapter.bottom], [0, 390, 760]);
+                assert.equal(at.sideways, 0, 'nothing scrolls sideways');
+                const box = await phone.evaluate(() => { const r = document.querySelector('.dwe-ch-box').getBoundingClientRect(); return r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; });
+                assert.equal(box, true, 'the message box is on the screen');
+
+                await phone.tap('#sys-settings-button .drawer-toggle');
+                await phone.waitForSelector('#rm_api_block.openDrawer');
+                await phone.waitForTimeout(400);
+                assert.equal(await phone.evaluate(() => !!document.elementFromPoint(195, 300)?.closest('#rm_api_block')), true, 'the drawer covers Cast Chat');
+                await phone.tap('#sys-settings-button .drawer-toggle');
+                await phone.waitForSelector('#rm_api_block:not(.openDrawer)');
+
+                await phone.tap(D);
+                await phone.waitForSelector(`#dwe-d .dwe-d-item:has-text("${OWN}")`);
+                const menu = await phone.evaluate(() => [...document.querySelectorAll('#dwe-d .dwe-d-item')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }));
+                assert.equal(menu, true, 'every line of the menu is on the screen');
+                await phone.tap(`#dwe-d .dwe-d-item:has-text("${OWN}")`);
+                await until(async () => !(await appUp(phone)), 'SillyTavern\'s own screen');
+                assert.equal(await phone.locator('#chat .mes').count(), 1);
+            } finally {
+                await phone.close();
+            }
+        });
+
+        assert.deepEqual(errors, []);
+    } finally {
+        await browser.close();
+        await st.stop();
+        await model.close?.();
+    }
+});
+
+test('with SillyTavern\'s own Auto-load Last Chat on, it opens the last chat and Cast Chat comes up over it', { skip, timeout: 600000 }, async (t) => {
+    const model = await makeMockModel({ delayMs: 10, chunk: 8 });
+    const st = await startSillyTavern({ modelUrl: model.url, settings: (s) => { s.power_user.auto_load_chat = true; } });
+    const browser = await chromium.launch();
+    const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
+    const errors = [];
+    page.on('pageerror', e => errors.push(String(e)));
+    try {
+        await openSillyTavern(page, st.url);
+        const user = (await stState(page)).name1;
+        await startChapter(page);
+
+        await t.test('a chapter opened in the app counts as SillyTavern\'s last chat: the page loaded again brings it back, in Cast Chat', async () => {
+            await settingsSaved(page);
+            await page.reload();
+            await page.waitForSelector('#dwe-root .dwe-chapter .dwe-ch-box', { timeout: 120000 });
+            assert.equal(await page.textContent('.dwe-ch-title'), 'The deal');
+            assert.deepEqual(await names(page), ['Narrator', 'Mara']);
+            await loaded(page);
+            assert.equal((await stState(page)).name1, 'Jack');
+            assert.equal(await page.evaluate(() => { const box = document.querySelector('.dwe-ch-scroll'); return box.scrollHeight - box.scrollTop - box.clientHeight <= 8; }), true);
+        });
+
+        await t.test('an ordinary chat picked in SillyTavern\'s list, and the page loaded again: it comes up in Cast Chat by itself', async () => {
+            await stPicks(page, { name: 'Seraphina' });
+            await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box', { timeout: 30000 });
+            const before = await stState(page);
+            await settingsSaved(page);
+            await page.reload();
+            await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box', { timeout: 120000 });
+            assert.equal(await page.textContent('.dwe-ch-title'), 'Seraphina');
+            await loaded(page);
+            await page.waitForTimeout(800);    // nothing is opened a second time behind it
+            const now = await stState(page);
+            assert.equal(now.id, before.id);
+            assert.equal(now.name1, user);
+            assert.equal(await page.locator('#dwe-root .dwe-chapter.dwe-ch-ordinary').count(), 1);
         });
 
         assert.deepEqual(errors, []);

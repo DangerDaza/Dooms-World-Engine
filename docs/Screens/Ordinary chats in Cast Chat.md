@@ -3,6 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 20
+changed: PR 35
 updated: 2026-12-12
 ---
 # Ordinary chats in Cast Chat
@@ -15,16 +16,17 @@ An ordinary SillyTavern chat, one that is not a chapter, shown in [[Cast Chat]] 
 
 Any SillyTavern chat with a character or a group can be shown in Cast Chat and written in from there: send, stop, regenerate, swipe, continue, edit and delete all work as they do in a chapter.
 
-**Two ways in:**
+**How it comes up:**
 
-- The [[D button]]'s **Show this chat in Cast Chat**, whatever the setting.
-- By itself, when [[How chats open]] is set to **Every chat in Cast Chat**.
+- By itself, whenever SillyTavern opens the chat. Every chat opens in Cast Chat now. See [[How chats open]].
+- By the [[D button]]'s **Show this chat in Cast Chat**, after SillyTavern's own screen was asked for.
 
 **What the screen shows:**
 
 - The title is the character's or the group's name. Under it: **SillyTavern chat** and the chat's file name.
 - **‹** leads to the [[Worlds screen]]. There is no story to go back to.
-- **✕** shows the same chat on SillyTavern's own screen.
+- There is no ✕. SillyTavern's own screen is the last line of the [[D button]]'s menu, **Show SillyTavern's own screen**.
+- SillyTavern's top bar stays above it, as it does above a chapter.
 - **⋯** has the two looks, rows or cards, and **Make this chat a chapter**. See [[Make this chat a chapter]].
 
 **Who says what:**
@@ -38,6 +40,8 @@ Any SillyTavern chat with a character or a group can be shown in Cast Chat and w
 
 Dazia asked for "every chat" as one of the choices for how chats open (12 Dec 2026), and for the behaviour of a chat outside DWE to be decided and said plainly. This is that decision: an ordinary chat **can** show Cast Chat, so "every chat" means every chat.
 
+Later the same day Dazia asked for SillyTavern's chat to be hidden entirely ("If we are taking full control of messaging then we should just hide ST's chat entirely right?"). So this is no longer one choice among three: it is how every chat that is not a chapter is shown.
+
 It also gives a chat from before DWE a way to be read in DWE's look without making it a chapter first.
 
 ## How it works
@@ -46,6 +50,7 @@ It also gives a chat from before DWE a way to be read in DWE's look without maki
 - **It stays an ordinary chat.** Nothing of DWE's is added to what is sent to the model. Your name in SillyTavern is not swapped for a player's. Nothing is written into the chat's header. No world's file is touched. The parts that play inside a chapter (see [[Parts inside a chapter]]) take no part in it.
 - Making it a chapter is the way to get those things.
 - If SillyTavern opens another ordinary chat while one is up, that one takes its place. If it opens a chapter, the chapter is shown. If the chat is closed, DWE closes too, since SillyTavern's own screen is where the next chat is picked.
+- It is remembered as the last chat used, by its character or its group, and opened again when the page loads. See [[How chats open]].
 
 ## Rules to keep
 

@@ -333,8 +333,8 @@ test('quests: on a phone the drawer takes the whole screen, and nothing scrolls 
 
         await page.click('.dwe-quest-button');
         await page.waitForSelector('.dwe-quest-drawer');
-        const up = await page.evaluate(() => { const p = document.querySelector('.dwe-ch-drawer').getBoundingClientRect(); return [p.left, p.top, p.width, p.height]; });
-        assert.deepEqual(up, [0, 0, 390, 760], 'the whole screen');
+        const up = await page.evaluate(() => { const p = document.querySelector('.dwe-ch-drawer').getBoundingClientRect(); const bar = document.getElementById('top-bar').getBoundingClientRect(); return [p.left, p.top - bar.bottom, p.width, p.bottom]; });
+        assert.deepEqual(up, [0, 0, 390, 760], 'the whole screen under SillyTavern\'s top bar');
         assert.equal(await sideways(page), 0);
         const tools = await page.evaluate(() => [...document.querySelectorAll('.dwe-quest-drawer .dwe-quest-tools .dwe-btn')].every(b => { const r = b.getBoundingClientRect(); return r.right <= innerWidth && r.height >= 32; }));
         assert.equal(tools, true, 'every button is on the screen and big enough for a thumb');

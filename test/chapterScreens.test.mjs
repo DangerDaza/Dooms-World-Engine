@@ -121,5 +121,5 @@ test('the frame: where you are, the options, the message list and the message bo
     assert.match(html, /<form class="dwe-ch-compose" data-action="chapter-send">/);
     assert.match(html, /data-action="chapter-stop" hidden>Stop</);
     assert.match(html, /class="dwe-ch-options" hidden>/);
-    assert.match(html, /data-action="close"/);
+    assert.ok(!html.includes('data-action="close"'), 'Cast Chat stands where SillyTavern\'s chat was: it has no ✕ of its own');
 });

@@ -8,14 +8,14 @@
  * @param {object|null} [deps.setup]  src/setupHelp.js: where the setup file is, and its command
  * @param {object|null} [deps.accent] src/accent.js: the accent colour and its choices
  * @param {object|null} [deps.dButton]  src/dButton.js: the D button, to switch it on and off and move it across
- * @param {object|null} [deps.opensIn]  src/opensIn.js: whether chats open on SillyTavern's own screen or in Cast Chat
+ * @param {(() => void)|null} [deps.ownScreen]  puts the app away for SillyTavern's own chat screen, and keeps that screen up (src/opensIn.js `hold`)
  * @param {object|null} [deps.personality]  src/personality.js: whether personalities are sent, and how many quotes
  * @param {{ view(): { on: boolean, fields: object }, setOn(on: boolean): void }|null} [deps.tracker]  the scene tracker (src/castKeeper.js): whether the narrator keeps it
  * @param {object|null} [deps.items]  src/itemsPlay.js: whether items are tracked, and how
  * @param {object|null} [deps.dice]  src/dicePlay.js: the dice's rules, and what the Dice section's buttons change
  * @param {object|null} [deps.limits]  src/promptLimits.js: how much of the context each kind of added text may take
  */
-export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, opensIn = null, personality = null, tracker = null, items = null, dice = null, limits = null }) {
+export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, ownScreen = null, personality = null, tracker = null, items = null, dice = null, limits = null }) {
     let checking = false;
 
     async function check(draw) {
@@ -26,7 +26,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
     }
 
     return {
-        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(opensIn ? { opensIn: opensIn.view() } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}), ...(limits ? { limits: limits.view() } : {}) }),
+        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(ownScreen ? { ownScreen: true } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}), ...(limits ? { limits: limits.view() } : {}) }),
 
         /** Called when the Settings screen is opened: what it shows may be stale. */
         entered(draw) {
@@ -43,7 +43,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
         click(action, draw, btn = null) {
             if (limits && limits.click(action, btn)) { draw(); return true; }
             if (accent && action.startsWith('accent-') && accent.choose(action.slice('accent-'.length))) { draw(); return true; }
-            if (opensIn && action.startsWith('opens-in-') && opensIn.choose(action.slice('opens-in-'.length))) { draw(); return true; }
+            if (ownScreen && action === 'own-screen') { ownScreen(); return true; }
             if (action === 'd-toggle' && dButton) { dButton.setShown(!dButton.view().on); draw(); return true; }
             if (action === 'd-side' && dButton) { dButton.setSide(dButton.view().side === 'left' ? 'right' : 'left'); draw(); return true; }
             if (personality && action === 'personality-toggle') { personality.setOn(!personality.view().on); draw(); return true; }

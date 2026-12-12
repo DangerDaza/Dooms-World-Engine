@@ -26,6 +26,7 @@ import { makeAccent } from './src/accent.js';
 import { makeDButton } from './src/dButton.js';
 import { adoptable } from './src/adoptChat.js';
 import { makeOpensIn } from './src/opensIn.js';
+import { locateChapter } from './src/model.js';
 import { castable } from './src/plainChat.js';
 import { makePersonalitySending } from './src/personality.js';
 import { makeMemoryStore } from './src/memoryStore.js';
@@ -289,24 +290,43 @@ jQuery(() => {
     }
     const openChat = { now: () => st.chatNow(), ref: () => st.currentRef(), busy: () => st.chat.busy() };
     const accent = makeAccent({ prefs: settingsPart('accent'), wear: (id) => { document.documentElement.dataset.dweAccent = id; } });
+    // Chats open in Cast Chat (src/opensIn.js): the one SillyTavern has open comes up by itself, the last one used is opened at the start.
+    const opensIn = makeOpensIn({
+        prefs: settingsPart('lastChat'),
+        host: {
+            isOpen: () => shell.isOpen(),
+            show: () => app.showOpenChat(),
+            chatKey: () => openChat.now().key,
+            loadsItself: () => st.autoLoads(),
+            async reopen(last) {
+                if (last.kind === 'card') return st.openCard(last.card);
+                if (last.kind === 'group') return st.openGroup(last.group);
+                const world = await store.load(last.ref.worldId);
+                const where = world ? locateChapter(world, last.ref.chapterId) : null;
+                if (!where || where.chapter.status !== 'open' || !where.chapter.chat) return false;    // finished since, or gone: it is not opened to be written in
+                await play.enter(world, last.ref.chapterId);
+                return true;
+            },
+        },
+    });
+    shell.onShow(() => opensIn.release());    // Dooms World Engine was put up again: SillyTavern's own screen is no longer asked for
+    /** Puts the app away for SillyTavern's own screen, and keeps that screen up until the app is opened again. */
+    const ownScreen = () => { opensIn.hold(); shell.hide(); };
+    const showable = () => !!play.current() || !!castable(openChat.now(), openChat.ref());    // a chat is open that Cast Chat can show
     const dButton = makeDButton({
         doc: document, win: window, prefs: settingsPart('dButton'), place: dPlaceHome(),
-        host: { isOpen: () => shell.isOpen(), route: () => app.state().route, open: () => app.open(), go: (to) => app.go(to), close: () => shell.hide(), chat: () => !!adoptable(openChat.now(), openChat.ref()), cast: () => !!castable(openChat.now(), openChat.ref()), chapter: () => !!play.current() },
-    });
-    const opensIn = makeOpensIn({
-        prefs: settingsPart('opensIn'),
-        host: { isOpen: () => shell.isOpen(), show: (what) => app.showOpenChat({ ordinary: what === 'chat' }) },
+        host: { isOpen: () => shell.isOpen(), route: () => app.state().route, open: () => app.open(), go: (to) => app.go(to), own: ownScreen, chat: () => !!adoptable(openChat.now(), openChat.ref()), cast: showable, chapter: () => !!play.current() },
     });
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality, items, dice, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories,
-        worldFiles: { disk, st, page: fileSaver() },
+        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories,
+        worldFiles: { disk, st, page: fileSaver() }, ownScreen,
     });
-    // After the app's own listener: a chat SillyTavern has just opened may come up straight in Cast Chat (src/opensIn.js).
+    // After the app's own listener: the chat SillyTavern has just opened comes up in Cast Chat, and is remembered as the last one used.
     play.onChange((current, ref) => {
         const chat = openChat.now();
-        opensIn.opened({ key: chat.key, chapter: current ? ref : null, ordinary: !!castable(chat, ref) });
+        opensIn.opened({ key: chat.key, chapter: current ? ref : null, ordinary: !!castable(chat, ref), card: chat.card, group: chat.groupId });
     });
     const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });
     const loreSpace = makeLoreSpace({ feed: loreFeed, lorebooks, limits, context: () => st.promptRoom(), count: (text) => prompts.count(text), report: (result) => prompts.lore(result) });
@@ -326,5 +346,6 @@ jQuery(() => {
     st.onGeneration('stopped', () => castKeeper.ended());
     st.onGeneration('ended', () => { memory.afterReply(); });    // not waited for: a memory pass must never hold a reply up
     play.sync();
+    st.onReady(() => opensIn.start());    // SillyTavern has read its characters: the last chat used is opened, and comes up in Cast Chat
     console.log('[Dooms World Engine] ready');
 });

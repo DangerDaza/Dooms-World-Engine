@@ -132,7 +132,7 @@ test('chapter tools: their buttons sit before ⋯ in the order given, and each i
     const { page } = t;
     try {
         assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.dwe-ch-head > button')].map(b => b.dataset.action)),
-            ['go', 'items-open', 'quests-open', 'chapter-options', 'close']);
+            ['go', 'items-open', 'quests-open', 'chapter-options']);
         assert.deepEqual(await calls(page), [['items', 'mount', true, 'The deal', false, 1], ['quests', 'mount', true, 'The deal', false, 1]], 'a tool that fails does not stop the ones after it');
         assert.equal((await drawerState(page)).open, false, 'the drawer starts shut');
         assert.equal(await page.isVisible('.dwe-ch-drawer'), false);
@@ -285,7 +285,7 @@ test('chapter tools take no part in an ordinary SillyTavern chat shown in Cast C
         });
         assert.equal(await page.evaluate(() => window.plainUp), true);
         assert.deepEqual(await calls(page), [['items', 'unmount'], ['quests', 'unmount']], 'the chapter\'s tools were told it left, and none was told of the chat');
-        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.dwe-ch-head > button')].map(b => b.dataset.action)), ['go', 'chapter-options', 'close']);
+        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.dwe-ch-head > button')].map(b => b.dataset.action)), ['go', 'chapter-options']);
 
         await page.fill('.dwe-ch-box', 'I look around.');
         await page.click('.dwe-ch-send');
@@ -296,7 +296,7 @@ test('chapter tools take no part in an ordinary SillyTavern chat shown in Cast C
 
         // the chapter again: its tools are back
         assert.equal(await page.evaluate(() => mountView()), true);
-        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.dwe-ch-head > button')].map(b => b.dataset.action)), ['go', 'items-open', 'quests-open', 'chapter-options', 'close']);
+        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.dwe-ch-head > button')].map(b => b.dataset.action)), ['go', 'items-open', 'quests-open', 'chapter-options']);
         assert.deepEqual(t.errors, []);
     } finally { await t.close(); }
 });

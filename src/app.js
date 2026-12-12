@@ -43,8 +43,9 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {object} [deps.prompts]     what was added to the last prompt (src/promptPipe.js), for the prompt viewer
  * @param {(text: string) => Promise<void>} [deps.copy]  puts text on the clipboard, where the page can
  * @param {object} [deps.worldFiles]  what a world's export and import need: { disk, st, page } (src/worldFileActions.js)
+ * @param {() => void} [deps.ownScreen]  puts the app away for SillyTavern's own screen, and keeps that screen up (src/opensIn.js `hold`)
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, quests = null, prompts = null, copy = null, worldFiles = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, quests = null, prompts = null, copy = null, worldFiles = null, ownScreen = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -61,7 +62,11 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
 
     const storyOf = (r) => ({ level: 'story', worldId: r.worldId, campaignId: r.campaignId, storyId: r.storyId });
 
+    /** Cast Chat stands where SillyTavern's chat was, under its top bar; every other screen of ours covers SillyTavern whole (src/shell.js). */
+    const inCastChat = () => route.level === 'chapter' || route.level === CHAT_LEVEL;
+
     function draw() {
+        if (shell.cover) shell.cover(inCastChat() ? 'chat' : 'all');
         const el = root();
         if (!el) return;
         if (route.level === 'chapter') {
@@ -97,7 +102,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
 
     async function go(next) {
         if (next.level === 'chapter') { await showChapter(next); return; }
-        if (next.level === CHAT_LEVEL) { await showChat(); return; }
+        if (next.level === CHAT_LEVEL) { if (inPlay()) await showCurrent(); else await showChat(); return; }    // the chat SillyTavern has open, whichever kind it is
         const mine = ++trip;
         if (adopt.owns(next.level) && !adopt.owns(route.level)) aside = { route, open: shell.isOpen() };
         workshop.leaving(route, next);    // the Characters list keeps its place while a character is looked at
@@ -263,9 +268,23 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (shell.isOpen() && ['world', 'campaign', 'story'].includes(route.level) && JSON.stringify(ui) === JSON.stringify(BLANK_UI) && !typing()) draw();
     }
 
-    /** "Cancel" on the chat-to-chapter screen: back to the screen it was opened from, or to SillyTavern when it was opened from there. */
+    /**
+     * "Cancel" on the chat-to-chapter screen: back to the screen it was opened from. When that was SillyTavern's
+     * own screen, which had been asked for, it is put back and kept, as it was before the visit.
+     */
     function leaveAdopt() {
-        if (aside && aside.open) go(aside.route); else shell.hide();
+        if (aside && aside.open) go(aside.route);
+        else if (ownScreen) ownScreen();
+        else shell.hide();
+    }
+
+    /**
+     * ✕ and Escape on a screen of ours: back to the chat SillyTavern has open, in Cast Chat. With none open (or
+     * one Cast Chat can't show), the app is put away: SillyTavern's own screen is where the next chat is picked.
+     */
+    function leave() {
+        if (inPlay() || chatOpen()) showCurrent();
+        else shell.hide();
     }
 
     /**
@@ -433,6 +452,9 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
 
     const enterChapter = (id) => showChapter({ ...storyOf(route), level: 'chapter', chapterId: id });
 
+    /** The chapter in play, when there is a chapter view to show it in. */
+    const inPlay = () => (play && chapter ? play.current() : null);
+
     /** The ordinary chat SillyTavern has open, as src/plainChat.js `castable` gives it, or null: no chat, or a chapter's. */
     function chatOpen() {
         if (!openChat) return null;
@@ -471,7 +493,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
      * has open is the one wanted. Answers whether one is up.
      */
     async function showCurrent({ ordinary = true } = {}) {
-        const current = play && chapter ? play.current() : null;
+        const current = inPlay();
         if (current) {
             trip += 1;    // whatever was on its way to the screen gives way to the chat SillyTavern has just opened
             if (!world || world.id !== current.world.id) world = current.world;
@@ -502,12 +524,18 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             if (route.level === CHAT_LEVEL) { chatChanged(current); return; }
             if (route.level !== 'chapter' || reading) return;    // a chapter being read is not SillyTavern's chat: what it opens changes nothing here
             if (current && current.chapter.id === route.chapterId) chapter.renew();
-            else if (current) showCurrent();    // another chapter is the one in play now: that is the one to show
+            else if (current || chatOpen()) showCurrent();    // another chat is the one SillyTavern has open now, a chapter's or an ordinary one (picked in its own list, over Cast Chat): that is the one to show
             else go(storyOf(route));
         });
     }
     shell.onClose(onClosed);
-    if (chapter && shell.onEscape) shell.onEscape(() => (route.level === 'chapter' || route.level === CHAT_LEVEL) && chapter.escape());
+    if (shell.onEscape) {
+        shell.onEscape(() => {
+            if (inCastChat()) { if (chapter) chapter.escape(); return true; }    // Cast Chat is where the chat is: Escape undoes the nearest thing in it and never puts it away
+            leave();
+            return true;
+        });
+    }
 
     function nameOf(id) {
         if (route.level === 'worlds') return (store.list().find(w => w.id === id) || {}).name || '';
@@ -524,7 +552,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (worlds.click(btn.dataset.action, btn, e)) return;
         if (lore.held(btn, e)) { e.preventDefault(); return; }    // Shift or Ctrl on a lorebook's row ticks it in place of opening it
         switch (btn.dataset.action) {
-            case 'close': shell.hide(); break;
+            case 'close': leave(); break;
             case 'go': go(JSON.parse(btn.dataset.route)); break;
             case 'add-open': ui = { ...BLANK_UI, adding: btn.dataset.kind || true }; draw(); break;
             case 'add-cancel': case 'rename-cancel': case 'delete-no': ui = { ...BLANK_UI }; draw(); break;

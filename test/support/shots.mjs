@@ -431,14 +431,19 @@ const SCREENS = [
         await p.click(`${R}[data-action="world-import-no"]`); await p.check(`${R}input[name="world"][value="copy"]`); await p.check(`${R}input[name="characters"][value="mine"]`);
         await p.click(`${R}form[data-action="world-import-run"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-wfile [data-action="go"]:has-text("Open the world")`, { timeout: 30000 });
     }, { full: true }],
-    ['chat-ordinary', async (p, w) => {    // an ordinary SillyTavern chat in Cast Chat, from the D button's menu
+    ['chat-ordinary', async (p, w) => {    // an ordinary SillyTavern chat in Cast Chat: it comes up by itself when the app is away, and from the D button's menu when a screen of ours is up
         await w.openOrdinary(p, ORDINARY);
-        await p.click('#dwe-d .dwe-d-button'); await p.click('#dwe-d [data-do="cast"]');
+        await p.waitForTimeout(300);
+        if (!await p.locator('#dwe-root .dwe-ch-ordinary').count()) { await p.click('#dwe-d .dwe-d-button'); await p.click('#dwe-d [data-do="cast"]'); }
         await p.waitForFunction((n) => document.querySelectorAll('#dwe-root .dwe-ch-ordinary .dwe-ch-messages > .dwe-msg').length === n, ORDINARY.length);
     }],
     ['chat-ordinary-options', async (p) => { await p.click(`${R}.dwe-ch-menu`); }],
-    ['chat-ordinary-d-menu', async (p) => {    // back on SillyTavern's own screen, where the D button offers the way in again
-        await p.click(`${R}.dwe-ch-menu`); await p.click(`${R}.dwe-ch-head .dwe-close`);
+    ['chat-ordinary-d-menu', async (p) => {    // the D button's menu over Cast Chat: its last line is the way to SillyTavern's own screen
+        await p.click(`${R}.dwe-ch-menu`);
+        await p.click('#dwe-d .dwe-d-button'); await p.waitForSelector('#dwe-d [data-do="own"]');
+    }],
+    ['chat-own-screen', async (p) => {    // SillyTavern's own screen, asked for from that line, where the D button offers the way back into Cast Chat
+        await p.click('#dwe-d [data-do="own"]');
         await p.click('#dwe-d .dwe-d-button'); await p.waitForSelector('#dwe-d [data-do="cast"]');
     }],
     // Memory, last, so its notice is in no other picture: "Update now" in the open chapter's panel, then what it noted with a character.

@@ -174,7 +174,8 @@ test('memory: the notice opens the chapter with the panel up, also from SillyTav
         await page.waitForFunction(() => document.querySelector('.dwe-ch-drawer').hidden);
 
         // the app is put away: the notice brings the chapter back, with the panel
-        await page.click('.dwe-chapter [data-action=close]');
+        await page.click('#dwe-d .dwe-d-button');
+        await page.click('#dwe-d [data-do="own"]');    // SillyTavern's own screen, asked for: Cast Chat has no ✕
         await page.waitForFunction(() => !document.querySelector('.dwe-chapter'));
         await page.evaluate(() => toasts[0].opt.onclick());
         await page.waitForSelector('.dwe-ch-drawer .dwe-mem-review');

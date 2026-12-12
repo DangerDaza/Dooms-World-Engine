@@ -252,9 +252,10 @@ test('items: on a phone the panel takes the screen, four boxes to a row, and not
         const shape = await page.evaluate(() => {
             const d = document.querySelector('.dwe-ch-drawer').getBoundingClientRect();
             const row = [...document.querySelectorAll('.dwe-items-holder:first-child .dwe-items-box')].slice(0, 5).map(b => b.getBoundingClientRect());
-            return { drawer: [d.left, d.top, d.width, d.height], sameRow: row.slice(0, 4).every(r => r.top === row[0].top), wraps: row[4].top > row[0].top, square: Math.abs(row[0].width - row[0].height) < 1, box: Math.round(row[0].width), sideways: document.documentElement.scrollWidth > innerWidth || document.querySelector('.dwe-ch-drawer-body').scrollWidth > document.querySelector('.dwe-ch-drawer-body').clientWidth };
+            const bar = document.getElementById('top-bar').getBoundingClientRect();
+            return { drawer: [d.left, d.top - bar.bottom, d.width, d.bottom], sameRow: row.slice(0, 4).every(r => r.top === row[0].top), wraps: row[4].top > row[0].top, square: Math.abs(row[0].width - row[0].height) < 1, box: Math.round(row[0].width), sideways: document.documentElement.scrollWidth > innerWidth || document.querySelector('.dwe-ch-drawer-body').scrollWidth > document.querySelector('.dwe-ch-drawer-body').clientWidth };
         });
-        assert.deepEqual(shape.drawer, [0, 0, 390, 760]);
+        assert.deepEqual(shape.drawer, [0, 0, 390, 760], 'the whole screen under SillyTavern\'s top bar');
         assert.equal(shape.sameRow && shape.wraps && shape.square, true);
         assert.ok(shape.box >= 70, `a box is ${shape.box}px wide`);
         assert.equal(shape.sideways, false);

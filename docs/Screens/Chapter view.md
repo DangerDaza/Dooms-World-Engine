@@ -3,18 +3,20 @@ tags:
   - dwe/screen
 status: on main
 since: PR 3
-changed: PR 31
+changed: PR 35
 updated: 2026-12-12
 ---
 # Chapter view
 
-DWE's own full-screen place where a chapter is played. The chat in it is drawn as [[Cast Chat]].
+DWE's own place where a chapter is played. It stands where SillyTavern's chat area was, under SillyTavern's top bar, and the chat in it is drawn as [[Cast Chat]].
 
 ![[cast-chat-rows-desktop.webp]]
 
 ## What it does
 
-**The header:** a back arrow to the story, the chapter's title, the breadcrumb (Worlds › world › campaign › story; the **Worlds** part shows on a screen 700 pixels wide or more, and a phone uses the [[D button]]'s Worlds line), a pennant button for the story's [[Quests]], a pack button for [[Items]] and a quill for what memory has noted, the [[Memory panel]] (each opens the drawer beside the chat), **⋯** for the chapter's options, and **✕** to show SillyTavern's own chat screen. A **Chapter** button there comes back. Whether a chapter comes up here by itself when SillyTavern opens it is a choice in Settings: see [[How chats open]].
+**The header:** a back arrow to the story, the chapter's title, the breadcrumb (Worlds › world › campaign › story; the **Worlds** part shows on a screen 700 pixels wide or more, and a phone uses the [[D button]]'s Worlds line), a pennant button for the story's [[Quests]], a pack button for [[Items]] and a quill for what memory has noted, the [[Memory panel]] (each opens the drawer beside the chat), and **⋯** for the chapter's options. There is no ✕: a chapter always comes up here when SillyTavern opens it, and SillyTavern's own chat screen stays hidden behind it. That screen is the last line of the D button's menu, **Show SillyTavern's own screen**, and a **Chapter** button there comes back. See [[How chats open]].
+
+**Above the header** is SillyTavern's own top bar, still working: its connection, presets, extensions and character list open over the chapter. If no model is connected when you send, the view says so and points at the plug in that bar.
 
 **The chat:** narration under the narrator's name, each spoken line with its speaker's picture, name and colours. New text appears while the reply is being written.
 
