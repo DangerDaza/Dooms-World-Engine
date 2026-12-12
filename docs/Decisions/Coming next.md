@@ -15,13 +15,9 @@ A feature stays here as one line until its pull request merges. Then it gets a p
 
 ## Being built now
 
-Asked for by Dazia on 12 Dec 2026. Each is its own piece of work, built at the same time as the others.
+Nothing is on this list right now. Each thing Dazia asked for on 12 Dec 2026 that was listed here has landed on main and has a page of its own: see [[Home]].
 
-Whatever comes next joins the chapter the same way the [[Quests]], the [[Items]], the [[Dice]] and the [[Cast View]] already do. That groundwork is on main: see [[Parts inside a chapter]]. So is the one list of who is in the scene, which the Cast View now keeps and which memory builds on: see [[Who is in the scene]]. And so is the one place that measures everything told to the narrator and keeps each kind to its share: see [[Space limits]]. What these parts add shows in the [[Prompt viewer]] without further work.
-
-| What | What was asked for | Will touch |
-| --- | --- | --- |
-| **Canon memory with relationships** | Every so many messages, one call reads the recent ones and writes down what is now true. Canon facts go to a lorebook for the story and onto each character, so history travels between stories. Relationships between all characters who interact are kept on the characters and given to the narrator for those in the scene. With a step to review what was written. | [[Lorebook library]], [[Character library]], [[Who is in the scene]] |
+Whatever comes next joins the chapter the same way the [[Quests]], the [[Items]], the [[Dice]] and the [[Cast View]] already do. That groundwork is on main: see [[Parts inside a chapter]]. So is the one list of who is in the scene, which the Cast View now keeps and which memory reads: see [[Who is in the scene]]. And so is the one place that measures everything told to the narrator and keeps each kind to its share: see [[Space limits]]. What these parts add shows in the [[Prompt viewer]] without further work.
 
 ## Planned, not started
 
@@ -30,7 +26,7 @@ Decided or agreed in principle, with no work begun.
 - **Casting, talents and NPC tiers for the dice.** DES's dice had them. They need fields in the Workshop first. Whether they come next is asked and not answered. See [[Dice]].
 - **Opening generator.** Dazia: keep the scene opening generator, beside openings you write yourself. See [[Starting a chapter]].
 - **Quest ideas on request.** DES could suggest quest hooks when asked. Announced as the second step of the [[Quests]]; waits on Dazia's word.
-- **Relationships overhaul.** Dazia: relationships are to be fully overhauled. Canon memory, above, is the first part of it.
+- **Relationships overhaul.** Dazia: relationships are to be fully overhauled. The first part is on main: memory keeps track of how characters stand with each other, and the narrator is told it. See [[Canon memory]]. What else the overhaul should cover is Dazia's to say.
 - **Import worlds from DES.** Researched on 11 Dec 2026. A one-time import that can be run again and only reads DES, like the character import. Worlds, campaigns, stories and scenes have a home in DWE. Maps, places, clocks and the like do not yet, and would be kept untouched in a holding file. Waits on Dazia's go.
 - **Reading aloud.** Voices are stored for it. See [[Voices]].
 - **Other platforms.** A core that knows nothing of SillyTavern, with a thin layer for each platform. See [[Why it was rebuilt]].
@@ -45,6 +41,8 @@ Mentioned, not decided.
 - A world's sphere shown small on its own screen.
 - Deleting a chapter, or moving one to another story.
 - A matcher of DWE's own for lorebook entries, in place of SillyTavern's. See [[How lore reaches a reply]].
+- Memory in two passes, if one call proves too much for a model, or a cheaper model for it. See [[Canon memory]].
+- A character's memory travelling in a world's file. See [[World file]].
 
 ## Decided against
 

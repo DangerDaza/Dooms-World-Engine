@@ -104,7 +104,7 @@ Told in the plan, not answered:
 ## Known gaps
 
 - **Pictures inside chat messages are not in the file.** Only characters' portraits and mood pictures are.
-- **A character's memory and anything else kept in a file of its own** is not in the file until that part is given a place in it. See [[World file]].
+- **A character's memory and anything else kept in a file of its own** is not in the file until that part is given a place in it. A story's Canon lorebook is in the file, being a lorebook. See [[World file]] and [[Canon memory]].
 - **Settings are not in the file,** nor characters and lorebooks no world uses (unless you take every character).
 - **Chats left behind.** Replacing a world, or an import that stopped halfway, leaves the earlier chat files in SillyTavern under the stage card. They are not shown anywhere in DWE and not removed.
 - **Chat messages from someone else's file are taken as they are,** like any chat file given to SillyTavern.

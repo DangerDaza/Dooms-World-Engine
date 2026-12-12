@@ -99,6 +99,7 @@ const SCREENS = [
     ['Characters', { level: 'characters' }, 'Characters'],
     ['a character', { level: 'character', characterId: ids.jack }, 'Jack'],
     ['a character\'s stats', { level: 'character', characterId: ids.jack, tab: 'stats' }, 'Jack'],
+    ['a character\'s memory', { level: 'character', characterId: ids.jack, tab: 'memory' }, 'Jack'],
     ['a character that is gone', { level: 'character', characterId: 'char_waygone1' }, 'Character'],
     ['the stat list', { level: 'stats' }, 'Stat list'],
     ['the stat list, from a character', { level: 'stats', back: ids.jack }, 'Stat list'],

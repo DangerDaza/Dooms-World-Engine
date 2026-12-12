@@ -16,6 +16,8 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Attribute** | One stat, such as Strength, with its skills. | [[Stats]] |
 | **Base** | Who a character is wherever a campaign has no version of its own. | [[Campaign versions]] |
 | **Campaign** | One run of play inside a world. | [[World, Campaign, Story, Chapter]] |
+| **Canon** | What a story has established: lasting facts about its world and the people, places and things in it. | [[Canon memory]] |
+| **Canon lorebook** | The lorebook memory keeps for one story: its history, chapter by chapter, and its canon. Named "Canon: " and the story's name. | [[Canon memory]] |
 | **Cast Chat** | The chat drawn with each speaker's picture, name and colours. DES called it bubble chat. | [[Cast Chat]] |
 | **Cast View** | The panel beside the chat that shows the scene and a card for everyone in it. DES called it the Present Characters Panel. | [[Cast View]] |
 | **Scene tracker** | The short hidden block the narrator ends each reply with: time, weather, place, and who is in the scene. DES called its own the tracker. | [[Scene tracker]] |
@@ -28,6 +30,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Entry** | One piece of text in a lorebook, told to the AI always or when a keyword comes up. | [[Lorebook library]] |
 | **Expression** | A mood picture: a character's picture for one mood. | [[Workshop]] |
 | **Finished chapter** | A chapter that can only be read. | [[Finished chapters]] |
+| **History** | What has happened in a story, a sentence each, kept in always-on lorebook entries for each chapter. | [[Canon memory]] |
 | **In the scene** | Said of a character the narrator is voicing right now. For now: named in the last few messages. | [[Who is in the scene]] |
 | **Items** | What the characters you play carry. DES called it the inventory. | [[Items]] |
 | **Kind** | What sort of place a world is: planet, city, realm, land or station. | [[World spheres]] |
@@ -36,6 +39,8 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Lorebook** | A book of entries. SillyTavern calls it World Info. | [[Lorebooks tab]] |
 | **Main quest** | The one open quest a story is chiefly about. Listed first. | [[Quests]] |
 | **Marking** | How the narrator shows who is speaking: by name, or by colour. | [[Speaker marks]] |
+| **Memory** | What DWE writes down by itself as you play: the story's history and canon, and what each character carries with them. DES called it rolling memory. | [[Canon memory]] |
+| **Memory update** | One extra question to the AI every so many messages: what did those messages establish? The code calls it a pass. | [[Canon memory]] |
 | **Narrator** | The voice the AI writes in. Also the name of the hidden stage card. | [[Stage card]] |
 | **Note tag** | A small tag in a message meant for a part of the app, not for the reader. Never shown as text. | [[Parts inside a chapter]] |
 | **NPC** | A character the narrator plays. | [[Character library]] |
@@ -51,7 +56,9 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Prompt registry** | The one list of everything DWE adds to a prompt. | [[Prompt registry]] |
 | **Prompt viewer** | The screen that shows what DWE added to the last prompt, and what it left out. | [[Prompt viewer]] |
 | **Quest** | Something the player characters are working toward in a story. | [[Quests]] |
+| **Quill** | The button at the top of a chapter that opens the Memory panel. | [[Memory panel]] |
 | **Quote** | Something a character would say, kept to show the narrator their voice. | [[Personality tab]] |
+| **Relationship** | How one character stands with another now, and what has happened between them. Kept with the first, for each campaign. | [[Memory tab]] |
 | **Saving throw** | A roll to resist something done to a character. | [[Dice]] |
 | **Seed** | A number that fixes the shapes of a world's sphere. | [[World spheres]] |
 | **Server part** | The server plugin, as the screens call it. | [[Server plugin]] |

@@ -17,7 +17,7 @@
 			"x": 950,
 			"y": 840,
 			"width": 1170,
-			"height": 820,
+			"height": 950,
 			"color": "3"
 		},
 		{
@@ -489,6 +489,33 @@
 			"y": 600,
 			"width": 270,
 			"height": 100
+		},
+		{
+			"id": "memory-panel",
+			"type": "text",
+			"text": "**[[Memory panel]]**\nWhat memory just noted, to fix or delete.",
+			"x": 980,
+			"y": 1650,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "canon-memory",
+			"type": "text",
+			"text": "**[[Canon memory]]**\nWhat the story and each character remember.",
+			"x": 1400,
+			"y": 1650,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "memory-tab",
+			"type": "text",
+			"text": "**[[Memory tab]]**\nA character's past and relationships.",
+			"x": 1820,
+			"y": 1650,
+			"width": 270,
+			"height": 100
 		}
 	],
 	"edges": [
@@ -851,6 +878,22 @@
 			"toNode": "playing-a-chapter",
 			"toSide": "top",
 			"label": "a chapter plays its campaign's"
+		},
+		{
+			"id": "memory-panel--canon-memory",
+			"fromNode": "memory-panel",
+			"fromSide": "right",
+			"toNode": "canon-memory",
+			"toSide": "left",
+			"label": "looks over"
+		},
+		{
+			"id": "canon-memory--memory-tab",
+			"fromNode": "canon-memory",
+			"fromSide": "right",
+			"toNode": "memory-tab",
+			"toSide": "left",
+			"label": "kept with each character"
 		}
 	]
 }

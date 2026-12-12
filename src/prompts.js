@@ -30,6 +30,7 @@ import { castPieces, ABOUT_GROUP } from './castPrompt.js';
 import { arrivingNames } from './castHere.js';
 import { sceneRule } from './sceneTracker.js';
 import { rulesText, verdictText } from './dice.js';
+import { playersPastPieces } from './memoryPrompt.js';
 import { itemRulesText, itemsCarriedText } from './itemPrompt.js';
 import { questsPrompt, questRulesPrompt, cutPrompt } from './quests.js';
 
@@ -171,6 +172,16 @@ export const REGISTRY = Object.freeze([
         depth: 4,
         section: 'personality',
         build: (play) => castNotes(play),
+    },
+    {
+        // What has happened to the player characters earlier in this campaign (src/memoryPrompt.js). The cast entry above
+        // is about the characters the narrator voices; the players are not among them, so their past has this line of its own.
+        key: 'dwe-player-past',
+        label: 'The player characters\' past',
+        where: 'chat',
+        depth: 4,
+        section: 'relationships',
+        build: (play) => playersPastPieces(play),
     },
     {
         // How the narrator records a change to what the player characters carry (src/itemPrompt.js). Empty while items are off.

@@ -319,7 +319,7 @@ test('sillytavern.js: prompts go through the planner once there is one, and it c
     let script = {};
     const st = makeSillyTavern(() => ctx, { loadScript: async () => script, log: quiet });
     await st.applyPrompts(PLAY);
-    assert.deepEqual(set.map(a => a[0]), ['dwe-narrator', 'dwe-speech', 'dwe-here', 'dwe-arrivals', 'dwe-cast', 'dwe-item-rules', 'dwe-items', 'dwe-quest-rules', 'dwe-quests', 'dwe-quest-cut', 'dwe-dice-rules', 'dwe-dice-verdict'], 'without a planner the whole text is written, as before');
+    assert.deepEqual(set.map(a => a[0]), ['dwe-narrator', 'dwe-speech', 'dwe-here', 'dwe-arrivals', 'dwe-cast', 'dwe-player-past', 'dwe-item-rules', 'dwe-items', 'dwe-quest-rules', 'dwe-quests', 'dwe-quest-cut', 'dwe-dice-rules', 'dwe-dice-verdict'], 'without a planner the whole text is written, as before');
     assert.deepEqual(set[0].slice(2), [0, 0, false, 0], 'before the chat, as a system prompt, not scanned for lorebook keywords');
 
     const applied = [];

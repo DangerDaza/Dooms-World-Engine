@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 2
-changed: PR 28
+changed: PR 31
 updated: 2026-12-12
 ---
 # How lore reaches a reply
@@ -40,6 +40,7 @@ DES did it differently: it switched books on and off in SillyTavern's own list a
 - Only switched-on entries are handed over. In SillyTavern they show under the book's name followed by "(Dooms World Engine)".
 - A book that was copied from a SillyTavern lorebook which is itself switched on in SillyTavern is left out, so nothing is told twice.
 - A linked book that has since been deleted is simply not there.
+- A story's Canon lorebook, which memory writes, is attached to the story, so it is handed over like any other book: its history entries always, its canon entries when their keywords come up. See [[Canon memory]].
 - If anything goes wrong while gathering, the reply goes ahead without DWE's lore. A reply must never fail over lorebooks.
 - SillyTavern also announces when its scan is done, with the entries it picked. DWE listens for that too. It knows which entries are its own, because it handed them over a moment before, and only ever takes back those.
 

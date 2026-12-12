@@ -3,6 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 28
+changed: PR 31
 updated: 2026-12-12
 ---
 # Space limits
@@ -33,8 +34,9 @@ The shares are set in Settings, under **Space in the prompt**: a box and a − a
 **When a kind is over its share,** what matters least is left out of that one prompt:
 
 - **Setting:** the names of the world, campaign, story and chapter always stay. The world's description goes first, then the campaign's, then the story's, then the player characters from the last one listed.
-- **Personality and relationships:** the character named longest ago goes first.
-- **Lorebooks and canon:** the entries lowest in SillyTavern's own order go first.
+- **Personality:** the character named longest ago goes first.
+- **Relationships:** the past of the characters in the scene goes first, then the past of the characters you play. How the characters in the scene stand with each other and with you is kept to the last. Within each, the character named longest ago goes first. See [[Canon memory]].
+- **Lorebooks and canon:** the entries lowest in SillyTavern's own order go first. In a story's Canon lorebook, memory sets that order: the oldest history goes first, then the canon entries whose names came up, and the history being written now is kept to the last. See [[Canon memory]].
 - **Items and quests:** what is carried is kept first, then the quests. The quests lose their last lines first: the closing reminder, then the ones that ended, then the side quests.
 
 The piece that does not quite fit is **cut short**: at the end of a sentence or a line, never in the middle of one. An item of a list, such as a quote, is sent whole or not at all. If too little would be left to be worth sending, the piece is left out.
@@ -100,7 +102,6 @@ Claude's choices, not asked:
 
 ## Known gaps
 
-- Canon and Relationships have shares but nothing to fill them until Canon memory is on main. See [[Coming next]].
 - Items and quests share one share, and items come first. On a small context a long list of items can leave the quests short. Each is still one whole piece, cut at the end of a line.
 - An entry SillyTavern places at a depth inside the chat counts toward its kind's share like any other, wherever it lands.
 - The share is checked against DWE's own entries only. If SillyTavern's own budget is smaller than the share, SillyTavern's budget is the real limit, and the viewer says when it ran out.
@@ -117,5 +118,6 @@ Claude's choices, not asked:
 - [[Prompt registry]]
 - [[How lore reaches a reply]]
 - [[Who is in the scene]]
+- [[Canon memory]]
 - [[Settings]]
 - [[Limits]]

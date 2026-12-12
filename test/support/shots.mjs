@@ -119,6 +119,24 @@ const CHAT = [
     { name: 'Narrator', is_user: false, swipe_id: 1, swipes: ['…', '…'], mes: `The guard's scanner hums over your ribs and stops at the knife in your boot. He takes it, presses a brass tag into your palm, and waves you through.\n\nInside, the air is warm and smells of solder. A woman in a grey coat sits with her back to the wall, a case on the table in front of her.\n\n${say('Sable', 'neutral', 'You have something of mine, courier. And I have something of yours.')}\n\n<items>Jack -1 flick knife; Jack +1 brass tag (for the knife, from the guard at the door)</items>\n\n<scene>\nTime: 9:55 PM\nDate: Tuesday, the ninth day of rain\nWeather: Heavy rain, cold\nPlace: The back room, Kessler Street\nCast:\n- Sable | Mood: composed | Doing: sitting with her back to the wall | Wearing: grey coat, gloves | Thinks: He is shorter than his reputation.\n- Mara | Mood: watchful | Doing: standing by the door | Thinks: Don't say anything stupid, Jack.\n- Rook | Mood: alert | Doing: watching Jack's hands\n</scene>` },    // the hidden scene block Cast View reads: the guard stayed at the door
 ];
 
+/** What the "model" answers the memory pass asked for in the pictures (src/memoryPass.js says what an answer holds). */
+const MEMORY_ANSWER = {
+    history: ['Jack arrived late to the meet under the Kessler overpass.', 'The guard scanned Jack and found the port behind his ear.', 'Sable, the buyer, told Jack she has something of his.'],
+    canon: [
+        { name: 'The case', kind: 'thing', keys: ['case', 'package'], text: 'A sealed case Sable keeps on the table in front of her. Three people say it is theirs.' },
+        { name: 'The guard', kind: 'person', keys: ['guard'], text: 'Works the door for Sable. Scans everyone who comes in.' },
+    ],
+    characters: [
+        { name: 'Mara', facts: ['Mara set up the meeting between Jack and the buyer.'] },
+        { name: 'Sable', facts: ['Sable is the buyer, and holds something that belongs to Jack.'] },
+        { name: 'Jack', facts: ['Jack has a chrome port behind his left ear that scanners pick up.'] },
+    ],
+    relationships: [
+        { from: 'Mara', to: 'Jack', now: 'Exasperated by his lateness, but she still vouched for him.', facts: ['Jack kept Mara waiting in the rain on the night of the meet.'] },
+        { from: 'Rook', to: 'Jack', now: 'Unimpressed. Thinks he is smaller than Mara made him sound.', facts: [] },
+        { from: 'Sable', to: 'Jack', now: 'Treats him as a courier who owes her, and watches his hands.', facts: [] },
+    ],
+};
 /** The room a prompt has while the prompt viewer's pictures are taken: small, so the limits bite. */
 const TIGHT_ROOM = 1000;
 
@@ -242,7 +260,7 @@ const row = (text) => `${R}.dwe-lore-row-open:has-text("${text}")`;    // a book
  * Each screen: its file name, and how to get there from the screen before
  * it. `w` is the world the pictures are taken in: the stand-in page or a
  * real SillyTavern, each with its own way to forget a file, to put it back, to say what
- * the model answers next, and to say how much room a prompt has.
+ * the model answers next (a reply, or a memory pass), and to say how much room a prompt has.
  */
 const SCREENS = [
     ['worlds', async (p) => { await p.waitForSelector(`${R}.dwe-slide-here:has-text("Night City")`); }],
@@ -423,6 +441,24 @@ const SCREENS = [
         await p.click(`${R}.dwe-ch-menu`); await p.click(`${R}.dwe-ch-head .dwe-close`);
         await p.click('#dwe-d .dwe-d-button'); await p.waitForSelector('#dwe-d [data-do="cast"]');
     }],
+    // Memory, last, so its notice is in no other picture: "Update now" in the open chapter's panel, then what it noted with a character.
+    ['chapter-memory', async (p, w) => {
+        await p.click('#dwe-d [data-do="worlds"]');    // the D button's menu is still up over SillyTavern's own screen
+        await p.waitForSelector(`${R}.dwe-slide-here`);
+        if (!await p.locator(`${R}.dwe-slide-here:has-text("Night City")`).count()) { await p.click(item('Night City')); await p.waitForSelector(`${R}.dwe-slide-here:has-text("Night City")`); }
+        await p.click(`${R}.dwe-worlds-tools [data-action="go"]`); await p.click(item('Escrow')); await p.click(item('Jack')); await p.click(item('The deal'));
+        await p.waitForSelector(`${R}.dwe-chapter .dwe-msg`, { timeout: 30000 });
+        await w.answerMemory(p, JSON.stringify(MEMORY_ANSWER));
+        await p.click(`${R}.dwe-ch-tool[data-drawer="memory"]`); await p.click(`${R}.dwe-mem-review [data-action="mem-run"]`);
+        await p.waitForSelector(`${R}.dwe-mem-pass`, { timeout: 30000 });
+    }],
+    ['chapter-memory-fix', async (p) => { await p.click(`${R}.dwe-mem-item:has-text("Mara set up the meeting") [data-action="mem-fix-open"]`); await p.waitForSelector(`${R}form[data-action="mem-fix-save"]`); }],
+    ['character-memory', async (p) => {
+        await p.click(`${R}[data-action="chapter-drawer-close"]`); await p.click(`${R}.dwe-ch-back`);
+        await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());
+        await p.click(tab('Characters')); await p.click(item('Mara')); await p.click(tab('Memory')); await p.waitForSelector(`${R}.dwe-mem-part`);
+    }, { full: true }],
+    ['character-memory-edit', async (p) => { await p.click(`${R}.dwe-mem-now [data-action="mem-edit"]`); await p.waitForSelector(`${R}form[data-action="mem-standing-save"]`); }, { full: true }],
 ];
 
 /**
@@ -482,6 +518,7 @@ async function standIn() {
             await page.click('#dwe-menu-open');
         },
         answerSlowly: (page, text) => page.evaluate((reply) => { replies.push(reply); pace.ms = 60; pace.chars = 3; }, text),
+        answerMemory: (page, text) => page.evaluate((answer) => { answers.push(answer); }, text),
         room: (page, tokens) => page.evaluate((n) => { window.context = n; }, tokens),
         openOrdinary: (page, messages) => page.evaluate(async (messages) => {
             const name = 'Seraphina - 2026-12-12@19h04m';
@@ -513,6 +550,7 @@ async function realSillyTavern() {
             await page.evaluate(() => document.getElementById('dwe-menu-open').click());
         },
         async answerSlowly(page, text) { model.state.delayMs = 60; model.state.chunk = 3; model.state.replies.push(text); },
+        async answerMemory(page, text) { model.state.memoryReplies.push(text); },
         room: (page, tokens) => page.evaluate((n) => { const s = SillyTavern.getContext().chatCompletionSettings; s.openai_max_context = n + s.openai_max_tokens; }, tokens),
         /** SillyTavern's own Seraphina and her chat, with these messages in place of her greeting. */
         openOrdinary: (page, messages) => page.evaluate(async (messages) => {

@@ -32,7 +32,7 @@ const inside = (route) => !!route && SCREENS.includes(route.level);
  * @param {object} [deps.des]        { read(): found|null, loadPicture(address), listSprites(name), keepAwake(): Promise<() => void> }
  * @param {object} [deps.campaigns]  every campaign a version can be for (src/versionActions.js): { known(): places, read(): Promise<places> }
  */
-export function makeWorkshop(host, { characters, readPicture, des = null, campaigns = null, now = () => Date.now(), log = console }) {
+export function makeWorkshop(host, { characters, readPicture, des = null, campaigns = null, gone = () => {}, now = () => Date.now(), log = console }) {
     let imp = null;    // the import screen's state (see renderImport)
     const FRESH = Object.freeze({ find: '', where: '', show: 'all', scroll: 0 });
     let roster = { ...FRESH };    // the list: what its find box holds, which world or campaign and which characters it shows, and how far down it was when a character was opened from it
@@ -113,6 +113,7 @@ export function makeWorkshop(host, { characters, readPicture, des = null, campai
         const ok = await host.change(async () => { await save(removeCharacter(host.library(), id)); });
         if (!ok) return;
         if (c) removeFiles(filesOf(c));
+        gone(id);    // what else was kept for them (their memory) goes too
         host.go({ level: 'characters' });
     }
 

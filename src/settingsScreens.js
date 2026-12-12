@@ -16,6 +16,7 @@
 import { esc } from './html.js';
 import { personalitySetting } from './personalityScreens.js';
 import { trackerSetting } from './castViewScreens.js';
+import { memoryBlock } from './memoryScreens.js';
 import { itemsSetting } from './itemScreens.js';
 import { diceBlock } from './diceScreens.js';
 import { limitsBlock } from './promptLimitScreens.js';
@@ -143,7 +144,7 @@ function opensInBlock({ chosen, choices }) {
     </section>`;
 }
 
-export function renderSettings(view, { tabs, header }) {
+export function renderSettings(view, { tabs, header }, { memory = null, now = Date.now() } = {}) {
     const replies = view && view.replies;
     const dButton = view && view.dButton;
     const body = (replies
@@ -157,5 +158,5 @@ export function renderSettings(view, { tabs, header }) {
     const look = view && view.accent ? accentBlock(view.accent) : '';
     const opens = view && view.opensIn ? opensInBlock(view.opensIn) : '';
     const limits = view && view.limits ? limitsBlock(view.limits) : '';
-    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${opens}${body}${limits}</main>`;
+    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${opens}${body}${limits}${memoryBlock(memory, now)}</main>`;
 }

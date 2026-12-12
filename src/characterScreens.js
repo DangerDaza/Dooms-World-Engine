@@ -13,11 +13,12 @@ import { renderCharacterBooks } from './lorebookScreens.js';
 import { characterIn, stagedOn } from './versions.js';
 import { renderVersionStrip, versionName } from './versionScreens.js';
 import { renderPersonality } from './personalityScreens.js';
+import { renderCharacterMemory } from './memoryScreens.js';
 
 export const fileUrl = (file) => (file ? `/user/files/${encodeURIComponent(file)}` : '');
 export const portraitUrl = fileUrl;
 const KIND_LABEL = { player: 'Player character', npc: 'NPC' };
-export const CHARACTER_TABS = Object.freeze([['sheet', 'Identity'], ['personality', 'Personality'], ['expressions', 'Expressions'], ['voice', 'Voice'], ['stats', 'Stats'], ['lorebooks', 'Lorebooks']]);
+export const CHARACTER_TABS = Object.freeze([['sheet', 'Identity'], ['personality', 'Personality'], ['expressions', 'Expressions'], ['voice', 'Voice'], ['stats', 'Stats'], ['lorebooks', 'Lorebooks'], ['memory', 'Memory']]);
 const on = (yes) => (yes ? ' checked' : '');
 const routeAttr = (route) => esc(JSON.stringify(route));
 
@@ -163,7 +164,7 @@ function statsTab(c, library, ui) {
  * character as that version has them, so a tab draws from the `c` it is
  * given and needs to know nothing about versions.
  */
-export function renderCharacterPage(library, route, ui, { crumbs, header, errorLine, lore = null, versions = null, sending = null }) {
+export function renderCharacterPage(library, route, ui, { crumbs, header, errorLine, lore = null, versions = null, sending = null, memory = null, now = Date.now() }) {
     const whole = findCharacter(library, route.characterId);
     if (!whole) return `${header('Character', '', crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: 'Character' }]))}<main class="dwe-body"><p class="dwe-error">That character is no longer in the library.</p></main>`;
     const staged = stagedOn(route, whole);
@@ -174,7 +175,8 @@ export function renderCharacterPage(library, route, ui, { crumbs, header, errorL
         : `<button type="button" class="dwe-tab" data-action="go" data-route="${routeAttr({ level: 'character', characterId: c.id, tab: id, ...(staged ? { version: staged } : {}) })}">${label}</button>`)).join('')}</nav>`;
     const strip = renderVersionStrip(whole, staged, versions, ui, { fileUrl, tab: tab === 'sheet' ? '' : tab });
     const body = tab === 'expressions' ? expressionsTab(c, ui) : tab === 'voice' ? voiceTab(c, library, ui) : tab === 'stats' ? statsTab(c, library, ui)
-        : tab === 'lorebooks' ? renderCharacterBooks(c, lore, ui) : tab === 'personality' ? renderPersonality(c, ui, { sending }) : sheetTab(c, ui);
+        : tab === 'lorebooks' ? renderCharacterBooks(c, lore, ui) : tab === 'personality' ? renderPersonality(c, ui, { sending })
+            : tab === 'memory' ? renderCharacterMemory(c, library, memory, now) : sheetTab(c, ui);
     return `${header(c.name || 'Unnamed', staged ? `${KIND_LABEL[c.kind]} · ${versionName(staged, versions)} version` : KIND_LABEL[c.kind], crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: c.name || 'Unnamed' }]))}
     <main class="dwe-body">${strip}${nav}${errorLine(ui)}${body}</main>`;
 }

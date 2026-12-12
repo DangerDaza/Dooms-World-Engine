@@ -168,6 +168,24 @@ See [[Prompt viewer]] and [[Space limits]].
 - **The viewer is a full screen,** not a panel over the chat, and **keeps the last prompt only.**
 - **It is offered from the D button and the chapter's options only while a chapter is in play.**
 
+## Memory
+
+See [[Canon memory]], [[Memory panel]] and [[Memory tab]].
+
+- **On from the start, every 10 messages, reading the last 20.** Those numbers were in the plan. Whether they suit real play, only play will tell.
+- **The newest reply is not read until you have answered it,** so a reply you swipe away leaves nothing behind.
+- **One Canon lorebook for each story,** with always-on history entries for each chapter, 2,000 characters to an entry.
+- **When the Canon share of the prompt runs short, the oldest history goes first,** then the canon entries whose names came up. The history being written is kept to the last.
+- **People who are not in the Workshop are kept only in the Canon lorebook.** Asked on 12 Dec 2026, not answered. The other ways offered: make a Workshop character for them, or ask each time.
+- **One call does everything, on the same connection and model as your replies.** A second pass, or a cheaper model for memory, can be added.
+- **The list to look over is a panel inside the chapter,** opened with a quill at its top. It keeps the last eight updates.
+- **The narrator is told the past of the characters you play, never how they feel about anyone.**
+- **Text brought over from DES stands in for how two characters stand,** until memory or you write it. In a campaign that has its own version of the character, that version's text from DES is used first.
+- **The Memory tab shows every campaign's block** whichever campaign version is lit above it. It could narrow to the lit campaign instead.
+- **How much is told:** about 1,400 characters for a character in the scene and 700 for a player character's past, the newest first.
+- **When memory is over its share of the prompt, relationships are kept longest.** The past of the characters in the scene goes first, then the past of the characters you play. See [[Space limits]].
+- **Deleting a character deletes their memory. Deleting a story leaves its Canon lorebook** in the Lorebooks tab.
+
 ## Lorebooks
 
 See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].

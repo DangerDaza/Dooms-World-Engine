@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 29
-changed: PR 17
+changed: PR 31
 updated: 2026-12-12
 ---
 # Cast View
@@ -57,7 +57,7 @@ Asked how the Cast View should know who is in the scene, Dazia chose the full tr
 
 A long scene is easy to lose track of. Who is still in the room? What time is it? Did she take her coat off? The Cast View keeps the answers in sight without scrolling back, and lets you put someone into the scene on purpose instead of hoping the narrator brings them.
 
-It is also where "who is in the scene" is decided for the rest of DWE. Personalities, and later memory and relationships, are told to the narrator for the characters on this list. See [[Who is in the scene]].
+It is also where "who is in the scene" is decided for the rest of DWE. Personalities, and what each character remembers (see [[Canon memory]]), are told to the narrator for the characters on this list. See [[Who is in the scene]].
 
 ## How it works
 

@@ -63,7 +63,7 @@ That is all of it. If something that is not on this list turns out to be needed,
 | A call for a roll | Rolls the narrator asks for. See [[Dice]]. | Roll yourself with the die button. |
 
 - **Room in the prompt.** Apart from the narrator's own short rules, what DWE tells the narrator may take up to 55% of the room in a prompt to start with. The rest is always the chat. A model with a small context leaves less of both. Settings changes the shares. See [[Space limits]].
-- **How often the model is asked.** Once for each reply. Two things ask once more: each roll the narrator calls, when dice are set to carry on at once, and **Cut to it** on a quest. Canon memory, when it lands, will add a request of its own every so many messages. See [[Coming next]].
+- **How often the model is asked.** Once for each reply. Two things ask once more: each roll the narrator calls, when dice are set to carry on at once, and **Cut to it** on a quest. [[Canon memory]] adds a request of its own after every 10 messages to start with; Settings changes the pace, or switches it off.
 
 When no model is connected, DWE says so the moment you send, and keeps your message in the box.
 

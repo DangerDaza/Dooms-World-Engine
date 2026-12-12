@@ -1,0 +1,56 @@
+/* Memory: the panel in the chapter view that lists what was noted, a
+   character's Memory tab in the Workshop, and the Memory section of
+   Settings. Every rule starts with a .dwe-mem class, because this sheet is
+   brought in before style.css's own rules and loses ties. No colour is
+   named here: each one is a --dwe-… variable from theme.css. */
+
+.dwe-mem { display: grid; gap: 14px; min-width: 0; }
+.dwe-mem .dwe-empty { margin: 0; }
+.dwe-mem .dwe-setting-about, .dwe-mem .dwe-setting-status { margin: 0 0 10px; }
+
+/* One update, or one campaign's part of a character's memory. */
+.dwe-mem .dwe-mem-pass, .dwe-mem .dwe-mem-part { display: grid; gap: 8px; min-width: 0; padding: 14px 16px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-mem .dwe-mem-pass > .dwe-h2, .dwe-mem .dwe-mem-part > .dwe-h2 { margin: 0; color: var(--dwe-text); font-size: 1.02em; letter-spacing: 0; text-transform: none; }
+.dwe-mem .dwe-mem-pass > .dwe-h2::after, .dwe-mem .dwe-mem-part > .dwe-h2::after { content: none; }
+.dwe-mem .dwe-mem-when, .dwe-mem .dwe-mem-where, .dwe-mem .dwe-mem-foot { margin: 0; }
+.dwe-mem .dwe-mem-kind { margin: 8px 0 0; color: var(--dwe-accent); font-family: inherit; font-size: 0.8em; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* The lines themselves: what it says, then its buttons. */
+.dwe-mem .dwe-mem-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.dwe-mem .dwe-mem-item { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 10px; min-width: 0; margin: 0; padding: 8px 10px; background: var(--dwe-field); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius-small); }
+.dwe-mem .dwe-mem-text { flex: 1 1 220px; min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.dwe-mem .dwe-mem-about { color: var(--dwe-accent); font-weight: 650; }
+.dwe-mem .dwe-mem-about::after { content: ":"; }
+.dwe-mem .dwe-mem-from { display: block; margin-top: 2px; font-size: 0.85em; }
+.dwe-mem .dwe-mem-tag { display: inline-block; margin-left: 4px; padding: 0 7px; border: 1px solid var(--dwe-line-strong); border-radius: 999px; color: var(--dwe-muted); font-size: 0.78em; line-height: 1.6; white-space: nowrap; }
+.dwe-mem .dwe-mem-gone { background: none; border-style: dashed; }
+.dwe-mem .dwe-mem-gone .dwe-mem-text { color: var(--dwe-faint); }
+.dwe-mem .dwe-mem-item > .dwe-item-tools, .dwe-mem .dwe-mem-rel-foot > .dwe-item-tools { flex: 0 1 auto; margin: 0 0 0 auto; padding: 0; border-top: 0; }    /* beside the words where there is room, under them at the right where there is not; never the phone's ruled-off row */
+.dwe-mem .dwe-mem-before { flex: 1 1 100%; margin-top: 6px; padding: 4px 10px; background: none; }
+.dwe-mem .dwe-mem-before > p { margin: 0 0 6px; color: var(--dwe-muted); line-height: 1.5; }
+
+/* Forms: changing a line, adding one. */
+.dwe-mem .dwe-mem-form { flex: 1 1 100%; display: grid; gap: 8px; min-width: 0; margin: 0; }
+.dwe-mem .dwe-mem-form .dwe-input { width: 100%; min-width: 0; }
+.dwe-mem .dwe-mem-form .dwe-actions { margin: 0; }
+.dwe-mem .dwe-mem-add { justify-self: start; margin: 0; }
+
+/* A character's Memory tab: how they stand with one other. */
+.dwe-mem .dwe-mem-rel { display: grid; gap: 6px; min-width: 0; padding: 10px 0 0; border-top: 1px solid var(--dwe-line); }
+.dwe-mem .dwe-mem-rel:first-of-type { border-top: 0; padding-top: 0; }
+.dwe-mem .dwe-mem-with { margin: 0; color: var(--dwe-text); font-family: inherit; font-size: 1em; font-weight: 650; }
+.dwe-mem .dwe-mem-rel-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.dwe-mem .dwe-mem-rel-foot > .dwe-mem-form { order: -1; }
+.dwe-mem .dwe-mem-newpart { padding: 14px 16px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+
+/* The panel in the chapter view is narrow: its lines stack. */
+.dwe-mem.dwe-mem-review .dwe-mem-pass { padding: 12px; }
+.dwe-mem.dwe-mem-review .dwe-mem-status { padding-bottom: 4px; border-bottom: 1px solid var(--dwe-line); }
+.dwe-mem.dwe-mem-review .dwe-actions { margin: 0 0 8px; }
+.dwe-mem.dwe-mem-review .dwe-mem-item > .dwe-item-tools { margin-bottom: -5px; }    /* the buttons are quiet, so the room inside them counts as the line's own */
+
+/* Settings: how often, on one line where there is room. */
+.dwe-mem-setting .dwe-mem-pace { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin: 0 0 12px; }
+.dwe-mem-setting .dwe-mem-pace .dwe-field { flex: 0 1 auto; }
+.dwe-mem-setting .dwe-mem-number { display: flex; align-items: center; gap: 8px; color: var(--dwe-text); font-size: 1em; font-weight: 400; }
+.dwe-mem-setting .dwe-mem-number .dwe-input { width: 5.5em; min-width: 0; }
