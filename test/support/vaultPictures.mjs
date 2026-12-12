@@ -57,6 +57,8 @@ export const FROM_SHOTS = Object.freeze({
     'lorebooks-select-several-desktop': 'lore-select-attach-desktop',
     'lorebooks-phone': 'lorebook-phone',
     'settings-desktop': 'settings-desktop',
+    'ordinary-chat-desktop': 'chat-ordinary-desktop',
+    'ordinary-chat-phone': 'chat-ordinary-phone',
 });
 
 /** The two taken here, over the stand-in page: the D button's menu, and the screen it leads to from an ordinary chat. */

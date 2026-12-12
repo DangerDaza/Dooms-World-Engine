@@ -54,6 +54,8 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `src/scene.js` | Who is in the scene now: the Workshop characters named lately, never the chapter's own players. Plain. | [[Who is in the scene]] |
 | `src/castPrompt.js` | The note the narrator gets on each character in the scene, put together from parts. Plain. | [[Who is in the scene]] |
 | `src/adoptChat.js`, `src/adoptScreens.js`, `src/adoptActions.js` | Make this chat a chapter: what can be made one, the copy, the screen, and what it does. | [[Make this chat a chapter]] |
+| `src/opensIn.js` | How chats open: the three choices, the one rule for when a chat comes up in Cast Chat by itself, and the part that hears SillyTavern open a chat. The first half is plain. | [[How chats open]] |
+| `src/plainChat.js` | An ordinary SillyTavern chat in Cast Chat: what counts as one, what the chapter view is handed for it, and whose name goes over its unmarked text. Plain. | [[Ordinary chats in Cast Chat]] |
 
 ## The chapter view and Cast Chat
 

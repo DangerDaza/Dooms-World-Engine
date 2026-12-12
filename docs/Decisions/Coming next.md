@@ -21,7 +21,6 @@ The Cast View, the inventory, the dice and the quests all join the chapter the s
 
 | What | What was asked for | Will touch |
 | --- | --- | --- |
-| **How chats open** | A choice in Settings: SillyTavern's own screen, chapters in Cast Chat, or every chat in Cast Chat. | [[Settings]], [[Chapter view]] |
 | **Workshop picture tiles** | The Workshop's list of characters as picture tiles, with sorting. | [[Workshop]] |
 | **A character's version per campaign** | "go back to the version per campaign system": a character can differ from campaign to campaign, as in DES. This is how a character ties to a campaign or a world. | [[Character library]] |
 | **Canon memory with relationships** | Every so many messages, one call reads the recent ones and writes down what is now true. Canon facts go to a lorebook for the story and onto each character, so history travels between stories. Relationships between all characters who interact are kept on the characters and given to the narrator for those in the scene. With a step to review what was written. | [[Lorebook library]], [[Character library]], [[Who is in the scene]] |
