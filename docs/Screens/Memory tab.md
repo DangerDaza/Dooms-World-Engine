@@ -68,6 +68,7 @@ It is also the first editor relationships have had in DWE.
 
 - Not tried in your own SillyTavern or on a real phone. See [[Not tried for real yet]].
 - A block for a campaign that has since been deleted stays, under the name it had.
+- What a character remembers of someone who was deleted from the Workshop stays, under "Someone no longer in the Workshop", until you delete it here. It is never told to the narrator.
 - A block cannot be moved or copied to another campaign.
 - A character's version per campaign is not on main yet, so the tab does not follow the version picked.
 - The characters you play have a tab too. Their past is told to the narrator; their side of a relationship is kept and shown, and never told.

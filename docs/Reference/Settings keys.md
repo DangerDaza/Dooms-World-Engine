@@ -22,6 +22,7 @@ All under one name, `doomsWorldEngine`, in SillyTavern's extension settings. Sil
 | `opensIn` | Where a chat comes up when SillyTavern opens it. | `off` (SillyTavern's own screen), `chapters` (the start: chapters in Cast Chat) or `all` (every chat in Cast Chat) | Settings | [[How chats open]] |
 | `replies` | Two switches: `keep` (replies keep going when the page goes away) and `awake` (the screen stays on while a reply is written). | Both on at the start | Settings | [[Replies when the phone locks]], [[Screen awake]] |
 | `personality` | Whether personalities and quotes are sent (`on`), and how many quotes go out each time (`quotes`). | On, and 5, at the start. From 1 to 12. | Settings | [[Personality tab]] |
+| `memory` | Whether memory updates run (`on`), after how many messages (`every`), and how many of the latest messages each one reads (`read`). | On, 10 and 20 at the start. From 2 to 200 each. | Settings | [[Canon memory]] |
 | `dButton` | One switch: `hidden`. | Shown at the start | Settings | [[D button]] |
 | `nameBefore` | The name SillyTavern had for you before a chapter put the player's name in its place, so it can be put back. | A name, or empty | DWE itself, on entering and leaving a chapter | [[Playing a chapter]] |
 

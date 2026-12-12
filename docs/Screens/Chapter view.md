@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 3
-changed: PR 20
+changed: PR PRNUM
 updated: 2026-12-12
 ---
 # Chapter view
@@ -14,7 +14,7 @@ DWE's own full-screen place where a chapter is played. The chat in it is drawn a
 
 ## What it does
 
-**The header:** a back arrow to the story, the chapter's title, the breadcrumb (Worlds › world › campaign › story; the **Worlds** part shows on a screen 700 pixels wide or more, and a phone uses the [[D button]]'s Worlds line), **⋯** for the chapter's options, and **✕** to show SillyTavern's own chat screen. A **Chapter** button there comes back. Whether a chapter comes up here by itself when SillyTavern opens it is a choice in Settings: see [[How chats open]].
+**The header:** a back arrow to the story, the chapter's title, the breadcrumb (Worlds › world › campaign › story; the **Worlds** part shows on a screen 700 pixels wide or more, and a phone uses the [[D button]]'s Worlds line), a **quill** that opens what memory has noted (see [[Memory panel]]), **⋯** for the chapter's options, and **✕** to show SillyTavern's own chat screen. A **Chapter** button there comes back. Whether a chapter comes up here by itself when SillyTavern opens it is a choice in Settings: see [[How chats open]].
 
 **The chat:** narration under the narrator's name, each spoken line with its speaker's picture, name and colours. New text appears while the reply is being written.
 
@@ -83,5 +83,6 @@ It was timed against SillyTavern's own chat screen on a 1,500-message chat and c
 - [[Playing a chapter]]
 - [[Replies when the phone locks]]
 - [[Parts inside a chapter]]
+- [[Memory panel]]
 - [[How chats open]]
 - [[Ordinary chats in Cast Chat]]

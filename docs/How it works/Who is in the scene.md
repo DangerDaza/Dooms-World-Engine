@@ -3,6 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 15
+changed: PR PRNUM
 updated: 2026-12-12
 ---
 # Who is in the scene
@@ -31,11 +32,11 @@ Things Mara would say:
 
 A character with nothing written about them gets no block. If nobody has anything, nothing is sent. The note opens by saying that being listed does not mean a character is present, only that they have come up.
 
-Today a block holds a character's personality and quotes. See [[Personality tab]].
+Today a block holds a character's personality and quotes (see [[Personality tab]]), then what they remember: a line for each other person in the scene they have a history with, such as "With Jack: Annoyed with him, but still gives him work.", and "Their past:" with what has happened to them in this campaign. See [[Canon memory]].
 
 ## Why it's there
 
-Several parts of DWE need to know who is here: personalities now; memory, relationships and the Cast View soon. If each worked it out its own way, they would disagree, and the narrator would be told about the cast two or three times over.
+Several parts of DWE need to know who is here: personalities, memory and relationships now; the Cast View soon. If each worked it out its own way, they would disagree, and the narrator would be told about the cast two or three times over.
 
 So there is **one list**, and **one note** with one heading per character. Each new kind of fact about a character adds its lines under that heading.
 
@@ -45,7 +46,7 @@ Telling the narrator only about the characters who have come up also keeps the p
 
 - The list rides on the chapter in play, beside the players. See [[Playing a chapter]].
 - The note is one entry in the [[Prompt registry]], placed inside the chat, four messages from the end. Text placed there is read last, and the earlier part of the prompt stays as it was from one reply to the next.
-- A block is put together from **parts**. Each part answers "what do you have to say about this character?" with a few lines or nothing. Personality is one part and quotes are another. A new part is added to the list of parts and built in its own file.
+- A block is put together from **parts**. Each part answers "what do you have to say about this character?" with a few lines or nothing. Personality is one part, quotes are another, and what a character remembers is a third. A new part is added to the list of parts and built in its own file.
 - A part that needs something fetched first (a file, a count) asks for it through the same hook the other parts inside a chapter use. See [[Parts inside a chapter]]. Everything asked for is waited for before the prompt is written.
 - **The prompt is written twice for a new message.** SillyTavern starts on a reply before it has added your new message to the chat, so someone named only in that message would be missed. DWE writes its prompts when the reply starts, and again once your message is in.
 - When a reply is asked for again or swiped, the reply being replaced is left out of the six messages, so someone only it had named is not carried over.
@@ -76,6 +77,7 @@ Telling the narrator only about the characters who have come up also keeps the p
 ## Related
 
 - [[Personality tab]]
+- [[Canon memory]]
 - [[Prompt registry]]
 - [[Playing a chapter]]
 - [[Parts inside a chapter]]

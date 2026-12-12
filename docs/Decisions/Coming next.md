@@ -17,13 +17,12 @@ A feature stays here as one line until its pull request merges. Then it gets a p
 
 Asked for by Dazia on 12 Dec 2026. Each is its own piece of work, built at the same time as the others.
 
-The Cast View, the inventory, the dice and the quests all join the chapter the same way. That groundwork is on main already: see [[Parts inside a chapter]]. So is the one list of who is in the scene, which memory and the Cast View build on: see [[Who is in the scene]].
+The Cast View, the inventory, the dice and the quests all join the chapter the same way. That groundwork is on main already: see [[Parts inside a chapter]]. So is the one list of who is in the scene, which memory uses today and the Cast View will take over: see [[Who is in the scene]].
 
 | What | What was asked for | Will touch |
 | --- | --- | --- |
 | **Workshop by world and by campaign** | The picture tiles are on main. Still to come: narrowing them by world and by campaign, once a character's version per campaign (the next line) is on main, since that is what places a character in one. | [[Workshop]] |
 | **A character's version per campaign** | "go back to the version per campaign system": a character can differ from campaign to campaign, as in DES. This is how a character ties to a campaign or a world. | [[Character library]] |
-| **Canon memory with relationships** | Every so many messages, one call reads the recent ones and writes down what is now true. Canon facts go to a lorebook for the story and onto each character, so history travels between stories. Relationships between all characters who interact are kept on the characters and given to the narrator for those in the scene. With a step to review what was written. | [[Lorebook library]], [[Character library]], [[Who is in the scene]] |
 | **Cast View** | The panel of characters present in the scene, written fresh. It will become the source of who is in the scene. | [[Chapter view]], [[Who is in the scene]] |
 | **Inventory** | Written fresh. | [[Chapter view]] |
 | **Dice** | Written fresh. Gives the stored stats something to do. | [[Stats]] |
@@ -35,7 +34,7 @@ The Cast View, the inventory, the dice and the quests all join the chapter the s
 Decided or agreed in principle, with no work begun.
 
 - **Opening generator.** Dazia: keep the scene opening generator, beside openings you write yourself. See [[Starting a chapter]].
-- **Relationships overhaul.** Dazia: relationships are to be fully overhauled. Canon memory, above, is the first part of it.
+- **Relationships overhaul.** Dazia: relationships are to be fully overhauled. The first part is on main: memory keeps track of how characters stand with each other, and the narrator is told it. See [[Canon memory]]. What else the overhaul should cover is Dazia's to say.
 - **Import worlds from DES.** Researched on 11 Dec 2026. A one-time import that can be run again and only reads DES, like the character import. Worlds, campaigns, stories and scenes have a home in DWE. Maps, places, clocks and the like do not yet, and would be kept untouched in a holding file. Waits on Dazia's go.
 - **Reading aloud.** Voices are stored for it. See [[Voices]].
 - **Other platforms.** A core that knows nothing of SillyTavern, with a thin layer for each platform. See [[Why it was rebuilt]].
@@ -51,6 +50,8 @@ Mentioned, not decided.
 - Deleting a chapter, or moving one to another story.
 - A matcher of DWE's own for lorebook entries, in place of SillyTavern's. See [[How lore reaches a reply]].
 - A view of which lore was used in the last reply.
+- Memory in two passes, if one call proves too much for a model, or a cheaper model for it. See [[Canon memory]].
+- A character's memory travelling in a world's file. See [[World file]].
 
 ## Decided against
 

@@ -18,6 +18,7 @@ All in one flat folder, all starting `dwe-`. This is everything DWE owns. Copy t
 | `dwe-characters.json` | Library | Every character, and the stat list. See [[Character library]] and [[Stats]]. |
 | `dwe-lorebooks.json` | Library | The short list of lorebooks: name, description, how many entries. See [[Lorebook library]]. |
 | `dwe-lorebook-<id>.json` | Lorebook | One book and all its entries. |
+| `dwe-memory-<charId>.json` | Character with any memory | What that character remembers: their past and how they stand with others, in a part for each campaign. A character with no memory has no file. See [[Canon memory]] and [[Memory tab]]. |
 | `dwe-portrait-<charId>-<n>.<ext>` | Character | A character's picture. |
 | `dwe-expr-<charId>-<label>-<n>.<ext>` | Mood | A character's picture for one mood. |
 
@@ -31,7 +32,7 @@ DWE asks SillyTavern to keep these, the way it keeps its own.
 | --- | --- | --- |
 | **The short list of worlds, and the settings** | SillyTavern's extension settings, under DWE's name | See [[Settings keys]]. |
 | **The stage card** | SillyTavern's characters, as `dooms-world-engine-stage.png` | A plain narrator card that every chapter's chat hangs from. See [[Stage card]]. |
-| **A chapter's chat** | The stage card's chats, named with the chapter's title and id | The messages, in SillyTavern's own chat format. Its header carries one line of DWE's saying which chapter it is. See [[Playing a chapter]]. |
+| **A chapter's chat** | The stage card's chats, named with the chapter's title and id | The messages, in SillyTavern's own chat format. Its header carries one line of DWE's saying which chapter it is, and one more for memory: how far it has read, and the last eight updates to look over. See [[Playing a chapter]] and [[Memory panel]]. |
 
 A chapter's messages are in SillyTavern's chat file and nowhere else. The world's file holds the chapter's record (title, who plays, whether it is finished) and the chat's name, never the messages.
 
@@ -64,7 +65,7 @@ Made only when you ask, and saved by your browser, not by DWE.
 | --- | --- |
 | `<the world's name>-<the day>.dweworld` | A whole world with its characters, their pictures, its lorebooks and its chapters' chats, as one text file. DWE keeps no copy of it. See [[World file]] and [[Export and import a world]]. |
 
-Bringing such a file in writes the ordinary files above: a world's file, characters, lorebooks, pictures, and a new chat for each chapter.
+Bringing such a file in writes the ordinary files above: a world's file, characters, lorebooks, pictures, and a new chat for each chapter. Characters' memory files are not in a world's file yet.
 
 ## What DWE never writes
 
@@ -77,7 +78,8 @@ Bringing such a file in writes the ordinary files above: a world's file, charact
 ## What is left behind when you delete
 
 - Deleting a world or a story removes its records. The chapters' **chat files stay** in SillyTavern, under the stage card.
-- Deleting a character removes its pictures.
+- Deleting a character removes its pictures and its memory file. What other characters remember of them stays on their own [[Memory tab]], under "Someone no longer in the Workshop", until it is deleted there.
+- Deleting a story leaves its **Canon lorebook** in the Lorebooks tab, and what its characters remember. See [[Canon memory]].
 - Deleting a lorebook takes it off everything it was attached to.
 - Putting a file's world in place of yours gives its chapters new chat files. The **earlier chat files stay** in SillyTavern, under the stage card.
 

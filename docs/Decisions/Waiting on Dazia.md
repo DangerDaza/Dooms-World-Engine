@@ -95,6 +95,21 @@ See [[Personality tab]] and [[Who is in the scene]].
 - **A character keeps at most 40 quotes.**
 - **The Identity tab's "How they speak" box is gone.** Its lines became the character's first quotes.
 
+## Memory
+
+See [[Canon memory]], [[Memory panel]] and [[Memory tab]].
+
+- **On from the start, every 10 messages, reading the last 20.** Those numbers were in the plan. Whether they suit real play, only play will tell.
+- **The newest reply is not read until you have answered it,** so a reply you swipe away leaves nothing behind.
+- **One Canon lorebook for each story,** with one always-on history entry for each chapter.
+- **People who are not in the Workshop are kept only in the Canon lorebook.** Asked on 12 Dec 2026, not answered. The other ways offered: make a Workshop character for them, or ask each time.
+- **One call does everything, on the same connection and model as your replies.** A second pass, or a cheaper model for memory, can be added.
+- **The list to look over is a panel inside the chapter,** opened with a quill at its top. It keeps the last eight updates.
+- **The narrator is told the past of the characters you play, never how they feel about anyone.**
+- **Text brought over from DES stands in for how two characters stand,** until memory or you write it.
+- **How much is told:** about 1,400 characters for a character in the scene and 700 for a player character's past, the newest first.
+- **Deleting a character deletes their memory. Deleting a story leaves its Canon lorebook** in the Lorebooks tab.
+
 ## Lorebooks
 
 See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].

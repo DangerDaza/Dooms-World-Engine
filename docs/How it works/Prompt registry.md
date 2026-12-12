@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: step 2b
-changed: PR 15
+changed: PR PRNUM
 updated: 2026-12-12
 ---
 # Prompt registry
@@ -12,13 +12,14 @@ The one list of everything DWE adds to a prompt.
 
 ## What it does
 
-Every piece of text DWE puts in front of the AI is an entry in one list. Each entry has a key, a label, where it goes, and a function that builds its text from the chapter in play. Today there are three:
+Every piece of text DWE puts in front of the AI is an entry in one list. Each entry has a key, a label, where it goes, and a function that builds its text from the chapter in play. Today there are four:
 
 | Entry | What it tells the narrator |
 | --- | --- |
 | **Narrator and setting** | That it is the narrator of an ongoing roleplay, voices every character except the player characters, and never writes the player characters' actions, words or thoughts. Then the world, the campaign and the story, each with its description; the chapter's title; and the player characters with their pronouns and descriptions. |
 | **Who is speaking** | How to mark each spoken line: by the speaker's name and mood, or by colour. See [[Speaker marks]]. |
-| **The cast in the scene** | A short note on each Workshop character who has come up lately: their personality and some of their quotes. Placed inside the chat, four messages from the end. See [[Who is in the scene]]. |
+| **The cast in the scene** | A short note on each Workshop character who has come up lately: their personality, some of their quotes, how they stand with the others there, and their past. Placed inside the chat, four messages from the end. See [[Who is in the scene]]. |
+| **The player characters' past** | What has happened in this campaign to the characters you play, from their memory. Never how they feel about anyone. Placed inside the chat, four messages from the end. See [[Canon memory]]. |
 
 When no chapter is in play, every entry's text is empty, which clears it.
 
@@ -51,7 +52,7 @@ With one registry:
 
 - There is no screen that shows what the registry is sending. One is being built, with a limit on the room each part may take. See [[Coming next]].
 - An NPC's Identity description is not in any entry yet. Their personality and quotes are.
-- Canon memory and relationships are being built. They will add to the note on each character in the scene, not entries of their own. See [[Coming next]].
+- A memory update's own question to the AI does not go through this list. It is a request outside the chat, with a prompt of its own. See [[Canon memory]].
 
 ## Where it lives
 
@@ -62,3 +63,4 @@ With one registry:
 - [[Speaker marks]]
 - [[Playing a chapter]]
 - [[Parts inside a chapter]]
+- [[Canon memory]]

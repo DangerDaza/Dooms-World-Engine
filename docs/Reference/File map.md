@@ -99,6 +99,22 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `src/images.js` | Turns a picked picture into a portrait of a sensible size. | [[Workshop]] |
 | `src/desImport.js`, `src/desImportRun.js` | The import of DES's Workshop characters: reading DES's data, and running the copy. Never writes DES. | [[Import from DES]] |
 
+## Memory
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/memory.js` | What a character carries with them: lasting facts, and where they stand with others, in a part for each campaign. Plain. | [[Canon memory]] |
+| `src/memoryStore.js` | Memory files: one for each character that has any memory. | [[Canon memory]] |
+| `src/memoryPass.js` | A memory pass: when one is due, what the model is asked, and reading its answer. Plain. | [[Canon memory]] |
+| `src/canonBook.js` | A story's Canon lorebook: a history entry for each chapter, and a canon entry for each thing the story has named. Plain. | [[Canon memory]] |
+| `src/memoryReview.js` | What the latest passes noted in a chapter, kept with its chat so it can be fixed or deleted. Plain. | [[Memory panel]] |
+| `src/memoryRun.js` | Memory in play: runs a pass every so many messages, files what it found, and fixes or deletes a finding. | [[Canon memory]] |
+| `src/memoryPrompt.js` | What the narrator is told from memory: a character in the scene's past and where they stand with the others there, and the player characters' own past. Plain. | [[Canon memory]] |
+| `src/memoryScreens.js` | Memory's markup: the panel in a chapter, a character's Memory tab, and the Memory section of Settings. Plain. | [[Memory panel]] |
+| `src/memoryActions.js` | What the Memory tab's and the Settings section's buttons do. | [[Memory tab]] |
+| `src/memoryTool.js` | The quill at the top of a chapter and the panel it opens. The only memory file that touches the page. | [[Memory panel]] |
+| `memory.css` | Memory's sheet: the panel, the tab and the Settings section. | [[Memory panel]] |
+
 ## Lorebooks
 
 | File | What it holds | Page |

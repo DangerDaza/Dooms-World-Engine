@@ -6,7 +6,7 @@ since: step 2a
 aliases:
   - Characters tab
   - Character Workshop
-changed: PR 19
+changed: PR PRNUM
 updated: 2026-12-12
 ---
 # Workshop
@@ -33,7 +33,7 @@ Finding someone:
 
 ![[workshop-find-desktop.webp]]
 
-**A character's page** has six tabs.
+**A character's page** has seven tabs.
 
 **Identity:**
 
@@ -64,6 +64,8 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 ![[workshop-stats-desktop.webp]]
 
 **Lorebooks:** the character's own books, which go with them into any chapter they play in. See [[Lorebook layers]].
+
+**Memory:** what has happened to them and how they stand with other characters, a block for each campaign. Memory adds to it while you play, and you can change any of it. It has its own page: [[Memory tab]].
 
 **The stat list** (from the list screen, or **Edit the stat list** on a character) is one list for the whole library: each stat with a short name and its skills. **Start with the classic six** fills in a familiar set.
 
@@ -109,18 +111,19 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 - "Appearance" is stored but not used by anything yet.
 - Voices are stored, but nothing reads aloud yet.
 - Stats are stored, but nothing rolls yet.
-- Relationships: the text brought over from DES is kept and shown, but there is no editor. Relationships are to be fully overhauled. See [[Coming next]].
+- Relationships: the [[Memory tab]] is their first editor, and memory keeps them as you play. The text brought over from DES is still kept and shown, and stands in until something newer is written. The rest of the overhaul is on [[Coming next]].
 - **No sorting by world or by campaign yet.** It waits on a character's version per campaign. See [[Coming next]].
 - **A picture whose file has gone missing shows as an empty box,** not the character's letter.
 - **No small copies of pictures.** A tile shows the full portrait, shrunk by the browser. It was quick in tests with 428 characters; it has not been tried on a real phone.
 
 ## Where it lives
 
-`src/characterListScreens.js` (the front screen's markup), `src/characterListPage.js` (hiding the tiles the find box leaves out), `character-list.css` (its sheet), `src/characterScreens.js` (a character's page, the stat list, the import), `src/personalityScreens.js` (the Personality tab), `src/workshop.js` (what the buttons do), `src/library.js`, `src/stats.js`, `src/voices.js`, `src/personality.js` (the data), `src/images.js` (shrinking a picture), `src/store.js` (the file).
+`src/characterListScreens.js` (the front screen's markup), `src/characterListPage.js` (hiding the tiles the find box leaves out), `character-list.css` (its sheet), `src/characterScreens.js` (a character's page, the stat list, the import), `src/personalityScreens.js` (the Personality tab), `src/memoryScreens.js` and `src/memoryActions.js` (the Memory tab), `src/workshop.js` (what the buttons do), `src/library.js`, `src/stats.js`, `src/voices.js`, `src/personality.js` (the data), `src/images.js` (shrinking a picture), `src/store.js` (the file).
 
 ## Related
 
 - [[Personality tab]]
+- [[Memory tab]]
 - [[Import from DES]]
 - [[Character library]]
 - [[Cast Chat]]

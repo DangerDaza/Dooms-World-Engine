@@ -88,6 +88,7 @@ Dazia also saw a snag: "Wouldn't the character have been in the chat for one tur
 - **At most 12 Workshop characters are asked about in one pass:** the ones you play, then those the messages name.
 - A name the model spells differently from the Workshop is not matched, and that fact is dropped.
 - A character's version per campaign is not on main yet. When it is, memory already keeps apart by campaign.
+- **A character's memory is not in a world's file.** The story's Canon lorebook travels with an exported world; what each character remembers stays behind. See [[World file]].
 - Each pass costs one extra request to your AI.
 
 ## Where it lives

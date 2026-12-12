@@ -17,7 +17,7 @@ These are faults, not missing features.
 > [!warning] Slow scrolling right after a chapter opens
 > Right after the [[Chapter view]] opens, scrolling is slower than it should be, until the message box is first tapped. Found while the theme was built. The cause is not known yet.
 
-- **The D button covers the edge of a Lorebooks panel.** On a wide screen its starting spot sits over the right edge of the entry panel on the [[Lorebooks tab]]. It can be dragged away.
+- **The D button covers the edge of a Lorebooks panel.** On a wide screen its starting spot sits over the right edge of the entry panel on the [[Lorebooks tab]], and over the top corner of the [[Memory panel]] in a chapter. It can be dragged away.
 - **A swipe that starts exactly on an arrow button does not move the row** on the [[Worlds screen]].
 - **Slash-command suggestions do not show** in DWE's message box. The commands themselves work.
 - **A line of code that can never run.** `src/app.js` still has a branch for adding a campaign the old way, from before [[Campaign cards]] had their own form. It does nothing and can go.
@@ -29,7 +29,7 @@ These are faults, not missing features.
 - **A name typed without its capital letter** in your own message does not bring that character into the scene.
 - **"Appearance" is stored and not used.** See [[Character library]].
 - **Stats are not told to the narrator, and nothing rolls.** See [[Stats]].
-- **Relationships have no editor and no effect.** The text brought over from DES is kept and shown. See [[Workshop]].
+- **What a character remembers is told only while they are in the scene,** and only for the campaign being played. See [[Canon memory]].
 - **An NPC's lorebook links are stored and not used.** Only the player characters' books go into a chapter, because chapters have no cast of NPCs yet. See [[Lorebook layers]].
 - **Books switched on in SillyTavern itself still apply** in a chapter, on top of DWE's. See [[How lore reaches a reply]].
 - **SillyTavern's persona description, or a persona locked to a chat, may still feed into a chapter** or override the name. See [[Stage card]].
@@ -65,10 +65,25 @@ These are faults, not missing features.
 See [[Export and import a world]] and [[World file]].
 
 - **Pictures inside chat messages are not in the file.** Only characters' portraits and mood pictures are.
-- **Anything kept in a file of its own is not in a world's file until it is given a line there.** That will be true of a character's memory when it is built.
+- **Anything kept in a file of its own is not in a world's file until it is given a line there.** That is true of a character's memory today: a story's Canon lorebook travels with the world, and what each character remembers does not. See [[Canon memory]].
 - **Chats left behind.** Replacing a world with a file's, or an import that stopped halfway, leaves the earlier chat files in SillyTavern under the stage card.
 - **Chat messages from someone else's file are taken as they are,** like any chat file given to SillyTavern.
 - **A very long chat is held whole while it is written,** because one chat is one line of the file.
+
+## Memory
+
+See [[Canon memory]], [[Memory panel]] and [[Memory tab]].
+
+- **Deleting or editing messages does not take back what was noted from them.** Fix or delete it in the Memory panel.
+- **Finishing a chapter does not run a last update.** Its final few messages go unread unless you press Update now first.
+- **A long chat made into a chapter is only read at its end:** the last 20 messages, not the whole chat.
+- **At most 12 Workshop characters are asked about in one update:** the ones you play, then those the messages name.
+- **A name the model spells differently from the Workshop is not matched,** and that fact is dropped.
+- **Each update costs one extra request to your AI.**
+- **The panel keeps the last eight updates.** Anything older is changed on the character's Memory tab or in the Canon lorebook.
+- **Several lines cannot be deleted at once.**
+- **A memory block for a campaign that was deleted stays** on the character, under the name the campaign had.
+- **The quill is only in a chapter being played.** A finished chapter and an ordinary chat have none, and memory reads neither.
 
 ## Lorebooks
 

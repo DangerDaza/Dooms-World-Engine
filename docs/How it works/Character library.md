@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: step 2a
-changed: PR 15
+changed: PR PRNUM
 updated: 2026-12-12
 ---
 # Character library
@@ -42,7 +42,8 @@ The library also holds the **stat list**, once, for every character.
 - **Pictures are files of their own**, named by the character's id and a version number. Only files that belong to that character are accepted.
 - **Moods** start from the 28 labels SillyTavern's expression pictures use, and a character can have others. A mood's label is stored in a plain form: "Smug Grin" becomes `smug_grin`.
 - **`imported`** holds what DES had that DWE has no home for yet: the relationship text (and the relationship with each player character), and the name of the lorebook DES linked. It also holds the key that lets a second import recognise the character, and whether pictures are still waiting to be copied. See [[Import from DES]].
-- Deleting a character removes their picture files as well.
+- Deleting a character removes their picture files as well, and their memory.
+- **What a character remembers is not on their record.** It is a file of its own beside the library, so the library stays small and memory never writes it. See [[Canon memory]] and [[Memory tab]].
 
 ## Rules to keep
 
@@ -52,7 +53,7 @@ The library also holds the **stat list**, once, for every character.
 ## Known gaps
 
 - A player character's name, pronouns and description reach the narrator, and any character's personality and quotes do while they are in the scene. An NPC's description, and anyone's appearance, are stored and not yet used.
-- Relationships have no editor and no effect yet.
+- The relationship text under `imported` is only a stand-in now. Relationships are kept by memory and edited on the [[Memory tab]].
 - A character has one version for everything. A version for each campaign, as DES had, was asked for on 12 Dec 2026 and is being built. See [[Coming next]].
 
 ## Where it lives
@@ -65,3 +66,4 @@ The library also holds the **stat list**, once, for every character.
 - [[Saved files]]
 - [[Who is in the scene]]
 - [[Personality tab]]
+- [[Memory tab]]

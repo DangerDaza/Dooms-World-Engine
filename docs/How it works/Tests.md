@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 1
-changed: PR 20
+changed: PR PRNUM
 updated: 2026-12-12
 ---
 # Tests
@@ -18,7 +18,7 @@ How DWE checks itself. One command: `npm test`.
 | --- | --- | --- |
 | **Plain** | The pure modules: the model, the libraries, screens as text, speech, prompts, storage against a pretend disk. | Only Node. |
 | **In a browser** | The real files in a real browser, over a small stand-in for SillyTavern's page with a working chat. | Playwright. Skipped when it is not installed. |
-| **In a real SillyTavern** | Replies that keep going, the chapter view, the D button, chat-to-chapter, a world's file out and back in, inside a real SillyTavern started on a spare port with a throwaway data folder and a stand-in for the model. | A SillyTavern folder with its dependencies installed, named in `DWE_SILLYTAVERN` or `DWE_ST_DIR`. Skipped otherwise. |
+| **In a real SillyTavern** | Replies that keep going, the chapter view, the D button, chat-to-chapter, a world's file out and back in, a memory update, inside a real SillyTavern started on a spare port with a throwaway data folder and a stand-in for the model. | A SillyTavern folder with its dependencies installed, named in `DWE_SILLYTAVERN` or `DWE_ST_DIR`. Skipped otherwise. |
 | **The vault** | That this vault's links work and every file is named in it. See [[Keeping this vault current]]. | Only Node. |
 
 Besides the tests there are two tools that are not tests:
@@ -39,7 +39,8 @@ The plain tests are possible only because the working parts of DWE never mention
 - The theme test reads the style sheets and fails on a colour written outside `theme.css`.
 - The world-looks test checks that every kind has a drawing.
 - The world file's tests run a whole export and import against a home kept in memory (`test/support/worldFileHome.mjs`), and compare everything before and after an import to prove nothing was written over. One more makes a file in one stand-in SillyTavern and brings it into a second. See [[World file]].
-- The button test (`test/wayfinding.browser.test.mjs`) presses every breadcrumb part, every tab, the name in the top bar and the D button's Worlds line on 28 screens, at desk and phone size, and checks each lands where it says.
+- Memory's tests give the pretend model a list of answers for memory updates, kept apart from the narrator's replies, so a test that counts replies is never crossed by an update. The one in a real SillyTavern checks the whole round: the update is one request outside the chat, what it found lands on disk, and the next reply is told it. See [[Canon memory]].
+- The button test (`test/wayfinding.browser.test.mjs`) presses every breadcrumb part, every tab, the name in the top bar and the D button's Worlds line on 29 screens, at desk and phone size, and checks each lands where it says.
 
 ## Rules to keep
 

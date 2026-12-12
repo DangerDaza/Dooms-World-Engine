@@ -15,6 +15,8 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Attach** | To say that a world, campaign, story or character uses a lorebook. | [[Lorebook layers]] |
 | **Attribute** | One stat, such as Strength, with its skills. | [[Stats]] |
 | **Campaign** | One run of play inside a world. | [[World, Campaign, Story, Chapter]] |
+| **Canon** | What a story has established: lasting facts about its world and the people, places and things in it. | [[Canon memory]] |
+| **Canon lorebook** | The lorebook memory keeps for one story: its history, chapter by chapter, and its canon. Named "Canon: " and the story's name. | [[Canon memory]] |
 | **Cast Chat** | The chat drawn with each speaker's picture, name and colours. DES called it bubble chat. | [[Cast Chat]] |
 | **Cast View** | The panel of characters present in a scene. DES called it the Present Characters Panel. Not built yet. | [[Coming next]] |
 | **Chapter** | One stretch of play; one chat. DES called it a scene. | [[Chapter list]] |
@@ -24,12 +26,15 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Entry** | One piece of text in a lorebook, told to the AI always or when a keyword comes up. | [[Lorebook library]] |
 | **Expression** | A mood picture: a character's picture for one mood. | [[Workshop]] |
 | **Finished chapter** | A chapter that can only be read. | [[Finished chapters]] |
+| **History** | What has happened in a story, a sentence each, kept as one always-on lorebook entry for each chapter. | [[Canon memory]] |
 | **In the scene** | Said of a character the narrator is voicing right now. For now: named in the last few messages. | [[Who is in the scene]] |
 | **Kind** | What sort of place a world is: planet, city, realm, land or station. | [[World spheres]] |
 | **Layer** | Where a lorebook is attached: world, campaign, story or character. | [[Lorebook layers]] |
 | **Library** | One of the three stores: worlds, characters, lorebooks. | [[Three libraries side by side]] |
 | **Lorebook** | A book of entries. SillyTavern calls it World Info. | [[Lorebooks tab]] |
 | **Marking** | How the narrator shows who is speaking: by name, or by colour. | [[Speaker marks]] |
+| **Memory** | What DWE writes down by itself as you play: the story's history and canon, and what each character carries with them. DES called it rolling memory. | [[Canon memory]] |
+| **Memory update** | One extra question to the AI every so many messages: what did those messages establish? The code calls it a pass. | [[Canon memory]] |
 | **Narrator** | The voice the AI writes in. Also the name of the hidden stage card. | [[Stage card]] |
 | **Note tag** | A small tag in a message meant for a part of the app, not for the reader. Never shown as text. | [[Parts inside a chapter]] |
 | **NPC** | A character the narrator plays. | [[Character library]] |
@@ -39,7 +44,9 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Personality** | A short description of how a character is. | [[Personality tab]] |
 | **Player character** | A character you play. | [[Character library]] |
 | **Prompt registry** | The one list of everything DWE adds to a prompt. | [[Prompt registry]] |
+| **Quill** | The button at the top of a chapter that opens the Memory panel. | [[Memory panel]] |
 | **Quote** | Something a character would say, kept to show the narrator their voice. | [[Personality tab]] |
+| **Relationship** | How one character stands with another now, and what has happened between them. Kept with the first, for each campaign. | [[Memory tab]] |
 | **Seed** | A number that fixes the shapes of a world's sphere. | [[World spheres]] |
 | **Server part** | The server plugin, as the screens call it. | [[Server plugin]] |
 | **Sphere** | A world's picture on the Worlds screen. | [[Worlds screen]] |

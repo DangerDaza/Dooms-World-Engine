@@ -45,23 +45,25 @@ What you see and press, in the order you meet them.
 | [[Starting a chapter]] | Who plays, and how it opens. |
 | [[Chapter view]] | Where a chapter is played. |
 | [[Cast Chat]] | How the chat looks there: each speaker's lines with their picture and colours, drawn live. |
+| [[Memory panel]] | The quill at the top of a chapter: what memory just noted, to fix or delete. |
 | [[Finished chapters]] | A finished chapter opens to read, and nothing can change it. |
 | [[Make this chat a chapter]] | Copies the chat open in SillyTavern into a new chapter. |
 | [[How chats open]] | Whether a chat comes up on SillyTavern's screen or straight in Cast Chat. |
 | [[Ordinary chats in Cast Chat]] | A SillyTavern chat that is not a chapter, shown in Cast Chat as it is. |
 | [[Workshop]] | The Characters tab: every character, shared by every world. |
 | [[Personality tab]] | How a character is and how they talk, kept in front of the narrator. |
+| [[Memory tab]] | What a character remembers and where they stand with others, a part for each campaign. |
 | [[Import from DES]] | Copies Workshop characters over from DES, once. |
 | [[Lorebooks tab]] | Every lorebook on one screen, in three panels. |
 | [[Import from SillyTavern]] | Copies SillyTavern's lorebooks over. |
-| [[Settings]] | Accent colour, how chats open, replies when the phone locks, screen awake, personalities, the D button. |
+| [[Settings]] | Accent colour, how chats open, replies when the phone locks, screen awake, personalities, memory, the D button. |
 
 ## How it works
 
 Under the hood, for when you want to know why something behaves the way it does.
 
 - Saving: [[Storage]], [[Ids, not names]], [[Worlds model]], [[Character library]], [[Stats]], [[Voices]], [[Lorebook library]], [[World file]]
-- Playing: [[Stage card]], [[Playing a chapter]], [[Prompt registry]], [[Who is in the scene]], [[Speaker marks]], [[Lorebook layers]], [[How lore reaches a reply]], [[Parts inside a chapter]]
+- Playing: [[Stage card]], [[Playing a chapter]], [[Prompt registry]], [[Who is in the scene]], [[Canon memory]], [[Speaker marks]], [[Lorebook layers]], [[How lore reaches a reply]], [[Parts inside a chapter]]
 - Inside SillyTavern: [[SillyTavern bridge]], [[Full-screen shell]], [[How screens are built]]
 - The phone: [[Replies when the phone locks]], [[Server plugin]], [[Server plugin setup]], [[Reply pickup]], [[Screen awake]]
 - The look: [[Theme and accent]], [[World spheres]], [[Campaign symbols]]

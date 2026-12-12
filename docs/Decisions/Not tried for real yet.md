@@ -56,6 +56,14 @@ This page is the list of what has only been tried in the workshop. When somethin
 
 - Whether a real model keeps a character in voice with five quotes placed four messages from the end. Those numbers are first guesses.
 
+**[[Canon memory]], the [[Memory panel]] and the [[Memory tab]]**
+
+- A real model answering a memory update. The tests use a stand-in that always answers in the form asked for. Whether yours does, every time, is the first thing to find out, and what it costs in time and tokens the second.
+- Whether what it writes down is right, and whether every 10 messages reading the last 20 suits how you play.
+- A long real chapter: whether the history stays in order, and whether the Canon lorebook grows too big to send.
+- An update that is running when the phone locks. It goes through the same kept replies as any reply, and that was only tried in the tests.
+- The panel and the tab with a phone's on-screen keyboard.
+
 **[[Replies when the phone locks]]**
 
 - A real phone locking its screen in the middle of a reply, on iOS Safari and on Android Chrome.
