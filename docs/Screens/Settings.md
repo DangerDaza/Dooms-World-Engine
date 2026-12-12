@@ -12,6 +12,8 @@ The last tab. Eleven sections.
 
 ![[settings-desktop.webp]]
 
+The picture stops partway down: the screen has grown longer than one picture holds. The rest of Space in the prompt, and Memory, are below what it shows.
+
 ## What it does
 
 **Accent colour.** Gold, crimson or violet-blue: the colour of the main buttons and highlights. Each choice shows the colour it would give. It changes as soon as you pick one and is remembered. See [[Theme and accent]].
