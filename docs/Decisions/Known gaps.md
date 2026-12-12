@@ -56,6 +56,16 @@ See [[Dice]] and [[How a roll is kept]].
 - **A model that never calls for a roll never rolls,** and one that ignores a result is not caught.
 - **With "Carry on at once", each roll the narrator calls asks the model one more time.**
 
+## Quests
+
+See [[Quests]].
+
+- **The narrator can only point out a new quest or a completed one.** Not an abandoned one, and not a change of words.
+- **A quest has no steps, reward or giver of its own.** They go in "what is known about it".
+- **No quest ideas on request.** See [[Coming next]].
+- **Quests kept in DES are not brought over.**
+- **The D button's starting spot sits over the top corner of the chapter's drawer** on a wide screen. It can be dragged away.
+
 ## Cast Chat
 
 - **Two characters who share a first name** get no picture from the first name alone. See [[Cast Chat]].

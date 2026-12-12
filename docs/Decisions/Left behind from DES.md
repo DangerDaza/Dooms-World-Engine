@@ -48,7 +48,8 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 | --- | --- |
 | The present characters panel | The **Cast View**. Being built. |
 | Dice | On main, written fresh: checks and saving throws. See [[Dice]]. Casting, talents and NPC tiers are not rebuilt. |
-| Inventory, quests | Being built, each written fresh. |
+| Quests | Rebuilt fresh, and on main: see [[Quests]]. Quest ideas on request are not rebuilt yet. |
+| Inventory | Being built, written fresh. |
 | Canon memory | Being rebuilt, with relationships. |
 | A character's version per campaign | Being built. |
 | Relationships | To be overhauled. The old text is kept on imported characters. |

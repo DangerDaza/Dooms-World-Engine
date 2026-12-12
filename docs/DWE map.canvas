@@ -37,7 +37,7 @@
 			"x": -30,
 			"y": -60,
 			"width": 750,
-			"height": 1240,
+			"height": 1390,
 			"color": "5"
 		},
 		{
@@ -153,6 +153,15 @@
 			"type": "text",
 			"text": "**[[Cast Chat]]**\nHow the chat looks, drawn live.",
 			"x": 0,
+			"y": 1050,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "quests",
+			"type": "text",
+			"text": "**[[Quests]]**\nWhat a story is working toward.",
+			"x": 420,
 			"y": 1050,
 			"width": 270,
 			"height": 100
@@ -313,7 +322,7 @@
 		{
 			"id": "parts-inside-a-chapter",
 			"type": "text",
-			"text": "**[[Parts inside a chapter]]**\nWhere items, dice, quests join.",
+			"text": "**[[Parts inside a chapter]]**\nWhere quests, items, dice join.",
 			"x": 980,
 			"y": 1350,
 			"width": 270,
@@ -432,7 +441,7 @@
 			"type": "text",
 			"text": "**[[Dice]]**\nChecks and saving throws.",
 			"x": 420,
-			"y": 1050,
+			"y": 1200,
 			"width": 270,
 			"height": 100
 		}
@@ -707,8 +716,24 @@
 			"fromNode": "dice",
 			"fromSide": "left",
 			"toNode": "cast-chat",
-			"toSide": "right",
+			"toSide": "bottom",
 			"label": "rolls show in"
+		},
+		{
+			"id": "chapter-view--quests",
+			"fromNode": "chapter-view",
+			"fromSide": "right",
+			"toNode": "quests",
+			"toSide": "top",
+			"label": "has in its drawer"
+		},
+		{
+			"id": "quests--parts-inside-a-chapter",
+			"fromNode": "quests",
+			"fromSide": "right",
+			"toNode": "parts-inside-a-chapter",
+			"toSide": "left",
+			"label": "joins in through"
 		},
 		{
 			"id": "worlds-model--export-and-import-a-world",

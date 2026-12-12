@@ -20,6 +20,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Chapter** | One stretch of play; one chat. DES called it a scene. | [[Chapter list]] |
 | **Check** | A roll to see whether an attempt works: a d20 plus what the character's sheet adds, against a difficulty. | [[Dice]] |
 | **Chapter view** | DWE's own full-screen place where a chapter is played. | [[Chapter view]] |
+| **Cut to it** | Skipping the story ahead to a quest: the next reply sums up the time between and opens the quest. | [[Quests]] |
 | **D button** | The small D at the edge of the screen. | [[D button]] |
 | **DES** | Doom's Enhancement Suite, the extension DWE replaces. | [[Why it was rebuilt]] |
 | **Entry** | One piece of text in a lorebook, told to the AI always or when a keyword comes up. | [[Lorebook library]] |
@@ -30,6 +31,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Layer** | Where a lorebook is attached: world, campaign, story or character. | [[Lorebook layers]] |
 | **Library** | One of the three stores: worlds, characters, lorebooks. | [[Three libraries side by side]] |
 | **Lorebook** | A book of entries. SillyTavern calls it World Info. | [[Lorebooks tab]] |
+| **Main quest** | The one open quest a story is chiefly about. Listed first. | [[Quests]] |
 | **Marking** | How the narrator shows who is speaking: by name, or by colour. | [[Speaker marks]] |
 | **Narrator** | The voice the AI writes in. Also the name of the hidden stage card. | [[Stage card]] |
 | **Note tag** | A small tag in a message meant for a part of the app, not for the reader. Never shown as text. | [[Parts inside a chapter]] |
@@ -41,6 +43,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Practised** | Said of a skill a character is good at, or a stat they resist well with. It adds a bonus to the roll. | [[Stats]] |
 | **Player character** | A character you play. | [[Character library]] |
 | **Prompt registry** | The one list of everything DWE adds to a prompt. | [[Prompt registry]] |
+| **Quest** | Something the player characters are working toward in a story. | [[Quests]] |
 | **Quote** | Something a character would say, kept to show the narrator their voice. | [[Personality tab]] |
 | **Saving throw** | A roll to resist something done to a character. | [[Dice]] |
 | **Seed** | A number that fixes the shapes of a world's sphere. | [[World spheres]] |
