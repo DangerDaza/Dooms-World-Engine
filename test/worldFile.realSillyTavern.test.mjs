@@ -114,7 +114,7 @@ test('a world exported and brought back in, in a real SillyTavern', { skip, time
         await page.click(`${R}.dwe-worlds-tools >> text=Export`);
         await page.waitForSelector(`${R}form[data-action=world-export-run]`, { timeout: 30000 });
         assert.match(await page.textContent(`${R}form[data-action=world-export-run]`), /The 2 in this world: 1 plays in it, 1 is named in its chapters/);
-        assert.match(await page.textContent(`${R}form[data-action=world-export-run]`), /The 1 chapter and their chats \(3 messages\)/);
+        assert.match(await page.textContent(`${R}form[data-action=world-export-run]`), /The 1 chapter and its chat \(3 messages\)/);
         const [download] = await Promise.all([page.waitForEvent('download'), page.click(`${R}form[data-action=world-export-run] button[type=submit]`)]);
         assert.match(download.suggestedFilename(), /^The Eld \d{4}-\d\d-\d\d\.dweworld$/);
         const made = await download.path();
