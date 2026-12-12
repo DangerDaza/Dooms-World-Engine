@@ -83,7 +83,21 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `src/speech.js` | Reads a message: who speaks each line, and in what mood. Plain. | [[Speaker marks]] |
 | `src/inline.js` | Bold, italics, quotes and the like inside a line, to safe markup. Plain. | [[Speaker marks]] |
 | `src/cast.js` | Who a spoken line belongs to, how it looks, and which characters a chapter's text has named. Plain. | [[Cast Chat]] |
-| `src/noteTags.js` | Finds the small tags a message may carry for another part of the app (an item gained, a roll called for). Plain. | [[Parts inside a chapter]] |
+| `src/noteTags.js` | Finds the small tags a message may carry for another part of the app (items changing hands, a roll called for). Plain. | [[Parts inside a chapter]] |
+
+## Items
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/items.js` | What the player characters of a campaign carry: packs, the stash, making a change and taking it back, and holding the list of changes against the chat. Plain. | [[Items]] |
+| `src/itemMarks.js` | Reads the tag in which the narrator says items changed, and draws its small row in Cast Chat. Plain. | [[Items]] |
+| `src/itemSymbols.js` | The 69 symbols an item can carry, drawn for this project, and picking one from an item's name. Plain. | [[Items]] |
+| `src/itemStore.js` | Item files: one for each campaign. | [[Items]] |
+| `src/itemPrompt.js` | What the narrator is told: how to record a change, and what is carried now. Plain. | [[Items]] |
+| `src/itemsPlay.js` | Keeps a campaign's items in step with the open chapter's chat, and makes the changes asked for by hand. | [[Items]] |
+| `src/itemScreens.js` | The Items panel's markup, its header button, and the Items section of Settings. Plain. | [[Items]] |
+| `src/itemsPanel.js` | The Items panel as a tool in the chapter's drawer: what its buttons and forms do. | [[Items]] |
+| `items.css` | The Items panel's sheet, and its row in Cast Chat. | [[Items]] |
 
 ## Characters
 

@@ -17,6 +17,7 @@ DWE keeps its data as plain files in SillyTavern's user files folder, all starti
 - **One file for all characters.**
 - **One file per lorebook**, and a short list of the books beside them.
 - **One picture file** for each portrait and each mood picture.
+- **One file per campaign for what is carried** there, written the first time something is. See [[Items]].
 
 SillyTavern's settings hold only a **short list of worlds** (id, name, counts, last change, and how the sphere is drawn) plus DWE's few switches. See [[Saved files]] and [[Settings keys]].
 

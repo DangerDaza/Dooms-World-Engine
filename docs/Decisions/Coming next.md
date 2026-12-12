@@ -17,7 +17,7 @@ A feature stays here as one line until its pull request merges. Then it gets a p
 
 Asked for by Dazia on 12 Dec 2026. Each is its own piece of work, built at the same time as the others.
 
-The Cast View, the inventory and the dice all join the chapter the same way, as the [[Quests]] already do. That groundwork is on main: see [[Parts inside a chapter]]. So is the one list of who is in the scene, which memory and the Cast View build on: see [[Who is in the scene]].
+The Cast View and the dice join the chapter the same way as the [[Quests]] and the [[Items]] already do. That groundwork is on main: see [[Parts inside a chapter]]. So is the one list of who is in the scene, which memory and the Cast View build on: see [[Who is in the scene]].
 
 | What | What was asked for | Will touch |
 | --- | --- | --- |
@@ -25,7 +25,6 @@ The Cast View, the inventory and the dice all join the chapter the same way, as 
 | **A character's version per campaign** | "go back to the version per campaign system": a character can differ from campaign to campaign, as in DES. This is how a character ties to a campaign or a world. | [[Character library]] |
 | **Canon memory with relationships** | Every so many messages, one call reads the recent ones and writes down what is now true. Canon facts go to a lorebook for the story and onto each character, so history travels between stories. Relationships between all characters who interact are kept on the characters and given to the narrator for those in the scene. With a step to review what was written. | [[Lorebook library]], [[Character library]], [[Who is in the scene]] |
 | **Cast View** | The panel of characters present in the scene, written fresh. It will become the source of who is in the scene. | [[Chapter view]], [[Who is in the scene]] |
-| **Inventory** | Written fresh. | [[Chapter view]] |
 | **Dice** | Written fresh. Gives the stored stats something to do. | [[Stats]] |
 | **Prompt viewer** | A screen showing what is sent to the narrator, with a limit on the room each part may take. | [[Prompt registry]] |
 
