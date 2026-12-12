@@ -158,6 +158,15 @@
 			"height": 100
 		},
 		{
+			"id": "quests",
+			"type": "text",
+			"text": "**[[Quests]]**\nWhat a story is working toward.",
+			"x": 420,
+			"y": 1050,
+			"width": 270,
+			"height": 100
+		},
+		{
 			"id": "ids-not-names",
 			"type": "text",
 			"text": "**[[Ids, not names]]**\nWhy a rename breaks nothing.",
@@ -313,7 +322,7 @@
 		{
 			"id": "parts-inside-a-chapter",
 			"type": "text",
-			"text": "**[[Parts inside a chapter]]**\nWhere items, dice, quests join.",
+			"text": "**[[Parts inside a chapter]]**\nWhere quests, items, dice join.",
 			"x": 980,
 			"y": 1350,
 			"width": 270,
@@ -701,6 +710,22 @@
 			"toNode": "how-chats-open",
 			"toSide": "top",
 			"label": "chooses"
+		},
+		{
+			"id": "chapter-view--quests",
+			"fromNode": "chapter-view",
+			"fromSide": "right",
+			"toNode": "quests",
+			"toSide": "top",
+			"label": "has in its drawer"
+		},
+		{
+			"id": "quests--parts-inside-a-chapter",
+			"fromNode": "quests",
+			"fromSide": "right",
+			"toNode": "parts-inside-a-chapter",
+			"toSide": "left",
+			"label": "joins in through"
 		},
 		{
 			"id": "worlds-model--export-and-import-a-world",
