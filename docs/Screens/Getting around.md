@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 1
-changed: PR 14
+changed: PR 20
 updated: 2026-12-12
 ---
 # Getting around
@@ -54,7 +54,7 @@ Every screen has an address called a route, such as "the story with this id". A 
 
 ## Rules to keep
 
-- Every screen below Worlds offers a way up on the screen itself: a breadcrumb part that can be pressed, a tab, or the name in the top bar.
+- Every screen below Worlds offers a way up on the screen itself: a breadcrumb part that can be pressed, a tab, or the name in the top bar. An ordinary chat in Cast Chat has no world to name, so its way up is the back arrow, which leads to Worlds.
 - A breadcrumb of one part is a dead end on a phone, because the phone hides the name in the top bar beside a breadcrumb. An error or loading screen names where it is as a second part.
 - Anything that waits and then lands on a screen checks it is still the latest press before it changes the screen.
 - A new screen gets a line in the button test's list of screens. See [[Tests]].

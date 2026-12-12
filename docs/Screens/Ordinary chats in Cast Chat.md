@@ -1,0 +1,74 @@
+---
+tags:
+  - dwe/screen
+status: on main
+since: PR 20
+updated: 2026-12-12
+---
+# Ordinary chats in Cast Chat
+
+An ordinary SillyTavern chat, one that is not a chapter, shown in [[Cast Chat]] as it is.
+
+![[ordinary-chat-desktop.webp]]
+
+## What it does
+
+Any SillyTavern chat with a character or a group can be shown in Cast Chat and written in from there: send, stop, regenerate, swipe, continue, edit and delete all work as they do in a chapter.
+
+**Two ways in:**
+
+- The [[D button]]'s **Show this chat in Cast Chat**, whatever the setting.
+- By itself, when [[How chats open]] is set to **Every chat in Cast Chat**.
+
+**What the screen shows:**
+
+- The title is the character's or the group's name. Under it: **SillyTavern chat** and the chat's file name.
+- **‹** leads to the [[Worlds screen]]. There is no story to go back to.
+- **✕** shows the same chat on SillyTavern's own screen.
+- **⋯** has the two looks, rows or cards, and **Make this chat a chapter**. See [[Make this chat a chapter]].
+
+**Who says what:**
+
+- Text with no mark goes under the name SillyTavern keeps on the message, not under "Narrator".
+- A line marked with a name, or with a colour the way DES writes them, is shown as its speaker with their picture and colours, when the [[Workshop]] knows that character and the chat's text names them. See [[Speaker marks]].
+
+![[ordinary-chat-phone.webp]]
+
+## Why it's there
+
+Dazia asked for "every chat" as one of the choices for how chats open (12 Dec 2026), and for the behaviour of a chat outside DWE to be decided and said plainly. This is that decision: an ordinary chat **can** show Cast Chat, so "every chat" means every chat.
+
+It also gives a chat from before DWE a way to be read in DWE's look without making it a chapter first.
+
+## How it works
+
+- It is the same view as a chapter in play, over the same chat SillyTavern has open. No copy is made.
+- **It stays an ordinary chat.** Nothing of DWE's is added to what is sent to the model. Your name in SillyTavern is not swapped for a player's. Nothing is written into the chat's header. No world's file is touched. The parts that play inside a chapter (see [[Parts inside a chapter]]) take no part in it.
+- Making it a chapter is the way to get those things.
+- If SillyTavern opens another ordinary chat while one is up, that one takes its place. If it opens a chapter, the chapter is shown. If the chat is closed, DWE closes too, since SillyTavern's own screen is where the next chat is picked.
+
+## Rules to keep
+
+- No prompt, no name swap, no line in the chat's header, no world's file, no chapter tools. An ordinary chat must be sent exactly as it would be from SillyTavern's own screen.
+- No second copy of the messages. The view draws from SillyTavern's own chat, as it does for a chapter. See [[Chapter view]].
+- Unmarked text is the message's own name's, never "Narrator". The narrator belongs to chapters.
+
+## Known gaps
+
+- **Pictures attached to messages are not drawn,** nor anything another extension draws into SillyTavern's chat.
+- **DES tracker blocks** inside a message show as they were written.
+- **A coloured line is matched only to characters the chat's text names** and the Workshop knows. Others show as "Unknown".
+- A group chat was tested with one member only.
+- Not tried in your own SillyTavern or on a real phone. See [[Not tried for real yet]].
+
+## Where it lives
+
+`src/plainChat.js` (what counts as an ordinary chat, what the view is handed, whose name goes over unmarked text), `src/chapterView.js` and `src/chapterScreens.js` (the view and its frame), `src/app.js` (the `chat` route), `src/dButton.js` (the menu line).
+
+## Related
+
+- [[How chats open]]
+- [[Cast Chat]]
+- [[Chapter view]]
+- [[Make this chat a chapter]]
+- [[Routes]]
