@@ -111,7 +111,9 @@ test('personalities in a real SillyTavern: what the model is sent', { skip, time
         // 3. with a few messages in the chat, the notes sit four messages from the end
         asked = await send(page, model, 'I nod and follow Mara in.', 'The bar is warm and loud.');
         const at = asked.messages.findIndex(m => String(m.content).includes(NOTES));
-        assert.equal(asked.messages.length - 1 - at, 4, 'four messages come after the notes');
+        const after = asked.messages.slice(at + 1);
+        assert.equal(after.filter(m => m.role !== 'system').length, 4, 'four messages of the chat come after the notes');    // what other parts put nearer the end (the items carried now) is not the chat's
+        assert.ok(after.filter(m => m.role === 'system').every(m => /^\[Items carried now\]/.test(String(m.content))), `nothing else of ours stands between the notes and the end: ${JSON.stringify(after.filter(m => m.role === 'system'))}`);
 
         // 4. a plain word that is also a name brings nobody in
         for (const line of ['i hope so.', 'i hope the rain stops.', 'i hope it does.', 'still i hope.', 'hope is all there is.', 'one more for hope.']) asked = await send(page, model, line, 'Rain on the glass.');

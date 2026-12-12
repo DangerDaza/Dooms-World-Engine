@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 1
-changed: PR 20
+changed: PR 26
 updated: 2026-12-12
 ---
 # Tests
@@ -12,7 +12,7 @@ How DWE checks itself. One command: `npm test`.
 
 ## What it does
 
-`npm test` runs every test file in the `test` folder, close to 400 tests in under a minute. There are four kinds:
+`npm test` runs every test file in the `test` folder, over 600 tests in a little over a minute. There are four kinds:
 
 | Kind | What it checks | Needs |
 | --- | --- | --- |
