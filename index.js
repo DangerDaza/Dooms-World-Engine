@@ -360,6 +360,8 @@ jQuery(() => {
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
         settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories,
         worldFiles: { disk, st, page: fileSaver() }, ownScreen,
+        // Scene Zero intros: "Write one for me" asks the model outside the chat, and a SillyTavern card's greetings can be copied in (only read).
+        intros: { ask: (request) => st.ask(request), marking: () => markingHome().get(), cards: { list: () => st.cards(), read: (avatar) => st.readCard(avatar) } },
         desCopy: { items: itemStore, disk, st, prefs: desCopyPrefs({ play, look: lookHome() }) },
     });
     // After the app's own listener: the chat SillyTavern has just opened comes up in Cast Chat, and is remembered as the last one used.

@@ -9,10 +9,15 @@
  *   introPick        the choice of an intro, shared by the new story form and the form that starts a chapter
  *                    (src/chapterListScreens.js)
  *
+ * Under every box an intro is typed in is "Write one for me" (`WRITE_ROW`; src/openingWriter.js is what the model
+ * is asked, src/openingPage.js puts its answer in the box). The campaign's list also has "Copy from a SillyTavern
+ * character", a form that lists a card's greetings to copy in (src/openingCards.js).
+ *
  * ui: { storyForm: boolean,                  the new story form is up
  *       introForm: '' | 'new' | <intro id>,  the form for one of the campaign's intros
  *       introAsking: <intro id>,             whether to delete it is being asked
  *       storyIntro: '' | 'edit' | 'pick' | 'ask',   what the story's own intro is showing
+ *       cardIntros: { cards: [{ avatar, name }], avatar, name, greetings: [{ title, text }] | null },   the form that copies a card's
  *       draft, busy, error }
  *
  * The sheet is openings.css; most of it is the forms and lists every screen shares.
@@ -42,6 +47,19 @@ const errorLine = (ui) => (ui.error ? `<p class="dwe-error" role="alert">${esc(u
 /** Said under every box an intro is typed in. */
 const NAME_HINT = '<p class="dwe-item-meta">Write {{user}} where the player character\'s name goes. It is filled in when the story starts.</p>';
 
+/** What "Write one for me" says of itself until it is pressed. src/openingPage.js changes the words while the model writes and afterwards. */
+export const WRITE_HINT = 'The model you are connected to writes it. Anything already in the box is taken as notes on what should happen.';
+
+/**
+ * "Write one for me", under a box an intro is typed in, with the way back to what was there. Nothing is redrawn
+ * for it: src/openingPage.js works on the form as it stands, so nothing typed elsewhere in the form is lost.
+ */
+export const WRITE_ROW = `<div class="dwe-intro-write">
+            <button type="button" class="dwe-btn" data-action="intro-write">Write one for me</button>
+            <button type="button" class="dwe-btn" data-action="intro-write-undo" hidden>Put back what I had</button>
+            <span class="dwe-item-meta dwe-intro-write-says" role="status">${WRITE_HINT}</span>
+        </div>`;
+
 /**
  * The choice of an intro: the story's own (when `story` has one and `offerStory`), each of the campaign's, one
  * written here, and (with `none`) no intro. With nothing to choose from, only the box to write in.
@@ -63,6 +81,7 @@ export function introPick(campaign, d, { story = null, offerStory = false, none 
     const full = poolFull(campaign);
     const box = `<div class="dwe-intro-own">
             <textarea class="dwe-input dwe-textarea" name="opening" maxlength="${MAX_OPENING}" rows="6" placeholder="${esc(placeholder)}">${esc(d.opening)}</textarea>
+            ${WRITE_ROW}
             ${NAME_HINT}
             ${full ? '' : `<label class="dwe-check"><input type="checkbox" name="keepOpening"${on(d.keepOpening)}> Also keep it in this campaign's intros</label>`}
         </div>`;
@@ -84,6 +103,7 @@ function introForm(opening, ui) {
         ${errorLine(ui)}
         <label class="dwe-field"><span>Title</span><input class="dwe-input" name="title" maxlength="${MAX_NAME}" value="${esc(d.title)}" placeholder="A few words to pick it by" autofocus></label>
         <label class="dwe-field"><span>How the story begins</span><textarea class="dwe-input dwe-textarea" name="text" maxlength="${MAX_OPENING}" rows="9" placeholder="The narrator's first message: where it is, what is happening, and what the player character walks into.">${esc(d.text)}</textarea></label>
+        ${WRITE_ROW}
         ${NAME_HINT}
         <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main">${opening ? 'Save' : 'Add intro'}</button><button type="button" class="dwe-btn" data-action="intro-cancel">Cancel</button></div>
     </form>`;
@@ -106,13 +126,49 @@ function introRow(opening, ui) {
     </li>`;
 }
 
+/**
+ * The form that copies a SillyTavern character's intros into the campaign's list: the character to read, then
+ * (once read) its first message and alternate greetings to tick. One the list already holds can't be ticked.
+ */
+function cardsForm(campaign, ui) {
+    const c = ui.cardIntros;
+    const options = c.cards.map(k => `<option value="${esc(k.avatar)}"${k.avatar === c.avatar ? ' selected' : ''}>${esc(k.name)}</option>`).join('');
+    const rows = (c.greetings || []).map((g, i) => {
+        const have = inPool(campaign, g);
+        return `<label class="dwe-check dwe-opening"><input type="checkbox" name="greet" value="${i}"${have ? ' disabled' : ' checked'}>
+            <span><strong>${esc(g.title)}</strong><span class="dwe-item-meta">${have ? 'Already in this campaign\'s intros. ' : ''}${esc(startOf(g.text))}</span></span></label>`;
+    }).join('');
+    return `<form class="dwe-start dwe-sheet dwe-intro-form dwe-intro-cards" data-action="intro-cards">
+        <h3 class="dwe-intro-head">Copy a character's intros</h3>
+        ${errorLine(ui)}
+        <p class="dwe-item-meta">Copies the first message and the alternate greetings of one of SillyTavern's characters into this campaign's intros. The character is only read, and nothing ties the campaign to it afterwards.</p>
+        <label class="dwe-field"><span>Character</span><select class="dwe-input" name="card" autofocus>${options}</select></label>
+        ${c.greetings ? `<input type="hidden" name="shown" value="${esc(c.avatar)}">
+        <fieldset class="dwe-fieldset"><legend>What ${esc(c.name || 'this character')} opens with</legend><div class="dwe-checks dwe-openings">${rows}</div></fieldset>` : ''}
+        <div class="dwe-actions">
+            ${c.greetings ? `<button type="submit" class="dwe-btn dwe-btn-main" name="how" value="copy"${ui.busy ? ' disabled' : ''}>Copy to this campaign's intros</button>` : ''}
+            <button type="submit" class="dwe-btn${c.greetings ? '' : ' dwe-btn-main'}" name="how" value="show"${ui.busy ? ' disabled' : ''}>${c.greetings ? 'Show the chosen character\'s intros' : 'Show its intros'}</button>
+            <button type="button" class="dwe-btn" data-action="intro-cancel">Cancel</button>
+            ${ui.busy ? '<span class="dwe-item-meta" role="status">Reading…</span>' : ''}
+        </div>
+    </form>`;
+}
+
+/**
+ * Whether one of the intros' forms is up. While one is, it shows the screen's error itself, beside what was
+ * typed, so the screen must not show it a second time at its top.
+ */
+export const introFormOpen = (ui = {}) => !!(ui.storyForm || ui.introForm || ui.cardIntros || ui.storyIntro === 'edit' || ui.storyIntro === 'pick');
+
 /** The "Scene Zero intros" part of a campaign's screen. */
 export function renderIntros(campaign, ui = {}) {
     const rows = campaign.openings.map(o => introRow(o, ui)).join('');
     const full = poolFull(campaign);
     const add = ui.introForm === 'new' ? introForm(null, ui)
-        : full ? `<p class="dwe-item-meta">This campaign has as many intros as it can keep (${campaign.openings.length}). Delete one to add another.</p>`
-            : '<button type="button" class="dwe-add" data-action="intro-new">+ New intro</button>';
+        : ui.cardIntros ? cardsForm(campaign, ui)
+            : full ? `<p class="dwe-item-meta">This campaign has as many intros as it can keep (${campaign.openings.length}). Delete one to add another.</p>`
+                : `<button type="button" class="dwe-add" data-action="intro-new">+ New intro</button>
+        <button type="button" class="dwe-btn dwe-intro-from-card" data-action="intro-cards-open">Copy from a SillyTavern character</button>`;
     return `<section class="dwe-intros" aria-label="Scene Zero intros">
         <h2 class="dwe-h2">Scene Zero intros</h2>
         <p class="dwe-intro-about">Ways a story in this campaign can begin, in place of a character card's intros. A new story takes its own copy of the one you pick.</p>
@@ -181,6 +237,7 @@ export function renderStoryIntro(campaign, story, ui = {}) {
             ${errorLine(ui)}
             <label class="dwe-field"><span>Title</span><input class="dwe-input" name="title" maxlength="${MAX_NAME}" value="${esc(d.title)}" placeholder="A few words to know it by"></label>
             <label class="dwe-field"><span>How this story begins</span><textarea class="dwe-input dwe-textarea" name="text" maxlength="${MAX_OPENING}" rows="9" autofocus>${esc(d.text)}</textarea></label>
+            ${WRITE_ROW}
             ${NAME_HINT}
             <p class="dwe-item-meta">This is the story's own copy. Changing it changes nothing in the campaign's intros${begun ? ', and nothing in a chapter already played' : ''}.</p>
             <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main">Save</button><button type="button" class="dwe-btn" data-action="story-intro-cancel">Cancel</button></div>

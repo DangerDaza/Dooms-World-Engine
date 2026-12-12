@@ -8,6 +8,7 @@
 import { STAGE_FILE, STAGE_AVATAR, STAGE_NAME, chatLines, refOfMetadata } from './chapters.js';
 import { buildPrompts, REGISTRY } from './prompts.js';
 import { makeStChat } from './stChat.js';
+import { cardChoices } from './openingCards.js';
 
 const POSITION = { prompt: 0, chat: 1 };    // SillyTavern's extension_prompt_types IN_PROMPT, IN_CHAT
 const GENERATION_EVENTS = { started: 'GENERATION_STARTED', afterData: 'GENERATE_AFTER_DATA', ended: 'GENERATION_ENDED', stopped: 'GENERATION_STOPPED' };
@@ -201,6 +202,20 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
             const card = (ctx().characters || []).find(c => c && c.avatar === avatar);
             if (!card) return null;
             return { name: String(card.name || ''), description: String(card.description || (card.data && card.data.description) || '') };
+        },
+
+        /** SillyTavern's own cards to choose from: [{ avatar, name }] by name, without the stage card. */
+        cards: () => cardChoices(ctx().characters, STAGE_AVATAR),
+
+        /**
+         * One of SillyTavern's cards, whole, as its server reads it from the card's file: its greetings are in
+         * `first_mes` and `data.alternate_greetings` (src/openingCards.js). null when there is no such card. Only
+         * read. The server is asked, not the page's own list, which may hold only the start of each card.
+         */
+        async readCard(avatar) {
+            if (!avatar || !(ctx().characters || []).some(c => c && c.avatar === avatar)) return null;
+            const card = await (await post('/api/characters/get', { avatar_url: avatar })).json();
+            return card && typeof card === 'object' ? card : null;
         },
 
         /**

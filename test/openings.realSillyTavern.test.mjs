@@ -4,7 +4,12 @@
  * campaign's own form, and it lands in Cast Chat with the intro as the
  * narrator's first message, the player's name in it, in a chat on the
  * stage card that SillyTavern itself reads back; and the narrator is told
- * it on the first reply. Skipped unless a SillyTavern is at hand: set
+ * it on the first reply. Then the two ways an intro arrives without being
+ * typed: "Write one for me", where SillyTavern's own way of asking a model
+ * outside the chat is what carries the request (and would put the person's
+ * name in place of `{{user}}` if the request let it), and "Copy from a
+ * SillyTavern character", read from a card SillyTavern itself made, which
+ * is left byte for byte as it was. Skipped unless a SillyTavern is at hand: set
  * DWE_ST_DIR to an installed copy (test/support/realSt.mjs says how to get
  * one). DWE_SHOT_SCALE=2 saves sharper pictures (test/out-intros-….png).
  */
@@ -23,6 +28,12 @@ const R = '#dwe-root ';
 const NEW = `${R}form[data-action=story-start]`;
 const INTRO = '{{user}} wakes on a bench in the back of Lucky Tan\'s, with a stranger\'s case under one arm.\n\n<say name="Mara" mood="annoyance">"You\'re late, {{user}}."</say>';
 const REPLY = 'Mara does not look up from the case.\n\n<say name="Mara" mood="neutral">"Sit down. We have a problem."</say>';
+const WRITTEN = 'The storm has the docks to itself, and {{user}} is early for once.\n\n<say name="Mara" mood="surprise">"You? On time?"</say>';
+const CARD = {
+    name: 'Vex',
+    first: '*{{char}} does not get up.* "Close the door, {{user}}."',
+    more: ['The broker\'s office is empty, and the safe is open.', '<USER> finds {{char}} on the roof, counting drones.'],
+};
 
 const shot = (page, name) => page.screenshot({ path: path.join(ROOT, 'test', `out-intros-${name}.png`) });
 const until = async (check, what, ms = 30000) => {
@@ -158,6 +169,93 @@ test('Scene Zero intros in a real SillyTavern', { skip, timeout: 600000 }, async
             const quote = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('#dwe-root .dwe-intro-own-story .dwe-about-text')); return { shadow: s.textShadow, space: s.whiteSpace }; });
             assert.deepEqual(quote, { shadow: 'none', space: 'pre-wrap' });
             await shot(page, 'story');
+        });
+
+        await t.test('write one for me: SillyTavern asks the model outside the chat, no name is put in, and the scene lands in the box', async () => {
+            const FORM = `${R}form[data-action=intro-save]`;
+            await page.click(`${R}.dwe-crumb:has-text("Escrow")`);
+            await page.waitForSelector(`${R}.dwe-intros`);
+            await page.click(`${R}[data-action=intro-new]`);
+            await page.fill(`${FORM} input[name=title]`, 'Dockside');
+            await page.fill(`${FORM} textarea[name=text]`, 'A storm. {{user}} is early for once.');
+            const row = await page.evaluate(() => {
+                const says = getComputedStyle(document.querySelector('#dwe-root .dwe-intro-write-says'));
+                const undo = getComputedStyle(document.querySelector('#dwe-root [data-action=intro-write-undo]'));
+                return { shadow: says.textShadow, undo: undo.display };
+            });
+            assert.deepEqual(row, { shadow: 'none', undo: 'none' }, 'SillyTavern\'s styles stay off the row, and there is nothing to put back yet');
+
+            // the chapter's chat is still SillyTavern's open chat, played as Jack: that is the name SillyTavern would put in
+            const chat = await page.evaluate(() => { const c = SillyTavern.getContext(); return { length: c.chat.length, name1: c.name1 }; });
+            assert.equal(chat.name1, 'Jack');
+            model.state.replies.push(`Here is the opening scene:\n\n${WRITTEN.replaceAll('{{user}}', '{user}')}`);
+            const before = model.state.requests.length;
+            await page.click(`${FORM} [data-action=intro-write]`);
+            await until(async () => (await page.inputValue(`${FORM} textarea[name=text]`)) === WRITTEN, 'the scene to land in the box, with the name left open as {{user}}');
+            const sent = model.state.requests.slice(before).map(r => model.textOf(r)).filter(text => text.includes('You write the opening scene of a roleplay story'));
+            assert.equal(sent.length, 1, 'asked once');
+            assert.match(sent[0], /World: Night City/);
+            assert.match(sent[0], /Campaign: Escrow/);
+            assert.match(sent[0], /It is called: Dockside/);
+            assert.match(sent[0], /A storm\. \{user\} is early for once\./, 'the notes, with the name still open');
+            assert.match(sent[0], /write \{user\}, exactly so/);
+            assert.ok(!/Jack|\{\{/.test(sent[0]), 'SillyTavern put no name into the request');
+            assert.equal(await page.evaluate(() => SillyTavern.getContext().chat.length), chat.length, 'nothing was added to the chat');
+            assert.equal(await page.isVisible(`${FORM} [data-action=intro-write-undo]`), true);
+            await shot(page, 'written');
+
+            await page.click(`${FORM} button[type=submit]`);
+            await page.waitForSelector(`${R}.dwe-intro-row:has-text("Dockside")`);
+            await until(async () => (await onDisk()).openings.length === 2, 'the written intro to be saved');
+            assert.equal((await onDisk()).openings[1].text, WRITTEN);
+        });
+
+        await t.test('copy from a SillyTavern character: a real card\'s greetings become intros, and the card is only read', async () => {
+            const FORM = `${R}form[data-action=intro-cards]`;
+            // a card made the way SillyTavern makes one
+            const avatar = await page.evaluate(async (card) => {
+                const c = SillyTavern.getContext();
+                const res = await fetch('/api/characters/create', { method: 'POST', headers: c.getRequestHeaders(), body: JSON.stringify({ ch_name: card.name, file_name: 'Vex', description: 'A broker with one good eye.', first_mes: card.first, alternate_greetings: card.more, tags: [] }) });
+                const name = await res.text();
+                await c.getCharacters();
+                return name;
+            }, CARD);
+            assert.equal(avatar, 'Vex.png');
+            const user = path.join(st.dataRoot, 'default-user');
+            const file = path.join(user, 'characters', avatar);
+            const bytes = await readFile(file);
+            const folders = (await readdir(path.join(user, 'chats'))).sort();
+
+            await page.click(`${R}[data-action=intro-cards-open]`);
+            await page.waitForSelector(`${FORM} select[name=card]`);
+            const offered = await page.$$eval('#dwe-root form[data-action=intro-cards] option', els => els.map(e => e.value));
+            assert.ok(offered.includes('Vex.png'));
+            assert.ok(!offered.includes('dooms-world-engine-stage.png'), 'the stage card is ours, not a character');
+            const looks = await page.evaluate(() => {
+                const pick = document.querySelector('#dwe-root form[data-action=intro-cards] select').getBoundingClientRect();
+                const sheet = document.querySelector('#dwe-root form[data-action=intro-cards]').getBoundingClientRect();
+                return pick.width > 200 && pick.right <= sheet.right;
+            });
+            assert.equal(looks, true, 'the choice of a character keeps to the form');
+            await page.selectOption(`${FORM} select[name=card]`, 'Vex.png');
+            await page.click(`${FORM} button[value=show]`);
+            await page.waitForSelector(`${FORM} input[name=greet]`);
+            assert.deepEqual(await page.$$eval('#dwe-root form[data-action=intro-cards] .dwe-opening strong', els => els.map(e => e.textContent)), ['Vex: first message', 'Vex: greeting 2', 'Vex: greeting 3']);
+            const tick = await page.evaluate(() => { const b = document.querySelector('#dwe-root form[data-action=intro-cards] input[name=greet]').getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; });
+            assert.ok(tick[0] >= 16 && tick[0] <= 24 && tick[0] === tick[1], `a tick box of ours (${tick})`);
+            await shot(page, 'card-intros');
+
+            await page.click(`${FORM} button[value=copy]`);
+            await page.waitForSelector(`${R}.dwe-intro-row:has-text("Vex: greeting 3")`);
+            await until(async () => (await onDisk()).openings.length === 5, 'the card\'s intros to be saved');
+            assert.deepEqual((await onDisk()).openings.slice(2).map(o => [o.title, o.text]), [
+                ['Vex: first message', '*Vex does not get up.* "Close the door, {{user}}."'],
+                ['Vex: greeting 2', 'The broker\'s office is empty, and the safe is open.'],
+                ['Vex: greeting 3', '{{user}} finds Vex on the roof, counting drones.'],
+            ]);
+            assert.ok((await readFile(file)).equals(bytes), 'the card is byte for byte as it was');
+            assert.deepEqual((await readdir(path.join(user, 'chats'))).sort(), folders, 'and no chat folder was made or removed by reading it');
+            assert.equal(await page.evaluate(() => { const c = SillyTavern.getContext(); return (c.characters[c.characterId] || {}).avatar; }), 'dooms-world-engine-stage.png', 'SillyTavern is still on the chapter\'s chat');
         });
 
         assert.deepEqual(errors, []);

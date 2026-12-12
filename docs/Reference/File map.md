@@ -42,9 +42,12 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `campaigns.css` | The campaign cards' sheet. | [[Campaign cards]] |
 | `src/icons.js` | The 52 symbols a campaign's card can carry, drawn for this project. Plain. | [[Campaign symbols]] |
 | `src/openings.js` | Scene Zero intros: a campaign's list (add, change, delete), a story's own copy, which intro a form picked, and filling in the players' names. Plain. | [[Scene Zero intros]] |
-| `src/openingScreens.js` | The intros' markup: the list on a campaign's screen, the new story form, a story's own intro, and the choice of an intro that the chapter start form shares. Plain. | [[Scene Zero intros]] |
-| `src/openingActions.js` | What those buttons and forms do: keeping the list, making a story, and handing a new story to the app to start. | [[Scene Zero intros]] |
-| `openings.css` | The intros' sheet: the choice of an intro, the list's rows, a story's own intro. | [[Scene Zero intros]] |
+| `src/openingScreens.js` | The intros' markup: the list on a campaign's screen, the new story form, a story's own intro, the choice of an intro that the chapter start form shares, the "Write one for me" row under each box, and the form that copies a SillyTavern character's intros. Plain. | [[Scene Zero intros]] |
+| `src/openingActions.js` | What those buttons and forms do: keeping the list, making a story, handing a new story to the app to start, asking the model for an intro, and copying a character's intros in. | [[Scene Zero intros]] |
+| `src/openingWriter.js` | "Write one for me": what the model is asked for an intro (the world, the campaign, the story, who plays, the notes in the box), and what is kept of its answer, with the player's name left open. Plain. | [[Scene Zero intros]] |
+| `src/openingCards.js` | A SillyTavern character's first message and alternate greetings as intros, in plain words, and the list of characters to choose from. Plain. | [[Scene Zero intros]] |
+| `src/openingPage.js` | The one intros file that touches the page: marks the button while the model writes, puts the answer in the box, and swaps back to what was there. | [[Scene Zero intros]] |
+| `openings.css` | The intros' sheet: the choice of an intro, the list's rows, a story's own intro, the row under a box, the form that copies a character's intros. | [[Scene Zero intros]] |
 
 ## A world as one file
 

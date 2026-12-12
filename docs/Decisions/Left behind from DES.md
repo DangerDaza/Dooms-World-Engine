@@ -53,7 +53,7 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 | Canon memory (the rolling memory) | [[Canon memory]], rebuilt with relationships: history and canon in a lorebook for the story, facts and relationships with each character. On main. |
 | A character's version per campaign | Back, as [[Campaign versions]], with nothing swapped behind your back. On main. |
 | Relationships | Being overhauled. The first part is on main: memory tracks how characters stand with each other, on the [[Memory tab]]. The old text is kept on imported characters and stands in until memory or you write something newer. |
-| The scene opening generator | Planned. |
+| The scene opening generator | Built, written fresh: **Write one for me** under every box an intro is typed in. See [[Scene Zero intros]]. |
 | Reading aloud | Voices are stored. Nothing reads yet. |
 | Example lines on a character | Now quotes on the [[Personality tab]], and sent to the narrator. On main. |
 | The map, places and clocks of a world | No home in DWE yet. [[Copy from DES]] saves them untouched in a holding file, to fill from later. |

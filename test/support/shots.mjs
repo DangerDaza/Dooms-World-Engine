@@ -116,6 +116,22 @@ const INTROS = [
     { id: 'op_shot0open3', title: 'Fortieth floor', text: 'The lift stops at forty and will not go on. Below this floor the watch no longer answers calls; above it, nobody has to care.\n\nThe doors open on a corridor with every light broken but one, and {{user}} is not the first to arrive.' },
 ];
 
+/** What the stand-in model writes when asked for an intro ("Write one for me", src/openingWriter.js). */
+const WRITTEN_INTRO = 'The night market sets up where the monorail used to stop, under a roof that has not kept the rain out in years. Steam from forty kitchens hangs at head height, and every third stall sells something that fell off a truck.\n\n{{user}} is two steps past the dumpling cart when a hand closes on their sleeve.\n\n<say name="Mara" mood="amusement">"Don\'t turn round. You\'re my next courier, {{user}}. Congratulations."</say>';
+
+/** A character of SillyTavern's own with a first message and two alternate greetings, for the picture of copying a card's intros. */
+const CARD_WITH_INTROS = {
+    name: 'Vex', avatar: 'Vex.png',
+    data: {
+        name: 'Vex',
+        first_mes: '*{{char}} does not look up from the terminal.* "You\'re the new runner. {{user}}, right? Sit. Don\'t touch anything."',
+        alternate_greetings: [
+            'The safehouse door is already open when {{user}} arrives. {{char}} is on the fire escape, counting cars.',
+            '"Three rules," {{char}} says, before {{user}} has even closed the door. "You only need to remember the first."',
+        ],
+    },
+};
+
 const portraitOf = (p) => (p.portrait === false ? '' : `dwe-portrait-${p.id}-1.png`);
 const moodFile = (p, mood) => `dwe-expr-${p.id}-${mood}-1.png`;
 
@@ -291,7 +307,26 @@ const SCREENS = [
         await p.fill(`${R}textarea[name="opening"]`, 'Nine days of rain, and tonight the power goes out below the fortieth floor.\n\n{{user}} is halfway up a stairwell with a parcel that has started to tick.');
     }, { full: true }],
     ['campaign-intro-edit', async (p) => { await p.click(`${R}[data-action="story-new-cancel"]`); await p.click(`${R}.dwe-intro-row:has-text("Under the overpass") [data-action="intro-edit"]`); await p.waitForSelector(`${R}form[data-action="intro-save"]`); }, { full: true }],
-    ['story-intro', async (p) => { await p.click(`${R}[data-action="intro-cancel"]`); await p.click(item('Eli Vega')); await p.waitForSelector(`${R}.dwe-intro-own-story`); }, { full: true }],    // a story that has not begun, with its own copy of an intro
+    ['campaign-intro-written', async (p, world) => {    // a new intro, written by the model from a line of notes: "Write one for me"
+        await p.click(`${R}[data-action="intro-cancel"]`);
+        await p.click(`${R}[data-action="intro-new"]`);
+        const form = `${R}form[data-action="intro-save"]`;
+        await p.fill(`${form} input[name="title"]`, 'The night market');
+        await p.fill(`${form} textarea[name="text"]`, 'Mara has a job for whoever walks in next, and she is not asking.');
+        await world.answerAside(p, WRITTEN_INTRO);
+        await p.click(`${form} [data-action="intro-write"]`);
+        await p.waitForSelector(`${form} [data-action="intro-write-undo"]:not([hidden])`);
+    }, { full: true }],
+    ['campaign-intro-cards', async (p, world) => {    // a SillyTavern character's first message and alternate greetings, read and ready to copy in
+        await p.click(`${R}[data-action="intro-cancel"]`);
+        const avatar = await world.cardWithIntros(p);
+        await p.click(`${R}[data-action="intro-cards-open"]`);
+        const form = `${R}form[data-action="intro-cards"]`;
+        await p.selectOption(`${form} select[name="card"]`, avatar);
+        await p.click(`${form} button[value="show"]`);
+        await p.waitForSelector(`${form} input[name="greet"]`);
+    }, { full: true }],
+    ['story-intro', async (p) => { await p.click(item('Eli Vega')); await p.waitForSelector(`${R}.dwe-intro-own-story`); }, { full: true }],    // a story that has not begun, with its own copy of an intro
     ['story', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Escrow")`); await p.click(item('Jack')); await p.waitForSelector(item('The drop')); }],
     ['story-start', async (p) => {
         await p.click(`${R}[data-action="start-open"]`);
@@ -559,6 +594,9 @@ async function standIn() {
             stctx.characterId = '0';
             await stctx.openCharacterChat(name);
         }, messages),
+        answerAside: (page, text) => page.evaluate((t) => { window.answers.push(t); }, text),    // what the model says to a question outside the chat (an intro written for you)
+        /** A character of SillyTavern's with a first message and alternate greetings; answers its picture's file name. */
+        cardWithIntros: (page) => page.evaluate((card) => { if (!stctx.characters.some(c => c.avatar === card.avatar)) stctx.characters.push(card); return card.avatar; }, CARD_WITH_INTROS),
         forget: (page, name) => page.evaluate((file) => { (window.forgotten ||= {})[file] = files[file]; delete files[file]; }, name),
         putBack: (page, name) => page.evaluate((file) => { if (window.forgotten?.[file] !== undefined) files[file] = window.forgotten[file]; }, name),
         close: async () => server.close(),
@@ -584,6 +622,8 @@ async function realSillyTavern() {
         },
         async answerSlowly(page, text) { model.state.delayMs = 60; model.state.chunk = 3; model.state.replies.push(text); },
         async answerMemory(page, text) { model.state.memoryReplies.push(text); },
+        async answerAside(page, text) { model.state.replies.push(text); },
+        cardWithIntros: (page) => page.evaluate(() => (SillyTavern.getContext().characters.find(c => c.name === 'Seraphina') || {}).avatar || ''),    // SillyTavern's own Seraphina
         room: (page, tokens) => page.evaluate((n) => { const s = SillyTavern.getContext().chatCompletionSettings; s.openai_max_context = n + s.openai_max_tokens; }, tokens),
         /** SillyTavern's own Seraphina and her chat, with these messages in place of her greeting. */
         openOrdinary: (page, messages) => page.evaluate(async (messages) => {

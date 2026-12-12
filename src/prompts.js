@@ -73,8 +73,10 @@ function narratorPieces({ world, campaign, story, chapter, players }) {
 /**
  * How the narrator marks who is speaking: by name (the usual way) or by
  * colour alone. src/speech.js reads what this asks for, both ways.
+ * Also given to the model when it writes an intro (src/openingWriter.js),
+ * so an intro is marked the way replies are.
  */
-function speechRules({ marking, players = [], present = [] }) {
+export function speechRules({ marking, players = [], present = [] }) {
     if (marking === 'colours') {
         const taken = [...players, ...present.filter(c => !players.some(p => p.id === c.id))].filter(c => c.name).map(c => `- ${c.name}: ${colorOf(c)}`);
         return lines(
