@@ -102,7 +102,7 @@ Three things are different from DES on purpose, each to leave one of its problem
 
 ## Known gaps
 
-- Not tried in your own SillyTavern, on a real phone, or with a real model. Whether a real model writes the tag reliably is the first thing to find out. See [[Not tried for real yet]].
+- Tried inside a real SillyTavern started for the tests (version 1.19.1, with a pretend model): the narrator is sent the rules and the list, a reply's tag fills the pack, asking for a reply again gives back what the old one changed before the new one is asked for, deleting a reply takes its items with it, and switched off nothing is sent. Not tried in your own SillyTavern, on a real phone, or with a real model. Whether a real model writes the tag reliably is the first thing to find out. See [[Not tried for real yet]].
 - Deleting a campaign leaves its items file behind.
 - A world saved as one file does not carry what is carried in its campaigns yet. See [[Export and import a world]].
 - There is no way to look at a campaign's packs outside a chapter.

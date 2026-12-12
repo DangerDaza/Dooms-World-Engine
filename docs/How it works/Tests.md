@@ -40,6 +40,7 @@ The plain tests are possible only because the working parts of DWE never mention
 - The world-looks test checks that every kind has a drawing.
 - The world file's tests run a whole export and import against a home kept in memory (`test/support/worldFileHome.mjs`), and compare everything before and after an import to prove nothing was written over. One more makes a file in one stand-in SillyTavern and brings it into a second. See [[World file]].
 - The space limits' real-SillyTavern test (`test/promptView.realSillyTavern.test.mjs`) plays a chapter on a small context and reads the request the stand-in model was sent: what was cut is really not in it, what the viewer calls sent really is, and with the limits off everything goes out whole. See [[Space limits]].
+- The items' real-SillyTavern test (`test/items.realSillyTavern.test.mjs`) plays a chapter with a pretend narrator that hands things over, and reads each request it was sent: the list of what is carried is right before every reply, a reply asked for again has given its change back first, a change made by hand is in the next request, a deleted reply takes its items with it, and with items switched off nothing about them is sent. See [[Items]].
 - The button test (`test/wayfinding.browser.test.mjs`) presses every breadcrumb part, every tab, the name in the top bar and the D button's Worlds line on 29 screens, at desk and phone size, and checks each lands where it says.
 
 ## Rules to keep
