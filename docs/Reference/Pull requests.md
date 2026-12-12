@@ -38,8 +38,9 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | 23 | 12 Dec 2026 | A world as one file: Export saves a whole world with its characters, their pictures, its lorebooks and its chapters' chats; Import a world brings such a file in, and writes over nothing unless you choose it. | [[Export and import a world]], [[World file]], [[Worlds screen]] |
 | 24 | 12 Dec 2026 | Quests, written fresh: kept on the story, shown on its screen and beside the chat, pointed out by the narrator and decided by you, with Cut to it to skip ahead to one. | [[Quests]], [[Parts inside a chapter]], [[Prompt registry]] |
 | 25 | 12 Dec 2026 | Items, the inventory written fresh: a pack for each player character and a stash for the party, kept for the whole campaign, told to the narrator and kept up to date by it, with a panel beside the chat. | [[Items]], [[Parts inside a chapter]], [[Prompt registry]], [[Settings]] |
+| 28 | 12 Dec 2026 | The prompt viewer: a screen that shows what DWE added to the last prompt, piece by piece, and what was cut short or left out. Space limits: each kind of text keeps to a share of the room in a prompt, set in Settings, so the chat is never crowded out. | [[Prompt viewer]], [[Space limits]], [[Settings]], [[Prompt registry]], [[How lore reaches a reply]] |
 
-The numbers are in the order the pull requests were opened, which is not always the order they merged: 15 merged a few minutes after 16, and 21 after 22. Number 17 is not on main yet. See [[Coming next]].
+The numbers are in the order the pull requests were opened, which is not always the order they merged: 15 merged a few minutes after 16, and 21 after 22. Numbers 17, 26 and 27 are not on main yet. See [[Coming next]].
 
 ## Before the pull requests
 

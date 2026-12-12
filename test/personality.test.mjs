@@ -162,7 +162,7 @@ test('the text is made of pieces that can be measured and cut from the end, and 
     const withMemory = castText({ scene: [mara, blank], recall: new Map([[blank.id, 'Remembers: Jack owes him.'], [mara.id, 'Remembers: the docks job.']]) }, { parts: [...CAST_PARTS, memory] });
     assert.match(withMemory, /keep them true to their notes\. The quotes are examples[^\n]*\. What a character remembers is true\.\n/);
     assert.match(withMemory, /- "I do trades\."\nRemembers: the docks job\.\n\nGuard\nRemembers: Jack owes him\.$/, 'a new part is written under the same heading, and gives a block to someone who had none');
-    assert.deepEqual(CAST_PARTS.map(p => [p.key, p.section]), [['personality', 'personality'], ['quotes', 'personality'], ['memory', 'relationships']]);
+    assert.deepEqual(CAST_PARTS.map(p => [p.key, p.section]), [['personality', 'personality'], ['quotes', 'personality'], ['relationships', 'relationships'], ['past', 'relationships']]);
 });
 
 test('the registry sends it inside the chat, a few messages from the end, and clears it with the rest', () => {

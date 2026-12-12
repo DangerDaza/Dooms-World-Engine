@@ -336,7 +336,18 @@ export function standingWith(character, part, other) {
  *     With Jack: Trusts him with her life. Jack took a blade meant for her.
  *     Their past: Lost her left eye in the cellar fight. Owns the Gilded Eel now.
  */
-export function tellOf(character, part, others = [], { budget = TELL_BUDGET } = {}) {
+export function tellOf(character, part, others = [], opt = {}) {
+    const { standing, past } = tellParts(character, part, others, opt);
+    return [...standing, past].filter(Boolean).join('\n');
+}
+
+/**
+ * The same, in its two halves, so each can be sent or left out by itself
+ * when a prompt is short of room: { standing: the "With …" lines, past:
+ * the "Their past: …" line or '' }. One budget covers both, and how they
+ * stand with the others is paid first.
+ */
+export function tellParts(character, part, others = [], { budget = TELL_BUDGET } = {}) {
     const lines = [];
     let room = budget;
     for (const other of others) {
@@ -357,6 +368,5 @@ export function tellOf(character, part, others = [], { budget = TELL_BUDGET } = 
         past.unshift(s);
         room -= s.length + 1;
     }
-    if (past.length) lines.push(`Their past: ${past.join(' ')}`);
-    return lines.join('\n');
+    return { standing: lines, past: past.length ? `Their past: ${past.join(' ')}` : '' };
 }

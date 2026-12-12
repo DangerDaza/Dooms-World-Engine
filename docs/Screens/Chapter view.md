@@ -34,8 +34,9 @@ DWE's own full-screen place where a chapter is played. The chat in it is drawn a
 
 - **How Cast Chat looks:** Rows or Cards. See [[Cast Chat]].
 - **How replies mark who is speaking:** by name, or by colour as in DES. Used from the next reply on. See [[Speaker marks]].
+- **Prompt viewer:** opens the [[Prompt viewer]], which shows what DWE added to the last prompt and what it left out.
 
-Both choices are for the whole app, not one chapter.
+The two choices are for the whole app, not one chapter.
 
 While a reply streams on a phone:
 

@@ -117,6 +117,18 @@ See [[Items]].
 - **16 boxes in a pack and 8 in the stash to start with,** and a full pack turns a new kind of item down.
 - **The 69 item symbols were drawn for the project,** and one is picked from the item's name.
 - **The narrator records a change with a tag at the end of its reply.** DES's other way, a tool the model calls, was not brought over.
+## The prompt viewer and space in the prompt
+
+See [[Prompt viewer]] and [[Space limits]].
+
+- **The starting shares:** setting 10%, personality 8%, relationships 7%, canon 10%, lorebooks 10%. Asked in the plan, not answered.
+- **Items and quests share one share of 7%, and everything else has 3%.** They landed while this was built, so this was not in the plan. It makes 55% in all, where the plan said half: at least 45% is always the chat's.
+- **What is left out first when a kind is over its share:** what matters least (the character named longest ago, the lorebook entry lowest in its order, the broadest description). The other way offered was trimming everything of that kind evenly. Asked in the plan, not answered.
+- **The narrator's rules have no limit** and are always sent whole.
+- **The limits are on from the start,** with a switch in Settings.
+- **A share can be set from 0 to 90,** and together they may add up to more than 100. Settings shows the total.
+- **The viewer is a full screen,** not a panel over the chat, and **keeps the last prompt only.**
+- **It is offered from the D button and the chapter's options only while a chapter is in play.**
 
 ## Memory
 
@@ -131,6 +143,7 @@ See [[Canon memory]], [[Memory panel]] and [[Memory tab]].
 - **The narrator is told the past of the characters you play, never how they feel about anyone.**
 - **Text brought over from DES stands in for how two characters stand,** until memory or you write it.
 - **How much is told:** about 1,400 characters for a character in the scene and 700 for a player character's past, the newest first.
+- **When memory is over its share of the prompt, relationships are kept longest.** The past of the characters in the scene goes first, then the past of the characters you play. See [[Space limits]].
 - **Deleting a character deletes their memory. Deleting a story leaves its Canon lorebook** in the Lorebooks tab.
 
 ## Lorebooks

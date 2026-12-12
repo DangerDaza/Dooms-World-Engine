@@ -59,6 +59,12 @@ The three Lorebooks routes are one screen. The route says how deep you are, and 
 | `world-export` | the world | Export: what will be in the world's file, and the button that saves it. Reached from a world's Export button on the Worlds screen. | [[Export and import a world]] |
 | `world-import` | | Import: pick a file, read what bringing it in would do, then bring it in. Reached from "Import a world" on the Worlds screen. | [[Export and import a world]] |
 
+## The last prompt
+
+| Route | Screen | Page |
+| --- | --- | --- |
+| `prompt` | The prompt viewer: what DWE added to the last prompt. It names nothing: it always shows the newest record. | [[Prompt viewer]] |
+
 ## A visit
 
 | Route | Screen | Page |
@@ -72,7 +78,7 @@ This one is a visit, not a place. DWE never reopens on it, and its Cancel goes b
 - **Going somewhere.** A button carries a route. The app reads what that screen needs (a world's file, the character library) and then shows it.
 - **The last press wins.** If the reading is slow and another button is pressed meanwhile, the slow screen is dropped.
 - **Coming back.** DWE remembers the route it was on when it was closed, and opens there. A chapter that is no longer SillyTavern's open chat falls back to its story, because opening DWE never opens a chat by itself.
-- **The D button** leads to five routes by name: `worlds`, `characters` (as "Workshop"), `settings`, `adopt-chat` and `chat` (as "Show this chat in Cast Chat"). See [[D button]].
+- **The D button** leads to six routes by name: `worlds`, `characters` (as "Workshop"), `settings`, `adopt-chat`, `chat` (as "Show this chat in Cast Chat") and `prompt` (as "Prompt viewer", while a chapter is in play). See [[D button]].
 - **A chat opening in SillyTavern** can bring a route up by itself: the chapter in play, or `chat`. Only when DWE is down, and only as chosen in Settings. See [[How chats open]].
 
 ## Rules to keep

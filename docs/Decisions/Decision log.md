@@ -74,6 +74,8 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | A character's version per campaign. | "go back to the version per campaign system". This replaces the earlier "looks, later". Being built. | [[Coming next]] |
 | No "previously on" recap. | A recap at the start of a chapter was offered and **declined**. | [[Chapter list]] |
 | The inventory, rewritten. | "we need to bring in the present characters panel and the inventory system and the dice and the quest system which I'd like all of those rewritten". The inventory is on main as Items: a pack for each player character and a stash for the party. How far a pack travels was asked and is still open. | [[Items]], [[Waiting on Dazia]] |
+| A prompt viewer. | Offered as "a panel that shows exactly what DWE added to the last prompt (canon, relationships, personality, lorebooks). With this much being injected, it's the fastest way to see why a character acted off", in a list of things to build: "All of those except four are good to go." On main the same day. | [[Prompt viewer]] |
+| Space limits for each kind of text. | Offered in the same list as "a set share of the context for each kind of injected info, so memory never crowds out the chat itself", and approved with it. On main the same day. | [[Space limits]], [[Settings]] |
 | A world as one file. | Offered as "World export: save a whole world, with its characters and lorebooks, as one file for backup or sharing", in a list of things to build: "All of those except four are good to go." On main the same day. | [[Export and import a world]], [[World file]] |
 
 ## Related

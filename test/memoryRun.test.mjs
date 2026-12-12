@@ -4,7 +4,10 @@ import { makeStore, makeLibraryStore, makeMemoryDisk } from '../src/store.js';
 import { makeLorebookStore } from '../src/lorebookStore.js';
 import { makeMemoryStore } from '../src/memoryStore.js';
 import { makeMemory, booksOver, summaryOf, MAX_PEOPLE } from '../src/memoryRun.js';
-import { castPart, memoryPart, playersPast } from '../src/memoryPrompt.js';
+import { castPart, standingPart, pastPart, playersPast, playersPastPieces } from '../src/memoryPrompt.js';
+import { castPieces, castText, CAST_PARTS } from '../src/castPrompt.js';
+import { REGISTRY } from '../src/prompts.js';
+import { gather, makePlan } from '../src/promptPlan.js';
 import { MARK_KEY } from '../src/memoryPass.js';
 import { memoryFileName, partOf, relationWith } from '../src/memory.js';
 import * as M from '../src/model.js';
@@ -439,9 +442,71 @@ test('before a reply, the memory of everyone in the scene is read, and each is t
     assert.equal(castPart(t.mara, null), '');
     assert.equal((await t.memory.inScene(null)).size, 0);
 
-    // In the cast prompt it is one part of a character's block, under "relationships".
-    assert.deepEqual([memoryPart.key, memoryPart.section, typeof memoryPart.rule], ['memory', 'relationships', 'string']);
-    assert.equal(memoryPart.build(t.mara, play), castPart(t.mara, play));
+    // In the cast prompt it is two parts of a character's block, both under "relationships": how they stand with the others, then their past.
+    assert.deepEqual([standingPart, pastPart].map(p => [p.key, p.section, typeof p.rule]), [['relationships', 'relationships', 'string'], ['past', 'relationships', 'string']]);
+    assert.ok(CAST_PARTS.includes(standingPart) && CAST_PARTS.indexOf(pastPart) === CAST_PARTS.indexOf(standingPart) + 1);
+    assert.equal(standingPart.build(t.mara, play), 'With Jack: Trusts him with her life. Jack took a blade meant for Mara.');
+    assert.equal(pastPart.build(t.mara, play), 'Their past: Mara lost her left eye in the cellar fight.');
+    assert.equal([standingPart.build(t.mara, play), pastPart.build(t.mara, play)].join('\n'), castPart(t.mara, play));
+    assert.equal(standingPart.build(t.mara, alone), '');
+    assert.equal(pastPart.build(t.jack, play), '');
+    assert.match(castText(play), /^Notes on characters[^\n]*"With" lines[^\n]*"Their past"[^\n]*\n\nMara\nWith Jack: Trusts him with her life\. Jack took a blade meant for Mara\.\nTheir past: Mara lost her left eye in the cellar fight\.$/);
+    assert.deepEqual(castPieces(play).filter(p => p.part).map(p => [p.part, p.section, p.rank]), [['relationships', 'relationships', undefined], ['past', 'relationships', 2]]);
+});
+
+test('when memory is over its share of the prompt, how people stand with each other is kept longest and the cast\'s past goes first', async () => {
+    const t = await setup({ answer: {
+        history: [], canon: [],
+        characters: [
+            { name: 'Mara', facts: ['Mara lost her left eye in the cellar fight.'] },
+            { name: 'Renn', facts: ['Renn was thrown out of the Watch.'] },
+            { name: 'Jack', facts: ['Jack owns the Gilded Eel now.'] },
+        ],
+        relationships: [
+            { from: 'Mara', to: 'Jack', now: 'Trusts him with her life.', facts: [] },
+            { from: 'Renn', to: 'Jack', now: 'Wants him gone.', facts: [] },
+        ],
+    } });
+    t.state.chat[8].mes = 'Renn steps out of the dark beside Mara.';
+    await t.memory.afterReply();
+    const play = { world: { name: 'W' }, campaign: t.campaign, story: { name: 'S' }, chapter: { title: 'One' }, players: [t.jack], scene: [t.mara, t.renn] };
+    play.memory = await t.memory.inScene(play);
+    const mine = REGISTRY.filter(e => ['dwe-cast', 'dwe-player-past'].includes(e.key));
+    assert.deepEqual(mine.map(e => e.section), ['personality', 'relationships'], 'the players\' past names its section, so it is not counted as "everything else"');
+    const sizeOf = (text) => text.length;
+    const fit = (room) => makePlan(gather(play, mine), { sizeOf, room: { relationships: room } });
+    const text = (plan, key) => plan.prompts.find(p => p.key === key).text;
+    const states = (plan) => Object.fromEntries(plan.pieces.filter(p => p.section === 'relationships' && !p.head).map(p => [p.label, p.state]));
+
+    const all = fit(10000);
+    assert.match(text(all, 'dwe-cast'), /\n\nMara\nWith Jack: Trusts him with her life\.\nTheir past: Mara lost her left eye in the cellar fight\.\n\nRenn\nWith Jack: Wants him gone\.\nTheir past: Renn was thrown out of the Watch\.$/);
+    assert.equal(text(all, 'dwe-player-past'), 'What has happened to the player characters earlier in this campaign. Keep it true:\n- Jack: Jack owns the Gilded Eel now.');
+    assert.deepEqual(states(all), { 'Mara: relationships': 'sent', 'Mara: past': 'sent', 'Renn: relationships': 'sent', 'Renn: past': 'sent', 'Jack: past': 'sent' });
+    assert.equal(all.pieces.filter(p => p.section === 'other').length, 0, 'nothing of memory falls under "everything else"');
+
+    // One line short of everything: the past of whoever was named longest ago is what goes.
+    const used = (plan) => plan.sections.find(s => s.id === 'relationships').used;
+    assert.deepEqual(states(fit(used(all) - 10)), { 'Mara: relationships': 'sent', 'Mara: past': 'sent', 'Renn: relationships': 'sent', 'Renn: past': 'out', 'Jack: past': 'sent' });
+
+    // Room for the standing lines and the players' past, and no more: the cast's own past is what goes.
+    const sum = (pieces) => pieces.reduce((total, p) => total + p.size, 0);
+    const players = all.pieces.filter(p => p.key === 'dwe-player-past');
+    const withoutCastPast = fit(sum(all.pieces.filter(p => p.label.endsWith(': relationships') || (p.head && p.key === 'dwe-cast' && p.section === 'relationships'))) + sum(players) + 5);
+    assert.deepEqual(states(withoutCastPast), { 'Mara: relationships': 'sent', 'Mara: past': 'out', 'Renn: relationships': 'sent', 'Renn: past': 'out', 'Jack: past': 'sent' });
+    assert.match(text(withoutCastPast, 'dwe-cast'), /\n\nMara\nWith Jack: Trusts him with her life\.\n\nRenn\nWith Jack: Wants him gone\.$/);
+    assert.match(text(withoutCastPast, 'dwe-player-past'), /- Jack: Jack owns the Gilded Eel now\.$/);
+
+    // Less still: the players' past goes next, heading and all, and the standing lines are the last to go.
+    const standing = all.pieces.filter(p => p.label.endsWith(': relationships'));
+    const names = all.pieces.filter(p => p.head && ['Mara', 'Renn'].includes(p.label));
+    const onlyStanding = fit(sum([...standing, ...names]) + 5);
+    assert.deepEqual(states(onlyStanding), { 'Mara: relationships': 'sent', 'Mara: past': 'out', 'Renn: relationships': 'sent', 'Renn: past': 'out', 'Jack: past': 'out' });
+    assert.equal(text(onlyStanding, 'dwe-player-past'), '', 'a heading is never left with nothing under it');
+
+    // And with room for one character only, it is the one named most recently.
+    const one = fit(standing[0].size + names[0].size + 5);
+    assert.match(text(one, 'dwe-cast'), /\n\nMara\nWith Jack: Trusts him with her life\.$/);
+    assert.doesNotMatch(text(one, 'dwe-cast'), /Renn/);
 });
 
 test('the player characters\' own past is told in a prompt of its own, and never how they feel', async () => {
@@ -458,6 +523,9 @@ test('the player characters\' own past is told in a prompt of its own, and never
     assert.doesNotMatch(playersPast(play), /falling|lied/, 'how the player character stands with anyone is the player\'s to play');
     assert.equal(playersPast({ campaign: t.campaign, players: [], scene: [t.mara] }), '');
     assert.equal(playersPast(null), '');
+    // As pieces: a heading, and a line for each player, each a list item so it is sent whole or not at all.
+    assert.deepEqual(playersPastPieces(play).map(p => [Boolean(p.head), p.label, p.text.slice(0, 7)]), [[true, 'About the players\' past', 'What ha'], [false, 'Jack: past', '- Jack:']]);
+    assert.deepEqual(playersPastPieces(null), []);
 });
 
 test('a character\'s memory that cannot be read tells nothing and stops nothing', async () => {

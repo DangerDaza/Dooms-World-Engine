@@ -56,7 +56,8 @@ Dazia also saw a snag: "Wouldn't the character have been in the chat for one tur
 - **Writing the Canon lorebook** goes through the same queue the [[Lorebooks tab]] writes through. A book open on that tab is changed in place, so what you are typing and what memory adds never undo each other. See [[Lorebook library]].
 - **How far it has read** is kept with the chapter's chat, along with the last eight updates for the [[Memory panel]].
 - **When it fails** (no answer, or an answer in the wrong form), nothing is written and a notice says so once. It is tried again two messages later. After three failures in a row it goes back to the usual pace.
-- **Telling the narrator.** What a character remembers is one more part of their note in the cast entry, not a second listing. The player characters' past is one more entry. See [[Prompt registry]].
+- **Telling the narrator.** What a character remembers is two more parts of their note in the cast entry, not a second listing: how they stand with the others there, and their past. The player characters' past is one more entry. See [[Prompt registry]].
+- **Its share of the prompt.** All of that counts as **Relationships**, which starts with 7% of the room in a prompt, and the Canon lorebook's entries count as **Canon**, which starts with 10%. When Relationships is over its share, the past of the characters in the scene is left out first, then the past of the characters you play, and how the characters stand with each other and with you is kept to the last. Whoever was named longest ago goes first each time. See [[Space limits]]. The [[Prompt viewer]] shows what was sent and what was left out.
 
 ## Rules to keep
 
@@ -78,6 +79,7 @@ Dazia also saw a snag: "Wouldn't the character have been in the chat for one tur
 - **The player characters' past is told, their feelings are not.**
 - **Text brought over from DES stands in** for how two characters stand, until memory or you write it. See [[Memory tab]].
 - **How much is told:** about 1,400 characters for a character in the scene, and 700 for a player character's past, the newest facts first when there are more.
+- **What goes first when room is short:** the cast's past, then the players' past, and relationships last. The plan for the shares did not say; this order was picked because relationships loaded with the scene were what you asked for.
 
 ## Known gaps
 
@@ -101,6 +103,8 @@ Dazia also saw a snag: "Wouldn't the character have been in the chat for one tur
 - [[Memory tab]]
 - [[Who is in the scene]]
 - [[Prompt registry]]
+- [[Space limits]]
+- [[Prompt viewer]]
 - [[How lore reaches a reply]]
 - [[Lorebook library]]
 - [[Settings]]

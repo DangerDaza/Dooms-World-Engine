@@ -17,7 +17,7 @@ A feature stays here as one line until its pull request merges. Then it gets a p
 
 Asked for by Dazia on 12 Dec 2026. Each is its own piece of work, built at the same time as the others.
 
-The Cast View and the dice join the chapter the same way as the [[Quests]] and the [[Items]] already do. That groundwork is on main: see [[Parts inside a chapter]]. So is the one list of who is in the scene, which memory uses today and the Cast View will take over: see [[Who is in the scene]].
+The Cast View and the dice join the chapter the same way as the [[Quests]] and the [[Items]] already do. That groundwork is on main: see [[Parts inside a chapter]]. So is the one list of who is in the scene, which memory uses today and the Cast View will take over: see [[Who is in the scene]]. And so is the one place that measures everything told to the narrator and keeps each kind to its share: see [[Space limits]]. What these parts add shows in the [[Prompt viewer]] without further work.
 
 | What | What was asked for | Will touch |
 | --- | --- | --- |
@@ -25,7 +25,6 @@ The Cast View and the dice join the chapter the same way as the [[Quests]] and t
 | **A character's version per campaign** | "go back to the version per campaign system": a character can differ from campaign to campaign, as in DES. This is how a character ties to a campaign or a world. | [[Character library]] |
 | **Cast View** | The panel of characters present in the scene, written fresh. It will become the source of who is in the scene. | [[Chapter view]], [[Who is in the scene]] |
 | **Dice** | Written fresh. Gives the stored stats something to do. | [[Stats]] |
-| **Prompt viewer** | A screen showing what is sent to the narrator, with a limit on the room each part may take. | [[Prompt registry]] |
 
 ## Planned, not started
 
@@ -48,7 +47,6 @@ Mentioned, not decided.
 - A world's sphere shown small on its own screen.
 - Deleting a chapter, or moving one to another story.
 - A matcher of DWE's own for lorebook entries, in place of SillyTavern's. See [[How lore reaches a reply]].
-- A view of which lore was used in the last reply.
 - Memory in two passes, if one call proves too much for a model, or a cheaper model for it. See [[Canon memory]].
 - A character's memory travelling in a world's file. See [[World file]].
 

@@ -113,6 +113,7 @@ const SCREENS = [
     ['Export a world', { level: 'world-export', ...W }, 'Export Night City'],
     ['Import a world', { level: 'world-import' }, 'Import a world'],
     ['an ordinary chat in Cast Chat', { level: 'chat' }, 'Seraphina', (page) => ordinaryChat(page)],
+    ['the prompt viewer', { level: 'prompt' }, 'Prompt viewer'],
 ];
 
 const SIZES = {

@@ -12,14 +12,16 @@
  *     Things Mara Voss would say:
  *     - "You're late. Again."
  *
- * A part is { key, section, build(character, play) => text, rule? }:
+ * A part is { key, section, build(character, play) => text, rule?, rank? }:
  * `build` gives its lines for one character ('' for nothing to say),
  * `section` is the kind of text it is, for whatever shares out the room in
- * a prompt, and `rule` is one line of how to use it, said once at the top
- * when any character has that part. A new kind of fact about a character
- * (what they remember, who they are to each other) is a new part in
- * CAST_PARTS, built in its own module. A character with nothing to say
- * about them gets no block, and with no blocks there is no text at all.
+ * a prompt, `rule` is one line of how to use it, said once at the top
+ * when any character has that part, and `rank` says how soon it goes when
+ * its section is over its share (higher first; src/promptPlan.js). A new
+ * kind of fact about a character (what they remember, who they are to
+ * each other) is a new part in CAST_PARTS, built in its own module. A
+ * character with nothing to say about them gets no block, and with no
+ * blocks there is no text at all.
  *
  * The text is made as a list of pieces in reading order, the most recently
  * named character first, so that it can be measured and cut piece by
@@ -33,7 +35,7 @@
  */
 
 import { pickQuotes, quoted, normalizeSending } from './personality.js';
-import { memoryPart } from './memoryPrompt.js';
+import { standingPart, pastPart } from './memoryPrompt.js';
 
 /** How many characters get a block in one reply: the most recently named ones. */
 export const CAST_MAX = 8;
@@ -62,7 +64,7 @@ const quotesPart = {
 };
 
 /** The parts of a character's block, in the order they are written. */
-export const CAST_PARTS = Object.freeze([personalityPart, quotesPart, memoryPart]);    // memoryPart: how they stand with the others here, and their past (src/memoryPrompt.js)
+export const CAST_PARTS = Object.freeze([personalityPart, quotesPart, standingPart, pastPart]);    // the last two are memory: how they stand with the others here, and their past (src/memoryPrompt.js)
 
 /** One character's pieces: the heading and each part that has something to say, or none at all. */
 export function characterPieces(character, play = null, parts = CAST_PARTS) {
@@ -71,7 +73,7 @@ export function characterPieces(character, play = null, parts = CAST_PARTS) {
     const pieces = [];
     for (const part of parts) {
         const text = String(part.build(character, play) || '').trim();
-        if (text) pieces.push({ section: part.section || 'other', text, group: character.id, label, part: part.key });
+        if (text) pieces.push({ section: part.section || 'other', text, group: character.id, label, part: part.key, ...(typeof part.rank === 'number' ? { rank: part.rank } : {}) });
     }
     if (!pieces.length) return [];
     return [{ head: true, text: character.pronouns ? `${label} (${character.pronouns})` : label, group: character.id, label }, ...pieces];

@@ -34,6 +34,9 @@ These are faults, not missing features.
 - **Books switched on in SillyTavern itself still apply** in a chapter, on top of DWE's. See [[How lore reaches a reply]].
 - **SillyTavern's persona description, or a persona locked to a chat, may still feed into a chapter** or override the name. See [[Stage card]].
 - **Cast Chat depends on the model following the marking instructions.** A model that ignores them gives narration only. See [[Speaker marks]].
+- **Canon and Relationships have a share of the prompt and nothing to fill it** until Canon memory is on main. See [[Space limits]].
+- **The prompt viewer shows the last prompt only, and only what DWE added.** No history; background requests are not shown; lorebook entries from books switched on in SillyTavern itself are not listed. It is kept in one browser, so a reply made on the phone is not in the viewer on the desk. See [[Prompt viewer]].
+- **A world's, campaign's or story's description is at most 2,000 characters,** so on a model with a large context the Setting share is rarely reached. See [[Space limits]].
 
 ## Chapters and stories
 
@@ -107,7 +110,7 @@ See [[Canon memory]], [[Memory panel]] and [[Memory tab]].
 
 ## Lorebooks
 
-- **No view of which lore was used in the last reply.**
+- **An entry SillyTavern's own lorebook budget left out is not listed anywhere.** The [[Prompt viewer]] lists the entries that were sent and the ones DWE's share left out, and says when SillyTavern's budget ran out.
 - **No drag to reorder entries,** no copying or moving entries between books, no switching several on or off, no deleting several books at once. See [[Lorebooks tab]].
 - **An entry that was tied to certain SillyTavern character cards loses that tie** when imported. The import says how many. See [[Import from SillyTavern]].
 - **On a SillyTavern older than 1.13.2 no lore is handed over.** The Lorebooks screens say so.

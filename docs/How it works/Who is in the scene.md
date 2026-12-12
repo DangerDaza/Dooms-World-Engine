@@ -46,11 +46,11 @@ Telling the narrator only about the characters who have come up also keeps the p
 
 - The list rides on the chapter in play, beside the players. See [[Playing a chapter]].
 - The note is one entry in the [[Prompt registry]], placed inside the chat, four messages from the end. Text placed there is read last, and the earlier part of the prompt stays as it was from one reply to the next.
-- A block is put together from **parts**. Each part answers "what do you have to say about this character?" with a few lines or nothing. Personality is one part, quotes are another, and what a character remembers is a third. A new part is added to the list of parts and built in its own file.
+- A block is put together from **parts**. Each part answers "what do you have to say about this character?" with a few lines or nothing. Personality is one part, quotes are another, and what a character remembers is two more: how they stand with the others there, and their past. A new part is added to the list of parts and built in its own file.
 - A part that needs something fetched first (a file, a count) asks for it through the same hook the other parts inside a chapter use. See [[Parts inside a chapter]]. Everything asked for is waited for before the prompt is written.
 - **The prompt is written twice for a new message.** SillyTavern starts on a reply before it has added your new message to the chat, so someone named only in that message would be missed. DWE writes its prompts when the reply starts, and again once your message is in.
 - When a reply is asked for again or swiped, the reply being replaced is left out of the six messages, so someone only it had named is not carried over.
-- The note is made as separate pieces (a heading, then each part, for each character) in order of importance, so that a limit on the room it may take can cut from the end.
+- The note is made as separate pieces (a heading, then each part, for each character) in order of importance. Each piece is of a kind (personality, or relationships for what a character remembers), and each kind keeps to its share of the room in the prompt. When a kind is over, the character named longest ago is left out first, and of what characters remember, their past goes before how they stand with the others; a character's name stays only while something under it does; a quote is sent whole or not at all. See [[Space limits]]. The [[Prompt viewer]] shows each piece and what became of it.
 
 ## Rules to keep
 
@@ -79,5 +79,7 @@ Telling the narrator only about the characters who have come up also keeps the p
 - [[Personality tab]]
 - [[Canon memory]]
 - [[Prompt registry]]
+- [[Space limits]]
+- [[Prompt viewer]]
 - [[Playing a chapter]]
 - [[Parts inside a chapter]]
