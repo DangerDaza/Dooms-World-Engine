@@ -69,6 +69,7 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Cast View, inventory, dice, quests. | "we need to bring in the present characters panel and the inventory system and the dice and the quest system which I'd like all of those rewritten". All written fresh, not copied. Quests were on main the same day; the others are being built. | [[Quests]], [[Coming next]] |
 | A character's version per campaign. | "as far as characters go I think we're going to have to go back to using the version per campaign system that we had in DES". Said when asked how a character should come to belong to a world or a campaign: ticking places and working it out from chapters were both turned down. This replaces the earlier "looks, later". On main. | [[Campaign versions]] |
 | No "previously on" recap. | A recap at the start of a chapter was offered and **declined**. | [[Chapter list]] |
+| The inventory, rewritten. | "we need to bring in the present characters panel and the inventory system and the dice and the quest system which I'd like all of those rewritten". The inventory is on main as Items: a pack for each player character and a stash for the party. How far a pack travels was asked and is still open. | [[Items]], [[Waiting on Dazia]] |
 | A world as one file. | Offered as "World export: save a whole world, with its characters and lorebooks, as one file for backup or sharing", in a list of things to build: "All of those except four are good to go." On main the same day. | [[Export and import a world]], [[World file]] |
 
 ## Related
