@@ -30,7 +30,7 @@
 
 import { esc } from './html.js';
 import { displayName } from './model.js';
-import { blocksOf, speakerKey } from './speech.js';
+import { blocksOf, speakerKey, withoutNotes, NOTE_TAGS } from './speech.js';
 
 /** 'own' (the player wrote it), 'note' (never sent to the AI) or 'reply'. */
 export const kindOf = (m) => (m.is_user ? 'own' : m.is_system ? 'note' : 'reply');
@@ -63,17 +63,39 @@ const headHtml = (name, role = '') => `<div class="dwe-row-head"><span class="dw
  * `key` says what the block's element is (kind, speaker, look), `text` is
  * what goes in its dwe-txt element, `html` the whole element. Two blocks
  * with one key differ only in `text`.
+ *
+ * A note tag (src/noteTags.js) is drawn by the part of the app that owns
+ * it, as a small row where the tag stood; one that draws nothing leaves no
+ * row at all.
+ * @param {object} [opt]
+ * @param {boolean} [opt.streaming]
+ * @param {object} [opt.noteTags]  the note tags and what draws each (NOTE_TAGS in src/speech.js)
  */
-export function partsOf(m, cast, { streaming = false } = {}) {
+export function partsOf(m, cast, { streaming = false, noteTags = NOTE_TAGS } = {}) {
     const kind = kindOf(m);
+    const own = kind === 'own';
     const unwritten = streaming && Array.isArray(m.swipes) && Number.isInteger(m.swipe_id) && m.swipe_id >= m.swipes.length;    // a new version was asked for and hasn't begun
     const text = shownText(m);
-    const blocks = unwritten ? [] : blocksOf(text, { streaming, speech: kind === 'reply' });
+    const read = unwritten ? [] : blocksOf(text, { streaming, speech: kind === 'reply', own, noteTags });
+    const blocks = [];
+    for (const b of read) {
+        if (b.kind !== 'note') { blocks.push(b); continue; }
+        const draw = noteTags[b.note.tag] && noteTags[b.note.tag].draw;
+        const html = typeof draw === 'function' ? String(draw(b.note, { cast, streaming, own }) || '') : '';
+        if (html) blocks.push({ ...b, html });
+    }
     if (!blocks.length && streaming) return [{ key: 'typing', text: '', html: TYPING }];
-    if (!blocks.length && text.trim()) blocks.push({ kind: 'narration', name: '', mood: '', color: '', html: esc(text.trim()) });    // nothing but "…" or a dash is still what was written
+    const words = kind === 'note' ? text : withoutNotes(text, { own, noteTags });
+    if (!blocks.length && words.trim()) blocks.push({ kind: 'narration', name: '', mood: '', color: '', html: esc(words.trim()) });    // nothing but "…" or a dash is still what was written
     let before = '';    // who spoke in the row just above, and with which picture; '' after narration
     return blocks.map(b => {
-        if (kind === 'own') return { key: 'dwe-par', text: b.html, html: `<div class="dwe-par dwe-txt">${b.html}</div>` };    // the player's paragraphs share one row (messageHtml)
+        if (b.kind === 'note') {
+            before = '';
+            const cls = `dwe-tagnote dwe-tagnote-${b.note.tag}`;
+            if (own) return { key: `dwe-par ${cls}`, text: b.html, html: `<div class="dwe-par ${cls} dwe-txt">${b.html}</div>` };
+            return { key: `dwe-row ${cls}`, text: b.html, html: `<div class="dwe-row ${cls}"><div class="dwe-row-main"><div class="dwe-row-text dwe-txt">${b.html}</div></div></div>` };
+        }
+        if (own) return { key: 'dwe-par', text: b.html, html: `<div class="dwe-par dwe-txt">${b.html}</div>` };    // the player's paragraphs share one row (messageHtml)
         if (b.kind !== 'speech' || kind !== 'reply') {
             before = '';
             const bare = kind !== 'reply' || b.html.startsWith('<hr');    // a note isn't the narrator's, and a scene break needs no name over it
@@ -209,6 +231,20 @@ export function optionsHtml(marking, look = LOOKS[0], reading = false) {
 /** A small padlock for a finished chapter, drawn here so it is the same on every device. */
 const LOCK = '<svg class="dwe-ch-lock" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.75 7.25V5.1a3.25 3.25 0 0 1 6.5 0v2.15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="2.75" y="7" width="10.5" height="7.25" rx="1.7" fill="currentColor"/></svg>';
 
+/**
+ * The one drawer the tools share (src/chapterView.js opens it for a tool and
+ * closes it): beside the chat on a wide screen, over it on a narrow one, the
+ * whole screen on a phone. A tool draws into its body; the title and the
+ * close button are the same for all of them.
+ */
+const DRAWER = `<aside class="dwe-ch-drawer" tabindex="-1" hidden>
+                <header class="dwe-ch-drawer-head">
+                    <h2 class="dwe-ch-drawer-title"></h2>
+                    <button type="button" class="dwe-ch-drawer-close" data-action="chapter-drawer-close" aria-label="Close this panel" title="Close">✕</button>
+                </header>
+                <div class="dwe-ch-drawer-body"></div>
+            </aside>`;
+
 /** The way to the top, at the start of the chapter's "where you are" line. A narrow screen has no room for it (chapter.css); the D button's "Worlds" leads there. */
 const TOP = `<button type="button" class="dwe-crumb dwe-ch-top" data-action="go" data-route="${esc(JSON.stringify({ level: 'worlds' }))}">Worlds</button><span class="dwe-crumb-sep dwe-ch-top" aria-hidden="true">›</span>`;
 
@@ -222,8 +258,9 @@ export const readProgress = (shown, total) => `Showing the first ${shown} of ${t
  * @param {string} [opt.draft]  what was in the message box last time
  * @param {string} [opt.look]   'rows' or 'cards'
  * @param {boolean} [opt.reading]  a finished chapter, only read: a "Finished" tag by its title, and a note where the message box would be
+ * @param {string} [opt.tools]  the header buttons of the tools that live in this view (src/chapterView.js), already as markup
  */
-export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = false } = {}) {
+export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = false, tools = '' } = {}) {
     const { world, campaign, story, chapter, players } = play;
     const number = story.chapters.findIndex(c => c.id === chapter.id) + 1;
     const title = chapter.title || `Chapter ${number || 1}`;
@@ -252,7 +289,7 @@ export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = fals
                 <h1 class="dwe-ch-title">${esc(title)}${reading ? `<span class="dwe-ch-finished">${LOCK}Finished</span>` : ''}</h1>
                 <nav class="dwe-ch-where" aria-label="Where you are">${TOP}${crumb(displayName(world, 'Untitled world'), { level: 'world', worldId: world.id })}${sep}${crumb(displayName(campaign, 'Untitled campaign'), { level: 'campaign', worldId: world.id, campaignId: campaign.id })}${sep}${crumb(displayName(story, 'Untitled story'), storyRoute)}</nav>
             </div>
-            <button type="button" class="dwe-ch-menu" data-action="chapter-options" aria-expanded="false" aria-label="Chapter options" title="Chapter options">⋯</button>
+            ${tools}<button type="button" class="dwe-ch-menu" data-action="chapter-options" aria-expanded="false" aria-label="Chapter options" title="Chapter options">⋯</button>
             <button type="button" class="dwe-close" data-action="close" title="Back to SillyTavern" aria-label="Back to SillyTavern">✕</button>
         </header>
         <div class="dwe-ch-options" hidden>${optionsHtml(play.marking, look, reading)}${reading ? '' : memoryOption}</div>
@@ -268,6 +305,7 @@ export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = fals
                 </div>
             </div>
             <button type="button" class="dwe-btn dwe-ch-latest" data-action="chapter-latest" hidden>↓ Latest</button>
+            ${DRAWER}
         </div>
         <p class="dwe-error dwe-ch-error" role="alert" hidden></p>
         ${foot}

@@ -68,13 +68,18 @@ export function inkOn(hex) {
  * words only, any letter case. Returns a function from text to a Set of
  * character ids, so a long chat is read once per message, not once per
  * character.
+ *
+ * With `sameCase`, a name counts only when its first letter is written as
+ * the Workshop writes it: "Hope" is the character, "I hope so" is not.
+ * Among a few hundred characters some are bound to be called Will, Hope or
+ * Rose, so anything that acts on who was named asks for this.
  */
-export function makeNameScanner(library) {
-    const owner = new Map();
+export function makeNameScanner(library, { sameCase = false } = {}) {
+    const owner = new Map();    // name, lower case → { id, first: its first letter as written }
     for (const c of (library && library.characters) || []) {
         for (const n of [c.name, ...(c.aliases || [])]) {
             const k = keyOf(n);
-            if (k.length >= 2 && !owner.has(k)) owner.set(k, c.id);
+            if (k.length >= 2 && !owner.has(k)) owner.set(k, { id: c.id, first: String(n).trim().charAt(0) });
         }
     }
     if (!owner.size) return () => new Set();
@@ -82,8 +87,10 @@ export function makeNameScanner(library) {
     const pattern = new RegExp(`(?<![\\p{L}\\p{N}])(?:${names.join('|')})(?![\\p{L}\\p{N}])`, 'giu');
     return (text) => {
         const found = new Set();
-        for (const m of String(text ?? '').matchAll(pattern)) found.add(owner.get(keyOf(m[0])));
-        found.delete(undefined);
+        for (const m of String(text ?? '').matchAll(pattern)) {
+            const hit = owner.get(keyOf(m[0]));
+            if (hit && (!sameCase || m[0].charAt(0) === hit.first)) found.add(hit.id);
+        }
         return found;
     };
 }
