@@ -1,0 +1,59 @@
+---
+tags:
+  - dwe/screen
+status: on main
+since: step 2 (the Workshop)
+updated: 2026-12-12
+---
+# Import from DES
+
+Copies your Workshop characters over from Doom's Enhancement Suite. Nothing in DES is changed.
+
+![[import-from-des-desktop.webp]]
+
+## What it does
+
+From the Workshop's list, **Import from DES** opens a screen that says how many characters it found in DES and what will come across, with one button to run it.
+
+**What comes across:**
+
+- Name, aliases, pronouns, description, appearance, dialogue and fill colours. Example lines become quotes on the [[Personality tab]], one to a line.
+- The portrait and every mood picture, copied into DWE's own files.
+- The voice and its delivery note, and stats with their skills.
+- Relationships and the lorebook link, kept as they were until their new homes are built.
+
+**What is left behind:** knives, LoRAs, linked personas, and "played on these cards". A character with campaign versions comes over as its version for every campaign.
+
+**Running it again is safe.** Characters already brought over are kept as they are. If the import was cut short (a closed tab, a locked phone), the next run carries on: characters whose pictures were not copied yet get them then.
+
+**Colours.** DES keeps dialogue colours with each chat. Open a chat that has those characters before importing. Running the import again from another chat fills in colours still missing and changes nothing else.
+
+## Why it's there
+
+Dazia had hundreds of characters in DES's Workshop and asked for a one-time **Import from DES** when the Workshop was rebuilt (11 Dec 2026): re-runnable, with no write-back. And later, on 12 Dec 2026, in their own words: copy, never move; DES left untouched.
+
+## How it works
+
+- DES and DWE must be installed in the same SillyTavern. The import reads DES's saved settings there. It reads DES's **data**, never its code, and never writes to it.
+- Each character brought over remembers where it came from (a key), so a second import knows it is already here.
+- Pictures are fetched one by one and saved as DWE's own files, so DWE never depends on DES's files. While they copy, the screen is kept awake where the browser allows.
+- The relationship text and the lorebook link ride along under the character's `imported` field. See [[Character library]].
+
+## Rules to keep
+
+- The import only reads DES. It must never write to DES's settings or files.
+
+## Known gaps
+
+- Campaign versions of a DES character are not imported, only the version for every campaign.
+- The lorebook link comes over as the book's name. It becomes a real link when that book is brought over with [[Import from SillyTavern]]: the import then attaches it to the character, and it shows on their Lorebooks tab.
+- An import of DES **worlds** (stories, scenes, maps) is researched but not built. See [[Coming next]].
+
+## Where it lives
+
+`src/desImport.js` (reading DES's data and making characters from it), `src/desImportRun.js` (running it and copying pictures), `src/workshop.js` and `src/characterScreens.js` (the screen), `index.js` (reading DES's settings out of SillyTavern).
+
+## Related
+
+- [[Workshop]]
+- [[Left behind from DES]]

@@ -1,0 +1,71 @@
+---
+tags:
+  - dwe/decisions
+status: on main
+updated: 2026-12-12
+---
+# Left behind from DES
+
+What Doom's Enhancement Suite had that DWE deliberately does not, and what DWE has not rebuilt yet. The two are different, and this page keeps them apart.
+
+For why DWE was started again at all, see [[Why it was rebuilt]].
+
+## Left behind on purpose
+
+**The code itself.** Every line of DWE is written fresh. DES may be read to learn what a feature should do; nothing is copied. The one exception is the look of DES's chat, which is Dazia's own work. See [[Ground rules]] and [[Cast Chat]].
+
+**DES's old issues.** Dazia did not want them carried over. DWE's faults are its own, on [[Known gaps]].
+
+**The ways DES was built** that made it hard to work on:
+
+| DES | DWE |
+| --- | --- |
+| Data kept under names. | [[Ids, not names]]. |
+| Worlds inside the extension's settings, and stores swapped as you moved. | One file per world. See [[Storage]]. |
+| Guessing who you are playing. | A chapter records who plays it. See [[Starting a chapter]]. |
+| Very long files. | Small files, one pair per section. See [[How screens are built]]. |
+| Many places writing into the prompt. | One [[Prompt registry]]. |
+| Several test commands. | One. See [[Tests]]. |
+| Panels laid over SillyTavern's chat. | A full-screen app with its own chapter view. See [[Full-screen shell]]. |
+| Chat drawn after the reply finished. | Drawn while it streams. See [[Chapter view]]. |
+| Replies lost when the phone locked. | Kept going on the server. See [[Replies when the phone locks]]. |
+
+**From the Workshop** (Dazia, 10 Dec 2026): knives and LoRAs are not brought over. Neither are the "played on these cards" list and the linked persona, which DWE has no use for: a chapter says who plays it.
+
+**From the chat's look:** DES's five other chat setups and its size and spacing sliders. Only the main look came over, as rows or cards. This one was Claude's choice and is on [[Waiting on Dazia]].
+
+**DES's lorebook folders.** DWE's list is flat, with tags for where each book is attached. Also on [[Waiting on Dazia]].
+
+**Scenes, by name.** DES's scenes are DWE's chapters. A story groups them. See [[World, Campaign, Story, Chapter]].
+
+## Not rebuilt yet
+
+DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
+
+| DES had | In DWE |
+| --- | --- |
+| The present characters panel | The **Cast View**. Being built. |
+| Inventory, dice, quests | Being built, each written fresh. |
+| Canon memory | Being rebuilt, with relationships. |
+| A character's version per campaign | Being built. |
+| Relationships | To be overhauled. The old text is kept on imported characters. |
+| The scene opening generator | Planned. |
+| Reading aloud | Voices are stored. Nothing reads yet. |
+| Example lines on a character | Now quotes on the [[Personality tab]], and sent to the narrator. On main. |
+| The map, places and clocks of a world | No home in DWE yet. |
+| World news, hooks, the canon ledger, continuity | No home in DWE yet. |
+
+## What can be brought across today
+
+- **Characters:** [[Import from DES]] brings the Workshop's characters with their pictures, moods, voice and stats. It only reads DES.
+- **Lorebooks:** [[Import from SillyTavern]] brings SillyTavern's lorebooks, which covers the books DES's Lore Library used.
+- **A chat:** [[Make this chat a chapter]] copies the chat that is open into a chapter.
+- **Worlds:** not yet. See [[Coming next]].
+
+In every case DES and SillyTavern are only read. Nothing is moved and nothing is written back.
+
+## Related
+
+- [[Why it was rebuilt]]
+- [[Decision log]]
+- [[Coming next]]

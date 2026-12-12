@@ -88,10 +88,12 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
     }
 
     /**
-     * Writes the prompts again, now, with the dice as they stand. Nothing
-     * is waited for: SillyTavern builds its prompt right after it starts a
-     * reply or takes a message, and does not wait for the chapter to be
-     * read again (play.refresh).
+     * Writes the prompts again, now, with the dice as they stand, from the
+     * chapter as it was last read. Nothing is read and nothing is waited
+     * for: what st.chat.watch calls can't make SillyTavern wait, and it
+     * builds its prompt soon after it starts a reply or takes a message.
+     * (src/play.js writes them at those two moments as well, once it has
+     * read the chapter again; it reads the dice through the same part.)
      */
     function tell() {
         const current = play.current();

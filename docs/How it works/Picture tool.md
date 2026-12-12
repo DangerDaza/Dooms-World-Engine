@@ -1,0 +1,55 @@
+---
+tags:
+  - dwe/how-it-works
+status: on main
+since: PR 6
+updated: 2026-12-12
+---
+# Picture tool
+
+Two small tools that take pictures of DWE's screens: one for looking at the look, one for this vault.
+
+## What it does
+
+**Pictures of every screen** (`test/support/shots.mjs`). Fills a stand-in SillyTavern with a made-up library (three worlds, six characters with drawn stand-in portraits, lorebooks, a chapter with a chat) and saves a picture of each screen, once at desktop size and once at phone size.
+
+```
+node test/support/shots.mjs
+```
+
+It can also show another accent, try one changed colour without editing the theme, put a "before" set beside an "after" set, or take the pictures inside a real SillyTavern so SillyTavern's own styles are on the page too.
+
+**The vault's pictures** (`test/support/vaultPictures.mjs`). Runs the tool above, takes two more pictures it does not reach (the D button's menu, and the Make this chat a chapter screen), and saves each as a small picture in this vault's `Pictures` folder.
+
+```
+node test/support/vaultPictures.mjs
+node test/support/vaultPictures.mjs worlds-desktop settings-desktop
+```
+
+With names, only those pictures are retaken.
+
+## Why it's there
+
+- The first tool was made with the dark theme, so a change to the look can be seen on every screen at once instead of clicking through them. It is also the way to catch SillyTavern's styles leaking in. See [[Theme and accent]].
+- The second was made with this vault. A page about a screen is far easier to follow with the screen beside it, and pictures only stay true if retaking them is one command. See [[Keeping this vault current]].
+
+## How it works
+
+- The pictures are of a made-up library, so nothing of anyone's own worlds or characters appears in them.
+- The vault's pictures are shrunk to half size (1,280 pixels wide for desktop, 585 for a phone) and saved as WebP, which keeps each to a few tens of kilobytes. All of them together are about 1 MB.
+- The vault tool's list says which of the first tool's pictures each vault picture is made from. A new picture for the vault is a line in that list.
+
+## Rules to keep
+
+- Retake only the pictures a change touched, by naming them. A picture taken again is never the same file byte for byte, even when nothing on it moved, and retaking all of them would swell the repository for nothing.
+- A picture in the vault stays under 200 KB, and every picture is used by a page. The tests check both.
+- The pictures show a made-up library, never real data.
+
+## Where it lives
+
+`test/support/shots.mjs`, `test/support/vaultPictures.mjs`, and the stand-in page they use, `test/support/standIn.mjs`.
+
+## Related
+
+- [[Tests]]
+- [[Keeping this vault current]]

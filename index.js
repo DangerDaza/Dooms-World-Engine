@@ -22,6 +22,9 @@ import { makeSetupHelp } from './src/setupHelp.js';
 import { makeAccent } from './src/accent.js';
 import { makeDButton } from './src/dButton.js';
 import { adoptable } from './src/adoptChat.js';
+import { makeOpensIn } from './src/opensIn.js';
+import { castable } from './src/plainChat.js';
+import { makePersonalitySending } from './src/personality.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -168,7 +171,8 @@ jQuery(() => {
         app.open();
         if (ref) app.go({ level: 'chapter', ...ref });
     });
-    const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome() });
+    const personality = makePersonalitySending({ prefs: settingsPart('personality') });
+    const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome(), personality });
     const dice = makeDicePlay({ st, play, prefs: settingsPart('dice') });
     const chapter = makeChapterView({ st, play, look: lookHome(), tools: [makeDiceTray({ dice })] });
     let replies = null;
@@ -185,12 +189,21 @@ jQuery(() => {
     const accent = makeAccent({ prefs: settingsPart('accent'), wear: (id) => { document.documentElement.dataset.dweAccent = id; } });
     const dButton = makeDButton({
         doc: document, win: window, prefs: settingsPart('dButton'), place: dPlaceHome(),
-        host: { isOpen: () => shell.isOpen(), route: () => app.state().route, open: () => app.open(), go: (to) => app.go(to), close: () => shell.hide(), chat: () => !!adoptable(openChat.now(), openChat.ref()) },
+        host: { isOpen: () => shell.isOpen(), route: () => app.state().route, open: () => app.open(), go: (to) => app.go(to), close: () => shell.hide(), chat: () => !!adoptable(openChat.now(), openChat.ref()), cast: () => !!castable(openChat.now(), openChat.ref()) },
+    });
+    const opensIn = makeOpensIn({
+        prefs: settingsPart('opensIn'),
+        host: { isOpen: () => shell.isOpen(), show: (what) => app.showOpenChat({ ordinary: what === 'chat' }) },
     });
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, dice }), openChat,
+        settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality, dice }), openChat,
+    });
+    // After the app's own listener: a chat SillyTavern has just opened may come up straight in Cast Chat (src/opensIn.js).
+    play.onChange((current, ref) => {
+        const chat = openChat.now();
+        opensIn.opened({ key: chat.key, chapter: current ? ref : null, ordinary: !!castable(chat, ref) });
     });
     const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });
     st.onLoreEntriesLoaded((lists) => loreFeed.fill(lists));
@@ -198,7 +211,8 @@ jQuery(() => {
     dButton.mount();
     dice.start();    // before the first chapter is read, so the dice are part of it
     st.onChatChanged(() => play.sync());
-    st.onGenerationStarted(() => play.beforeGeneration());
+    st.onGenerationStarted((type) => play.beforeGeneration(type));
+    st.onMessageSent(() => play.beforeGeneration());    // the player's new message is in the chat now: who it names is in the scene
     play.sync();
     console.log('[Dooms World Engine] ready');
 });
