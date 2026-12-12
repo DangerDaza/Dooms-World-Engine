@@ -5,6 +5,7 @@
     "optional": [],
     "js": "index.js",
     "css": "style.css",
+    "generate_interceptor": "dweBeforePrompt",
     "author": "DangerDaza",
     "version": "0.1.0",
     "homePage": "https://github.com/DangerDaza/Dooms-World-Engine",

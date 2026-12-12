@@ -59,7 +59,7 @@ It is also the first time an NPC's own words reach the narrator at all. Before t
 ## Known gaps
 
 - Not tried in your own SillyTavern, on a real phone, or with a real model. See [[Not tried for real yet]].
-- Until the Cast View is built, "in the scene" means "named lately". Someone only talked about gets their note sent too. The note tells the narrator that being listed does not mean being present.
+- When a reply has no scene block, "in the scene" falls back on "spoke or was named lately", so someone only talked about can get their note sent too. The note tells the narrator that being listed does not mean being present. See [[Scene tracker]].
 - A name typed without its capital letter in your own message is not picked up.
 - An NPC's long Identity description is still not sent, only their personality and quotes.
 

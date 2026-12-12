@@ -72,7 +72,7 @@ test('prompt viewer: a reply\'s prompt keeps to its shares, and the viewer shows
         await page.waitForSelector('.dwe-pv .dwe-pv-top');
         assert.equal(await page.textContent('#dwe-root .dwe-title'), 'Prompt viewer');
         assert.match(await page.textContent('.dwe-pv-when'), /The deal\s*Night City › Escrow › Jack.*for a new reply\./s);
-        assert.match(await page.textContent('.dwe-pv-sizes'), /^\d+ tokens added by Dooms World Engine · room for 2,000 · the whole prompt was about \d+$/);
+        assert.match(await page.textContent('.dwe-pv-sizes'), /^[\d,]+ tokens added by Dooms World Engine · room for 2,000 · the whole prompt was about [\d,]+$/);
         assert.deepEqual(await sections(page), ['rules', 'setting', 'trackers']);    // 'trackers': what Jack carries (nothing yet) is told too
         assert.match(await useOf(page, 'rules'), /Always sent whole\./);
         const used = Number((await useOf(page, 'setting')).match(/^(\d+) tokens of the 200 it may take \(10% of the context\)\.$/)[1]);

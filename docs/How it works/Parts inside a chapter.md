@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 16
-changed: PR 25
+changed: PR 29
 updated: 2026-12-12
 ---
 # Parts inside a chapter
@@ -11,7 +11,7 @@ updated: 2026-12-12
 The three places where a part of DWE that plays inside a chapter joins in. Built for the inventory, the quests, the dice and the Cast View, which are all being written at once.
 
 > [!info] Who uses it
-> This is groundwork: it adds no button, no panel and no tag of its own. The parts built on it so far are [[Quests]] and [[Items]]. The dice and the Cast View are still being built. See [[Coming next]].
+> This is groundwork: it adds no button, no panel and no tag of its own. Three parts are built on it so far: [[Quests]], [[Items]] and the [[Cast View]], whose hidden scene block is a note tag, whose list rides on the chapter in play, and whose button sits in the chapter's header. The dice are still being built. See [[Coming next]].
 
 ## What it does
 
@@ -60,8 +60,8 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 
 ## Known gaps
 
-- Two parts use it so far, [[Quests]] and [[Items]], each with one note tag and one tool. The others are being built.
-- Tried in a real SillyTavern started for the tests, with the quests. Not in your own. See [[Not tried for real yet]].
+- Three parts use it so far, each with one note tag and one tool: [[Quests]] and [[Items]], which share the drawer, and the [[Cast View]], which draws a column of its own beside the chat and leaves the drawer alone. The dice are being built.
+- Tried in a real SillyTavern started for the tests, with the quests and with the Cast View. Not in your own. See [[Not tried for real yet]].
 
 ## Where it lives
 
