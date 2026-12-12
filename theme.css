@@ -80,6 +80,9 @@
     --dwe-cc-tag: rgba(255, 255, 255, 0.06);        /* the "Speaking" tag on a card */
     --dwe-cc-tag-text: #888888;
 
+    /* Cast View: the cards of who is in the scene */
+    --dwe-cv-scrim: rgba(8, 9, 13, 0.8);        /* behind a name or a word written over a picture */
+    --dwe-cv-on-pic: #f2f4f8;                   /* that name, that word */
     /* The prompt viewer: the colour that stands for each kind of added text, in its bar and beside its name.
        In the order the bar shows them, and checked as a set against --dwe-surface so that neighbours are
        told apart by people who see colour differently too. Change one and check the set again. */

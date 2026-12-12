@@ -78,6 +78,7 @@ const clean = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, m
  * module read tags with src/noteTags.js, never by bringing this file in.
  */
 export const NOTE_TAGS = Object.freeze({
+    scene: { draw: () => '' },    // the scene tracker's block (src/sceneTracker.js): read by Cast View, never drawn among the words
     items: { draw: itemsNoteHtml },    // what a reply says changed in a pack (src/itemMarks.js)
     // A roll, where it was called or where the player made it (src/dice.js writes the tag, src/dicePlay.js rolls it).
     check: { single: true, own: true, draw: rollNote },

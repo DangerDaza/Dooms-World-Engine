@@ -12,13 +12,15 @@ The one list of everything DWE adds to a prompt.
 
 ## What it does
 
-Every piece of text DWE puts in front of the AI is an entry in one list. Each entry has a key, a label, where it goes, and a function that builds its text from the chapter in play. Today there are ten:
+Every piece of text DWE puts in front of the AI is an entry in one list. Each entry has a key, a label, where it goes, and a function that builds its text from the chapter in play. Today there are twelve:
 
 | Entry | What it tells the narrator |
 | --- | --- |
 | **Narrator and setting** | That it is the narrator of an ongoing roleplay, voices every character except the player characters, and never writes the player characters' actions, words or thoughts. Then the world, the campaign and the story, each with its description; the chapter's title; and the player characters with their pronouns and descriptions. |
 | **Who is speaking** | How to mark each spoken line: by the speaker's name and mood, or by colour. See [[Speaker marks]]. |
-| **The cast in the scene** | A short note on each Workshop character who has come up lately: their personality and some of their quotes. Placed inside the chat, four messages from the end. See [[Who is in the scene]]. |
+| **Scene tracker** | To end every reply with the hidden scene block, and which lines it has. Empty while the tracker is off. See [[Scene tracker]]. |
+| **Someone brought into the scene** | That a character you brought in from the [[Cast View]] arrives now. Placed at the very end of the chat, and empty once a reply has answered it. |
+| **The cast in the scene** | A short note on each Workshop character in the scene: their personality and some of their quotes. Placed inside the chat, four messages from the end. See [[Who is in the scene]]. |
 | **The story's quests** | The main quest, the side quests and the last few that ended, and that it must never complete or advance one for the player characters. Placed inside the chat, one message from the end. Empty when the story has no quests. See [[Quests]]. |
 | **How a reply points out a quest** | How to note a new goal or a settled quest at the end of a reply, in a tag that is never shown. Only while the story's switch is on. See [[Quests]]. |
 | **Cut to a quest** | For one reply and its new versions only: skip ahead to a quest you picked. Placed at the very end of the chat. See [[Quests]]. |

@@ -29,7 +29,7 @@ Each time a reply is asked for in a chapter, DWE keeps a record of what it added
 
 | Kind | What is in it |
 | --- | --- |
-| **Narrator rules** | The narrator's task, how to mark who is speaking, the line that explains the notes on the cast, how to record an item changing hands, how to point out a quest, and the cut to a quest when one is waiting. Always sent whole. |
+| **Narrator rules** | The narrator's task, how to mark who is speaking, how to write the hidden scene block for the [[Scene tracker]], the word that someone was brought into the scene from the [[Cast View]], the line that explains the notes on the cast, how to record an item changing hands, how to point out a quest, and the cut to a quest when one is waiting. Always sent whole. |
 | **Setting and player characters** | The world, campaign and story with their descriptions, the chapter, and who the player characters are. |
 | **Personality** | Each character in the scene: their name, their personality, their quotes. |
 | **Relationships** | What each character in the scene has lived through, and how they stand with the others. Empty until Canon memory is on main. |

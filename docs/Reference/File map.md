@@ -62,7 +62,7 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `src/chapters.js` | A chapter as a SillyTavern chat: its file's name and the line in its header that says which chapter it is. Plain. | [[Stage card]] |
 | `src/play.js` | Starting, entering, reading, finishing and making a chapter from a chat, and keeping SillyTavern set up while one is open. | [[Playing a chapter]] |
 | `src/prompts.js` | The one prompt registry. Every piece of text sent to the narrator is an entry here, given as pieces that each name their kind. Plain. | [[Prompt registry]] |
-| `src/scene.js` | Who is in the scene now: the Workshop characters named lately, never the chapter's own players. Plain. | [[Who is in the scene]] |
+| `src/scene.js` | Reads the latest messages for Workshop characters named in them. The Cast View uses it for whoever your newest message names. Plain. | [[Who is in the scene]] |
 | `src/castPrompt.js` | The note the narrator gets on each character in the scene, put together from parts. Plain. | [[Who is in the scene]] |
 | `src/adoptChat.js`, `src/adoptScreens.js`, `src/adoptActions.js` | Make this chat a chapter: what can be made one, the copy, the screen, and what it does. | [[Make this chat a chapter]] |
 | `src/quests.js` | A story's quests: the list, the one main quest, ending and reopening, the cut to a quest, what the narrator is told, and reading what it pointed out. Plain. | [[Quests]] |
@@ -114,6 +114,16 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `src/itemsPanel.js` | The Items panel as a tool in the chapter's drawer: what its buttons and forms do. | [[Items]] |
 | `items.css` | The Items panel's sheet, and its row in Cast Chat. | [[Items]] |
 
+## Cast View and the scene tracker
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/sceneTracker.js` | The scene tracker's hidden block: what is asked for, the words that ask, reading it however a model wrote it, and cutting old blocks from what is sent. Plain. | [[Scene tracker]] |
+| `src/castHere.js` | Who is in the scene and what the scene is like, read from the blocks and, when there are none, from the chat. Plain. | [[Scene tracker]] |
+| `src/castKeeper.js` | The Cast View's list for the chapter in play, the tracker's choices, and bring in, hide, show again and add to the Workshop. Where other parts ask who is here. | [[Who is in the scene]] |
+| `src/castViewScreens.js` | The Cast View's markup: the scene, the cards, and the sheets. Plain. | [[Cast View]] |
+| `src/castView.js` | The only file that touches the Cast View's part of the page: keeps the cards in step while a reply is written. | [[Cast View]] |
+| `cast-view.css` | The Cast View's sheet. | [[Cast View]] |
 ## Dice
 
 | File | What it holds | Page |

@@ -46,7 +46,7 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 
 | DES had | In DWE |
 | --- | --- |
-| The present characters panel | The **Cast View**. Being built. |
+| The present characters panel | The [[Cast View]]. On main, written fresh, with a [[Scene tracker]] behind it. |
 | Inventory | [[Items]], written fresh: a pack for each player character and a stash for the party, kept with the campaign. On main. |
 | Dice | On main, written fresh: checks and saving throws. See [[Dice]]. Casting, talents and NPC tiers are not rebuilt. |
 | Quests | Rebuilt fresh, and on main: see [[Quests]]. Quest ideas on request are not rebuilt yet. |

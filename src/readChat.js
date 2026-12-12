@@ -22,6 +22,8 @@ export function makeReadChat(all, page = READ_PAGE) {
         readOnly: true,
         messages: () => shown,
         total: () => list.length,
+        /** Every message of the chapter, shown yet or not: for what is about the whole chapter (Cast View's "In this chapter"). */
+        all: () => list,
         hasMore: () => shown.length < list.length,
         /** Shows the next page. Answers whether there was one. */
         more() {

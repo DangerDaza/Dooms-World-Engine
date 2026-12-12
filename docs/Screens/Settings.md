@@ -3,12 +3,12 @@ tags:
   - dwe/screen
 status: on main
 since: PR 4
-changed: PR 28
+changed: PR 29
 updated: 2026-12-12
 ---
 # Settings
 
-The last tab. Nine sections.
+The last tab. Ten sections.
 
 ![[settings-desktop.webp]]
 
@@ -32,6 +32,8 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 **Screen awake.** On: the screen stays awake while a reply is being written, so the phone does not lock itself halfway. Locking it by hand still works. If the browser does not allow it here, the section says why. See [[Screen awake]].
 
 **Personalities.** On: while a character is in the scene, the narrator is told their personality and some of their quotes with each reply. **Switch off** stops that; what you wrote stays on your characters. **Fewer quotes** and **More quotes** set how many go out each time, from 1 to 12, starting at 5. See [[Personality tab]].
+
+**Scene tracker.** On: the narrator ends each reply with a short hidden block, and the section says what that block is asked for. **Switch off** stops asking, and the Cast View reads the chat instead. What is tracked is chosen in a chapter, on the scene's sheet in the [[Cast View]], because that is where you see it. See [[Scene tracker]].
 
 **Items.** On: each character you play has a pack and the party shares a stash, kept for the whole campaign. **Switch off** stops all of it; what is carried is kept. Two switches of its own: whether the narrator records changes, and whether a short notice says what changed. Then how many boxes a pack has (8 to 32) and how many the party stash has (4 to 24). See [[Items]].
 **Dice.** On: a chapter has a die button by its message box, and the narrator may call for rolls. Here you switch the dice off, say whether the narrator may call for rolls and for whom, how often, whether its reply carries on by itself after a roll or waits for you, whether a natural 20 and 1 decide, and the numbers: what being practised adds, the number behind each difficulty word, and the usual difficulty. Each change counts from the next roll. See [[Dice]].
@@ -64,17 +66,18 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 
 ## Known gaps
 
-- The two chapter options (Rows or Cards, and how speakers are marked) are in the chapter's ⋯ menu, not here.
+- The two chapter options (Rows or Cards, and how speakers are marked) are in the chapter's ⋯ menu, not here. Which facts the scene tracker keeps is chosen in the Cast View, not here.
 
 ## Where it lives
 
-`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/itemsPlay.js` and `src/itemScreens.js` (the Items section), `src/dicePlay.js` and `src/diceScreens.js` (the Dice section), `src/dButton.js`, `src/promptLimits.js` and `src/promptLimitScreens.js` (the Space in the prompt section).
+`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/castViewScreens.js` and `src/castKeeper.js` (the Scene tracker section), `src/itemsPlay.js` and `src/itemScreens.js` (the Items section), `src/dicePlay.js` and `src/diceScreens.js` (the Dice section), `src/dButton.js`, `src/promptLimits.js` and `src/promptLimitScreens.js` (the Space in the prompt section).
 
 ## Related
 
 - [[Settings keys]]
 - [[Theme and accent]]
 - [[Personality tab]]
+- [[Scene tracker]]
 - [[Items]]
 - [[Dice]]
 - [[Space limits]]
