@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 6
-changed: PR_NUMBER
+changed: PR 28
 updated: 2026-12-12
 ---
 # Picture tool

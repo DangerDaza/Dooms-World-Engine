@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 7
-changed: PR_NUMBER
+changed: PR 28
 updated: 2026-12-12
 ---
 # D button

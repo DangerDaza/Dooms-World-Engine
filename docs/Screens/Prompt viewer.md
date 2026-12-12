@@ -2,7 +2,7 @@
 tags:
   - dwe/screen
 status: on main
-since: PR_NUMBER
+since: PR 28
 updated: 2026-12-12
 ---
 # Prompt viewer
