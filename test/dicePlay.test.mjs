@@ -20,7 +20,8 @@ const [jack] = library.characters;
 /** A stand-in for SillyTavern's chat and the chapter in play, with the dice wired to them. */
 function setUp({ rules = {}, faces = [10], inPlay = true } = {}) {
     const chat = [];
-    const calls = { stop: 0, carriedOn: 0, told: 0, verdict: '', rewrites: [] };
+    // `verdict` is what src/play.js would write if it wrote the prompts this moment: the dice never write one themselves.
+    const calls = { stop: 0, carriedOn: 0, told: 0, rewrites: [], get verdict() { const p = play.current(); return p ? buildPrompts({ world: {}, campaign: {}, story: {}, chapter: {}, ...p }).find(e => e.key === 'dwe-dice-verdict').text : ''; } };
     let busy = false;
     let hook = null;
     let parts = [];
@@ -28,12 +29,6 @@ function setUp({ rules = {}, faces = [10], inPlay = true } = {}) {
     let face = 0;
     const current = inPlay ? { world: {}, campaign: {}, story: {}, chapter: { id: 'ch_one000001' }, players: [jack], library, marking: 'names', present: [] } : null;
     const st = {
-        /** As src/sillytavern.js does it: every registry prompt, built from the chapter handed over, at once. */
-        applyPrompts(p, { only } = {}) {
-            assert.deepEqual(only, ['dwe-dice-rules', 'dwe-dice-verdict'], 'the dice write their own two prompts and nobody else\'s');
-            calls.told += 1;
-            calls.verdict = buildPrompts({ world: {}, campaign: {}, story: {}, chapter: {}, ...p }).find(e => e.key === 'dwe-dice-verdict').text;
-        },
         chat: {
             messages: () => chat,
             busy: () => busy,
@@ -46,6 +41,7 @@ function setUp({ rules = {}, faces = [10], inPlay = true } = {}) {
     const play = {
         current: () => (current ? { ...current, ...Object.assign({}, ...parts.map(fn => fn(current))) } : null),
         addPart(fn) { parts.push(fn); },
+        refresh() { calls.told += 1; return Promise.resolve(play.current()); },    // reads the chapter again and writes the prompts
     };
     const dice = makeDicePlay({
         st, play,
@@ -236,10 +232,7 @@ test('which rolls a reply must play out follows what SillyTavern is about to do'
     t.fire('GENERATION_STARTED', 'normal', {}, false);
     assert.deepEqual(t.play.current().dice.due, [], 'the message with the roll is not in the chat yet');
     assert.equal(t.calls.verdict, '');
-    const told = t.calls.told;
-    t.chat.push(sends(`I slip through.\n\n${tag}`));
-    t.fire('MESSAGE_SENT', 1);
-    assert.equal(t.calls.told, told + 1, 'the prompts are written again once it is, at once: SillyTavern builds its prompt next and waits for nobody');
+    t.chat.push(sends(`I slip through.\n\n${tag}`));    // play writes the prompts again once the message is in the chat, and reads the dice then
     assert.match(t.calls.verdict, /Jack, Dexterity \(Stealth\) check against DC 20 \(Hard\): d20 18, \+5, total 23\. SUCCESS/);
     assert.equal(t.play.current().dice.due.length, 1);
     t.chat.push(says('You are through.'));
@@ -322,7 +315,7 @@ test('the Settings buttons change the rules, and only theirs', () => {
     assert.equal(t.dice.act('dice-usual-trivial'), false);
     assert.equal(t.dice.act('dice-more-luck'), false);
     assert.deepEqual(t.dice.view().stats, 2);
-    assert.ok(t.calls.told >= 9, 'the prompts follow each change');
+    assert.equal(t.calls.told, 9, 'the chapter is read again and the prompts written after each change, and not for a button that is not the dice\'s');
     assert.equal(setUp({ inPlay: false }).dice.view().stats, null);
     assert.equal(setUp({ inPlay: false }).dice.table(), null);
     assert.equal(setUp({ inPlay: false }).dice.rollOwn({}), null);

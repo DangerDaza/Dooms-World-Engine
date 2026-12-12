@@ -173,6 +173,26 @@ Dooms World Engine decides how you find and enter a chat.
   arrive as new chat files. Choosing the file's over yours asks first.
   Not in the file yet: pictures inside chat messages, and anything of a
   chat's settings but its author's note.
+- Space in the prompt: everything Dooms World Engine tells the narrator
+  is of a kind (the setting and player characters, personality,
+  relationships, canon, lorebooks, items and quests, anything else), and
+  each kind may take
+  a set share of the room in a prompt, so what it adds never crowds out
+  the chat itself. The shares start at 10, 8, 7, 10, 10, 7 and 3 percent,
+  55 in all; **Settings > Space in the prompt** changes them
+  or switches the limits off. When a kind is over its share, what matters
+  least is left out of that one prompt: the character named longest ago,
+  the lorebook entry lowest in its order, the broadest description. A
+  piece that does not quite fit is cut at the end of a sentence. The
+  narrator's own rules are always sent whole, and nothing is ever removed
+  from what is saved.
+- The prompt viewer: a screen that shows exactly what Dooms World Engine
+  added to the last prompt, kind by kind and piece by piece, with its
+  size, and what was cut short or left out to stay within a share. Press
+  a piece to read its text; **Copy all of it** puts the whole record on
+  the clipboard. It is in the D button's menu and in the chapter's ⋯
+  options while a chapter is in play. It shows what Dooms World Engine
+  added, not SillyTavern's own parts of the prompt.
 
 ## Install
 

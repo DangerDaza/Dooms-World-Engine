@@ -12,8 +12,9 @@
  * @param {object|null} [deps.personality]  src/personality.js: whether personalities are sent, and how many quotes
  * @param {object|null} [deps.items]  src/itemsPlay.js: whether items are tracked, and how
  * @param {object|null} [deps.dice]  src/dicePlay.js: the dice's rules, and what the Dice section's buttons change
+ * @param {object|null} [deps.limits]  src/promptLimits.js: how much of the context each kind of added text may take
  */
-export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, opensIn = null, personality = null, items = null, dice = null }) {
+export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, opensIn = null, personality = null, items = null, dice = null, limits = null }) {
     let checking = false;
 
     async function check(draw) {
@@ -24,7 +25,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
     }
 
     return {
-        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(opensIn ? { opensIn: opensIn.view() } : {}), ...(personality ? { personality: personality.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}) }),
+        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(opensIn ? { opensIn: opensIn.view() } : {}), ...(personality ? { personality: personality.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}), ...(limits ? { limits: limits.view() } : {}) }),
 
         /** Called when the Settings screen is opened: what it shows may be stale. */
         entered(draw) {
@@ -32,7 +33,14 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
             if (setup) setup.find().then(draw, () => {});
         },
 
-        click(action, draw) {
+        /** Something typed or picked in a box. Answers whether it was one of this screen's. */
+        change(input, draw) {
+            if (limits && limits.change(input)) { draw(); return true; }
+            return false;
+        },
+
+        click(action, draw, btn = null) {
+            if (limits && limits.click(action, btn)) { draw(); return true; }
             if (accent && action.startsWith('accent-') && accent.choose(action.slice('accent-'.length))) { draw(); return true; }
             if (opensIn && action.startsWith('opens-in-') && opensIn.choose(action.slice('opens-in-'.length))) { draw(); return true; }
             if (action === 'd-toggle' && dButton) { dButton.setShown(!dButton.view().on); draw(); return true; }

@@ -17,6 +17,14 @@
  * (`dueRolls`), so asking for a reply again, another version of it, or a
  * reload all get the same answer, and whoever writes the prompts, and
  * whenever, writes the rolls as they stand then.
+ *
+ * The dice never write a prompt themselves. src/play.js writes them all
+ * when SillyTavern starts on a reply and again once the player's message
+ * is in the chat, and reads the dice through their part at that moment.
+ * All the dice need is to have heard that a reply was started (which
+ * kind, and which reply it replaces) before play writes: index.js starts
+ * the dice before it has play listen, and SillyTavern tells its
+ * listeners in that order, waiting for each.
  */
 
 import { normalizeRules, settle, newCalls, readRolls, dueRolls, rollCall, ownRoll, fairInt, difficultyTable, DIFFICULTIES, MIN_DC, MAX_DC, MAX_PROFICIENCY, OFTEN, SAVE, ROLL_TAGS } from './dice.js';
@@ -44,8 +52,7 @@ const ANY_ROLL = new RegExp(`<(?:${ROLL_TAGS.join('|')})\\b`, 'i');
  * its closing notes has not run past the call, and the notes stay.
  */
 const OTHER_NOTES = makeNoteReader(Object.fromEntries(Object.entries(NOTE_TAGS).filter(([name]) => !ROLL_TAGS.includes(name))));
-const OWN_PROMPTS = ['dwe-dice-rules', 'dwe-dice-verdict'];    // the dice's entries in the prompt registry (src/prompts.js)
-const HEARD = ['GENERATION_STARTED', 'MESSAGE_SENT', 'STREAM_TOKEN_RECEIVED', 'GENERATION_STOPPED', 'MESSAGE_RECEIVED', 'GENERATION_ENDED', 'CHAT_CHANGED'];
+const HEARD = ['GENERATION_STARTED', 'STREAM_TOKEN_RECEIVED', 'GENERATION_STOPPED', 'MESSAGE_RECEIVED', 'GENERATION_ENDED', 'CHAT_CHANGED'];
 
 /**
  * @param {object} deps
@@ -106,21 +113,6 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
         };
     }
 
-    /**
-     * Writes the dice's own two prompts again, now, with the dice as they
-     * stand, from the chapter as it was last read. Nothing is read and
-     * nothing is waited for, so they are right whichever listener
-     * SillyTavern calls first when it starts a reply or takes a message.
-     * (src/play.js writes every prompt at those two moments, once it has
-     * read the chapter again; it reads the dice through the same part.)
-     * No other part's prompt is touched: the chapter as it was last read
-     * may be behind on what they hold.
-     */
-    function tell() {
-        const current = play.current();
-        if (current) st.applyPrompts(current.dice ? current : { ...current, ...part(current) }, { only: OWN_PROMPTS });
-    }
-
     /** Resolves true once SillyTavern has finished with the reply, false when it never seemed to. */
     function idle() {
         return new Promise((resolve) => {
@@ -147,7 +139,6 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
         mine = false;
         cutting = false;
         stopped = false;
-        tell();
     }
 
     /** A reply is being written: once it has made a call, it may not go on. */
@@ -191,7 +182,6 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
     function on(what, ...details) {
         switch (what) {
             case 'GENERATION_STARTED': started(details[0], details[2]); break;
-            case 'MESSAGE_SENT': tell(); break;    // the message just sent is in the chat now, with the roll that rides on it
             case 'STREAM_TOKEN_RECEIVED': token(); break;
             case 'GENERATION_STOPPED': if (!cutting) stopped = true; break;
             case 'MESSAGE_RECEIVED': received(details[0], details[1]); break;
@@ -264,7 +254,7 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
             const next = changed(rules(), action);
             if (!next) return false;
             prefs.set(normalizeRules(next));
-            tell();
+            Promise.resolve(play.refresh()).catch(err => log.warn('[Dooms World Engine] the narrator was not told the dice\'s new rules; it will be with the next reply', err));    // not waited for: the Settings screen draws at once
             return true;
         },
 

@@ -25,6 +25,7 @@ All under one name, `doomsWorldEngine`, in SillyTavern's extension settings. Sil
 | `items` | Whether items are tracked (`on`), whether the narrator may record changes (`narrator`), whether a short notice says what changed (`notices`), and how many boxes a pack and the stash have (`packSlots`, `stashSlots`). | All three on, 16 and 8, at the start. | Settings | [[Items]] |
 | `dice` | The rules of the dice: on or off (`on`), whether the narrator may call for rolls (`narrator`) and for characters other than the players (`others`), how often (`often`), whether its reply carries on after a roll (`carryOn`), whether a natural 20 and 1 decide (`crits`), what being practised adds (`proficiency`), the number behind each difficulty word (`dc`) and the usual difficulty (`usual`). | All on at the start; `sparingly`; 2; 10, 15, 20, 25, 30; `medium` | Settings | [[Dice]] |
 | `dButton` | One switch: `hidden`. | Shown at the start | Settings | [[D button]] |
+| `limits` | Whether each kind of DWE's text is held to a share of the room in a prompt (`on`), and the shares (`shares`: a percentage for `setting`, `personality`, `relationships`, `canon`, `lorebooks`, `trackers` (items and quests) and `other`). | On at the start, with 10, 8, 7, 10, 10, 7 and 3. Each from 0 to 90. | Settings | [[Space limits]] |
 | `nameBefore` | The name SillyTavern had for you before a chapter put the player's name in its place, so it can be put back. | A name, or empty | DWE itself, on entering and leaving a chapter | [[Playing a chapter]] |
 
 That is the whole of it. Worlds, characters, lorebooks and what is carried are **not** in the settings; they are files. See [[Saved files]].
@@ -36,6 +37,7 @@ Each browser keeps these for itself. They are not shared between a phone and a d
 | Key | Kept until | What it holds | Page |
 | --- | --- | --- | --- |
 | `dwe-d-place` | You clear the browser's data | Which edge the D button is on and how far down. | [[D button]] |
+| `dwe-last-prompt` | The next reply in a chapter replaces it | What DWE added to the last prompt, for the prompt viewer to show after the page is reloaded. | [[Prompt viewer]] |
 | `dwe-browser` | You clear the browser's data | A made-up name for this browser. | [[Reply pickup]] |
 | `dwe-tab` | The tab is closed | A made-up name for this tab. | [[Reply pickup]] |
 

@@ -39,8 +39,9 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | 24 | 12 Dec 2026 | Quests, written fresh: kept on the story, shown on its screen and beside the chat, pointed out by the narrator and decided by you, with Cut to it to skip ahead to one. | [[Quests]], [[Parts inside a chapter]], [[Prompt registry]] |
 | 25 | 12 Dec 2026 | Items, the inventory written fresh: a pack for each player character and a stash for the party, kept for the whole campaign, told to the narrator and kept up to date by it, with a panel beside the chat. | [[Items]], [[Parts inside a chapter]], [[Prompt registry]], [[Settings]] |
 | 26 | 12 Dec 2026 | Dice: checks and saving throws on the Workshop's stats. A die button by the message box, rolls the narrator calls for made on the spot, each roll kept in its own message, and a Dice section in Settings. | [[Dice]], [[How a roll is kept]], [[Settings]], [[Stats]] |
+| 28 | 12 Dec 2026 | The prompt viewer: a screen that shows what DWE added to the last prompt, piece by piece, and what was cut short or left out. Space limits: each kind of text keeps to a share of the room in a prompt, set in Settings, so the chat is never crowded out. | [[Prompt viewer]], [[Space limits]], [[Settings]], [[Prompt registry]], [[How lore reaches a reply]] |
 
-The numbers are in the order the pull requests were opened, which is not always the order they merged: 15 merged a few minutes after 16, and 21 after 22. Number 17 is not on main yet. See [[Coming next]].
+The numbers are in the order the pull requests were opened, which is not always the order they merged: 15 merged a few minutes after 16, and 21 after 22. Numbers 17 and 27 are not on main yet. See [[Coming next]].
 
 ## Before the pull requests
 

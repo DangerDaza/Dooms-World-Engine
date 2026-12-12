@@ -38,6 +38,8 @@ This happens whether the chapter is showing in the [[Chapter view]] or on SillyT
 - **How to call for a roll:** the tag to write, the chapter's own stats and skills by name, the difficulty words, to judge the task and never the person attempting it, and how often to call. Placed with the character card.
 - **The rolls this reply must play out:** each roll in plain words, with how far it passed or failed by and what was at stake, and that the result is final. Placed at the very end of the chat, where it is read last.
 
+Both count as rules for the [[Space limits]], so neither is ever trimmed: a result cut short would leave the narrator to decide a roll the dice already made. Both show in the [[Prompt viewer]].
+
 **Which rolls are due is read, never remembered.** Each time the prompts are written, the chat itself is read: the rolls at the very end of the newest reply (the narrator called them and stopped there), and any in what you have sent since. A roll with narration after it has been played out already. So asking for a reply again, another version of it, or loading the page again all give the same answer.
 
 ## Why it's there
@@ -67,7 +69,7 @@ All of this is Claude's design, told to Dazia in the plan and not yet confirmed.
 - **A result is only ever the dice's own.** A tag without a fitting seal is not a roll, and a tag in a reply being written is always rolled.
 - **Due rolls are read from the chat when the prompts are written,** never remembered between replies.
 - **A reply stops at its call.** Do not let narration run past a roll that has not been made.
-- **The dice write the prompts at once when a reply starts,** from the chapter as it was last read, without reading or waiting for anything. That way they are right whichever part SillyTavern tells first.
+- **The dice never write to the prompt themselves.** Everything told to the narrator is written in one place, and the dice are read at that moment. The dice only have to hear that a reply was started, and which kind, before that happens, so they are started before the part that writes.
 - **A note from another part may follow a call and is kept.** The dice start before the items, so the items read a reply with its roll already made.
 - **Nothing more is done per piece of a reply** than looking for a roll's tag, and how far a reply was looked through is not remembered.
 - The plain rules file knows nothing of SillyTavern or the page, so every rule can be tested on its own. See [[Tests]].
