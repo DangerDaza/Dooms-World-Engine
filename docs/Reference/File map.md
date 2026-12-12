@@ -64,6 +64,8 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `chapter.css` | The chapter view's sheet, holding the look brought over from DES. | [[Cast Chat]] |
 | `src/stChat.js` | SillyTavern's open chat for the chapter view: its messages, its events, and send, stop, regenerate, swipe, continue, edit, delete. | [[Chapter view]] |
 | `src/readChat.js` | A finished chapter's messages, a page at a time, for reading only. Plain. | [[Finished chapters]] |
+| `src/opensIn.js` | How chats open: the three choices, the saved one, and the one rule for when a chat comes up in Cast Chat by itself. The first half is plain. | [[How chats open]] |
+| `src/plainChat.js` | An ordinary SillyTavern chat in Cast Chat: what counts as one, and what the chapter view is given in place of a chapter. Plain. | [[How chats open]] |
 | `src/speech.js` | Reads a message: who speaks each line, and in what mood. Plain. | [[Speaker marks]] |
 | `src/inline.js` | Bold, italics, quotes and the like inside a line, to safe markup. Plain. | [[Speaker marks]] |
 | `src/cast.js` | Who a spoken line belongs to, how it looks, and which characters a chapter's text has named. Plain. | [[Cast Chat]] |

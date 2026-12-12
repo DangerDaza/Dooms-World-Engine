@@ -31,8 +31,10 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | 15 | 12 Dec 2026 | A Personality tab on every character, told to the narrator while they are in the scene. One list of who is in the scene. | [[Personality tab]], [[Who is in the scene]] |
 | 16 | 12 Dec 2026 | Groundwork for the parts that play inside a chapter (items, quests, dice, Cast View). No change for a player yet. | [[Parts inside a chapter]] |
 | 18 | 12 Dec 2026 | This vault: a page for every part of DWE, and the check in the tests that keeps it current. | [[Keeping this vault current]], [[How to use this vault]] |
+| 20 | 12 Dec 2026 | Chats can open in Cast Chat by themselves: a choice in Settings, and ordinary SillyTavern chats shown as they are. | [[How chats open]] |
+| 21 | 12 Dec 2026 | The vault caught up: the page for number 20, which merged just after the vault did, and this list's own lines for 18 and 21. | [[How chats open]], [[Keeping this vault current]] |
 
-Number 15 was opened before number 16 and merged a few minutes after it. Number 17 is not on main yet. See [[Coming next]].
+Number 15 was opened before number 16 and merged a few minutes after it. Numbers 17 and 19 are not on main yet. See [[Coming next]].
 
 ## Before the pull requests
 

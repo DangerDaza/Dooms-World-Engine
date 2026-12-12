@@ -45,6 +45,7 @@ export const FROM_SHOTS = Object.freeze({
     'chapter-options-desktop': 'chapter-options-desktop',
     'chapter-writing-phone': 'chapter-writing-phone',
     'chapter-finished-desktop': 'chapter-finished-desktop',
+    'ordinary-chat-desktop': 'chat-ordinary-desktop',
     'workshop-list-desktop': 'characters-desktop',
     'workshop-identity-desktop': 'character-desktop',
     'workshop-personality-desktop': 'character-personality-desktop',

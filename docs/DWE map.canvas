@@ -95,6 +95,15 @@
 			"height": 100
 		},
 		{
+			"id": "how-chats-open",
+			"type": "text",
+			"text": "**[[How chats open]]**\nStraight in Cast Chat, or not.",
+			"x": 420,
+			"y": 450,
+			"width": 270,
+			"height": 100
+		},
+		{
 			"id": "chapter-list",
 			"type": "text",
 			"text": "**[[Chapter list]]**\nA story's chapters.",
@@ -657,6 +666,14 @@
 			"toNode": "speaker-marks",
 			"toSide": "bottom",
 			"label": "its tags are read with"
+		},
+		{
+			"id": "settings--how-chats-open",
+			"fromNode": "settings",
+			"fromSide": "bottom",
+			"toNode": "how-chats-open",
+			"toSide": "top",
+			"label": "chooses"
 		}
 	]
 }

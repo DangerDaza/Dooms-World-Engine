@@ -3,6 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 3
+changed: PR 20
 updated: 2026-12-12
 ---
 # Chapter view
@@ -57,6 +58,13 @@ Having its own view also means DWE decides what surrounds the chat: today the he
 
 It was timed against SillyTavern's own chat screen on a 1,500-message chat and came out faster at typing, streaming and scrolling. See [[Tests]].
 
+## Other chats in the same view
+
+- A **finished chapter** is read here, from its file, with no message box. See [[Finished chapters]].
+- An **ordinary SillyTavern chat**, one that is not a chapter, can be shown here as it is, with nothing of DWE's added to it. See [[How chats open]].
+
+A chapter can also come up here by itself when SillyTavern opens its chat, if Settings says so. See [[How chats open]].
+
 ## Rules to keep
 
 - No second message store, and no redrawing the list on a token.
@@ -79,6 +87,7 @@ It was timed against SillyTavern's own chat screen on a 1,500-message chat and c
 
 - [[Cast Chat]]
 - [[Finished chapters]]
+- [[How chats open]]
 - [[Playing a chapter]]
 - [[Replies when the phone locks]]
 - [[Parts inside a chapter]]

@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 7
-changed: PR 14
+changed: PR 20
 updated: 2026-12-12
 ---
 # D button
@@ -20,8 +20,9 @@ Tap it and a short menu opens. What it offers depends on where you are:
 | --- | --- | --- |
 | **Open Dooms World Engine** | DWE is closed | Opens DWE where you left it. |
 | **Worlds** | On every screen but Worlds itself, and beside "Open" when DWE was left anywhere else | Goes to the [[Worlds screen]], the top, from however deep you are. |
+| **Show this chat in Cast Chat** | SillyTavern has an ordinary chat open, and Cast Chat is not already showing it | Shows that chat in Cast Chat, as it is. See [[How chats open]]. |
 | **Make this chat a chapter** | SillyTavern has an ordinary chat open | Opens [[Make this chat a chapter]]. |
-| **Back to the chapter** (or the story, campaign, world, character, lorebook) | The button took you to the Workshop or Settings from inside DWE | Goes back to where you were. |
+| **Back to the chapter** (or the chat, story, campaign, world, character, lorebook) | The button took you to the Workshop or Settings from inside DWE | Goes back to where you were. |
 | **Workshop** | You are not in the Workshop | Opens the [[Workshop]] (the Characters screens). |
 | **Settings** | You are not in Settings | Opens [[Settings]]. |
 | **Back to SillyTavern** | DWE is open | Closes DWE. |
@@ -47,6 +48,8 @@ The **Worlds** line came a day later (PR 14):
 > "There was an instance where I was a few levels deep in the world section and I could not go back to the top by using the D button."
 
 With DWE open the menu had only Workshop, Settings and Back to SillyTavern, and "Open Dooms World Engine" reopens where it was left. On a phone the chapter view had no link to Worlds at all. So deep in a world there was no way to the top.
+
+The **Show this chat in Cast Chat** line came with [[How chats open]] (PR 20). It is the way to see an ordinary chat in Cast Chat by hand, whatever the setting says.
 
 ## How it works
 
@@ -88,3 +91,4 @@ A round 40-pixel disc covered the ends of chat lines on a phone. And a sideways 
 
 - [[Getting around]]
 - [[Settings]]
+- [[How chats open]]
