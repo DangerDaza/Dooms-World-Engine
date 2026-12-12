@@ -33,7 +33,7 @@ It has three parts:
 | 4 | A browser to play in | Yes |
 | 5 | One player character in the Workshop | Yes, to start a chapter |
 | 6 | Your world and your story | Yes. A name is enough to begin |
-| 7 | Your lorebooks: the lore of your world | Yes. They are yours to write or bring. DWE writes none |
+| 7 | Your lorebooks: the lore of your world | Yes. They are yours to write or bring. DWE does not write your world |
 | 8 | Pictures, more characters, stats | No. Play works without them, and looks better with them |
 | 9 | The server part for a locking phone | Only if you play on a phone |
 | 10 | A way to reach SillyTavern from outside your home | Only if you play away from that computer |
@@ -97,11 +97,11 @@ And the choices are yours: when a chapter is finished, whether a quest the narra
 
 ### 7. Your lorebooks
 
-The lore of your world is yours to bring. DWE keeps lorebooks, attaches them and gets them to the narrator. It does not write them.
+The lore of your world is yours to bring. DWE keeps lorebooks, attaches them and gets them to the narrator. It does not write your world for you. The one book DWE writes itself is each story's Canon, the record of what has happened in play.
 
 - **Write them or bring them.** Write a book on the [[Lorebooks tab]], entry by entry, with the keywords that should call each entry up. Or copy the World Info books you already have in SillyTavern with [[Import from SillyTavern]]; books made in DES's Lore Library are those too.
 - **Attach them.** A book does nothing until it is ticked on a world, a campaign, a story or a character. A world's books are shared by every campaign in it, a campaign's and a story's come on top, and a character's go with them into any chapter they play. See [[Lorebook layers]].
-- **Keep them true.** When the story changes your world, the book is yours to change. Canon memory, when it lands, will write down what happens in play. It will not write your world for you. See [[Coming next]].
+- **Keep them true.** When the story changes your world, your book is yours to change. [[Canon memory]] writes down what happens in play, in a Canon lorebook that DWE makes for each story. That book is history. It does not stand in for the lore you bring.
 - **Without one** a chapter still starts and plays. The narrator then knows only what the descriptions of the world, the campaign and the story say, plus what is in the chat.
 
 What DWE does with a book once it is attached is in part two.
@@ -183,6 +183,7 @@ It keeps all of that within its share of the prompt, so the chat is never crowde
 - The dice. DWE rolls them, never the narrator, and every roll stays in the message it belongs to. See [[Dice]].
 - What your characters carry, for each campaign. See [[Items]].
 - A story's quests, from one chapter to the next. See [[Quests]].
+- What has happened. Every so many messages DWE has the story's history, and each character's past and standing with the others, written down, and reminds the narrator of them. See [[Canon memory]].
 - Which chapter is open. A campaign has one at a time, and a finished chapter can only be read. See [[Chapter list]].
 
 **It saves everything, as you go.** In its own files, one for each world and one for each lorebook. Every file is checked and tidied when it is read. Nothing is kept by name, so renaming a world or a character breaks nothing. See [[Storage]] and [[Ids, not names]].
