@@ -28,7 +28,6 @@ The Cast View, the dice and the quests all join the chapter the same way. That g
 | **Dice** | Written fresh. Gives the stored stats something to do. | [[Stats]] |
 | **Quests** | Written fresh. | [[Chapter view]] |
 | **Prompt viewer** | A screen showing what is sent to the narrator, with a limit on the room each part may take. | [[Prompt registry]] |
-| **World export** | A whole world saved as one file. | [[Storage]] |
 
 ## Planned, not started
 

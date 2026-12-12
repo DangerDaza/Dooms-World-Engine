@@ -69,6 +69,7 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | A character's version per campaign. | "go back to the version per campaign system". This replaces the earlier "looks, later". Being built. | [[Coming next]] |
 | No "previously on" recap. | A recap at the start of a chapter was offered and **declined**. | [[Chapter list]] |
 | The inventory, rewritten. | "we need to bring in the present characters panel and the inventory system and the dice and the quest system which I'd like all of those rewritten". The inventory is on main as Items: a pack for each player character and a stash for the party. How far a pack travels was asked and is still open. | [[Items]], [[Waiting on Dazia]] |
+| A world as one file. | Offered as "World export: save a whole world, with its characters and lorebooks, as one file for backup or sharing", in a list of things to build: "All of those except four are good to go." On main the same day. | [[Export and import a world]], [[World file]] |
 
 ## Related
 

@@ -33,7 +33,7 @@ With one file per world:
 
 - the Worlds screen opens instantly, because it reads only the short list;
 - a damaged file costs one world, not all of them;
-- a world can be backed up or moved by copying one file.
+- a world can be backed up or moved by copying one file. (To take its characters, lorebooks and chats along too, see [[World file]].)
 
 ## How it works
 
@@ -60,7 +60,7 @@ With one file per world:
 ## Known gaps
 
 - Deleting a world or a story leaves its chapters' chat files in SillyTavern.
-- There is no backup button. The files can be copied by hand. Saving a whole world as one file is being built. See [[Coming next]].
+- A world can be saved as one file with everything it uses ([[Export and import a world]]). There is no backup of everything at once: settings, and characters and lorebooks no world uses, can only be copied by hand.
 
 ## Where it lives
 
@@ -69,6 +69,7 @@ With one file per world:
 ## Related
 
 - [[Saved files]]
+- [[World file]]
 - [[Worlds model]]
 - [[Character library]]
 - [[Lorebook library]]
