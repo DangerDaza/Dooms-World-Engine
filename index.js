@@ -22,6 +22,7 @@ import { makeDButton } from './src/dButton.js';
 import { adoptable } from './src/adoptChat.js';
 import { makeOpensIn } from './src/opensIn.js';
 import { castable } from './src/plainChat.js';
+import { makePersonalitySending } from './src/personality.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -168,7 +169,8 @@ jQuery(() => {
         app.open();
         if (ref) app.go({ level: 'chapter', ...ref });
     });
-    const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome() });
+    const personality = makePersonalitySending({ prefs: settingsPart('personality') });
+    const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome(), personality });
     const chapter = makeChapterView({ st, play, look: lookHome() });
     let replies = null;
     let setup = null;
@@ -193,7 +195,7 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, opensIn }), openChat,
+        settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality }), openChat,
     });
     // After the app's own listener: a chat SillyTavern has just opened may come up straight in Cast Chat (src/opensIn.js).
     play.onChange((current, ref) => {
@@ -205,7 +207,8 @@ jQuery(() => {
     addMenuEntry(() => app.open());
     dButton.mount();
     st.onChatChanged(() => play.sync());
-    st.onGenerationStarted(() => play.beforeGeneration());
+    st.onGenerationStarted((type) => play.beforeGeneration(type));
+    st.onMessageSent(() => play.beforeGeneration());    // the player's new message is in the chat now: who it names is in the scene
     play.sync();
     console.log('[Dooms World Engine] ready');
 });

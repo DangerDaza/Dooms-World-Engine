@@ -201,7 +201,9 @@ test('"Every chat in Cast Chat", chosen in Settings: an ordinary chat comes up a
         assert.equal(await count(page, '.dwe-chapter .dwe-crumb'), 0);
 
         // nothing of ours in what is sent, and the user's name is left alone
-        assert.deepEqual(await page.evaluate(() => Object.values(prompts).map(p => p.text)), ['', '']);
+        const sent = await page.evaluate(() => Object.values(prompts).map(p => p.text));
+        assert.ok(sent.length >= 2, 'the prompt entries are there');
+        assert.deepEqual(sent.filter(Boolean), [], 'and every one of them is empty, however many parts of the app have one');
         assert.equal(await page.evaluate(() => stctx.name1), 'Dazia');
 
         // written in from Cast Chat: SillyTavern sends it and saves it to the same file
@@ -211,6 +213,7 @@ test('"Every chat in Cast Chat", chosen in Settings: an ordinary chat comes up a
         await page.waitForSelector('.dwe-chapter .dwe-row:has-text("Keep it small.")');
         await page.waitForFunction(() => document.body.dataset.generating === 'false');
         assert.equal(await count(page, '.dwe-chapter .dwe-msg'), 5);
+        assert.deepEqual(await page.evaluate(() => Object.values(prompts).map(p => p.text).filter(Boolean)), [], 'still nothing of ours once a reply was asked for');
         const file = await page.evaluate(() => chats['Seraphina - forest']);
         assert.equal(file.length, 6, 'the header and five messages');
         assert.deepEqual(file[0].chat_metadata, { note_prompt: 'Keep it moody.' }, 'no line of ours in the chat\'s header');

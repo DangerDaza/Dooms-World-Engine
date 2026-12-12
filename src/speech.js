@@ -20,10 +20,15 @@
  * and spoken lines. While a reply is still streaming the same function
  * runs on the text so far: a half-written tag at the end is held back,
  * and a tag or mark that hasn't closed yet runs to the end.
+ *
+ * A message may also carry note tags for other parts of the app (an items
+ * line, a roll): they are listed here (NOTE_TAGS), found by
+ * src/noteTags.js, and come out as blocks of their own, where they stood.
  */
 
 import { esc } from './html.js';
 import { inlineHtml, KNOWN_TAGS } from './inline.js';
+import { makeNoteReader, attrsOf } from './noteTags.js';
 
 export const SAY_TAG = 'say';
 export const SAY_NAME = 'name';
@@ -36,7 +41,6 @@ export const normalizeMarking = (v) => (MARKINGS.includes(v) ? v : MARKINGS[0]);
 const MARK = new RegExp(`<(\\/?)(${SAY_TAG}|font)\\b([^<>]*)>`, 'gi');
 const FONT_COLOR = /\bcolor\s*=\s*["']?\s*(#[0-9a-f]{6}|#[0-9a-f]{3})(?![0-9a-f])/i;
 const OPENS_WITH_QUOTE = /^\s*["'\u201c\u2018\u00ab\u300c]/;
-const ATTR = /([a-z][\w-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))/gi;
 const FENCE = /```(?:[^\n`]*\n)?([\s\S]*?)(?:\n?```|$)/g;
 /** The start of a tag whose end hasn't arrived yet, at the very end of the text. */
 const HALF_TAG = new RegExp(`<\\/?(?:(?:${SAY_TAG}|${KNOWN_TAGS})\\b[^<>\\n]{0,160}|[a-z]{0,6})$`, 'i');
@@ -51,10 +55,31 @@ const QUOTED = /^\s*>\s?/;
 
 const clean = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
-function attrsOf(text) {
-    const out = {};
-    for (const m of String(text).matchAll(ATTR)) out[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? '';
-    return out;
+/**
+ * The note tags a message may carry for a part of the app, by name
+ * (src/noteTags.js finds them). A part adds its tag with one line here:
+ *
+ *     items: { draw: itemsNoteHtml },
+ *
+ * - `draw(note, { cast, streaming, own })` answers the HTML of a small row
+ *   that stands where the tag stood, or '' to draw nothing (the tag is
+ *   still taken out of the words). `note` is { tag, attrs, inner, raw,
+ *   closed }; `own` says the message is the player's. It must be pure, and
+ *   escape whatever it shows (src/html.js).
+ * - `single: true`: the tag has attributes only and no closing tag.
+ * - `own: true`: the tag is also read in what the player wrote. Without
+ *   it, a tag is read in replies only.
+ *
+ * Keep each part's function in that part's own pure module, and have that
+ * module read tags with src/noteTags.js, never by bringing this file in.
+ */
+export const NOTE_TAGS = Object.freeze({});
+
+const noteReaders = new WeakMap();
+/** The reader for a list of note tags, made once for each list. */
+function readerOf(tags) {
+    if (!noteReaders.has(tags)) noteReaders.set(tags, makeNoteReader(tags));
+    return noteReaders.get(tags);
 }
 
 /** Speakers compare by name: "Mara" and " mara " are one speaker. One marked only by colour compares by the colour. */
@@ -138,20 +163,34 @@ function proseInto(out, chunk, speech) {
  * @param {object} [opt]
  * @param {boolean} [opt.streaming]  the text is still being written
  * @param {boolean} [opt.speech]     read say tags (off for what the player wrote)
- * @returns {{ kind: 'narration' | 'speech' | 'code', name: string, mood: string, color: string, html: string }[]}
+ * @param {boolean} [opt.own]        the text is the player's own: only note tags listed with `own` are read
+ * @param {object} [opt.noteTags]    the note tags to read (NOTE_TAGS)
+ * @returns {{ kind: 'narration' | 'speech' | 'code' | 'note', name: string, mood: string, color: string, html: string, note?: object }[]}
+ *   A 'note' block is a note tag, where it stood: `note` is { tag, attrs, inner, raw, closed } and `html` is
+ *   empty, because drawing it is its own part's work (src/chapterScreens.js asks NOTE_TAGS).
  */
-export function blocksOf(text, { streaming = false, speech = true } = {}) {
+export function blocksOf(text, { streaming = false, speech = true, own = false, noteTags = NOTE_TAGS } = {}) {
+    const notes = readerOf(noteTags);
     let src = String(text ?? '').replace(/\r\n?/g, '\n');
-    if (streaming) src = src.replace(HALF_TAG, '').replace(EMPTY_MARK, '');
+    if (streaming) src = notes.held(src.replace(HALF_TAG, '').replace(EMPTY_MARK, ''));
     const raw = [];
+    /** Words outside a code fence: the note tags come out where they stand, the rest is prose. */
+    const prose = (chunk) => {
+        if (!speech && !own) { proseInto(raw, chunk, speech); return; }    // a note that was never sent: nothing in it is read
+        for (const piece of notes.cut(chunk, { streaming, own })) {
+            if (piece.note) raw.push({ kind: 'note', name: '', mood: '', color: '', text: '', note: piece.note });
+            else proseInto(raw, piece.text, speech);
+        }
+    };
     let at = 0;
     for (const m of src.matchAll(FENCE)) {
-        proseInto(raw, src.slice(at, m.index), speech);
+        prose(src.slice(at, m.index));
         raw.push({ kind: 'code', name: '', mood: '', color: '', text: m[1] });
         at = m.index + m[0].length;
     }
-    proseInto(raw, src.slice(at), speech);
+    prose(src.slice(at));
     return raw.map((b, i) => {
+        if (b.kind === 'note') return { kind: 'note', name: '', mood: '', color: '', html: '', note: b.note };
         const open = streaming && i === raw.length - 1;
         const html = b.kind === 'code' ? `<pre class="dwe-code"><code>${esc(b.text)}</code></pre>`
             : b.kind === 'speech' ? inlineHtml(b.text, { open })
@@ -160,5 +199,12 @@ export function blocksOf(text, { streaming = false, speech = true } = {}) {
     });
 }
 
-/** The words of a message with the say tags taken out: for a preview line or for reading aloud. */
-export const plainText = (text) => String(text ?? '').replace(MARK, '').replace(/\s+/g, ' ').trim();
+/**
+ * A message's words with its note tags taken out whole.
+ * @param {string} text
+ * @param {{ own?: boolean, noteTags?: object }} [opt]  `own`: the text is the player's, where only tags listed with `own` are read
+ */
+export const withoutNotes = (text, { own = false, noteTags = NOTE_TAGS } = {}) => readerOf(noteTags).strip(String(text ?? ''), { own });
+
+/** The words of a message with the say tags and the note tags taken out: for a preview line or for reading aloud. */
+export const plainText = (text, { noteTags = NOTE_TAGS } = {}) => withoutNotes(text, { noteTags }).replace(MARK, '').replace(/\s+/g, ' ').trim();
