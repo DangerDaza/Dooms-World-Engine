@@ -18,7 +18,7 @@ How DWE checks itself. One command: `npm test`.
 | --- | --- | --- |
 | **Plain** | The pure modules: the model, the libraries, screens as text, speech, prompts, storage against a pretend disk. | Only Node. |
 | **In a browser** | The real files in a real browser, over a small stand-in for SillyTavern's page with a working chat. | Playwright. Skipped when it is not installed. |
-| **In a real SillyTavern** | Replies that keep going, the chapter view, the D button, chat-to-chapter, inside a real SillyTavern started on a spare port with a throwaway data folder and a stand-in for the model. | A SillyTavern folder with its dependencies installed, named in `DWE_SILLYTAVERN` or `DWE_ST_DIR`. Skipped otherwise. |
+| **In a real SillyTavern** | Replies that keep going, the chapter view, the D button, chat-to-chapter, the dice (a reply stopped at its roll, rolled and carried on), inside a real SillyTavern started on a spare port with a throwaway data folder and a stand-in for the model. | A SillyTavern folder with its dependencies installed, named in `DWE_SILLYTAVERN` or `DWE_ST_DIR`. Skipped otherwise. |
 | **The vault** | That this vault's links work and every file is named in it. See [[Keeping this vault current]]. | Only Node. |
 
 Besides the tests there are two tools that are not tests:

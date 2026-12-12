@@ -18,7 +18,7 @@ DWE's own full-screen place where a chapter is played. The chat in it is drawn a
 
 **The chat:** narration under the narrator's name, each spoken line with its speaker's picture, name and colours. New text appears while the reply is being written.
 
-**The message box:** "Write as Jack" (the player characters' names). **Send** sends it; while a reply is being written the button is **Stop**. Enter sends or makes a new line according to SillyTavern's own setting. Sending an empty message lets the narrator carry on. What you typed and did not send is kept for that chapter.
+**The message box:** "Write as Jack" (the player characters' names). **Send** sends it; while a reply is being written the button is **Stop**. Enter sends or makes a new line according to SillyTavern's own setting. Sending an empty message lets the narrator carry on. What you typed and did not send is kept for that chapter. The die button beside Send sets a roll to ride on your next message. See [[Dice]].
 
 **On the newest reply:** **‹ 1/2 ›** to move between versions (past the last one, a new version is asked for), **Regenerate** (throw this reply away and ask again) and **Continue** (ask the narrator to carry on from where it ends).
 
@@ -85,3 +85,4 @@ It was timed against SillyTavern's own chat screen on a 1,500-message chat and c
 - [[Parts inside a chapter]]
 - [[How chats open]]
 - [[Ordinary chats in Cast Chat]]
+- [[Dice]]

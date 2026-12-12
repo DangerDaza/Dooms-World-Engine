@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: step 2b
-changed: PR 15
+changed: PR 23
 updated: 2026-12-12
 ---
 # Prompt registry
@@ -12,13 +12,15 @@ The one list of everything DWE adds to a prompt.
 
 ## What it does
 
-Every piece of text DWE puts in front of the AI is an entry in one list. Each entry has a key, a label, where it goes, and a function that builds its text from the chapter in play. Today there are three:
+Every piece of text DWE puts in front of the AI is an entry in one list. Each entry has a key, a label, where it goes, and a function that builds its text from the chapter in play. Today there are five:
 
 | Entry | What it tells the narrator |
 | --- | --- |
 | **Narrator and setting** | That it is the narrator of an ongoing roleplay, voices every character except the player characters, and never writes the player characters' actions, words or thoughts. Then the world, the campaign and the story, each with its description; the chapter's title; and the player characters with their pronouns and descriptions. |
 | **Who is speaking** | How to mark each spoken line: by the speaker's name and mood, or by colour. See [[Speaker marks]]. |
 | **The cast in the scene** | A short note on each Workshop character who has come up lately: their personality and some of their quotes. Placed inside the chat, four messages from the end. See [[Who is in the scene]]. |
+| **Dice: how the narrator calls for a roll** | The tag to write, the stats and skills by name, the difficulty words, and how often to call. Empty when the dice are off or there are no stats. See [[Dice]]. |
+| **Dice: the rolls this reply must play out** | Each roll that has been made and not yet told, in plain words, and that it is final. Placed at the very end of the chat. Empty when there is none. See [[How a roll is kept]]. |
 
 When no chapter is in play, every entry's text is empty, which clears it.
 
@@ -38,7 +40,7 @@ With one registry:
 
 - Entries are built before every reply, from the chapter as it stands then. See [[Playing a chapter]].
 - They are handed to SillyTavern through its own way for extensions to add prompt text, as system text placed with the character card, before the chat.
-- An entry can also be placed inside the chat, a set number of messages from the end. The cast in the scene is placed that way.
+- An entry can also be placed inside the chat, a set number of messages from the end. The cast in the scene is placed that way, and the rolls to play out sit at the very end.
 - For a new message the entries are built twice: when SillyTavern starts on the reply, and again once your message is in the chat, because at the start it is not there yet. See [[Who is in the scene]].
 
 ## Rules to keep
@@ -62,3 +64,4 @@ With one registry:
 - [[Speaker marks]]
 - [[Playing a chapter]]
 - [[Parts inside a chapter]]
+- [[Dice]]

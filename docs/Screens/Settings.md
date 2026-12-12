@@ -3,12 +3,12 @@ tags:
   - dwe/screen
 status: on main
 since: PR 4
-changed: PR 20
+changed: PR 23
 updated: 2026-12-12
 ---
 # Settings
 
-The last tab. Six sections.
+The last tab. Seven sections.
 
 ![[settings-desktop.webp]]
 
@@ -32,6 +32,8 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 **Screen awake.** On: the screen stays awake while a reply is being written, so the phone does not lock itself halfway. Locking it by hand still works. If the browser does not allow it here, the section says why. See [[Screen awake]].
 
 **Personalities.** On: while a character is in the scene, the narrator is told their personality and some of their quotes with each reply. **Switch off** stops that; what you wrote stays on your characters. **Fewer quotes** and **More quotes** set how many go out each time, from 1 to 12, starting at 5. See [[Personality tab]].
+
+**Dice.** On: a chapter has a die button by its message box, and the narrator may call for rolls. Here you switch the dice off, say whether the narrator may call for rolls and for whom, how often, whether its reply carries on by itself after a roll or waits for you, whether a natural 20 and 1 decide, and the numbers: what being practised adds, the number behind each difficulty word, and the usual difficulty. Each change counts from the next roll. See [[Dice]].
 
 **The D button.** Switch it off or on, and **Move it to the left/right edge**. See [[D button]].
 
@@ -62,10 +64,11 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 
 ## Where it lives
 
-`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/dButton.js`.
+`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/dicePlay.js` and `src/diceScreens.js` (the Dice section), `src/dButton.js`.
 
 ## Related
 
 - [[Settings keys]]
 - [[Theme and accent]]
 - [[Personality tab]]
+- [[Dice]]

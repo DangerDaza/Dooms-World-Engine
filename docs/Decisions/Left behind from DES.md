@@ -36,6 +36,8 @@ For why DWE was started again at all, see [[Why it was rebuilt]].
 
 **DES's lorebook folders.** DWE's list is flat, with tags for where each book is attached. Also on [[Waiting on Dazia]].
 
+**From the dice:** DES had the model ask for a roll through a separate tool call, and made one more call to have the AI rate how hard a task was. In DWE the narrator writes the call into its reply and names the difficulty there, so neither is needed. Claude's choice, on [[Waiting on Dazia]]. See [[Dice]].
+
 **Scenes, by name.** DES's scenes are DWE's chapters. A story groups them. See [[World, Campaign, Story, Chapter]].
 
 ## Not rebuilt yet
@@ -45,7 +47,8 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 | DES had | In DWE |
 | --- | --- |
 | The present characters panel | The **Cast View**. Being built. |
-| Inventory, dice, quests | Being built, each written fresh. |
+| Dice | On main, written fresh: checks and saving throws. See [[Dice]]. Casting, talents and NPC tiers are not rebuilt. |
+| Inventory, quests | Being built, each written fresh. |
 | Canon memory | Being rebuilt, with relationships. |
 | A character's version per campaign | Being built. |
 | Relationships | To be overhauled. The old text is kept on imported characters. |

@@ -25,6 +25,9 @@ import path from 'node:path';
 import { serveStandIn, ROOT } from './standIn.mjs';
 import { findChromium, startSillyTavern, openSillyTavern } from './realSt.mjs';
 import { makeMockModel } from './mockModel.mjs';
+import { CHECK, SAVE, normalizeRules, rollCall, writeRoll } from '../../src/dice.js';
+import { normalizeLibrary } from '../../src/library.js';
+import { makeCast } from '../../src/cast.js';
 
 const arg = (name, fallback = '') => { const i = process.argv.indexOf(`--${name}`); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback; };
 const args = (name) => process.argv.flatMap((a, i) => (a === `--${name}` && process.argv[i + 1] ? [process.argv[i + 1]] : []));
@@ -221,6 +224,27 @@ const SCREENS = [
         await p.click(`${R}.dwe-ch-send`);
         await p.waitForFunction(() => document.querySelectorAll('#dwe-root .dwe-ch-messages > .dwe-msg:last-child .dwe-say').length >= 1 && !document.querySelector('#dwe-root .dwe-ch-stop').hidden, null, { timeout: 30000 });
     }],
+    ['chapter-dice', async (p) => {    // rolls in Cast Chat (src/dice.js): the player's own, and one the narrator called on someone else
+        await p.waitForFunction(() => document.querySelector('#dwe-root .dwe-ch-stop').hidden, null, { timeout: 60000 });
+        await p.evaluate(async (more) => {
+            const c = SillyTavern.getContext();
+            for (const m of more) c.chat.push({ is_system: false, extra: {}, send_date: new Date().toISOString(), ...m, name: m.is_user ? c.name1 : m.name });
+            await c.saveChat();
+            await c.reloadCurrentChat();
+        }, diceChat());
+        await p.waitForFunction(() => document.querySelectorAll('#dwe-root .dwe-ch-messages .dwe-roll').length >= 2);
+        await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; });
+    }],
+    ['chapter-dice-picker', async (p) => {    // the die button by the message box, and what it opens
+        await p.click(`${R}.dwe-dice-open`); await p.waitForSelector(`${R}.dwe-dice-pick`);
+        await p.click(`${R}.dwe-dice-pick input[name="attributeId"][value="${ids.tech}"]`);
+        await p.click(`${R}.dwe-dice-pick input[name="how"][value="sk_shotlock01"]`);
+        await p.click(`${R}.dwe-dice-pick input[name="difficulty"][value="hard"]`);
+    }],
+    ['chapter-dice-waiting', async (p) => {    // picked, and waiting for the next message to be sent
+        await p.click(`${R}.dwe-dice-pick button[type="submit"]`); await p.waitForSelector(`${R}.dwe-dice-wait`);
+        await p.fill(`${R}.dwe-ch-box`, 'I ease the case open an inch, under the table.');
+    }],
     ['story-chapters', async (p) => {    // the chapter list once a third chapter is started: two finished, one open
         await p.waitForFunction(() => document.querySelector('#dwe-root .dwe-ch-stop').hidden, null, { timeout: 60000 });
         await p.click(`${R}.dwe-ch-back`); await p.waitForSelector(item('The deal'));
@@ -278,6 +302,23 @@ const ORDINARY = [
     { name: 'Dazia', is_user: true, mes: 'I sit up slowly. "Who else is out there?"' },
     { name: 'Seraphina', is_user: false, mes: 'Two shapes step out of the trees, shaking rain from their coats. Mara looks the camp over as if pricing it; Rook counts the bedrolls, twice.\n\n<font color=#e0707c>"So this is where you hide when a job goes bad."</font>\n\n<font color=#cfae3c>"Three bedrolls. You said two."</font>\n\nSeraphina only smiles and puts another branch on the fire.' },
 ];
+
+/**
+ * Two more messages for the pictures of dice, with their rolls already
+ * made on the made-up library's sheets (the faces are fixed, so the
+ * pictures come out the same each time): the player's own roll riding on
+ * a message, and a saving throw the narrator called on someone else,
+ * with the reply carried on after it.
+ */
+function diceChat() {
+    const lib = normalizeLibrary(JSON.parse(library().files['dwe-characters.json']));
+    const table = { find: makeCast(lib, [lib.characters.find(c => c.id === ids.jack)]).find, attributes: lib.attributes, rules: normalizeRules({}) };
+    const rolled = (kind, call, face) => writeRoll(kind, rollCall(kind, call, table, () => face - 1), { sealed: true });
+    return [
+        { name: 'Jack', is_user: true, mes: `I keep her eyes on mine and let my other hand find the lock of the case, under the table.\n\n${rolled(CHECK, { who: 'Jack', stat: 'Tech', skill: 'Locks', difficulty: 'hard', why: 'Sable hears the lock' }, 17)}` },
+        { name: 'Narrator', is_user: false, mes: `The lock gives with a click no louder than a held breath. Sable's eyes stay on yours.\n\n${say('Sable', 'neutral', 'Tell me again who sent you.')}\n\nYou tell her. It is a good story, and most of it is even true.\n\n${rolled(SAVE, { who: 'Sable', stat: 'Cool', against: 'Jack', with: 'Cool', why: 'She believes every word' }, 9)}\n\nShe weighs it for a long moment, then nods, slowly, and slides the case an inch towards you.\n\n${say('Sable', 'neutral', 'Then we have a deal, courier.')}` },
+    ];
+}
 
 /** The whole of a long screen: the app scrolls inside itself, so it is made as tall as what it holds for the picture. */
 async function shoot(page, file, full) {

@@ -64,7 +64,7 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Workshop characters as picture tiles. | The Character Workshop's list, not the Cast View. Being built. | [[Coming next]] |
 | Canon memory with relationships. | Canon facts go to lorebooks and onto each character, so history travels between stories. Relationships between all characters who interact are stored on the characters. Being built. | [[Coming next]] |
 | A Personality tab. | A tab on each character with a short personality and a place for quotes, sent to the model while the character is present. On main the same day. | [[Personality tab]] |
-| Cast View, inventory, dice, quests. | All written fresh, not copied. Being built. | [[Coming next]] |
+| Cast View, inventory, dice, quests. | "we need to bring in the present characters panel and the inventory system and the dice and the quest system which I'd like all of those rewritten". All written fresh, not copied. The dice are on main; the others are being built. | [[Dice]], [[Coming next]] |
 | A character's version per campaign. | "go back to the version per campaign system". This replaces the earlier "looks, later". Being built. | [[Coming next]] |
 | No "previously on" recap. | A recap at the start of a chapter was offered and **declined**. | [[Chapter list]] |
 

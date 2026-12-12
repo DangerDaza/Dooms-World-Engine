@@ -9,8 +9,8 @@ updated: 2026-12-12
 
 The three places where a part of DWE that plays inside a chapter joins in. Built for the inventory, the quests, the dice and the Cast View, which are all being written at once.
 
-> [!info] Nothing to see yet
-> This is groundwork. It adds no button, no panel and no tag of its own. A player sees no change until the first part that uses it is on main. See [[Coming next]].
+> [!info] The first part to use it
+> This is groundwork: it adds no button, no panel and no tag of its own. The [[Dice]] are the first part on main that joins in through it. The others are on [[Coming next]].
 
 ## What it does
 
@@ -54,7 +54,7 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 
 ## Known gaps
 
-- The list of note tags is empty, and no tool is given to the chapter view yet. The first parts to use them are being built.
+- Only the dice use these places so far: two note tags (a check and a saving throw) and one tool (the die button). The dice's tool has no header button and does not open the drawer, so the drawer has not been used by a real part yet.
 - Not tried in a real SillyTavern.
 
 ## Where it lives
@@ -68,3 +68,4 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 - [[Prompt registry]]
 - [[Playing a chapter]]
 - [[Who is in the scene]]
+- [[Dice]]

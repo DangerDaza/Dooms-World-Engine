@@ -18,6 +18,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Cast Chat** | The chat drawn with each speaker's picture, name and colours. DES called it bubble chat. | [[Cast Chat]] |
 | **Cast View** | The panel of characters present in a scene. DES called it the Present Characters Panel. Not built yet. | [[Coming next]] |
 | **Chapter** | One stretch of play; one chat. DES called it a scene. | [[Chapter list]] |
+| **Check** | A roll to see whether an attempt works: a d20 plus what the character's sheet adds, against a difficulty. | [[Dice]] |
 | **Chapter view** | DWE's own full-screen place where a chapter is played. | [[Chapter view]] |
 | **D button** | The small D at the edge of the screen. | [[D button]] |
 | **DES** | Doom's Enhancement Suite, the extension DWE replaces. | [[Why it was rebuilt]] |
@@ -37,9 +38,11 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Opening** | The narrator's first message of a chapter. Can be saved to reuse. | [[Starting a chapter]] |
 | **Ordinary chat** | A SillyTavern chat that is not a chapter. It can be shown in Cast Chat as it is. | [[Ordinary chats in Cast Chat]] |
 | **Personality** | A short description of how a character is. | [[Personality tab]] |
+| **Practised** | Said of a skill a character is good at, or a stat they resist well with. It adds a bonus to the roll. | [[Stats]] |
 | **Player character** | A character you play. | [[Character library]] |
 | **Prompt registry** | The one list of everything DWE adds to a prompt. | [[Prompt registry]] |
 | **Quote** | Something a character would say, kept to show the narrator their voice. | [[Personality tab]] |
+| **Saving throw** | A roll to resist something done to a character. | [[Dice]] |
 | **Seed** | A number that fixes the shapes of a world's sphere. | [[World spheres]] |
 | **Server part** | The server plugin, as the screens call it. | [[Server plugin]] |
 | **Sphere** | A world's picture on the Worlds screen. | [[Worlds screen]] |
