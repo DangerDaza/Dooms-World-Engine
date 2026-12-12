@@ -38,6 +38,7 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | 22 | 12 Dec 2026 | The vault's pages for how chats open. The vault had landed a minute before number 20, so they came after it. | [[How chats open]], [[Ordinary chats in Cast Chat]] |
 | 23 | 12 Dec 2026 | A world as one file: Export saves a whole world with its characters, their pictures, its lorebooks and its chapters' chats; Import a world brings such a file in, and writes over nothing unless you choose it. | [[Export and import a world]], [[World file]], [[Worlds screen]] |
 | 24 | 12 Dec 2026 | Quests, written fresh: kept on the story, shown on its screen and beside the chat, pointed out by the narrator and decided by you, with Cut to it to skip ahead to one. | [[Quests]], [[Parts inside a chapter]], [[Prompt registry]] |
+| 27 | 12 Dec 2026 | The Workshop's picture tiles narrowed by world and by campaign: a Where choice that reads each character's campaign versions. | [[Workshop]], [[Campaign versions]] |
 
 The numbers are in the order the pull requests were opened, which is not always the order they merged: 15 merged a few minutes after 16, 21 after 22, and 17 after all of them.
 

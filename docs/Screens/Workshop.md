@@ -6,7 +6,7 @@ since: step 2a
 aliases:
   - Characters tab
   - Character Workshop
-changed: PR 17
+changed: PR 27
 updated: 2026-12-12
 ---
 # Workshop
