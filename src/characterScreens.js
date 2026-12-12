@@ -1,11 +1,12 @@
 /**
- * The Characters screens (the Workshop): the library list, one
- * character's page with its tabs, the stat list, and the import from DES.
+ * The Characters screens (the Workshop): one character's page with its
+ * tabs, the stat list, and the import from DES. The front screen, with
+ * every character as a tile, is src/characterListScreens.js.
  * Pure: data in, markup out.
  */
 
 import { esc } from './html.js';
-import { sortedCharacters, findCharacter, expressionLabelsOf, KINDS } from './library.js';
+import { findCharacter, expressionLabelsOf, KINDS } from './library.js';
 import { STOCK_VOICES, customVoicesOf, voiceKey, voiceName } from './voices.js';
 import { scoreOf, modifier, formatModifier, MIN_SCORE, MAX_SCORE } from './stats.js';
 import { renderCharacterBooks } from './lorebookScreens.js';
@@ -19,40 +20,12 @@ export const CHARACTER_TABS = Object.freeze([['sheet', 'Identity'], ['personalit
 const on = (yes) => (yes ? ' checked' : '');
 const routeAttr = (route) => esc(JSON.stringify(route));
 
-function avatar(c, size = 'dwe-avatar') {
+/** A character's picture on their own page, edged in their colour; their first letter when they have none. */
+function portrait(c) {
     const style = c.color ? ` style="--dwe-char:${esc(c.color)}"` : '';
-    if (c.portrait) return `<img class="${size}" src="${esc(fileUrl(c.portrait))}" alt=""${style}>`;
+    if (c.portrait) return `<img class="dwe-portrait" src="${esc(fileUrl(c.portrait))}" alt=""${style}>`;
     const initial = (c.name || '?').trim().charAt(0).toUpperCase() || '?';
-    return `<span class="${size} dwe-avatar-empty"${style} aria-hidden="true">${esc(initial)}</span>`;
-}
-
-// ─── The list ──────────────────────────────────────────────────────────────
-
-export function renderCharacterList(library, ui, { tabs, header, errorLine }) {
-    const groups = KINDS.map(kind => {
-        const rows = sortedCharacters(library).filter(c => c.kind === kind).map(c => `<li class="dwe-item">
-            <button type="button" class="dwe-item-open dwe-item-row" data-action="go" data-route="${routeAttr({ level: 'character', characterId: c.id })}">
-                ${avatar(c)}<span class="dwe-item-text"><span class="dwe-item-name">${esc(c.name || 'Unnamed')}</span>
-                <span class="dwe-item-meta">${esc([c.pronouns, c.description.split('\n')[0].slice(0, 90)].filter(Boolean).join(' · '))}</span></span>
-            </button></li>`);
-        const title = kind === 'player' ? 'Player characters' : 'NPCs';
-        const one = kind === 'player' ? 'player character' : 'NPC';
-        const empty = kind === 'player' ? 'None yet. Player characters are the ones you play; a chapter needs at least one.' : 'None yet.';
-        const add = ui.adding === kind
-            ? `<form class="dwe-add-form" data-action="add-save"><input type="hidden" name="kind" value="${kind}">
-                <input class="dwe-input" name="name" maxlength="80" placeholder="Name of the new ${one}" autofocus required>
-                <button type="submit" class="dwe-btn dwe-btn-main">Create</button>
-                <button type="button" class="dwe-btn" data-action="add-cancel">Cancel</button></form>`
-            : `<button type="button" class="dwe-add" data-action="add-open" data-kind="${kind}">+ New ${one}</button>`;
-        return `<h2 class="dwe-h2">${title}</h2>${rows.length ? `<ul class="dwe-list">${rows.join('')}</ul>` : `<p class="dwe-empty">${empty}</p>`}${add}`;
-    }).join('');
-    return `${header('Characters', 'The Workshop: one library beside the worlds. Every world, campaign and chapter draws on it.', tabs('characters'))}
-        <main class="dwe-body">${errorLine(ui)}${groups}
-        <h2 class="dwe-h2">More</h2>
-        <div class="dwe-actions">
-            <button type="button" class="dwe-btn" data-action="go" data-route="${routeAttr({ level: 'stats' })}">Stat list</button>
-            <button type="button" class="dwe-btn" data-action="go" data-route="${routeAttr({ level: 'import' })}">Import from DES</button>
-        </div></main>`;
+    return `<span class="dwe-portrait dwe-avatar-empty"${style} aria-hidden="true">${esc(initial)}</span>`;
 }
 
 // ─── One character ─────────────────────────────────────────────────────────
@@ -86,7 +59,7 @@ function sheetTab(c, ui) {
         : `<button type="button" class="dwe-btn" data-action="delete-ask" data-id="${esc(c.id)}">Delete character</button>`;
     return `<form class="dwe-sheet" data-action="char-save" data-id="${esc(c.id)}">
             <div class="dwe-portrait-block">
-                ${avatar(c, 'dwe-portrait')}
+                ${portrait(c)}
                 <div class="dwe-portrait-tools">
                     <label class="dwe-btn dwe-file">${c.portrait ? 'Change picture' : 'Add picture'}<input type="file" accept="image/*" data-action="char-portrait" data-id="${esc(c.id)}" hidden></label>
                     ${c.portrait ? `<button type="button" class="dwe-btn" data-action="char-portrait-remove" data-id="${esc(c.id)}">Remove picture</button>` : ''}

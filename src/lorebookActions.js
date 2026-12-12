@@ -581,6 +581,9 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
         ensureIndex() { write(); return ensureIndex(); },
         state,
 
+        /** Books were written away from these screens (a world's file was brought in): the list, the book held here and where books are attached are read again when next needed. */
+        forget() { index = books ? null : []; failed = false; book = null; bookGone = false; places = null; used = null; },
+
         /** Called when a screen outside the Lorebooks tab opens: what was typed is written now, and ticked books are let go. */
         left() { write(); stopPicking(); said = ''; },
 

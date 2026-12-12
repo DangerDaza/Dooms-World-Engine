@@ -248,6 +248,24 @@
 			"height": 100
 		},
 		{
+			"id": "export-and-import-a-world",
+			"type": "text",
+			"text": "**[[Export and import a world]]**\nA whole world as one file.",
+			"x": 980,
+			"y": 450,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "world-file",
+			"type": "text",
+			"text": "**[[World file]]**\nWhat is in that file.",
+			"x": 1400,
+			"y": 450,
+			"width": 270,
+			"height": 100
+		},
+		{
 			"id": "lorebook-layers",
 			"type": "text",
 			"text": "**[[Lorebook layers]]**\nWorld, campaign, story, character.",
@@ -674,6 +692,30 @@
 			"toNode": "how-chats-open",
 			"toSide": "top",
 			"label": "chooses"
+		},
+		{
+			"id": "worlds-model--export-and-import-a-world",
+			"fromNode": "worlds-model",
+			"fromSide": "bottom",
+			"toNode": "export-and-import-a-world",
+			"toSide": "top",
+			"label": "saved whole by"
+		},
+		{
+			"id": "export-and-import-a-world--world-file",
+			"fromNode": "export-and-import-a-world",
+			"fromSide": "right",
+			"toNode": "world-file",
+			"toSide": "left",
+			"label": "writes and reads"
+		},
+		{
+			"id": "storage--world-file",
+			"fromNode": "storage",
+			"fromSide": "bottom",
+			"toNode": "world-file",
+			"toSide": "top",
+			"label": "the same records"
 		}
 	]
 }

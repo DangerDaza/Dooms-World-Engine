@@ -52,6 +52,13 @@ The three Lorebooks routes are one screen. The route says how deep you are, and 
 | --- | --- | --- |
 | `chat` | The ordinary chat SillyTavern has open, in Cast Chat, as it is. It names nothing: it is always the chat that is open now. With no ordinary chat open, it leads to Worlds. | [[Ordinary chats in Cast Chat]] |
 
+## A world's file
+
+| Route | Also names | Screen | Page |
+| --- | --- | --- | --- |
+| `world-export` | the world | Export: what will be in the world's file, and the button that saves it. Reached from a world's Export button on the Worlds screen. | [[Export and import a world]] |
+| `world-import` | | Import: pick a file, read what bringing it in would do, then bring it in. Reached from "Import a world" on the Worlds screen. | [[Export and import a world]] |
+
 ## A visit
 
 | Route | Screen | Page |
