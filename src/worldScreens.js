@@ -79,7 +79,9 @@ export function renderWorldForm(draft) {
 }
 
 const errorLine = (ui) => (ui.error ? `<p class="dwe-error" role="alert">${esc(ui.error)}</p>` : '');
-const ADD = '<button type="button" class="dwe-add" data-action="add-open">+ New world</button>';
+/** Under the panel: start a new world, or bring one in from a file (src/worldFileScreens.js). */
+const ADD = `<button type="button" class="dwe-add" data-action="add-open">+ New world</button>
+    <div class="dwe-actions dwe-worlds-tools dwe-worlds-import"><button type="button" class="dwe-btn" data-action="go" data-route="${esc(JSON.stringify({ level: 'world-import' }))}" title="Bring in a world from a file made with Export">Import a world</button></div>`;
 
 /** What the panel under the row is showing; the view draws the panel again only when this changes. */
 export function panelMode(worlds, ui, focus) {
@@ -110,6 +112,7 @@ export function renderWorldsPanel(worlds, ui, { focus = null, draft = null, now 
         <div class="dwe-actions dwe-worlds-tools">
             <button type="button" class="dwe-btn dwe-btn-main" data-action="go" data-route="${esc(JSON.stringify({ level: 'world', worldId: world.id }))}">Open</button>
             <button type="button" class="dwe-btn" data-action="rename-open" data-id="${esc(world.id)}">Edit</button>
+            <button type="button" class="dwe-btn" data-action="go" data-route="${esc(JSON.stringify({ level: 'world-export', worldId: world.id }))}" title="Save this world as one file, with its characters and lorebooks">Export</button>
             <button type="button" class="dwe-btn" data-action="delete-ask" data-id="${esc(world.id)}">Delete</button>
         </div>${ADD}`;
 }

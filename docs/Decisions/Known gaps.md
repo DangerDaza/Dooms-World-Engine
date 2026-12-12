@@ -60,6 +60,16 @@ These are faults, not missing features.
 - **A world cannot have its own picture inside its sphere,** and a campaign cannot have its own picture as its symbol. See [[World spheres]] and [[Campaign symbols]].
 - **A campaign's card does not show its open chapter.**
 
+## A world's file
+
+See [[Export and import a world]] and [[World file]].
+
+- **Pictures inside chat messages are not in the file.** Only characters' portraits and mood pictures are.
+- **Anything kept in a file of its own is not in a world's file until it is given a line there.** That will be true of a character's memory when it is built.
+- **Chats left behind.** Replacing a world with a file's, or an import that stopped halfway, leaves the earlier chat files in SillyTavern under the stage card.
+- **Chat messages from someone else's file are taken as they are,** like any chat file given to SillyTavern.
+- **A very long chat is held whole while it is written,** because one chat is one line of the file.
+
 ## Lorebooks
 
 - **No view of which lore was used in the last reply.**
@@ -90,7 +100,7 @@ See [[Replies when the phone locks]], [[Server plugin]] and [[Reply pickup]].
 
 - **No theme picker, and only the one theme.** See [[Theme and accent]].
 - **The two chapter options** (rows or cards, and how speakers are marked) are in the chapter's ⋯ menu, not in [[Settings]].
-- **No backup button.** The files can be copied by hand. See [[Saved files]].
+- **No backup of everything at once.** A world is saved as one file with its characters and lorebooks ([[Export and import a world]]). Settings, and characters and lorebooks no world uses, are not in any world's file; those files can be copied by hand. See [[Saved files]].
 - **One stat list for everything.** A different list for each world is not possible.
 - **The list of stock voices is written into the code.** If the voices change, the list has to be updated by hand.
 

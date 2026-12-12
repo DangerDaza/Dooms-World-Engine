@@ -38,6 +38,7 @@ What you see and press, in the order you meet them.
 | [[Getting around]] | The top bar, the tabs, the way back, the Escape key. |
 | [[D button]] | The small D at the edge of the screen that opens DWE from anywhere. |
 | [[Worlds screen]] | A row of spheres, one per world. |
+| [[Export and import a world]] | A whole world saved as one file, and a file brought back in. |
 | [[Campaign cards]] | Inside a world: its campaigns as tall cards with symbols. |
 | [[Campaign screen]] | Inside a campaign: its stories, and where you left off. |
 | [[Chapter list]] | Inside a story: its chapters like a table of contents. |
@@ -59,7 +60,7 @@ What you see and press, in the order you meet them.
 
 Under the hood, for when you want to know why something behaves the way it does.
 
-- Saving: [[Storage]], [[Ids, not names]], [[Worlds model]], [[Character library]], [[Stats]], [[Voices]], [[Lorebook library]]
+- Saving: [[Storage]], [[Ids, not names]], [[Worlds model]], [[Character library]], [[Stats]], [[Voices]], [[Lorebook library]], [[World file]]
 - Playing: [[Stage card]], [[Playing a chapter]], [[Prompt registry]], [[Who is in the scene]], [[Speaker marks]], [[Lorebook layers]], [[How lore reaches a reply]], [[Parts inside a chapter]]
 - Inside SillyTavern: [[SillyTavern bridge]], [[Full-screen shell]], [[How screens are built]]
 - The phone: [[Replies when the phone locks]], [[Server plugin]], [[Server plugin setup]], [[Reply pickup]], [[Screen awake]]
