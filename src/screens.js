@@ -161,8 +161,8 @@ export function renderScreen(route, { worlds = [], world = null, library = null,
         if (route.level === 'import') return renderImport(importState, u, parts);
         return renderCharacterPage(library, route, u, parts);
     }
-    if (!world) {
-        return `${header('World', '', crumbs({}))}<main class="dwe-body">${u.error ? errorLine(u) : '<p class="dwe-empty">Loading…</p>'}</main>`;
+    if (!world) {    // still loading, or its file can't be read: the way back to Worlds stays, so the screen is never a dead end
+        return `${header('World', '', crumbList([{ label: 'Worlds', to: { level: 'worlds' } }, { label: 'World' }]))}<main class="dwe-body">${u.error ? errorLine(u) : '<p class="dwe-empty">Loading…</p>'}</main>`;
     }
     if (route.level === 'world') return renderWorld(world, u, lore);
     const campaign = findCampaign(world, route.campaignId);

@@ -11,29 +11,43 @@ import { makeSettings } from '../src/settings.js';
 
 const labels = (state) => menuFor(state).map(item => `${item.do}: ${item.label}`);
 
-test('the D button\'s menu: the way in from SillyTavern, the Workshop and Settings from anywhere, and the way back', () => {
+test('the D button\'s menu: the way in from SillyTavern, Worlds, the Workshop and Settings from anywhere, and the way back', () => {
     assert.deepEqual(labels({ open: false }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings']);
-    assert.deepEqual(labels({ open: false, level: 'settings', cameFrom: { level: 'chapter' } }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings'], 'closed is closed, wherever it was left');
+    assert.deepEqual(labels({ open: false, level: 'worlds' }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings'], 'left on Worlds: "open" leads there already');
+    assert.deepEqual(labels({ open: false, level: 'settings', cameFrom: { level: 'chapter' } }), ['open: Open Dooms World Engine', 'worlds: Worlds', 'workshop: Workshop', 'settings: Settings'], 'closed is closed, wherever it was left');
 
     assert.deepEqual(labels({ open: true, level: 'worlds' }), ['workshop: Workshop', 'settings: Settings', 'close: Back to SillyTavern']);
-    assert.deepEqual(labels({ open: true, level: 'chapter' }), ['workshop: Workshop', 'settings: Settings', 'close: Back to SillyTavern']);
-    assert.deepEqual(labels({ open: true, level: 'lorebook' }), ['workshop: Workshop', 'settings: Settings', 'close: Back to SillyTavern']);
-    assert.deepEqual(labels({ open: true, level: 'chapter', cameFrom: { level: 'story' } }), ['workshop: Workshop', 'settings: Settings', 'close: Back to SillyTavern'], 'no way back is offered from a screen the button did not lead to');
+    assert.deepEqual(labels({ open: true, level: 'chapter' }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'close: Back to SillyTavern']);
+    assert.deepEqual(labels({ open: true, level: 'lorebook' }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'close: Back to SillyTavern']);
+    assert.deepEqual(labels({ open: true, level: 'chapter', cameFrom: { level: 'story' } }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'close: Back to SillyTavern'], 'no way back is offered from a screen the button did not lead to');
 
     // where they already are is not offered; the way back is, when the button brought them here
-    assert.deepEqual(labels({ open: true, level: 'settings' }), ['workshop: Workshop', 'close: Back to SillyTavern']);
-    assert.deepEqual(labels({ open: true, level: 'settings', cameFrom: { level: 'chapter', chapterId: 'ch_1' } }), ['back: Back to the chapter', 'workshop: Workshop', 'close: Back to SillyTavern']);
+    assert.deepEqual(labels({ open: true, level: 'settings' }), ['worlds: Worlds', 'workshop: Workshop', 'close: Back to SillyTavern']);
+    assert.deepEqual(labels({ open: true, level: 'settings', cameFrom: { level: 'chapter', chapterId: 'ch_1' } }), ['worlds: Worlds', 'back: Back to the chapter', 'workshop: Workshop', 'close: Back to SillyTavern']);
     for (const level of ['characters', 'character', 'stats', 'import']) {
-        assert.deepEqual(labels({ open: true, level }), ['settings: Settings', 'close: Back to SillyTavern'], `${level} is a Workshop screen`);
-        assert.deepEqual(labels({ open: true, level, cameFrom: { level: 'chapter' } }), ['back: Back to the chapter', 'settings: Settings', 'close: Back to SillyTavern']);
+        assert.deepEqual(labels({ open: true, level }), ['worlds: Worlds', 'settings: Settings', 'close: Back to SillyTavern'], `${level} is a Workshop screen`);
+        assert.deepEqual(labels({ open: true, level, cameFrom: { level: 'chapter' } }), ['worlds: Worlds', 'back: Back to the chapter', 'settings: Settings', 'close: Back to SillyTavern']);
     }
-    for (const [level, label] of [['story', 'Back to the story'], ['campaign', 'Back to the campaign'], ['world', 'Back to the world'], ['character', 'Back to the character'], ['lorebook', 'Back to where you were'], ['worlds', 'Back to where you were']]) {
-        assert.equal(menuFor({ open: true, level: 'settings', cameFrom: { level } })[0].label, label);
+    for (const [level, label] of [['story', 'Back to the story'], ['campaign', 'Back to the campaign'], ['world', 'Back to the world'], ['character', 'Back to the character'], ['lorebooks', 'Back to Lorebooks'], ['lorebook', 'Back to the lorebook'], ['lore-entry', 'Back to the lorebook entry'], ['lore-import', 'Back to where you were']]) {
+        assert.equal(menuFor({ open: true, level: 'settings', cameFrom: { level } }).find(item => item.do === 'back').label, label);
     }
 });
 
+test('Worlds, the top of the app, is in the D button\'s menu on every screen but Worlds itself', () => {
+    const LEVELS = ['world', 'campaign', 'story', 'chapter', 'characters', 'character', 'stats', 'import', 'lorebooks', 'lorebook', 'lore-entry', 'lore-import', 'settings', 'adopt-chat'];
+    for (const level of LEVELS) {
+        for (const open of [true, false]) {
+            const items = menuFor({ open, level, chat: true, cameFrom: { level: 'story' } });
+            assert.equal(items.filter(item => item.do === 'worlds').length, 1, `${level}, ${open ? 'open' : 'closed'}`);
+            assert.equal(items[open ? 0 : 1].do, 'worlds', `${level}: it comes first, after "open" when the app is away`);
+        }
+    }
+    assert.equal(menuFor({ open: true, level: 'worlds' }).some(item => item.do === 'worlds'), false, 'not offered where they already are');
+    assert.equal(menuFor({ open: false, level: 'worlds' }).some(item => item.do === 'worlds'), false, 'nor twice when "open" leads there');
+});
+
 test('the D button leads to the Workshop\'s front page and to Settings, and knows which screens are which', () => {
-    assert.deepEqual(LEADS_TO, { workshop: { level: 'characters' }, settings: { level: 'settings' }, adopt: { level: 'adopt-chat' } });
+    assert.deepEqual(LEADS_TO, { worlds: { level: 'worlds' }, workshop: { level: 'characters' }, settings: { level: 'settings' }, adopt: { level: 'adopt-chat' } });
     assert.deepEqual(['settings', 'characters', 'character', 'stats', 'import'].map(placeOf), ['settings', 'workshop', 'workshop', 'workshop', 'workshop']);
     assert.deepEqual(['worlds', 'world', 'campaign', 'story', 'chapter', 'lorebooks', 'lorebook', '', undefined].map(placeOf), ['', '', '', '', '', '', '', '', '']);
 });
@@ -56,6 +70,12 @@ test('where "back" leads after the D button has taken them somewhere', () => {
     assert.equal(backAfter({ level: 'stats' }, null).level, 'stats');
     assert.equal(backAfter({ level: 'settings' }, null), null);
     assert.equal(backAfter({ level: 'characters' }, null), null);
+
+    // Worlds and "Make this chat a chapter" have lines of their own in the menu, so neither is a place to go back to
+    assert.equal(backAfter({ level: 'worlds' }, null), null);
+    assert.equal(backAfter({ level: 'worlds' }, chapter), null);
+    assert.equal(backAfter({ level: 'adopt-chat' }, null), null);
+    assert.equal(backAfter({ level: 'lorebook', bookId: 'lb_1' }, null).level, 'lorebook', 'a lorebook is');
 });
 
 test('the D button\'s menu is markup with nothing unescaped in it', () => {
