@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 3
-changed: PR 24
+changed: PR 25
 updated: 2026-12-12
 ---
 # Chapter view

@@ -54,7 +54,6 @@ See [[Quests]].
 - **A quest has no steps, reward or giver of its own.** They go in "what is known about it".
 - **No quest ideas on request.** See [[Coming next]].
 - **Quests kept in DES are not brought over.**
-- **The D button's starting spot sits over the top corner of the chapter's drawer** on a wide screen. It can be dragged away.
 
 ## Cast Chat
 

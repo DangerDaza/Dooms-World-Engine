@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 16
-changed: PR PRNUMBER
+changed: PR 25
 updated: 2026-12-12
 ---
 # Parts inside a chapter
@@ -52,6 +52,7 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 
 - A part that plays inside a chapter joins in at these three places, and **nowhere else** in the chapter's files.
 - A tag's drawing lives in its own part's plain file, not in the chapter view.
+- While the drawer is open on a wide screen, the [[D button]] stands to the left of it, so it never covers a panel's buttons. Keep that if the drawer's width changes.
 - A tool styles only what is inside its own panel, in its own sheet. The drawer's frame and the look of a header button are the chapter view's.
 - Every piece of prompt text is still an entry in the one [[Prompt registry]]. A part adds what it knows; it does not write to the prompt itself.
 - A part that fails is left out, and the chapter plays on.
