@@ -2,7 +2,7 @@
 tags:
   - dwe/how-it-works
 status: on main
-since: PR PRNUM
+since: PR 31
 updated: 2026-12-12
 ---
 # Canon memory

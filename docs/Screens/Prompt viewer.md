@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 28
-changed: PR PRNUM
+changed: PR 31
 updated: 2026-12-12
 ---
 # Prompt viewer
