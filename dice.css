@@ -1,0 +1,100 @@
+/*
+ * Dice: a roll's box in Cast Chat, the die button, picker and waiting roll
+ * by the message box, and the Dice section of Settings
+ * (src/diceScreens.js). No colour is named here: each one is a --dwe-…
+ * variable from theme.css. Rules start with .dwe-chapter or
+ * .dwe-dice-setting, because this sheet is brought in before style.css's
+ * own rules and would lose ties.
+ */
+
+/* ── A roll's box ─────────────────────────────────────────────────────────
+   No hover and no transition: it sits among Cast Chat's rows, where those
+   made scrolling slower. */
+.dwe-chapter .dwe-roll { display: flex; align-items: center; gap: 12px; margin: 3px 0; padding: 8px 12px 8px 10px; border: 1px solid var(--dwe-cc-divide); border-left: 3px solid var(--dwe-line-strong); border-radius: var(--dwe-radius-small); background: var(--dwe-cc-card); color: var(--dwe-text); font-size: 0.92em; font-style: normal; line-height: 1.45; text-align: left; }
+/* The row a roll stands in is a note tag's (chapter.css makes those small and grey): a roll is read at the size of the words round it. */
+.dwe-chapter .dwe-tagnote-check .dwe-row-text, .dwe-chapter .dwe-tagnote-save .dwe-row-text, .dwe-chapter .dwe-par.dwe-tagnote-check, .dwe-chapter .dwe-par.dwe-tagnote-save { font-size: 1em; }
+.dwe-chapter .dwe-par.dwe-tagnote-check, .dwe-chapter .dwe-par.dwe-tagnote-save { clear: both; margin-top: 0.5em; }
+.dwe-chapter .dwe-roll-die { position: relative; flex: none; display: grid; place-items: center; width: 38px; height: 38px; color: var(--dwe-muted); }
+.dwe-chapter .dwe-roll-die .dwe-die { width: 38px; height: 38px; }
+.dwe-chapter .dwe-roll-die b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.86em; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--dwe-text); }
+.dwe-chapter .dwe-roll-main { flex: 1 1 auto; min-width: 0; display: grid; gap: 1px; }
+.dwe-chapter .dwe-roll-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.dwe-chapter .dwe-roll-who { font-weight: 600; color: var(--dwe-char, var(--dwe-text)); }
+.dwe-chapter .dwe-roll-what { font-weight: 600; color: var(--dwe-text); }
+.dwe-chapter .dwe-roll-sum { color: var(--dwe-muted); font-variant-numeric: tabular-nums; }
+.dwe-chapter .dwe-roll-sum b { color: var(--dwe-text); font-weight: 600; }
+.dwe-chapter .dwe-roll-vs { white-space: nowrap; }
+.dwe-chapter .dwe-roll-notes { color: var(--dwe-muted); font-size: 0.86em; overflow-wrap: anywhere; }
+.dwe-chapter .dwe-roll-notes span + span::before { content: "\00B7"; margin: 0 6px; }
+.dwe-chapter .dwe-roll-why { font-style: italic; }
+.dwe-chapter .dwe-roll-out { flex: none; align-self: center; font-weight: 700; font-size: 0.92em; white-space: nowrap; }
+
+.dwe-chapter .dwe-roll-pass { border-left-color: var(--dwe-good); }
+.dwe-chapter .dwe-roll-pass .dwe-roll-out, .dwe-chapter .dwe-roll-pass .dwe-roll-die { color: var(--dwe-good); }
+.dwe-chapter .dwe-roll-fail { border-left-color: var(--dwe-danger); }
+.dwe-chapter .dwe-roll-fail .dwe-roll-out, .dwe-chapter .dwe-roll-fail .dwe-roll-die { color: var(--dwe-danger); }
+.dwe-chapter .dwe-roll-crit.dwe-roll-pass { border-left-color: var(--dwe-accent); background: var(--dwe-accent-soft); }
+.dwe-chapter .dwe-roll-crit.dwe-roll-pass .dwe-roll-out, .dwe-chapter .dwe-roll-crit.dwe-roll-pass .dwe-roll-die { color: var(--dwe-accent); }
+.dwe-chapter .dwe-roll-crit.dwe-roll-fail { background: var(--dwe-danger-soft); }
+.dwe-chapter .dwe-roll-wait .dwe-roll-sum { font-style: italic; }
+@media (prefers-reduced-motion: no-preference) {
+    .dwe-chapter .dwe-roll-rolling .dwe-die { animation: dwe-rolling 0.9s linear infinite; }
+    @keyframes dwe-rolling { to { transform: rotate(360deg); } }
+}
+
+/* ── By the message box ─────────────────────────────────────────────────── */
+.dwe-chapter .dwe-dice-open { flex: none; display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border-radius: var(--dwe-radius); color: var(--dwe-muted); }
+.dwe-chapter .dwe-dice-open:hover, .dwe-chapter .dwe-dice-open:focus-visible { color: var(--dwe-text); }
+.dwe-chapter .dwe-dice-open.dwe-dice-set { color: var(--dwe-accent); border-color: var(--dwe-accent); background: var(--dwe-accent-soft); }
+
+.dwe-chapter .dwe-dice-tray { flex: none; width: 100%; max-width: 844px; margin: 0 auto; padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
+.dwe-chapter .dwe-dice-tray:empty { display: none; }
+
+.dwe-chapter .dwe-dice-wait { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 6px 6px 6px 12px; border: 1px solid var(--dwe-accent); border-radius: var(--dwe-radius); background: var(--dwe-accent-soft); }
+.dwe-chapter .dwe-dice-wait-die { flex: none; display: grid; color: var(--dwe-accent); }
+.dwe-chapter .dwe-dice-wait-text { flex: 1 1 auto; min-width: 0; display: grid; }
+.dwe-chapter .dwe-dice-wait-text strong { overflow-wrap: anywhere; }
+.dwe-chapter .dwe-dice-wait .dwe-btn { flex: none; min-height: 36px; }
+.dwe-chapter .dwe-dice-drop { flex: none; min-width: 40px; min-height: 40px; }
+
+/* The picker: its name and its buttons stay put, and only what lies between them scrolls, so "Roll when I send" is never under the fold on a phone. */
+.dwe-chapter .dwe-dice-pick { display: flex; flex-direction: column; margin-top: 8px; max-height: min(66dvh, 580px); border: 1px solid var(--dwe-line-strong); border-radius: var(--dwe-radius); background: var(--dwe-surface); box-shadow: var(--dwe-shadow); }
+.dwe-chapter .dwe-dice-pick-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 0 14px; }
+.dwe-chapter .dwe-dice-pick-head .dwe-h2 { margin: 0; }
+.dwe-chapter .dwe-dice-close { flex: none; }
+.dwe-chapter .dwe-dice-pick-body { flex: 1 1 auto; min-height: 0; display: grid; align-content: start; gap: 10px; padding: 6px 14px 10px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: thin; }
+.dwe-chapter .dwe-dice-pick-foot { flex: none; display: grid; gap: 8px; padding: 10px 14px 12px; border-top: 1px solid var(--dwe-line); }
+.dwe-chapter .dwe-dice-pick > .dwe-item-meta { margin: 0; padding: 4px 14px 14px; }
+.dwe-chapter .dwe-dice-group { margin: 0; padding: 0; border: 0; min-width: 0; }
+.dwe-chapter .dwe-dice-group legend { padding: 0; margin-bottom: 5px; color: var(--dwe-muted); font-size: 0.82em; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.dwe-chapter .dwe-dice-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.dwe-chapter .dwe-dice-opt { position: relative; display: inline-flex; cursor: pointer; }
+/* The choice itself is the whole pill: the round button style.css draws for every radio is laid over it, unseen. Named from #dwe-root, as that rule is, to win over it. */
+#dwe-root .dwe-dice-opt input[type="radio"] { position: absolute; inset: 0; display: block; width: 100%; height: 100%; margin: 0; background: none; border: 0; border-radius: 999px; opacity: 0; cursor: pointer; }
+.dwe-chapter .dwe-dice-opt span { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 12px; border: 1px solid var(--dwe-line-strong); border-radius: 999px; background: var(--dwe-raised); color: var(--dwe-text); white-space: nowrap; }
+.dwe-chapter .dwe-dice-opt span b { color: var(--dwe-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.dwe-chapter .dwe-dice-opt input:checked + span { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); color: var(--dwe-accent); }
+.dwe-chapter .dwe-dice-opt input:checked + span b { color: var(--dwe-accent); }
+.dwe-chapter .dwe-dice-opt input:focus-visible + span { outline: 2px solid var(--dwe-accent); outline-offset: 2px; }
+.dwe-chapter .dwe-dice-dot { font-style: normal; font-size: 0.6em; color: var(--dwe-good); }
+.dwe-chapter .dwe-dice-more { color: var(--dwe-muted); }
+.dwe-chapter .dwe-dice-more summary { cursor: pointer; padding: 4px 0; }
+.dwe-chapter .dwe-dice-more[open] summary { margin-bottom: 8px; }
+.dwe-chapter .dwe-dice-why { display: grid; gap: 5px; margin-top: 10px; }
+.dwe-chapter .dwe-dice-why span { font-size: 0.82em; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.dwe-chapter .dwe-dice-why .dwe-input { width: 100%; font-size: max(16px, 1em); }
+.dwe-chapter .dwe-dice-sum { margin: 0; color: var(--dwe-muted); }
+.dwe-chapter .dwe-dice-pick .dwe-actions { margin: 0; }
+
+/* ── Settings ───────────────────────────────────────────────────────────── */
+.dwe-dice-setting .dwe-dice-rules { display: grid; gap: 0; margin-top: 14px; border-top: 1px solid var(--dwe-line); }
+.dwe-dice-setting .dwe-dice-rule { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 0; border-bottom: 1px solid var(--dwe-line); }
+.dwe-dice-setting .dwe-dice-rule-text { flex: 1 1 260px; min-width: 0; display: grid; gap: 2px; }
+.dwe-dice-setting .dwe-dice-rule .dwe-actions { flex: 0 1 auto; min-width: 0; max-width: 100%; margin: 0; flex-wrap: wrap; }    /* a row of choices wraps on a phone, and never runs off the edge */
+.dwe-dice-setting .dwe-dice-chosen { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); color: var(--dwe-accent); }
+.dwe-dice-setting .dwe-dice-numbers { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px 24px; padding: 12px 0; border-bottom: 1px solid var(--dwe-line); }
+.dwe-dice-setting .dwe-dice-h3 { grid-column: 1 / -1; margin: 0; font-size: 1em; font-weight: 600; }
+.dwe-dice-setting .dwe-dice-step { display: flex; align-items: center; gap: 8px; }
+.dwe-dice-setting .dwe-dice-step-name { flex: 1 1 auto; min-width: 0; }
+.dwe-dice-setting .dwe-dice-step .dwe-btn { flex: none; min-width: 40px; min-height: 40px; padding: 0; font-size: 1.1em; line-height: 1; }
+.dwe-dice-setting .dwe-dice-step-value { flex: none; min-width: 3ch; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }

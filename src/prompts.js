@@ -29,6 +29,7 @@ import { gather, makePlan } from './promptPlan.js';
 import { castPieces, ABOUT_GROUP } from './castPrompt.js';
 import { arrivingNames } from './castHere.js';
 import { sceneRule } from './sceneTracker.js';
+import { rulesText, verdictText } from './dice.js';
 import { itemRulesText, itemsCarriedText } from './itemPrompt.js';
 import { questsPrompt, questRulesPrompt, cutPrompt } from './quests.js';
 
@@ -213,6 +214,24 @@ export const REGISTRY = Object.freeze([
         depth: 0,
         section: 'rules',
         build: ({ story, chapter, players = [] }) => cutPrompt(story && story.quests, { chapterId: chapter && chapter.id, players: players.map(p => p.name) }),
+    },
+    // Dice (src/dice.js words both; `dice` is added to the chapter in play by src/dicePlay.js).
+    {
+        key: 'dwe-dice-rules',
+        label: 'Dice: how the narrator calls for a roll',
+        where: 'prompt',
+        depth: 0,
+        section: 'rules',
+        build: ({ dice, players }) => (dice ? rulesText({ ...dice, players }) : ''),
+    },
+    {
+        // What this one reply must tell, so it is a rule: cut short or left out, the narrator would decide a roll the dice already made.
+        key: 'dwe-dice-verdict',
+        label: 'Dice: the rolls this reply must play out',
+        where: 'chat',
+        depth: 0,
+        section: 'rules',
+        build: ({ dice }) => (dice ? verdictText(dice.due, { continuing: dice.continuing }) : ''),
     },
 ]);
 

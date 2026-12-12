@@ -122,6 +122,18 @@ See [[Space limits]] and [[Prompt viewer]].
 
 See [[Stats]].
 
+## Dice
+
+| What | Number |
+| --- | --- |
+| What being practised adds | 2 to start with; 0 to 10 in Settings |
+| The number behind a difficulty word | Easy 10, Medium 15, Hard 20, Very hard 25, Nearly impossible 30 to start with; each 1 to 40 in Settings |
+| The number to reach when resisting another character | 8, plus the practised bonus, plus their bonus |
+| Times in a row a reply carries on by itself after a roll | 3 |
+| What could go wrong, on a roll | 200 characters |
+
+See [[Dice]].
+
 ## Lorebooks
 
 | What | Limit |

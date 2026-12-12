@@ -19,6 +19,8 @@ import { makeCastView } from './src/castView.js';
 import { findDes, readDes } from './src/desImport.js';
 import { makeReplies, pageOf } from './src/replies.js';
 import { makeSettings } from './src/settings.js';
+import { makeDicePlay } from './src/dicePlay.js';
+import { makeDiceTray } from './src/diceTray.js';
 import { makeSetupHelp } from './src/setupHelp.js';
 import { makeAccent } from './src/accent.js';
 import { makeDButton } from './src/dButton.js';
@@ -236,6 +238,8 @@ jQuery(() => {
     });
     const personality = makePersonalitySending({ prefs: settingsPart('personality') });
     const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome(), personality });
+    const dice = makeDicePlay({ st, play, prefs: settingsPart('dice') });
+    dice.start();    // before the first chapter is read, so the dice are part of it; and before the items, which then read a reply with its roll made and what ran past it gone
     const castKeeper = makeCastKeeper({ store, characters, st, play, prefs: settingsPart('castView') });
     play.sceneFrom((record, messages) => castKeeper.scene(record, messages));    // Cast View keeps the one list of who is in the scene
     play.addPart((record) => castKeeper.part(record));    // that list and what the scene tracker asks for, for the prompts
@@ -245,7 +249,7 @@ jQuery(() => {
     items.start();
     // Quests show on a story's screen and in a panel of the chapter view; the app's screens are reached through `app` once it is made.
     const quests = makeQuestActions({ world: () => app.state().world, setWorld: (next) => app.setWorld(next), route: () => app.state().route, draw: () => app.redraw() }, { store, play, chat: st.chat });
-    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView, quests.tool, makeItemsPanel({ items })] });
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice })] });
     let replies = null;
     let setup = null;
     let copy = null;
@@ -271,7 +275,7 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality, items, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy,
+        settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality, items, dice, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy,
         worldFiles: { disk, st, page: fileSaver() },
     });
     // After the app's own listener: a chat SillyTavern has just opened may come up straight in Cast Chat (src/opensIn.js).

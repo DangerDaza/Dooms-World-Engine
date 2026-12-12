@@ -9,6 +9,7 @@
  * and view.personality: { on, quotes, least, most }, when personalities can be sent (src/personalityScreens.js draws it)
  * and view.tracker: { on, fields }, when the scene tracker can be kept (src/castViewScreens.js draws it)
  * and view.items: { on, narrator, notices, packSlots, stashSlots, … }, when items can be tracked (src/itemScreens.js draws it)
+ * and view.dice: { rules, stats }, when there are dice (its section is drawn by src/diceScreens.js)
  * and view.limits, when there are space limits to set (src/promptLimitScreens.js)
  */
 
@@ -16,6 +17,7 @@ import { esc } from './html.js';
 import { personalitySetting } from './personalityScreens.js';
 import { trackerSetting } from './castViewScreens.js';
 import { itemsSetting } from './itemScreens.js';
+import { diceBlock } from './diceScreens.js';
 import { limitsBlock } from './promptLimitScreens.js';
 
 const toggle = (action, on) => `<button type="button" class="dwe-btn" data-action="${action}">${on ? 'Switch off' : 'Switch on'}</button>`;
@@ -150,6 +152,7 @@ export function renderSettings(view, { tabs, header }) {
         + (view && view.personality ? personalitySetting(view.personality) : '')
         + (view && view.tracker ? trackerSetting(view.tracker) : '')
         + (view && view.items ? itemsSetting(view.items) : '')
+        + (view && view.dice ? diceBlock(view.dice) : '')    // with the other things that play inside a chapter
         + (dButton ? dButtonBlock(dButton) : '');
     const look = view && view.accent ? accentBlock(view.accent) : '';
     const opens = view && view.opensIn ? opensInBlock(view.opensIn) : '';

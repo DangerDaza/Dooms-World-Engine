@@ -5,6 +5,7 @@
 @import url("worlds.css");     /* the Worlds screen's row of spheres */
 @import url("lore.css");            /* the Lorebooks tab */
 @import url("cast-view.css");       /* Cast View, in the chapter view */
+@import url("dice.css");            /* a roll in Cast Chat, the picker by the message box, the Dice settings */
 @import url("quests.css");          /* a story's quests, on its screen and in the chapter view */
 @import url("character-list.css");  /* the Workshop's front screen: every character as a tile */
 @import url("world-file.css");      /* a world's Export and Import screens */
