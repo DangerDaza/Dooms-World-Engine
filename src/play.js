@@ -8,6 +8,8 @@ import { findCharacter } from './library.js';
 import { chatFileName, chapterRef } from './chapters.js';
 import { normalizeMarking } from './speech.js';
 import { makePresence } from './cast.js';
+import { sceneOf, makeSceneScanner } from './scene.js';
+import { normalizeSending } from './personality.js';
 
 /** "Jack", "Jack and Eli", "Jack, Eli and Roxy". */
 export function joinNames(names) {
@@ -27,17 +29,25 @@ export const PLAYED_EVERY = 2 * 60 * 1000;
  * @param {{ get(): string, set(name: string): void }} deps.nameBefore  the user's own name, kept while a chapter has it
  * @param {{ show(ref): void, hide(): void }} [deps.backButton]
  * @param {{ get(): string, set(v: string): void }} [deps.marking]  how replies mark who is speaking: 'names' or 'colours' (src/speech.js)
+ * @param {{ get(): object }} [deps.personality]  whether personalities are sent, and how many quotes (src/personality.js)
+ * @param {Array<(play: object) => any>} [deps.prepare]  run, and waited for, on the chapter in play each time its prompts
+ *   are about to be written, once `scene` is known: the place to fetch what a prompt entry needs and can't fetch itself.
+ *   The list is read each time, so one can be added after this is made.
  */
-export function makePlay({ store, characters, st, nameBefore, backButton = { show() {}, hide() {} }, marking = { get: () => 'names', set() {} }, now = () => Date.now(), log = console }) {
+export function makePlay({ store, characters, st, nameBefore, backButton = { show() {}, hide() {} }, marking = { get: () => 'names', set() {} }, personality = { get: () => null }, prepare = [], now = () => Date.now(), log = console }) {
     /**
      * The chapter in play, for the open chat, or null:
-     * { world, campaign, story, chapter, players, library, marking, present }.
+     * { world, campaign, story, chapter, players, library, marking, present, scene, turn, personality }.
      * `present` (the library characters the chapter's text has named) is only
      * worked out when speakers are marked by colour, which is all it is for.
+     * `scene` is who is in the scene now (src/scene.js): what is told about a
+     * character while they are around goes by it. `turn` counts the player's
+     * messages so far.
      */
     let current = null;
     const listeners = [];
     const presence = makePresence();
+    const sceneScanner = makeSceneScanner();
     const sameRef = (a, b) => !!a && !!b && a.worldId === b.worldId && a.chapterId === b.chapterId;
 
     /** A chapter with what drawing and prompting it needs, or null when it isn't in that world any more. */
@@ -46,7 +56,7 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
         if (!where) return null;
         const library = await characters.load();
         const players = where.chapter.players.map(id => findCharacter(library, id)).filter(Boolean);
-        return { world, ...where, players, library, marking: normalizeMarking(marking.get()), present: [] };
+        return { world, ...where, players, library, marking: normalizeMarking(marking.get()), present: [], scene: [], turn: 0, personality: normalizeSending(personality.get()) };
     }
 
     /**
@@ -54,11 +64,31 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
      * in play: it is only read (see `read`), so a chat of one that
      * SillyTavern has open gets no prompts, no player name and no way back.
      */
-    async function playOf(ref) {
+    async function playOf(ref, type = '') {
         const play = await recordOf(await store.load(ref.worldId), ref.chapterId);
         if (!play || play.chapter.status !== 'open') return null;
         play.present = presentIn(play);
+        const messages = storyFor(type);
+        play.scene = sceneOf(play.library, { players: play.players, messages, scan: sceneScanner(play.library) });
+        play.turn = messages.reduce((n, m) => n + (m && m.is_user ? 1 : 0), 0);
         return play;
+    }
+
+    /** The messages a reply will be written from. One asked for again, or swiped, is written without the reply it takes the place of. */
+    function storyFor(type) {
+        const all = st.chat ? st.chat.messages() : [];
+        const last = all[all.length - 1];
+        return (type === 'regenerate' || type === 'swipe') && last && !last.is_user ? all.slice(0, -1) : all;
+    }
+
+    /** Writes the prompts for the chapter in play, once everything in `prepare` has had its turn with it. */
+    async function tell(play) {
+        if (play) {
+            for (const fn of prepare) {
+                try { await fn(play); } catch (err) { log.warn('[Dooms World Engine] getting ready for a reply', err); }
+            }
+        }
+        await st.applyPrompts(play);
     }
 
     /** Notes that the chapter in play was played just now. Not waited for: nothing else depends on it. */
@@ -102,7 +132,7 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
             log.error('[Dooms World Engine] reading the chapter failed', err);
             current = null;
         }
-        st.applyPrompts(current);
+        await tell(current);
         if (current) { await usePlayerName(current.players); backButton.show(ref); } else { await restoreName(); backButton.hide(); }
         for (const fn of listeners) { try { fn(current, ref); } catch (err) { log.error('[Dooms World Engine] after a chat change', err); } }
     }
@@ -112,6 +142,8 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
         current: () => current,
         /** Who the chapter's text has named, as of now (cheap to ask again: only new or changed messages are read). */
         present: () => presentIn(current),
+        /** Who is in the scene, as of the last time the prompts were written (src/scene.js). */
+        scene: () => (current ? current.scene : []),
         /** The chapter the open chat belongs to (ids only), or null. */
         currentRef: () => st.currentRef(),
         /** Calls fn(current, ref) each time SillyTavern has opened a chat and it has been read. */
@@ -123,15 +155,21 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
             const ref = st.currentRef();
             if (!ref) return;
             try { current = await playOf(ref); } catch (err) { log.warn('[Dooms World Engine] chapter not re-read', err); }
-            st.applyPrompts(current);
+            await tell(current);
         },
 
-        /** Re-reads the chapter before each reply, so edits to descriptions apply at once. */
-        async beforeGeneration() {
+        /**
+         * Re-reads the chapter before each reply, so edits to descriptions
+         * apply at once and the scene is the one the reply is written in.
+         * Called when SillyTavern starts on a reply (`type` is its word for
+         * the kind: 'regenerate', 'swipe', …) and again once the player's
+         * new message is in the chat, which it is not yet at the start.
+         */
+        async beforeGeneration(type = '') {
             const ref = st.currentRef();
-            if (!ref) { st.applyPrompts(null); return; }
-            try { current = await playOf(ref); } catch (err) { log.warn('[Dooms World Engine] chapter not re-read', err); }
-            st.applyPrompts(current);
+            if (!ref) { await st.applyPrompts(null); return; }
+            try { current = await playOf(ref, typeof type === 'string' ? type : ''); } catch (err) { log.warn('[Dooms World Engine] chapter not re-read', err); }
+            await tell(current);
             notePlayed();
         },
 
