@@ -25,7 +25,7 @@ const COLOR = /^#[0-9a-f]{6}$/i;
  * @param {(file: Blob) => Promise<{type: string, base64: string}>} deps.readPicture
  * @param {object} [deps.des]        { read(): found|null, loadPicture(address), listSprites(name), keepAwake(): Promise<() => void> }
  */
-export function makeWorkshop(host, { characters, readPicture, des = null, now = () => Date.now(), log = console }) {
+export function makeWorkshop(host, { characters, readPicture, des = null, gone = () => {}, now = () => Date.now(), log = console }) {
     let imp = null;    // the import screen's state (see renderImport)
 
     const save = async (library) => { host.setLibrary(await characters.save(library)); };
@@ -89,6 +89,7 @@ export function makeWorkshop(host, { characters, readPicture, des = null, now = 
         const ok = await host.change(async () => { await save(removeCharacter(host.library(), id)); });
         if (!ok) return;
         if (c) removeFiles(filesOf(c));
+        gone(id);    // what else was kept for them (their memory) goes too
         host.go({ level: 'characters' });
     }
 

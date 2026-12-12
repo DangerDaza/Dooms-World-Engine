@@ -105,12 +105,16 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
 
     async function openBook(id) {
         if (book && book.id === id) return;
-        await queue;    // a change to this book may still be on its way to its file
-        let found = null;
-        try { found = await books.load(id); } catch (err) { log.error('[Dooms World Engine] loading a lorebook failed', err); }
-        if (host.route().bookId !== id) return;    // they moved on while it loaded
-        book = found;
-        bookGone = !found;
+        // Read in its turn among the writes: a change to this book may still be on its way to its
+        // file, and nothing may be written between this read and the book being held here.
+        queue = queue.then(async () => {
+            let found = null;
+            try { found = await books.load(id); } catch (err) { log.error('[Dooms World Engine] loading a lorebook failed', err); }
+            if (host.route().bookId !== id) return;    // they moved on while it loaded
+            book = found;
+            bookGone = !found;
+        });
+        await queue;
     }
 
     /** Reads every world and the characters, for the tags that say where a book is attached. A world that can't be read is counted, not guessed at. */
@@ -174,6 +178,74 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
         touched();
         return true;
     }
+
+    // ─── Books changed away from these screens ─────────────────────────────
+
+    /** One step among the writes, in its turn. Answers what the step answers; a step that fails does not hold up the ones after it. */
+    function inTurn(step) {
+        const run = queue.then(step);
+        queue = run.then(() => {}, () => {});
+        return run;
+    }
+
+    /** The Lorebooks tab, when it is up, shown again after a book changed behind it. `before` is the book on screen as it was. */
+    function shownAgain(before = null) {
+        const route = host.route();
+        if (!libraryLevel(route)) return;
+        // The open entry itself changed: its boxes are drawn again, with what was typed and what was added both in them.
+        if (before && book && route.level === 'lore-entry' && JSON.stringify(findEntry(before, route.entryId)) !== JSON.stringify(findEntry(book, route.entryId))) { host.draw(); return; }
+        screen.put('books', bookRows(state(), route));
+        if (before) { screen.put('entries', entryRows(state(), route)); showSave(); }
+    }
+
+    /**
+     * The lorebooks for something that writes books away from these screens
+     * (memory keeps a story's Canon book: src/memoryRun.js). Its writes take
+     * their turn in the same queue as the screen's, and a book that is open
+     * on the screen is changed there, where what was typed is, so neither
+     * can land on top of the other.
+     */
+    const outside = {
+        list: () => books.list(),
+
+        async load(id) {
+            await queue;
+            return book && book.id === id ? book : books.load(id);
+        },
+
+        /** Adds a new book. Answers it as saved. */
+        add: (made) => inTurn(async () => {
+            const saved = await books.save(made);
+            await relist();
+            shownAgain();
+            return saved;
+        }),
+
+        /** Changes a book: `fn` gives the changed book, or the same one for no change. Answers the book as it stands, or null when there is no such book. */
+        async alter(id, fn) {
+            let held = false;
+            let result = null;
+            await inTurn(async () => {
+                if (book && book.id === id) {
+                    held = true;
+                    const before = book;
+                    if (alter(fn)) shownAgain(before);
+                    return;
+                }
+                const found = await books.load(id);
+                if (!found) return;
+                const next = fn(found);
+                if (!next || next === found) { result = found; return; }
+                result = await books.save(next);
+                await relist();
+                shownAgain();
+            });
+            if (!held) return result;
+            await write();
+            if (save === 'failed') throw new Error('The lorebook could not be saved');
+            return book;
+        },
+    };
 
     // ─── Books ─────────────────────────────────────────────────────────────
 
@@ -586,5 +658,8 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
 
         /** Answers once everything typed has been written. For tests, and for anything that must not run ahead of a write. */
         settled: () => write(),
+
+        /** The lorebooks for writers outside these screens: { list(), load(id), add(book), alter(id, fn) }. */
+        outside,
     };
 }

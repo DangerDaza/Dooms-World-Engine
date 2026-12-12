@@ -11,6 +11,7 @@
  *      | { level: 'story', worldId, campaignId, storyId }                (its chapter list: src/chapterListScreens.js)
  *      | the Characters routes (src/characterScreens.js) and the Lorebooks routes (src/lorebookScreens.js)
  *      | { level: 'settings' }
+ *      | { level: 'memory-review', worldId, campaignId, storyId, chapterId }    (what memory noted in a chapter: src/memoryScreens.js)
  * ui:    { adding: boolean, renaming: id|'', confirming: id|'', error: '' }
  */
 
@@ -25,6 +26,7 @@ import { renderSettings } from './settingsScreens.js';
 import { renderCampaignCards, campaignFormOpen } from './campaignScreens.js';
 import { renderChapters, continueStrip } from './chapterListScreens.js';
 import { renderAdopt, ADOPT_LEVEL } from './adoptScreens.js';
+import { renderMemoryReview, MEMORY_REVIEW } from './memoryScreens.js';
 
 export { esc };
 
@@ -146,15 +148,15 @@ export function renderStory(world, campaign, story, ui, library = null, lore = n
  * The whole screen for a route. `world` is the loaded world for any level
  * below Worlds (null while it loads or when it can't be read).
  */
-export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, importState = null, lore = null, settings = null, adopt = null, focus = null, now = Date.now() } = {}) {
+export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, importState = null, lore = null, settings = null, adopt = null, memory = null, focus = null, now = Date.now() } = {}) {
     const u = { adding: false, renaming: '', confirming: '', error: '', ...ui };
     if (route.level === 'worlds') return renderWorlds(worlds, u, { tabs, header }, { focus, now });
     if (LORE_LEVELS.includes(route.level)) return renderLoreScreen(route, lore, u, { tabs, header, errorLine, crumbs: crumbList });
-    if (route.level === 'settings') return renderSettings(settings, { tabs, header });
+    if (route.level === 'settings') return renderSettings(settings, { tabs, header }, { memory, now });
     if (route.level === ADOPT_LEVEL) return renderAdopt(adopt, { header, errorLine });
     if (['characters', 'character', 'stats', 'import'].includes(route.level)) {
         if (!library) return `${header('Characters', '', tabs('characters'))}<main class="dwe-body">${u.error ? errorLine(u) : '<p class="dwe-empty">Loading…</p>'}</main>`;
-        const parts = { tabs, header, errorLine, crumbs: crumbList, lore };
+        const parts = { tabs, header, errorLine, crumbs: crumbList, lore, memory, now };
         if (route.level === 'characters') return renderCharacterList(library, u, parts);
         if (route.level === 'stats') return renderStatList(library, route, u, parts);
         if (route.level === 'import') return renderImport(importState, u, parts);
@@ -169,5 +171,9 @@ export function renderScreen(route, { worlds = [], world = null, library = null,
     if (route.level === 'campaign') return renderCampaign(world, campaign, u, lore, now);
     const story = findStory(campaign, route.storyId);
     if (!story) return renderCampaign(world, campaign, { ...u, error: 'That story is no longer in this campaign.' }, lore);
+    if (route.level === MEMORY_REVIEW) {
+        const chapter = story.chapters.find(c => c.id === route.chapterId) || null;
+        return renderMemoryReview(route, { world, campaign, story, chapter, number: chapter ? story.chapters.indexOf(chapter) + 1 : 0 }, memory || {}, { header, errorLine, crumbs: crumbList }, now);
+    }
     return renderStory(world, campaign, story, u, library, lore, now);
 }

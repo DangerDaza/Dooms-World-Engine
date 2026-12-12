@@ -20,7 +20,7 @@ import { findCharacter } from './library.js';
 import { makeCast } from './cast.js';
 import { setLinked, linkedAt } from './lorebookLinks.js';
 import {
-    memoryScopeOf, partOf, withPart, emptyPart, addFacts, setStanding, addBetween, relationWith, standingWith, editFact, removeFact, tellOf,
+    memoryScopeOf, partOf, withPart, emptyPart, addFacts, setStanding, addBetween, relationWith, standingWith, editFact, removeFact,
     clip, MAX_FACT, MAX_NOW,
 } from './memory.js';
 import { MARK_KEY, ANSWER_TOKENS, normalizeSettings, normalizeMark, rangeDue, settledCount, linesOf, makeNameFinder, buildRequest, readAnswer } from './memoryPass.js';
@@ -395,6 +395,9 @@ export function makeMemory({
             return { ...s, running, last, chapter: !!ref, left };
         },
 
+        /** The chapter whose chat is open, by its ids ({ worldId, campaignId, storyId, chapterId }), or null. */
+        here: () => st.currentRef(),
+
         /** What the latest passes filed in the open chapter, newest first; null when no chapter is open. */
         passes() {
             return st.currentRef() ? mark().passes.slice().reverse() : null;
@@ -408,9 +411,9 @@ export function makeMemory({
 
         /**
          * Before a prompt is built: reads the memory of everyone in the
-         * scene, so the cast prompt can tell it (`castPart`). Sets
-         * play.memory, a Map from a character's id to their part of memory
-         * for this chapter.
+         * scene and of the player characters, so the prompts can tell it
+         * (src/memoryPrompt.js). Sets play.memory, a Map from a character's
+         * id to their part of memory for this chapter.
          */
         async prepare(play) {
             if (!play) return;
@@ -421,16 +424,4 @@ export function makeMemory({
             play.memory = out;
         },
     };
-}
-
-/**
- * What a character in the scene remembers, as the cast prompt tells it
- * (one of the parts of a character's block, src/castPrompt.js): how they
- * stand with the others in the scene, then their own past. '' when there
- * is nothing. Reads play.memory, which `prepare` sets.
- */
-export function castPart(character, play) {
-    const part = (play && play.memory && play.memory.get(character.id)) || emptyPart();
-    const others = [...((play && play.players) || []), ...((play && play.scene) || [])].filter((c, i, all) => c.id !== character.id && all.findIndex(x => x.id === c.id) === i);
-    return tellOf(character, part, others);
 }

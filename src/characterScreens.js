@@ -9,11 +9,12 @@ import { sortedCharacters, findCharacter, expressionLabelsOf, KINDS } from './li
 import { STOCK_VOICES, customVoicesOf, voiceKey, voiceName } from './voices.js';
 import { scoreOf, modifier, formatModifier, MIN_SCORE, MAX_SCORE } from './stats.js';
 import { renderCharacterBooks } from './lorebookScreens.js';
+import { renderCharacterMemory } from './memoryScreens.js';
 
 export const fileUrl = (file) => (file ? `/user/files/${encodeURIComponent(file)}` : '');
 export const portraitUrl = fileUrl;
 const KIND_LABEL = { player: 'Player character', npc: 'NPC' };
-export const CHARACTER_TABS = Object.freeze([['sheet', 'Identity'], ['expressions', 'Expressions'], ['voice', 'Voice'], ['stats', 'Stats'], ['lorebooks', 'Lorebooks']]);
+export const CHARACTER_TABS = Object.freeze([['sheet', 'Identity'], ['expressions', 'Expressions'], ['voice', 'Voice'], ['stats', 'Stats'], ['lorebooks', 'Lorebooks'], ['memory', 'Memory']]);
 const on = (yes) => (yes ? ' checked' : '');
 const routeAttr = (route) => esc(JSON.stringify(route));
 
@@ -181,7 +182,7 @@ function statsTab(c, library, ui) {
     </form>`;
 }
 
-export function renderCharacterPage(library, route, ui, { crumbs, header, errorLine, lore = null }) {
+export function renderCharacterPage(library, route, ui, { crumbs, header, errorLine, lore = null, memory = null, now = Date.now() }) {
     const c = findCharacter(library, route.characterId);
     if (!c) return `${header('Character', '', crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: 'Character' }]))}<main class="dwe-body"><p class="dwe-error">That character is no longer in the library.</p></main>`;
     const tab = CHARACTER_TABS.some(([id]) => id === route.tab) ? route.tab : 'sheet';
@@ -189,7 +190,7 @@ export function renderCharacterPage(library, route, ui, { crumbs, header, errorL
         ? `<span class="dwe-tab dwe-tab-here" aria-current="page">${label}</span>`
         : `<button type="button" class="dwe-tab" data-action="go" data-route="${routeAttr({ level: 'character', characterId: c.id, tab: id })}">${label}</button>`)).join('')}</nav>`;
     const body = tab === 'expressions' ? expressionsTab(c, ui) : tab === 'voice' ? voiceTab(c, library, ui) : tab === 'stats' ? statsTab(c, library, ui)
-        : tab === 'lorebooks' ? renderCharacterBooks(c, lore, ui) : sheetTab(c, ui);
+        : tab === 'lorebooks' ? renderCharacterBooks(c, lore, ui) : tab === 'memory' ? renderCharacterMemory(c, library, memory, now) : sheetTab(c, ui);
     return `${header(c.name || 'Unnamed', KIND_LABEL[c.kind], crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: c.name || 'Unnamed' }]))}
     <main class="dwe-body">${nav}${errorLine(ui)}${body}</main>`;
 }

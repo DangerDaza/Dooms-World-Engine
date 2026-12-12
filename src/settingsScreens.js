@@ -8,6 +8,7 @@
  */
 
 import { esc } from './html.js';
+import { memoryBlock } from './memoryScreens.js';
 
 const toggle = (action, on) => `<button type="button" class="dwe-btn" data-action="${action}">${on ? 'Switch off' : 'Switch on'}</button>`;
 
@@ -117,7 +118,7 @@ function accentBlock({ chosen, choices }) {
     </section>`;
 }
 
-export function renderSettings(view, { tabs, header }) {
+export function renderSettings(view, { tabs, header }, { memory = null, now = Date.now() } = {}) {
     const replies = view && view.replies;
     const dButton = view && view.dButton;
     const body = (replies
@@ -125,5 +126,5 @@ export function renderSettings(view, { tabs, header }) {
         : '<p class="dwe-empty">These settings are only there inside SillyTavern.</p>')
         + (dButton ? dButtonBlock(dButton) : '');
     const look = view && view.accent ? accentBlock(view.accent) : '';
-    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${body}</main>`;
+    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${body}${memoryBlock(memory, now)}</main>`;
 }

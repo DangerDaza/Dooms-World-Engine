@@ -242,6 +242,9 @@ export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = fals
             <button type="submit" class="dwe-btn dwe-btn-main dwe-ch-send">Send</button>
             <button type="button" class="dwe-btn dwe-btn-danger dwe-ch-stop" data-action="chapter-stop" hidden>Stop</button>
         </form>`;
+    // What memory noted in this chapter, to look over (src/memoryScreens.js).
+    const memoryOption = `<fieldset class="dwe-fieldset"><legend>Memory</legend><button type="button" class="dwe-btn dwe-ch-memory" data-action="go" data-route="${esc(JSON.stringify({ ...storyRoute, level: 'memory-review', chapterId: chapter.id }))}">Look over what memory noted</button>
+        <p class="dwe-item-meta">What was pulled out of this chapter for the story's Canon lorebook and for your characters. Fix or delete anything that is wrong.</p></fieldset>`;
     return `<div class="dwe-chapter dwe-look-${normalizeLook(look)}${reading ? ' dwe-ch-reading' : ''}">
         <header class="dwe-ch-head">
             <button type="button" class="dwe-ch-back" data-action="go" data-route="${esc(JSON.stringify(storyRoute))}" aria-label="Back to the story" title="Back to the story">‹</button>
@@ -252,7 +255,7 @@ export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = fals
             <button type="button" class="dwe-ch-menu" data-action="chapter-options" aria-expanded="false" aria-label="Chapter options" title="Chapter options">⋯</button>
             <button type="button" class="dwe-close" data-action="close" title="Back to SillyTavern" aria-label="Back to SillyTavern">✕</button>
         </header>
-        <div class="dwe-ch-options" hidden>${optionsHtml(play.marking, look, reading)}</div>
+        <div class="dwe-ch-options" hidden>${optionsHtml(play.marking, look, reading)}${reading ? '' : memoryOption}</div>
         <div class="dwe-ch-main">
             <div class="dwe-ch-scroll" tabindex="-1">
                 <div class="dwe-ch-list" role="log" aria-label="${reading ? 'The finished chapter, as Cast Chat' : 'The chapter so far, as Cast Chat'}" aria-live="off">

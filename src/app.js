@@ -10,6 +10,7 @@ import { makeWorldsView } from './worldsView.js';
 import { makeCampaignActions } from './campaignActions.js';
 import { makeChapterListActions } from './chapterListActions.js';
 import { makeAdoptActions } from './adoptActions.js';
+import { makeMemoryActions } from './memoryActions.js';
 import { renderScreen } from './screens.js';
 import { keepScroll } from './lorePage.js';
 
@@ -29,8 +30,10 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {() => boolean} [deps.loreFeeds]  whether this SillyTavern can take lorebook entries
  * @param {object} [deps.settings]    the Settings screen's controller (src/settings.js)
  * @param {object} [deps.openChat]    SillyTavern's open chat, for making it a chapter (src/adoptActions.js)
+ * @param {object} [deps.memory]      memory passes and their settings (src/memoryRun.js)
+ * @param {object} [deps.memories]    characters' memories (src/memoryStore.js)
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, openChat = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -55,7 +58,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             return;
         }
         if (chapter) chapter.unmount();
-        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), focus, now: now() });
+        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), memory: memo.state(), focus, now: now() });
         if (worlds.draw(el, route.level === 'worlds' ? { list: store.list(), ui, now: now(), html } : null)) return;    // the Worlds screen keeps its row of spheres between draws
         const scroll = el.scrollTop;
         const panels = keepScroll(el);    // panels that scroll on their own (the Lorebooks tab) stay where they were
@@ -77,6 +80,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         reading = null;
         ui = { ...BLANK_UI };
         if (!lore.owns(route.level)) lore.left();    // leaving the Lorebooks tab
+        memo.entered(route);    // a character's Memory tab reads their memory; any other screen lets go of what was half done there
         const top = root();
         if (top) { top.scrollTop = 0; top.classList.remove('dwe-opening'); }    // a chapter still being opened no longer holds the screen: this press overtook it
         if (route.level === 'worlds') { world = null; draw(); return; }
@@ -158,7 +162,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         change,
         go: (next) => go(next),
         route: () => route,
-    }, { characters, readPicture: readPortrait, des, now, log });
+    }, { characters, readPicture: readPortrait, des, gone: (id) => { if (memories) memories.remove(id).catch(err => log.warn('[Dooms World Engine] a deleted character\'s memory was not removed', err)); }, now, log });
 
     const lore = makeLorebookActions({
         root,
@@ -189,6 +193,28 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         change,
     }, { store, play, now, log });
     const adopt = makeAdoptActions({ draw, go: (next) => go(next), close: () => leaveAdopt() }, { store, characters, play, openChat, log });
+    const memo = makeMemoryActions({ draw, route: () => route, isOpen: () => shell.isOpen(), typing: () => typing() }, { memory, memories, store, now, log });
+
+    /** Whether something is being typed on the screen right now: a redraw would take the box away. */
+    function typing() {
+        const el = root();
+        const at = el && el.ownerDocument ? el.ownerDocument.activeElement : null;
+        if (!at || !el.contains(at)) return false;
+        return at.tagName === 'TEXTAREA' || at.tagName === 'SELECT' || (at.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit', 'file'].includes(at.type));
+    }
+
+    /**
+     * A world was changed away from these screens (memory attached a story's
+     * Canon lorebook): the copy held here follows, so a later save from a
+     * screen can't undo it. The screen is drawn again unless a form is open on it.
+     */
+    async function worldChanged(id) {
+        if (!world || world.id !== id) return;
+        const fresh = await latest(world);
+        if (!world || world.id !== id) return;
+        world = fresh;
+        if (shell.isOpen() && ['world', 'campaign', 'story'].includes(route.level) && JSON.stringify(ui) === JSON.stringify(BLANK_UI) && !typing()) draw();
+    }
 
     /** "Cancel" on the chat-to-chapter screen: back to the screen it was opened from, or to SillyTavern when it was opened from there. */
     function leaveAdopt() {
@@ -388,7 +414,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
             case 'start-open': openStart(); break;
             case 'chapter-enter': enterChapter(id); break;
-            default: if (!adopt.click(btn.dataset.action) && !campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw)) && !workshop.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
+            default: if (!adopt.click(btn.dataset.action) && !campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw)) && !workshop.click(btn.dataset.action, btn) && !memo.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
         }
     }
 
@@ -403,6 +429,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (campaigns.submit(form.dataset.action, form)) return;
         if (chapterList.submit(form.dataset.action, form)) return;
         if (workshop.submit(form.dataset.action, form)) return;
+        if (memo.submit(form.dataset.action, form)) return;
         if (lore.submit(form.dataset.action, form)) return;
         if (worlds.submit(form.dataset.action, form)) return;
         const name = String(new FormData(form).get('name') || '').trim();
@@ -448,5 +475,8 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         },
         go,
         state: () => ({ route, ui, world, nameOf }),
+        /** The lorebooks, for a writer outside the screens (src/lorebookActions.js `outside`). */
+        books: lore.outside,
+        worldChanged,
     };
 }
