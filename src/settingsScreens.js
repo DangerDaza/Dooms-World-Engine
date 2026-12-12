@@ -5,9 +5,11 @@
  *         setup: { place, command, canCopy, copied } | null }
  * and view.accent: { chosen, choices: [{ id, name }] }, when there is an accent to choose
  * and view.dButton: { on, side }, when there is a D button
+ * and view.limits, when there are space limits to set (src/promptLimitScreens.js)
  */
 
 import { esc } from './html.js';
+import { limitsBlock } from './promptLimitScreens.js';
 
 const toggle = (action, on) => `<button type="button" class="dwe-btn" data-action="${action}">${on ? 'Switch off' : 'Switch on'}</button>`;
 
@@ -125,5 +127,6 @@ export function renderSettings(view, { tabs, header }) {
         : '<p class="dwe-empty">These settings are only there inside SillyTavern.</p>')
         + (dButton ? dButtonBlock(dButton) : '');
     const look = view && view.accent ? accentBlock(view.accent) : '';
-    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${body}</main>`;
+    const limits = view && view.limits ? limitsBlock(view.limits) : '';
+    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${body}${limits}</main>`;
 }

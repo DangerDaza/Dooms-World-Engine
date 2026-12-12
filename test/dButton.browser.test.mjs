@@ -159,7 +159,7 @@ test('the D button: Settings and the Workshop from inside a chapter, and back to
         await page.waitForFunction(() => document.body.dataset.generating === 'true' && document.querySelectorAll('.dwe-ch-messages > .dwe-msg').length >= 3);
 
         await page.click(D);
-        assert.deepEqual(await offered(page), ['Workshop', 'Settings', 'Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Workshop', 'Settings', 'Prompt viewer', 'Back to SillyTavern']);
         await pick(page, 'Settings');
         await page.waitForSelector('#dwe-root .dwe-title');
         assert.equal(await page.textContent('#dwe-root .dwe-title'), 'Settings');
@@ -167,7 +167,7 @@ test('the D button: Settings and the Workshop from inside a chapter, and back to
 
         // on to the Workshop from there: the way back is still to the chapter
         await page.click(D);
-        assert.deepEqual(await offered(page), ['Back to the chapter', 'Workshop', 'Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Back to the chapter', 'Workshop', 'Prompt viewer', 'Back to SillyTavern']);
         await pick(page, 'Workshop');
         await page.waitForSelector('#dwe-root .dwe-item-open:has-text("Mara")');
         assert.equal(await page.textContent('#dwe-root .dwe-title'), 'Characters');
@@ -175,7 +175,7 @@ test('the D button: Settings and the Workshop from inside a chapter, and back to
         await page.waitForSelector('#dwe-root form.dwe-sheet');
 
         await page.click(D);
-        assert.deepEqual(await offered(page), ['Back to the chapter', 'Settings', 'Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Back to the chapter', 'Settings', 'Prompt viewer', 'Back to SillyTavern']);
         await pick(page, 'Back to the chapter');
         await page.waitForSelector('.dwe-chapter');
         assert.equal(await page.textContent('.dwe-ch-title'), 'The deal');
@@ -192,10 +192,10 @@ test('the D button: Settings and the Workshop from inside a chapter, and back to
         await pick(page, 'Settings');
         await page.click('#dwe-root .dwe-tab:has-text("Worlds")');
         await page.click(D);
-        assert.deepEqual(await offered(page), ['Workshop', 'Settings', 'Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Workshop', 'Settings', 'Prompt viewer', 'Back to SillyTavern']);
         await pick(page, 'Settings');
         await page.click(D);
-        assert.deepEqual(await offered(page), ['Back to where you were', 'Workshop', 'Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Back to where you were', 'Workshop', 'Prompt viewer', 'Back to SillyTavern']);
         await pick(page, 'Back to where you were');
         await page.waitForSelector('#dwe-root .dwe-title');
         assert.equal(await page.textContent('#dwe-root .dwe-title'), 'Worlds');
@@ -205,10 +205,10 @@ test('the D button: Settings and the Workshop from inside a chapter, and back to
         await page.click('#dwe-root .dwe-item-open:has-text("Jack")');
         await page.waitForSelector('#dwe-root form.dwe-sheet');
         await page.click(D);
-        assert.deepEqual(await offered(page), ['Settings', 'Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Settings', 'Prompt viewer', 'Back to SillyTavern']);
         await pick(page, 'Settings');
         await page.click(D);
-        assert.deepEqual(await offered(page), ['Back to the character', 'Workshop', 'Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Back to the character', 'Workshop', 'Prompt viewer', 'Back to SillyTavern']);
         await pick(page, 'Back to the character');
         await page.waitForSelector('#dwe-root form.dwe-sheet');
         assert.equal(await page.textContent('#dwe-root .dwe-title'), 'Jack');
@@ -343,7 +343,7 @@ test('the D button: on a phone it is a slim tab on the edge, clear of the app\'s
         const turned = await box(page, '#dwe-d .dwe-d-face');
         assert.equal(Math.round(turned.left), 0);
         await page.tap(D);
-        assert.deepEqual(await offered(page), ['Workshop', 'Settings', 'Back to SillyTavern']);
+        assert.deepEqual(await offered(page), ['Workshop', 'Settings', 'Prompt viewer', 'Back to SillyTavern']);
         const other = await box(page, '#dwe-d .dwe-d-menu');
         assert.ok(other.left >= turned.right && other.right <= 390);
         await page.tap('#dwe-d .dwe-d-item:has-text("Settings")');

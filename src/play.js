@@ -102,7 +102,7 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
             log.error('[Dooms World Engine] reading the chapter failed', err);
             current = null;
         }
-        st.applyPrompts(current);
+        await st.applyPrompts(current);
         if (current) { await usePlayerName(current.players); backButton.show(ref); } else { await restoreName(); backButton.hide(); }
         for (const fn of listeners) { try { fn(current, ref); } catch (err) { log.error('[Dooms World Engine] after a chat change', err); } }
     }
@@ -123,16 +123,20 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
             const ref = st.currentRef();
             if (!ref) return;
             try { current = await playOf(ref); } catch (err) { log.warn('[Dooms World Engine] chapter not re-read', err); }
-            st.applyPrompts(current);
+            await st.applyPrompts(current);
         },
 
-        /** Re-reads the chapter before each reply, so edits to descriptions apply at once. */
+        /**
+         * Re-reads the chapter before each reply, so edits to descriptions
+         * apply at once. SillyTavern waits for this, so the prompts are
+         * measured and written before it builds the reply's prompt.
+         */
         async beforeGeneration() {
             const ref = st.currentRef();
-            if (!ref) { st.applyPrompts(null); return; }
+            if (!ref) { await st.applyPrompts(null); return; }
             try { current = await playOf(ref); } catch (err) { log.warn('[Dooms World Engine] chapter not re-read', err); }
-            st.applyPrompts(current);
             notePlayed();
+            await st.applyPrompts(current);
         },
 
         /**

@@ -21,6 +21,7 @@ const EVENTS = {
     USER_MESSAGE_RENDERED: 'user_message_rendered', CHARACTER_MESSAGE_RENDERED: 'character_message_rendered',
     GENERATION_STARTED: 'generation_started', GENERATION_ENDED: 'generation_ended', GENERATION_STOPPED: 'generation_stopped', STREAM_TOKEN_RECEIVED: 'stream_token_received',
     WORLDINFO_ENTRIES_LOADED: 'worldinfo_entries_loaded',    // so the Lorebooks tab sees a SillyTavern new enough to take its entries; this page never gathers any
+    GENERATE_AFTER_DATA: 'generate_after_data',    // the request for a reply has been built: what the prompt viewer records
 };
 
 const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/ext/style.css">
@@ -42,6 +43,8 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
   window.replies = [];        // what the model answers next
   window.pace = { ms: 8, chars: 6 };
   window.shown = 100;         // how many of the latest messages SillyTavern's own screen draws
+  window.context = 0;         // how many tokens a prompt has room for; 0 is "can't be told", so nothing is held to a share
+  window.sent = [];           // the request built for each reply: its messages, as a chat completion gets them
   window.log = [];            // what was asked of SillyTavern, in order
   const T = ${JSON.stringify(EVENTS)};
   const listeners = {};
@@ -58,6 +61,14 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
   }
   const emit = (t, ...a) => stctx.eventSource.emit(t, ...a);
   const busy = (on) => { generating = on; document.body.dataset.generating = String(on); };
+
+  /** The request for a reply, the way SillyTavern builds one for a chat completion: the added text that goes before the chat, then the chat with the rest of it put in at its depth. */
+  function request() {
+    const added = Object.keys(prompts).sort().map(k => prompts[k]).filter(p => p.text);
+    const messages = chat.map(m => ({ role: m.is_user ? 'user' : 'assistant', content: m.mes }));
+    for (const p of added.filter(p => p.where === 1)) messages.splice(Math.max(0, messages.length - p.depth), 0, { role: 'system', content: stctx.substituteParams(p.text) });
+    return [...added.filter(p => p.where === 0).map(p => ({ role: 'system', content: stctx.substituteParams(p.text) })), ...messages];
+  }
 
   /** Writes the model's next answer into a message a few characters at a time, as SillyTavern's streaming does. */
   async function stream(m, start) {
@@ -96,6 +107,9 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
       await emit(T.MESSAGE_DELETED, chat.length);
     }
     await sleep(pace.ms);    // the prompt is built and sent
+    const built = { prompt: request() };
+    sent.push(built.prompt);
+    await emit(T.GENERATE_AFTER_DATA, built, false);
     let m = chat[chat.length - 1];
     if (type === 'continue' && m && !m.is_user) {
       await stream(m, m.mes);
@@ -148,6 +162,7 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
       await emit(T.CHAT_CHANGED, file);
     },
     setExtensionPrompt(key, text, where, depth) { prompts[key] = { text, where, depth }; },
+    getTokenCountAsync: async (text) => Math.ceil(String(text).length / 4),    // a made-up tokenizer: four characters to a token
     shouldSendOnEnter: () => !document.body.classList.contains('phone'),
     substituteParams: (s) => String(s).replaceAll('{{user}}', stctx.name1),
     generate,
@@ -222,7 +237,7 @@ export function serveStandIn(root = ROOT) {
     return new Promise((resolve) => {
         const server = http.createServer(async (req, res) => {
             if (req.url === '/') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(PAGE); return; }
-            if (req.url === '/script.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end('export function setUserName(n) { window.stctx.name1 = n; }\nexport function closeCurrentChat() { return window.stctx.closeChat(); }'); return; }
+            if (req.url === '/script.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end('export function setUserName(n) { window.stctx.name1 = n; }\nexport function closeCurrentChat() { return window.stctx.closeChat(); }\nexport function getMaxContextSize() { return window.context; }'); return; }
             if (req.url.startsWith('/ext/')) {
                 const file = path.join(root, req.url.slice(5).split('?')[0]);
                 if (!file.startsWith(root)) { res.writeHead(403); res.end(); return; }

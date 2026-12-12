@@ -8,8 +8,9 @@
  * @param {object|null} [deps.setup]  src/setupHelp.js: where the setup file is, and its command
  * @param {object|null} [deps.accent] src/accent.js: the accent colour and its choices
  * @param {object|null} [deps.dButton]  src/dButton.js: the D button, to switch it on and off and move it across
+ * @param {object|null} [deps.limits]  src/promptLimits.js: how much of the context each kind of added text may take
  */
-export function makeSettings({ replies = null, setup = null, accent = null, dButton = null }) {
+export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, limits = null }) {
     let checking = false;
 
     async function check(draw) {
@@ -20,7 +21,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
     }
 
     return {
-        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}) }),
+        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(limits ? { limits: limits.view() } : {}) }),
 
         /** Called when the Settings screen is opened: what it shows may be stale. */
         entered(draw) {
@@ -28,7 +29,14 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
             if (setup) setup.find().then(draw, () => {});
         },
 
-        click(action, draw) {
+        /** Something typed or picked in a box. Answers whether it was one of this screen's. */
+        change(input, draw) {
+            if (limits && limits.change(input)) { draw(); return true; }
+            return false;
+        },
+
+        click(action, draw, btn = null) {
+            if (limits && limits.click(action, btn)) { draw(); return true; }
             if (accent && action.startsWith('accent-') && accent.choose(action.slice('accent-'.length))) { draw(); return true; }
             if (action === 'd-toggle' && dButton) { dButton.setShown(!dButton.view().on); draw(); return true; }
             if (action === 'd-side' && dButton) { dButton.setSide(dButton.view().side === 'left' ? 'right' : 'left'); draw(); return true; }

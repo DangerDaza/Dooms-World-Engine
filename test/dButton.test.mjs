@@ -32,8 +32,16 @@ test('the D button\'s menu: the way in from SillyTavern, the Workshop and Settin
     }
 });
 
+test('the D button\'s menu: the prompt viewer while a chapter is in play, from SillyTavern\'s screen and from the app', () => {
+    assert.deepEqual(labels({ open: false, chapter: true }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings', 'prompt: Prompt viewer']);
+    assert.deepEqual(labels({ open: true, level: 'chapter', chapter: true }), ['workshop: Workshop', 'settings: Settings', 'prompt: Prompt viewer', 'close: Back to SillyTavern']);
+    assert.deepEqual(labels({ open: true, level: 'settings', chapter: true }), ['workshop: Workshop', 'prompt: Prompt viewer', 'close: Back to SillyTavern']);
+    assert.deepEqual(labels({ open: true, level: 'prompt', chapter: true }), ['workshop: Workshop', 'settings: Settings', 'close: Back to SillyTavern'], 'not offered on the viewer itself');
+    assert.deepEqual(labels({ open: true, level: 'chapter', chapter: false }), ['workshop: Workshop', 'settings: Settings', 'close: Back to SillyTavern'], 'no chapter in play: there is no prompt of ours to show');
+});
+
 test('the D button leads to the Workshop\'s front page and to Settings, and knows which screens are which', () => {
-    assert.deepEqual(LEADS_TO, { workshop: { level: 'characters' }, settings: { level: 'settings' }, adopt: { level: 'adopt-chat' } });
+    assert.deepEqual(LEADS_TO, { workshop: { level: 'characters' }, settings: { level: 'settings' }, adopt: { level: 'adopt-chat' }, prompt: { level: 'prompt' } });
     assert.deepEqual(['settings', 'characters', 'character', 'stats', 'import'].map(placeOf), ['settings', 'workshop', 'workshop', 'workshop', 'workshop']);
     assert.deepEqual(['worlds', 'world', 'campaign', 'story', 'chapter', 'lorebooks', 'lorebook', '', undefined].map(placeOf), ['', '', '', '', '', '', '', '', '']);
 });

@@ -30,6 +30,13 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
         return res;
     };
     const stageIndex = () => ctx().characters.findIndex(c => c && c.avatar === STAGE_AVATAR);
+    let planner = null;    // src/promptPipe.js, once index.js has made it
+
+    /** The only place text is given to SillyTavern for a prompt. */
+    function setPrompts(list) {
+        const c = ctx();
+        for (const p of list) c.setExtensionPrompt(p.key, p.text, POSITION[p.where], p.depth, false, ROLE_SYSTEM);
+    }
 
     /** The stage card's index, making the card the first time. */
     async function ensureStage() {
@@ -96,10 +103,48 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
             return typeof s.closeCurrentChat === 'function' ? !!(await s.closeCurrentChat()) : false;
         },
 
-        /** Writes every registry prompt for the chapter in play (null clears them all). */
+        /**
+         * Writes every registry prompt for the chapter in play (null clears
+         * them all). With a planner (src/promptPipe.js) the text is kept
+         * within the space limits and recorded for the prompt viewer; what
+         * comes back is a promise to wait for before a reply is built.
+         */
         applyPrompts(play) {
+            if (planner) return planner.apply(play);
+            setPrompts(buildPrompts(play, REGISTRY));
+            return Promise.resolve();
+        },
+
+        /** Hands the writing of prompts to a planner: { apply(play) }. */
+        plannedBy(next) { planner = next; },
+
+        /** Writes these prompts as they are: [{ key, text, where, depth }]. */
+        setPrompts,
+
+        /** A text's size in tokens, by SillyTavern's own counter for the connection in use. */
+        async countTokens(text) {
             const c = ctx();
-            for (const p of buildPrompts(play, REGISTRY)) c.setExtensionPrompt(p.key, p.text, POSITION[p.where], p.depth, false, ROLE_SYSTEM);
+            if (typeof c.getTokenCountAsync !== 'function') throw new Error('This SillyTavern has no token counter to ask');
+            return c.getTokenCountAsync(String(text || ''));
+        },
+
+        /**
+         * How many tokens a prompt has room for: the context size less the
+         * reply's length, as SillyTavern itself works it out. 0 when it
+         * can't be told.
+         */
+        promptRoom() {
+            if (!script) scriptFns();    // asked for now, there the next time
+            try {
+                if (script && typeof script.getMaxContextSize === 'function') {
+                    const n = Number(script.getMaxContextSize());
+                    if (Number.isFinite(n) && n > 0) return Math.floor(n);
+                }
+            } catch (err) { log.warn('[Dooms World Engine] SillyTavern could not say how big the context is', err); }
+            const c = ctx();
+            const chat = c.mainApi === 'openai' ? c.chatCompletionSettings : null;
+            const n = chat ? Number(chat.openai_max_context) - (Number(chat.openai_max_tokens) || 0) : Number(c.maxContext);
+            return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
         },
 
         // ─── Replies (src/replies.js) ───────────────────────────────────────
@@ -133,7 +178,10 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
         /** Asks for a reply, as the Send button does. */
         generate: (type, options) => ctx().generate(type, options),
 
-        /** Reply events by plain name: started, afterData (its request is about to leave), ended, stopped. */
+        /**
+         * Reply events by plain name: started, afterData (its request is about to leave), ended, stopped.
+         * fn gets what SillyTavern passes: (type, options, dryRun) when started, (request, dryRun) for afterData.
+         */
         onGeneration(name, fn) {
             const c = ctx();
             const type = c.eventTypes[GENERATION_EVENTS[name]];
@@ -160,6 +208,20 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
         onLoreEntriesLoaded(fn) {
             const c = ctx();
             const type = (c.eventTypes || {}).WORLDINFO_ENTRIES_LOADED;
+            if (!type) return false;
+            c.eventSource.on(type, fn);
+            return true;
+        },
+
+        /**
+         * Calls fn each time a pass of SillyTavern's lorebook scan is done,
+         * with what it has picked so far (a Map it lets a listener take
+         * entries out of); SillyTavern waits for it. Answers false when
+         * this SillyTavern has no such moment.
+         */
+        onLoreScanDone(fn) {
+            const c = ctx();
+            const type = (c.eventTypes || {}).WORLDINFO_SCAN_DONE;
             if (!type) return false;
             c.eventSource.on(type, fn);
             return true;

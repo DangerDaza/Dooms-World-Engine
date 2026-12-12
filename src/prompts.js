@@ -1,33 +1,65 @@
 /**
  * The one prompt registry. Every piece of text Dooms World Engine adds to
  * a prompt is an entry here, with a key, a label and where it goes, so
- * one place writes them all, one place clears them all, and an inspector
- * can list them. Pure: entries build text from the chapter in play
+ * one place writes them all, one place clears them all, and the prompt
+ * viewer can list them. Pure: entries build text from the chapter in play
  * ({ world, campaign, story, chapter, players, marking, present }; see
  * src/play.js).
  *
  * `where`: 'prompt' (with the character card, before the chat) or 'chat'
  * (inside the chat history at `depth` messages from the end).
+ *
+ * `section`: which kind of text the entry is (src/promptSections.js). It
+ * decides the share of the context the text may take and where the prompt
+ * viewer lists it.
+ *
+ * `build(play)` returns the entry's text: a string, or a list of pieces
+ * when the entry holds more than one kind of text or can lose part of
+ * itself and still make sense (a block per character, say). The shape of
+ * a piece, and how pieces are kept within a section's share, is at the
+ * top of src/promptPlan.js. List what matters most first: what is left
+ * out when a section is over its share is taken from the end.
  */
 
 import { EXPRESSION_LABELS } from './library.js';
 import { SAY_TAG, SAY_NAME, SAY_MOOD } from './speech.js';
 import { colorOf } from './cast.js';
+import { gather, makePlan } from './promptPlan.js';
 
 const lines = (...parts) => parts.filter(p => p && String(p).trim()).join('\n');
 
-function section(label, rec, nameKey = 'name') {
-    if (!rec) return '';
-    const name = rec[nameKey] || '';
-    return lines(`${label}: ${name}`.trim(), rec.about || '');
+/** A level of the setting as two pieces: its name, which is always worth its few words, and its description, which can go when room is short. */
+function level(label, rec, rank) {
+    if (!rec) return [];
+    return [
+        { group: 'place', label, text: `${label}: ${rec.name || ''}`.trim() },
+        { group: 'place', rank, label: `${label}: description`, text: rec.about || '' },
+    ];
 }
 
-function playersBlock(players) {
-    if (!players.length) return '';
-    return lines('Player characters, played by the user:', ...players.map(p => {
-        const head = p.pronouns ? `${p.name} (${p.pronouns})` : p.name;
-        return `- ${head}${p.description ? `: ${p.description.replace(/\n+/g, ' ')}` : ''}`;
-    }));
+const NARRATOR = 'You are the narrator of an ongoing roleplay. Describe the world and voice every character in it except the player characters, who are played by the user. Never write the player characters\' actions, words or thoughts.';
+
+/**
+ * The narrator's task, then the setting and the player characters. The
+ * task is a rule and always sent. Of the rest, the names of the world,
+ * campaign, story and chapter and the player characters matter most, and
+ * the descriptions go by how near they are: when the setting is over its
+ * share the world's description goes first, then the campaign's, then the
+ * story's.
+ */
+function narratorPieces({ world, campaign, story, chapter, players }) {
+    return [
+        { section: 'rules', label: 'The narrator\'s task', text: NARRATOR },
+        ...level('World', world, 3),
+        ...level('Campaign', campaign, 2),
+        ...level('Story', story, 1),
+        { group: 'place', label: 'Chapter', text: chapter && chapter.title ? `Chapter: ${chapter.title}` : '' },
+        { group: 'players', head: true, text: 'Player characters, played by the user:' },
+        ...players.map(p => {
+            const head = p.pronouns ? `${p.name} (${p.pronouns})` : p.name;
+            return { group: 'players', label: p.name, text: `- ${head}${p.description ? `: ${p.description.replace(/\n+/g, ' ')}` : ''}` };
+        }),
+    ];
 }
 
 /**
@@ -61,27 +93,27 @@ export const REGISTRY = Object.freeze([
         label: 'Narrator and setting',
         where: 'prompt',
         depth: 0,
-        build: ({ world, campaign, story, chapter, players }) => lines(
-            'You are the narrator of an ongoing roleplay. Describe the world and voice every character in it except the player characters, who are played by the user. Never write the player characters\' actions, words or thoughts.',
-            '',
-            section('World', world),
-            section('Campaign', campaign),
-            section('Story', story),
-            chapter && chapter.title ? `Chapter: ${chapter.title}` : '',
-            '',
-            playersBlock(players),
-        ).replace(/\n{3,}/g, '\n\n').trim(),
+        section: 'setting',
+        build: narratorPieces,
     },
     {
         key: 'dwe-speech',
         label: 'Who is speaking',
         where: 'prompt',
         depth: 0,
+        section: 'rules',
         build: (play) => speechRules(play),
     },
 ]);
 
-/** Every entry's text for the chapter in play; '' for each when no chapter is (so it's cleared). */
+/** Every entry cleared: what is written when no chapter is in play. */
+export const clearedPrompts = (registry = REGISTRY) => registry.map(e => ({ key: e.key, label: e.label, where: e.where, depth: e.depth, text: '' }));
+
+/**
+ * Every entry's whole text for the chapter in play, with nothing left out;
+ * '' for each when no chapter is (so it's cleared). What is really written
+ * goes through src/promptPipe.js, which keeps each section to its share.
+ */
 export function buildPrompts(play, registry = REGISTRY) {
-    return registry.map(e => ({ key: e.key, label: e.label, where: e.where, depth: e.depth, text: play ? e.build(play) : '' }));
+    return play ? makePlan(gather(play, registry), { sizeOf: () => 0 }).prompts : clearedPrompts(registry);
 }

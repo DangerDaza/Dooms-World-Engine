@@ -4,6 +4,7 @@
 @import url("campaigns.css");       /* a world's campaign cards */
 @import url("worlds.css");     /* the Worlds screen's row of spheres */
 @import url("lore.css");            /* the Lorebooks tab */
+@import url("prompt-view.css");     /* the prompt viewer, and the space limits in Settings */
 
 /* Dooms World Engine. Every class starts with dwe-. No colour is named in
    this file: each one is a --dwe-… variable from theme.css. The size of the
