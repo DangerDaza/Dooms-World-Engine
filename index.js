@@ -36,6 +36,8 @@ import { makePromptPipe } from './src/promptPipe.js';
 import { makeLoreSpace } from './src/loreSpace.js';
 import { makePromptLimits } from './src/promptLimits.js';
 import { makeItemStore } from './src/itemStore.js';
+import { normalizeItemPrefs } from './src/items.js';
+import { normalizeRules } from './src/dice.js';
 import { makeItems } from './src/itemsPlay.js';
 import { makeItemsPanel } from './src/itemsPanel.js';
 import { makeQuestActions } from './src/questActions.js';
@@ -189,14 +191,20 @@ function makeBackButton(onClick) {
     };
 }
 
-/** Reading Doom's Enhancement Suite's characters out of this SillyTavern, for the one-time import. Never writes to it. */
+/** Reading what Doom's Enhancement Suite keeps in this SillyTavern, for "Copy from DES" (src/desCopyRun.js). Never writes to it. */
 function makeDesSource(st) {
+    const settings = () => { const des = findDes(ctx().extensionSettings, SETTINGS_KEY); return des ? des.settings : null; };
     return {
+        /** DES's saved settings as they are, or null when DES was never used here. */
+        settings,
+        /** DES's Workshop characters (src/desImport.js). */
         read() {
-            const c = ctx();
-            const des = findDes(c.extensionSettings, SETTINGS_KEY);
-            return des ? readDes(des.settings, c.chatMetadata) : null;
+            const des = settings();
+            return des ? readDes(des, ctx().chatMetadata) : null;
         },
+        /** The card a DES story or scene is on, and a chat on it. Only read. */
+        card: (avatar) => st.cardOf(avatar),
+        readChat: (which) => st.readCardChat(which),
         async loadPicture(address) {
             const res = await fetch(address);
             if (!res.ok) throw new Error(`${address.slice(0, 80)} answered ${res.status}`);
@@ -208,6 +216,35 @@ function makeDesSource(st) {
             if (!navigator.wakeLock) return null;
             const lock = await navigator.wakeLock.request('screen');
             return () => lock.release();
+        },
+    };
+}
+
+/**
+ * What "Copy from DES" keeps and sets among the settings: when it last
+ * saved what has no home yet and when it copied settings (`desCopy`), and
+ * setting the parts DES has a counterpart for. A part is laid over what
+ * is here, so a choice DES has no word for stays as it is.
+ */
+function desCopyPrefs({ play, look }) {
+    const mark = settingsPart('desCopy');
+    const itemPrefs = settingsPart('items');
+    const dicePrefs = settingsPart('dice');
+    return {
+        get: () => mark.get() || {},
+        set: (value) => mark.set(value),
+        slots: () => { const p = normalizeItemPrefs(itemPrefs.get()); return { packSlots: p.packSlots, stashSlots: p.stashSlots }; },
+        async apply(values) {
+            const done = [];
+            if (values.items) { itemPrefs.set(normalizeItemPrefs({ ...normalizeItemPrefs(itemPrefs.get()), ...values.items })); done.push('items'); }
+            if (values.dice) {
+                const was = normalizeRules(dicePrefs.get());
+                dicePrefs.set(normalizeRules({ ...was, ...values.dice, dc: { ...was.dc, ...(values.dice.dc || {}) } }));
+                done.push('dice');
+            }
+            if (values.look) { look.set(values.look); done.push('look'); }
+            if (done.length && play.current()) { try { await play.refresh(); } catch (err) { console.warn('[Dooms World Engine] the open chapter was not told of the copied settings', err); } }
+            return done;
         },
     };
 }
@@ -271,7 +308,8 @@ jQuery(() => {
     }
     play.addPart(async (current) => ({ memory: await memory.inScene(current) }));    // what the people in the scene remember, for the prompts (src/memoryPrompt.js)
 
-    const items = makeItems({ store: makeItemStore(disk), play, st, prefs: settingsPart('items'), say });    // what the player characters carry (src/itemsPlay.js)
+    const itemStore = makeItemStore(disk);    // one store, shared with "Copy from DES", so what a copy adds is what play sees
+    const items = makeItems({ store: itemStore, play, st, prefs: settingsPart('items'), say });    // what the player characters carry (src/itemsPlay.js)
     items.start();
     // Quests show on a story's screen and in a panel of the chapter view; the app's screens are reached through `app` once it is made.
     const quests = makeQuestActions({ world: () => app.state().world, setWorld: (next) => app.setWorld(next), route: () => app.state().route, draw: () => app.redraw() }, { store, play, chat: st.chat });
@@ -322,6 +360,7 @@ jQuery(() => {
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
         settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories,
         worldFiles: { disk, st, page: fileSaver() }, ownScreen,
+        desCopy: { items: itemStore, disk, st, prefs: desCopyPrefs({ play, look: lookHome() }) },
     });
     // After the app's own listener: the chat SillyTavern has just opened comes up in Cast Chat, and is remembered as the last one used.
     play.onChange((current, ref) => {

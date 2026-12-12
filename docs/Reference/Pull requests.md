@@ -30,7 +30,7 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | 14 | 12 Dec 2026 | The D button leads to Worlds from any screen, and every button was checked to land where it says. | [[Getting around]], [[D button]] |
 | 15 | 12 Dec 2026 | A Personality tab on every character, told to the narrator while they are in the scene. One list of who is in the scene. | [[Personality tab]], [[Who is in the scene]] |
 | 16 | 12 Dec 2026 | Groundwork for the parts that play inside a chapter (items, quests, dice, Cast View). No change for a player yet. | [[Parts inside a chapter]] |
-| 17 | 12 Dec 2026 | A character can have a version for each campaign, as in DES: its own picture, mood pictures, description, appearance, personality, quotes and voice. Having one is what puts a character in a campaign and its world. The import from DES brings DES's versions over. | [[Campaign versions]], [[Character library]], [[Import from DES]] |
+| 17 | 12 Dec 2026 | A character can have a version for each campaign, as in DES: its own picture, mood pictures, description, appearance, personality, quotes and voice. Having one is what puts a character in a campaign and its world. The import from DES brings DES's versions over. | [[Campaign versions]], [[Character library]], [[Copy from DES]] |
 | 18 | 12 Dec 2026 | This vault: a page for every part of DWE, and the check in the tests that keeps it current. | [[Keeping this vault current]], [[How to use this vault]] |
 | 19 | 12 Dec 2026 | The Workshop's characters as picture tiles, with a find box and a choice of with or without a picture. | [[Workshop]] |
 | 20 | 12 Dec 2026 | How chats open: a Settings choice for chats to come up straight in Cast Chat (chapters, or every chat). An ordinary SillyTavern chat shown in Cast Chat as it is, and a D button line for it. The choice itself was replaced by PR 35. | [[How chats open]], [[Ordinary chats in Cast Chat]], [[D button]], [[Settings]] |
@@ -48,6 +48,7 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | 33 | 12 Dec 2026 | What a player brings: the list of what DWE expects from someone setting it up in their own SillyTavern, everything DWE does by itself, and what sits in between today. | [[What you bring and what DWE does]] |
 | 34 | 12 Dec 2026 | Two of Dazia's answers written into the vault: lorebooks are the player's to bring, and mood pictures are one set per version. | [[What you bring and what DWE does]], [[Campaign versions]], [[Decision log]] |
 | 35 | 12 Dec 2026 | Every chat opens in Cast Chat, and SillyTavern's own chat area stays hidden behind it. Cast Chat stands under SillyTavern's top bar, so the model connection, presets and extensions stay in reach. The last line of the D button's menu, and a button in Settings, show SillyTavern's own screen for when something breaks. The last chat you used opens by itself when the page loads. The "How chats open" setting from PR 20 is gone. | [[How chats open]], [[Full-screen shell]], [[D button]], [[Ordinary chats in Cast Chat]] |
+| 36 | 12 Dec 2026 | Copy from DES: one screen that copies what DES holds into DWE and shows what would come first. Characters with their versions and pictures, campaigns, stories and scenes as stories and chapters with their chats, the lorebooks DES used, items, quests, the canon ledger and the settings that match. DES is only read, nothing here is written over, and a second run brings nothing twice. The older Import from DES is part of it. | [[Copy from DES]], [[Worlds screen]], [[Workshop]], [[Left behind from DES]] |
 
 The numbers are in the order the pull requests were opened, which is not always the order they merged: 15 merged a few minutes after 16, 21 after 22, 26 after 30, 17 after 26, and 27 after 17, which it is built on.
 
@@ -59,7 +60,7 @@ Three pieces went straight to main on the first evening, on Dazia's word ("push 
 | --- | --- |
 | Step 2a. The character library. | [[Character library]] |
 | Step 2b. Starting and entering chapters: the stage card, who plays, the prompt registry. | [[Starting a chapter]], [[Stage card]], [[Playing a chapter]], [[Prompt registry]] |
-| The Workshop (identity, mood pictures, voice, stats) and the import from DES. | [[Workshop]], [[Stats]], [[Voices]], [[Import from DES]] |
+| The Workshop (identity, mood pictures, voice, stats) and the import from DES. | [[Workshop]], [[Stats]], [[Voices]], [[Copy from DES]] |
 
 ## The steps
 

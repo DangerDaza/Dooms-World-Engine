@@ -61,7 +61,7 @@ test('the list: a tile for each character, their picture with their name under i
     assert.match(html, /<div class="dwe-roster-none" data-choosing="false" hidden>/);
 });
 
-test('the list: an empty library says so, and the bar leads to a new character, the stat list and the import', () => {
+test('the list: an empty library says so, and the bar leads to a new character, the stat list and the copy from DES', () => {
     const html = list(L.emptyLibrary());
     assert.match(group(html, 'player'), /None yet\. Player characters are the ones you play; a chapter needs at least one\./);
     assert.match(group(html, 'npc'), /<p class="dwe-empty">None yet\.<\/p>/);
@@ -69,7 +69,7 @@ test('the list: an empty library says so, and the bar leads to a new character, 
     assert.match(html, /data-action="add-open" data-kind="player">\+ New player character</);
     assert.match(html, /data-action="add-open" data-kind="npc">\+ New NPC</);
     assert.match(html, /class="dwe-btn dwe-roster-quiet"[^>]*>Stat list</);
-    assert.match(html, /class="dwe-btn dwe-roster-quiet"[^>]*>Import from DES</);
+    assert.match(html, /class="dwe-btn dwe-roster-quiet" data-action="go" data-route="\{&quot;level&quot;:&quot;des-copy&quot;\}"[^>]*>Copy from DES</);
     assert.match(html, /data-roster-input="find" maxlength="80" value="" placeholder="Find a character"/);
     assert.equal(/data-roster-input="find"[^>]*autofocus/.test(html), false, 'opening the list never calls up a phone\'s keyboard');
 

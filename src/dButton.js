@@ -62,7 +62,7 @@ export const LEADS_TO = Object.freeze({
 /** The screens that are Cast Chat: a chapter's, and an ordinary chat's. */
 const CAST_LEVELS = ['chapter', LEADS_TO.cast.level];
 
-const WORKSHOP_LEVELS = ['characters', 'character', 'stats', 'import'];
+const WORKSHOP_LEVELS = ['characters', 'character', 'stats'];
 
 /** Which of the menu's places a screen belongs to: 'workshop', 'settings', or '' for the rest of the app. */
 export function placeOf(level) {

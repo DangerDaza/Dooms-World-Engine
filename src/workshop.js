@@ -1,6 +1,6 @@
 /**
  * What the buttons on the Characters screens do: the sheet, mood
- * pictures, voice, stats, the stat list, and the import from DES.
+ * pictures, voice, stats and the stat list.
  *
  * The app (src/app.js) owns the screen and hands this a small `host` to
  * read and change the library and redraw. Returns handlers that answer
@@ -14,14 +14,12 @@ import {
 import { customVoicesOf, voiceFromKey } from './voices.js';
 import { MAX_QUOTES } from './personality.js';
 import { attributesFromRows, clampScore, CLASSIC_SIX } from './stats.js';
-import { planImport, suggestLinks } from './desImport.js';
-import { runDesImport } from './desImportRun.js';
 import { characterIn, updateIn, stagedOn, unusedFiles } from './versions.js';
 import { narrowRoster, fillRosterPart } from './characterListPage.js';
 import { SHOWS, isWhere, whereChoice } from './characterListScreens.js';
 
 const COLOR = /^#[0-9a-f]{6}$/i;
-const SCREENS = ['characters', 'character', 'stats', 'import'];    // the Characters screens; the first is the list
+const SCREENS = ['characters', 'character', 'stats'];    // the Characters screens; the first is the list
 const inside = (route) => !!route && SCREENS.includes(route.level);
 
 /**
@@ -29,11 +27,9 @@ const inside = (route) => !!route && SCREENS.includes(route.level);
  * @param {object} deps
  * @param {object} deps.characters   the library store
  * @param {(file: Blob) => Promise<{type: string, base64: string}>} deps.readPicture
- * @param {object} [deps.des]        { read(): found|null, loadPicture(address), listSprites(name), keepAwake(): Promise<() => void> }
- * @param {object} [deps.campaigns]  every campaign a version can be for (src/versionActions.js): { known(): places, read(): Promise<places> }
+ * @param {object} [deps.campaigns]  every campaign a version can be for (src/versionActions.js): { known(): places }
  */
-export function makeWorkshop(host, { characters, readPicture, des = null, campaigns = null, gone = () => {}, now = () => Date.now(), log = console }) {
-    let imp = null;    // the import screen's state (see renderImport)
+export function makeWorkshop(host, { characters, readPicture, campaigns = null, gone = () => {}, now = () => Date.now(), log = console }) {
     const FRESH = Object.freeze({ find: '', where: '', show: 'all', scroll: 0 });
     let roster = { ...FRESH };    // the list: what its find box holds, which world or campaign and which characters it shows, and how far down it was when a character was opened from it
 
@@ -222,77 +218,12 @@ export function makeWorkshop(host, { characters, readPicture, des = null, campai
         return data.getAll('id').map(String).map((id, i) => ({ id, name: names[i] || '', abbr: abbrs[i] || '', skills: skills[i] || '', remove: removed.has(id) }));
     }
 
-    // ─── Import from DES ───────────────────────────────────────────────────
-
-    const countsOf = (plan) => ({ total: plan.total, fresh: plan.fresh.length, pending: plan.pending.length, colours: plan.colours.length, already: plan.already, players: plan.players, npcs: plan.npcs, versions: plan.versions.length, campaigns: plan.campaigns });
-
-    /** What an import would do, with each DES campaign's versions going where `links` says (to start with, where they most likely belong). */
-    function planOf(found, places, links = null) {
-        const library = host.library();
-        return countsOf(planImport(library, found, { links: links || suggestLinks(library, found, places), places }));
-    }
-
-    /** Looks at what DES holds and shows what an import would do. Changes nothing. */
-    function lookAtDes() {
-        if (imp && imp.status === 'running') return;
-        let found = null;
-        try { found = des ? des.read() : null; } catch (err) { log.error('[Dooms World Engine] reading DES failed', err); }
-        const places = campaigns ? campaigns.known() : [];
-        imp = found && found.characters.length && host.library() ? { status: 'ready', plan: planOf(found, places), places } : { status: 'none' };
-    }
-
-    /** Which campaign the form says each DES campaign's versions go to: { DES campaign id: campaign id or '' }. A campaign with no choice on the form (all its versions are here) is left out. */
-    function linksOf(form) {
-        const links = {};
-        if (!form) return links;
-        for (const [key, value] of new FormData(form).entries()) if (key.startsWith('link:')) links[key.slice(5)] = String(value || '');
-        return links;
-    }
-
-    async function runImport(form = null) {
-        if (!des || (imp && imp.status === 'running')) return;
-        const found = des.read();
-        if (!found) { imp = { status: 'none' }; host.draw(); return; }
-        const chosen = linksOf(form);
-        let places = [];
-        try { places = campaigns ? await campaigns.read() : []; } catch (err) { log.warn('[Dooms World Engine] the campaigns were not read', err); }
-        if (imp && imp.status === 'running') return;
-        const links = { ...suggestLinks(host.library(), found, places), ...chosen };
-        const plan = planOf(found, places, links);
-        imp = { status: 'running', plan, places, progress: { done: 0, total: plan.fresh + plan.pending, name: '' } };
-        host.draw();
-        let awake = null;
-        try { awake = des.keepAwake ? await des.keepAwake() : null; } catch { awake = null; }
-        try {
-            const result = await runDesImport({
-                found,
-                characters,
-                loadPicture: des.loadPicture,
-                listSprites: des.listSprites,
-                onProgress: (progress) => { imp = { ...imp, progress }; host.draw(); },
-                links,
-                places,
-                now,
-                log,
-            });
-            host.setLibrary(result.library);
-            imp = { status: 'done', plan, result: { added: result.added, versions: result.versions, colours: result.colours, pictures: result.pictures, expressions: result.expressions, missed: result.missed } };
-        } catch (err) {
-            log.error('[Dooms World Engine] the import from DES stopped', err);
-            try { host.setLibrary(await characters.load()); } catch { /* the library on screen stays */ }
-            imp = { status: 'failed', plan: planOf(found, places, links), places };
-        } finally {
-            if (awake) { try { awake(); } catch { /* nothing to release */ } }
-            host.draw();
-        }
-    }
-
     // ─── The list ──────────────────────────────────────────────────────────
 
     /**
      * Called before the app goes from one screen to another. The list keeps
      * what was typed in its find box, and its place, while a character (or
-     * the stat list, or the import) is looked at; going anywhere else, or
+     * the stat list) is looked at; going anywhere else, or
      * coming in from anywhere else, starts it afresh.
      */
     function leaving(from, to) {
@@ -351,14 +282,13 @@ export function makeWorkshop(host, { characters, readPicture, des = null, campai
 
     return {
         add,
-        importState: () => imp,
         roster: () => roster,
         leaving,
         arrived,
         input,
         placed,
         /** Called when a Characters screen is opened. */
-        entered(route) { if (route.level === 'import') lookAtDes(); },
+        entered() {},
 
         click(action, btn) {
             const id = btn.dataset.id || '';
@@ -369,7 +299,6 @@ export function makeWorkshop(host, { characters, readPicture, des = null, campai
                 case 'quote-add': changeQuoteBoxes(id, btn, (quotes) => (quotes.length < MAX_QUOTES ? { quotes: [...quotes, ''], focus: quotes.length } : { quotes, focus: null })); return true;
                 case 'quote-remove': changeQuoteBoxes(id, btn, (quotes) => ({ quotes: quotes.filter((_, i) => i !== Number(btn.dataset.index)), focus: null })); return true;
                 case 'statdefs-classic': saveStatList(CLASSIC_SIX.map(a => ({ id: '', ...a }))); return true;
-                case 'import-run': runImport(); return true;
                 case 'roster-clear': roster = { ...FRESH }; host.draw(); return true;
                 default: return false;
             }
@@ -383,7 +312,6 @@ export function makeWorkshop(host, { characters, readPicture, des = null, campai
                 case 'voice-save': saveVoice(id, form); return true;
                 case 'stats-save': saveStats(id, form); return true;
                 case 'statdefs-save': saveStatList(statRowsOf(form)); return true;
-                case 'import-run': runImport(form); return true;
                 case 'expr-custom': {
                     const data = new FormData(form);
                     const file = data.get('picture');

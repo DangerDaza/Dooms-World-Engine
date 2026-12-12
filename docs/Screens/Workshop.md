@@ -6,7 +6,7 @@ since: step 2a
 aliases:
   - Characters tab
   - Character Workshop
-changed: PR 31
+changed: PR 36
 updated: 2026-12-12
 ---
 # Workshop
@@ -25,7 +25,7 @@ The **Characters** tab: every character, player or NPC, in one library that ever
 - With a campaign chosen, each tile shows the character as that campaign has them, and pressing it opens them on that version. With a world chosen, or everywhere, a tile shows Base.
 - A campaign nobody is in yet says so, and says how someone gets there: open them and press **Version for a campaign**.
 - **Who is shown:** everyone, only those with a picture, or only those with no picture yet.
-- **New player character**, **New NPC**, **Stat list** and **Import from DES** sit at the top.
+- **New player character**, **New NPC**, **Stat list** and **Copy from DES** sit at the top. The last one opens the one screen that copies everything from DES, worlds included; see [[Copy from DES]].
 - Open a character and come back, and the screen is where you left it, with what you typed and chose still there. Coming from another tab starts it fresh.
 
 On a phone the tiles are three across:
@@ -113,7 +113,7 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 - **With a campaign chosen, a tile shows that campaign's picture and opens that version.** With a world chosen it shows Base, since a world can hold several versions of one character. Claude's choice.
 - **"No campaign yet" means no version at all.** Claude's choice.
 - **Player characters first, then NPCs,** each by name. Kept from the old list.
-- **The buttons at the top,** with Stat list and Import from DES as quiet words beside them.
+- **The buttons at the top,** with Stat list and Copy from DES as quiet words beside them.
 - **The screen is wider here** than on other screens, to fit more tiles across on a desk.
 
 - Whether the tab itself should be renamed from "Characters" to "Workshop". Asked, not answered.
@@ -140,6 +140,6 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 - [[Personality tab]]
 - [[Campaign versions]]
 - [[Memory tab]]
-- [[Import from DES]]
+- [[Copy from DES]]
 - [[Character library]]
 - [[Cast Chat]]

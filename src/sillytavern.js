@@ -196,6 +196,29 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
             return Array.isArray(lines) && lines.length > 0;
         },
 
+        /** One of SillyTavern's own cards by its picture's file name: { name, description }, or null when there is no such card. */
+        cardOf(avatar) {
+            const card = (ctx().characters || []).find(c => c && c.avatar === avatar);
+            if (!card) return null;
+            return { name: String(card.name || ''), description: String(card.description || (card.data && card.data.description) || '') };
+        },
+
+        /**
+         * A chat on any card, whole: { header, messages }, or null when the card or the chat is not there. Only
+         * read, for copying a chat DES kept (src/desCopyRun.js). The card is looked for first and SillyTavern is
+         * not asked about one it does not have: asked for a chat of a card with no chat folder, it makes the folder.
+         */
+        async readCardChat({ card, file }) {
+            const found = (ctx().characters || []).find(c => c && c.avatar === card);
+            const name = String(file || '').replace(/\.jsonl$/i, '');
+            if (!found || !name) return null;
+            const lines = await (await post('/api/chats/get', { ch_name: found.name, file_name: name, avatar_url: card })).json();
+            if (!Array.isArray(lines) || !lines.length) return null;
+            const isMessage = (m) => m && typeof m === 'object' && typeof m.mes === 'string';
+            const first = lines[0];
+            return { header: first && typeof first === 'object' && !isMessage(first) ? first : null, messages: lines.filter(isMessage) };
+        },
+
         /** Closes the open chat, leaving SillyTavern with no chat open. Answers whether it did. */
         async closeChat() {
             const s = await scriptFns();

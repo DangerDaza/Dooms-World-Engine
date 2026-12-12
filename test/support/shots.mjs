@@ -28,6 +28,7 @@ import path from 'node:path';
 import { serveStandIn, ROOT } from './standIn.mjs';
 import { findChromium, startSillyTavern, openSillyTavern } from './realSt.mjs';
 import { makeMockModel } from './mockModel.mjs';
+import { desSettings, CARDS as DES_CARDS, ST_BOOKS as DES_BOOKS } from './desHome.mjs';
 import { CHECK, SAVE, normalizeRules, rollCall, writeRoll } from '../../src/dice.js';
 import { normalizeLibrary } from '../../src/library.js';
 import { makeCast } from '../../src/cast.js';
@@ -40,6 +41,7 @@ const ONLY = arg('only');
 const REAL = process.argv.includes('--st');
 const ACCENT = arg('accent');
 const CROWD = Math.max(0, Math.min(5000, Number(arg('crowd', '0')) || 0));
+const DES_KEY = 'third-party/Dooms-Enhancement-Suite';    // where a made-up DES's settings go, as the real one's would
 const SET = args('set').map(s => s.split('=')).filter(p => p.length === 2 && p[0].startsWith('--dwe-'));
 
 const ids = {
@@ -393,8 +395,11 @@ const SCREENS = [
     ['character-version-new', async (p) => { await p.click(`${R}[data-action="version-add-open"]`); await p.waitForSelector(`${R}form.dwe-vstrip-form`); }],
     ['character-stats', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Jack')); await p.click(tab('Stats')); await p.waitForSelector(`${R}.dwe-stats`); }],
     ['character-voice', async (p) => { await p.click(tab('Voice')); await p.waitForSelector(`${R}form[data-action="voice-save"]`); await p.click(`${R}form[data-action="voice-save"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-saved`); }],
-    ['import-des', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(`${R}.dwe-btn:has-text("Import from DES")`); await p.waitForSelector(`${R}.dwe-plain`); }],
-    ['lorebooks', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(tab('Lorebooks')); await p.waitForSelector(row('Crews and fixers')); await p.waitForSelector(`${R}.dwe-lore-tag-world`); }],
+    ['des-copy', async (p) => {    // what a copy from DES would bring, before anything is written (the made-up DES is desHome.mjs's)
+        await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(`${R}.dwe-btn:has-text("Copy from DES")`);
+        await p.waitForSelector(`${R}form[data-action="des-copy-run"], ${R}[data-action="des-copy-again"]`);
+    }, { full: true }],
+    ['lorebooks', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Worlds")`); await p.click(tab('Lorebooks')); await p.waitForSelector(row('Crews and fixers')); await p.waitForSelector(`${R}.dwe-lore-tag-world`); }],
     ['lore-select', async (p) => {    // three books ticked: one tapped, then Shift held for the run down to another
         await p.click(`${R}[data-action="lore-select"]`); await p.click(row('Crews and fixers')); await p.click(row('Night City'), { modifiers: ['Shift'] });
         await p.waitForSelector(`${R}.dwe-lore-pickcount:has-text("3 lorebooks selected")`);
@@ -513,13 +518,16 @@ async function standIn() {
             await page.waitForSelector('#dwe-menu-open');
             if (phone) await page.evaluate(() => document.body.classList.add('phone'));
             const { files, chats, index } = library();
-            await page.evaluate(({ files, chats, index, accent }) => {
+            await page.evaluate(({ files, chats, index, accent, des }) => {
                 Object.assign(window.files, files);
                 Object.assign(window.chats, chats);
                 settings.doomsWorldEngine = index;
+                settings[des.key] = des.settings;    // a made-up DES beside it all, for the "Copy from DES" screen: its settings, the cards its stories are on, the lorebooks it names
+                for (const [avatar, card] of Object.entries(des.cards)) stctx.characters.push({ avatar, name: card.name, description: card.description });
+                window.worldInfo = des.books;
                 window.filesFromOutside = true;    // the stand-in portraits are served by servePictures, for a world's export as well as for the screens
                 if (accent) document.documentElement.dataset.dweAccent = accent;    // a real start reads the saved choice; here the settings arrive after it
-            }, { files, chats, index, accent: ACCENT });
+            }, { files, chats, index, accent: ACCENT, des: { key: DES_KEY, settings: desSettings(), cards: DES_CARDS, books: DES_BOOKS } });
             await page.click('#dwe-menu-open');
         },
         answerSlowly: (page, text) => page.evaluate((reply) => { replies.push(reply); pace.ms = 60; pace.chars = 3; }, text),
@@ -541,7 +549,7 @@ async function standIn() {
 async function realSillyTavern() {
     const model = await makeMockModel({ delayMs: 10, chunk: 6 });
     const { files, chats, index } = library();
-    const st = await startSillyTavern({ modelUrl: model.url, settings: (s) => { s.extension_settings = { ...s.extension_settings, doomsWorldEngine: index }; } });
+    const st = await startSillyTavern({ modelUrl: model.url, settings: (s) => { s.extension_settings = { ...s.extension_settings, doomsWorldEngine: index, [DES_KEY]: desSettings() }; } });
     const folder = path.join(st.dataRoot, 'default-user', 'user', 'files');
     await mkdir(folder, { recursive: true });
     for (const [name, text] of Object.entries(files)) await writeFile(path.join(folder, name), text);

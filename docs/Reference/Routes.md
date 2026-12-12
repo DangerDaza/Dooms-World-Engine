@@ -34,7 +34,6 @@ This page lists every route. For how they are used, see [[How screens are built]
 | --- | --- | --- | --- |
 | `character` | the character, which tab (`sheet`, `personality`, `expressions`, `voice`, `stats`, `lorebooks` or `memory`), and which version: a campaign, or none for Base | One character, as that version has them. | [[Workshop]], [[Personality tab]], [[Campaign versions]], [[Memory tab]] |
 | `stats` | | The stat list every character shares. | [[Stats]] |
-| `import` | | Import from DES. | [[Import from DES]] |
 
 ## Inside Lorebooks
 
@@ -51,6 +50,12 @@ The three Lorebooks routes are one screen. The route says how deep you are, and 
 | Route | Screen | Page |
 | --- | --- | --- |
 | `chat` | The ordinary chat SillyTavern has open, in Cast Chat, as it is. It names nothing: it is always the chat that is open now. With no ordinary chat open, it leads to Worlds. | [[Ordinary chats in Cast Chat]] |
+
+## Copying from DES
+
+| Route | Screen | Page |
+| --- | --- | --- |
+| `des-copy` | Copy from DES: what a copy would bring, then the copy itself. Reached from "Copy from DES" on the Worlds screen and on the Workshop's list. Its way up is Worlds. | [[Copy from DES]] |
 
 ## A world's file
 

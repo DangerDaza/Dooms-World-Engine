@@ -56,15 +56,15 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 | The scene opening generator | Planned. |
 | Reading aloud | Voices are stored. Nothing reads yet. |
 | Example lines on a character | Now quotes on the [[Personality tab]], and sent to the narrator. On main. |
-| The map, places and clocks of a world | No home in DWE yet. |
-| World news, hooks, the canon ledger, continuity | No home in DWE yet. |
+| The map, places and clocks of a world | No home in DWE yet. [[Copy from DES]] saves them untouched in a holding file, to fill from later. |
+| World news and hooks | No home in DWE yet. Saved in the same holding file. |
+| The canon ledger and continuity | The ledger is copied into the story's Canon lorebook, and a story's continuity book is attached to the story. See [[Copy from DES]] and [[Canon memory]]. |
 
 ## What can be brought across today
 
-- **Characters:** [[Import from DES]] brings the Workshop's characters with their pictures, moods, voice and stats. It only reads DES.
-- **Lorebooks:** [[Import from SillyTavern]] brings SillyTavern's lorebooks, which covers the books DES's Lore Library used.
-- **A chat:** [[Make this chat a chapter]] copies the chat that is open into a chapter.
-- **Worlds:** not yet. See [[Coming next]].
+- **Everything DES holds, in one step:** [[Copy from DES]] brings the Workshop's characters with their pictures, moods, voice, stats and campaign versions; campaigns, stories and scenes as campaigns, stories and chapters, with every chat copied; the lorebooks DES used; and what each story carried (items, quests, the canon ledger). It shows what would come before it writes anything.
+- **Lorebooks alone:** [[Import from SillyTavern]] brings any of SillyTavern's lorebooks.
+- **One chat:** [[Make this chat a chapter]] copies the chat that is open into a chapter.
 
 In every case DES and SillyTavern are only read. Nothing is moved and nothing is written back.
 

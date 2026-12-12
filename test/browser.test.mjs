@@ -77,6 +77,8 @@ const PAGE = `<!DOCTYPE html><html><head><link rel="stylesheet" href="/ext/style
     if (u === '/api/characters/create') { const b = JSON.parse(opt.body); stctx.characters.push({ name: b.ch_name, avatar: b.file_name + '.png' }); return new Response(b.file_name + '.png'); }
     if (u === '/api/chats/save') { const b = JSON.parse(opt.body); if (b.avatar_url !== 'dooms-world-engine-stage.png') return new Response('', { status: 400 }); chats[b.file_name] = b.chat; return new Response('{}'); }
     if (u.startsWith('/api/sprites/get')) { const name = new URL(u, location.href).searchParams.get('name'); return new Response(JSON.stringify((window.sprites || {})[name] || [])); }
+    if (u === '/api/settings/get') return new Response(JSON.stringify({ world_names: Object.keys(window.worldInfo || {}) }));    // SillyTavern's own lorebooks, for "Copy from DES"
+    if (u === '/api/worldinfo/get') { const b = JSON.parse(opt.body); return new Response(JSON.stringify((window.worldInfo || {})[b.name] || null)); }
     if (u === '/api/files/delete') { const b = JSON.parse(opt.body); delete files[b.path.replace('user/files/', '')]; return new Response('{}'); }
     return realFetch(url, opt);
   };
@@ -371,7 +373,7 @@ test('chapters: start one with a player and an opening, play it, come back, ente
 });
 
 
-test('workshop: the sheet\'s extras, mood pictures, voice, stats, and the import from DES', { skip: !chromium && 'Playwright not installed' }, async () => {
+test('workshop: the sheet\'s extras, mood pictures, voice, stats, and the characters copied from DES', { skip: !chromium && 'Playwright not installed' }, async () => {
     const server = await serve();
     const browser = await chromium.launch();
     try {
@@ -453,10 +455,10 @@ test('workshop: the sheet\'s extras, mood pictures, voice, stats, and the import
         assert.match(await page.textContent('.dwe-stats'), /\+3/);
         await page.screenshot({ path: path.join(ROOT, 'test', 'out-stats.png'), fullPage: true });
 
-        // import from DES: nothing found, then two characters with pictures
+        // copy from DES: nothing found, then two characters with pictures
         await page.click('.dwe-crumb:has-text("Characters")');
-        await page.click('text=Import from DES');
-        await page.waitForSelector('text=No Doom\'s Enhancement Suite characters were found');
+        await page.click('.dwe-btn:has-text("Copy from DES")');
+        await page.waitForSelector('text=Doom\'s Enhancement Suite was not found in this SillyTavern');
         const dataUrl = `data:image/png;base64,${PNG.toString('base64')}`;
         await page.evaluate((url) => {
             settings['third-party/Dooms-Enhancement-Suite'] = {
@@ -471,14 +473,18 @@ test('workshop: the sheet\'s extras, mood pictures, voice, stats, and the import
             stctx.chatMetadata = { dooms_tracker: { characterColors: { Vex: '#00aaff' } } };
             window.sprites = { Vex: [{ label: 'joy', path: url }, { label: 'anger', path: url }] };
         }, dataUrl);
-        await page.click('.dwe-crumb:has-text("Characters")');
-        await page.click('text=Import from DES');
+        await page.click('[data-action="des-copy-again"]');
         await page.waitForSelector('text=Found 2 characters in DES.');
-        assert.match(await page.textContent('#dwe-root'), /2 are new: 1 player character and 1 NPC/);
+        const preview = await page.textContent('#dwe-root');
+        assert.match(preview, /2 are new: 1 player character and 1 NPC/);
+        assert.match(preview, /1 lorebook DES names can no longer be found in SillyTavern: Vex Book/);
+        assert.match(preview, /Set Dice here the way DES had them/);
         await page.screenshot({ path: path.join(ROOT, 'test', 'out-import.png'), fullPage: true });
-        await page.click('text=Bring over 2 characters');
-        await page.waitForSelector('text=Done. Brought over 2 characters, with 1 portrait and 2 mood pictures.');
-        assert.match(await page.textContent('#dwe-root'), /could not be copied for: Vex/);
+        await page.click('form[data-action="des-copy-run"] button[type=submit]');
+        await page.waitForSelector('text=Done. DES is as it was, and this is here now:');
+        const after = await page.textContent('#dwe-root');
+        assert.match(after, /2 characters, with 1 portrait and 2 mood pictures/);
+        assert.match(after, /could not be copied for: Vex/);
         lib = await library();
         const jack = lib.characters.find(c => c.name === 'Jack');
         const vex = lib.characters.find(c => c.name === 'Vex');
@@ -491,13 +497,14 @@ test('workshop: the sheet\'s extras, mood pictures, voice, stats, and the import
         assert.deepEqual(vex.stats, { scores: { [cool.id]: 14 }, skills: [cool.skills[0].id], saves: [] });
         assert.equal(lib.attributes.length, 7, 'DES\'s stat joins the list');
         assert.equal(JSON.stringify(await page.evaluate(() => settings['third-party/Dooms-Enhancement-Suite'])).includes('dwe'), false, 'DES is left untouched');
+        assert.deepEqual(await page.evaluate(() => stctx.characters.map(c => c.avatar)), ['Seraphina.png'], 'no card is made in SillyTavern for a copy with no chats');
 
         await page.click('text=See the characters');
         await page.waitForSelector('.dwe-item-open:has-text("Vex")');
         await page.click('.dwe-item-open:has-text("Vex")');
         assert.match(await page.textContent('#dwe-root'), /Brought over from DES[\s\S]*Relationship: Rival[\s\S]*Lorebook: Vex Book/);
         await page.click('.dwe-crumb:has-text("Characters")');
-        await page.click('text=Import from DES');
+        await page.click('.dwe-btn:has-text("Copy from DES")');
         await page.waitForSelector('text=Everything from DES is already here.');
         assert.equal((await library()).characters.length, 3);
         assert.deepEqual(errors, []);

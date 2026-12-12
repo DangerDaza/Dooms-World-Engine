@@ -24,7 +24,7 @@ test('the D button\'s menu: the way in from SillyTavern, Worlds, the Workshop an
     // where they already are is not offered; the way back is, when the button brought them here
     assert.deepEqual(labels({ open: true, level: 'settings' }), ['worlds: Worlds', 'workshop: Workshop', 'own: Show SillyTavern\'s own screen']);
     assert.deepEqual(labels({ open: true, level: 'settings', cameFrom: { level: 'chapter', chapterId: 'ch_1' } }), ['worlds: Worlds', 'back: Back to the chapter', 'workshop: Workshop', 'own: Show SillyTavern\'s own screen']);
-    for (const level of ['characters', 'character', 'stats', 'import']) {
+    for (const level of ['characters', 'character', 'stats']) {
         assert.deepEqual(labels({ open: true, level }), ['worlds: Worlds', 'settings: Settings', 'own: Show SillyTavern\'s own screen'], `${level} is a Workshop screen`);
         assert.deepEqual(labels({ open: true, level, cameFrom: { level: 'chapter' } }), ['worlds: Worlds', 'back: Back to the chapter', 'settings: Settings', 'own: Show SillyTavern\'s own screen']);
     }
@@ -43,7 +43,7 @@ test('the D button\'s menu: the prompt viewer while a chapter is in play, from S
 });
 
 test('Worlds, the top of the app, is in the D button\'s menu on every screen but Worlds itself', () => {
-    const LEVELS = ['world', 'campaign', 'story', 'chapter', 'characters', 'character', 'stats', 'import', 'lorebooks', 'lorebook', 'lore-entry', 'lore-import', 'settings', 'adopt-chat', 'prompt'];
+    const LEVELS = ['world', 'campaign', 'story', 'chapter', 'characters', 'character', 'stats', 'des-copy', 'lorebooks', 'lorebook', 'lore-entry', 'lore-import', 'settings', 'adopt-chat', 'prompt'];
     for (const level of LEVELS) {
         for (const open of [true, false]) {
             const items = menuFor({ open, level, chat: true, cameFrom: { level: 'story' } });
@@ -57,8 +57,8 @@ test('Worlds, the top of the app, is in the D button\'s menu on every screen but
 
 test('the D button leads to the Workshop\'s front page and to Settings, and knows which screens are which', () => {
     assert.deepEqual(LEADS_TO, { worlds: { level: 'worlds' }, workshop: { level: 'characters' }, settings: { level: 'settings' }, adopt: { level: 'adopt-chat' }, cast: { level: 'chat' }, prompt: { level: 'prompt' } });
-    assert.deepEqual(['settings', 'characters', 'character', 'stats', 'import'].map(placeOf), ['settings', 'workshop', 'workshop', 'workshop', 'workshop']);
-    assert.deepEqual(['worlds', 'world', 'campaign', 'story', 'chapter', 'lorebooks', 'lorebook', '', undefined].map(placeOf), ['', '', '', '', '', '', '', '', '']);
+    assert.deepEqual(['settings', 'characters', 'character', 'stats'].map(placeOf), ['settings', 'workshop', 'workshop', 'workshop']);
+    assert.deepEqual(['worlds', 'world', 'campaign', 'story', 'chapter', 'lorebooks', 'lorebook', 'des-copy', '', undefined].map(placeOf), ['', '', '', '', '', '', '', '', '', ''], 'the copy from DES brings worlds as well as characters, so it is no Workshop screen');
 });
 
 test('where "back" leads after the D button has taken them somewhere', () => {

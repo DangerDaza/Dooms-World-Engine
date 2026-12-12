@@ -187,9 +187,9 @@ See [[Chapter view]] and [[Finished chapters]].
 | What | Number |
 | --- | --- |
 | A lorebook entry is written after you stop typing for | 0.6 seconds |
-| The import from DES saves its progress every | 5 characters |
+| The copy from DES saves the characters it has brought every | 5 characters |
 
-See [[Lorebooks tab]] and [[Import from DES]].
+See [[Lorebooks tab]] and [[Copy from DES]].
 
 ## A world's file
 

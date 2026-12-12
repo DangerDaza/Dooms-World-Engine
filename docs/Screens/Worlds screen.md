@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 10
-changed: PR 23
+changed: PR 36
 updated: 2026-12-12
 ---
 # Worlds screen
@@ -21,6 +21,7 @@ The first screen: a row of spheres, one for each world.
 - To move along the row: the arrows at the sides, a swipe, the arrow keys, Home and End, or the mouse wheel.
 - The first place in the row is an empty sphere with a plus: **New world**. There is also a **+ New world** button under the panel.
 - **Export** saves the middle world as one file, with its characters and lorebooks. **Import a world**, beside **+ New world**, brings such a file in. See [[Export and import a world]].
+- **Copy from DES**, beside it, opens the screen that copies your worlds, characters and the rest over from Doom's Enhancement Suite. See [[Copy from DES]].
 
 **Making or editing a world** opens a form in the panel: its name, what kind of place it is, its colours, and **Shuffle**, which gives the same kind a new shape. The sphere above changes as you choose.
 

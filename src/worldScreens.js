@@ -79,9 +79,9 @@ export function renderWorldForm(draft) {
 }
 
 const errorLine = (ui) => (ui.error ? `<p class="dwe-error" role="alert">${esc(ui.error)}</p>` : '');
-/** Under the panel: start a new world, or bring one in from a file (src/worldFileScreens.js). */
+/** Under the panel: start a new world, bring one in from a file (src/worldFileScreens.js), or copy everything from DES (src/desCopyScreens.js). */
 const ADD = `<button type="button" class="dwe-add" data-action="add-open">+ New world</button>
-    <div class="dwe-actions dwe-worlds-tools dwe-worlds-import"><button type="button" class="dwe-btn" data-action="go" data-route="${esc(JSON.stringify({ level: 'world-import' }))}" title="Bring in a world from a file made with Export">Import a world</button></div>`;
+    <div class="dwe-actions dwe-worlds-tools dwe-worlds-import"><button type="button" class="dwe-btn" data-action="go" data-route="${esc(JSON.stringify({ level: 'world-import' }))}" title="Bring in a world from a file made with Export">Import a world</button><button type="button" class="dwe-btn" data-action="go" data-route="${esc(JSON.stringify({ level: 'des-copy' }))}" title="Copy your characters, campaigns, chats and more from Doom's Enhancement Suite">Copy from DES</button></div>`;
 
 /** What the panel under the row is showing; the view draws the panel again only when this changes. */
 export function panelMode(worlds, ui, focus) {

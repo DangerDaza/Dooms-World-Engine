@@ -57,6 +57,20 @@ function normalizeList(raw, normalizeOne) {
     return out;
 }
 
+/**
+ * Where a record was copied from, when it was (src/desCopyPlan.js): { from: 'des', key, at }, and on a story
+ * `state`, when what it carried (items, quests, canon) came over. Null for a record made here.
+ */
+export function normalizeCopied(raw) {
+    if (!isObj(raw) || raw.from !== 'des' || typeof raw.key !== 'string') return null;
+    const key = raw.key.trim().slice(0, 200);
+    if (!key) return null;
+    return { from: 'des', key, at: time(raw.at), ...(time(raw.state) ? { state: time(raw.state) } : {}) };
+}
+
+/** The mark as a record keeps it: nothing at all on a record made here, so files from before the mark read the same. */
+const copied = (raw) => { const c = normalizeCopied(raw); return c ? { imported: c } : {}; };
+
 export const MAX_CAST_KEPT = 24;
 
 /**
@@ -89,6 +103,7 @@ export function normalizeChapter(raw) {
         endedAt: time(raw.endedAt),
         playedAt: time(raw.playedAt) || time(raw.startedAt),    // when it was last played; a chapter from before this was kept counts from its start
         cast: normalizeCastKept(raw.cast),    // who the person brought into Cast View or hid from it
+        ...copied(raw.imported),    // the DES scene it is a copy of, when it is one
     };
 }
 
@@ -116,6 +131,7 @@ export function normalizeStory(raw) {
         createdAt: time(raw.createdAt),
         chapters: normalizeList(raw.chapters, normalizeChapter),
         quests: normalizeQuests(raw.quests),    // what its player characters are working toward, kept from chapter to chapter (src/quests.js)
+        ...copied(raw.imported),    // the DES story it is a copy of, when it is one
     };
 }
 
@@ -129,6 +145,7 @@ export function normalizeCampaign(raw) {
         lorebooks: bookIds(raw.lorebooks),
         createdAt: time(raw.createdAt),
         stories: oneOpen(normalizeList(raw.stories, normalizeStory)),
+        ...copied(raw.imported),    // the DES campaign it is a copy of, when it is one
     };
 }
 
@@ -176,6 +193,7 @@ export function normalizeWorld(raw) {
         updatedAt: time(raw.updatedAt),
         campaigns: normalizeList(raw.campaigns, normalizeCampaign),
         openings: normalizeList(raw.openings, normalizeOpening),    // saved openings, reusable in any chapter of this world
+        ...copied(raw.imported),    // the DES world it is a copy of, when it is one
     };
 }
 

@@ -6,7 +6,7 @@
  *     main.dwe-roster
  *         .dwe-roster-bar          .dwe-roster-narrow: the find box, the "where" choice (a world, one of its campaigns,
  *                                  or no campaign yet) and the "show" choice (everyone, with a picture, without)
- *                                  .dwe-roster-tools: "+ New …", Stat list, Import from DES
+ *                                  .dwe-roster-tools: "+ New …", Stat list, Copy from DES
  *                                  (or, in the bar's place, the form that names a new character)
  *         section.dwe-roster-group[data-roster-group]     one for player characters, one for NPCs
  *             h2 … .dwe-roster-count                      how many, or "3 of 25" while the find box narrows them
@@ -165,7 +165,7 @@ function bar(ui, view, places, library) {
             ${KINDS.map(k => `<button type="button" class="dwe-btn dwe-roster-new" data-action="add-open" data-kind="${k}">+ New ${GROUPS[k].one}</button>`).join('')}
             <span class="dwe-roster-more">
                 <button type="button" class="dwe-btn dwe-roster-quiet" data-action="go" data-route="${routeAttr({ level: 'stats' })}">Stat list</button>
-                <button type="button" class="dwe-btn dwe-roster-quiet" data-action="go" data-route="${routeAttr({ level: 'import' })}">Import from DES</button>
+                <button type="button" class="dwe-btn dwe-roster-quiet" data-action="go" data-route="${routeAttr({ level: 'des-copy' })}" title="Copy your characters, campaigns, chats and more from Doom's Enhancement Suite">Copy from DES</button>
             </span>
         </div>
     </div>`;

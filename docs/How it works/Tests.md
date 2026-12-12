@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 1
-changed: PR 35
+changed: PR 36
 updated: 2026-12-12
 ---
 # Tests
@@ -18,7 +18,7 @@ How DWE checks itself. One command: `npm test`.
 | --- | --- | --- |
 | **Plain** | The pure modules: the model, the libraries, screens as text, speech, prompts, storage against a pretend disk. | Only Node. |
 | **In a browser** | The real files in a real browser, over a small stand-in for SillyTavern's page with a working chat. | Playwright. Skipped when it is not installed. |
-| **In a real SillyTavern** | Replies that keep going, the chapter view, the D button, chat-to-chapter, the dice (a reply stopped at its roll, rolled and carried on), a world's file out and back in, the space limits and the prompt viewer, a memory update, inside a real SillyTavern started on a spare port with a throwaway data folder and a stand-in for the model. | A SillyTavern folder with its dependencies installed, named in `DWE_SILLYTAVERN` or `DWE_ST_DIR`. Skipped otherwise. |
+| **In a real SillyTavern** | Replies that keep going, the chapter view, the D button, chat-to-chapter, the dice (a reply stopped at its roll, rolled and carried on), a world's file out and back in, the space limits and the prompt viewer, a memory update, a whole copy from DES, inside a real SillyTavern started on a spare port with a throwaway data folder and a stand-in for the model. | A SillyTavern folder with its dependencies installed, named in `DWE_SILLYTAVERN` or `DWE_ST_DIR`. Skipped otherwise. |
 | **The vault** | That this vault's links work and every file is named in it. See [[Keeping this vault current]]. | Only Node. |
 
 Besides the tests there are two tools that are not tests:
@@ -43,6 +43,7 @@ The plain tests are possible only because the working parts of DWE never mention
 - The items' real-SillyTavern test (`test/items.realSillyTavern.test.mjs`) plays a chapter with a pretend narrator that hands things over, and reads each request it was sent: the list of what is carried is right before every reply, a reply asked for again has given its change back first, a change made by hand is in the next request, a deleted reply takes its items with it, and with items switched off nothing about them is sent. See [[Items]].
 - The stand-in page is laid out the way SillyTavern lays its page out: a top bar with a button and a drawer, and the chat area under it. So a test can check that Cast Chat stands under the bar, that a drawer opens over it, and that nothing else of SillyTavern's is hidden.
 - How chats open has a real-SillyTavern test of its own (`test/opensIn.realSillyTavern.test.mjs`): Cast Chat under SillyTavern's real top bar, its real drawers opened over it, a side panel pinned beside it, the page loaded again for a chapter, an ordinary chat and a group chat, at desk and phone size, with SillyTavern's Auto-load Last Chat off and on. See [[How chats open]].
+- The copy from DES has a made-up DES to copy (`test/support/desHome.mjs`): its settings, narrator cards, chats and lorebooks. One set of tests runs the copy against a home kept in memory and compares everything before and after, to prove DES is untouched and a second run brings nothing twice. One runs it in a browser, at desk and phone size. One puts the made-up DES on a real SillyTavern's own disk (`test/desCopy.realSillyTavern.test.mjs`), runs the copy from the screen, and checks that every DES chat and lorebook is byte for byte as it was. See [[Copy from DES]].
 - Memory's tests give the pretend model a list of answers for memory updates, kept apart from the narrator's replies, so a test that counts replies is never crossed by an update. The one in a real SillyTavern checks the whole round: the update is one request outside the chat, what it found lands on disk, and the next reply is told it. See [[Canon memory]].
 - The button test (`test/wayfinding.browser.test.mjs`) presses every breadcrumb part, every tab, the name in the top bar and the D button's Worlds line on 29 screens, at desk and phone size, and checks each lands where it says.
 

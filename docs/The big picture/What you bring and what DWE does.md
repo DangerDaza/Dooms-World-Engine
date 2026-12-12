@@ -131,7 +131,7 @@ Only if you play away from the computer SillyTavern runs on.
 
 ### 11. DES
 
-Not needed. It matters only for [[Import from DES]], which copies Workshop characters over once and needs DES and DWE installed in the same SillyTavern. The two side by side are untried.
+Not needed. It matters only for [[Copy from DES]], which copies your characters, campaigns, stories with their chats, lorebooks, items and quests over and needs DES and DWE installed in the same SillyTavern. Nothing in DES is changed by it. The two side by side are untried.
 
 ### SillyTavern settings DWE leans on
 
@@ -188,7 +188,7 @@ It keeps all of that within its share of the prompt, so the chat is never crowde
 
 **It saves everything, as you go.** In its own files, one for each world and one for each lorebook. Every file is checked and tidied when it is read. Nothing is kept by name, so renaming a world or a character breaks nothing. See [[Storage]] and [[Ids, not names]].
 
-**It brings things in and out.** Characters from DES, lorebooks from SillyTavern, the chat you have open as a new chapter, and a whole world as one file. Each of these only reads where it copies from. See [[Import from DES]], [[Import from SillyTavern]], [[Make this chat a chapter]] and [[Export and import a world]].
+**It brings things in and out.** Everything you had in DES in one step (characters, campaigns, stories with their chats, lorebooks, items, quests), lorebooks from SillyTavern, the chat you have open as a new chapter, and a whole world as one file. Each of these only reads where it copies from. See [[Copy from DES]], [[Import from SillyTavern]], [[Make this chat a chapter]] and [[Export and import a world]].
 
 **It looks after a phone.** Every screen is laid out for a phone as well as a desk. The screen is kept awake while a reply is written, where the browser allows it. With the server part set up, a reply carries on when the phone locks and is picked up when you come back. See [[Replies when the phone locks]].
 

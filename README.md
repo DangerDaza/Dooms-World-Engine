@@ -31,9 +31,15 @@ Dooms World Engine decides how you find and enter a chat.
 - The Workshop (Characters tab): each character has an Identity sheet
   (aliases, description, appearance, dialogue and fill colours), a
   Personality, Expressions (a picture per mood), a Voice and Stats (one
-  stat list for the whole library). **Import from DES** copies Workshop
-  characters over from Doom's Enhancement Suite once, pictures included,
-  and never changes DES.
+  stat list for the whole library).
+- **Copy from DES** (on the Worlds screen and the Workshop's list) copies
+  what Doom's Enhancement Suite holds into Dooms World Engine, and shows
+  what would come before anything is written: Workshop characters with
+  their pictures and campaign versions, campaigns, stories and scenes as
+  stories and chapters with each chat copied into a new file, the
+  lorebooks DES used, items, quests, the canon ledger and the settings
+  that match. DES is only read, nothing here is written over, and running
+  it again brings nothing twice.
 - Personalities: a character's **Personality** tab holds a short
   description of how they are and a list of quotes, things they would say,
   one to a box. While a character is in the scene (on the Cast View's list, or
@@ -53,8 +59,8 @@ Dooms World Engine decides how you find and enter a chat.
   aliases, pronouns, colours and stats stay the same everywhere. A
   chapter uses the version for its campaign, or Base when there is none.
   Having a version is what puts a character in a campaign and its world;
-  a campaign itself still needs no character. Import from DES brings
-  DES's campaign versions over too, asking which campaign each belongs to.
+  a campaign itself still needs no character. Copy from DES brings
+  DES's campaign versions over too, asking where each DES campaign goes.
 - Memory: while a chapter is played, one extra request goes out after
   every 10 messages (to start with), reads the last 20, and notes what
   they established. The story's history (a sentence for each thing that

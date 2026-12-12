@@ -20,7 +20,8 @@ import { displayName, findCampaign, findStory } from './model.js';
 import { esc } from './html.js';
 import { plural } from './words.js';
 import { renderWorlds } from './worldScreens.js';
-import { renderCharacterPage, renderStatList, renderImport } from './characterScreens.js';
+import { renderCharacterPage, renderStatList } from './characterScreens.js';
+import { renderDesCopy, DES_COPY_LEVEL } from './desCopyScreens.js';
 import { renderCharacterList } from './characterListScreens.js';
 import { renderLoreScreen, renderLinks, LORE_LEVELS } from './lorebookScreens.js';
 import { linkedAbove } from './lorebookLinks.js';
@@ -152,7 +153,7 @@ export function renderStory(world, campaign, story, ui, library = null, lore = n
  * The whole screen for a route. `world` is the loaded world for any level
  * below Worlds (null while it loads or when it can't be read).
  */
-export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, importState = null, lore = null, settings = null, adopt = null, memory = null, quests = null, prompt = null, worldFile = null, versions = null, roster = null, focus = null, now = Date.now() } = {}) {
+export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, desCopy = null, lore = null, settings = null, adopt = null, memory = null, quests = null, prompt = null, worldFile = null, versions = null, roster = null, focus = null, now = Date.now() } = {}) {
     const u = { adding: false, renaming: '', confirming: '', error: '', ...ui };
     if (route.level === 'worlds') return renderWorlds(worlds, u, { tabs, header }, { focus, now });
     if (LORE_LEVELS.includes(route.level)) return renderLoreScreen(route, lore, u, { tabs, header, errorLine, crumbs: crumbList });
@@ -160,12 +161,12 @@ export function renderScreen(route, { worlds = [], world = null, library = null,
     if (route.level === ADOPT_LEVEL) return renderAdopt(adopt, { header, errorLine });
     if (route.level === PROMPT_LEVEL) return renderPromptView(prompt, { header, crumbs: crumbList });
     if (WORLD_FILE_LEVELS.includes(route.level)) return renderWorldFile(route, worldFile, { header, errorLine, crumbs: crumbList });
-    if (['characters', 'character', 'stats', 'import'].includes(route.level)) {
+    if (route.level === DES_COPY_LEVEL) return renderDesCopy(desCopy, u, { header, errorLine, crumbs: crumbList });
+    if (['characters', 'character', 'stats'].includes(route.level)) {
         if (!library) return `${header('Characters', '', tabs('characters'))}<main class="dwe-body">${u.error ? errorLine(u) : '<p class="dwe-empty">Loading…</p>'}</main>`;
         const parts = { tabs, header, errorLine, crumbs: crumbList, lore, versions, sending: settings ? settings.personality : null, memory, now };    // versions: the campaigns a character's version can be for (src/versionActions.js)
         if (route.level === 'characters') return renderCharacterList(library, u, parts, roster);
         if (route.level === 'stats') return renderStatList(library, route, u, parts);
-        if (route.level === 'import') return renderImport(importState, u, parts);
         return renderCharacterPage(library, route, u, parts);
     }
     if (!world) {    // still loading, or its file can't be read: the way back to Worlds stays, so the screen is never a dead end

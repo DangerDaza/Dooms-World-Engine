@@ -1,7 +1,8 @@
 /**
- * Running the import from DES: adds the characters, then copies each
- * one's portrait and mood pictures into Dooms World Engine's own files.
- * Everything it needs is passed in, so it runs under Node in tests.
+ * The characters' part of "Copy from DES" (src/desCopyRun.js runs it):
+ * adds the characters, then copies each one's portrait and mood pictures
+ * into Dooms World Engine's own files. Everything it needs is passed in,
+ * so it runs under Node in tests.
  *
  * It can be stopped at any point (a closed tab, a locked phone) and run
  * again: characters already added are kept as they are, and the ones
