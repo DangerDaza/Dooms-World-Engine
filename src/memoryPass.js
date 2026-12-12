@@ -15,7 +15,7 @@
  * reply that was thrown away would be wrong.
  */
 
-import { segmentsOf } from './speech.js';
+import { segmentsOf, withoutNotes } from './speech.js';
 import { clip, MAX_FACT, MAX_NOW } from './memory.js';
 import { normalizePasses } from './memoryReview.js';
 
@@ -93,10 +93,14 @@ export function rangeDue(mark, messages, settings, byHand = false) {
     return { from: Math.max(0, to - settings.read), to };
 }
 
-/** A message's words with each spoken line under its speaker's name, and no marks. */
-function plain(text) {
+/**
+ * A message's words with each spoken line under its speaker's name, and no marks. Note tags (an item gained, a
+ * quest pointed out: src/noteTags.js) are left out: they are for another part of the app, not the story's words.
+ * `own`: the player wrote it, so only the tags read in a player's message are taken out.
+ */
+function plain(text, own = false) {
     const parts = [];
-    for (const seg of segmentsOf(String(text ?? '').replace(/\r\n?/g, '\n'))) {
+    for (const seg of segmentsOf(withoutNotes(String(text ?? '').replace(/\r\n?/g, '\n'), { own }))) {
         const words = seg.text.replace(/<\/?[a-z][^<>]*>/gi, '').trim();
         if (!words) continue;
         parts.push(seg.kind === 'speech' && seg.name ? `${seg.name}: ${words}` : words);
@@ -121,7 +125,7 @@ export function linesOf(messages, from, to) {
     for (let i = to - 1; i >= from; i--) {
         const m = messages[i];
         if (!told(m)) continue;
-        const text = shortened(plain(m.mes), MAX_MESSAGE);
+        const text = shortened(plain(m.mes, !!m.is_user), MAX_MESSAGE);
         if (!text) continue;
         if (size + text.length > MAX_TRANSCRIPT && out.length) break;
         size += text.length;

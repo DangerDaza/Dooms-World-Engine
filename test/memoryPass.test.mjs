@@ -90,6 +90,18 @@ test('messages are read as plain words, each spoken line under its speaker', () 
     assert.deepEqual(P.linesOf(messages, 1, 2).map(l => l.name), ['Jack'], 'only the messages asked for');
 });
 
+test('tags meant for another part of the app are not read as the story', () => {
+    const messages = [
+        { name: 'Narrator', is_user: false, mes: 'Mara slides a key across the bar.\n\n<items>+1 Brass key (Jack)</items>\n<quests>Find the buyer</quests>' },
+        { name: 'Jack', is_user: true, mes: 'I pocket it. <items>typed by hand</items>' },
+    ];
+    const lines = P.linesOf(messages, 0, messages.length);
+    assert.match(lines[0].text, /Mara slides a key across the bar\./);
+    assert.doesNotMatch(lines[0].text, /Brass key|Find the buyer|<items|<quests/, 'an item gained and a quest pointed out are another part\'s notes');
+    assert.match(lines[1].text, /I pocket it\./);
+    assert.doesNotMatch(lines[1].text, /<items|<\/items/, 'no tag is left in what the player wrote');
+});
+
 test('a very long message loses its middle, and too many messages lose the oldest', () => {
     const long = { name: 'Narrator', is_user: false, mes: `START ${'word '.repeat(4000)} END` };
     const [line] = P.linesOf([long], 0, 1);

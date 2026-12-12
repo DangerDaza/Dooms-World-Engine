@@ -10,8 +10,8 @@ updated: 2026-12-12
 
 The three places where a part of DWE that plays inside a chapter joins in. Built for the inventory, the quests, the dice and the Cast View, which are all being written at once.
 
-> [!info] Groundwork
-> This adds no button, no panel and no tag of its own. The first part to use it is on main: memory's quill and its panel are a tool, and what characters remember is added to the chapter in play. See [[Memory panel]] and [[Canon memory]]. The others are on [[Coming next]].
+> [!info] Who uses it
+> This is groundwork: it adds no button, no panel and no tag of its own. The parts built on it so far are [[Quests]], [[Items]] and memory: the [[Memory panel]] is a tool, and what characters remember is added to the chapter in play (see [[Canon memory]]). The dice and the Cast View are still being built. See [[Coming next]].
 
 ## What it does
 
@@ -41,7 +41,10 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 
 - **Finding tags** is its own small file that knows nothing else. The list of which tags exist, and which part draws each, is kept with the [[Speaker marks]], because both are read from the same message in one pass.
 - A part reads its own tags out of a message with the tag finder, never by reaching into the speaker marks' file. That would make the two depend on each other in a circle.
+- What a part adds to the chapter in play is also told which kind of reply is being asked for, and which messages it will be answering. So a reply that is being asked for again is left out of what the part reads.
+- A part may listen to the open chat, but only for whole events: a reply finished, a message changed, a chat opened. Only the chapter view hears a reply word by word.
 - **A tool** is a small object handed to the chapter view. Every member is optional: its header button, what to do when the view arrives or leaves, what to do with a click or a form of its own, what Escape should undo, and a chance to add to what you send.
+- A tool that needs to know the chat changed (a reply finished, a message was edited or swiped) is **told** by the chapter view. The view has one watcher on the chat and passes the news to every tool, never for each streamed word. Added with the quests.
 - Clicks and forms whose name starts with `chapter-` belong to the chapter view. Anything else is offered to each tool in turn until one says it was theirs.
 - The app's main file needs no line for a new tool.
 
@@ -49,14 +52,16 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 
 - A part that plays inside a chapter joins in at these three places, and **nowhere else** in the chapter's files.
 - A tag's drawing lives in its own part's plain file, not in the chapter view.
+- While the drawer is open on a wide screen, the [[D button]] stands to the left of it, so it never covers a panel's buttons. Keep that if the drawer's width changes.
 - A tool styles only what is inside its own panel, in its own sheet. The drawer's frame and the look of a header button are the chapter view's.
 - Every piece of prompt text is still an entry in the one [[Prompt registry]]. A part adds what it knows; it does not write to the prompt itself.
 - A part that fails is left out, and the chapter plays on.
+- A tool never watches the chat itself. It is told by the chapter view, so the chat still has one watcher however many tools there are. The tests count them.
 
 ## Known gaps
 
-- The list of note tags is still empty. One tool is in use, the [[Memory panel]]. The other parts are being built.
-- The drawer and a tool were run in a real SillyTavern by memory's test. Note tags have not been.
+- Three parts use it so far: [[Quests]] and [[Items]], each with one note tag and one tool, and memory, with a tool (the [[Memory panel]]) and no tag. The others are being built.
+- Tried in a real SillyTavern started for the tests, with the quests and with memory. Not in your own. See [[Not tried for real yet]].
 
 ## Where it lives
 
@@ -64,9 +69,11 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 
 ## Related
 
+- [[Quests]]
 - [[Chapter view]]
 - [[Speaker marks]]
 - [[Prompt registry]]
 - [[Playing a chapter]]
 - [[Who is in the scene]]
+- [[Items]]
 - [[Memory panel]]

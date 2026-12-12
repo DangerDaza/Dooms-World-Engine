@@ -56,7 +56,6 @@ A "Canon review" was offered to Dazia on 12 Dec 2026: "a list of what the memory
 
 - Not tried in your own SillyTavern or on a real phone. See [[Not tried for real yet]].
 - Only the last eight updates can be undone from here. Anything older is changed on the [[Lorebooks tab]] or the character's [[Memory tab]].
-- On a wide screen the D button's starting spot sits over the top corner of the panel. It can be dragged away. See [[Known gaps]].
 - Several lines cannot be deleted at once.
 
 ## Where it lives

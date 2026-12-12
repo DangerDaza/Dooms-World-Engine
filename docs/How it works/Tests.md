@@ -46,6 +46,7 @@ The plain tests are possible only because the working parts of DWE never mention
 
 - Run `npm test` before every push.
 - A new section brings its own test file, and may bring its own small stand-in page.
+- Keep a browser test file short, and split a long one. The files run three at a time, and one long file running beside the Worlds row's test made that test time out. Memory's browser tests are three files for that reason.
 - A new screen gets a line in the button test's list of screens (`SCREENS`).
 - A new line in the [[D button]]'s menu means updating every test that lists the menu's lines: `test/dButton.test.mjs`, `test/adoptChat.test.mjs`, `test/opensIn.test.mjs`, `test/dButton.browser.test.mjs`, `test/opensIn.browser.test.mjs`, `test/wayfinding.browser.test.mjs` and the two real-SillyTavern tests for the D button and for chat-to-chapter.
 - Never check a browser element directly for "nothing there". When that check fails, Node tries to print the whole browser and runs out of memory. Count matching elements instead.
@@ -59,7 +60,7 @@ There is no automatic run on GitHub. The thread that pushes runs the tests.
 
 ## Where it lives
 
-The `test` folder. Shared pieces: `test/support/standIn.mjs`, `test/support/realSt.mjs`, `test/support/mockModel.mjs`, `test/support/measure.mjs`, `test/support/shots.mjs`, `test/support/vaultPictures.mjs`, `test/support/worldFileHome.mjs`, and the older helpers `test/helpers/standInServer.mjs`, `test/helpers/modelStandIn.mjs`, `test/helpers/cuttableLine.mjs`.
+The `test` folder. Shared pieces: `test/support/standIn.mjs`, `test/support/realSt.mjs`, `test/support/mockModel.mjs`, `test/support/measure.mjs`, `test/support/shots.mjs`, `test/support/vaultPictures.mjs`, `test/support/worldFileHome.mjs`, `test/support/memoryPage.mjs`, and the older helpers `test/helpers/standInServer.mjs`, `test/helpers/modelStandIn.mjs`, `test/helpers/cuttableLine.mjs`.
 
 ## Related
 

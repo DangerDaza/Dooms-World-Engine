@@ -37,9 +37,10 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {object} [deps.openChat]    SillyTavern's open chat, for making it a chapter (src/adoptActions.js) and for showing it as it is (src/plainChat.js)
  * @param {object} [deps.memory]      memory passes and their settings (src/memoryRun.js)
  * @param {object} [deps.memories]    characters' memories (src/memoryStore.js)
+ * @param {object} [deps.quests]      the quests' controller (src/questActions.js)
  * @param {object} [deps.worldFiles]  what a world's export and import need: { disk, st, page } (src/worldFileActions.js)
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, worldFiles = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, quests = null, worldFiles = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -77,7 +78,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             return;
         }
         if (chapter) chapter.unmount();
-        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), memory: memo.state(), worldFile: files.view(), roster: workshop.roster(), focus, now: now() });
+        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, importState: workshop.importState(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), memory: memo.state(), quests: quests ? quests.view() : null, worldFile: files.view(), roster: workshop.roster(), focus, now: now() });
         if (worlds.draw(el, route.level === 'worlds' ? { list: store.list(), ui, now: now(), html } : null)) return;    // the Worlds screen keeps its row of spheres between draws
         const scroll = el.scrollTop;
         const panels = keepScroll(el);    // panels that scroll on their own (the Lorebooks tab) stay where they were
@@ -102,6 +103,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         ui = { ...BLANK_UI };
         if (!lore.owns(route.level)) lore.left();    // leaving the Lorebooks tab
         memo.entered(route);    // a character's Memory tab reads their memory; any other screen lets go of what was half done there
+        if (quests) quests.left();
         if (!files.owns(route.level)) files.left();    // leaving a world's export or import
         const top = root();
         if (top) { top.scrollTop = 0; top.classList.remove('dwe-opening'); }    // a chapter still being opened no longer holds the screen: this press overtook it
@@ -513,7 +515,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
             case 'start-open': openStart(); break;
             case 'chapter-enter': enterChapter(id); break;
-            default: if (!adopt.click(btn.dataset.action) && !files.click(btn.dataset.action, btn) && !campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw)) && !workshop.click(btn.dataset.action, btn) && !memo.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
+            default: if (!(quests && quests.click(btn.dataset.action, btn)) && !adopt.click(btn.dataset.action) && !files.click(btn.dataset.action, btn) && !campaigns.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw)) && !workshop.click(btn.dataset.action, btn) && !memo.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
         }
     }
 
@@ -524,6 +526,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (chapter && chapter.submit(form.dataset.action, form)) return;
         if (form.dataset.action === 'about-save') { saveAbout(String(new FormData(form).get('about') || '')); return; }
         if (form.dataset.action === 'chapter-start') { startChapter(form); return; }
+        if (quests && quests.submit(form.dataset.action, form)) return;
         if (adopt.submit(form.dataset.action, form)) return;
         if (files.submit(form.dataset.action, form)) return;
         if (campaigns.submit(form.dataset.action, form)) return;
@@ -540,6 +543,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
 
     function onChange(e) {
         if (worlds.change(e.target)) return;
+        if (quests && quests.change(e.target)) return;
         if (adopt.change(e.target)) return;
         if (files.change(e.target)) return;
         const input = e.target.closest('input[type=file][data-action]');
@@ -555,6 +559,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     }
 
     function onKey(e) {
+        if (e.key === 'Escape' && quests && e.target.closest && e.target.closest('.dwe-quest-form')) { e.preventDefault(); quests.click('quest-cancel', e.target); return; }
         if (e.key === 'Escape' && e.target.closest && e.target.closest('.dwe-add-form, .dwe-cform, .dwe-world-form')) {
             e.preventDefault();
             ui = { ...BLANK_UI };
@@ -593,5 +598,9 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         /** The lorebooks, for a writer outside the screens (src/lorebookActions.js `outside`). */
         books: lore.outside,
         worldChanged,
+        /** Draws the screen that is up again, after something away from it changed what it shows. */
+        redraw: draw,
+        /** The world the screens hold, saved anew by another part of the app (src/questActions.js): the screens take the new copy. */
+        setWorld(next) { if (world && next && world.id === next.id) world = next; },
     };
 }

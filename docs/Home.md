@@ -45,8 +45,10 @@ What you see and press, in the order you meet them.
 | [[Starting a chapter]] | Who plays, and how it opens. |
 | [[Chapter view]] | Where a chapter is played. |
 | [[Cast Chat]] | How the chat looks there: each speaker's lines with their picture and colours, drawn live. |
+| [[Items]] | What the characters you play carry: a pack each and a shared stash, kept up to date by the narrator. |
 | [[Memory panel]] | The quill at the top of a chapter: what memory just noted, to fix or delete. |
 | [[Finished chapters]] | A finished chapter opens to read, and nothing can change it. |
+| [[Quests]] | What a story's characters are working toward: on the story's screen and beside the chat, pointed out by the narrator, decided by you. |
 | [[Make this chat a chapter]] | Copies the chat open in SillyTavern into a new chapter. |
 | [[How chats open]] | Whether a chat comes up on SillyTavern's screen or straight in Cast Chat. |
 | [[Ordinary chats in Cast Chat]] | A SillyTavern chat that is not a chapter, shown in Cast Chat as it is. |
@@ -56,7 +58,7 @@ What you see and press, in the order you meet them.
 | [[Import from DES]] | Copies Workshop characters over from DES, once. |
 | [[Lorebooks tab]] | Every lorebook on one screen, in three panels. |
 | [[Import from SillyTavern]] | Copies SillyTavern's lorebooks over. |
-| [[Settings]] | Accent colour, how chats open, replies when the phone locks, screen awake, personalities, memory, the D button. |
+| [[Settings]] | Accent colour, how chats open, replies when the phone locks, screen awake, personalities, items, memory, the D button. |
 
 ## How it works
 

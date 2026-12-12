@@ -65,6 +65,9 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `src/scene.js` | Who is in the scene now: the Workshop characters named lately, never the chapter's own players. Plain. | [[Who is in the scene]] |
 | `src/castPrompt.js` | The note the narrator gets on each character in the scene, put together from parts. Plain. | [[Who is in the scene]] |
 | `src/adoptChat.js`, `src/adoptScreens.js`, `src/adoptActions.js` | Make this chat a chapter: what can be made one, the copy, the screen, and what it does. | [[Make this chat a chapter]] |
+| `src/quests.js` | A story's quests: the list, the one main quest, ending and reopening, the cut to a quest, what the narrator is told, and reading what it pointed out. Plain. | [[Quests]] |
+| `src/questScreens.js`, `src/questActions.js` | Quests on the page: the list on a story's screen and in the chapter view's drawer, the header button, what the narrator pointed out, and what the buttons do. | [[Quests]] |
+| `quests.css` | The quests' sheet. | [[Quests]] |
 | `src/opensIn.js` | How chats open: the three choices, the one rule for when a chat comes up in Cast Chat by itself, and the part that hears SillyTavern open a chat. The first half is plain. | [[How chats open]] |
 | `src/plainChat.js` | An ordinary SillyTavern chat in Cast Chat: what counts as one, what the chapter view is handed for it, and whose name goes over its unmarked text. Plain. | [[Ordinary chats in Cast Chat]] |
 
@@ -80,7 +83,21 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `src/speech.js` | Reads a message: who speaks each line, and in what mood. Plain. | [[Speaker marks]] |
 | `src/inline.js` | Bold, italics, quotes and the like inside a line, to safe markup. Plain. | [[Speaker marks]] |
 | `src/cast.js` | Who a spoken line belongs to, how it looks, and which characters a chapter's text has named. Plain. | [[Cast Chat]] |
-| `src/noteTags.js` | Finds the small tags a message may carry for another part of the app (an item gained, a roll called for). Plain. | [[Parts inside a chapter]] |
+| `src/noteTags.js` | Finds the small tags a message may carry for another part of the app (items changing hands, a roll called for). Plain. | [[Parts inside a chapter]] |
+
+## Items
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/items.js` | What the player characters of a campaign carry: packs, the stash, making a change and taking it back, and holding the list of changes against the chat. Plain. | [[Items]] |
+| `src/itemMarks.js` | Reads the tag in which the narrator says items changed, and draws its small row in Cast Chat. Plain. | [[Items]] |
+| `src/itemSymbols.js` | The 69 symbols an item can carry, drawn for this project, and picking one from an item's name. Plain. | [[Items]] |
+| `src/itemStore.js` | Item files: one for each campaign. | [[Items]] |
+| `src/itemPrompt.js` | What the narrator is told: how to record a change, and what is carried now. Plain. | [[Items]] |
+| `src/itemsPlay.js` | Keeps a campaign's items in step with the open chapter's chat, and makes the changes asked for by hand. | [[Items]] |
+| `src/itemScreens.js` | The Items panel's markup, its header button, and the Items section of Settings. Plain. | [[Items]] |
+| `src/itemsPanel.js` | The Items panel as a tool in the chapter's drawer: what its buttons and forms do. | [[Items]] |
+| `items.css` | The Items panel's sheet, and its row in Cast Chat. | [[Items]] |
 
 ## Characters
 
@@ -164,6 +181,7 @@ The tests themselves are the files in the `test` folder whose names end in `.tes
 | `test/support/measure.mjs` | Not a test: times the chapter view against SillyTavern's own chat screen. | [[Tests]] |
 | `test/support/shots.mjs` | Not a test: saves a picture of every screen. | [[Picture tool]] |
 | `test/support/vaultPictures.mjs` | Not a test: retakes this vault's pictures. | [[Picture tool]] |
+| `test/support/memoryPage.mjs` | What memory's three browser test files share: the stand-in page with a small cast, an answer for a memory update, and the steps they all take. They are three files so they run side by side and none is long. | [[Canon memory]] |
 | `test/support/worldFileHome.mjs` | A whole home kept in memory (worlds, characters, lorebooks, chats, pictures) for the world file's tests. | [[World file]] |
 | `test/helpers/standInServer.mjs` | A stand-in for SillyTavern's server, with the plugin mounted, for the phone-lock tests. | [[Tests]] |
 | `test/helpers/modelStandIn.mjs` | A stand-in model that streams slowly and records what became of each request. | [[Tests]] |

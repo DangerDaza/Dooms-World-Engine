@@ -52,6 +52,18 @@ This page is the list of what has only been tried in the workshop. When somethin
 - A group chat with more than one member.
 - DES installed beside DWE while an ordinary chat is shown in Cast Chat.
 
+**[[Items]]**
+
+- Whether a real model writes the items tag at the end of a reply, in the form asked for, and only when something changed hands.
+- Swiping, regenerating and editing replies in your own SillyTavern, with the packs following.
+- The Items panel on a real phone, with its on-screen keyboard.
+
+**[[Quests]]**
+
+- Whether a real model writes the quest note when a reply opens or settles a quest, and leaves it out otherwise.
+- A real model's reply to **Cut to it**: whether it sums up the time between and stops at the quest's first scene.
+- The drawer on a real phone, with the on-screen keyboard up in its forms.
+
 **[[Personality tab]]**
 
 - Whether a real model keeps a character in voice with five quotes placed four messages from the end. Those numbers are first guesses.

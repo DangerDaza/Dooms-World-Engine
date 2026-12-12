@@ -21,6 +21,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Cast View** | The panel of characters present in a scene. DES called it the Present Characters Panel. Not built yet. | [[Coming next]] |
 | **Chapter** | One stretch of play; one chat. DES called it a scene. | [[Chapter list]] |
 | **Chapter view** | DWE's own full-screen place where a chapter is played. | [[Chapter view]] |
+| **Cut to it** | Skipping the story ahead to a quest: the next reply sums up the time between and opens the quest. | [[Quests]] |
 | **D button** | The small D at the edge of the screen. | [[D button]] |
 | **DES** | Doom's Enhancement Suite, the extension DWE replaces. | [[Why it was rebuilt]] |
 | **Entry** | One piece of text in a lorebook, told to the AI always or when a keyword comes up. | [[Lorebook library]] |
@@ -28,10 +29,12 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Finished chapter** | A chapter that can only be read. | [[Finished chapters]] |
 | **History** | What has happened in a story, a sentence each, kept as one always-on lorebook entry for each chapter. | [[Canon memory]] |
 | **In the scene** | Said of a character the narrator is voicing right now. For now: named in the last few messages. | [[Who is in the scene]] |
+| **Items** | What the characters you play carry. DES called it the inventory. | [[Items]] |
 | **Kind** | What sort of place a world is: planet, city, realm, land or station. | [[World spheres]] |
 | **Layer** | Where a lorebook is attached: world, campaign, story or character. | [[Lorebook layers]] |
 | **Library** | One of the three stores: worlds, characters, lorebooks. | [[Three libraries side by side]] |
 | **Lorebook** | A book of entries. SillyTavern calls it World Info. | [[Lorebooks tab]] |
+| **Main quest** | The one open quest a story is chiefly about. Listed first. | [[Quests]] |
 | **Marking** | How the narrator shows who is speaking: by name, or by colour. | [[Speaker marks]] |
 | **Memory** | What DWE writes down by itself as you play: the story's history and canon, and what each character carries with them. DES called it rolling memory. | [[Canon memory]] |
 | **Memory update** | One extra question to the AI every so many messages: what did those messages establish? The code calls it a pass. | [[Canon memory]] |
@@ -41,9 +44,12 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Open chapter** | The one chapter in a campaign that is being played. | [[Chapter list]] |
 | **Opening** | The narrator's first message of a chapter. Can be saved to reuse. | [[Starting a chapter]] |
 | **Ordinary chat** | A SillyTavern chat that is not a chapter. It can be shown in Cast Chat as it is. | [[Ordinary chats in Cast Chat]] |
+| **Pack** | One player character's items, as a grid of boxes. Kept for the whole campaign. | [[Items]] |
+| **Party stash** | The items the party shares. | [[Items]] |
 | **Personality** | A short description of how a character is. | [[Personality tab]] |
 | **Player character** | A character you play. | [[Character library]] |
 | **Prompt registry** | The one list of everything DWE adds to a prompt. | [[Prompt registry]] |
+| **Quest** | Something the player characters are working toward in a story. | [[Quests]] |
 | **Quill** | The button at the top of a chapter that opens the Memory panel. | [[Memory panel]] |
 | **Quote** | Something a character would say, kept to show the narrator their voice. | [[Personality tab]] |
 | **Relationship** | How one character stands with another now, and what has happened between them. Kept with the first, for each campaign. | [[Memory tab]] |

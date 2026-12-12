@@ -45,7 +45,9 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 | DES had | In DWE |
 | --- | --- |
 | The present characters panel | The **Cast View**. Being built. |
-| Inventory, dice, quests | Being built, each written fresh. |
+| Inventory | [[Items]], written fresh: a pack for each player character and a stash for the party, kept with the campaign. On main. |
+| Dice | Being built, written fresh. |
+| Quests | Rebuilt fresh, and on main: see [[Quests]]. Quest ideas on request are not rebuilt yet. |
 | Canon memory (the rolling memory) | [[Canon memory]], rebuilt with relationships: history and canon in a lorebook for the story, facts and relationships with each character. On main. |
 | A character's version per campaign | Being built. |
 | Relationships | Being overhauled. The first part is on main: memory tracks how characters stand with each other, on the [[Memory tab]]. The old text is kept on imported characters and stands in until memory or you write something newer. |
