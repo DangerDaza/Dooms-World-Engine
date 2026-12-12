@@ -84,6 +84,25 @@ const CHAT = [
     { name: 'Narrator', is_user: false, swipe_id: 1, swipes: ['…', '…'], mes: `The guard's scanner hums over your ribs and stops at the port behind your ear. He grunts and waves you through.\n\nInside, the air is warm and smells of solder. A woman in a grey coat sits with her back to the wall, a case on the table in front of her.\n\n${say('Sable', 'neutral', 'You have something of mine, courier. And I have something of yours.')}` },
 ];
 
+/** What the "model" answers the memory pass asked for in the pictures (src/memoryPass.js says what an answer holds). */
+const MEMORY_ANSWER = {
+    history: ['Jack arrived late to the meet under the Kessler overpass.', 'The guard scanned Jack and found the port behind his ear.', 'Sable, the buyer, told Jack she has something of his.'],
+    canon: [
+        { name: 'The case', kind: 'thing', keys: ['case', 'package'], text: 'A sealed case Sable keeps on the table in front of her. Three people say it is theirs.' },
+        { name: 'The guard', kind: 'person', keys: ['guard'], text: 'Works the door for Sable. Scans everyone who comes in.' },
+    ],
+    characters: [
+        { name: 'Mara', facts: ['Mara set up the meeting between Jack and the buyer.'] },
+        { name: 'Sable', facts: ['Sable is the buyer, and holds something that belongs to Jack.'] },
+        { name: 'Jack', facts: ['Jack has a chrome port behind his left ear that scanners pick up.'] },
+    ],
+    relationships: [
+        { from: 'Mara', to: 'Jack', now: 'Exasperated by his lateness, but she still vouched for him.', facts: ['Jack kept Mara waiting in the rain on the night of the meet.'] },
+        { from: 'Rook', to: 'Jack', now: 'Unimpressed. Thinks he is smaller than Mara made him sound.', facts: [] },
+        { from: 'Sable', to: 'Jack', now: 'Treats him as a courier who owes her, and watches his hands.', facts: [] },
+    ],
+};
+
 const LOOKS_LONG = 'Rain, neon and debt. Night City never forgets what it is owed.\nThe Glen is run by whoever paid the watch last; the corporations own everything above the fortieth floor.';
 
 /** Everything the made-up library is kept in: the files by name, and the short list of worlds for the settings. */
@@ -180,7 +199,7 @@ const row = (text) => `${R}.dwe-lore-row-open:has-text("${text}")`;    // a book
  * Each screen: its file name, and how to get there from the screen before
  * it. `w` is the world the pictures are taken in: the stand-in page or a
  * real SillyTavern, each with its own way to forget a file, to put it back, and to say what
- * the model answers next.
+ * the model answers next (a reply, or a memory pass).
  */
 const SCREENS = [
     ['worlds', async (p) => { await p.waitForSelector(`${R}.dwe-slide-here:has-text("Night City")`); }],
@@ -256,6 +275,24 @@ const SCREENS = [
     ['lore-attach', async (p) => { await p.click(`${R}[data-action="book-attach-open"]`); await p.waitForSelector(`${R}form[data-action="book-attach-save"]`); }, { full: true }],
     ['lore-entry', async (p) => { await p.click(`${R}[data-action="book-attach-cancel"]`); await p.click(row('Kessler overpass')); await p.waitForSelector(`${R}form[data-action="entry-save"]`); }, { full: true }],
     ['settings', async (p) => { await p.click(tab('Settings')); await p.waitForSelector(`${R}.dwe-setting`); await p.waitForFunction(() => !/Checking/.test(document.querySelector('#dwe-root').textContent)); }, { full: true }],
+    // Memory, last, so its notice is in no other picture: "Update now" in the open chapter's panel, then what it noted with a character.
+    ['chapter-memory', async (p, w) => {
+        await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());
+        await p.waitForSelector(`${R}.dwe-slide-here`);
+        if (!await p.locator(`${R}.dwe-slide-here:has-text("Night City")`).count()) { await p.click(item('Night City')); await p.waitForSelector(`${R}.dwe-slide-here:has-text("Night City")`); }
+        await p.click(`${R}.dwe-worlds-tools [data-action="go"]`); await p.click(item('Escrow')); await p.click(item('Jack')); await p.click(item('The deal'));
+        await p.waitForSelector(`${R}.dwe-chapter .dwe-msg`, { timeout: 30000 });
+        await w.answerMemory(p, JSON.stringify(MEMORY_ANSWER));
+        await p.click(`${R}.dwe-ch-tool[data-drawer="memory"]`); await p.click(`${R}.dwe-mem-review [data-action="mem-run"]`);
+        await p.waitForSelector(`${R}.dwe-mem-pass`, { timeout: 30000 });
+    }],
+    ['chapter-memory-fix', async (p) => { await p.click(`${R}.dwe-mem-item:has-text("Mara set up the meeting") [data-action="mem-fix-open"]`); await p.waitForSelector(`${R}form[data-action="mem-fix-save"]`); }],
+    ['character-memory', async (p) => {
+        await p.click(`${R}[data-action="chapter-drawer-close"]`); await p.click(`${R}.dwe-ch-back`);
+        await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());
+        await p.click(tab('Characters')); await p.click(item('Mara')); await p.click(tab('Memory')); await p.waitForSelector(`${R}.dwe-mem-part`);
+    }, { full: true }],
+    ['character-memory-edit', async (p) => { await p.click(`${R}.dwe-mem-now [data-action="mem-edit"]`); await p.waitForSelector(`${R}form[data-action="mem-standing-save"]`); }, { full: true }],
 ];
 
 /** The whole of a long screen: the app scrolls inside itself, so it is made as tall as what it holds for the picture. */
@@ -286,6 +323,7 @@ async function standIn() {
             await page.click('#dwe-menu-open');
         },
         answerSlowly: (page, text) => page.evaluate((reply) => { replies.push(reply); pace.ms = 60; pace.chars = 3; }, text),
+        answerMemory: (page, text) => page.evaluate((answer) => { answers.push(answer); }, text),
         forget: (page, name) => page.evaluate((file) => { (window.forgotten ||= {})[file] = files[file]; delete files[file]; }, name),
         putBack: (page, name) => page.evaluate((file) => { if (window.forgotten?.[file] !== undefined) files[file] = window.forgotten[file]; }, name),
         close: async () => server.close(),
@@ -310,6 +348,7 @@ async function realSillyTavern() {
             await page.evaluate(() => document.getElementById('dwe-menu-open').click());
         },
         async answerSlowly(page, text) { model.state.delayMs = 60; model.state.chunk = 3; model.state.replies.push(text); },
+        async answerMemory(page, text) { model.state.memoryReplies.push(text); },
         forget: async (page, name) => { forgotten.set(name, await readFile(path.join(folder, name))); await rm(path.join(folder, name), { force: true }); },
         putBack: async (page, name) => { if (forgotten.has(name)) await writeFile(path.join(folder, name), forgotten.get(name)); },
         close: async () => { await st.stop(); await model.close(); },

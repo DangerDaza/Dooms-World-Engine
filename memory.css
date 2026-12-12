@@ -25,7 +25,7 @@
 .dwe-mem .dwe-mem-tag { display: inline-block; margin-left: 4px; padding: 0 7px; border: 1px solid var(--dwe-line-strong); border-radius: 999px; color: var(--dwe-muted); font-size: 0.78em; line-height: 1.6; white-space: nowrap; }
 .dwe-mem .dwe-mem-gone { background: none; border-style: dashed; }
 .dwe-mem .dwe-mem-gone .dwe-mem-text { color: var(--dwe-faint); }
-.dwe-mem .dwe-mem-item > .dwe-item-tools { flex: 0 1 auto; margin-left: auto; }
+.dwe-mem .dwe-mem-item > .dwe-item-tools, .dwe-mem .dwe-mem-rel-foot > .dwe-item-tools { flex: 0 1 auto; margin: 0 0 0 auto; padding: 0; border-top: 0; }    /* beside the words where there is room, under them at the right where there is not; never the phone's ruled-off row */
 .dwe-mem .dwe-mem-before { flex: 1 1 100%; margin-top: 6px; padding: 4px 10px; background: none; }
 .dwe-mem .dwe-mem-before > p { margin: 0 0 6px; color: var(--dwe-muted); line-height: 1.5; }
 
@@ -47,6 +47,7 @@
 .dwe-mem.dwe-mem-review .dwe-mem-pass { padding: 12px; }
 .dwe-mem.dwe-mem-review .dwe-mem-status { padding-bottom: 4px; border-bottom: 1px solid var(--dwe-line); }
 .dwe-mem.dwe-mem-review .dwe-actions { margin: 0 0 8px; }
+.dwe-mem.dwe-mem-review .dwe-mem-item > .dwe-item-tools { margin-bottom: -5px; }    /* the buttons are quiet, so the room inside them counts as the line's own */
 
 /* Settings: how often, on one line where there is room. */
 .dwe-mem-setting .dwe-mem-pace { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin: 0 0 12px; }
