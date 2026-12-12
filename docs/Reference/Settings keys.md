@@ -23,10 +23,11 @@ All under one name, `doomsWorldEngine`, in SillyTavern's extension settings. Sil
 | `replies` | Two switches: `keep` (replies keep going when the page goes away) and `awake` (the screen stays on while a reply is written). | Both on at the start | Settings | [[Replies when the phone locks]], [[Screen awake]] |
 | `personality` | Whether personalities and quotes are sent (`on`), and how many quotes go out each time (`quotes`). | On, and 5, at the start. From 1 to 12. | Settings | [[Personality tab]] |
 | `castView` | The scene tracker's choices: `from` (whether the narrator keeps the tracker), `scene` (the facts of the scene it is asked for) and `person` (the details of each character). | `tracker` at the start, or `chat` for off. The lists start as time, date, weather, place and mood, doing, wearing, thinks; your own are kept as you typed them. | The scene's sheet in the Cast View; the switch is in Settings too | [[Scene tracker]] |
+| `items` | Whether items are tracked (`on`), whether the narrator may record changes (`narrator`), whether a short notice says what changed (`notices`), and how many boxes a pack and the stash have (`packSlots`, `stashSlots`). | All three on, 16 and 8, at the start. | Settings | [[Items]] |
 | `dButton` | One switch: `hidden`. | Shown at the start | Settings | [[D button]] |
 | `nameBefore` | The name SillyTavern had for you before a chapter put the player's name in its place, so it can be put back. | A name, or empty | DWE itself, on entering and leaving a chapter | [[Playing a chapter]] |
 
-That is the whole of it. Worlds, characters and lorebooks are **not** in the settings; they are files. See [[Saved files]].
+That is the whole of it. Worlds, characters, lorebooks and what is carried are **not** in the settings; they are files. See [[Saved files]].
 
 ## In the browser
 

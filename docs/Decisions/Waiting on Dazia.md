@@ -120,6 +120,18 @@ See [[Personality tab]] and [[Who is in the scene]].
 - **A character keeps at most 40 quotes.**
 - **The Identity tab's "How they speak" box is gone.** Its lines became the character's first quotes.
 
+## Items
+
+See [[Items]].
+
+- **A pack belongs to one character in one campaign.** Asked on 12 Dec 2026, with two other choices offered: the pack follows the character into every campaign, or each story has its own. Not answered.
+- **Items are switched on from the start.**
+- **Only the characters you play have packs.** What NPCs carry is not tracked.
+- **A pack and a shared stash, as boxes.** No separate lists for clothing, for things stored in named places, or for property.
+- **16 boxes in a pack and 8 in the stash to start with,** and a full pack turns a new kind of item down.
+- **The 69 item symbols were drawn for the project,** and one is picked from the item's name.
+- **The narrator records a change with a tag at the end of its reply.** DES's other way, a tool the model calls, was not brought over.
+
 ## Lorebooks
 
 See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].

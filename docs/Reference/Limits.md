@@ -84,6 +84,23 @@ See [[Who is in the scene]].
 
 See [[Scene tracker]] and [[Cast View]].
 
+## Items
+
+| What | Limit |
+| --- | --- |
+| An item's name | 60 characters |
+| An item's note | 160 characters |
+| How many of one item | 99,999 |
+| Boxes in a pack | 16 to start with; 8, 12, 16, 20, 24 or 32 in Settings |
+| Boxes in the party stash | 8 to start with; 4, 8, 12, 16 or 24 in Settings |
+| Kinds of item one pack's file will keep, whatever the boxes are set to | 64 |
+| Changes read from one reply's tag | 12 |
+| Recent changes kept | 40, with the last 12 shown |
+| How much of a note the narrator is told | 60 characters |
+| Where the list of what is carried sits | Inside the chat, 1 message from the end |
+
+See [[Items]].
+
 ## Stats
 
 | What | Limit |

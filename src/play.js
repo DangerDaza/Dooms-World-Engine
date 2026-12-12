@@ -72,7 +72,7 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
         play.scene = sceneFor(play, messages);
         play.turn = messages.reduce((n, m) => n + (m && m.is_user ? 1 : 0), 0);
         for (const part of parts) {    // after `scene`, so a part can fetch what it holds on who is here
-            try { Object.assign(play, await part(play, ref)); } catch (err) { log.warn('[Dooms World Engine] a part of the chapter in play could not be read', err); }    // the chapter still plays without it
+            try { Object.assign(play, await part(play, ref, { type, messages })); } catch (err) { log.warn('[Dooms World Engine] a part of the chapter in play could not be read', err); }    // the chapter still plays without it
         }
         return play;
     }
@@ -145,13 +145,17 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
         /**
          * Lets another part of the app add what it knows to the chapter in
          * play, so its prompts (src/prompts.js) can be built from it.
-         * `fn(play, ref)` answers the fields to add, such as { items }, and
-         * may be async. It runs each time the chapter in play is read: when
-         * its chat opens, before every reply, and on `refresh`. By then
-         * `scene` and `turn` are known, and the prompts are not written
-         * until every part has answered, so this is the place to fetch what
-         * a prompt needs about who is here. A part that fails is left out
-         * and the chapter plays on.
+         * `fn(play, ref, about)` answers the fields to add, such as
+         * { items }, and may be async. It runs each time the chapter in
+         * play is read: when its chat opens, before every reply, and on
+         * `refresh`. By then `scene` and `turn` are known, and the prompts
+         * are not written until every part has answered, so this is the
+         * place to fetch what a prompt needs about who is here. `about` is
+         * { type, messages }: SillyTavern's word for the kind of reply
+         * being started ('' when none is), and the messages that reply
+         * will be written from, which leave out a reply that is being
+         * asked for again. A part that fails is left out and the chapter
+         * plays on.
          */
         addPart(fn) { parts.push(fn); },
 

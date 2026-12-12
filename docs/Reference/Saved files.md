@@ -18,6 +18,7 @@ All in one flat folder, all starting `dwe-`. This is everything DWE owns. Copy t
 | `dwe-characters.json` | Library | Every character, and the stat list. See [[Character library]] and [[Stats]]. |
 | `dwe-lorebooks.json` | Library | The short list of lorebooks: name, description, how many entries. See [[Lorebook library]]. |
 | `dwe-lorebook-<id>.json` | Lorebook | One book and all its entries. |
+| `dwe-items-<campaignId>.json` | Campaign | What the player characters carry in that campaign: a pack for each, the party's stash, and the list of changes replies have made. Written the first time something is carried. See [[Items]]. |
 | `dwe-portrait-<charId>-<n>.<ext>` | Character | A character's picture. |
 | `dwe-expr-<charId>-<label>-<n>.<ext>` | Mood | A character's picture for one mood. |
 
@@ -77,6 +78,7 @@ Bringing such a file in writes the ordinary files above: a world's file, charact
 ## What is left behind when you delete
 
 - Deleting a world or a story removes its records. The chapters' **chat files stay** in SillyTavern, under the stage card.
+- Deleting a campaign leaves its **items file**. See [[Items]].
 - Deleting a character removes its pictures.
 - Deleting a lorebook takes it off everything it was attached to.
 - Putting a file's world in place of yours gives its chapters new chat files. The **earlier chat files stay** in SillyTavern, under the stage card.

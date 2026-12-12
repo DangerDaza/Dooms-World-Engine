@@ -12,7 +12,8 @@
  *
  * How it stays light:
  * - While a reply is written it looks at the chat a few times a second,
- *   not on every word.
+ *   by the clock, not on every word. It keeps no listener of its own on
+ *   the chat: the chapter view's one watcher tells it (`heard`).
  * - A card that is still the same card is never drawn again: its picture,
  *   the word on it and its ring are changed in place, so a face doesn't
  *   blink when its mood changes.
@@ -27,6 +28,9 @@ import { withField } from './sceneTracker.js';
 
 /** How often the chat is looked at while a reply is being written, in milliseconds. */
 export const LIVE_EVERY = 250;
+
+/** How many more looks follow a reply being asked for, before SillyTavern says it is writing one: it runs its own steps first. */
+const LOOKS_AFTER_ASKING = 8;
 /** From this width a sheet's box is typed in at once; under it a phone's keyboard would cover the sheet it had just opened. */
 const WIDE = '(min-width: 1000px)';
 const NOT_SAVED = 'That could not be saved. Nothing was changed; try again.';
@@ -62,7 +66,7 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
     let seen = 0;            // how many messages the chat had when the cards were last drawn
     let frameAsk = 0;
     let timer = 0;
-    let stopWatching = null;
+    let owed = 0;            // looks still to come after a reply was asked for
     let readList = null;
 
     const fromHtml = (html) => { const t = aside.ownerDocument.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -227,12 +231,12 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         frameAsk = win.requestAnimationFrame(() => {
             frameAsk = 0;
             try { draw(); } catch (err) { log.error('[Dooms World Engine] Cast View', err); }
-            if (chat && chat.busy()) later();
+            if (chat && (chat.busy() || owed > 0)) later();
         });
     }
     function later() {
         if (!aside || timer) return;
-        timer = win.setTimeout(() => { timer = 0; wake(); }, LIVE_EVERY);
+        timer = win.setTimeout(() => { timer = 0; if (owed > 0) owed--; wake(); }, LIVE_EVERY);
     }
 
     // ─── What the person does ──────────────────────────────────────────────
@@ -365,7 +369,7 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         if (timer) win.clearTimeout(timer);
         frameAsk = 0;
         timer = 0;
-        if (stopWatching) stopWatching();
+        owed = 0;
         aside.removeEventListener('input', onInput);
         if (frame) { frame.removeEventListener('focusin', onFocus); frame.removeEventListener('focusout', onFocus); delete frame.dataset.cvTyping; }
         aside.remove();
@@ -386,7 +390,6 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         busy = false;
         drawn = false;
         seen = 0;
-        stopWatching = null;
     }
 
     /**
@@ -416,10 +419,7 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         frame.addEventListener('focusin', onFocus);
         frame.addEventListener('focusout', onFocus);
         draw();
-        if (!reading) {
-            stopWatching = chat.watch((what) => { if (what === 'STREAM_TOKEN_RECEIVED') later(); else wake(); });
-            if (chat.busy()) later();
-        }
+        if (!reading && chat.busy()) later();
     }
 
     keeper.onChange(() => { readList = null; wake(); });
@@ -436,6 +436,16 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         /** The chapter in play was read again: the library, the players or what is kept on the chapter may differ. */
         renew: () => wake(),
         escape,
+        /**
+         * The chat changed (the chapter view's one watcher says so; this tool keeps none of its own). While a
+         * reply is written nothing is heard for its words, so the panel looks again by the clock for as long
+         * as SillyTavern is busy, and for a moment after a reply is asked for, before it says that it is.
+         */
+        heard(what) {
+            if (!aside || reading) return;
+            if (what === 'GENERATION_STARTED') owed = LOOKS_AFTER_ASKING;
+            wake();
+        },
         mounted: () => !!aside,
     };
 }

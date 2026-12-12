@@ -11,8 +11,9 @@
  * @param {object|null} [deps.opensIn]  src/opensIn.js: whether chats open on SillyTavern's own screen or in Cast Chat
  * @param {object|null} [deps.personality]  src/personality.js: whether personalities are sent, and how many quotes
  * @param {{ view(): { on: boolean, fields: object }, setOn(on: boolean): void }|null} [deps.tracker]  the scene tracker (src/castKeeper.js): whether the narrator keeps it
+ * @param {object|null} [deps.items]  src/itemsPlay.js: whether items are tracked, and how
  */
-export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, opensIn = null, personality = null, tracker = null }) {
+export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, opensIn = null, personality = null, tracker = null, items = null }) {
     let checking = false;
 
     async function check(draw) {
@@ -23,7 +24,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
     }
 
     return {
-        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(opensIn ? { opensIn: opensIn.view() } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}) }),
+        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(opensIn ? { opensIn: opensIn.view() } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}), ...(items ? { items: items.settingsView() } : {}) }),
 
         /** Called when the Settings screen is opened: what it shows may be stale. */
         entered(draw) {
@@ -39,6 +40,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
             if (personality && action === 'personality-toggle') { personality.setOn(!personality.view().on); draw(); return true; }
             if (tracker && action === 'tracker-toggle') { tracker.setOn(!tracker.view().on); draw(); return true; }
             if (personality && (action === 'personality-fewer' || action === 'personality-more')) { personality.nudge(action === 'personality-more' ? 1 : -1); draw(); return true; }
+            if (items && action.startsWith('items-') && items.setting(action)) { draw(); return true; }
             if (!replies) return false;
             switch (action) {
                 case 'keep-toggle': replies.setKeep(!replies.view().keep.on); draw(); return true;

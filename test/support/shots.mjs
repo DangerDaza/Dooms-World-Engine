@@ -112,7 +112,7 @@ const CHAT = [
     { name: 'Jack', is_user: true, mes: 'I shake the rain off my jacket and hold up both hands. "Traffic. You know how it is."\n\nI nod at the door behind her. "Is the buyer here?"' },
     { name: 'Narrator', is_user: false, mes: `Mara pushes off the wall and looks you over, *slowly*, the way she looks at anything she might have to pay for.\n\n${say('Mara', 'amusement', 'Nine days of rain and *you* pick tonight to be late?')} She flicks a credit chip between her fingers.\n\n${say('Mara', 'neutral', 'The buyer is inside. Grey coat. Don\'t stare at her hands.')}\n\nThe door opens before either of you reaches it. A broad man fills the frame and counts the two of you, twice.\n\n${say('Rook', 'neutral', 'That him? He\'s smaller than you said.')}\n\n${say('Guard', 'annoyance', 'Arms out. Both of you.')}\n\n<scene>\nTime: 9:40 PM\nDate: Tuesday, the ninth day of rain\nWeather: Heavy rain, cold\nPlace: Under the Kessler overpass\nCast:\n- Mara | Mood: impatient | Doing: waiting by the door | Wearing: long grey raincoat, hood down | Thinks: Late again. It had better be worth it.\n- Rook | Mood: unimpressed | Doing: filling the doorway | Wearing: armoured vest | Thinks: This is the courier?\n- Guard | Mood: bored | Doing: scanning for weapons\n</scene>` },
     { name: 'Jack', is_user: true, mes: '"Smaller, sure. Faster, though." I hold my arms out and let the guard do his job.' },
-    { name: 'Narrator', is_user: false, swipe_id: 1, swipes: ['…', '…'], mes: `The guard's scanner hums over your ribs and stops at the port behind your ear. He grunts and waves you through.\n\nInside, the air is warm and smells of solder. A woman in a grey coat sits with her back to the wall, a case on the table in front of her.\n\n${say('Sable', 'neutral', 'You have something of mine, courier. And I have something of yours.')}\n\n<scene>\nTime: 9:55 PM\nDate: Tuesday, the ninth day of rain\nWeather: Heavy rain, cold\nPlace: The back room, Kessler Street\nCast:\n- Sable | Mood: composed | Doing: sitting with her back to the wall | Wearing: grey coat, gloves | Thinks: He is shorter than his reputation.\n- Mara | Mood: watchful | Doing: standing by the door | Thinks: Don't say anything stupid, Jack.\n- Rook | Mood: alert | Doing: watching Jack's hands\n</scene>` },    // the hidden scene block Cast View reads: the guard stayed at the door
+    { name: 'Narrator', is_user: false, swipe_id: 1, swipes: ['…', '…'], mes: `The guard's scanner hums over your ribs and stops at the knife in your boot. He takes it, presses a brass tag into your palm, and waves you through.\n\nInside, the air is warm and smells of solder. A woman in a grey coat sits with her back to the wall, a case on the table in front of her.\n\n${say('Sable', 'neutral', 'You have something of mine, courier. And I have something of yours.')}\n\n<items>Jack -1 flick knife; Jack +1 brass tag (for the knife, from the guard at the door)</items>\n\n<scene>\nTime: 9:55 PM\nDate: Tuesday, the ninth day of rain\nWeather: Heavy rain, cold\nPlace: The back room, Kessler Street\nCast:\n- Sable | Mood: composed | Doing: sitting with her back to the wall | Wearing: grey coat, gloves | Thinks: He is shorter than his reputation.\n- Mara | Mood: watchful | Doing: standing by the door | Thinks: Don't say anything stupid, Jack.\n- Rook | Mood: alert | Doing: watching Jack's hands\n</scene>` },    // the hidden scene block Cast View reads: the guard stayed at the door
 ];
 
 const LOOKS_LONG = 'Rain, neon and debt. Night City never forgets what it is owed.\nThe Glen is run by whoever paid the watch last; the corporations own everything above the fortieth floor.';
@@ -188,6 +188,17 @@ function library() {
     for (const b of books) files[`dwe-lorebook-${b.id}.json`] = JSON.stringify(b);
     files['dwe-lorebooks.json'] = JSON.stringify({ v: 1, books: books.map(b => ({ id: b.id, name: b.name, entries: b.entries.length, always: b.entries.filter(e => e.always).length, off: b.entries.filter(e => e.enabled === false).length, from: b.imported ? b.imported.name : '', updatedAt: b.updatedAt })) });
 
+    // What the party carries in Escrow (src/items.js): Jack's pack and the stash, with the symbols picked from the names.
+    const stack = (id, name, count = 1, note = '') => ({ id: `it_shot${id}`, name, count, note, icon: '' });
+    files[`dwe-items-${ids.escrow}.json`] = JSON.stringify({
+        v: 1, id: ids.escrow, updatedAt: now - day,
+        packs: { [ids.jack]: [
+            stack('phone1', 'Burner phone', 1, 'One number in it. Mara\'s.'), stack('stims1', 'Stims', 2, 'Military grade. They hit hard and wear off harder.'), stack('pistl1', 'Unity pistol'), stack('round1', '9mm rounds', 14),
+            stack('knife1', 'Flick knife'), stack('jackt1', 'Leather jacket'), stack('cigar1', 'Cigarettes', 3), stack('keycd1', 'Keycard', 1, 'Room nine.'),
+        ] },
+        stash: [stack('eddie1', 'Eddies', 250), stack('crowb1', 'Crowbar'), stack('medkt1', 'Medkits', 2)],
+    });
+
     // The finished chapter's chat, as its file holds it: what is read when that chapter is opened.
     const ref = { worldId: ids.city, campaignId: ids.escrow, storyId: ids.jackStory, chapterId: ids.drop };
     const chats = {
@@ -251,6 +262,9 @@ const SCREENS = [
             await c.reloadCurrentChat();
         }, CHAT.slice(1));
         await p.waitForFunction((n) => SillyTavern.getContext().chat.length === n && document.querySelectorAll('#dwe-root .dwe-ch-messages > .dwe-msg').length === n, CHAT.length);
+        // the last reply's items tag is taken in (the Items button counts it); its passing notice is not part of these pictures
+        await p.waitForSelector(`${R}.dwe-items-button .dwe-ch-tool-count`, { timeout: 5000 }).catch(() => {});
+        await p.evaluate(() => { if (globalThis.toastr && globalThis.toastr.remove) globalThis.toastr.remove(); });
         await p.evaluate(() => { document.querySelector('.dwe-ch-scroll').scrollTop = 0; });
     }],
     ['chapter-rows-end', async (p) => { await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; }); await p.fill(`${R}.dwe-ch-box`, 'I set the package on the table, but keep one hand on it.'); }],
@@ -270,7 +284,14 @@ const SCREENS = [
         await p.fill(`${R}.dwe-cv-find`, 'do'); await p.waitForSelector(`${R}.dwe-cv-row:has-text("Doc Hollis")`);
     }],
     ['cast-view-arriving', async (p) => { await p.click(`${R}.dwe-cv-row:has-text("Doc Hollis")`); await p.waitForSelector(`${R}.dwe-cv-arriving`); }],
-    ['chapter-options', async (p) => { await p.click(`${R}.dwe-ch-menu`); }],
+    ['chapter-items', async (p) => { await p.click(`${R}.dwe-items-button`); await p.waitForSelector(`${R}.dwe-items[data-mode="list"]`); }],    // the Items panel, in the chapter's drawer
+    ['chapter-item', async (p) => { await p.click(`${R}.dwe-items-box:has-text("Stims")`); await p.waitForSelector(`${R}.dwe-items[data-mode="item"]`); }],
+    ['chapter-item-new', async (p) => { await p.click(`${R}[data-action="items-back"]`); await p.click(`${R}.dwe-items-box-add >> nth=0`); await p.waitForSelector(`${R}.dwe-items[data-mode="new"]`); await p.fill(`${R}.dwe-items-form [name="name"]`, 'Lockpicks'); }],
+    ['chapter-options', async (p) => {
+        const shut = p.locator(`${R}.dwe-ch-drawer:not([hidden]) [data-action="chapter-drawer-close"]`);    // the drawer covers a phone's whole screen
+        if (await shut.count()) await shut.click();
+        await p.click(`${R}.dwe-ch-menu`);
+    }],
     ['chapter-cards', async (p) => { await p.click(`${R}input[name="look"][value="cards"]`); await p.click(`${R}.dwe-ch-menu`); await p.evaluate(() => { document.querySelector('.dwe-ch-scroll').scrollTop = 0; }); }],
     ['chapter-cards-end', async (p) => { await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; }); }],
     ['chapter-writing', async (p, w) => {

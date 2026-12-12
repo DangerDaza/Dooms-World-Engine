@@ -59,6 +59,12 @@ This page is the list of what has only been tried in the workshop. When somethin
 - DES installed beside DWE in a chapter: two trackers asking the narrator for two blocks.
 - A chapter made from a DES chat, whose replies carry DES's own tracker blocks and none of DWE's.
 
+**[[Items]]**
+
+- Whether a real model writes the items tag at the end of a reply, in the form asked for, and only when something changed hands.
+- Swiping, regenerating and editing replies in your own SillyTavern, with the packs following.
+- The Items panel on a real phone, with its on-screen keyboard.
+
 **[[Quests]]**
 
 - Whether a real model writes the quest note when a reply opens or settles a quest, and leaves it out otherwise.

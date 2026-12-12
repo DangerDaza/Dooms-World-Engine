@@ -26,6 +26,9 @@ import { adoptable } from './src/adoptChat.js';
 import { makeOpensIn } from './src/opensIn.js';
 import { castable } from './src/plainChat.js';
 import { makePersonalitySending } from './src/personality.js';
+import { makeItemStore } from './src/itemStore.js';
+import { makeItems } from './src/itemsPlay.js';
+import { makeItemsPanel } from './src/itemsPanel.js';
 import { makeQuestActions } from './src/questActions.js';
 
 const ctx = () => SillyTavern.getContext();
@@ -223,9 +226,11 @@ jQuery(() => {
     play.addPart((record) => castKeeper.part(record));    // that list and what the scene tracker asks for, for the prompts
     beforePrompt.push((chat) => { if (play.current()) trimScenes(chat, { keepNewest: castKeeper.from() === 'tracker' }); });    // only the newest scene block is sent, and none while the tracker is off
     const castView = makeCastView({ keeper: castKeeper, play, place: castPlaceHome() });
+    const items = makeItems({ store: makeItemStore(disk), play, st, prefs: settingsPart('items'), say });    // what the player characters carry (src/itemsPlay.js)
+    items.start();
     // Quests show on a story's screen and in a panel of the chapter view; the app's screens are reached through `app` once it is made.
     const quests = makeQuestActions({ world: () => app.state().world, setWorld: (next) => app.setWorld(next), route: () => app.state().route, draw: () => app.redraw() }, { store, play, chat: st.chat });
-    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView, quests.tool] });
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView, quests.tool, makeItemsPanel({ items })] });
     let replies = null;
     let setup = null;
     try {
@@ -249,7 +254,7 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } } }), openChat, quests,
+        settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality, items, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } } }), openChat, quests,
         worldFiles: { disk, st, page: fileSaver() },
     });
     // After the app's own listener: a chat SillyTavern has just opened may come up straight in Cast Chat (src/opensIn.js).

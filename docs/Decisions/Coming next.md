@@ -17,14 +17,13 @@ A feature stays here as one line until its pull request merges. Then it gets a p
 
 Asked for by Dazia on 12 Dec 2026. Each is its own piece of work, built at the same time as the others.
 
-The inventory and the dice join the chapter the same way the [[Quests]] and the [[Cast View]] already do. That groundwork is on main: see [[Parts inside a chapter]]. So is the one list of who is in the scene, which the Cast View now keeps and which memory builds on: see [[Who is in the scene]].
+The dice join the chapter the same way the [[Quests]], the [[Items]] and the [[Cast View]] already do. That groundwork is on main: see [[Parts inside a chapter]]. So is the one list of who is in the scene, which the Cast View now keeps and which memory builds on: see [[Who is in the scene]].
 
 | What | What was asked for | Will touch |
 | --- | --- | --- |
 | **Workshop by world and by campaign** | The picture tiles are on main. Still to come: narrowing them by world and by campaign, once a character's version per campaign (the next line) is on main, since that is what places a character in one. | [[Workshop]] |
 | **A character's version per campaign** | "go back to the version per campaign system": a character can differ from campaign to campaign, as in DES. This is how a character ties to a campaign or a world. | [[Character library]] |
 | **Canon memory with relationships** | Every so many messages, one call reads the recent ones and writes down what is now true. Canon facts go to a lorebook for the story and onto each character, so history travels between stories. Relationships between all characters who interact are kept on the characters and given to the narrator for those in the scene. With a step to review what was written. | [[Lorebook library]], [[Character library]], [[Who is in the scene]] |
-| **Inventory** | Written fresh. | [[Chapter view]] |
 | **Dice** | Written fresh. Gives the stored stats something to do. | [[Stats]] |
 | **Prompt viewer** | A screen showing what is sent to the narrator, with a limit on the room each part may take. | [[Prompt registry]] |
 
