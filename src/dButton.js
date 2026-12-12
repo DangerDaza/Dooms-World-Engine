@@ -1,9 +1,10 @@
 /**
  * The D button: a small D at the edge of the screen, over SillyTavern's own
  * screen and over Dooms World Engine. Tapping it opens a short menu: open
- * the app, the Workshop, Settings, the prompt viewer while a chapter is in
- * play, back to where you were, back to SillyTavern. It can be dragged
- * along either edge and stays where it was left, on this device.
+ * the app, Worlds (the top, from however deep), the Workshop, Settings,
+ * the prompt viewer while a chapter is in play, back to where you were,
+ * back to SillyTavern. It can be dragged along either edge and stays where
+ * it was left, on this device.
  *
  * The first half is pure (what the menu offers, where the button comes to
  * rest). makeDButton is the only part that touches the page, and it is
@@ -47,8 +48,9 @@ export function placeAt(box, room) {
     };
 }
 
-/** Where the menu leads: the Workshop is the Characters screens, and opens on their list. */
+/** Where the menu leads: Worlds is the top of the app; the Workshop is the Characters screens, and opens on their list. */
 export const LEADS_TO = Object.freeze({
+    worlds: Object.freeze({ level: 'worlds' }),
     workshop: Object.freeze({ level: 'characters' }),
     settings: Object.freeze({ level: 'settings' }),
     adopt: Object.freeze({ level: 'adopt-chat' }),
@@ -69,22 +71,29 @@ const BACK_TO = {
     campaign: 'Back to the campaign',
     world: 'Back to the world',
     character: 'Back to the character',
+    lorebooks: 'Back to Lorebooks',
+    lorebook: 'Back to the lorebook',
+    'lore-entry': 'Back to the lorebook entry',
 };
+
+/** Screens the menu has a line of its own for, so "back" never needs to lead to them. */
+const OWN_LINE = [LEADS_TO.worlds.level, LEADS_TO.adopt.level, LEADS_TO.prompt.level];
 
 /**
  * What the menu offers.
  * @param {object} now
  * @param {boolean} now.open          whether Dooms World Engine is up
- * @param {string} now.level          the screen it is on (a route's level)
+ * @param {string} now.level          the screen it is on, or was left on (a route's level)
  * @param {object|null} now.cameFrom  the route the button led away from, when it took them to the Workshop or Settings from inside the app
  * @param {boolean} [now.chat]        whether SillyTavern has an ordinary chat open that could be made a chapter
  * @param {boolean} [now.chapter]     whether the open chat is a chapter in play, so there is a prompt to look at
- * @returns {{ do: 'open'|'adopt'|'prompt'|'workshop'|'settings'|'back'|'close', label: string }[]}
+ * @returns {{ do: 'open'|'worlds'|'adopt'|'prompt'|'workshop'|'settings'|'back'|'close', label: string }[]}
  */
 export function menuFor({ open, level = '', cameFrom = null, chat = false, chapter = false }) {
     const here = open ? placeOf(level) : '';
     const items = [];
-    if (!open) items.push({ do: 'open', label: 'Open Dooms World Engine' });
+    if (!open) items.push({ do: 'open', label: 'Open Dooms World Engine' });    // where it was left
+    if (level && level !== LEADS_TO.worlds.level) items.push({ do: 'worlds', label: 'Worlds' });    // the top, from any screen; left out where "open" or the screen itself is Worlds already
     if (chat && !(open && level === LEADS_TO.adopt.level)) items.push({ do: 'adopt', label: 'Make this chat a chapter' });
     if (here && cameFrom) items.push({ do: 'back', label: BACK_TO[cameFrom.level] || 'Back to where you were' });
     if (here !== 'workshop') items.push({ do: 'workshop', label: 'Workshop' });
@@ -101,6 +110,7 @@ export function menuFor({ open, level = '', cameFrom = null, chat = false, chapt
  */
 export function backAfter(from, cameFrom) {
     if (!from) return null;                           // from SillyTavern's screen: "Back to SillyTavern" is the way back
+    if (OWN_LINE.includes(from.level)) return null;   // from Worlds, or from making a chat a chapter: the menu has a line for each
     if (!placeOf(from.level)) return from;            // from a world, a story, a chapter: that is where back goes
     if (cameFrom) return cameFrom;                    // from one of the menu's places to the other: back is still the first place
     return from.level === 'settings' || from.level === 'characters' ? null : from;    // from deep in the Workshop; its front page and Settings are in the menu already
@@ -190,6 +200,10 @@ export function makeDButton({ doc, win, prefs, place, host, log = console }) {
         closeMenu();
         if (what === 'open') {
             host.open();
+        } else if (what === 'worlds') {
+            cameFrom = null;
+            if (!host.isOpen()) host.open();    // shown first, so the row of spheres is laid out on the page; both happen before the screen is painted
+            run(host.go({ ...LEADS_TO.worlds }));
         } else if (what === 'workshop' || what === 'settings') {
             cameFrom = backAfter(host.isOpen() ? host.route() : null, cameFrom);
             run(host.go({ ...LEADS_TO[what] }));    // before it is shown, so the screen it was left on doesn't flash by
