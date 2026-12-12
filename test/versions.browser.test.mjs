@@ -30,7 +30,7 @@ const JOY = `dwe-expr-${ids.mara}-joy-1.png`;
 const LIBRARY = {
     v: 1, attributes: [],
     characters: [
-        { id: ids.mara, kind: 'npc', name: 'Mara', aliases: ['The Fixer'], pronouns: 'she/her', color: '#e0707c', description: 'A fixer who has never once been early and never once been wrong.', dialogue: '"You\'re late."', appearance: 'Red coat, rain in her hair.', portrait: BASE_PIC, expressions: { joy: JOY }, voice: { source: 'stock', id: 'Kore', note: 'dry' }, createdAt: 1, updatedAt: 1 },
+        { id: ids.mara, kind: 'npc', name: 'Mara', aliases: ['The Fixer'], pronouns: 'she/her', color: '#e0707c', description: 'A fixer who has never once been early and never once been wrong.', personality: 'Dry and exact.', quotes: ['"You\'re late."'], appearance: 'Red coat, rain in her hair.', portrait: BASE_PIC, expressions: { joy: JOY }, voice: { source: 'stock', id: 'Kore', note: 'dry' }, createdAt: 1, updatedAt: 1 },
         { id: ids.jack, kind: 'player', name: 'Jack', color: '#7fb4ff', description: 'A courier.', createdAt: 1, updatedAt: 1 },
     ],
 };
@@ -120,6 +120,29 @@ test('versions: make one for a campaign, give it its own text and picture, go ba
         await page.waitForFunction(() => [...document.querySelectorAll('#dwe-root .dwe-vstrip-row img')].every(i => i.complete && i.naturalWidth > 0));
         await page.evaluate(() => { document.getElementById('dwe-root').scrollTop = 0; });
         await shot(page, 'versions-campaign');
+
+        // The Personality tab is the version's own too: it starts with Base's, and saving changes only the version
+        await page.click('#dwe-root .dwe-subtabs .dwe-tab:has-text("Personality")');
+        await page.waitForSelector('#dwe-root form[data-action="personality-save"]');
+        assert.equal(await t.here(), 'Bloodwine');
+        assert.equal(await page.locator('#dwe-root textarea[name=quote]').first().inputValue(), '"You\'re late."');
+        await page.fill('#dwe-root textarea[name=personality]', 'Cold, patient, amused.');
+        await page.locator('#dwe-root textarea[name=quote]').first().fill('"Kneel."');
+        await page.click('#dwe-root form[data-action="personality-save"] button[type=submit]');
+        await page.waitForSelector('#dwe-root .dwe-saved');
+        saved = await t.mara();
+        assert.deepEqual([saved.personality, saved.quotes, saved.versions[0].personality, saved.versions[0].quotes], ['Dry and exact.', ['"You\'re late."'], 'Cold, patient, amused.', ['"Kneel."']]);
+
+        // A box added and not saved on one version is not carried to another (a saved quote always has one empty box after it)
+        await page.click('#dwe-root [data-action="quote-add"]');
+        await page.waitForFunction(() => document.querySelectorAll('#dwe-root textarea[name=quote]').length === 3);
+        await page.click('#dwe-root .dwe-vstrip-row button.dwe-vtile:has-text("Base")');
+        await page.waitForSelector('#dwe-root .dwe-vtile-here:has-text("Base")');
+        assert.equal(await page.locator('#dwe-root textarea[name=personality]').inputValue(), 'Dry and exact.');
+        assert.equal(await page.locator('#dwe-root textarea[name=quote]').count(), 2);
+        await page.click('#dwe-root .dwe-vstrip-row button.dwe-vtile:has-text("Bloodwine")');
+        await page.waitForSelector('#dwe-root .dwe-vtile-here:has-text("Bloodwine")');
+        assert.equal(await page.locator('#dwe-root textarea[name=personality]').inputValue(), 'Cold, patient, amused.');
 
         // The other tabs keep the version; mood pictures and voice are its own copy
         await page.click('#dwe-root .dwe-subtabs .dwe-tab:has-text("Voice")');

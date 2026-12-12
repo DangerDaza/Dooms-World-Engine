@@ -6,9 +6,9 @@
  * has no version of its own, and outside campaigns. A campaign's version
  * is kept on the character (`versions`, one for a campaign at most) with
  * its own copy of the VERSIONED fields (src/library.js): the picture, the
- * mood pictures, the description, the example lines, the appearance and
- * the voice. Everything else (name, other names, pronouns, colours,
- * stats, lorebooks) is the same in every version.
+ * mood pictures, the description, the personality and quotes, the
+ * appearance and the voice. Everything else (name, other names,
+ * pronouns, colours, stats, lorebooks) is the same in every version.
  *
  * A version starts as a copy, of Base or of another version, and is its
  * own from then on: a later change to Base does not reach it.

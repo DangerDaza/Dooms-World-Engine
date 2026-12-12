@@ -29,16 +29,27 @@ Dooms World Engine decides how you find and enter a chat.
   "Narrator" stage card, plays under the player characters' names, and the
   narrator is told the world, campaign and story descriptions.
 - The Workshop (Characters tab): each character has an Identity sheet
-  (aliases, description, example lines, appearance, dialogue and fill
-  colours), Expressions (a picture per mood), a Voice and Stats (one stat
-  list for the whole library). **Import from DES** copies Workshop
+  (aliases, description, appearance, dialogue and fill colours), a
+  Personality, Expressions (a picture per mood), a Voice and Stats (one
+  stat list for the whole library). **Import from DES** copies Workshop
   characters over from Doom's Enhancement Suite once, pictures included,
   and never changes DES.
+- Personalities: a character's **Personality** tab holds a short
+  description of how they are and a list of quotes, things they would say,
+  one to a box. While a character is in the scene (named in the last few
+  messages, or in the message being sent) the narrator is reminded of
+  both with each reply, inside the chat a few messages from the end, so
+  the character stays themselves. The characters being played in the
+  chapter are left out. A character with more quotes than go out at once
+  (five to start with) takes turns through them. The tab shows exactly
+  what the narrator is told. **Settings > Personalities** switches it off
+  or changes how many quotes go out. Example lines from before (and from
+  DES) are the character's first quotes.
 - Campaign versions: a character can have a version for each campaign,
   as in DES. A strip above the character's tabs shows **Base** and each
   version; **Version for a campaign** copies Base (or another version) for a
   campaign, and from then on that version has its own picture, mood
-  pictures, description, appearance, way of speaking and voice. Name,
+  pictures, description, appearance, personality, quotes and voice. Name,
   aliases, pronouns, colours and stats stay the same everywhere. A
   chapter uses the version for its campaign, or Base when there is none.
   Having a version is what puts a character in a campaign and its world;

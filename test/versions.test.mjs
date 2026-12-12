@@ -13,6 +13,7 @@ import * as M from '../src/model.js';
 import { makeStore, makeLibraryStore, makeMemoryDisk } from '../src/store.js';
 import { makePlay } from '../src/play.js';
 import { buildPrompts } from '../src/prompts.js';
+import { castText } from '../src/castPrompt.js';
 import { makeCast } from '../src/cast.js';
 import { chapterRef } from '../src/chapters.js';
 import { makeWorkshop } from '../src/workshop.js';
@@ -41,7 +42,7 @@ function library() {
     const jack = L.addCharacter(lib, { name: 'Jack', kind: 'player' }, 1, rnd); lib = jack.library;
     const id = mara.character.id;
     lib = L.updateCharacter(lib, id, {
-        aliases: ['The Fixer'], color: '#e0707c', description: 'A fixer in the rain.', dialogue: '"You\'re late."', appearance: 'Red coat.',
+        aliases: ['The Fixer'], color: '#e0707c', description: 'A fixer in the rain.', personality: 'Dry and exact.', quotes: ['"You\'re late."'], appearance: 'Red coat.',
         portrait: `dwe-portrait-${id}-1.png`, expressions: { joy: `dwe-expr-${id}-joy-1.png` }, voice: { source: 'stock', id: 'Kore', note: 'dry' },
     }, 2);
     return { lib, mara: id, jack: jack.character.id };
@@ -187,17 +188,18 @@ test('a chapter is handed everyone as its campaign has them: prompts and Cast Ch
 
     let next = L.updateCharacter(lib, jack, { description: 'A courier.', portrait: `dwe-portrait-${jack}-1.png` }, 3);
     next = V.addVersion(next, mara, { campaign: wine.campaign.id, world: w.id }, 4);
-    next = V.updateIn(next, mara, wine.campaign.id, { description: 'A court vampire.', portrait: `dwe-portrait-${mara}-9.png`, expressions: { joy: `dwe-expr-${mara}-joy-9.png` } }, 5);
+    next = V.updateIn(next, mara, wine.campaign.id, { description: 'A court vampire.', personality: 'Cold, patient, amused.', quotes: ['"Kneel."'], portrait: `dwe-portrait-${mara}-9.png`, expressions: { joy: `dwe-expr-${mara}-joy-9.png` } }, 5);
     next = V.addVersion(next, jack, { campaign: wine.campaign.id, world: w.id }, 4);
     next = V.updateIn(next, jack, wine.campaign.id, { description: 'A thrall who carries letters.' }, 5);
     await characters.save(next);
 
     let meta = {};
+    let said = [];
     const refs = {};
     const st = {
         userName: () => 'Dazia', async setUserName() {},
         async createChat() {}, async openChat(f) { meta = { dwe: refs[f] }; }, async readChat() { return []; }, async closeChat() { meta = {}; },
-        currentRef: () => meta.dwe || null, applyPrompts() {}, chat: { messages: () => [], busy: () => false },
+        currentRef: () => meta.dwe || null, applyPrompts() {}, chat: { messages: () => said, busy: () => false },
     };
     const play = makePlay({ store, characters, st, nameBefore: { get: () => '', set() {} }, now: () => 1000, log: quiet });
     const start = async (campaignId, storyId, title) => {
@@ -216,10 +218,22 @@ test('a chapter is handed everyone as its campaign has them: prompts and Cast Ch
     await play.beforeGeneration();
     assert.equal(play.current().library, court.library, 'the same view before each reply, so who is named is not worked out again');
 
+    // Who is in the scene is told as this campaign has them: the version's personality and quotes, not Base's
+    said = [{ mes: 'Mara looks up from the ledger.' }];
+    await play.beforeGeneration();
+    const told = castText(play.current());
+    assert.match(told, /Cold, patient, amused\./);
+    assert.match(told, /"Kneel\."/);
+    assert.doesNotMatch(told, /Dry and exact|You're late/, 'Base\'s are not told in a campaign that has its own');
+    said = [];
+
     const below = await start(other.campaign.id, s2.story.id, 'Two');
     assert.equal(below.players[0].description, 'A courier.', 'a campaign with no version of its own plays Base');
     assert.equal(below.library, await characters.load());
     assert.equal(makeCast(below.library, below.players, []).lookOf({ name: 'Mara', mood: 'joy' }).picture, `/user/files/dwe-expr-${mara}-joy-1.png`);
+    said = [{ mes: 'Mara looks up from the ledger.' }];
+    await play.beforeGeneration();
+    assert.match(castText(play.current()), /Dry and exact\./, 'and is told Base\'s personality');
 
     const read = await play.read(await store.load(w.id), court.chapter.id);
     assert.equal(read.current.players[0].description, 'A thrall who carries letters.', 'a finished chapter is read as its campaign had them too');
@@ -323,11 +337,18 @@ test('the Workshop\'s buttons change the version being looked at, and shared fie
     x.at({ level: 'character', characterId: mara, version: WINE });
 
     // The Identity form: description and the rest go on the version, name and colours on the character
-    x.shop.submit('char-save', { dataset: { id: mara }, __fields: { name: 'Mara Vale', kind: 'npc', pronouns: 'she/her', aliases: 'The Fixer, Lady Vale', description: 'A court vampire.', dialogue: '"Kneel."', appearance: 'Black lace.', color: '#112233', bubbleFillAuto: 'on', bubbleInkAuto: 'on' } });
+    x.shop.submit('char-save', { dataset: { id: mara }, __fields: { name: 'Mara Vale', kind: 'npc', pronouns: 'she/her', aliases: 'The Fixer, Lady Vale', description: 'A court vampire.', appearance: 'Black lace.', color: '#112233', bubbleFillAuto: 'on', bubbleInkAuto: 'on' } });
     await settle();
     assert.deepEqual([stored().name, stored().pronouns, stored().aliases, stored().color], ['Mara Vale', 'she/her', ['The Fixer', 'Lady Vale'], '#112233']);
-    assert.deepEqual([stored().description, stored().dialogue, stored().appearance], ['A fixer in the rain.', '"You\'re late."', 'Red coat.'], 'Base keeps its own');
-    assert.deepEqual([wine().description, wine().dialogue, wine().appearance], ['A court vampire.', '"Kneel."', 'Black lace.']);
+    assert.deepEqual([stored().description, stored().appearance], ['A fixer in the rain.', 'Red coat.'], 'Base keeps its own');
+    assert.deepEqual([wine().description, wine().appearance], ['A court vampire.', 'Black lace.']);
+
+    // The Personality tab: how they are and what they say are the version's own
+    assert.deepEqual([wine().personality, wine().quotes], ['Dry and exact.', ['"You\'re late."']], 'a version starts with Base\'s');
+    x.shop.submit('personality-save', { dataset: { id: mara }, __fields: { personality: 'Cold, patient, amused.', quote: ['"Kneel."', '"You bore me."'] } });
+    await settle();
+    assert.deepEqual([wine().personality, wine().quotes], ['Cold, patient, amused.', ['"Kneel."', '"You bore me."']]);
+    assert.deepEqual([stored().personality, stored().quotes], ['Dry and exact.', ['"You\'re late."']], 'Base keeps its own');
 
     // Voice
     x.shop.submit('voice-save', { dataset: { id: mara }, __fields: { voice: 'stock:Puck', note: 'cold' } });
@@ -548,7 +569,7 @@ test('each DES campaign goes to the campaign of the same name, or where the pers
     assert.equal(first.added.length, 5);
     const mara = first.library.characters.find(c => c.name === 'Mara');
     assert.equal(mara.description, 'Mara the fixer.');
-    assert.deepEqual(mara.versions.map(v => [v.campaign, v.world, v.description, v.dialogue, v.appearance, v.voice.id, v.portrait]), [[WINE, ELD, 'Mara of the court.', '"Kneel."', 'Black lace.', 'Kore', '']]);
+    assert.deepEqual(mara.versions.map(v => [v.campaign, v.world, v.description, v.quotes, v.personality, v.appearance, v.voice.id, v.portrait]), [[WINE, ELD, 'Mara of the court.', ['"Kneel."'], '', 'Black lace.', 'Kore', '']], 'DES\'s example lines are the version\'s quotes');
     assert.deepEqual(mara.versions[0].imported, { from: 'des', campaign: 'camp_wine', name: 'Bloodwine', relationship: 'Sire', with: [{ player: 'Jack', relationship: 'Master', description: 'As her thrall knows her' }], pending: true, at: 5 });
     assert.deepEqual(first.library.characters.find(c => c.name === 'Jack').versions.map(v => v.description), ['Jack the thrall.']);
     assert.deepEqual(first.library.characters.find(c => c.name === 'Vex').versions, [], 'its campaign was left behind');

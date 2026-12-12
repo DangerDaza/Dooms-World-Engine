@@ -34,6 +34,7 @@
 import { newId } from './model.js';
 import { normalizeCharacter, newCharacterId } from './library.js';
 import { placeOf } from './versions.js';
+import { quotesFromLines } from './personality.js';
 import { normalizeAttributes, pruneSheet, normalizeSheet, clampScore, DEFAULT_SCORE } from './stats.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -398,13 +399,14 @@ export function importInto(library, found, { now = Date.now(), random = Math.ran
     const nameOf = new Map((found.campaigns || []).map(dc => [dc.id, dc.name]));
     const source = new Map(found.characters.map(d => [d.key, d]));
     /** The versions this run adds to one character, as the library keeps them. */
-    const versionsFor = (key) => plan.versions.filter(pv => pv.key === key).map(pv => {
+    const versionsFor = (key, base = null) => plan.versions.filter(pv => pv.key === key).map(pv => {
         const v = source.get(key).versions.find(x => x.campaign === pv.from);
         return {
             campaign: pv.campaign,
             world: pv.world,
             description: v.description,
-            dialogue: v.dialogue,
+            personality: base ? base.personality : '',    // DES has none: the version starts with the character's own
+            quotes: quotesFromLines(v.dialogue),          // DES's example lines, one quote a line
             appearance: v.appearance,
             voice: v.voice,
             imported: { from: 'des', campaign: pv.from, name: nameOf.get(pv.from) || '', relationship: v.relationship, with: v.with, pending: true, at: now },
@@ -449,7 +451,7 @@ export function importInto(library, found, { now = Date.now(), random = Math.ran
     const characters = library.characters.map(c => {
         const key = c.imported && c.imported.from === 'des' ? c.imported.key : '';
         const d = key ? colourOf.get(key) : null;
-        const more = key && source.has(key) ? versionsFor(key) : [];
+        const more = key && source.has(key) ? versionsFor(key, c) : [];
         if (!d && !more.length) return c;
         const bubble = d && !c.bubble.fill && !c.bubble.fillColor && !c.bubble.inkColor ? d.bubble : c.bubble;
         return normalizeCharacter({ ...c, color: d ? d.color : c.color, bubble, versions: [...c.versions, ...more] }) || c;

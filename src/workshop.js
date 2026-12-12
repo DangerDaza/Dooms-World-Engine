@@ -12,6 +12,7 @@ import {
     portraitFileName, expressionFileName, expressionLabel, filesOf,
 } from './library.js';
 import { customVoicesOf, voiceFromKey } from './voices.js';
+import { MAX_QUOTES } from './personality.js';
 import { attributesFromRows, clampScore, CLASSIC_SIX } from './stats.js';
 import { planImport, suggestLinks } from './desImport.js';
 import { runDesImport } from './desImportRun.js';
@@ -72,7 +73,6 @@ export function makeWorkshop(host, { characters, readPicture, des = null, campai
                 pronouns: text('pronouns'),
                 aliases: aliasesFromText(text('aliases')),
                 description: text('description'),
-                dialogue: text('dialogue'),
                 appearance: text('appearance'),
                 color: colour('color', 'colorNone'),
                 bubble: { fill: data.get('bubbleFill') != null, fillColor: colour('bubbleFillColor', 'bubbleFillAuto'), inkColor: colour('bubbleInkColor', 'bubbleInkAuto') },
@@ -108,6 +108,32 @@ export function makeWorkshop(host, { characters, readPicture, des = null, campai
         if (!ok) return;
         if (c) removeFiles(filesOf(c));
         host.go({ level: 'characters' });
+    }
+
+    // ─── Personality ───────────────────────────────────────────────────────
+
+    /** The Personality form as typed: the description, and the text of every quote box, empty ones too. */
+    function personalityOf(form) {
+        const data = new FormData(form);
+        return { personality: String(data.get('personality') || ''), quotes: data.getAll('quote').map(String) };
+    }
+
+    async function savePersonality(id, form) {
+        const v = staged(id);    // a campaign's version has a personality and quotes of its own
+        const typed = personalityOf(form);
+        const ok = await host.change(async () => {
+            await save(put(id, v, { personality: typed.personality, quotes: typed.quotes }));
+        });
+        if (ok) host.setUi({ saved: true });
+        else host.setUi({ persona: { id, ...typed, focus: null } });    // what was typed stays in the boxes to try again
+    }
+
+    /** A quote box added or taken away. What is typed is kept as it is; nothing is saved until Save. */
+    function changeQuoteBoxes(id, btn, change) {
+        const form = btn.closest('form');
+        if (!form) return;
+        const typed = personalityOf(form);
+        host.setUi({ saved: false, error: '', persona: { id, personality: typed.personality, ...change(typed.quotes) } });
     }
 
     // ─── Mood pictures ─────────────────────────────────────────────────────
@@ -266,6 +292,8 @@ export function makeWorkshop(host, { characters, readPicture, des = null, campai
                 case 'char-delete-yes': deleteCharacter(id); return true;
                 case 'char-portrait-remove': clearPortrait(id); return true;
                 case 'expr-remove': removeExpression(id, btn.dataset.label || ''); return true;
+                case 'quote-add': changeQuoteBoxes(id, btn, (quotes) => (quotes.length < MAX_QUOTES ? { quotes: [...quotes, ''], focus: quotes.length } : { quotes, focus: null })); return true;
+                case 'quote-remove': changeQuoteBoxes(id, btn, (quotes) => ({ quotes: quotes.filter((_, i) => i !== Number(btn.dataset.index)), focus: null })); return true;
                 case 'statdefs-classic': saveStatList(CLASSIC_SIX.map(a => ({ id: '', ...a }))); return true;
                 case 'import-run': runImport(); return true;
                 default: return false;
@@ -276,6 +304,7 @@ export function makeWorkshop(host, { characters, readPicture, des = null, campai
             const id = form.dataset.id || '';
             switch (action) {
                 case 'char-save': saveSheet(id, form); return true;
+                case 'personality-save': savePersonality(id, form); return true;
                 case 'voice-save': saveVoice(id, form); return true;
                 case 'stats-save': saveStats(id, form); return true;
                 case 'statdefs-save': saveStatList(statRowsOf(form)); return true;
