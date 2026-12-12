@@ -3,8 +3,8 @@
  * a prompt is an entry here, with a key, a label and where it goes, so
  * one place writes them all, one place clears them all, and the prompt
  * viewer can list them. Pure: entries build text from the chapter in play
- * ({ world, campaign, story, chapter, players, marking, present }; see
- * src/play.js).
+ * ({ world, campaign, story, chapter, players, marking, present, scene };
+ * see src/play.js).
  *
  * `where`: 'prompt' (with the character card, before the chat) or 'chat'
  * (inside the chat history at `depth` messages from the end).
@@ -25,6 +25,7 @@ import { EXPRESSION_LABELS } from './library.js';
 import { SAY_TAG, SAY_NAME, SAY_MOOD } from './speech.js';
 import { colorOf } from './cast.js';
 import { gather, makePlan } from './promptPlan.js';
+import { castPieces, ABOUT_GROUP } from './castPrompt.js';
 
 const lines = (...parts) => parts.filter(p => p && String(p).trim()).join('\n');
 
@@ -87,6 +88,19 @@ function speechRules({ marking, players = [], present = [] }) {
     );
 }
 
+/**
+ * The notes on the cast as pieces, so each part of each character is
+ * measured by itself, and what is trimmed comes off the end: the
+ * character named longest ago goes first.
+ * The opening lines say what the notes are, so they are a heading over
+ * the whole entry: sent while any note is, and never left by themselves.
+ */
+function castNotes(play) {
+    return castPieces(play).map(p => (p.group === ABOUT_GROUP
+        ? { ...p, head: true, group: '' }
+        : { ...p, label: p.part && !p.head ? `${p.label}: ${p.part}` : p.label }));
+}
+
 export const REGISTRY = Object.freeze([
     {
         key: 'dwe-narrator',
@@ -103,6 +117,16 @@ export const REGISTRY = Object.freeze([
         depth: 0,
         section: 'rules',
         build: (play) => speechRules(play),
+    },
+    {
+        // Who the characters in the scene are: personality, quotes, and whatever else is kept about a character (src/castPrompt.js).
+        // In the chat, a few messages from the end, where it is read last and the text before it stays as it was.
+        key: 'dwe-cast',
+        label: 'The cast in the scene',
+        where: 'chat',
+        depth: 4,
+        section: 'personality',
+        build: (play) => castNotes(play),
     },
 ]);
 

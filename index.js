@@ -20,6 +20,7 @@ import { makeSetupHelp } from './src/setupHelp.js';
 import { makeAccent } from './src/accent.js';
 import { makeDButton } from './src/dButton.js';
 import { adoptable } from './src/adoptChat.js';
+import { makePersonalitySending } from './src/personality.js';
 import { makePromptPipe } from './src/promptPipe.js';
 import { makeLoreSpace } from './src/loreSpace.js';
 import { makePromptLimits } from './src/promptLimits.js';
@@ -181,7 +182,8 @@ jQuery(() => {
         app.open();
         if (ref) app.go({ level: 'chapter', ...ref });
     });
-    const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome() });
+    const personality = makePersonalitySending({ prefs: settingsPart('personality') });
+    const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome(), personality });
     const chapter = makeChapterView({ st, play, look: lookHome() });
     let replies = null;
     let setup = null;
@@ -204,7 +206,7 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, prompts, copy,
+        settings: makeSettings({ replies, setup, accent, dButton, personality, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, prompts, copy,
     });
     const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });
     const loreSpace = makeLoreSpace({ feed: loreFeed, lorebooks, limits, context: () => st.promptRoom(), count: (text) => prompts.count(text), report: (result) => prompts.lore(result) });
@@ -215,7 +217,8 @@ jQuery(() => {
     addMenuEntry(() => app.open());
     dButton.mount();
     st.onChatChanged(() => play.sync());
-    st.onGenerationStarted(() => play.beforeGeneration());
+    st.onGenerationStarted((type) => play.beforeGeneration(type));
+    st.onMessageSent(() => play.beforeGeneration());    // the player's new message is in the chat now: who it names is in the scene
     play.sync();
     console.log('[Dooms World Engine] ready');
 });

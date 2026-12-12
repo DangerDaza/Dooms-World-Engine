@@ -151,9 +151,9 @@ test('the registry: the narrator\'s task and the speaking rules are always sent;
         marking: 'names', present: [],
     };
     const whole = buildPrompts(play);
-    assert.deepEqual(whole.map(p => p.key), ['dwe-narrator', 'dwe-speech']);
+    assert.deepEqual(whole.map(p => p.key), ['dwe-narrator', 'dwe-speech', 'dwe-cast']);
     assert.match(whole[0].text, /^You are the narrator[^\n]+\n\nWorld: Night City\nW{400}\nCampaign: Escrow\nC{400}\nStory: Jack\nS{400}\nChapter: The deal\n\nPlayer characters, played by the user:\n- Jack \(he\/him\): A courier\.$/);
-    assert.deepEqual(clearedPrompts().map(p => p.text), ['', '']);
+    assert.deepEqual(clearedPrompts().map(p => p.text), ['', '', '']);
 
     const tight = makePlan(gather(play, REGISTRY, quiet), { sizeOf: byLength, room: { setting: 600, rules: Infinity } });
     const narrator = tight.prompts[0].text;
@@ -164,3 +164,37 @@ test('the registry: the narrator\'s task and the speaking rules are always sent;
     assert.equal(tight.prompts[1].text, whole[1].text, 'the speaking rules are never cut');
     assert.ok(tight.sections.find(s => s.id === 'setting').used <= 600);
 });
+
+test('the registry: the cast\'s notes are a piece for each part of each character; the one named longest ago goes first, and the opening lines never stand alone', () => {
+    const who = (id, name, personality, quotes = []) => ({ id, name, pronouns: '', personality, quotes });
+    const play = {
+        world: { id: 'w_1', name: 'Night City', about: '' }, campaign: { id: 'c_1', name: 'Escrow', about: '' }, story: { id: 's_1', name: 'Jack', about: '', chapters: [] },
+        chapter: { id: 'ch_1', title: 'The deal' }, players: [], marking: 'names', present: [], turn: 0,
+        scene: [who('char_mara0001', 'Mara', `Dry. ${'M'.repeat(200)}`, ['You are late.']), who('char_rook0001', 'Rook', `Loud. ${'R'.repeat(200)}`)],
+    };
+    const gathered = gather(play, REGISTRY, quiet);
+    const cast = gathered.find(e => e.key === 'dwe-cast').pieces;
+    assert.deepEqual(cast.map(p => [p.head, p.section, p.group, p.label]), [
+        [true, 'rules', '', 'About these notes'],
+        [true, 'personality', 'char_mara0001', 'Mara'],
+        [false, 'personality', 'char_mara0001', 'Mara: personality'],
+        [false, 'personality', 'char_mara0001', 'Mara: quotes'],
+        [true, 'personality', 'char_rook0001', 'Rook'],
+        [false, 'personality', 'char_rook0001', 'Rook: personality'],
+    ]);
+    const textOfCast = (plan) => plan.prompts.find(p => p.key === 'dwe-cast').text;
+    const whole = makePlan(gathered, { sizeOf: byLength });
+    assert.match(textOfCast(whole), /^Notes on characters[^\n]+\n\nMara\nPersonality: Dry\. M{200}\nThings Mara would say:\n- "You are late\."\n\nRook\nPersonality: Loud\. R{200}$/);
+
+    const about = cast[0].text.length;
+    const mara = cast.filter(p => p.group === 'char_mara0001').reduce((n, p) => n + p.text.length, 0);
+    const tight = makePlan(gathered, { sizeOf: byLength, room: { personality: about + mara + 40 } });
+    assert.match(textOfCast(tight), /Mara\nPersonality: Dry\./);
+    assert.ok(!textOfCast(tight).includes('Rook'), 'no room for Rook: neither his notes nor his name are written');
+    assert.equal(tight.sections.find(s => s.id === 'personality').out, 1);
+    assert.ok(tight.sections.find(s => s.id === 'personality').used <= about + mara + 40, 'the opening lines are paid for from the same share');
+
+    const none = makePlan(gathered, { sizeOf: byLength, room: { personality: 0 } });
+    assert.equal(textOfCast(none), '', 'nothing about anyone fits: the opening lines are not sent by themselves');
+});
+

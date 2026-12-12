@@ -157,7 +157,7 @@ export function renderScreen(route, { worlds = [], world = null, library = null,
     if (route.level === PROMPT_LEVEL) return renderPromptView(prompt, { header, crumbs: crumbList });
     if (['characters', 'character', 'stats', 'import'].includes(route.level)) {
         if (!library) return `${header('Characters', '', tabs('characters'))}<main class="dwe-body">${u.error ? errorLine(u) : '<p class="dwe-empty">Loading…</p>'}</main>`;
-        const parts = { tabs, header, errorLine, crumbs: crumbList, lore };
+        const parts = { tabs, header, errorLine, crumbs: crumbList, lore, sending: settings ? settings.personality : null };
         if (route.level === 'characters') return renderCharacterList(library, u, parts);
         if (route.level === 'stats') return renderStatList(library, route, u, parts);
         if (route.level === 'import') return renderImport(importState, u, parts);
