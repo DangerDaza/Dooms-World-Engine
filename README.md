@@ -163,6 +163,25 @@ Dooms World Engine decides how you find and enter a chat.
   they come under this repository's licence and no other; a campaign made
   before symbols shows a plain banner until one is picked. Your own
   picture on a card comes later.
+- Dice: a roll is a d20 plus what the character's Workshop sheet adds (the
+  stat's modifier, and a bonus when the skill or saving throw is one they
+  practise), against a difficulty: Easy 10, Medium 15, Hard 20, Very hard
+  25, Nearly impossible 30. The **die button** by a chapter's message box
+  picks your own roll (who, which stat, a skill or a saving throw, how
+  hard, advantage or disadvantage, what could go wrong); it waits, is
+  rolled when you send your message, and the narrator has the result
+  before it writes a word. The narrator can call for a roll too, for a
+  player character or anyone else in the scene with a sheet: its reply
+  stops at the call, the die is rolled at once, and the reply carries on
+  with the result (or waits for you, if you'd rather). Every roll shows in
+  Cast Chat as a small box where it happened: who, what, the die, the
+  total, what it was against, passed or failed. The dice decide and the
+  narrator only plays the result out; a result the narrator writes by
+  itself is thrown away and rolled for real. Rolls are kept in the
+  message they belong to, so they are still there in other versions of a
+  reply, in a copy of the chat and in a finished chapter. **Settings >
+  Dice** has the switches and the numbers. Not here yet: casting, talents
+  and tiers, and setting a result by hand.
 - A world as one file: **Export** on the Worlds screen saves the world in
   the middle as one file on your device (its name ends in `.dweworld`):
   the world with its campaigns, stories and saved openings, its chapters

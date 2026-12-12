@@ -11,7 +11,7 @@ updated: 2026-12-12
 The three places where a part of DWE that plays inside a chapter joins in. Built for the inventory, the quests, the dice and the Cast View, which are all being written at once.
 
 > [!info] Who uses it
-> This is groundwork: it adds no button, no panel and no tag of its own. Three parts are built on it so far: [[Quests]], [[Items]] and the [[Cast View]], whose hidden scene block is a note tag, whose list rides on the chapter in play, and whose button sits in the chapter's header. The dice are still being built. See [[Coming next]].
+> This is groundwork: it adds no button, no panel and no tag of its own. Four parts are built on it so far: [[Quests]], [[Items]], [[Dice]] and the [[Cast View]], whose hidden scene block is a note tag, whose list rides on the chapter in play, and whose button sits in the chapter's header.
 
 ## What it does
 
@@ -60,8 +60,8 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 
 ## Known gaps
 
-- Three parts use it so far, each with one note tag and one tool: [[Quests]] and [[Items]], which share the drawer, and the [[Cast View]], which draws a column of its own beside the chat and leaves the drawer alone. The dice are being built.
-- Tried in a real SillyTavern started for the tests, with the quests and with the Cast View. Not in your own. See [[Not tried for real yet]].
+- Four parts use it so far. [[Quests]] and [[Items]] each have one note tag and one tool, and share the drawer. The [[Cast View]] has one note tag and one tool, draws a column of its own beside the chat and leaves the drawer alone. [[Dice]] have two note tags (a check and a saving throw) and one tool (the die button, which has no header button and never opens the drawer).
+- Tried in a real SillyTavern started for the tests, with the quests, the dice and the Cast View. Not in your own. See [[Not tried for real yet]].
 
 ## Where it lives
 
@@ -76,3 +76,4 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 - [[Playing a chapter]]
 - [[Who is in the scene]]
 - [[Items]]
+- [[Dice]]

@@ -87,6 +87,13 @@ This page is the list of what has only been tried in the workshop. When somethin
 - A real chapter played with a campaign's version, with a real model.
 - Bringing DES's campaign versions over from a real DES library. It is not known whether the characters already copied had versions in DES.
 
+**[[Dice]]**
+
+- Whether a real model calls for rolls when it should, writes the tag as asked, and plays a result out without softening it.
+- A real model's stream being stopped at a roll and carried on, at its real pace.
+- The picker on a real phone, with the keyboard up.
+- A reply with a roll in it that is picked up after the phone locked. See [[Reply pickup]].
+
 **[[Replies when the phone locks]]**
 
 - A real phone locking its screen in the middle of a reply, on iOS Safari and on Android Chrome.
