@@ -29,6 +29,8 @@
 import { esc } from './html.js';
 import { inlineHtml, KNOWN_TAGS } from './inline.js';
 import { makeNoteReader, attrsOf } from './noteTags.js';
+import { QUEST_TAG } from './quests.js';
+import { questNoteHtml } from './questScreens.js';
 
 export const SAY_TAG = 'say';
 export const SAY_NAME = 'name';
@@ -75,6 +77,7 @@ const clean = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, m
  */
 export const NOTE_TAGS = Object.freeze({
     scene: { draw: () => '' },    // the scene tracker's block (src/sceneTracker.js): read by Cast View, never drawn among the words
+    [QUEST_TAG]: { draw: questNoteHtml },    // quests the narrator points out at the end of a reply (src/quests.js)
 });
 
 const noteReaders = new WeakMap();

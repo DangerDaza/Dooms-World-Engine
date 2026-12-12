@@ -98,6 +98,17 @@ Dooms World Engine decides how you find and enter a chat.
   **Import from SillyTavern** copies World Info books over (DES's Lore
   Library books are these too), can be run again to bring a copy up to
   date, and never changes SillyTavern.
+- Quests: a story keeps its quests, so they carry from one chapter to the
+  next. They are on the story's screen and, while a chapter is played,
+  behind the pennant button in its header. One open quest can be the main
+  quest; **Complete** and **Abandon** move a quest to the ended ones,
+  where it is kept and can be opened again; deleting asks first. The
+  narrator is told the open quests with every reply. When a reply opens a
+  quest or settles one, the narrator may point it out: it is offered over
+  the message box (**Add** / **Mark done**) and nothing changes until you
+  take it; a switch on the story turns that off. **Cut to it** makes the
+  next reply skip ahead to a quest: a short passage for the time between,
+  then the quest's first scene, with the first move left to you.
 - Replies that keep going when the phone locks: with the small server part
   below installed, a reply carries on being written on the SillyTavern
   computer when the page goes away, and is waiting when you come back.
@@ -142,6 +153,21 @@ Dooms World Engine decides how you find and enter a chat.
   they come under this repository's licence and no other; a campaign made
   before symbols shows a plain banner until one is picked. Your own
   picture on a card comes later.
+- A world as one file: **Export** on the Worlds screen saves the world in
+  the middle as one file on your device (its name ends in `.dweworld`):
+  the world with its campaigns, stories and saved openings, its chapters
+  with their chats, the characters in it with their pictures, and the
+  lorebooks any of those link to. The screen says what goes in before the
+  file is made, and lets you leave the chapters out (to hand the world to
+  someone without what you played in it), leave the pictures out, or take
+  every character in the Workshop. **Import a world**, under the row of
+  spheres, brings such a file in, here or in another SillyTavern. It
+  shows what the file holds first, and never replaces anything unless you
+  choose it: a world you already have comes in beside it as "… (imported)",
+  a character or lorebook you already have stays yours, and chats always
+  arrive as new chat files. Choosing the file's over yours asks first.
+  Not in the file yet: pictures inside chat messages, and anything of a
+  chat's settings but its author's note.
 
 ## Install
 

@@ -4,7 +4,7 @@
  * a chat) is put into the stand-in SillyTavern, and each screen is saved
  * as a PNG, once at desktop size and once at phone size.
  *
- *     node test/support/shots.mjs [--out folder] [--root checkout] [--only desktop|phone] [--accent crimson] [--set "--dwe-bg=#101418"]
+ *     node test/support/shots.mjs [--out folder] [--root checkout] [--only desktop|phone] [--accent crimson] [--set "--dwe-bg=#101418"] [--crowd 420]
  *     DWE_ST_DIR=/path/to/sillytavern node test/support/shots.mjs --st [--out folder] …
  *
  * --out   where the pictures go (test/shots by default, which git ignores)
@@ -14,6 +14,9 @@
  *         crimson or violet; src/accent.js)
  * --set   a theme variable to change for this run (may be given more than
  *         once), for trying a colour without editing theme.css
+ * --crowd  how many more made-up characters to add to the library, for
+ *         seeing the Workshop with as many as a real one holds (some have
+ *         no picture, some no colour, some a long name)
  * --st    inside a real SillyTavern (see realSt.mjs) instead of the
  *         stand-in, so its own styles are on the page too: the way to see
  *         whether any of them leak into these screens
@@ -33,6 +36,7 @@ const FROM = path.resolve(arg('root', ROOT));
 const ONLY = arg('only');
 const REAL = process.argv.includes('--st');
 const ACCENT = arg('accent');
+const CROWD = Math.max(0, Math.min(5000, Number(arg('crowd', '0')) || 0));
 const SET = args('set').map(s => s.split('=')).filter(p => p.length === 2 && p[0].startsWith('--dwe-'));
 
 const ids = {
@@ -40,6 +44,7 @@ const ids = {
     bloodwine: 'c_shot0wine1', crown: 'c_shot0crwn1', escrow: 'c_shot0escr1', dark: 'c_shot0dark1',
     jackStory: 's_shot0jack1', eliStory: 's_shot00eli1', vael: 's_shot0vael1',
     drop: 'ch_shot0drop1', debt: 'ch_shot0debt1',
+    qCase: 'q_shot0case1', qDebt: 'q_shot0debt1', qPaid: 'q_shot0paid1', qGlen: 'q_shot0glen1', qSell: 'q_shot0sell1',
     jack: 'char_shotjack1', eli: 'char_shoteli01', mara: 'char_shotmara1', rook: 'char_shotrook1', sable: 'char_shotsabl1', doc: 'char_shotdoc01',
     cityBook: 'lb_shot0city1', gangs: 'lb_shot0gang1', eldBook: 'lb_shot00eld1', maraBook: 'lb_shot0mara1', notes: 'lb_shot0note1',
     body: 'attr_shotbody1', cool: 'attr_shotcool1', tech: 'attr_shottech1',
@@ -54,7 +59,33 @@ const PEOPLE = [
     { id: ids.rook, kind: 'npc', name: 'Rook', pronouns: 'he/him', color: '#cfae3c', hair: '#c9c9cf', skin: '#8f6a55', description: 'Muscle for hire. Counts everything twice.', bubble: { fill: true } },
     { id: ids.sable, kind: 'npc', name: 'Sable', pronouns: 'she/her', color: '#a583ee', hair: '#101018', skin: '#caa58f', description: 'The buyer. Grey coat, no name on the contract.' },
     { id: ids.doc, kind: 'npc', name: 'Doc Hollis', pronouns: 'he/him', color: '', hair: '#6a6f7a', skin: '#c79a7e', description: 'A ripperdoc with steady hands and an unsteady licence.', portrait: false },
+    ...crowd(CROWD),
 ];
+
+/** More people, for --crowd: made up from a few lists, the same every run. Mostly NPCs, as a real library is. */
+function crowd(n) {
+    const first = ['Ada', 'Bram', 'Cass', 'Dov', 'Esme', 'Finn', 'Greta', 'Hale', 'Iris', 'Joss', 'Kira', 'Lorne', 'Mina', 'Nico', 'Oona', 'Pax', 'Quill', 'Rhea', 'Soren', 'Tamsin', 'Ulric', 'Vesper', 'Wren', 'Xan', 'Yara', 'Zoë'];
+    const last = ['Ashdown', 'Blackwood', 'Calloway', 'Dray', 'Evermoor', 'Flameveil', 'Graves', 'Holloway', 'Ironwood', 'Jessamine', 'Kessler', 'Lark', 'Marrow', 'Nightingale', 'Oakhart', 'Pike', 'Quince', 'Ravensworth-Montgomery', 'Stone', 'Thorne', 'Underhill', 'Vance', 'Whitlock'];
+    const hair = ['#2b2f3a', '#5a3a22', '#3a1420', '#c9c9cf', '#101018', '#6a6f7a', '#8a5a2c', '#b8894a', '#7a2f2f'];
+    const skin = ['#d9a98a', '#b98566', '#e2b49a', '#8f6a55', '#caa58f', '#c79a7e', '#6f4e3c', '#f0c9b0'];
+    const hex = (v) => Math.round(v).toString(16).padStart(2, '0');
+    const colour = (i) => {    // a hue for each, bright enough to read on the dark page
+        const h = (i * 47) % 360;
+        const f = (k) => { const a = (k + h / 30) % 12; return 255 * (0.62 - 0.28 * Math.max(-1, Math.min(a - 3, 9 - a, 1))); };
+        return `#${hex(f(0))}${hex(f(8))}${hex(f(4))}`;
+    };
+    return Array.from({ length: n }, (_, i) => ({
+        id: `char_crowd${String(i).padStart(5, '0')}`,
+        kind: i % 17 === 3 ? 'player' : 'npc',
+        name: `${first[i % first.length]} ${last[(i * 7 + Math.floor(i / first.length)) % last.length]}`,
+        aliases: i % 5 === 0 ? [`The ${last[(i * 3) % last.length]}`] : [],
+        pronouns: ['she/her', 'he/him', 'they/them'][i % 3],
+        color: i % 13 === 6 ? '' : colour(i),
+        hair: hair[i % hair.length], skin: skin[(i * 5) % skin.length],
+        description: 'One of the crowd.',
+        portrait: i % 9 !== 4,
+    }));
+}
 
 /** A stand-in portrait: a plain bust in the character's colours. Drawn here so the pictures need no files. */
 function bust({ color, hair, skin }, mood = '') {
@@ -91,6 +122,7 @@ function library() {
     const day = 86400000;
     const now = Date.now();
     const chapter = (id, title, extra = {}) => ({ id, title, players: [ids.jack], chat: `${title} - ${id}`, startedAt: now - 3 * day, playedAt: now - day, ...extra });
+    const quest = (id, title, extra = {}) => ({ id, title, details: '', main: false, status: 'open', from: 'player', addedAt: now - day, addedIn: '', endedAt: 0, endedIn: '', outcome: '', ...extra });
     const city = {
         v: 1, id: ids.city, name: 'Night City', type: 'city', colours: 'neon', seed: 2077, about: LOOKS_LONG, lorebooks: [ids.cityBook], createdAt: now - 40 * day, updatedAt: now,
         openings: [{ id: 'op_shot0open1', title: 'Under the overpass', text: 'The rain has not stopped in nine days. Under the overpass on Kessler, a woman checks the time.' }],
@@ -99,7 +131,13 @@ function library() {
                 { id: ids.jackStory, name: 'Jack', about: 'Jack\'s run: one package, three people who say it is theirs.', lorebooks: [], createdAt: now - 30 * day, chapters: [
                     chapter(ids.drop, 'The drop', { status: 'ended', startedAt: now - 14 * day, playedAt: now - 9 * day, endedAt: now - 9 * day, summary: 'Jack carries a sealed case across the Glen and learns three people think it is theirs.' }),
                     chapter(ids.debt, 'What is owed', { summary: 'Mara calls in the favour. The buyer wants a meeting under the overpass.' }),
-                ] },
+                ], quests: { v: 1, narrator: 'suggest', list: [    // the story's quests (src/quests.js): one main, two side, two that ended
+                    quest(ids.qCase, 'Get the case to whoever really owns it', { main: true, details: 'Three people say the sealed case is theirs: Mara, the buyer in the grey coat, and whoever paid for the run.', addedAt: now - 14 * day, addedIn: ids.drop }),
+                    quest(ids.qDebt, 'Pay Mara back before she calls it in', { details: 'She covered the bribe at the Kessler checkpoint. Mara does not do favours.', from: 'narrator', addedAt: now - 9 * day, addedIn: ids.drop }),
+                    quest(ids.qPaid, 'Find out who paid for the run', { addedAt: now - 3 * day, addedIn: ids.debt }),
+                    quest(ids.qGlen, 'Cross the Glen without the watch stopping you', { status: 'done', addedAt: now - 14 * day, addedIn: ids.drop, endedAt: now - 9 * day, endedIn: ids.drop, outcome: 'Made it across, one bribe poorer.' }),
+                    quest(ids.qSell, 'Sell the case and leave the city', { status: 'dropped', addedAt: now - 12 * day, addedIn: ids.drop, endedAt: now - 10 * day, endedIn: ids.drop, outcome: 'Nobody would touch it.' }),
+                ] } },
                 { id: ids.eliStory, name: 'Eli Vega', about: '', lorebooks: [], createdAt: now - 12 * day, chapters: [] },
             ] },
             { id: ids.crown, name: 'Paper Crown', about: '', lorebooks: [], createdAt: now - 8 * day, stories: [] },    // no symbol picked and no description: what a campaign from before symbols looks like
@@ -152,7 +190,11 @@ function library() {
 
     // The finished chapter's chat, as its file holds it: what is read when that chapter is opened.
     const ref = { worldId: ids.city, campaignId: ids.escrow, storyId: ids.jackStory, chapterId: ids.drop };
-    const chats = { [`The drop - ${ids.drop}`]: [{ user_name: 'Jack', character_name: 'Narrator', chat_metadata: { dwe: ref } }, ...CHAT.slice(0, 4).map(m => ({ is_system: false, extra: {}, ...m }))] };
+    const chats = {
+        [`The drop - ${ids.drop}`]: [{ user_name: 'Jack', character_name: 'Narrator', chat_metadata: { dwe: ref } }, ...CHAT.slice(0, 4).map(m => ({ is_system: false, extra: {}, ...m }))],
+        // the chapter that was open before the pictures start a third: never opened here, but it goes into a world's file with the rest
+        [`What is owed - ${ids.debt}`]: [{ user_name: 'Jack', character_name: 'Narrator', chat_metadata: { dwe: { ...ref, chapterId: ids.debt } } }, ...CHAT.slice(0, 2).map(m => ({ is_system: false, extra: {}, ...m }))],
+    };
 
     return { files, chats, index: { v: 1, worlds: [city, eld, ash].map(w => ({ id: w.id, name: w.name, type: w.type, colours: w.colours, seed: w.seed, updatedAt: w.updatedAt, ...count(w) })), ...(ACCENT ? { accent: ACCENT } : {}) } };
 }
@@ -233,20 +275,29 @@ const SCREENS = [
     ['chapter-cards-end', async (p) => { await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; }); }],
     ['chapter-writing', async (p, w) => {
         await p.click(`${R}.dwe-ch-menu`); await p.click(`${R}input[name="look"][value="rows"]`); await p.click(`${R}.dwe-ch-menu`);
-        await w.answerSlowly(p, `Sable does not look at the package. She looks at your hand on it.\n\n${say('Sable', 'neutral', 'Careful, courier. It bites.')}\n\nSomewhere behind you, Rook shifts his weight, and the guard at the door stops pretending not to listen. Nobody in the room is in a hurry except you.`);
+        await w.answerSlowly(p, `Sable does not look at the package. She looks at your hand on it.\n\n${say('Sable', 'neutral', 'Careful, courier. It bites.')}\n\nSomewhere behind you, Rook shifts his weight, and the guard at the door stops pretending not to listen. Nobody in the room is in a hurry except you.\n\n<quests>\nnew: Find out what is in the case\n</quests>`);    // the reply ends by pointing out a quest (src/quests.js)
         await p.click(`${R}.dwe-ch-send`);
         await p.waitForFunction(() => document.querySelectorAll('#dwe-root .dwe-ch-messages > .dwe-msg:last-child .dwe-say').length >= 1 && !document.querySelector('#dwe-root .dwe-ch-stop').hidden, null, { timeout: 30000 });
     }],
-    ['story-chapters', async (p) => {    // the chapter list once a third chapter is started: two finished, one open
+    ['chapter-quest-offer', async (p) => {    // the reply is written: the quest it pointed out is offered over the message box, and nothing is taken unasked
         await p.waitForFunction(() => document.querySelector('#dwe-root .dwe-ch-stop').hidden, null, { timeout: 60000 });
+        await p.waitForSelector(`${R}.dwe-quest-bar`);
+        await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; });
+    }],
+    ['chapter-quests', async (p) => { await p.click(`${R}.dwe-quest-button`); await p.waitForSelector(`${R}.dwe-quest-drawer .dwe-quest`); }],    // the story's quests, in the chapter view's drawer
+    ['story-chapters', async (p) => {    // the chapter list once a third chapter is started: two finished, one open
+        await p.click(`${R}[data-action="chapter-drawer-close"]`);
         await p.click(`${R}.dwe-ch-back`); await p.waitForSelector(item('The deal'));
     }],
+    ['story-quests', async (p) => { await p.click(`${R}[data-action="quest-ended"]`); await p.waitForSelector(`${R}.dwe-quests .dwe-quest-over`); }, { full: true }],    // the whole of a story's screen: its chapters, then its quests with the ended ones unfolded
     ['story-finish', async (p) => { await p.click(`${R}[data-action="toc-finish-ask"]`); await p.waitForSelector(`${R}form[data-action="toc-finish-save"]`); }],
     ['story-edit', async (p) => { await p.click(`${R}[data-action="toc-cancel"]`); await p.click(`${R}.dwe-toc-row:has-text("The drop") [data-action="toc-edit-open"]`); await p.waitForSelector(`${R}form[data-action="toc-edit-save"]`); }],
     ['chapter-finished', async (p) => { await p.click(`${R}[data-action="toc-cancel"]`); await p.click(item('The drop')); await p.waitForSelector(`${R}.dwe-ch-reading .dwe-msg`, { timeout: 30000 }); }],
     ['campaign-continue', async (p) => { await p.click(`${R}.dwe-ch-where .dwe-crumb:has-text("Escrow")`); await p.waitForSelector(`${R}.dwe-toc-continue`); }],
     ['characters', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Worlds")`); await p.click(tab('Characters')); await p.waitForSelector(item('Mara')); }],
-    ['character', async (p) => { await p.click(item('Jack')); await p.waitForSelector(`${R}form[data-action="char-save"]`); }, { full: true }],
+    ['characters-find', async (p) => { await p.fill(`${R}.dwe-roster-find`, 'ro'); await p.waitForSelector(`${R}.dwe-tile[hidden]`, { state: 'attached' }); }],    // the find box leaves the names that hold what was typed
+    ['characters-new', async (p) => { await p.fill(`${R}.dwe-roster-find`, ''); await p.click(`${R}[data-action="add-open"][data-kind="npc"]`); await p.waitForSelector(`${R}form[data-action="add-save"]`); }],
+    ['character', async (p) => { await p.click(`${R}[data-action="add-cancel"]`); await p.click(item('Jack')); await p.waitForSelector(`${R}form[data-action="char-save"]`); }, { full: true }],
     ['character-moods', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Mara')); await p.click(tab('Expressions')); await p.waitForSelector(`${R}.dwe-expr-grid`); }],
     ['character-personality', async (p) => { await p.click(tab('Personality')); await p.waitForSelector(`${R}form[data-action="personality-save"]`); }, { full: true }],
     ['character-stats', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Characters")`); await p.click(item('Jack')); await p.click(tab('Stats')); await p.waitForSelector(`${R}.dwe-stats`); }],
@@ -272,6 +323,32 @@ const SCREENS = [
     ['lore-attach', async (p) => { await p.click(`${R}[data-action="book-attach-open"]`); await p.waitForSelector(`${R}form[data-action="book-attach-save"]`); }, { full: true }],
     ['lore-entry', async (p) => { await p.click(`${R}[data-action="book-attach-cancel"]`); await p.click(row('Kessler overpass')); await p.waitForSelector(`${R}form[data-action="entry-save"]`); }, { full: true }],
     ['settings', async (p) => { await p.click(tab('Settings')); await p.waitForSelector(`${R}.dwe-setting`); await p.waitForFunction(() => !/Checking/.test(document.querySelector('#dwe-root').textContent)); }, { full: true }],
+    ['world-export', async (p) => {    // a world's file: what goes in
+        await p.click(tab('Worlds'));
+        const middle = `${R}.dwe-slide-here:has-text("Night City")`;
+        if (!await p.locator(middle).count()) await p.click(item('Night City'));    // a sphere at the side comes to the middle first
+        await p.waitForSelector(middle);
+        await p.click(`${R}.dwe-worlds-tools .dwe-btn:has-text("Export")`);
+        await p.waitForSelector(`${R}form[data-action="world-export-run"]`, { timeout: 30000 });
+    }, { full: true }],
+    ['world-export-done', async (p) => { await p.click(`${R}form[data-action="world-export-run"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-wfile-save`, { timeout: 30000 }); }, { full: true }],
+    ['world-import', async (p) => {
+        // the file that was just made, with one character and one lorebook changed, as if it came from an older day
+        const made = await p.evaluate(async () => { const a = document.querySelector('#dwe-root .dwe-wfile-save'); return { name: a.download, text: await (await fetch(a.href)).text() }; });
+        p.madeFile = { name: made.name, mimeType: 'application/octet-stream', buffer: Buffer.from(made.text.replace('A fixer who has never once been early', 'A fixer who was early exactly once').replace('A fixer never touches the goods', 'A fixer rarely touches the goods')) };
+        await p.click(`${R}.dwe-wfile .dwe-btn:has-text("Back to Worlds")`);
+        await p.click(`${R}.dwe-worlds-import .dwe-btn`);
+        await p.waitForSelector(`${R}.dwe-wfile input[type="file"]`, { state: 'attached' });
+    }],
+    ['world-import-review', async (p) => { await p.setInputFiles(`${R}.dwe-wfile input[type="file"]`, p.madeFile); await p.waitForSelector(`${R}form[data-action="world-import-run"]`, { timeout: 30000 }); }, { full: true }],
+    ['world-import-replace', async (p) => {
+        await p.check(`${R}input[name="world"][value="replace"]`); await p.check(`${R}input[name="characters"][value="theirs"]`);
+        await p.click(`${R}form[data-action="world-import-run"] button[type="submit"]`); await p.waitForSelector(`${R}[data-action="world-import-yes"]`);
+    }, { full: true }],
+    ['world-import-done', async (p) => {
+        await p.click(`${R}[data-action="world-import-no"]`); await p.check(`${R}input[name="world"][value="copy"]`); await p.check(`${R}input[name="characters"][value="mine"]`);
+        await p.click(`${R}form[data-action="world-import-run"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-wfile [data-action="go"]:has-text("Open the world")`, { timeout: 30000 });
+    }, { full: true }],
     ['chat-ordinary', async (p, w) => {    // an ordinary SillyTavern chat in Cast Chat, from the D button's menu
         await w.openOrdinary(p, ORDINARY);
         await p.click('#dwe-d .dwe-d-button'); await p.click('#dwe-d [data-do="cast"]');
@@ -318,6 +395,7 @@ async function standIn() {
                 Object.assign(window.files, files);
                 Object.assign(window.chats, chats);
                 settings.doomsWorldEngine = index;
+                window.filesFromOutside = true;    // the stand-in portraits are served by servePictures, for a world's export as well as for the screens
                 if (accent) document.documentElement.dataset.dweAccent = accent;    // a real start reads the saved choice; here the settings arrive after it
             }, { files, chats, index, accent: ACCENT });
             await page.click('#dwe-menu-open');

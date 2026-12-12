@@ -3,6 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 10
+changed: PR 23
 updated: 2026-12-12
 ---
 # Worlds screen
@@ -15,10 +16,11 @@ The first screen: a row of spheres, one for each world.
 
 - Each world is a sphere drawn from its **kind**: a planet is a globe seen from space, a city is a snow globe with a skyline inside, a realm is a crystal ball with a floating island, a land is hills and a castle in a glass ball on a wooden stand, a station is a wheel station in a ball of light over a projector.
 - The sphere in the middle is the one you are looking at. It is larger, and it moves gently: a planet turns under its clouds, snow falls in the city.
-- Under the row, a panel for the middle world: how many campaigns, stories and chapters it holds, when it last changed, and **Open**, **Edit**, **Delete**.
+- Under the row, a panel for the middle world: how many campaigns, stories and chapters it holds, when it last changed, and **Open**, **Edit**, **Export**, **Delete**.
 - A click on the middle sphere opens the world. A click on one at the side brings it to the middle first.
 - To move along the row: the arrows at the sides, a swipe, the arrow keys, Home and End, or the mouse wheel.
 - The first place in the row is an empty sphere with a plus: **New world**. There is also a **+ New world** button under the panel.
+- **Export** saves the middle world as one file, with its characters and lorebooks. **Import a world**, beside **+ New world**, brings such a file in. See [[Export and import a world]].
 
 **Making or editing a world** opens a form in the panel: its name, what kind of place it is, its colours, and **Shuffle**, which gives the same kind a new shape. The sphere above changes as you choose.
 
@@ -81,4 +83,5 @@ Planet, city and realm were Dazia's kinds. Claude proposed land and station, and
 
 - [[World spheres]]
 - [[Campaign cards]]
+- [[Export and import a world]]
 - [[World, Campaign, Story, Chapter]]

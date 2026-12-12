@@ -33,7 +33,7 @@ On a wide screen the top bar stays in place while the screen scrolls. On a phone
 
 1. If a SillyTavern popup is up, Escape is for it.
 2. In a form, Escape cancels the form.
-3. In the chapter view, Escape closes an edit, a question or the options, or stops a reply being written. While you are typing in the message box it never closes the app.
+3. In the chapter view, Escape closes an edit, a question, the options or the drawer (a form in the drawer first), or stops a reply being written. While you are typing in the message box it never closes the app.
 4. Otherwise it closes DWE and shows SillyTavern.
 
 **Coming back.** DWE opens where you left it. Opening DWE never opens a chat in SillyTavern by itself: if the chapter you left is no longer SillyTavern's open chat, you land on its story. While a chapter's chat is open in SillyTavern's own screen, a small **Chapter** button there leads back to the chapter view.

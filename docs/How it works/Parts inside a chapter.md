@@ -10,8 +10,8 @@ updated: 2026-12-12
 
 The three places where a part of DWE that plays inside a chapter joins in. Built for the inventory, the quests, the dice and the Cast View, which are all being written at once.
 
-> [!info] First used by the Cast View
-> This is groundwork. The [[Cast View]] is the first part on main that uses it: its hidden scene block is a note tag, its list rides on the chapter in play, and its button sits in the chapter's header. The inventory, the quests and the dice follow. See [[Coming next]].
+> [!info] Who uses it
+> This is groundwork: it adds no button, no panel and no tag of its own. Two parts are built on it so far. The [[Quests]] were first. The [[Cast View]] followed: its hidden scene block is a note tag, its list rides on the chapter in play, and its button sits in the chapter's header. The inventory and the dice are still being built. See [[Coming next]].
 
 ## What it does
 
@@ -42,6 +42,7 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 - **Finding tags** is its own small file that knows nothing else. The list of which tags exist, and which part draws each, is kept with the [[Speaker marks]], because both are read from the same message in one pass.
 - A part reads its own tags out of a message with the tag finder, never by reaching into the speaker marks' file. That would make the two depend on each other in a circle.
 - **A tool** is a small object handed to the chapter view. Every member is optional: its header button, what to do when the view arrives or leaves, what to do with a click or a form of its own, what Escape should undo, and a chance to add to what you send.
+- A tool that needs to know the chat changed (a reply finished, a message was edited or swiped) is **told** by the chapter view. The view has one watcher on the chat and passes the news to every tool, never for each streamed word. Added with the quests.
 - Clicks and forms whose name starts with `chapter-` belong to the chapter view. Anything else is offered to each tool in turn until one says it was theirs.
 - The app's main file needs no line for a new tool.
 
@@ -52,11 +53,13 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 - A tool styles only what is inside its own panel, in its own sheet. The drawer's frame and the look of a header button are the chapter view's.
 - Every piece of prompt text is still an entry in the one [[Prompt registry]]. A part adds what it knows; it does not write to the prompt itself.
 - A part that fails is left out, and the chapter plays on.
+- A tool never watches the chat itself. It is told by the chapter view, so the chat still has one watcher however many tools there are. The tests count them.
 
 ## Known gaps
 
-- One note tag and one tool are on main, both the [[Cast View]]'s. The Cast View draws a column of its own beside the chat and does not use the shared drawer, so the drawer has had no real use yet.
-- Tried in a real SillyTavern started for the tests, through the Cast View. Not in Dazia's own. See [[Not tried for real yet]].
+- Two parts use it so far, each with one note tag and one tool: the [[Quests]], in the shared drawer, and the [[Cast View]], which draws a column of its own beside the chat and leaves the drawer alone. The others are being built.
+- The [[D button]]'s starting spot sits over the top corner of the drawer on a wide screen. It can be dragged away.
+- Tried in a real SillyTavern started for the tests, with the quests and with the Cast View. Not in your own. See [[Not tried for real yet]].
 
 ## Where it lives
 
@@ -64,6 +67,7 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 
 ## Related
 
+- [[Quests]]
 - [[Chapter view]]
 - [[Speaker marks]]
 - [[Prompt registry]]

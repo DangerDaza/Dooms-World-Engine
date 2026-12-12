@@ -9,8 +9,9 @@
  *      | { level: 'world', worldId }
  *      | { level: 'campaign', worldId, campaignId }
  *      | { level: 'story', worldId, campaignId, storyId }                (its chapter list: src/chapterListScreens.js)
- *      | the Characters routes (src/characterScreens.js) and the Lorebooks routes (src/lorebookScreens.js)
+ *      | the Characters routes (src/characterListScreens.js, src/characterScreens.js) and the Lorebooks routes (src/lorebookScreens.js)
  *      | { level: 'settings' }
+ *      | { level: 'world-export', worldId } and { level: 'world-import' }   (src/worldFileScreens.js)
  * ui:    { adding: boolean, renaming: id|'', confirming: id|'', error: '' }
  */
 
@@ -18,13 +19,16 @@ import { displayName, findCampaign, findStory } from './model.js';
 import { esc } from './html.js';
 import { plural } from './words.js';
 import { renderWorlds } from './worldScreens.js';
-import { renderCharacterList, renderCharacterPage, renderStatList, renderImport } from './characterScreens.js';
+import { renderCharacterPage, renderStatList, renderImport } from './characterScreens.js';
+import { renderCharacterList } from './characterListScreens.js';
 import { renderLoreScreen, renderLinks, LORE_LEVELS } from './lorebookScreens.js';
 import { linkedAbove } from './lorebookLinks.js';
 import { renderSettings } from './settingsScreens.js';
 import { renderCampaignCards, campaignFormOpen } from './campaignScreens.js';
 import { renderChapters, continueStrip } from './chapterListScreens.js';
 import { renderAdopt, ADOPT_LEVEL } from './adoptScreens.js';
+import { renderQuests } from './questScreens.js';
+import { renderWorldFile, WORLD_FILE_LEVELS } from './worldFileScreens.js';
 
 export { esc };
 
@@ -137,25 +141,26 @@ export function renderCampaign(world, campaign, ui, lore = null, now = Date.now(
  * src/chapterListScreens.js; the chapters come before the lorebooks, since
  * they are what the screen is opened for.
  */
-export function renderStory(world, campaign, story, ui, library = null, lore = null, now = Date.now()) {
+export function renderStory(world, campaign, story, ui, library = null, lore = null, now = Date.now(), quests = null) {
     return `${header(displayName(story, 'Untitled story'), '', crumbs({}, world, campaign, story))}
-        <main class="dwe-body">${ui.starting ? '' : errorLine(ui)}${aboutBlock(story, ui, 'story')}${renderChapters(world, campaign, story, ui, library, { errorLine, now })}${links(world, [campaign.id, story.id], story, ui, lore)}</main>`;
+        <main class="dwe-body">${ui.starting ? '' : errorLine(ui)}${aboutBlock(story, ui, 'story')}${renderChapters(world, campaign, story, ui, library, { errorLine, now })}${quests ? renderQuests(story, quests, { now }) : ''}${links(world, [campaign.id, story.id], story, ui, lore)}</main>`;
 }
 
 /**
  * The whole screen for a route. `world` is the loaded world for any level
  * below Worlds (null while it loads or when it can't be read).
  */
-export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, importState = null, lore = null, settings = null, adopt = null, focus = null, now = Date.now() } = {}) {
+export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, importState = null, lore = null, settings = null, adopt = null, quests = null, worldFile = null, roster = null, focus = null, now = Date.now() } = {}) {
     const u = { adding: false, renaming: '', confirming: '', error: '', ...ui };
     if (route.level === 'worlds') return renderWorlds(worlds, u, { tabs, header }, { focus, now });
     if (LORE_LEVELS.includes(route.level)) return renderLoreScreen(route, lore, u, { tabs, header, errorLine, crumbs: crumbList });
     if (route.level === 'settings') return renderSettings(settings, { tabs, header });
     if (route.level === ADOPT_LEVEL) return renderAdopt(adopt, { header, errorLine });
+    if (WORLD_FILE_LEVELS.includes(route.level)) return renderWorldFile(route, worldFile, { header, errorLine, crumbs: crumbList });
     if (['characters', 'character', 'stats', 'import'].includes(route.level)) {
         if (!library) return `${header('Characters', '', tabs('characters'))}<main class="dwe-body">${u.error ? errorLine(u) : '<p class="dwe-empty">Loading…</p>'}</main>`;
         const parts = { tabs, header, errorLine, crumbs: crumbList, lore, sending: settings ? settings.personality : null };
-        if (route.level === 'characters') return renderCharacterList(library, u, parts);
+        if (route.level === 'characters') return renderCharacterList(library, u, parts, roster);
         if (route.level === 'stats') return renderStatList(library, route, u, parts);
         if (route.level === 'import') return renderImport(importState, u, parts);
         return renderCharacterPage(library, route, u, parts);
@@ -169,5 +174,5 @@ export function renderScreen(route, { worlds = [], world = null, library = null,
     if (route.level === 'campaign') return renderCampaign(world, campaign, u, lore, now);
     const story = findStory(campaign, route.storyId);
     if (!story) return renderCampaign(world, campaign, { ...u, error: 'That story is no longer in this campaign.' }, lore);
-    return renderStory(world, campaign, story, u, library, lore, now);
+    return renderStory(world, campaign, story, u, library, lore, now, quests);
 }

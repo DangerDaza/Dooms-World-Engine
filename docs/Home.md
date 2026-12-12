@@ -38,6 +38,7 @@ What you see and press, in the order you meet them.
 | [[Getting around]] | The top bar, the tabs, the way back, the Escape key. |
 | [[D button]] | The small D at the edge of the screen that opens DWE from anywhere. |
 | [[Worlds screen]] | A row of spheres, one per world. |
+| [[Export and import a world]] | A whole world saved as one file, and a file brought back in. |
 | [[Campaign cards]] | Inside a world: its campaigns as tall cards with symbols. |
 | [[Campaign screen]] | Inside a campaign: its stories, and where you left off. |
 | [[Chapter list]] | Inside a story: its chapters like a table of contents. |
@@ -46,6 +47,7 @@ What you see and press, in the order you meet them.
 | [[Cast Chat]] | How the chat looks there: each speaker's lines with their picture and colours, drawn live. |
 | [[Cast View]] | Beside the chat: the scene as it stands, and a card for everyone in it. |
 | [[Finished chapters]] | A finished chapter opens to read, and nothing can change it. |
+| [[Quests]] | What a story's characters are working toward: on the story's screen and beside the chat, pointed out by the narrator, decided by you. |
 | [[Make this chat a chapter]] | Copies the chat open in SillyTavern into a new chapter. |
 | [[How chats open]] | Whether a chat comes up on SillyTavern's screen or straight in Cast Chat. |
 | [[Ordinary chats in Cast Chat]] | A SillyTavern chat that is not a chapter, shown in Cast Chat as it is. |
@@ -60,7 +62,7 @@ What you see and press, in the order you meet them.
 
 Under the hood, for when you want to know why something behaves the way it does.
 
-- Saving: [[Storage]], [[Ids, not names]], [[Worlds model]], [[Character library]], [[Stats]], [[Voices]], [[Lorebook library]]
+- Saving: [[Storage]], [[Ids, not names]], [[Worlds model]], [[Character library]], [[Stats]], [[Voices]], [[Lorebook library]], [[World file]]
 - Playing: [[Stage card]], [[Playing a chapter]], [[Prompt registry]], [[Who is in the scene]], [[Scene tracker]], [[Speaker marks]], [[Lorebook layers]], [[How lore reaches a reply]], [[Parts inside a chapter]]
 - Inside SillyTavern: [[SillyTavern bridge]], [[Full-screen shell]], [[How screens are built]]
 - The phone: [[Replies when the phone locks]], [[Server plugin]], [[Server plugin setup]], [[Reply pickup]], [[Screen awake]]

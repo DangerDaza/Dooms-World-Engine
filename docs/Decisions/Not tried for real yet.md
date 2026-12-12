@@ -35,6 +35,11 @@ This page is the list of what has only been tried in the workshop. When somethin
 - Swiping the row of spheres and the row of cards with a real finger.
 - How smooth the moving sphere is on a real phone. It was measured on a test page slowed down fourfold.
 
+**[[Workshop]]**
+
+- The picture tiles with a real library of hundreds of characters and their real portraits, on a real phone. They were measured with 428 made-up characters on a test page slowed down fourfold.
+- The find box with a phone's on-screen keyboard.
+
 **[[Chapter view]] and [[Cast Chat]]**
 
 - The iPhone keyboard: whether the message box stays above it and the chat stays in place.
@@ -53,6 +58,12 @@ This page is the list of what has only been tried in the workshop. When somethin
 - The row of faces on a real phone, with a real finger, and the row stepping aside for the real keyboard.
 - DES installed beside DWE in a chapter: two trackers asking the narrator for two blocks.
 - A chapter made from a DES chat, whose replies carry DES's own tracker blocks and none of DWE's.
+
+**[[Quests]]**
+
+- Whether a real model writes the quest note when a reply opens or settles a quest, and leaves it out otherwise.
+- A real model's reply to **Cut to it**: whether it sums up the time between and stops at the quest's first scene.
+- The drawer on a real phone, with the on-screen keyboard up in its forms.
 
 **[[Personality tab]]**
 
@@ -76,6 +87,13 @@ This page is the list of what has only been tried in the workshop. When somethin
 
 - An import run from the screen against a real, large DES library. A copy was made by hand once, outside the screen, with DWE's own import code.
 - Making a real, long chat a chapter.
+
+**[[Export and import a world]]**
+
+- Saving the file on a real phone, and in Safari, where a download behaves differently from a desk browser.
+- A large world: many chapters, long chats, hundreds of pictures. How long the file takes to make, and how big it is.
+- Bringing a file in through the tunnel, and into a second SillyTavern on another computer.
+- A real world of yours going out and coming back whole.
 
 **[[Theme and accent]]**
 

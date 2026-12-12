@@ -158,6 +158,15 @@
 			"height": 100
 		},
 		{
+			"id": "quests",
+			"type": "text",
+			"text": "**[[Quests]]**\nWhat a story is working toward.",
+			"x": 420,
+			"y": 1050,
+			"width": 270,
+			"height": 100
+		},
+		{
 			"id": "ids-not-names",
 			"type": "text",
 			"text": "**[[Ids, not names]]**\nWhy a rename breaks nothing.",
@@ -248,6 +257,24 @@
 			"height": 100
 		},
 		{
+			"id": "export-and-import-a-world",
+			"type": "text",
+			"text": "**[[Export and import a world]]**\nA whole world as one file.",
+			"x": 980,
+			"y": 450,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "world-file",
+			"type": "text",
+			"text": "**[[World file]]**\nWhat is in that file.",
+			"x": 1400,
+			"y": 450,
+			"width": 270,
+			"height": 100
+		},
+		{
 			"id": "lorebook-layers",
 			"type": "text",
 			"text": "**[[Lorebook layers]]**\nWorld, campaign, story, character.",
@@ -295,7 +322,7 @@
 		{
 			"id": "parts-inside-a-chapter",
 			"type": "text",
-			"text": "**[[Parts inside a chapter]]**\nWhere items, dice, quests join.",
+			"text": "**[[Parts inside a chapter]]**\nWhere quests, items, dice join.",
 			"x": 980,
 			"y": 1350,
 			"width": 270,
@@ -414,7 +441,7 @@
 			"type": "text",
 			"text": "**[[Cast View]]**\nThe scene, and a card for everyone in it.",
 			"x": 420,
-			"y": 1050,
+			"y": 900,
 			"width": 270,
 			"height": 100
 		},
@@ -696,7 +723,7 @@
 		{
 			"id": "chapter-view--cast-view",
 			"fromNode": "chapter-view",
-			"fromSide": "bottom",
+			"fromSide": "right",
 			"toNode": "cast-view",
 			"toSide": "left",
 			"label": "beside the chat"
@@ -708,6 +735,46 @@
 			"toNode": "who-is-in-the-scene",
 			"toSide": "right",
 			"label": "says who is here"
+		},
+		{
+			"id": "chapter-view--quests",
+			"fromNode": "chapter-view",
+			"fromSide": "right",
+			"toNode": "quests",
+			"toSide": "top",
+			"label": "has in its drawer"
+		},
+		{
+			"id": "quests--parts-inside-a-chapter",
+			"fromNode": "quests",
+			"fromSide": "right",
+			"toNode": "parts-inside-a-chapter",
+			"toSide": "left",
+			"label": "joins in through"
+		},
+		{
+			"id": "worlds-model--export-and-import-a-world",
+			"fromNode": "worlds-model",
+			"fromSide": "bottom",
+			"toNode": "export-and-import-a-world",
+			"toSide": "top",
+			"label": "saved whole by"
+		},
+		{
+			"id": "export-and-import-a-world--world-file",
+			"fromNode": "export-and-import-a-world",
+			"fromSide": "right",
+			"toNode": "world-file",
+			"toSide": "left",
+			"label": "writes and reads"
+		},
+		{
+			"id": "storage--world-file",
+			"fromNode": "storage",
+			"fromSide": "bottom",
+			"toNode": "world-file",
+			"toSide": "top",
+			"label": "the same records"
 		}
 	]
 }

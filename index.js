@@ -26,6 +26,7 @@ import { adoptable } from './src/adoptChat.js';
 import { makeOpensIn } from './src/opensIn.js';
 import { castable } from './src/plainChat.js';
 import { makePersonalitySending } from './src/personality.js';
+import { makeQuestActions } from './src/questActions.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -97,7 +98,6 @@ function dPlaceHome() {
     };
 }
 
-/** Whether Cast View is unfolded, kept in this browser only: a phone and a desk want different answers. */
 /**
  * What is done to the messages a prompt is about to be built from, in
  * order. SillyTavern calls `dweBeforePrompt` (manifest.json,
@@ -114,11 +114,30 @@ globalThis.dweBeforePrompt = (chat, contextSize, abort, type) => {
     }
 };
 
+/** Whether Cast View is unfolded, kept in this browser only: a phone and a desk want different answers. */
 function castPlaceHome() {
     const KEY = 'dwe-cast-open';
     return {
         get() { try { const v = localStorage.getItem(KEY); return v == null ? null : v === '1'; } catch { return null; } },
         set(open) { try { localStorage.setItem(KEY, open ? '1' : '0'); } catch { /* it stays as it is until the page is left */ } },
+    };
+}
+
+/** Hands a made file (a world's export) to the browser to save, and answers the address it is kept under until let go. */
+function fileSaver() {
+    return {
+        save(blob, name) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = name;
+            link.hidden = true;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            return url;
+        },
+        release(url) { URL.revokeObjectURL(url); },
     };
 }
 
@@ -204,7 +223,9 @@ jQuery(() => {
     play.addPart((record) => castKeeper.part(record));    // that list and what the scene tracker asks for, for the prompts
     beforePrompt.push((chat) => { if (play.current()) trimScenes(chat, { keepNewest: castKeeper.from() === 'tracker' }); });    // only the newest scene block is sent, and none while the tracker is off
     const castView = makeCastView({ keeper: castKeeper, play, place: castPlaceHome() });
-    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView] });
+    // Quests show on a story's screen and in a panel of the chapter view; the app's screens are reached through `app` once it is made.
+    const quests = makeQuestActions({ world: () => app.state().world, setWorld: (next) => app.setWorld(next), route: () => app.state().route, draw: () => app.redraw() }, { store, play, chat: st.chat });
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView, quests.tool] });
     let replies = null;
     let setup = null;
     try {
@@ -228,7 +249,8 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } } }), openChat,
+        settings: makeSettings({ replies, setup, accent, dButton, opensIn, personality, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } } }), openChat, quests,
+        worldFiles: { disk, st, page: fileSaver() },
     });
     // After the app's own listener: a chat SillyTavern has just opened may come up straight in Cast Chat (src/opensIn.js).
     play.onChange((current, ref) => {
@@ -241,6 +263,8 @@ jQuery(() => {
     dButton.mount();
     st.onChatChanged(() => play.sync());
     st.onGenerationStarted((type) => castKeeper.starting(type));    // before the prompts are built just below: Cast View must know when the newest reply is being written again
+    st.onGenerationStarted((type, options, dryRun) => quests.beforeGeneration(type, options, dryRun));    // before play hears it: a cut the story moved past is ended before the prompts are built
+    st.onMessageSent(() => quests.messageSent());    // before play hears it: the player's message ends a cut
     st.onGenerationStarted((type) => play.beforeGeneration(type));
     st.onMessageSent(() => play.beforeGeneration());    // the player's new message is in the chat now: who it names is in the scene
     st.onGeneration('ended', () => castKeeper.ended());

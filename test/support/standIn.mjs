@@ -35,6 +35,8 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
 <div id="toast-container"></div>
 <script>
   window.files = {};
+  window.pictures = {};       // what was uploaded that is not text, by file name, as base64: served back as the bytes it was
+  window.filesFromOutside = false;    // true: a file not kept here is asked of the server, where a test can answer for it
   window.settings = {};
   window.jQuery = (fn) => fn();
   window.chats = {};          // stage-card chats by file name: the lines of each file
@@ -207,12 +209,24 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
   const realFetch = window.fetch.bind(window);
   window.fetch = async (url, opt = {}) => {
     const u = String(url);
-    if (u.startsWith('/user/files/')) { const name = decodeURIComponent(u.slice(12).split('?')[0]); return name in files ? new Response(files[name]) : new Response('', { status: 404 }); }
-    if (u === '/api/files/upload') { const b = JSON.parse(opt.body); files[b.name] = new TextDecoder().decode(Uint8Array.from(atob(b.data), c => c.charCodeAt(0))); return new Response('{}'); }
+    if (u.startsWith('/user/files/')) {
+      const name = decodeURIComponent(u.slice(12).split('?')[0]);
+      if (name in files && name in pictures) return new Response(Uint8Array.from(atob(pictures[name]), c => c.charCodeAt(0)));
+      if (name in files) return new Response(files[name]);
+      return window.filesFromOutside ? realFetch(url, opt) : new Response('', { status: 404 });    // shots.mjs serves its stand-in pictures itself
+    }
+    if (u === '/api/files/upload') {
+      const b = JSON.parse(opt.body);
+      files[b.name] = new TextDecoder().decode(Uint8Array.from(atob(b.data), c => c.charCodeAt(0)));
+      if (b.name.endsWith('.json')) delete pictures[b.name]; else pictures[b.name] = b.data;
+      return new Response('{}');
+    }
+    if (u === '/api/files/verify') { const b = JSON.parse(opt.body); return new Response(JSON.stringify(Object.fromEntries(b.urls.map(url => [url, url.replace('user/files/', '') in files])))); }
+    if (u === '/api/characters/chats') { log.push('list chats'); return new Response(JSON.stringify(Object.keys(chats).map(name => ({ file_name: name + '.jsonl', file_id: name })))); }
     if (u === '/api/characters/create') { const b = JSON.parse(opt.body); stctx.characters.push({ name: b.ch_name, avatar: b.file_name + '.png' }); return new Response(b.file_name + '.png'); }
     if (u === '/api/chats/save') { const b = JSON.parse(opt.body); chats[b.file_name] = b.chat; return new Response('{}'); }
     if (u === '/api/chats/get') { const b = JSON.parse(opt.body); log.push('read ' + b.file_name); return new Response(JSON.stringify(chats[b.file_name] || [])); }
-    if (u === '/api/files/delete') { const b = JSON.parse(opt.body); delete files[b.path.replace('user/files/', '')]; return new Response('{}'); }
+    if (u === '/api/files/delete') { const b = JSON.parse(opt.body); delete files[b.path.replace('user/files/', '')]; delete pictures[b.path.replace('user/files/', '')]; return new Response('{}'); }
     return realFetch(url, opt);
   };
 </script>

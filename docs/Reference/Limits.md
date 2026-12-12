@@ -27,6 +27,22 @@ Every file DWE reads is checked and tidied as it is loaded, and anything malform
 
 See [[Worlds model]] and [[Chapter list]].
 
+## Quests
+
+| What | Limit |
+| --- | --- |
+| A quest's title | 120 characters |
+| What is known about it | 600 characters |
+| How it ended | 300 characters |
+| "When does it begin?" on a cut | 80 characters |
+| Quests in one story, open and ended together | 200 |
+| Main quests open at once | 1 |
+| Messages read back for what the narrator pointed out | 20 |
+| Offers shown over the message box | 3, with the rest in the drawer |
+| Ended quests the narrator is reminded of | 6, the latest |
+
+See [[Quests]].
+
 ## Characters
 
 | What | Limit |
@@ -111,6 +127,16 @@ See [[Chapter view]] and [[Finished chapters]].
 | The import from DES saves its progress every | 5 characters |
 
 See [[Lorebooks tab]] and [[Import from DES]].
+
+## A world's file
+
+| What | Limit |
+| --- | --- |
+| One picture in a file | About 18 MB. A larger one is left out when the file is read. |
+| The version of the format | 1. A file from a newer version is refused, and says to update. |
+| Chapters, characters, lorebooks in one file | No limit of the file's own. Each record is cut to its usual limits when it is brought in. |
+
+See [[World file]].
 
 ## Replies when the phone locks
 

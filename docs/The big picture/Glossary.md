@@ -20,6 +20,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Scene tracker** | The short hidden block the narrator ends each reply with: time, weather, place, and who is in the scene. DES called its own the tracker. | [[Scene tracker]] |
 | **Chapter** | One stretch of play; one chat. DES called it a scene. | [[Chapter list]] |
 | **Chapter view** | DWE's own full-screen place where a chapter is played. | [[Chapter view]] |
+| **Cut to it** | Skipping the story ahead to a quest: the next reply sums up the time between and opens the quest. | [[Quests]] |
 | **D button** | The small D at the edge of the screen. | [[D button]] |
 | **DES** | Doom's Enhancement Suite, the extension DWE replaces. | [[Why it was rebuilt]] |
 | **Entry** | One piece of text in a lorebook, told to the AI always or when a keyword comes up. | [[Lorebook library]] |
@@ -30,6 +31,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Layer** | Where a lorebook is attached: world, campaign, story or character. | [[Lorebook layers]] |
 | **Library** | One of the three stores: worlds, characters, lorebooks. | [[Three libraries side by side]] |
 | **Lorebook** | A book of entries. SillyTavern calls it World Info. | [[Lorebooks tab]] |
+| **Main quest** | The one open quest a story is chiefly about. Listed first. | [[Quests]] |
 | **Marking** | How the narrator shows who is speaking: by name, or by colour. | [[Speaker marks]] |
 | **Narrator** | The voice the AI writes in. Also the name of the hidden stage card. | [[Stage card]] |
 | **Note tag** | A small tag in a message meant for a part of the app, not for the reader. Never shown as text. | [[Parts inside a chapter]] |
@@ -40,6 +42,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Personality** | A short description of how a character is. | [[Personality tab]] |
 | **Player character** | A character you play. | [[Character library]] |
 | **Prompt registry** | The one list of everything DWE adds to a prompt. | [[Prompt registry]] |
+| **Quest** | Something the player characters are working toward in a story. | [[Quests]] |
 | **Quote** | Something a character would say, kept to show the narrator their voice. | [[Personality tab]] |
 | **Seed** | A number that fixes the shapes of a world's sphere. | [[World spheres]] |
 | **Server part** | The server plugin, as the screens call it. | [[Server plugin]] |
@@ -51,6 +54,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Tool** | A part of the app with a button in the chapter's header and a panel in its one drawer. | [[Parts inside a chapter]] |
 | **Workshop** | The Characters tab: the character library and its screens. | [[Workshop]] |
 | **World** | A place that holds campaigns. | [[World, Campaign, Story, Chapter]] |
+| **World file** | A whole world saved as one file, with its characters and lorebooks. Its name ends in `.dweworld`. | [[World file]] |
 
 > [!note] One leftover of the old word
 > Saved character files still call the fill settings `bubble`, and the Workshop's form fields are still named `bubbleFill…`. They were left alone on purpose: renaming them would mean converting everyone's saved files. Nothing you see on a screen says "bubble".

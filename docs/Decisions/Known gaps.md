@@ -48,6 +48,16 @@ These are faults, not missing features.
 - **No opening generator yet,** and no screen to rename or delete a saved opening. See [[Starting a chapter]].
 - **Stories are plain rows.** They have no look of their own the way worlds and campaigns have. See [[Campaign screen]].
 
+## Quests
+
+See [[Quests]].
+
+- **The narrator can only point out a new quest or a completed one.** Not an abandoned one, and not a change of words.
+- **A quest has no steps, reward or giver of its own.** They go in "what is known about it".
+- **No quest ideas on request.** See [[Coming next]].
+- **Quests kept in DES are not brought over.**
+- **The D button's starting spot sits over the top corner of the chapter's drawer** on a wide screen. It can be dragged away.
+
 ## Cast Chat
 
 - **Two characters who share a first name** get no picture from the first name alone. See [[Cast Chat]].
@@ -61,6 +71,16 @@ These are faults, not missing features.
 - **A world's kind and colours can only be changed from the Worlds screen's Edit,** not from inside the world.
 - **A world cannot have its own picture inside its sphere,** and a campaign cannot have its own picture as its symbol. See [[World spheres]] and [[Campaign symbols]].
 - **A campaign's card does not show its open chapter.**
+
+## A world's file
+
+See [[Export and import a world]] and [[World file]].
+
+- **Pictures inside chat messages are not in the file.** Only characters' portraits and mood pictures are.
+- **Anything kept in a file of its own is not in a world's file until it is given a line there.** That will be true of a character's memory when it is built.
+- **Chats left behind.** Replacing a world with a file's, or an import that stopped halfway, leaves the earlier chat files in SillyTavern under the stage card.
+- **Chat messages from someone else's file are taken as they are,** like any chat file given to SillyTavern.
+- **A very long chat is held whole while it is written,** because one chat is one line of the file.
 
 ## Lorebooks
 
@@ -83,11 +103,16 @@ See [[Replies when the phone locks]], [[Server plugin]] and [[Reply pickup]].
 - **Kept replies do not survive a restart of SillyTavern.**
 - **Restarting SillyTavern after the setup is a step you do by hand.** See [[Server plugin setup]].
 
+## Workshop
+
+- **The picture tiles can't be narrowed by world or by campaign yet.** That waits on a character's version per campaign. See [[Workshop]] and [[Coming next]].
+- **A picture whose file has gone missing shows as an empty box** on its tile, not the character's letter.
+
 ## Settings and look
 
 - **No theme picker, and only the one theme.** See [[Theme and accent]].
 - **The two chapter options** (rows or cards, and how speakers are marked) are in the chapter's ⋯ menu, not in [[Settings]].
-- **No backup button.** The files can be copied by hand. See [[Saved files]].
+- **No backup of everything at once.** A world is saved as one file with its characters and lorebooks ([[Export and import a world]]). Settings, and characters and lorebooks no world uses, are not in any world's file; those files can be copied by hand. See [[Saved files]].
 - **One stat list for everything.** A different list for each world is not possible.
 - **The list of stock voices is written into the code.** If the voices change, the list has to be updated by hand.
 

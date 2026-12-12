@@ -14,7 +14,7 @@ DWE's own full-screen place where a chapter is played. The chat in it is drawn a
 
 ## What it does
 
-**The header:** a back arrow to the story, the chapter's title, the breadcrumb (Worlds › world › campaign › story; the **Worlds** part shows on a screen 700 pixels wide or more, and a phone uses the [[D button]]'s Worlds line), **⋯** for the chapter's options, and **✕** to show SillyTavern's own chat screen. A **Chapter** button there comes back. Whether a chapter comes up here by itself when SillyTavern opens it is a choice in Settings: see [[How chats open]].
+**The header:** a back arrow to the story, the chapter's title, the breadcrumb (Worlds › world › campaign › story; the **Worlds** part shows on a screen 700 pixels wide or more, and a phone uses the [[D button]]'s Worlds line), a pennant button for the story's [[Quests]] (it opens a drawer beside the chat), **⋯** for the chapter's options, and **✕** to show SillyTavern's own chat screen. A **Chapter** button there comes back. Whether a chapter comes up here by itself when SillyTavern opens it is a choice in Settings: see [[How chats open]].
 
 **The chat:** narration under the narrator's name, each spoken line with its speaker's picture, name and colours. New text appears while the reply is being written.
 
@@ -69,7 +69,7 @@ It was timed against SillyTavern's own chat screen on a 1,500-message chat and c
 - Right after the view opens, scrolling is slower than it should be until the message box is first tapped. Found, not fixed. See [[Known gaps]].
 - Slash-command suggestions do not show in DWE's message box (the commands themselves work).
 - No Finish button inside the view; finish a chapter from the [[Chapter list]].
-- No reading aloud yet.
+- No inventory, dice or reading aloud yet. The [[Cast View]] and the [[Quests]] are there.
 - The iPhone keyboard has not been tried. See [[Not tried for real yet]].
 
 ## Where it lives
@@ -83,5 +83,6 @@ It was timed against SillyTavern's own chat screen on a 1,500-message chat and c
 - [[Playing a chapter]]
 - [[Replies when the phone locks]]
 - [[Parts inside a chapter]]
+- [[Quests]]
 - [[How chats open]]
 - [[Ordinary chats in Cast Chat]]
