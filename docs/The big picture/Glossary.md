@@ -52,6 +52,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Version** | A character as one campaign has them: their own picture, description, personality and voice there. Not the versions of a reply, which are SillyTavern's swipes. | [[Campaign versions]] |
 | **Workshop** | The Characters tab: the character library and its screens. | [[Workshop]] |
 | **World** | A place that holds campaigns. | [[World, Campaign, Story, Chapter]] |
+| **World file** | A whole world saved as one file, with its characters and lorebooks. Its name ends in `.dweworld`. | [[World file]] |
 
 > [!note] One leftover of the old word
 > Saved character files still call the fill settings `bubble`, and the Workshop's form fields are still named `bubbleFill…`. They were left alone on purpose: renaming them would mean converting everyone's saved files. Nothing you see on a screen says "bubble".

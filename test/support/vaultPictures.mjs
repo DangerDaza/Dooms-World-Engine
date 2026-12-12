@@ -64,6 +64,9 @@ export const FROM_SHOTS = Object.freeze({
     'settings-desktop': 'settings-desktop',
     'ordinary-chat-desktop': 'chat-ordinary-desktop',
     'ordinary-chat-phone': 'chat-ordinary-phone',
+    'world-export-desktop': 'world-export-desktop',
+    'world-import-desktop': 'world-import-review-desktop',
+    'world-import-phone': 'world-import-review-phone',
 });
 
 /** The pictures taken with a fuller library (shots.mjs --crowd), so the Workshop's tiles show as they do with a real one, and how many are added. */

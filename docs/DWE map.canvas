@@ -27,7 +27,7 @@
 			"x": 950,
 			"y": -210,
 			"width": 1170,
-			"height": 790,
+			"height": 940,
 			"color": "4"
 		},
 		{
@@ -248,6 +248,24 @@
 			"height": 100
 		},
 		{
+			"id": "export-and-import-a-world",
+			"type": "text",
+			"text": "**[[Export and import a world]]**\nA whole world as one file.",
+			"x": 980,
+			"y": 450,
+			"width": 270,
+			"height": 100
+		},
+		{
+			"id": "world-file",
+			"type": "text",
+			"text": "**[[World file]]**\nWhat is in that file.",
+			"x": 1400,
+			"y": 450,
+			"width": 270,
+			"height": 100
+		},
+		{
 			"id": "lorebook-layers",
 			"type": "text",
 			"text": "**[[Lorebook layers]]**\nWorld, campaign, story, character.",
@@ -413,8 +431,8 @@
 			"id": "campaign-versions",
 			"type": "text",
 			"text": "**[[Campaign versions]]**\nA character's own version for a campaign.",
-			"x": 980,
-			"y": 450,
+			"x": 1400,
+			"y": 600,
 			"width": 270,
 			"height": 100
 		}
@@ -685,20 +703,44 @@
 			"label": "chooses"
 		},
 		{
+			"id": "worlds-model--export-and-import-a-world",
+			"fromNode": "worlds-model",
+			"fromSide": "bottom",
+			"toNode": "export-and-import-a-world",
+			"toSide": "top",
+			"label": "saved whole by"
+		},
+		{
+			"id": "export-and-import-a-world--world-file",
+			"fromNode": "export-and-import-a-world",
+			"fromSide": "right",
+			"toNode": "world-file",
+			"toSide": "left",
+			"label": "writes and reads"
+		},
+		{
+			"id": "storage--world-file",
+			"fromNode": "storage",
+			"fromSide": "bottom",
+			"toNode": "world-file",
+			"toSide": "top",
+			"label": "the same records"
+		},
+		{
 			"id": "character-library--campaign-versions",
 			"fromNode": "character-library",
-			"fromSide": "left",
+			"fromSide": "right",
 			"toNode": "campaign-versions",
 			"toSide": "right",
 			"label": "keeps"
 		},
 		{
-			"id": "campaign-versions--worlds-model",
+			"id": "campaign-versions--playing-a-chapter",
 			"fromNode": "campaign-versions",
-			"fromSide": "top",
-			"toNode": "worlds-model",
-			"toSide": "bottom",
-			"label": "names a campaign, by id"
+			"fromSide": "bottom",
+			"toNode": "playing-a-chapter",
+			"toSide": "top",
+			"label": "a chapter plays its campaign's"
 		}
 	]
 }

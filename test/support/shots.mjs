@@ -184,7 +184,11 @@ function library() {
 
     // The finished chapter's chat, as its file holds it: what is read when that chapter is opened.
     const ref = { worldId: ids.city, campaignId: ids.escrow, storyId: ids.jackStory, chapterId: ids.drop };
-    const chats = { [`The drop - ${ids.drop}`]: [{ user_name: 'Jack', character_name: 'Narrator', chat_metadata: { dwe: ref } }, ...CHAT.slice(0, 4).map(m => ({ is_system: false, extra: {}, ...m }))] };
+    const chats = {
+        [`The drop - ${ids.drop}`]: [{ user_name: 'Jack', character_name: 'Narrator', chat_metadata: { dwe: ref } }, ...CHAT.slice(0, 4).map(m => ({ is_system: false, extra: {}, ...m }))],
+        // the chapter that was open before the pictures start a third: never opened here, but it goes into a world's file with the rest
+        [`What is owed - ${ids.debt}`]: [{ user_name: 'Jack', character_name: 'Narrator', chat_metadata: { dwe: { ...ref, chapterId: ids.debt } } }, ...CHAT.slice(0, 2).map(m => ({ is_system: false, extra: {}, ...m }))],
+    };
 
     return { files, chats, index: { v: 1, worlds: [city, eld, ash].map(w => ({ id: w.id, name: w.name, type: w.type, colours: w.colours, seed: w.seed, updatedAt: w.updatedAt, ...count(w) })), ...(ACCENT ? { accent: ACCENT } : {}) } };
 }
@@ -292,6 +296,32 @@ const SCREENS = [
     ['lore-attach', async (p) => { await p.click(`${R}[data-action="book-attach-open"]`); await p.waitForSelector(`${R}form[data-action="book-attach-save"]`); }, { full: true }],
     ['lore-entry', async (p) => { await p.click(`${R}[data-action="book-attach-cancel"]`); await p.click(row('Kessler overpass')); await p.waitForSelector(`${R}form[data-action="entry-save"]`); }, { full: true }],
     ['settings', async (p) => { await p.click(tab('Settings')); await p.waitForSelector(`${R}.dwe-setting`); await p.waitForFunction(() => !/Checking/.test(document.querySelector('#dwe-root').textContent)); }, { full: true }],
+    ['world-export', async (p) => {    // a world's file: what goes in
+        await p.click(tab('Worlds'));
+        const middle = `${R}.dwe-slide-here:has-text("Night City")`;
+        if (!await p.locator(middle).count()) await p.click(item('Night City'));    // a sphere at the side comes to the middle first
+        await p.waitForSelector(middle);
+        await p.click(`${R}.dwe-worlds-tools .dwe-btn:has-text("Export")`);
+        await p.waitForSelector(`${R}form[data-action="world-export-run"]`, { timeout: 30000 });
+    }, { full: true }],
+    ['world-export-done', async (p) => { await p.click(`${R}form[data-action="world-export-run"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-wfile-save`, { timeout: 30000 }); }, { full: true }],
+    ['world-import', async (p) => {
+        // the file that was just made, with one character and one lorebook changed, as if it came from an older day
+        const made = await p.evaluate(async () => { const a = document.querySelector('#dwe-root .dwe-wfile-save'); return { name: a.download, text: await (await fetch(a.href)).text() }; });
+        p.madeFile = { name: made.name, mimeType: 'application/octet-stream', buffer: Buffer.from(made.text.replace('A fixer who has never once been early', 'A fixer who was early exactly once').replace('A fixer never touches the goods', 'A fixer rarely touches the goods')) };
+        await p.click(`${R}.dwe-wfile .dwe-btn:has-text("Back to Worlds")`);
+        await p.click(`${R}.dwe-worlds-import .dwe-btn`);
+        await p.waitForSelector(`${R}.dwe-wfile input[type="file"]`, { state: 'attached' });
+    }],
+    ['world-import-review', async (p) => { await p.setInputFiles(`${R}.dwe-wfile input[type="file"]`, p.madeFile); await p.waitForSelector(`${R}form[data-action="world-import-run"]`, { timeout: 30000 }); }, { full: true }],
+    ['world-import-replace', async (p) => {
+        await p.check(`${R}input[name="world"][value="replace"]`); await p.check(`${R}input[name="characters"][value="theirs"]`);
+        await p.click(`${R}form[data-action="world-import-run"] button[type="submit"]`); await p.waitForSelector(`${R}[data-action="world-import-yes"]`);
+    }, { full: true }],
+    ['world-import-done', async (p) => {
+        await p.click(`${R}[data-action="world-import-no"]`); await p.check(`${R}input[name="world"][value="copy"]`); await p.check(`${R}input[name="characters"][value="mine"]`);
+        await p.click(`${R}form[data-action="world-import-run"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-wfile [data-action="go"]:has-text("Open the world")`, { timeout: 30000 });
+    }, { full: true }],
     ['chat-ordinary', async (p, w) => {    // an ordinary SillyTavern chat in Cast Chat, from the D button's menu
         await w.openOrdinary(p, ORDINARY);
         await p.click('#dwe-d .dwe-d-button'); await p.click('#dwe-d [data-do="cast"]');
@@ -338,6 +368,7 @@ async function standIn() {
                 Object.assign(window.files, files);
                 Object.assign(window.chats, chats);
                 settings.doomsWorldEngine = index;
+                window.filesFromOutside = true;    // the stand-in portraits are served by servePictures, for a world's export as well as for the screens
                 if (accent) document.documentElement.dataset.dweAccent = accent;    // a real start reads the saved choice; here the settings arrive after it
             }, { files, chats, index, accent: ACCENT });
             await page.click('#dwe-menu-open');
