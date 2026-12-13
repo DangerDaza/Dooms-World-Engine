@@ -68,6 +68,15 @@ export function nameProblem(name) {
     return '';
 }
 
+/**
+ * Whether a book that arrives whole under a name (from a world's file,
+ * or the move of the old library) can be kept under it: a name a link
+ * can hold, with nothing in it that a file's name can't have. Looser
+ * than `nameProblem` on length only, since SillyTavern itself may hold a
+ * longer name than Dooms World Engine would give one.
+ */
+export const fitsAFile = (name) => isBookName(name) && !NOT_IN_A_NAME.test(name) && !/^\.+$/.test(name) && !/[. ]$/.test(name) && !KEPT_BY_WINDOWS.test(name);
+
 /** A name made fit to be a book's: what a file name can't hold is taken out. '' when nothing is left. */
 export function fileSafeName(name) {
     let n = String(name ?? '').replace(/\s*:\s+/g, ' - ').replace(new RegExp(NOT_IN_A_NAME.source, 'g'), ' ').replace(/\s+/g, ' ').trim().slice(0, MAX_BOOK_NAME).replace(/[. ]+$/, '');

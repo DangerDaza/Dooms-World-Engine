@@ -49,7 +49,7 @@
 import { normalizeWorld, newId, displayName, MAX_NAME } from './model.js';
 import { normalizeCharacter } from './library.js';
 import { normalizeAttributes, normalizeSheet, pruneSheet, MAX_ATTRIBUTES, MAX_SKILLS } from './stats.js';
-import { isBookName, fileSafeName, freeBookName, sameBookName } from './lorebooks.js';
+import { isBookName, fitsAFile, fileSafeName, freeBookName, sameBookName } from './lorebooks.js';
 import { isSillyTavernBook, sameBookData, sameShown } from './lorebookSillyTavern.js';
 import { normalizeOldBook, isOldBookId } from './lorebookOld.js';
 import { recordOfOld } from './lorebookMove.js';
@@ -299,7 +299,7 @@ export function bookOfLine(record) {
         if (!old) return null;
         return { name: fileSafeName(old.name) || fileSafeName(old.from) || 'Lorebook', data: recordOfOld(old), was: old.id };
     }
-    if (!isBookName(record.name) || !isSillyTavernBook(record.data)) return null;
+    if (!fitsAFile(record.name) || !isSillyTavernBook(record.data)) return null;    // a name SillyTavern could not have given a book is not a book of its
     return { name: record.name, data: record.data, was: '' };
 }
 

@@ -17,7 +17,7 @@
  */
 
 import { bookFromSillyTavern, putIntoSillyTavern, sillyTavernFromBook, marksOf, isSillyTavernBook } from './lorebookSillyTavern.js';
-import { indexEntryOf, unreadLine, sortedBooks, nameProblem, sameBookName, normalizeBook, isBookName } from './lorebooks.js';
+import { indexEntryOf, unreadLine, sortedBooks, nameProblem, fitsAFile, sameBookName, normalizeBook, isBookName } from './lorebooks.js';
 
 /** An error whose message is a sentence for the person, to be shown as it is. */
 export const refusal = (sentence) => Object.assign(new Error(sentence), { said: true });
@@ -165,8 +165,7 @@ export function makeLorebookStore(source, { log = console } = {}) {
          */
         put(name, data, { replace = false } = {}) {
             return inTurn(async () => {
-                const problem = nameProblem(name);
-                if (problem) throw refusal(problem);
+                if (!fitsAFile(name)) throw refusal(nameProblem(name) || 'SillyTavern cannot keep a file of that name.');
                 if (!isSillyTavernBook(data)) throw new Error('Not a SillyTavern lorebook');
                 const taken = takenBy(await freshNames(), name);
                 if (taken && (!replace || taken !== name)) throw refusal(`SillyTavern already has a lorebook called "${taken}".`);

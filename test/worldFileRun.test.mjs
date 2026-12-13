@@ -12,9 +12,8 @@ import { lookAtWorld, contentsFor, buildFile, normalizeOptions, DEFAULT_OPTIONS 
 import { lookHere, runImport } from '../src/worldFileImport.js';
 import { inspectFile, planImport, lineOf, FILE_MARK, COPY_MARK, chaptersOf } from '../src/worldFile.js';
 import { fileNameOf } from '../src/store.js';
-import { makeLorebookStore } from '../src/lorebookStore.js';
 import { LIBRARY_FILE, findCharacter, updateCharacter, normalizeCharacter } from '../src/library.js';
-import { bookFileName, updateBook } from '../src/lorebooks.js';
+import { updateBook } from '../src/lorebooks.js';
 import { setCampaign, locateChapter } from '../src/model.js';
 import { refOfMetadata } from '../src/chapters.js';
 import { home, nightCity, snapshot, changes, counter, PNG, PNG2 } from './support/worldFileHome.mjs';
@@ -81,10 +80,11 @@ test('export: the file is one record a line, in the order it is read back in, en
     assert.equal(text.endsWith('\n'), true);
     const lines = records(text);
     assert.deepEqual(lines.map(l => l.kind || 'head'), ['head', 'world', 'stats', 'lorebook', 'lorebook', 'character', 'character', 'chat', 'chat', 'picture', 'picture', 'end']);
-    assert.deepEqual(lines[0], { dwe: FILE_MARK, v: 1, exportedAt: 1000, world: { id: t.world.id, name: 'Night City' }, with: { chapters: true, pictures: true, characters: 'world' } });
+    assert.deepEqual(lines[0], { dwe: FILE_MARK, v: 2, exportedAt: 1000, world: { id: t.world.id, name: 'Night City' }, with: { chapters: true, pictures: true, characters: 'world' } });
     assert.deepEqual(lines[1].world, t.world, 'the world as its own file holds it');
     assert.deepEqual(lines[2].attributes.map(x => x.name), ['Might', 'Wits']);
-    assert.deepEqual(lines.filter(l => l.kind === 'lorebook').map(l => l.book.name).sort(), ['Mara\'s past', 'The city']);
+    assert.deepEqual(lines.filter(l => l.kind === 'lorebook').map(l => l.name).sort(), ['Mara\'s past', 'The city']);
+    for (const l of lines.filter(x => x.kind === 'lorebook')) assert.deepEqual(l.data, a.books.record(l.name), 'a lorebook goes as SillyTavern\'s own record of it, read when the file is made');
     const library = await a.characters.load();
     assert.deepEqual(lines.filter(l => l.kind === 'character').map(l => l.character), [findCharacter(library, t.jack), findCharacter(library, t.mara)], 'characters whole, as the library holds them');
     const chat = lines.find(l => l.kind === 'chat' && l.chapter === t.drop);
@@ -118,8 +118,8 @@ test('export: what can\'t be read is left out and named, and the file is still m
     const t = await nightCity(a);
     a.st.chats.delete(t.chat1);                     // deleted in SillyTavern
     await a.disk.remove(t.smile);                   // a picture file that is gone
-    await a.disk.remove(bookFileName(t.maraBook));  // a lorebook on the list whose file is gone
-    a.lorebooks = makeLorebookStore(a.disk);        // as a page opened afterwards finds it
+    a.books.data.delete(t.maraBook);                // a linked lorebook that SillyTavern no longer has
+    a.lorebooks.refresh();                          // as a page opened afterwards finds it
     const look = await lookAtWorld(t.world.id, a, { log: quiet });
     assert.deepEqual(look.unread, ['The drop']);
     assert.equal(look.chats.size, 1);
@@ -174,11 +174,12 @@ test('import: into an empty home, everything arrives as it left', async () => {
     const theirs = await a.characters.load();
     assert.deepEqual(mine.characters, [findCharacter(theirs, t.jack), findCharacter(theirs, t.mara)]);
     assert.deepEqual(mine.attributes, theirs.attributes, 'the stats Jack\'s sheet uses came with him');
-    assert.deepEqual((await b.lorebooks.list()).map(x => x.name), ['Mara\'s past', 'The city']);
+    assert.deepEqual(b.books.names().sort(), ['Mara\'s past', 'The city'], 'the lorebooks are made in SillyTavern, under their own names');
+    assert.deepEqual(b.books.record(t.cityBook), a.books.record(t.cityBook));
     assert.deepEqual(await b.lorebooks.load(t.cityBook), await a.lorebooks.load(t.cityBook));
     assert.equal(await b.disk.readBase64(t.portrait), PNG);
     assert.equal(await b.disk.readBase64(t.smile), PNG2);
-    assert.deepEqual([...b.disk.files.keys()].sort(), [LIBRARY_FILE, 'dwe-lorebooks.json', bookFileName(t.cityBook), bookFileName(t.maraBook), t.portrait, t.smile, fileNameOf(t.world.id)].sort(), 'and nothing else was written');
+    assert.deepEqual([...b.disk.files.keys()].sort(), [LIBRARY_FILE, t.portrait, t.smile, fileNameOf(t.world.id)].sort(), 'and nothing else was written: no copy of a lorebook is kept beside SillyTavern\'s');
 });
 
 test('import: a file made without chapters brings the world with its stories and nothing played', async () => {
@@ -273,7 +274,7 @@ test('import: a character or lorebook of mine that differs stays mine, byte for 
     let lib = await b.characters.load();
     lib = updateCharacter(lib, t.mara, { description: 'My Mara.', portrait: myPortrait }, 60);
     await b.characters.save(lib);
-    await b.lorebooks.save(updateBook(await b.lorebooks.load(t.cityBook), { about: 'My notes.' }, 61));
+    await b.lorebooks.save(updateBook(await b.lorebooks.load(t.cityBook), { about: 'My notes.' }));
     const before = snapshot(b);
 
     // keep mine (the default)
@@ -287,7 +288,7 @@ test('import: a character or lorebook of mine that differs stays mine, byte for 
     assert.deepEqual(diff.changed, []);
     assert.deepEqual(diff.gone, []);
     assert.equal(afterKeep[`file:${LIBRARY_FILE}`], before[`file:${LIBRARY_FILE}`], 'the characters file is the same to the letter');
-    assert.equal(afterKeep[`file:${bookFileName(t.cityBook)}`], before[`file:${bookFileName(t.cityBook)}`]);
+    assert.equal(afterKeep[`book:${t.cityBook}`], before[`book:${t.cityBook}`], 'and so is SillyTavern\'s book');
     assert.equal(await b.disk.readBase64(t.portrait), null, 'the file\'s portrait was not brought in for a character kept as mine');
 
     // use the file's
@@ -501,4 +502,50 @@ test('versions: my version for a campaign stays mine unless the file\'s is chose
     assert.deepEqual(taken.plan.characters.changed.map(c => c.id), [t.rook]);
     const rook = findCharacter(await b.characters.load(), t.rook);
     assert.deepEqual(rook.versions.map(v => [v.campaign, v.description]).sort(), [[t.campaign.id, 'The file\'s Rook.'], ['c_elsewhere001', 'Mine, elsewhere.']].sort());
+});
+
+// ─── A file from before lorebooks were SillyTavern's own ───────────────────
+
+/** A lorebook as a file of version 1 held one: Dooms World Engine's own copy, under an id of its own. */
+const oldBook = (id, name, title, content, keys = []) => ({
+    v: 1, id, name, about: '', imported: null, canonOf: '', createdAt: 1, updatedAt: 2,
+    entries: [{ id: 'le_aaaaaaaaaa', uid: null, title, keys, alsoKeys: [], alsoRule: 'any', content, always: false, enabled: true, order: 100, place: 'before', depth: 4, role: 'system', more: {} }],
+});
+
+test('import: a file from before lorebooks were SillyTavern\'s own still comes in: its books are made in SillyTavern, and its links become their names', async () => {
+    const { t, text } = await exported({ chapters: false, pictures: false });
+    // The same world as version 1 wrote it: every link an id, every book a copy under that id.
+    const byId = (v) => JSON.parse(JSON.stringify(v).replaceAll('"The city"', '"lb_city000001"').replaceAll('"Mara\'s past"', '"lb_mara000001"'));
+    const now = records(text);
+    const v1 = [
+        { ...now[0], v: 1 },
+        byId(now.find(r => r.kind === 'world')),
+        now.find(r => r.kind === 'stats'),
+        { kind: 'lorebook', book: oldBook('lb_city000001', 'The city: at night', 'Rain', 'It always rains.', ['rain']) },
+        { kind: 'lorebook', book: oldBook('lb_mara000001', 'Mara\'s past', 'The fire', 'She does not talk about it.') },
+        ...now.filter(r => r.kind === 'character').map(byId),
+        { kind: 'end', counts: {} },
+    ].map(lineOf).join('');
+    assert.deepEqual(byId(now.find(r => r.kind === 'world')).world.lorebooks, ['lb_city000001'], 'the file really does link by id');
+
+    // Here SillyTavern has "Mara's past" already, saying the same, with a thing or two the old copy never carried.
+    const mine = { entries: { 3: { uid: 3, key: [], keysecondary: [], comment: 'The fire', content: 'She does not talk about it.', constant: false, order: 100, position: 0, disable: false, characterFilter: { isExclude: false, names: [], tags: [] }, displayIndex: 0 } }, originalData: { kept: true } };
+    const b = home({ stBooks: { 'Mara\'s past': mine } });
+    const { found, plan, result } = await bringIn(v1, b);
+    assert.equal(found.head.v, 1);
+    assert.deepEqual([plan.books.same, plan.books.differ, plan.books.write.map(x => x.name)], [1, [], ['The city - at night']]);
+    assert.equal(result.lorebooks, 1);
+    assert.deepEqual(b.books.names().sort(), ['Mara\'s past', 'The city - at night'], 'a name a file can\'t have is made into one it can');
+    assert.deepEqual(b.books.record('Mara\'s past'), mine, 'SillyTavern\'s own book is left exactly as it was');
+    const city = await b.lorebooks.load('The city - at night');
+    assert.deepEqual(city.entries.map(e => [e.title, e.keys, e.content]), [['Rain', ['rain'], 'It always rains.']]);
+    const world = await b.store.load(t.world.id);
+    assert.deepEqual(world.lorebooks, ['The city - at night'], 'the world links the book by the name it has now');
+    assert.deepEqual(findCharacter(await b.characters.load(), t.mara).lorebooks, ['Mara\'s past']);
+    assert.equal([...b.disk.files.keys()].some(n => n.startsWith('dwe-lorebook')), false, 'and no copy is kept the old way');
+
+    // Again: everything is here, nothing is written a second time.
+    const writes = b.books.writes.length;
+    const again = await bringIn(v1, b);
+    assert.deepEqual([again.plan.books.same, again.plan.books.write.length, b.books.writes.length], [2, 0, writes]);
 });
