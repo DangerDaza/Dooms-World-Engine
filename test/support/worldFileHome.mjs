@@ -1,10 +1,10 @@
 /**
  * Not a test: a whole home in memory for the world file tests (worlds,
- * characters, lorebooks, pictures and the stage card's chats), and a small
- * world to put in it. test/worldFile*.test.mjs share it.
+ * characters, SillyTavern's lorebooks, pictures and the stage card's
+ * chats), and a small world to put in it. test/worldFile*.test.mjs share it.
  */
 import { makeStore, makeLibraryStore, makeMemoryDisk } from '../../src/store.js';
-import { makeLorebookStore } from '../../src/lorebookStore.js';
+import { makeLorebookStore, makeMemoryBooks } from '../../src/lorebookStore.js';
 import { makeWorld, addCampaign, addStory, addChapter, setChapter, finishChapter } from '../../src/model.js';
 import { addOpening } from '../../src/openings.js';
 import { addCharacter, updateCharacter, setAttributes } from '../../src/library.js';
@@ -21,13 +21,18 @@ export function counter(start = 0) {
 export const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 export const PNG2 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
-/** An empty home: stores on one disk in memory, and a stand-in for src/sillytavern.js that refuses to write over a chat. */
-export function home({ listsChats = true } = {}) {
+/**
+ * An empty home: stores on one disk in memory, SillyTavern's lorebooks
+ * beside it (`stBooks`: { name: record }, the books it starts with), and
+ * a stand-in for src/sillytavern.js that refuses to write over a chat.
+ */
+export function home({ listsChats = true, stBooks = {} } = {}) {
     const disk = makeMemoryDisk();
     let index = {};
     const store = makeStore(disk, { get: () => index, set: (v) => { index = { ...index, ...v }; } });
     const characters = makeLibraryStore(disk);
-    const lorebooks = makeLorebookStore(disk);
+    const books = makeMemoryBooks(stBooks);
+    const lorebooks = makeLorebookStore(books, { log: { log() {}, warn() {}, error() {} } });
     const chats = new Map();
     const asked = [];
     const st = {
@@ -45,13 +50,14 @@ export function home({ listsChats = true } = {}) {
             chats.set(fileName, chatLines({ userName, messages, ref, metadata, created, now: new Date(0) }));
         },
     };
-    return { disk, store, characters, lorebooks, st, index: () => index };
+    return { disk, store, characters, books, lorebooks, st, index: () => index };
 }
 
 /** Everything a home holds, as text, to see afterwards what changed. */
 export function snapshot(h) {
     const out = {};
     for (const [name, value] of h.disk.files) out[`file:${name}`] = value;
+    for (const [name, value] of h.books.data) out[`book:${name}`] = value;
     for (const [name, lines] of h.st.chats) out[`chat:${name}`] = JSON.stringify(lines);
     return out;
 }
@@ -68,7 +74,7 @@ export function changes(before, after) {
  * Night City in a home: one campaign with two stories; a finished chapter
  * and an open one, each with a chat; Jack plays, Mara is named in a chat,
  * Rook is in the Workshop and has nothing to do with it; the world links
- * one lorebook and Mara another; Mara has a portrait and a mood picture;
+ * one of SillyTavern's lorebooks and Mara another; Mara has a portrait and a mood picture;
  * Jack has a sheet on a two-stat list.
  */
 export async function nightCity(h, { random = counter(7) } = {}) {
@@ -86,14 +92,10 @@ export async function nightCity(h, { random = counter(7) } = {}) {
     await h.disk.writeBase64(portrait, PNG);
     await h.disk.writeBase64(smile, PNG2);
 
-    let cityBook = makeBook('The city', 20, random);
-    cityBook = addEntry(cityBook, { title: 'Rain', content: 'It always rains.', keys: ['rain'] }, 21, random).book;
-    let maraBook = makeBook('Mara\'s past', 22, random);
-    maraBook = addEntry(maraBook, { title: 'The fire', content: 'She does not talk about it.' }, 23, random).book;
-    let otherBook = makeBook('Somewhere else', 24, random);
-    await h.lorebooks.save(cityBook);
-    await h.lorebooks.save(maraBook);
-    await h.lorebooks.save(otherBook);
+    // Three books of SillyTavern's own: the world links the first, Mara the second, nothing the third.
+    const cityBook = await h.lorebooks.create('The city', addEntry(makeBook('The city'), { title: 'Rain', content: 'It always rains.', keys: ['rain'] }).book);
+    const maraBook = await h.lorebooks.create('Mara\'s past', addEntry(makeBook('Mara\'s past'), { title: 'The fire', content: 'She does not talk about it.' }).book);
+    const otherBook = await h.lorebooks.create('Somewhere else');
 
     lib = updateCharacter(lib, jack.id, { description: 'A courier.', stats: { scores: { attr_might00001: 14 }, skills: ['sk_climb000001'], saves: ['attr_wits000001'] } }, 13);
     lib = updateCharacter(lib, mara.id, { description: 'A fixer.', color: '#aa3355', portrait, expressions: { joy: smile }, lorebooks: [maraBook.id] }, 14);

@@ -53,10 +53,10 @@ test('the preview: characters, a place for each campaign and story, each chapter
     assert.match(html, /Becomes a new story in Bloodwine › Bloodwine\./);
     assert.match(html, /<li>Before the scenes <span class="dwe-item-meta">will be copied as a finished chapter<\/span><\/li><li>The Belt Parcel <span class="dwe-item-meta">will be copied, and stays open to play<\/span><\/li>/);
     assert.match(html, /It also carries 3 items, 3 quests, 3 canon entries and 1 scene record\. They are copied once, into the new story\./);
-    assert.match(html, /7 lorebooks DES uses will be copied from SillyTavern into the Lorebooks tab/);
+    assert.match(html, /<h2 class="dwe-h2">Lorebooks<\/h2><ul class="dwe-plain"><li>The 7 lorebooks DES uses are SillyTavern's own, and Dooms World Engine uses SillyTavern's books as they are, so nothing is copied\. They are attached where DES had them: a campaign's to the campaign, a character's to the character, and the ones DES had on everywhere to the world\.<\/li><\/ul>/);
     assert.match(html, /<input type="checkbox" name="settings" data-action="des-copy-option" checked><span>Set Items, Dice and how Cast Chat looks here the way DES had them<\/span>/);
     assert.match(html, /Kept for later[\s\S]*Maps, places, clocks, a world's cast and its news have no home in Dooms World Engine yet/);
-    assert.match(html, /<button type="submit" class="dwe-btn dwe-btn-main">Copy from DES<\/button><span class="dwe-item-meta">3 characters, 1 campaign version, 2 new worlds, 2 new campaigns, 4 chapters and 7 lorebooks<\/span>/);
+    assert.match(html, /<button type="submit" class="dwe-btn dwe-btn-main">Copy from DES<\/button><span class="dwe-item-meta">3 characters, 1 campaign version, 2 new worlds, 2 new campaigns and 4 chapters<\/span>/);
     assert.equal(html.includes('<script'), false);
 
     // a name from DES is only ever shown as text
@@ -82,7 +82,8 @@ test('the preview with campaigns already here offers them, and says which chapte
     assert.match(again, /<li>The Belt Parcel <span class="dwe-item-meta">already here<\/span><\/li>/);
     assert.match(again, /What it carried \(3 items, 3 quests, 3 canon entries and 1 scene record\) was copied before and is not copied again\./);
     assert.match(again, /3 are already here and will be left as they are/);
-    assert.match(again, /7 are already here and will be left as they are/);
+    assert.match(again, /The 7 lorebooks DES uses are SillyTavern's own/);
+    assert.equal(again.includes('will be attached to the campaign'), false, 'every book is where DES had it already');
     assert.match(again, /name="settings" data-action="des-copy-option"><span>/, 'settings are not ticked a second time');
     assert.match(again, /<span class="dwe-saved">Everything from DES is already here\.<\/span>/);
     assert.equal(again.includes('type="submit"'), false);
@@ -93,16 +94,16 @@ test('while it copies the screen says how far it is, and at the end what is here
     assert.match(run, /Copying chats: 4 of 12 \(Bloodwine: The Belt Parcel\)…[\s\S]*<progress class="dwe-progress" max="12" value="3">/);
     assert.match(run, /If it is cut short, run it again and it carries on where it stopped/);
     assert.match(screen({ status: 'running' }), /Copying: 1 of 1…/);
-    const result = { worlds: 1, campaigns: 2, stories: 2, chapters: 4, noChat: 1, marked: 1, books: 7, entries: 30, missedBooks: ['Lost Book'], attached: 5, characters: { added: 3, versions: 1, colours: 2, pictures: 3, expressions: 4, missed: ['Vex'] }, items: 4, itemsLeft: ['Anvil'], quests: 3, canon: 2, facts: 1, history: 5, settings: ['items'], kept: true, changed: [] };
+    const result = { worlds: 1, campaigns: 2, stories: 2, chapters: 4, noChat: 1, marked: 1, missedBooks: ['Lost Book'], attached: 5, characters: { added: 3, versions: 1, colours: 2, pictures: 3, expressions: 4, missed: ['Vex'] }, items: 4, itemsLeft: ['Anvil'], quests: 3, canon: 2, facts: 1, history: 5, settings: ['items'], kept: true, changed: [] };
     const html = screen({ status: 'done', result });
     assert.match(html, /Done\. DES is as it was, and this is here now:/);
-    for (const line of [/3 characters and 1 campaign version, with 3 portraits and 4 mood pictures/, /2 dialogue colours filled in/, /1 new world and 2 new campaigns/, /4 chapters in 2 new stories, each chat a new file of its own/, /1 chapter you already had is now known as its DES scene/, /7 lorebooks with 30 entries/, /5 lorebook links put back where DES had them/, /4 kinds of item in the packs and the stash/, /3 quests/, /2 canon entries and 5 lines of history in the stories' Canon lorebooks/, /1 fact filed with the characters they are about/, /the settings that match/, /maps, places, clocks and news, saved untouched for later/]) assert.match(html, line);
+    for (const line of [/3 characters and 1 campaign version, with 3 portraits and 4 mood pictures/, /2 dialogue colours filled in/, /1 new world and 2 new campaigns/, /4 chapters in 2 new stories, each chat a new file of its own/, /1 chapter you already had is now known as its DES scene/, /SillyTavern's lorebooks attached in 5 places, where DES had them/, /4 kinds of item in the packs and the stash/, /3 quests/, /2 canon entries and 5 lines of history in the stories' Canon lorebooks/, /1 fact filed with the characters they are about/, /the settings that match/, /maps, places, clocks and news, saved untouched for later/]) assert.match(html, line);
     assert.match(html, /1 chapter came in without a chat, because DES no longer has it\./);
     assert.match(html, /There was no room for: Anvil\./);
-    assert.match(html, /could not be read from SillyTavern: Lost Book\./);
+    assert.match(html, /SillyTavern has no lorebook of these names any more, so they were not attached: Lost Book\./);
     assert.match(html, /Some pictures could not be copied for: Vex\./);
     assert.match(html, /See your worlds[\s\S]*See the characters[\s\S]*Look again/);
-    const nothing = { ...result, worlds: 0, campaigns: 0, stories: 0, chapters: 0, noChat: 0, marked: 0, books: 0, entries: 0, missedBooks: [], attached: 0, characters: { added: 0, versions: 0, colours: 0, pictures: 0, expressions: 0, missed: [] }, items: 0, itemsLeft: [], quests: 0, canon: 0, facts: 0, history: 0, settings: [], kept: true };
+    const nothing = { ...result, worlds: 0, campaigns: 0, stories: 0, chapters: 0, noChat: 0, marked: 0, missedBooks: [], attached: 0, characters: { added: 0, versions: 0, colours: 0, pictures: 0, expressions: 0, missed: [] }, items: 0, itemsLeft: [], quests: 0, canon: 0, facts: 0, history: 0, settings: [], kept: true };
     assert.match(screen({ status: 'done', result: nothing }), /Done\. Everything from DES was already here\./);
 });
 

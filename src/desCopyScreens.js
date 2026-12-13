@@ -102,7 +102,7 @@ function review(state) {
         c.worlds ? plural(c.worlds, 'new world') : '',
         c.campaigns ? plural(c.campaigns, 'new campaign') : '',
         c.chapters ? plural(c.chapters, 'chapter') : '',
-        c.books ? plural(c.books, 'lorebook') : '',
+        c.attach ? `${plural(c.attach, 'lorebook')} to attach` : '',
     ]);
     const button = plan.anything
         ? `<button type="submit" class="dwe-btn dwe-btn-main">${c.chaptersHere || (plan.characters && plan.characters.already) ? 'Copy what is not here yet' : 'Copy from DES'}</button>`
@@ -124,7 +124,7 @@ function review(state) {
     </form>`;
 }
 
-const STEP = { kept: 'saving what has no home here yet', campaigns: 'campaigns', lorebooks: 'lorebooks', characters: 'characters and their pictures', chapters: 'chats', carried: 'items, quests and canon' };
+const STEP = { kept: 'saving what has no home here yet', campaigns: 'campaigns', characters: 'characters and their pictures', chapters: 'chats', carried: 'items, quests and canon' };
 
 function running(state) {
     const p = state.progress || { done: 0, total: 0, what: '', name: '' };
@@ -145,7 +145,7 @@ function done(state) {
         r.worlds + r.campaigns ? esc(words([r.worlds ? plural(r.worlds, 'new world') : '', r.campaigns ? plural(r.campaigns, 'new campaign') : ''])) : '',
         r.chapters ? `${esc(plural(r.chapters, 'chapter'))}${r.stories ? ` in ${esc(plural(r.stories, 'new story', 'new stories'))}` : ''}, each chat a new file of its own` : '',
         r.marked ? `${esc(plural(r.marked, 'chapter'))} you already had ${r.marked === 1 ? 'is' : 'are'} now known as ${r.marked === 1 ? 'its' : 'their'} DES scene, so ${r.marked === 1 ? 'it is' : 'they are'} never copied twice` : '',
-        r.attached ? `${esc(plural(r.attached, 'lorebook link'))} put back where DES had them` : '',
+        r.attached ? `SillyTavern's lorebooks attached in ${esc(plural(r.attached, 'place'))}, where DES had them` : '',
         r.items ? `${esc(plural(r.items, 'kind', 'kinds'))} of item in the packs and the stash` : '',
         r.quests ? esc(plural(r.quests, 'quest')) : '',
         r.canon + r.history ? `${esc(words([r.canon ? plural(r.canon, 'canon entry', 'canon entries') : '', r.history ? plural(r.history, 'line') + ' of history' : '']))} in the stories' Canon lorebooks` : '',
