@@ -22,6 +22,7 @@ const EVENTS = {
     GENERATION_STARTED: 'generation_started', GENERATION_ENDED: 'generation_ended', GENERATION_STOPPED: 'generation_stopped', STREAM_TOKEN_RECEIVED: 'stream_token_received',
     WORLDINFO_ENTRIES_LOADED: 'worldinfo_entries_loaded',    // lorebook entries are being gathered for a reply: extensions may add theirs (see lore() below)
     WORLDINFO_SCAN_DONE: 'worldinfo_scan_done',              // entries have been picked: extensions may take some back out
+    WORLDINFO_UPDATED: 'worldinfo_updated',                  // a lorebook was saved, by SillyTavern's own editor or by an extension through saveWorldInfo
     GENERATE_AFTER_DATA: 'generate_after_data',    // the request for a reply has been built: what the prompt viewer records
     APP_READY: 'app_ready',    // SillyTavern has finished starting. This page says so only when a test calls stReady(), after it has put its files in place
 };
@@ -68,6 +69,8 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
   window.asked = [];          // what the model was asked outside the chat (generateRaw): a memory pass
   window.answers = [];        // what it answers to those next; '{}' when there is nothing
   window.toasts = [];         // SillyTavern's passing notices, as they were asked for
+  window.worldInfo = {};      // SillyTavern's own lorebooks, as its files hold them: { name: { entries: { uid: entry }, extensions } }. A test puts books here; what the app saves lands here
+  window.worldInfoOn = [];    // the books switched on in SillyTavern's own list (its selected_world_info). Push to it, never put another list in its place
   window.toastr = { info(text, title, opt) { toasts.push({ text, opt: opt || {} }); } };
   const T = ${JSON.stringify(EVENTS)};
   const listeners = {};
@@ -93,9 +96,10 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
    */
   async function lore() {
     const lists = { globalLore: [], characterLore: [], chatLore: [], personaLore: [] };
+    for (const name of worldInfoOn) for (const e of Object.values((worldInfo[name] || {}).entries || {})) lists.globalLore.push({ ...structuredClone(e), world: name });    // the books switched on in SillyTavern itself
     await emit(T.WORLDINFO_ENTRIES_LOADED, lists);
     const recent = chat.slice(-2).map(m => String(m.mes)).join('\\n').toLowerCase();
-    const sorted = lists.chatLore.filter(e => e && !e.disable).sort((a, b) => b.order - a.order);
+    const sorted = [...lists.globalLore, ...lists.characterLore, ...lists.chatLore, ...lists.personaLore].filter(e => e && !e.disable).sort((a, b) => (b.order || 0) - (a.order || 0));
     const picked = new Map(sorted.filter(e => e.constant || (e.key || []).some(k => k && recent.includes(String(k).toLowerCase()))).map(e => [e.world + '.' + e.uid, e]));
     await emit(T.WORLDINFO_SCAN_DONE, { activated: { entries: picked }, sortedEntries: sorted, budget: { current: 0, overflowed: false }, state: { next: 0 } });
     return [...picked.values()].map(e => e.content).join('\\n');
@@ -208,6 +212,12 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
       await emit(T.CHAT_CHANGED, file);
     },
     setExtensionPrompt(key, text, where, depth) { prompts[key] = { text, where, depth }; },
+    // SillyTavern's lorebooks, as its context offers them. It offers no way to remove one: that is in /scripts/world-info.js, as there.
+    getWorldInfoNames: () => Object.keys(worldInfo),
+    async loadWorldInfo(name) { log.push('read book ' + name); return name in worldInfo ? structuredClone(worldInfo[name]) : { entries: {} }; },    // a name it has no book for reads as an empty book, as in SillyTavern
+    async saveWorldInfo(name, data) { worldInfo[name] = structuredClone(data); log.push('save book ' + name); await emit(T.WORLDINFO_UPDATED, name, data); },
+    async updateWorldInfoList() { log.push('list books'); },
+    reloadWorldInfoEditor(name) { log.push('editor ' + name); },
     getTokenCountAsync: async (text) => Math.ceil(String(text).length / 4),    // a made-up tokenizer: four characters to a token
     /**
      * A question to the model outside the chat: nothing is added to the chat. Kept as it is sent: SillyTavern puts
@@ -305,6 +315,9 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
     if (u === '/api/chats/get') { const b = JSON.parse(opt.body); log.push('read ' + b.file_name); return new Response(JSON.stringify(chats[b.file_name] || [])); }
     if (u === '/api/settings/get') return new Response(JSON.stringify({ world_names: Object.keys(window.worldInfo || {}) }));    // SillyTavern's own lorebooks: window.worldInfo is { name: { entries } }
     if (u === '/api/worldinfo/get') { const b = JSON.parse(opt.body); return new Response(JSON.stringify((window.worldInfo || {})[b.name] || null)); }
+    if (u === '/api/worldinfo/list') return new Response(JSON.stringify(Object.keys(worldInfo).map(name => ({ file_id: name, name, extensions: worldInfo[name].extensions || {} }))));    // every book with what its file keeps beside the entries, in one answer
+    if (u === '/api/worldinfo/edit') { const b = JSON.parse(opt.body); worldInfo[b.name] = b.data; log.push('save book ' + b.name); return new Response('{}'); }
+    if (u === '/api/worldinfo/delete') { const b = JSON.parse(opt.body); delete worldInfo[b.name]; log.push('delete book ' + b.name); return new Response('{}'); }
     if (u === '/api/files/delete') { const b = JSON.parse(opt.body); delete files[b.path.replace('user/files/', '')]; delete pictures[b.path.replace('user/files/', '')]; return new Response('{}'); }
     return realFetch(url, opt);
   };
@@ -318,6 +331,8 @@ export function serveStandIn(root = ROOT) {
         const server = http.createServer(async (req, res) => {
             if (req.url === '/') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(PAGE); return; }
             if (req.url === '/script.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end('export function setUserName(n) { window.stctx.name1 = n; }\nexport function closeCurrentChat() { return window.stctx.closeChat(); }\nexport let active_character = \'\';\nexport let active_group = \'\';\nexport function setActiveCharacter(key) { window.stctx.activeCharacter = key; active_character = key; }\nexport function setActiveGroup(key) { active_group = key; }\nexport function getMaxContextSize() { return window.context; }'); return; }
+            // SillyTavern's own way of removing a lorebook, and its list of the books switched on, are in this file of its and not in the context.
+            if (req.url === '/scripts/world-info.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end('export const selected_world_info = window.worldInfoOn;\nexport const world_info = { charLore: [] };\nexport async function deleteWorldInfo(name) { if (!(name in window.worldInfo)) return false; delete window.worldInfo[name]; const i = window.worldInfoOn.indexOf(name); if (i >= 0) window.worldInfoOn.splice(i, 1); window.log.push(\'delete book \' + name); return true; }'); return; }
             if (req.url.startsWith('/ext/')) {
                 const file = path.join(root, req.url.slice(5).split('?')[0]);
                 if (!file.startsWith(root)) { res.writeHead(403); res.end(); return; }

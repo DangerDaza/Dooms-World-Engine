@@ -12,9 +12,11 @@
  * and view.dice: { rules, stats }, when there are dice (its section is drawn by src/diceScreens.js)
  * and view.limits, when there are space limits to set (src/promptLimitScreens.js)
  * and view.voice, when things can be read aloud (src/voiceScreens.js draws it)
+ * and view.oldBooks: { done, backup, books, at, asking, busy, removed, failed }, the lorebooks kept here before they were SillyTavern's (src/lorebookMove.js)
  */
 
 import { esc } from './html.js';
+import { plural, when } from './words.js';
 import { personalitySetting } from './personalityScreens.js';
 import { trackerSetting } from './castViewScreens.js';
 import { memoryBlock } from './memoryScreens.js';
@@ -145,6 +147,37 @@ function ownScreenBlock() {
     </section>`;
 }
 
+/**
+ * The lorebooks Dooms World Engine kept for itself before it linked to SillyTavern's (src/lorebookMove.js).
+ * Once they are moved the old files stay as a backup, and this is where they are removed. Shown only while
+ * there are any, or just after they went.
+ */
+export function oldBooksBlock(old, now = Date.now()) {
+    if (!old) return '';
+    if (old.removed !== null && old.removed !== undefined) {
+        return `<section class="dwe-setting">
+        <h2 class="dwe-h2">Old lorebook copies</h2>
+        <p class="dwe-setting-status dwe-setting-good" role="status">Removed. The old copies are gone. Your lorebooks are SillyTavern's own, and none of them was touched.</p>
+    </section>`;
+    }
+    if (!old.backup) return '';
+    const about = `Dooms World Engine used to keep its own copies of lorebooks. ${old.done
+        ? `They were moved to SillyTavern${old.at ? ` ${when(old.at, now)}` : ''}, and every link now names SillyTavern's own book. The old copies${old.books ? ` (${plural(old.books, 'book')})` : ''} are still kept as a backup. Nothing reads them any more.`
+        : 'They have not all been moved to SillyTavern yet, so the old copies stay. The Lorebooks tab says what is left and can try again.'}`;
+    const actions = !old.done ? ''
+        : old.busy ? '<div class="dwe-actions"><button type="button" class="dwe-btn" disabled>Removing…</button></div>'
+        : old.asking ? `<div class="dwe-actions"><span class="dwe-confirm">Remove the old copies for good? SillyTavern's lorebooks are not touched. This can't be undone.</span>
+            <button type="button" class="dwe-btn dwe-btn-danger" data-action="lore-old-remove-yes">Remove them</button>
+            <button type="button" class="dwe-btn" data-action="lore-old-keep">Keep them</button></div>`
+        : '<div class="dwe-actions"><button type="button" class="dwe-btn" data-action="lore-old-remove">Remove the old copies</button></div>';
+    return `<section class="dwe-setting">
+        <h2 class="dwe-h2">Old lorebook copies</h2>
+        <p class="dwe-setting-about">${esc(about)}</p>
+        ${old.failed ? '<p class="dwe-error" role="alert">The old copies could not all be removed. Nothing else was changed; try again.</p>' : ''}
+        ${actions}
+    </section>`;
+}
+
 export function renderSettings(view, { tabs, header }, { memory = null, now = Date.now() } = {}) {
     const replies = view && view.replies;
     const dButton = view && view.dButton;
@@ -160,5 +193,6 @@ export function renderSettings(view, { tabs, header }, { memory = null, now = Da
     const look = view && view.accent ? accentBlock(view.accent) : '';
     const own = view && view.ownScreen ? ownScreenBlock() : '';
     const limits = view && view.limits ? limitsBlock(view.limits) : '';
-    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${own}${body}${limits}${memoryBlock(memory, now)}</main>`;
+    const oldBooks = view && view.oldBooks ? oldBooksBlock(view.oldBooks, now) : '';
+    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${own}${body}${limits}${memoryBlock(memory, now)}${oldBooks}</main>`;
 }

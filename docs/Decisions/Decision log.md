@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Decision log
 
@@ -85,6 +85,13 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | A world as one file. | Offered as "World export: save a whole world, with its characters and lorebooks, as one file for backup or sharing", in a list of things to build: "All of those except four are good to go." On main the same day. | [[Export and import a world]], [[World file]] |
 | Scene Zero intros, kept by the campaign. | "We need to add a scene zero intro option to campaigns so you have some senarios to play through when you start a new story. Or should I be attached to stories? This is a replacement for character card intros". Offered: the campaign holds the pool, and each new story takes a copy of the one you pick, so editing a story's copy never changes the campaign's list. "Send it". | [[Scene Zero intros]], [[Campaign screen]] |
 | How a new story starts. | "So you go to campaign and you select new story, and you select an intro, and you select a user character and it drops you into the cast chat" | [[Scene Zero intros]] |
+
+## 13 Dec 2026: lorebooks are SillyTavern's own
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| Link SillyTavern's lorebooks; keep no copies. | "So for lore books, is there a reason that we are making copies of lore books and not just sorting the existing silly tavern books like the OG DES Lore library?" Offered (a) keep copies as built, or (b) have DWE link to SillyTavern's books by name, no copies: "B". This reverses the first design, in which DWE kept its own lorebook files and never wrote SillyTavern's. | [[Lorebook library]], [[Lorebooks tab]], [[How lore reaches a reply]] |
+| Go, with Claude's three picks. | Shown a plan with three open choices and Claude's pick for each, Dazia chose "Go, with your three picks". The three: a story's Canon is a real SillyTavern book ("Canon - " and the story's name), not kept inside DWE; the list is sorted as folders by where a book is attached (a world with its campaigns and stories inside, Characters, Not attached), not free folders of your own; and books already in DWE's library move by themselves on the first start, with a report, not from a button with a preview. | [[Canon memory]], [[Lorebooks tab]], [[Moving the old lorebook copies]] |
 
 ## Related
 

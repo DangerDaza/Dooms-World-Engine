@@ -2,7 +2,7 @@
 tags:
   - dwe/big-picture
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Glossary
 
@@ -17,7 +17,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Base** | Who a character is wherever a campaign has no version of its own. | [[Campaign versions]] |
 | **Campaign** | One run of play inside a world. | [[World, Campaign, Story, Chapter]] |
 | **Canon** | What a story has established: lasting facts about its world and the people, places and things in it. | [[Canon memory]] |
-| **Canon lorebook** | The lorebook memory keeps for one story: its history, chapter by chapter, and its canon. Named "Canon: " and the story's name. | [[Canon memory]] |
+| **Canon lorebook** | The lorebook memory keeps for one story: its history, chapter by chapter, and its canon. A real SillyTavern lorebook, named "Canon - " and the story's name. | [[Canon memory]] |
 | **Cast Chat** | The chat drawn with each speaker's picture, name and colours. DES called it bubble chat. | [[Cast Chat]] |
 | **Cast View** | The panel beside the chat that shows the scene and a card for everyone in it. DES called it the Present Characters Panel. | [[Cast View]] |
 | **Scene tracker** | The short hidden block the narrator ends each reply with: time, weather, place, and who is in the scene. DES called its own the tracker. | [[Scene tracker]] |
@@ -37,7 +37,8 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Kind** | What sort of place a world is: planet, city, realm, land or station. | [[World spheres]] |
 | **Layer** | Where a lorebook is attached: world, campaign, story or character. | [[Lorebook layers]] |
 | **Library** | One of the three stores: worlds, characters, lorebooks. | [[Three libraries side by side]] |
-| **Lorebook** | A book of entries. SillyTavern calls it World Info. | [[Lorebooks tab]] |
+| **Lorebook** | A book of entries. SillyTavern calls it World Info, and the books are SillyTavern's own: DWE links them by name and keeps no copies. | [[Lorebooks tab]] |
+| **Not found** | The tag on a link to a lorebook that SillyTavern no longer has under that name. | [[Lorebooks tab]] |
 | **Main quest** | The one open quest a story is chiefly about. Listed first. | [[Quests]] |
 | **Marking** | How the narrator shows who is speaking: by name, or by colour. | [[Speaker marks]] |
 | **Memory** | What DWE writes down by itself as you play: the story's history and canon, and what each character carries with them. DES called it rolling memory. | [[Canon memory]] |

@@ -24,11 +24,11 @@ const DRAW_EVERY = 120;
 
 /**
  * @param {object} host
- * @param {object} deps  what src/desCopyRun.js is handed ({ source, store, characters, books, stBooks, items, memories, disk, st, prefs }),
+ * @param {object} deps  what src/desCopyRun.js is handed ({ source, store, characters, books, items, memories, disk, st, prefs }),
  *                       and `readForm` (a form's fields; tests pass their own)
  */
-export function makeDesCopyActions(host, { source = null, store, characters, books = null, stBooks = null, items = null, memories = null, disk = null, st = null, prefs = null, readForm = (form) => new FormData(form), now = () => Date.now(), log = console }) {
-    const deps = { source, store, characters, books, stBooks, items, memories, disk, st, prefs };
+export function makeDesCopyActions(host, { source = null, store, characters, books = null, items = null, memories = null, disk = null, st = null, prefs = null, readForm = (form) => new FormData(form), now = () => Date.now(), log = console }) {
+    const deps = { source, store, characters, books, items, memories, disk, st, prefs };
     let state = null;     // what the screen shows
     let seen = null;      // what was read, to plan from again when a choice changes
     let turn = 0;         // counts looks, so a slow one that was overtaken never draws

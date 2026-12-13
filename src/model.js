@@ -41,9 +41,20 @@ const validId = (v, prefix) => typeof v === 'string' && new RegExp(`^${prefix}_[
 const symbol = (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : '');
 
 export const MAX_BOOK_LINKS = 60;
+export const MAX_BOOK_NAME = 120;
 
-/** The lorebooks a record links to, by id (src/lorebooks.js): real ids only, each once. */
-export const bookIds = (raw) => [...new Set((Array.isArray(raw) ? raw : []).filter(v => validId(v, 'lb')))].slice(0, MAX_BOOK_LINKS);
+/**
+ * Whether something can be the name of one of SillyTavern's lorebooks, which is how a book is linked
+ * (src/lorebooks.js): some text with no spaces round it and nothing in it that is not a letter or a mark.
+ */
+export const isBookName = (v) => typeof v === 'string' && v.length > 0 && v.length <= 200 && v === v.trim() && !/[\u0000-\u001f]/.test(v);
+
+/**
+ * The lorebooks a record links to: SillyTavern's own books, by name, each once. A book has no id in
+ * SillyTavern, so this is the one link that goes by name. (The function keeps its older name: before
+ * 13 Dec 2026 Dooms World Engine kept its own copies of books and linked them by id.)
+ */
+export const bookIds = (raw) => [...new Set((Array.isArray(raw) ? raw : []).filter(isBookName))].slice(0, MAX_BOOK_LINKS);
 
 function normalizeList(raw, normalizeOne) {
     const seen = new Set();

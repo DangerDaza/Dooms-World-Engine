@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Left behind from DES
 
@@ -34,7 +34,7 @@ For why DWE was started again at all, see [[Why it was rebuilt]].
 
 **From the chat's look:** DES's five other chat setups and its size and spacing sliders. Only the main look came over, as rows or cards. This one was Claude's choice and is on [[Waiting on Dazia]].
 
-**DES's lorebook folders.** DWE's list is flat, with tags for where each book is attached. Also on [[Waiting on Dazia]].
+**DES's lorebook folders, as folders you make yourself.** DWE sorts SillyTavern's books into folders too, but the folders are the places a book is attached to (a world, its campaigns and stories, the characters), not libraries you file books into by hand. And where DES switched a folder's books on and off in SillyTavern's own list, DWE hands a chapter's books over one reply at a time and never touches that list. Dazia approved the folders on 13 Dec 2026. See [[Lorebooks tab]].
 
 **From the dice:** DES had the model ask for a roll through a separate tool call, and made one more call to have the AI rate how hard a task was. In DWE the narrator writes the call into its reply and names the difficulty there, so neither is needed. Claude's choice, on [[Waiting on Dazia]]. See [[Dice]].
 
@@ -63,7 +63,7 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 ## What can be brought across today
 
 - **Everything DES holds, in one step:** [[Copy from DES]] brings the Workshop's characters with their pictures, moods, voice, stats and campaign versions; campaigns, stories and scenes as campaigns, stories and chapters, with every chat copied; the lorebooks DES used; and what each story carried (items, quests, the canon ledger). It shows what would come before it writes anything.
-- **Lorebooks alone:** [[Import from SillyTavern]] brings any of SillyTavern's lorebooks.
+- **Lorebooks:** nothing to bring. Every lorebook SillyTavern has, DES's Lore Library books among them, is on the [[Lorebooks tab]] as it is.
 - **One chat:** [[Make this chat a chapter]] copies the chat that is open into a chapter.
 
 In every case DES and SillyTavern are only read. Nothing is moved and nothing is written back.

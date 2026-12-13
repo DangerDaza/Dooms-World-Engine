@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Settings keys
 
@@ -29,9 +29,10 @@ All under one name, `doomsWorldEngine`, in SillyTavern's extension settings. Sil
 | `dButton` | One switch: `hidden`. | Shown at the start | Settings | [[D button]] |
 | `limits` | Whether each kind of DWE's text is held to a share of the room in a prompt (`on`), and the shares (`shares`: a percentage for `setting`, `personality`, `relationships`, `canon`, `lorebooks`, `trackers` (items and quests) and `other`). | On at the start, with 10, 8, 7, 10, 10, 7 and 3. Each from 0 to 90. | Settings | [[Space limits]] |
 | `desCopy` | Two times kept by [[Copy from DES]]: when settings were last copied (`settingsAt`), so the tick box starts unticked after the first time, and when the holding file was last saved (`keptAt`). | Empty until the first copy | DWE itself, when a copy runs | [[Copy from DES]] |
+| `lorebookMove` | How the one-time move of the old lorebook copies stands: whether it is done (`done`), when (`at`), whether its note on the Lorebooks tab was put away (`seen`), what became of each book (`report`, emptied once seen), and its counts (`books`, `links`, `dropped`, `unread`). | Empty until DWE first starts after the update | DWE itself | [[Moving the old lorebook copies]] |
 | `nameBefore` | The name SillyTavern had for you before a chapter put the player's name in its place, so it can be put back. | A name, or empty | DWE itself, on entering and leaving a chapter | [[Playing a chapter]] |
 
-That is the whole of it. Worlds, characters, lorebooks and what is carried are **not** in the settings; they are files. See [[Saved files]].
+That is the whole of it. Worlds, characters and what is carried are **not** in the settings; they are files. Lorebooks are SillyTavern's own. See [[Saved files]].
 
 Settings saved between PR 20 and PR 35 may still hold `opensIn`, the three-way choice of how chats open. It is no longer read or written, and does no harm.
 

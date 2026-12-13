@@ -1,8 +1,10 @@
 /**
  * Doing what "Copy from DES" planned (src/desCopyPlan.js). It only ever
- * reads Doom's Enhancement Suite (DES): every chat, lorebook and picture
- * is read and written anew among Dooms World Engine's own files, and
- * nothing of DES's or SillyTavern's own is changed.
+ * reads Doom's Enhancement Suite (DES): every chat and picture is read
+ * and written anew among Dooms World Engine's own files, and nothing of
+ * DES's is changed. The lorebooks DES used are SillyTavern's own, and
+ * are only attached, by name; the one book this writes is a story's
+ * Canon book, which is its own to write.
  *
  * It is handed everything it touches (the stores, the disk, `st`, and a
  * small `source` that reads DES), so it runs against memory under
@@ -15,7 +17,8 @@
  *     untouched in one file, for later features to fill from;
  *   2 the settings that have a counterpart, when asked for;
  *   3 the campaigns, and the worlds new ones need;
- *   4 the lorebooks DES uses, attached where DES had them;
+ *   4 the lorebooks DES uses, attached by name where DES had them
+ *     (nothing is copied: they are SillyTavern's books, as ours are);
  *   5 the characters, their pictures and their campaign versions
  *     (src/desImportRun.js, as before);
  *   6 each story's scenes as chapters, a chat at a time: the chat file
@@ -37,12 +40,12 @@ import { runDesImport } from './desImportRun.js';
 import { readDesWorlds, settingsFromDes, madeInDes, stateOf, STATE_STORES } from './desWorlds.js';
 import { cleanChat } from './desChat.js';
 import { planCopy, MARK, markOf } from './desCopyPlan.js';
-import { isSillyTavernBook, bookFromSillyTavern } from './lorebookSillyTavern.js';
+import { freeBookName } from './lorebooks.js';
 import { linkedAt, setLinked } from './lorebookLinks.js';
 import { putItem, STASH, PACK_SIZES, STASH_SIZES } from './items.js';
 import { SPEEDS, CAPS } from './voicePlay.js';
 import { addQuest, endQuest, changeQuests, titleKey } from './quests.js';
-import { makeCanonBook, applyCanon } from './canonBook.js';
+import { makeCanonBook, canonBookName, applyCanon } from './canonBook.js';
 import { withPart, addFacts, clip, MAX_FACT } from './memory.js';
 
 /** Where what has no home here yet is kept, as DES had it. */
@@ -51,7 +54,7 @@ export const KEPT_FILE = 'dwe-des-kept.json';
 const lower = (v) => String(v ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 
 /** Everything a plan is made from, read fresh: DES as it is now, and what is here now. Changes nothing. */
-export async function lookAtDes({ source, store, characters, books, stBooks = null, prefs = null }, { log = console } = {}) {
+export async function lookAtDes({ source, store, characters, books, prefs = null }, { log = console } = {}) {
     const raw = source ? source.settings() : null;
     if (!raw) return null;
     const des = readDesWorlds(raw, { cardName: (avatar) => { const card = source.card ? source.card(avatar) : null; return card ? card.name : ''; } });
@@ -64,13 +67,12 @@ export async function lookAtDes({ source, store, characters, books, stBooks = nu
         if (world) worlds.push(world);
     }
     const library = await characters.load();
-    const bookList = books ? await books.list() : [];
     let names = null;
-    try { names = stBooks ? await stBooks.names() : null; } catch (err) { log.warn('[Dooms World Engine] SillyTavern\'s lorebooks could not be listed', err); }
+    try { names = books ? await books.names({ fresh: true }) : null; } catch (err) { log.warn('[Dooms World Engine] SillyTavern\'s lorebooks could not be listed', err); }
     const kept = prefs ? prefs.get() || {} : {};
     const sizes = { packSizes: PACK_SIZES, stashSizes: STASH_SIZES, speeds: SPEEDS, caps: CAPS };
     return {
-        des, found, worlds, library, books: bookList, stBooks: Array.isArray(names) ? names.filter(n => typeof n === 'string') : null,
+        des, found, worlds, library, stBooks: Array.isArray(names) ? names.filter(n => typeof n === 'string') : null,
         settings: { values: settingsFromDes(raw, sizes), copiedAt: Number(kept.settingsAt) || 0 },
         voices: { made: madeInDes(raw), here: prefs && prefs.voices ? prefs.voices() : [] },
         keptAt: Number(kept.keptAt) || 0,
@@ -151,8 +153,7 @@ function characterNamed(library, name) {
  * @param {object} deps.source      reads DES: { settings(), read(), card(avatar), readChat({ card, file }), loadPicture(address), listSprites(name) }
  * @param {object} deps.store       worlds
  * @param {object} deps.characters  the character library
- * @param {object} deps.books       the lorebooks for a writer away from their screens: { list(), load(id), add(book), alter(id, fn) }
- * @param {object} [deps.stBooks]   SillyTavern's own lorebooks, only read: { names(), read(name) }
+ * @param {object} deps.books       SillyTavern's lorebooks for a writer away from their screens: { list(), names(), load(name), add(book), alter(name, fn) }
  * @param {object} deps.items       the item store (src/itemStore.js)
  * @param {object} deps.memories    characters' memories (src/memoryStore.js)
  * @param {object} deps.disk        the files
@@ -162,16 +163,16 @@ function characterNamed(library, name) {
  * @param {object} [opt]            { onProgress({ done, total, what, name }), now, random, log }
  */
 export async function runDesCopy(deps, choices = {}, { onProgress = () => {}, now = () => Date.now(), random = Math.random, log = console } = {}) {
-    const { source, store, characters, books, stBooks = null, items = null, memories = null, disk, st, prefs = null } = deps;
+    const { source, store, characters, books, items = null, memories = null, disk, st, prefs = null } = deps;
     const seen = await lookAtDes(deps, { log });
     if (!seen) throw new Error('DES was not found');
     const plan = planFor(seen, choices);
     const { des, found } = seen;
-    const result = { worlds: 0, campaigns: 0, stories: 0, chapters: 0, noChat: 0, marked: 0, books: 0, entries: 0, missedBooks: [...plan.lore.missing], attached: 0, characters: null, items: 0, itemsLeft: [], quests: 0, canon: 0, facts: 0, history: 0, settings: [], voices: 0, kept: false, changed: [] };
+    const result = { worlds: 0, campaigns: 0, stories: 0, chapters: 0, noChat: 0, marked: 0, missedBooks: [...plan.lore.missing], attached: 0, characters: null, items: 0, itemsLeft: [], quests: 0, canon: 0, facts: 0, history: 0, settings: [], voices: 0, kept: false, changed: [] };
     const changed = new Set();
     const update = async (worldId, change) => { const w = await store.update(worldId, change); if (w) changed.add(worldId); return w; };
 
-    const total = (plan.kept.worlds + plan.kept.maps + plan.kept.news > 0 ? 1 : 0) + plan.counts.campaigns + plan.counts.books + plan.counts.characters + plan.counts.chapters + plan.counts.states;
+    const total = (plan.kept.worlds + plan.kept.maps + plan.kept.news > 0 ? 1 : 0) + plan.counts.campaigns + plan.counts.characters + plan.counts.chapters + plan.counts.states;
     let done = 0;
     const step = (what, name = '') => onProgress({ done: Math.min(done++, total), total, what, name });
 
@@ -230,20 +231,10 @@ export async function runDesCopy(deps, choices = {}, { onProgress = () => {}, no
         if (at.id === record.id) result.campaigns++;
     }
 
-    // 4. Lorebooks: each one DES uses that is not here yet, then attached where DES had them (only ever adding).
-    for (const name of plan.lore.fresh) {
-        step('lorebooks', name);
-        let data = null;
-        try { data = stBooks ? await stBooks.read(name) : null; } catch (err) { log.warn(`[Dooms World Engine] the SillyTavern lorebook ${name} was not read`, err); }
-        if (!isSillyTavernBook(data)) { result.missedBooks.push(name); continue; }
-        const r = bookFromSillyTavern(name, data, { now: now(), random });
-        await books.add(r.book);
-        result.books++;
-        result.entries += r.copied;
-    }
-    const index = books ? await books.list() : [];
-    const bookId = new Map(index.filter(b => b.from).map(b => [b.from, b.id]));
-    const idsOf = (names) => [...new Set(names.map(n => bookId.get(n)).filter(Boolean))];
+    // 4. Lorebooks. They are SillyTavern's own, so nothing is copied: the books DES used are attached, by name,
+    //    where DES had them (only ever adding). A name SillyTavern has no book for is left out, and said.
+    const stNames = new Set(seen.stBooks || []);
+    const idsOf = (names) => [...new Set(names.filter(n => stNames.has(n)))];
     /** Adds books at a place in a world; answers how many were new there. */
     async function attach(worldId, path, ids) {
         let added = 0;
@@ -284,11 +275,11 @@ export async function runDesCopy(deps, choices = {}, { onProgress = () => {}, no
         library = r.library;
         result.characters = { added: r.added, versions: r.versions, colours: r.colours, pictures: r.pictures, expressions: r.expressions, missed: r.missed };
         // A character goes with the book DES had for them: the one it linked, or (as DES did by itself) the one named exactly like them.
-        const byName = new Map(index.filter(b => b.from).map(b => [lower(b.from), b.id]));
+        const byName = new Map([...stNames].map(n => [lower(n), n]));
         let next = library;
         for (const c of library.characters) {
             if (!c.imported || c.imported.from !== 'des' || c.lorebooks.length) continue;
-            const id = (c.imported.lorebook && bookId.get(c.imported.lorebook)) || (des.autoLink ? byName.get(lower(c.name)) : '') || '';
+            const id = (c.imported.lorebook && stNames.has(c.imported.lorebook) ? c.imported.lorebook : '') || (des.autoLink ? byName.get(lower(c.name)) : '') || '';
             if (!id) continue;
             next = updateCharacter(next, c.id, { lorebooks: [id] }, c.updatedAt);
             result.attached++;
@@ -464,16 +455,16 @@ export async function runDesCopy(deps, choices = {}, { onProgress = () => {}, no
         if (books && (canon.length || told.length)) {
             const line = (await books.list()).find(b => b.canonOf === storyId);
             let book = line ? await books.load(line.id) : null;
-            if (!book) book = await books.add(makeCanonBook(record, now(), random));
+            if (!book) book = await books.add(makeCanonBook(record, freeBookName(canonBookName(record.name), await books.names({ fresh: true }))));
             await attach(worldId, [campaignId, storyId], [book.id]);
             await books.alter(book.id, (b) => {
                 let next = b;
                 for (const scene of told) {
-                    const r = applyCanon(next, { history: sentences(scene.recap), canon: [] }, { chapterName: scene.title }, now(), random);
+                    const r = applyCanon(next, { history: sentences(scene.recap), canon: [] }, { chapterName: scene.title });
                     next = r.book;
                     result.history += r.items.length;
                 }
-                const r = applyCanon(next, { history: [], canon }, {}, now(), random);
+                const r = applyCanon(next, { history: [], canon }, {});
                 result.canon += r.items.length;
                 return r.book;
             });

@@ -1,8 +1,9 @@
 /**
  * The space limits and the prompt viewer inside a real SillyTavern, with a
  * stand-in model: what the model is actually sent, and what the viewer
- * says was sent. A world with a long description and a lorebook of four
- * always-on entries is put in SillyTavern's files, a chapter is started
+ * says was sent. A world with a long description is put in SillyTavern's
+ * files, a lorebook of four always-on entries among SillyTavern's own
+ * lorebooks, where the world links it by name, and a chapter is started
  * through the app's own screens, and each request the model gets is read:
  * with the limits on, the description is cut at the end of a sentence and
  * the two lowest entries are left out; the viewer shows the same, in
@@ -16,6 +17,8 @@ import path from 'node:path';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { makeMockModel } from './support/mockModel.mjs';
 import { startSillyTavern, openSillyTavern, findChromium, wanted } from './support/realSt.mjs';
+import { makeBook, addEntry } from '../src/lorebooks.js';
+import { sillyTavernFromBook } from '../src/lorebookSillyTavern.js';
 
 const chromium = findChromium();
 const skip = !chromium ? 'Playwright not installed' : !wanted() ? 'no SillyTavern to test in (set DWE_ST_DIR)' : false;
@@ -26,7 +29,8 @@ const CONTEXT = 4000;
 const REPLY_LENGTH = 500;
 const ROOM = CONTEXT - REPLY_LENGTH;    // what SillyTavern leaves for the prompt
 
-const ids = { world: 'w_pvreal0001', campaign: 'c_pvreal0001', story: 's_pvreal0001', jack: 'char_pvreal01', book: 'lb_pvreal0001' };
+const ids = { world: 'w_pvreal0001', campaign: 'c_pvreal0001', story: 's_pvreal0001', jack: 'char_pvreal01' };
+const BOOK = 'City notes';    // a lorebook is its name in SillyTavern
 
 /** A paragraph of plain sentences, each one different, so a cut can be found and nothing repeats. */
 const sentences = (about, n) => Array.from({ length: n }, (_, i) => `${about} fact ${i + 1} is that the ${['harbour', 'market', 'old wall', 'north gate', 'canal', 'tower'][i % 6]} keeps its own ${['hours', 'laws', 'debts', 'ghosts', 'songs'][i % 5]} and nobody argues with number ${i + 1}.`).join(' ');
@@ -34,26 +38,25 @@ const sentences = (about, n) => Array.from({ length: n }, (_, i) => `${about} fa
 const WORLD_ABOUT = sentences('Night City', 20);    // close to the longest a description can be (2,000 characters), and more than a tenth of the room
 const STORY_ABOUT = 'Jack owes Mara a favour and tonight she collects.';
 const ENTRIES = [
-    { id: 'le_pvreal00a1', title: 'The Glen', order: 400, content: sentences('Glen', 6) },
-    { id: 'le_pvreal00b2', title: 'The Combat Zone', order: 300, content: sentences('Combat Zone', 6) },
-    { id: 'le_pvreal00c3', title: 'Heywood', order: 200, content: sentences('Heywood', 6) },
-    { id: 'le_pvreal00d4', title: 'Pacifica', order: 100, content: sentences('Pacifica', 6) },
+    { title: 'The Glen', order: 400, content: sentences('Glen', 6) },
+    { title: 'The Combat Zone', order: 300, content: sentences('Combat Zone', 6) },
+    { title: 'Heywood', order: 200, content: sentences('Heywood', 6) },
+    { title: 'Pacifica', order: 100, content: sentences('Pacifica', 6) },
 ];
 
-/** The library as files in SillyTavern's user files, and the short list of worlds for the settings. */
+/** The library as files in SillyTavern's user files, the lorebook as SillyTavern's own file holds one, and the short list of worlds for the settings. */
 function library(now = Date.now()) {
     const world = {
-        v: 1, id: ids.world, name: 'Night City', type: 'city', colours: '', seed: 2077, about: WORLD_ABOUT, lorebooks: [ids.book], createdAt: now, updatedAt: now, openings: [],
+        v: 1, id: ids.world, name: 'Night City', type: 'city', colours: '', seed: 2077, about: WORLD_ABOUT, lorebooks: [BOOK], createdAt: now, updatedAt: now, openings: [],
         campaigns: [{ id: ids.campaign, name: 'Escrow', about: '', lorebooks: [], createdAt: now, stories: [{ id: ids.story, name: 'The long run', about: STORY_ABOUT, lorebooks: [], createdAt: now, chapters: [] }] }],
     };
-    const book = { v: 1, id: ids.book, name: 'City notes', about: '', createdAt: now, updatedAt: now, entries: ENTRIES.map(e => ({ ...e, keys: [], always: true })) };
+    const book = sillyTavernFromBook(ENTRIES.reduce((b, e) => addEntry(b, { ...e, keys: [], always: true }).book, makeBook(BOOK)));
     return {
         files: {
             [`dwe-world-${ids.world}.json`]: world,
             'dwe-characters.json': { v: 1, attributes: [], characters: [{ id: ids.jack, kind: 'player', name: 'Jack', color: '#7fb4ff', description: 'A courier who is never quite on time.', lorebooks: [], createdAt: now, updatedAt: now }] },
-            [`dwe-lorebook-${ids.book}.json`]: book,
-            'dwe-lorebooks.json': { v: 1, books: [{ id: ids.book, name: book.name, entries: book.entries.length, always: book.entries.length, off: 0, from: '', updatedAt: now }] },
         },
+        book,
         index: { v: 1, worlds: [{ id: world.id, name: world.name, type: world.type, colours: world.colours, seed: world.seed, updatedAt: now, campaigns: 1, stories: 1, chapters: 0 }] },
     };
 }
@@ -111,6 +114,9 @@ test('space limits and the prompt viewer in a real SillyTavern: what the model i
     const files = path.join(st.dataRoot, 'default-user', 'user', 'files');
     await mkdir(files, { recursive: true });
     for (const [name, value] of Object.entries(lib.files)) await writeFile(path.join(files, name), JSON.stringify(value));
+    const worlds = path.join(st.dataRoot, 'default-user', 'worlds');
+    await mkdir(worlds, { recursive: true });
+    await writeFile(path.join(worlds, `${BOOK}.json`), JSON.stringify(lib.book));
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
     const errors = [];

@@ -17,7 +17,7 @@ import { STASH, PACK_SIZES, STASH_SIZES } from '../src/items.js';
 import { SPEEDS, CAPS } from '../src/voicePlay.js';
 import { renderDesCopy } from '../src/desCopyScreens.js';
 import { counter, snapshot, changes } from './support/worldFileHome.mjs';
-import { T0, desSettings, CARDS, desChats, setUp, worldsOf } from './support/desHome.mjs';
+import { T0, desSettings, CARDS, desChats, setUp, worldsOf, ST_BOOKS } from './support/desHome.mjs';
 
 // ─── The reader ────────────────────────────────────────────────────────────
 
@@ -110,12 +110,12 @@ test('with nothing here yet, a DES world becomes a world and each campaign in us
         ['Bloodwine - Narrator', 'd:camp_bw', 'new', 'Bloodwine › Bloodwine', ['Before the scenes:new', 'The Belt Parcel:new:open']],
     ]);
     assert.deepEqual(plan.characters, { total: 3, fresh: 3, pending: 0, colours: 0, versions: 1, already: 0, players: 1, npcs: 2, waiting: 1 });
-    assert.deepEqual(plan.lore.fresh.sort(), ['BW Houses', 'BW Lore', 'Eld Lore', 'House Rules', 'Mara Book', 'Old Tam', 'Scenes Continuity BW']);
-    assert.deepEqual([plan.lore.here, plan.lore.missing], [0, []]);
+    assert.deepEqual(plan.lore.wanted.slice().sort(), ['BW Houses', 'BW Lore', 'Eld Lore', 'House Rules', 'Mara Book', 'Old Tam', 'Scenes Continuity BW'], 'the books DES uses for what is being copied; "Unrelated" is not one');
+    assert.deepEqual([plan.lore.here, plan.lore.missing, plan.lore.attach], [7, [], 0], 'all of them are in SillyTavern, which is where they stay');
     assert.deepEqual(plan.settings.parts, ['Items', 'Dice', 'how Cast Chat looks']);
     assert.equal(plan.settings.on, true);
     assert.deepEqual(plan.kept, { worlds: 1, maps: 1, news: 1, savedAt: 0, due: true });
-    assert.deepEqual(plan.counts, { campaigns: 2, worlds: 2, stories: 2, chapters: 4, chaptersHere: 0, states: 2, books: 7, attach: 0, characters: 3, versions: 1, colours: 0, voices: 0 });
+    assert.deepEqual(plan.counts, { campaigns: 2, worlds: 2, stories: 2, chapters: 4, chaptersHere: 0, states: 2, attach: 0, characters: 3, versions: 1, colours: 0, voices: 0 });
     assert.equal(plan.anything, true);
     assert.deepEqual(choicesOf(plan), { campaigns: { camp_eld: 'new:p:hask', camp_bw: 'new:n', camp_nc: '' }, stories: { hask: 'd:camp_eld', 'hask~2': 'd:camp_bw' }, settings: true });
 });
@@ -160,7 +160,7 @@ test('a copy brings everything in, changes nothing of DES\'s, and a second run f
     const progress = [];
     const result = await runDesCopy(s.deps, {}, { ...s.opt, onProgress: (p) => progress.push(p) });
     assert.equal(JSON.stringify(s.des), desBefore, 'DES is as it was');
-    assert.deepEqual([result.worlds, result.campaigns, result.stories, result.chapters, result.noChat, result.books, result.missedBooks], [2, 2, 2, 4, 0, 7, []]);
+    assert.deepEqual([result.worlds, result.campaigns, result.stories, result.chapters, result.noChat, result.attached, result.missedBooks], [2, 2, 2, 4, 0, 8, []]);
     assert.deepEqual([result.characters.added, result.characters.versions], [3, 1]);
     assert.deepEqual(result.settings.sort(), ['dice', 'items', 'look']);
     assert.equal(result.kept, true);
@@ -192,12 +192,16 @@ test('a copy brings everything in, changes nothing of DES\'s, and a second run f
 
     // Characters with their campaign's version; a character goes with the book DES had for them.
     assert.deepEqual(mara.versions.map(v => [v.campaign, v.description]), [[camp.id, 'Mara in Carrow.']]);
-    const books = await s.h.lorebooks.list();
-    const bookOf = (name) => books.find(b => b.from === name);
-    assert.deepEqual(mara.lorebooks, [bookOf('Mara Book').id]);
-    assert.deepEqual(library.characters.find(c => c.name === 'Old Tam').lorebooks, [bookOf('Old Tam').id], 'the book named exactly like them, as DES linked by itself');
-    assert.deepEqual(camp.lorebooks.slice().sort(), [bookOf('BW Lore').id, bookOf('BW Houses').id].sort());
-    assert.equal(bookOf('Unrelated'), undefined, 'a book DES does not use is not brought');
+    // Lorebooks are SillyTavern's own: nothing is copied, each is attached by its name where DES had it.
+    assert.deepEqual(mara.lorebooks, ['Mara Book']);
+    assert.deepEqual(library.characters.find(c => c.name === 'Old Tam').lorebooks, ['Old Tam'], 'the book named exactly like them, as DES linked by itself');
+    assert.deepEqual(camp.lorebooks.slice().sort(), ['BW Houses', 'BW Lore']);
+    assert.deepEqual([bwWorld.lorebooks, eld.lorebooks, eld.campaigns[0].lorebooks], [['House Rules'], ['House Rules'], ['Eld Lore']]);
+    assert.equal(JSON.stringify([bwWorld, eld, library]).includes('Unrelated'), false, 'a book DES does not use is attached nowhere');
+    for (const [name, record] of Object.entries(ST_BOOKS)) assert.deepEqual(s.h.books.record(name), record, `${name} is as SillyTavern had it`);
+    const books = await s.h.lorebooks.list({ fresh: true });
+    assert.deepEqual([...new Set(s.h.books.writes)].sort(), ['Canon - Bloodwine - Narrator', 'Canon - The Eld'], 'the only books the copy writes are the stories\' Canon books');
+    assert.equal(s.h.disk.files.has('dwe-lorebooks.json'), false, 'and no library of copies is kept');
 
     // What the story carried: the open scene's chat knows more than the sealed copy.
     const items = await s.deps.items.load(camp.id);
@@ -208,7 +212,8 @@ test('a copy brings everything in, changes nothing of DES\'s, and a second run f
     const canon = await s.h.lorebooks.load(canonLine.id);
     assert.deepEqual(canon.entries.map(e => e.title), ['History: Before the scenes', 'Carrow', 'Lord Vey']);
     assert.match(canon.entries[0].content, /- Raeth reached Carrow\.\n- She met Mara at the gate\./);
-    assert.ok(story.lorebooks.includes(canon.id) && story.lorebooks.includes(bookOf('Scenes Continuity BW').id));
+    assert.equal(canon.id, 'Canon - Bloodwine - Narrator', 'a real book in SillyTavern, named after the story');
+    assert.deepEqual(story.lorebooks.slice().sort(), ['Canon - Bloodwine - Narrator', 'Scenes Continuity BW']);
     const memory = await s.deps.memories.load(mara.id);
     assert.deepEqual(partOf(memory, camp.id).facts.map(f => f.text), ['Owes Raeth a favour.'], 'what the ledger says of a Workshop character goes with the character, for that campaign');
     assert.deepEqual([result.items, result.quests, result.canon, result.facts], [5, 3, 2, 1]);
@@ -222,16 +227,16 @@ test('a copy brings everything in, changes nothing of DES\'s, and a second run f
 
     // Again: nothing is brought twice.
     const plan = planFor(await lookAtDes(s.deps, s.opt));
-    assert.deepEqual(plan.counts, { campaigns: 0, worlds: 0, stories: 0, chapters: 0, chaptersHere: 4, states: 0, books: 0, attach: 0, characters: 0, versions: 0, colours: 0, voices: 0 });
+    assert.deepEqual(plan.counts, { campaigns: 0, worlds: 0, stories: 0, chapters: 0, chaptersHere: 4, states: 0, attach: 0, characters: 0, versions: 0, colours: 0, voices: 0 });
     assert.equal(plan.settings.on, false, 'settings are ticked to start with only until they have been copied once');
     assert.equal(plan.anything, false);
     assert.deepEqual(plan.stories.map(x => x.chapters.map(c => c.what)), [['here', 'here'], ['here', 'here']]);
     const before = snapshot(s.h);
     const again = await runDesCopy(s.deps, {}, s.opt);
-    assert.deepEqual([again.worlds, again.campaigns, again.stories, again.chapters, again.books, again.items, again.quests, again.canon, again.facts], [0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    assert.deepEqual([again.worlds, again.campaigns, again.stories, again.chapters, again.attached, again.items, again.quests, again.canon, again.facts], [0, 0, 0, 0, 0, 0, 0, 0, 0]);
     const diff = changes(before, snapshot(s.h));
     assert.deepEqual([diff.added, diff.gone], [[], []]);
-    assert.deepEqual(diff.changed.filter(k => k.startsWith('chat:') || k.startsWith('file:dwe-world') || k.startsWith('file:dwe-items') || k.startsWith('file:dwe-lorebook-') || k.startsWith('file:dwe-memory')), [], 'only the holding file is written again');
+    assert.deepEqual(diff.changed.filter(k => k.startsWith('chat:') || k.startsWith('file:dwe-world') || k.startsWith('file:dwe-items') || k.startsWith('book:') || k.startsWith('file:dwe-memory')), [], 'only the holding file is written again');
 });
 
 test('a copy on top of one made by hand adds what is missing and leaves what is here alone', async () => {
@@ -291,7 +296,7 @@ test('a copy that stops part way carries on when it is run again', async () => {
     s.h.st.createChat = async (args) => { if (++n === 3) throw new Error('the connection dropped'); return create(args); };
     await assert.rejects(runDesCopy(s.deps, {}, s.opt), /connection dropped/);
     const mid = planFor(await lookAtDes(s.deps, s.opt));
-    assert.deepEqual([mid.counts.campaigns, mid.counts.worlds, mid.counts.chapters, mid.counts.chaptersHere, mid.counts.books, mid.counts.characters], [0, 0, 2, 2, 0, 0], 'what was made is found again');
+    assert.deepEqual([mid.counts.campaigns, mid.counts.worlds, mid.counts.chapters, mid.counts.chaptersHere, mid.counts.attach, mid.counts.characters], [0, 0, 2, 2, 0, 0], 'what was made is found again');
     s.h.st.createChat = create;
     const result = await runDesCopy(s.deps, choicesOf(mid), s.opt);
     assert.deepEqual([result.worlds, result.campaigns, result.stories, result.chapters], [0, 0, 0, 2]);
@@ -309,6 +314,27 @@ test('no DES in this SillyTavern is said so, and the mark on a copied record sur
     assert.equal('imported' in w.campaigns[0], false);
     assert.deepEqual(w.campaigns[0].stories[0].imported, { from: 'des', key: 'story:hask', at: 1, state: 9 });
     assert.equal('imported' in normalizeWorld({ id: 'w_abcdefghij', name: 'X' }), false, 'a world made here reads as it always did');
+});
+
+test('a book DES names that SillyTavern no longer has is named in the preview and left out; one that is here is attached only where it is not yet', async () => {
+    const { 'BW Houses': gone, 'Mara Book': alsoGone, ...stBooks } = ST_BOOKS;
+    const s = setUp({ stBooks });
+    const plan = planFor(await lookAtDes(s.deps, s.opt));
+    assert.deepEqual([plan.lore.missing.slice().sort(), plan.lore.here], [['BW Houses', 'Mara Book'], 5]);
+    const result = await runDesCopy(s.deps, {}, s.opt);
+    assert.deepEqual(result.missedBooks.slice().sort(), ['BW Houses', 'Mara Book']);
+    const [bwWorld] = await worldsOf(s.h);
+    assert.deepEqual(bwWorld.campaigns[0].lorebooks, ['BW Lore'], 'no link is made to a book that is not there');
+    const library = await s.h.characters.load();
+    assert.deepEqual(library.characters.find(c => c.name === 'Mara').lorebooks, []);
+    assert.equal(s.h.books.names().includes('BW Houses'), false, 'and no book is made for it');
+
+    // SillyTavern's list can't be had: nothing is called missing, and nothing is attached on a guess.
+    const blind = setUp();
+    blind.deps.books = { ...blind.deps.books, names: async () => { throw new Error('offline'); } };
+    const seen = await lookAtDes(blind.deps, blind.opt);
+    assert.equal(seen.stBooks, null);
+    assert.deepEqual(planFor(seen).lore.missing, []);
 });
 
 // ─── Voices ────────────────────────────────────────────────────────────────

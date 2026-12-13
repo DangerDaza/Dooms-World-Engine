@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeStore, makeLibraryStore, makeMemoryDisk } from '../src/store.js';
-import { makeLorebookStore } from '../src/lorebookStore.js';
+import { makeLorebookStore, makeMemoryBooks } from '../src/lorebookStore.js';
 import { makeMemoryStore } from '../src/memoryStore.js';
 import { makeMemory, booksOver, summaryOf, MAX_PEOPLE } from '../src/memoryRun.js';
 import { castPart, standingPart, pastPart, playersPast, playersPastPieces } from '../src/memoryPrompt.js';
@@ -34,12 +34,13 @@ function talk(count, from = 0) {
 }
 
 /** A world with one open chapter played by Jack, a library with Jack, Mara and Renn, and a stand-in SillyTavern. */
-async function setup({ answer = ANSWER, messages = 11, people = [] } = {}) {
+async function setup({ answer = ANSWER, messages = 11, people = [], st: stBooks = {} } = {}) {
     const disk = makeMemoryDisk();
     let index = {};
     const store = makeStore(disk, { get: () => index, set: (v) => { index = { ...index, ...v }; } });
     const characters = makeLibraryStore(disk);
-    const lorebooks = makeLorebookStore(disk);
+    const source = makeMemoryBooks(stBooks);    // SillyTavern's own lorebooks
+    const lorebooks = makeLorebookStore(source, { log: quiet });
     const memories = makeMemoryStore(disk);
 
     let library = L.emptyLibrary();
@@ -91,7 +92,7 @@ async function setup({ answer = ANSWER, messages = 11, people = [] } = {}) {
         return line ? lorebooks.load(line.id) : null;
     };
     const memoryOf = async (character) => partOf(await memories.load(character.id), c.campaign.id);
-    return { disk, store, characters, lorebooks, memories, memory, st, state, world, campaign: c.campaign, story: s.story, chapter: ch.chapter, jack, mara, renn, extra, canonBook, memoryOf };
+    return { disk, store, characters, source, lorebooks, memories, memory, st, state, world, campaign: c.campaign, story: s.story, chapter: ch.chapter, jack, mara, renn, extra, canonBook, memoryOf };
 }
 
 const mark = (t) => t.state.meta[MARK_KEY];
@@ -127,7 +128,9 @@ test('after enough messages one request is sent, and what it finds is filed in i
 
     // With the story: its Canon lorebook, made now, marked and attached.
     const book = await t.canonBook();
-    assert.equal(book.name, 'Canon: Free them');
+    assert.equal(book.name, 'Canon - Free them', 'a real book in SillyTavern, named after the story');
+    assert.deepEqual(t.source.names(), ['Canon - Free them']);
+    assert.deepEqual(t.source.record('Canon - Free them').extensions.dwe.canonOf, t.story.id, 'marked inside its own file as this story\'s');
     assert.deepEqual(book.entries.map(e => [e.title, e.always, e.order]), [['History: The Belt Parcel', true, 200], ['The Gilded Eel', false, 100]]);
     assert.equal(book.entries[0].content, 'What has happened so far in "The Belt Parcel":\n- Jack and Mara struck a deal in the cellar.');
     assert.deepEqual(book.entries[1].keys, ['The Gilded Eel', 'Eel']);
@@ -146,6 +149,35 @@ test('after enough messages one request is sent, and what it finds is filed in i
     assert.deepEqual(t.state.said, [{ text: 'Memory noted 1 history line, 1 canon entry, 1 character fact and 2 relationship changes.', review: true }]);
     const view = t.memory.view();
     assert.deepEqual([view.running, view.last.ok, view.last.counts.all, view.left], [false, true, 5, 10]);
+});
+
+test('a story\'s Canon book never takes the name of a book SillyTavern already has, and is found by its mark whatever it is called', async () => {
+    const theirs = { entries: { 0: { uid: 0, key: ['x'], comment: 'Theirs', content: 'A book of the person\'s own that happens to have the name.' } } };
+    const t = await setup({ st: { 'Canon - Free them': theirs } });
+    await t.memory.afterReply();
+    assert.deepEqual(t.source.names(), ['Canon - Free them', 'Canon - Free them (2)']);
+    assert.deepEqual(t.source.record('Canon - Free them'), theirs, 'the book that was there is not touched');
+    assert.deepEqual((await t.store.load(t.world.id)).campaigns[0].stories[0].lorebooks, ['Canon - Free them (2)']);
+    assert.equal((await t.canonBook()).name, 'Canon - Free them (2)');
+
+    // Renamed in SillyTavern's own editor: the story's link still says the old name, but the mark is in the book.
+    t.source.data.set('The story so far', t.source.data.get('Canon - Free them (2)'));
+    t.source.data.delete('Canon - Free them (2)');
+    t.lorebooks.refresh();
+    t.state.chat = talk(21);
+    t.state.answer = { ...ANSWER, history: ['The Watch raided the Eel.'], canon: [] };
+    await t.memory.afterReply();
+    assert.deepEqual(t.source.names(), ['Canon - Free them', 'The story so far'], 'no second Canon book is started');
+    const book = await t.lorebooks.load('The story so far');
+    assert.deepEqual(book.entries.map(e => e.title), ['History: The Belt Parcel', 'The Gilded Eel']);
+    assert.match(book.entries[0].content, /struck a deal in the cellar\.\n- The Watch raided the Eel\.$/, 'and the history carries on in it');
+
+    // Something the first pass filed is put right in the book as it is called now.
+    const item = mark(t).passes[0].items.find(i => i.kind === 'canon');
+    assert.equal(item.book, 'Canon - Free them (2)', 'the list remembers the name it had then');
+    assert.equal(await t.memory.fix(item.id, 'The Gilded Eel is a tea house.'), true);
+    assert.equal((await t.lorebooks.load('The story so far')).entries[1].content, 'The Gilded Eel is a tea house.');
+    assert.deepEqual(t.source.record('Canon - Free them'), theirs);
 });
 
 test('no request is sent before one is due, while it is switched off, or with no chapter open', async () => {

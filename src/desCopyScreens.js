@@ -74,10 +74,9 @@ function storyRow(s) {
 function loreBlock(lore) {
     if (!lore.wanted.length) return '<p class="dwe-item-meta">DES uses no lorebooks for anything being copied.</p>';
     return list([
-        lore.fresh.length ? `${esc(plural(lore.fresh.length, 'lorebook'))} DES uses will be copied from SillyTavern into the Lorebooks tab, and attached where DES had them: a campaign's to the campaign, a character's to the character, and the ones DES had on everywhere to the world.` : '',
-        lore.here ? `${esc(plural(lore.here, 'is', 'are'))} already here and will be left as ${lore.here === 1 ? 'it is' : 'they are'}.` : '',
-        lore.attach && !lore.fresh.length ? `${esc(plural(lore.attach, 'book'))} will be attached to the campaign DES had ${lore.attach === 1 ? 'it' : 'them'} on.` : '',
-        lore.missing.length ? `${esc(plural(lore.missing.length, 'lorebook'))} DES names can no longer be found in SillyTavern: ${esc(lore.missing.join(', '))}.` : '',
+        lore.here ? `The ${esc(plural(lore.here, 'lorebook'))} DES uses ${lore.here === 1 ? 'is' : 'are'} SillyTavern's own, and Dooms World Engine uses SillyTavern's books as they are, so nothing is copied. ${lore.here === 1 ? 'It is' : 'They are'} attached where DES had ${lore.here === 1 ? 'it' : 'them'}: a campaign's to the campaign, a character's to the character, and the ones DES had on everywhere to the world.` : '',
+        lore.attach ? `${esc(plural(lore.attach, 'book'))} will be attached to the campaign DES had ${lore.attach === 1 ? 'it' : 'them'} on.` : '',
+        lore.missing.length ? `${esc(plural(lore.missing.length, 'lorebook'))} DES names can no longer be found in SillyTavern, and ${lore.missing.length === 1 ? 'is' : 'are'} left out: ${esc(lore.missing.join(', '))}.` : '',
     ]);
 }
 
@@ -114,7 +113,7 @@ function review(state) {
         c.worlds ? plural(c.worlds, 'new world') : '',
         c.campaigns ? plural(c.campaigns, 'new campaign') : '',
         c.chapters ? plural(c.chapters, 'chapter') : '',
-        c.books ? plural(c.books, 'lorebook') : '',
+        c.attach ? `${plural(c.attach, 'lorebook')} to attach` : '',
         c.voices ? plural(c.voices, 'voice') : '',
     ]);
     const button = plan.anything
@@ -138,7 +137,7 @@ function review(state) {
     </form>`;
 }
 
-const STEP = { kept: 'saving what has no home here yet', campaigns: 'campaigns', lorebooks: 'lorebooks', characters: 'characters and their pictures', chapters: 'chats', carried: 'items, quests and canon' };
+const STEP = { kept: 'saving what has no home here yet', campaigns: 'campaigns', characters: 'characters and their pictures', chapters: 'chats', carried: 'items, quests and canon' };
 
 function running(state) {
     const p = state.progress || { done: 0, total: 0, what: '', name: '' };
@@ -151,7 +150,7 @@ function running(state) {
 function done(state) {
     const r = state.result;
     const ch = r.characters;
-    const nothing = !(r.worlds + r.campaigns + r.stories + r.chapters + r.books + r.attached + r.items + r.quests + r.canon + r.facts + r.history + r.settings.length + r.marked + (r.voices || 0)) && !(ch && (ch.added + ch.versions + ch.pictures + ch.expressions + ch.colours));
+    const nothing = !(r.worlds + r.campaigns + r.stories + r.chapters + r.attached + r.items + r.quests + r.canon + r.facts + r.history + r.settings.length + r.marked + (r.voices || 0)) && !(ch && (ch.added + ch.versions + ch.pictures + ch.expressions + ch.colours));
     return `<p class="dwe-import-progress" role="status">${nothing ? 'Done. Everything from DES was already here.' : 'Done. DES is as it was, and this is here now:'}</p>
         ${list([
         ch && ch.added + ch.versions ? `${esc(words([ch.added ? plural(ch.added, 'character') : '', ch.versions ? plural(ch.versions, 'campaign version') : '']))}, with ${esc(plural(ch.pictures, 'portrait'))} and ${esc(plural(ch.expressions, 'mood picture'))}` : (ch && ch.pictures + ch.expressions ? `${esc(plural(ch.pictures + ch.expressions, 'picture'))} that were still owed` : ''),
@@ -159,8 +158,7 @@ function done(state) {
         r.worlds + r.campaigns ? esc(words([r.worlds ? plural(r.worlds, 'new world') : '', r.campaigns ? plural(r.campaigns, 'new campaign') : ''])) : '',
         r.chapters ? `${esc(plural(r.chapters, 'chapter'))}${r.stories ? ` in ${esc(plural(r.stories, 'new story', 'new stories'))}` : ''}, each chat a new file of its own` : '',
         r.marked ? `${esc(plural(r.marked, 'chapter'))} you already had ${r.marked === 1 ? 'is' : 'are'} now known as ${r.marked === 1 ? 'its' : 'their'} DES scene, so ${r.marked === 1 ? 'it is' : 'they are'} never copied twice` : '',
-        r.books ? `${esc(plural(r.books, 'lorebook'))} with ${esc(plural(r.entries, 'entry', 'entries'))}` : '',
-        r.attached ? `${esc(plural(r.attached, 'lorebook link'))} put back where DES had them` : '',
+        r.attached ? `SillyTavern's lorebooks attached in ${esc(plural(r.attached, 'place'))}, where DES had them` : '',
         r.items ? `${esc(plural(r.items, 'kind', 'kinds'))} of item in the packs and the stash` : '',
         r.quests ? esc(plural(r.quests, 'quest')) : '',
         r.canon + r.history ? `${esc(words([r.canon ? plural(r.canon, 'canon entry', 'canon entries') : '', r.history ? plural(r.history, 'line') + ' of history' : '']))} in the stories' Canon lorebooks` : '',
@@ -171,7 +169,7 @@ function done(state) {
     ])}
         ${r.noChat ? `<p class="dwe-item-meta">${esc(plural(r.noChat, 'chapter'))} came in without a chat, because DES no longer has ${r.noChat === 1 ? 'it' : 'them'}.</p>` : ''}
         ${r.itemsLeft.length ? `<p class="dwe-error">There was no room for: ${esc(r.itemsLeft.join(', '))}. Give the packs more boxes in Settings, then add ${r.itemsLeft.length === 1 ? 'it' : 'them'} by hand.</p>` : ''}
-        ${r.missedBooks.length ? `<p class="dwe-error">These lorebooks could not be read from SillyTavern: ${esc(r.missedBooks.join(', '))}.</p>` : ''}
+        ${r.missedBooks.length ? `<p class="dwe-error">SillyTavern has no lorebook of these names any more, so they were not attached: ${esc(r.missedBooks.join(', '))}.</p>` : ''}
         ${ch && ch.missed.length ? `<p class="dwe-error">Some pictures could not be copied for: ${esc(ch.missed.join(', '))}. Everything else about them came across; run the copy again to try those pictures once more.</p>` : ''}
         <div class="dwe-actions"><button type="button" class="dwe-btn dwe-btn-main" data-action="go" data-route="${routeAttr({ level: 'worlds' })}">See your worlds</button><button type="button" class="dwe-btn" data-action="go" data-route="${routeAttr({ level: 'characters' })}">See the characters</button><button type="button" class="dwe-btn" data-action="des-copy-again">Look again</button></div>`;
 }
@@ -185,13 +183,13 @@ export function renderDesCopy(state, ui, { header, errorLine, crumbs }) {
     else if (s.status === 'running') body = running(s);
     else if (s.status === 'done') body = done(s);
     else body = review(s);
-    return `${header('Copy from DES', 'Copies your characters, campaigns, stories and their chats, lorebooks, items, quests and settings from Doom\'s Enhancement Suite. Nothing in DES is changed.', crumbs([{ label: 'Worlds', to: { level: 'worlds' } }, { label: 'Copy from DES' }]))}
+    return `${header('Copy from DES', 'Copies your characters, campaigns, stories and their chats, items, quests and settings from Doom\'s Enhancement Suite, and attaches the lorebooks DES used. Nothing in DES is changed.', crumbs([{ label: 'Worlds', to: { level: 'worlds' } }, { label: 'Copy from DES' }]))}
         <main class="dwe-body">${errorLine(ui || {})}${body}
         ${s.status === 'ready' || s.status === 'failed' || s.status === 'none' ? `<h2 class="dwe-h2">What comes across</h2>
         ${list([
         'Workshop characters: name, aliases, pronouns, description, appearance, colours, voice and stats, the portrait and every mood picture, and each campaign\'s own version of them. Example lines become quotes on the Personality tab.',
         'Campaigns, stories and scenes, as campaigns, stories and chapters, with every chat copied into a new file.',
-        'The lorebooks DES uses, attached where DES had them.',
+        'The lorebooks DES uses, attached where DES had them. They are SillyTavern\'s own books, so they are attached, not copied.',
         'What each story carried: the pack and the shared pouch as Items, its quests, and its canon ledger and scene records in the story\'s Canon lorebook.',
         'Relationships, kept as DES had them until a memory pass writes newer ones.',
     ])}

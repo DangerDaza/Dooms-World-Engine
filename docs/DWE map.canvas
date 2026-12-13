@@ -185,9 +185,9 @@
 			"height": 100
 		},
 		{
-			"id": "import-from-sillytavern",
+			"id": "moving-the-old-lorebook-copies",
 			"type": "text",
-			"text": "**[[Import from SillyTavern]]**\nLorebooks, copied.",
+			"text": "**[[Moving the old lorebook copies]]**\nOnce, by itself.",
 			"x": 1820,
 			"y": -150,
 			"width": 270,
@@ -214,7 +214,7 @@
 		{
 			"id": "lorebooks-tab",
 			"type": "text",
-			"text": "**[[Lorebooks tab]]**\nEvery book, in three panels.",
+			"text": "**[[Lorebooks tab]]**\nSillyTavern's books, in folders.",
 			"x": 1820,
 			"y": 0,
 			"width": 270,
@@ -241,7 +241,7 @@
 		{
 			"id": "lorebook-library",
 			"type": "text",
-			"text": "**[[Lorebook library]]**\nBooks and their entries.",
+			"text": "**[[Lorebook library]]**\nSillyTavern's own books, linked by name.",
 			"x": 1820,
 			"y": 150,
 			"width": 270,
@@ -624,8 +624,8 @@
 			"label": "fills"
 		},
 		{
-			"id": "import-from-sillytavern--lorebooks-tab",
-			"fromNode": "import-from-sillytavern",
+			"id": "moving-the-old-lorebook-copies--lorebooks-tab",
+			"fromNode": "moving-the-old-lorebook-copies",
 			"fromSide": "bottom",
 			"toNode": "lorebooks-tab",
 			"toSide": "top",

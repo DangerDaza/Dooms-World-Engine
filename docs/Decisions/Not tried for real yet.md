@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Not tried for real yet
 
@@ -119,7 +119,15 @@ This page is the list of what has only been tried in the workshop. When somethin
 - SillyTavern in Docker, or with its data folder moved.
 - Installing the plugin with SillyTavern's own plugin installer.
 
-**[[Copy from DES]], [[Import from SillyTavern]], [[Make this chat a chapter]]**
+**[[Lorebooks tab]], [[Lorebook library]] and [[Moving the old lorebook copies]]**
+
+- Your own SillyTavern's lorebooks in the folders: how the list reads with every book you have, on a desk and on a phone.
+- Editing one of your real books here while SillyTavern's own World Info editor has it open. A test does this inside a real SillyTavern with a made-up book, and both sides kept step; your real books have more in them.
+- The one-time move on a real library: the books already attached in DWE on your computer. It has only met made-up libraries, in tests, in a test browser and inside a real SillyTavern 1.19.1.
+- A book with entries tied to SillyTavern characters, groups, timing or chance, handed to a real reply.
+- Renaming and deleting one of your real books from the tab. A test does both inside a real SillyTavern with made-up books, and a book that was switched on in SillyTavern's own list stayed on under its new name.
+
+**[[Copy from DES]], [[Make this chat a chapter]]**
 
 - A copy run from the screen against a real DES: real worlds, stories and long chats, and a large library. It has only met a made-up DES, in a test browser and in a real SillyTavern started for the tests. A copy was made by hand once, outside the screen, with DWE's own import code.
 - The copy on top of the chapters that were copied by hand, which it should recognise by their titles.

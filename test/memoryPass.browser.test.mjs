@@ -30,7 +30,7 @@ test('memory: a pass writes the Canon lorebook while it is open on the Lorebooks
         await page.waitForSelector('textarea[name=content]');
         await page.fill('textarea[name=content]', 'The Gilded Eel: a gambling den on the east docks, and Mara\'s.');
         await read(page, 6, 2);
-        await page.waitForFunction(() => Object.keys(files).filter(f => f.startsWith('dwe-lorebook-')).some(f => /and Mara's\./.test(files[f])));
+        await page.waitForFunction(() => /and Mara's\./.test(JSON.stringify(worldInfo['Canon - Jack'] || {})));
 
         const book = await canonBook(page);
         assert.deepEqual(book.entries.map(e => e.title), ['History: The deal', 'The Gilded Eel', 'Old Tom', 'The parcel']);

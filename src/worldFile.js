@@ -7,29 +7,39 @@
  * The file is text, one record a line, each line JSON on its own, so a
  * big file is written and read a line at a time and is never held whole:
  *
- *   { dwe: 'dooms-world-engine/world', v: 1, exportedAt, world: { id, name }, with: { chapters, pictures, characters } }
+ *   { dwe: 'dooms-world-engine/world', v: 2, exportedAt, world: { id, name }, with: { chapters, pictures, characters } }
  *   { kind: 'world', world }                           the world, as its own file holds it
  *   { kind: 'stats', attributes }                      the stat list the characters' sheets point at
- *   { kind: 'lorebook', book }                         a whole lorebook, as its own file holds it
+ *   { kind: 'lorebook', name, data }                   a whole lorebook: its name in SillyTavern and SillyTavern's own record of it
  *   { kind: 'character', character }                   a whole character, as the library holds it
  *   { kind: 'chat', chapter, header, messages }        a chapter's chat, as its file holds it
  *   { kind: 'picture', name, of, data }                one picture file of the character `of`, as base64
  *   { kind: 'end', counts }                            last: a file without it was cut short
  *
  * Records are written whole, the way the stores hold them, so a field
- * added to a world, a character or a lorebook later travels with no
- * change here. A kind this version doesn't know is skipped and counted,
- * never an error. Something kept in a file of its own that belongs to a
- * world or a character needs a kind of its own, here and in the two
- * files named above.
+ * added to a world or a character later travels with no change here, and
+ * a lorebook goes as SillyTavern's own record, with everything
+ * SillyTavern keeps in it. A kind this version doesn't know is skipped
+ * and counted, never an error. Something kept in a file of its own that
+ * belongs to a world or a character needs a kind of its own, here and in
+ * the two files named above.
+ *
+ * Version 1 (before 13 Dec 2026, when Dooms World Engine kept lorebooks
+ * of its own) wrote `{ kind: 'lorebook', book }`, a book under an id,
+ * and its world and characters linked books by that id. Such a file
+ * still opens: each of its books is turned into SillyTavern's record
+ * under its name, and the links into names (`bookOfLine`, `named`).
  *
  * What goes with a world is worked out from ids, never from names: the
  * characters the world points at or that point at it (a chapter's
  * players; a character's version for one of its campaigns, as
- * `versions: [{ campaign, world, … }]`), and the lorebooks any of those
- * point at. The one exception is said out loud on the Export screen:
- * until every character is tied to its campaigns, the characters a
- * chapter's text names are offered too.
+ * `versions: [{ campaign, world, … }]`). The lorebooks are the one thing
+ * linked by name, because a lorebook is SillyTavern's and its name is
+ * all SillyTavern knows it by: those the world, its campaigns and
+ * stories and these characters link. The one exception on the
+ * characters' side is said out loud on the Export screen: until every
+ * character is tied to its campaigns, the characters a chapter's text
+ * names are offered too.
  *
  * Bringing a file in never writes over anything unasked. `planImport`
  * says what would happen, from the choices made on the screen, and only
@@ -39,10 +49,14 @@
 import { normalizeWorld, newId, displayName, MAX_NAME } from './model.js';
 import { normalizeCharacter } from './library.js';
 import { normalizeAttributes, normalizeSheet, pruneSheet, MAX_ATTRIBUTES, MAX_SKILLS } from './stats.js';
-import { normalizeBook } from './lorebooks.js';
+import { isBookName, fitsAFile, fileSafeName, freeBookName, sameBookName } from './lorebooks.js';
+import { isSillyTavernBook, sameBookData, sameShown } from './lorebookSillyTavern.js';
+import { normalizeOldBook, isOldBookId } from './lorebookOld.js';
+import { recordOfOld } from './lorebookMove.js';
 
 export const FILE_MARK = 'dooms-world-engine/world';
-export const FILE_VERSION = 1;
+/** 2 since lorebooks are SillyTavern's own, by name (13 Dec 2026); a file of version 1 is still read. */
+export const FILE_VERSION = 2;
 export const FILE_EXT = 'dweworld';
 /** The most one picture may weigh, as base64 text. Bigger ones in a file are left out. */
 export const MAX_PICTURE = 24 * 1024 * 1024;
@@ -165,10 +179,33 @@ export function picturesOf(character) {
     return [...out];
 }
 
-/** The ids of the lorebooks on `bookList` that the world or any of these characters points at, in the list's order. */
-export function booksFor(world, characters, bookList) {
-    const wanted = idsIn([world, characters]);
-    return bookList.filter(b => wanted.has(b.id)).map(b => b.id);
+/** Every lorebook name the world, its campaigns and stories, and these characters link, each once, in that order. */
+export function linkedBooks(world, characters = []) {
+    const out = [];
+    const add = (names) => { for (const n of Array.isArray(names) ? names : []) if (isBookName(n) && !out.some(x => sameBookName(x, n))) out.push(n); };
+    add(world.lorebooks);
+    for (const c of world.campaigns) {
+        add(c.lorebooks);
+        for (const s of c.stories) add(s.lorebooks);
+    }
+    for (const c of characters) add(c.lorebooks);
+    return out;
+}
+
+/**
+ * The lorebooks a world's file takes: of those the world or these
+ * characters link, the ones SillyTavern has (`names`), under
+ * SillyTavern's own spelling. { books: [name], missing: [name] }:
+ * `missing` are links to a book SillyTavern has none of.
+ */
+export function booksFor(world, characters, names) {
+    const books = [];
+    const missing = [];
+    for (const wanted of linkedBooks(world, characters)) {
+        const there = names.find(n => sameBookName(n, wanted));
+        if (there) { if (!books.includes(there)) books.push(there); } else missing.push(wanted);
+    }
+    return { books, missing };
 }
 
 /** The world with its chapters left out: its campaigns with their intros, its stories and the descriptions only. */
@@ -248,6 +285,50 @@ const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 const CHAPTER_ID = /^ch_[a-z0-9]{4,32}$/;
 const isMessage = (m) => isObj(m) && typeof m.mes === 'string';
 
+/**
+ * A lorebook line that can be trusted: { name, data, was }. `data` is
+ * SillyTavern's record. `was` is the id the book had in a file of
+ * version 1 ('' otherwise), where the line held the book as Dooms World
+ * Engine kept it then; its name there may not be one a file can have,
+ * so `name` is that name made safe.
+ */
+export function bookOfLine(record) {
+    if (!isObj(record)) return null;
+    if (isObj(record.book)) {
+        const old = normalizeOldBook(record.book);
+        if (!old) return null;
+        return { name: fileSafeName(old.name) || fileSafeName(old.from) || 'Lorebook', data: recordOfOld(old), was: old.id };
+    }
+    if (!fitsAFile(record.name) || !isSillyTavernBook(record.data)) return null;    // a name SillyTavern could not have given a book is not a book of its
+    return { name: record.name, data: record.data, was: '' };
+}
+
+/** A list of lorebook links from a file of version 1, as names: `to` leads from an old id to its book's name; an old id with no book in the file is left out. */
+const namedList = (list, to) => {
+    const out = [];
+    for (const v of Array.isArray(list) ? list : []) {
+        const name = to.has(v) ? to.get(v) : isOldBookId(v) ? '' : v;
+        if (name && !out.includes(name)) out.push(name);
+    }
+    return out;
+};
+
+/** A world and characters from a file of version 1 with every lorebook link turned from an id into its book's name. */
+export function named(world, characters, to) {
+    return {
+        world: {
+            ...world,
+            lorebooks: namedList(world.lorebooks, to),
+            campaigns: world.campaigns.map(c => ({
+                ...c,
+                lorebooks: namedList(c.lorebooks, to),
+                stories: c.stories.map(s => ({ ...s, lorebooks: namedList(s.lorebooks, to) })),
+            })),
+        },
+        characters: characters.map(c => (Array.isArray(c.lorebooks) ? { ...c, lorebooks: namedList(c.lorebooks, to) } : c)),
+    };
+}
+
 /** A picture line that can be trusted: named as a picture of the character it says it is of, and holding base64 of a fair size. */
 export function pictureOf(record) {
     if (!isObj(record) || typeof record.name !== 'string' || typeof record.data !== 'string') return null;
@@ -286,7 +367,7 @@ function headFrom(record) {
  * only counting the big ones (chats and pictures), which are read again
  * when it is brought in.
  *
- * { ok: true, head, world, attributes, books, characters, chats: Map(chapterId → { messages }),
+ * { ok: true, head, world, attributes, books: [{ name, data, old? }], characters, chats: Map(chapterId → { messages }),
  *   pictures: Map(name → { of, size }), unknown, damaged, complete }
  * or { ok: false, error }: 'empty', 'not-ours', 'newer' (made by a later version), 'no-world'.
  * `damaged` counts lines that could not be read; `complete` is false for
@@ -294,7 +375,8 @@ function headFrom(record) {
  */
 export async function inspectFile(source, { onBytes = null } = {}) {
     const found = { head: null, world: null, attributes: [], books: [], characters: [], chats: new Map(), pictures: new Map(), unknown: 0, damaged: 0, complete: false };
-    const seen = { books: new Set(), characters: new Set() };
+    const seen = { books: [], characters: new Set() };
+    const was = new Map();    // a file of version 1: a book's old id → its name
     let first = true;
     for await (const text of textLines(source, onBytes)) {
         let record = null;
@@ -313,8 +395,12 @@ export async function inspectFile(source, { onBytes = null } = {}) {
         } else if (record.kind === 'stats') {
             found.attributes = normalizeAttributes(record.attributes);
         } else if (record.kind === 'lorebook') {
-            const book = normalizeBook(record.book);
-            if (book && !seen.books.has(book.id)) { seen.books.add(book.id); found.books.push(book); } else found.damaged++;
+            const book = bookOfLine(record);
+            if (!book || (book.was ? was.has(book.was) : seen.books.some(n => sameBookName(n, book.name)))) { found.damaged++; continue; }
+            const name = book.was ? freeBookName(book.name, seen.books) : book.name;    // two old books could share a name; two files can't
+            seen.books.push(name);
+            if (book.was) was.set(book.was, name);
+            found.books.push(book.was ? { name, data: book.data, old: true } : { name, data: book.data });
         } else if (record.kind === 'character') {
             const character = normalizeCharacter(record.character);
             if (character && !seen.characters.has(character.id)) { seen.characters.add(character.id); found.characters.push(character); } else found.damaged++;
@@ -332,6 +418,7 @@ export async function inspectFile(source, { onBytes = null } = {}) {
     }
     if (first) return { ok: false, error: 'empty' };
     if (!found.world) return { ok: false, error: 'no-world' };
+    if (found.head.v < 2) Object.assign(found, named(found.world, found.characters, was));
     return { ok: true, ...found };
 }
 
@@ -455,18 +542,18 @@ function sameCharacter(mine, theirs, compareVersions) {
 
 const only = (ids, have) => ids.filter(id => have.has(id));
 
-/** The world with every link to a lorebook or a character that is neither in the file nor here taken off, and no chapter naming a chat yet. */
+/** The world with every link to a lorebook or a character that is neither in the file nor here taken off, and no chapter naming a chat yet. `books(names)` answers the links to keep, as the books are called here. */
 function settle(world, books, people, now) {
     return normalizeWorld({
         ...world,
         updatedAt: now,
-        lorebooks: only(world.lorebooks, books),
+        lorebooks: books(world.lorebooks),
         campaigns: world.campaigns.map(c => ({
             ...c,
-            lorebooks: only(c.lorebooks, books),
+            lorebooks: books(c.lorebooks),
             stories: c.stories.map(s => ({
                 ...s,
-                lorebooks: only(s.lorebooks, books),
+                lorebooks: books(s.lorebooks),
                 chapters: s.chapters.map(ch => ({ ...ch, chat: '', players: only(ch.players, people) })),
             })),
         })),
@@ -480,8 +567,8 @@ function settle(world, books, people, now) {
  * @param {object} here     what is here now:
  *   worldHere   the world of the same id, as the Worlds list has it ({ id, name, … }), or null
  *   library     the character library
- *   bookList    the lorebook list
- *   sameBooks   Map(id → my book) for each of the file's books that is here too (null for one that can't be read)
+ *   bookNames   the names of the lorebooks SillyTavern has
+ *   sameBooks   Map(name here → SillyTavern's record) for each of the file's books that is here too (null for one that can't be read)
  *   onDisk      Set of the picture files, of those the file's characters name, that are here already
  * @param {object} choices  what the screen was told:
  *   world       'copy' (a second world beside mine; the default) or 'replace' (the file's in place of mine)
@@ -492,7 +579,7 @@ function settle(world, books, people, now) {
  *   mode: 'add'|'copy'|'replace', world: object, idMap: Map,
  *   library: object|null,                      the library to save, or null when it stays as it is
  *   characters: { added: object[], changed: object[], same: number, differ: object[], take: string, gained: number },
- *   books: { write: object[], added: number, same: number, differ: object[], take: string },
+ *   books: { write: [{ name, data, replace }], added: number, same: number, differ: [{ id, name }], take: string },
  *   stats: { added: number },
  *   pictures: { write: Set<string>, remove: string[], missing: number },
  *   chats: Map<string, string>,                the file's chapter id → the chapter it becomes here
@@ -502,17 +589,28 @@ export function planImport(found, here, choices = {}, { now = Date.now(), random
     const take = { characters: choices.characters === 'theirs' ? 'theirs' : 'mine', lorebooks: choices.lorebooks === 'theirs' ? 'theirs' : 'mine' };
     const mode = !here.worldHere ? 'add' : choices.world === 'replace' ? 'replace' : 'copy';
 
-    // The lorebooks: new ones are added; one that is here is left alone unless it differs and the file's was asked for.
-    const listed = new Set(here.bookList.map(b => b.id));
+    // The lorebooks, which are SillyTavern's: one it has no book of that name for is made; one that is here is left
+    // alone unless it differs and the file's was asked for. Capitals aside, since SillyTavern keeps a book as a file.
+    const bookNames = Array.isArray(here.bookNames) ? here.bookNames : [];
+    const calledHere = (name) => bookNames.find(n => sameBookName(n, name)) || '';
     const books = { write: [], added: 0, same: 0, differ: [], take: take.lorebooks };
+    const known = bookNames.slice();    // what a link may name once the file is in, as each book is called here
     for (const book of found.books) {
-        if (!listed.has(book.id)) { books.write.push(book); books.added++; continue; }
-        const mine = here.sameBooks ? here.sameBooks.get(book.id) : null;
-        if (mine && sameRecord(mine, book)) { books.same++; continue; }
-        books.differ.push({ id: book.id, name: book.name });
-        if (take.lorebooks === 'theirs') books.write.push(book);
+        const there = calledHere(book.name);
+        if (!there) { books.write.push({ name: book.name, data: book.data, replace: false }); books.added++; known.push(book.name); continue; }
+        const mine = here.sameBooks ? here.sameBooks.get(there) : null;
+        if (mine && (sameBookData(mine, book.data) || (book.old && sameShown(mine, book.data)))) { books.same++; continue; }    // an old file never held SillyTavern's whole record
+        books.differ.push({ id: there, name: there });
+        if (take.lorebooks === 'theirs') books.write.push({ name: there, data: book.data, replace: true });
     }
-    const bookIds = new Set([...listed, ...found.books.map(b => b.id)]);
+    const linksHere = (names) => {
+        const out = [];
+        for (const n of Array.isArray(names) ? names : []) {
+            const name = known.find(k => sameBookName(k, n));
+            if (name && !out.includes(name)) out.push(name);
+        }
+        return out;
+    };
 
     // The world: as it is, or under new ids beside the one that is here.
     let world = found.world;
@@ -524,7 +622,7 @@ export function planImport(found, here, choices = {}, { now = Date.now(), random
     }
     const mineById = new Map(here.library.characters.map(c => [c.id, c]));
     const people = new Set([...mineById.keys(), ...found.characters.map(c => c.id)]);
-    world = settle(world, bookIds, people, now);
+    world = settle(world, linksHere, people, now);
 
     // The characters. One that is new comes from the file; one that is here stays mine unless it differs and the
     // file's was asked for. Either way a version the file has for a campaign mine has none for is added.
@@ -542,7 +640,7 @@ export function planImport(found, here, choices = {}, { now = Date.now(), random
         if (mine && !differs) characters.same++;
         if (differs) characters.differ.push({ id: c.id, name: c.name });
         const inFile = (name) => { const p = found.pictures.get(name); return !!p && p.of === c.id; };
-        const base = taken ? { ...c, stats: pruneSheet(normalizeSheet(rekey(c.stats, stats.map)), stats.attributes), lorebooks: only(c.lorebooks || [], bookIds) } : c;
+        const base = taken ? { ...c, stats: pruneSheet(normalizeSheet(rekey(c.stats, stats.map)), stats.attributes), lorebooks: linksHere(c.lorebooks) } : c;
         let merged = mergeCharacter(mine, base, mine && taken ? 'theirs' : 'mine', idMap);
         if (merged === mine) continue;
         const kept = new Set(mine ? picturesOf(mine) : []);

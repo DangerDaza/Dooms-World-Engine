@@ -3,12 +3,12 @@ tags:
   - dwe/screen
 status: on main
 since: step 2 (the Workshop)
-changed: PR 36
-updated: 2026-12-12
+changed: PR 40
+updated: 2026-12-13
 ---
 # Copy from DES
 
-One screen that copies what you have in Doom's Enhancement Suite into Dooms World Engine: characters, campaigns, stories with their chats, lorebooks, items, quests, canon and the settings that match. It shows what would come first. Nothing in DES is changed.
+One screen that copies what you have in Doom's Enhancement Suite into Dooms World Engine: characters, campaigns, stories with their chats, items, quests, canon and the settings that match, and attaches the lorebooks DES used. It shows what would come first. Nothing in DES is changed.
 
 ![[copy-from-des-desktop.webp]]
 
@@ -23,7 +23,7 @@ One screen that copies what you have in Doom's Enhancement Suite into Dooms Worl
 - **Characters.** How many DES has, how many are new, how many are already here, and how many campaign versions will be added.
 - **Campaigns.** In DES a campaign stands beside its world. In DWE a world holds its campaigns. So every DES campaign gets a box that says where it goes: a campaign you already have, a new campaign in a world you already have, a new campaign in a new world, or "Leave it in DES for now". The screen picks a start for each: a campaign of the same name if there is exactly one, otherwise a new campaign in the world that matches the DES world it was played on. A DES campaign with nothing in it starts on "Leave it in DES for now".
 - **Stories and chapters.** A DES story becomes a story and each of its scenes becomes a chapter. Every scene is listed with what will happen to it: copied as a finished chapter, copied and left open to play, already here, or left in DES. Each story has a box too: it follows its DES campaign unless you send it to another campaign here.
-- **Lorebooks.** How many of the books DES uses will be copied from SillyTavern into the [[Lorebooks tab]], and any DES names that SillyTavern no longer has.
+- **Lorebooks.** How many of SillyTavern's books DES uses, which will be attached where DES had them. None is copied: they are SillyTavern's own books, and DWE uses those as they are. Any book DES names that SillyTavern no longer has is named here and left out.
 - **Settings.** One tick box: set Items, Dice and how Cast Chat looks the way DES had them. It starts ticked the first time and unticked after that.
 - **Kept for later.** Maps, places, clocks, a world's cast and world news have no home in DWE yet. They are saved untouched in one file, so those features can fill from it when they are built.
 
@@ -37,7 +37,7 @@ The second picture is the same screen on a phone.
 - **Campaigns and worlds.** A new campaign takes the DES campaign's name. A world made for a DES world takes that world's name and description; a world made for a campaign by itself takes the campaign's name.
 - **Stories and scenes.** A story takes its name from the narrator card it was played on, and that card's description as what the story is about. A scene becomes a chapter with its title, its recap as the one-line summary, when it started and ended, and who played it.
 - **Chats.** Each scene's chat is copied into a new chat file of DWE's own. The tracker blocks and tags DES had the narrator write for itself are left out of the copy, so the chapter reads cleanly in [[Cast Chat]]. The story's own words are kept exactly.
-- **Lorebooks.** The books DES's Lore Library used, attached where DES had them: a campaign's books to the campaign, a character's book to the character, the books DES had on everywhere to the world. A story's continuity book is attached to the story.
+- **Lorebooks, attached.** The books DES's Lore Library used are SillyTavern's own, so nothing is copied. Each is attached by its name where DES had it: a campaign's books to the campaign, a character's book to the character, the books DES had on everywhere to the world. A story's continuity book is attached to the story.
 - **Items.** The pack and the shared pouch a story carried go into [[Items]]: the pack to the character who played the story, the pouch to the party stash.
 - **Quests.** The main quest, the side quests and the finished ones become the story's [[Quests]].
 - **Canon.** DES's canon ledger goes into the story's Canon lorebook. What the ledger says about a Workshop character is filed with that character instead, for that campaign. Scene recaps become the story's history. See [[Canon memory]].
@@ -67,10 +67,10 @@ Before this there was only **Import from DES**, which brought characters, and wo
 - DES and DWE must be installed in the same SillyTavern. The copy reads DES's saved settings there, the chats on DES's narrator cards, and SillyTavern's lorebooks. It reads DES's **data**, never its code, and never writes to any of it.
 - **Looking writes nothing.** The preview is worked out from what was read. Changing a box works the plan out again.
 - **Everything copied remembers where it came from.** A world, campaign, story and chapter each carry a small mark naming the DES thing they are a copy of. That mark is how a second run knows what is here. A character has carried one since the first import.
-- **The order of a copy:** the holding file first, then settings, then campaigns and the worlds new ones need, then lorebooks, then characters, then stories and chapters with their chats, and last what each story carried. A chapter's chat is written before the chapter is added to its world, so a copy that stops never leaves a chapter pointing at a chat that is not there.
+- **The order of a copy:** the holding file first, then settings, then campaigns and the worlds new ones need, then the lorebooks' links, then characters, then stories and chapters with their chats, and last what each story carried. A chapter's chat is written before the chapter is added to its world, so a copy that stops never leaves a chapter pointing at a chat that is not there.
 - **What a story carried is copied once.** Items, quests and canon go into the story that holds the story's latest scene, and the story is marked with when. A later run leaves them alone, so things you have used up or changed here do not come back.
 - **The newest state wins.** DES seals a copy of a story's state when a scene ends. If the last scene is still open, what that scene's chat holds is newer, and is used.
-- **Lorebooks** are brought through the lorebook library's own queue, as [[Import from SillyTavern]] does. A book already brought from SillyTavern under the same name is used, not copied again. Books are attached to a campaign only when that campaign is new or is being tied to its DES campaign for the first time, so a book you took off later stays off.
+- **Lorebooks** are attached by name and never copied or changed, since SillyTavern's books are the only lorebooks there are (see [[Lorebook library]]). A name SillyTavern has no book for gets no link. If SillyTavern's list can't be had at all, nothing is called missing and nothing is attached on a guess. Books are attached to a campaign only when that campaign is new or is being tied to its DES campaign for the first time, so a book you took off later stays off. The one book the copy writes is each story's Canon book, a real SillyTavern book named "Canon - " and the story's name, which holds DES's canon ledger and recaps.
 - **Settings** are laid over yours: a setting DES has no word for stays as it is. A part DES had switched off is left alone, so a copy never switches anything off here.
 - **Relationships** are not copied into memory. The text DES kept rides along with each character and stands in until memory or you write something newer. See [[Memory tab]].
 - **Characters** are brought by the same code as before. See [[Character library]] for what `imported` holds.

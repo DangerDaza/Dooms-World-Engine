@@ -70,7 +70,8 @@ function exportForm(exp) {
     const pick = (value, label) => `<label class="dwe-check"><input type="radio" name="who" value="${value}" data-action="world-export-option"${on(options.who === value)}> <span>${label}</span></label>`;
     const chapterCount = exp.chapters;
     return `<form class="dwe-sheet" data-action="world-export-run">
-        <p>The file always holds the world itself: its ${esc(plural(counts.campaigns, 'campaign'))} and ${esc(plural(counts.stories, 'story', 'stories'))} with their descriptions,${counts.openings ? ` its campaigns' ${esc(plural(counts.openings, 'intro'))},` : ''} and every lorebook they or the characters below link to (${counts.lorebooks || 'none'} as things stand).</p>
+        <p>The file always holds the world itself: its ${esc(plural(counts.campaigns, 'campaign'))} and ${esc(plural(counts.stories, 'story', 'stories'))} with their descriptions,${counts.openings ? ` its campaigns' ${esc(plural(counts.openings, 'intro'))},` : ''} and a copy of every SillyTavern lorebook they or the characters below link to (${counts.lorebooks || 'none'} as things stand).</p>
+        ${exp.contents.lost && exp.contents.lost.length ? `<p class="dwe-wfile-note">${esc(plural(exp.contents.lost.length, 'linked lorebook'))} ${exp.contents.lost.length === 1 ? 'is' : 'are'} not in SillyTavern any more and can't go in the file: ${esc(exp.contents.lost.join(', '))}.</p>` : ''}
         ${exp.unread.length ? `<p class="dwe-error" role="alert">The chat of ${esc(plural(exp.unread.length, 'chapter'))} could not be read and will not be in the file: ${esc(exp.unread.join(', '))}. It may have been deleted in SillyTavern.</p>` : ''}
         ${exp.replying ? '<p class="dwe-wfile-note">A reply is being written in this world right now. What it adds is not in the file. Wait for it to finish, then open Export again.</p>' : ''}
         <fieldset class="dwe-fieldset"><legend>Chapters</legend>
@@ -92,7 +93,7 @@ function exportForm(exp) {
 function exportDone(exp) {
     const f = exp.file;
     const missing = [
-        f.missing.lorebooks.length ? `${plural(f.missing.lorebooks.length, 'lorebook')} could not be read and ${f.missing.lorebooks.length === 1 ? 'is' : 'are'} not in the file: ${f.missing.lorebooks.join(', ')}.` : '',
+        f.missing.lorebooks.length ? `${plural(f.missing.lorebooks.length, 'lorebook')} could not be read from SillyTavern and ${f.missing.lorebooks.length === 1 ? 'is' : 'are'} not in the file: ${f.missing.lorebooks.join(', ')}.` : '',
         f.missing.pictures ? `${plural(f.missing.pictures, 'picture')} could not be read and ${f.missing.pictures === 1 ? 'is' : 'are'} not in the file.` : '',
     ].filter(Boolean);
     return `<p class="dwe-import-progress" role="status">The file is ready: <strong>${esc(f.name)}</strong>, ${esc(sizeText(f.size))}.</p>
@@ -198,7 +199,7 @@ export function replacesText(imp) {
     const parts = [
         plan.mode === 'replace' ? `your world "${displayName(mine, 'Untitled world')}"` : '',
         replaced > 0 ? plural(replaced, 'character') : '',
-        books ? plural(books, 'lorebook') : '',
+        books ? `${plural(books, 'lorebook')} in SillyTavern` : '',
     ].filter(Boolean);
     if (!parts.length) return '';
     return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
@@ -225,7 +226,7 @@ function review(imp) {
         ${warnings(found, plan)}
         ${worldBlock(imp)}
         ${sameIdBlock({ legend: 'Characters', field: 'characters', group: plan.characters, added: plan.characters.added.length, home: 'your Workshop', one: 'character', many: 'characters', extra: characterNotes })}
-        ${sameIdBlock({ legend: 'Lorebooks', field: 'lorebooks', group: plan.books, added: plan.books.added, home: 'your lorebooks', one: 'lorebook', many: 'lorebooks' })}
+        ${sameIdBlock({ legend: 'Lorebooks', field: 'lorebooks', group: plan.books, added: plan.books.added, home: 'SillyTavern', one: 'lorebook', many: 'lorebooks', extra: plan.books.differ.length ? '<p class="dwe-item-meta">Lorebooks are SillyTavern\'s own. One that is replaced is replaced for SillyTavern too.</p>' : '' })}
         <p class="dwe-item-meta">Chats come in as new chat files. Nothing you have is replaced unless you choose it here.</p>
         <div class="dwe-actions">${actions}</div>
     </form>`;
@@ -240,7 +241,7 @@ function importDone(imp) {
         r.replaced ? `${esc(plural(r.replaced, 'character'))} of yours replaced with the file's` : '',
         r.gained ? `${esc(plural(r.gained, 'character'))} of yours given ${r.gained === 1 ? 'its version' : 'their versions'} for this world` : '',
         r.pictures ? `${esc(plural(r.pictures, 'picture'))} copied in` : '',
-        r.lorebooks ? `${esc(plural(r.lorebooks, 'lorebook'))} ${r.lorebooks === 1 ? 'was' : 'were'} written` : '',
+        r.lorebooks ? `${esc(plural(r.lorebooks, 'lorebook'))} ${r.lorebooks === 1 ? 'was' : 'were'} written to SillyTavern` : '',
         r.noChat ? `${esc(plural(r.noChat, 'chapter'))} came in without a chat` : '',
     ];
     return `<p class="dwe-import-progress" role="status">Done. "${esc(name)}" is in your worlds${r.mode === 'replace' ? ', in place of the one you had' : r.mode === 'copy' ? ', beside the one you had' : ''}.</p>
@@ -268,7 +269,7 @@ export function renderWorldImport(imp, { header, errorLine, crumbs }) {
             <h2 class="dwe-h2">What happens</h2>
             ${list([
         'You see what the file holds before anything is brought in.',
-        'The world, its chapters and their chats, its characters with their pictures, and its lorebooks are added.',
+        'The world, its chapters and their chats and its characters with their pictures are added. Its lorebooks are added to SillyTavern\'s own, where SillyTavern has no book of that name.',
         'Nothing you already have is replaced unless you choose it: a character or lorebook you have stays yours, and a world you have gets the file\'s beside it.',
     ])}`;
     }

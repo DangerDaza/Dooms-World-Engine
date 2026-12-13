@@ -2,7 +2,7 @@
 tags:
   - dwe/big-picture
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Ground rules
 
@@ -47,7 +47,8 @@ The rules every part of the build follows, each with the reason it exists. The w
 | **The chapter view draws from SillyTavern's own list of messages and keeps no copy.** While a reply streams, only the block that changed is replaced. | A second copy drifts, and redrawing on every token is slow. See [[Chapter view]]. |
 | **A finished chapter is never SillyTavern's open chat.** It is read from its file. | Hiding the message box over a real chat is not airtight: SillyTavern's own screen, its shortcuts and other extensions could still write to it. See [[Finished chapters]]. |
 | **A campaign has one open chapter.** | Dazia's decision. See [[Chapter list]]. |
-| **Lorebook text reaches a prompt one way only**, through SillyTavern's lorebook engine. Never switch books on or off in SillyTavern's own list, and never write its lorebook files. | One path is easy to reason about, and SillyTavern's own setup is never disturbed. See [[How lore reaches a reply]]. |
+| **Lorebook text reaches a prompt one way only**, through SillyTavern's lorebook engine. Never switch books on or off in SillyTavern's own list. | One path is easy to reason about, and SillyTavern's own setup is never disturbed. See [[How lore reaches a reply]]. |
+| **Lorebooks are SillyTavern's own, linked by name. No copies.** A book is changed only when the person edits it or memory writes a story's Canon book, always through SillyTavern's own save, and only what changed is put into it. | Dazia chose links over copies on 13 Dec 2026. One set of books, the same in SillyTavern's editor and here. See [[Lorebook library]]. |
 | **The model is never asked twice for one reply.** | A second request costs money and can produce a different reply behind your back. See [[Replies when the phone locks]]. |
 | **A page can't set the server plugin up, and must not try.** | SillyTavern forbids it on purpose. See [[Server plugin setup]]. |
 

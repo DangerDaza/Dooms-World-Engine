@@ -3,8 +3,8 @@ tags:
   - dwe/how-it-works
 status: on main
 since: step 2b
-changed: PR 38
-updated: 2026-12-12
+changed: PR 40
+updated: 2026-12-13
 ---
 # SillyTavern bridge
 
@@ -25,7 +25,8 @@ Everything DWE asks of SillyTavern goes through one object. The rest of the code
 | Tell me when you become connected to a model | [[Reply pickup]] |
 | Let me add lorebook entries before you scan | [[How lore reaches a reply]] |
 | Ask the model a question outside the chat; keep a small note with the open chat | [[Canon memory]], [[Scene Zero intros]] (an intro written for you) |
-| List and read your own lorebooks | [[Import from SillyTavern]] |
+| List, read, save, make and remove your own lorebooks (your World Info books), through your own functions for them; say which are switched on in your own list, and which your characters and personas link | [[Lorebook library]], [[Lorebooks tab]] |
+| Tell me when a lorebook was saved, by you or by me | [[Lorebook library]] |
 | List a character's mood pictures | [[Copy from DES]] |
 | A card's name and description, and a chat on any card, only read | [[Copy from DES]] |
 | The list of your characters, and one character's first message and alternate greetings, only read | [[Scene Zero intros]] |

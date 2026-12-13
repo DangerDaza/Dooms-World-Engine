@@ -6,7 +6,7 @@ aliases:
   - What a player needs
   - Expectations
   - Requirements
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # What you bring and what DWE does
 
@@ -97,9 +97,9 @@ And the choices are yours: when a chapter is finished, whether a quest the narra
 
 ### 7. Your lorebooks
 
-The lore of your world is yours to bring. DWE keeps lorebooks, attaches them and gets them to the narrator. It does not write your world for you. The one book DWE writes itself is each story's Canon, the record of what has happened in play.
+The lore of your world is yours to bring. Your lorebooks are SillyTavern's own (its World Info books): DWE lists them, sorts them by where they are attached, and gets them to the narrator. It keeps no copies and does not write your world for you. The one book DWE writes itself is each story's Canon, the record of what has happened in play.
 
-- **Write them or bring them.** Write a book on the [[Lorebooks tab]], entry by entry, with the keywords that should call each entry up. Or copy the World Info books you already have in SillyTavern with [[Import from SillyTavern]]; books made in DES's Lore Library are those too.
+- **Write them or bring them.** Every World Info book you already have in SillyTavern is on the [[Lorebooks tab]] as it is, with nothing to import; books made in DES's Lore Library are those too. Write a new one there, entry by entry, with the keywords that should call each entry up, or write it in SillyTavern's own World Info editor. It is the same book either way.
 - **Attach them.** A book does nothing until it is ticked on a world, a campaign, a story or a character. A world's books are shared by every campaign in it, a campaign's and a story's come on top, and a character's go with them into any chapter they play. See [[Lorebook layers]].
 - **Keep them true.** When the story changes your world, your book is yours to change. [[Canon memory]] writes down what happens in play, in a Canon lorebook that DWE makes for each story. That book is history. It does not stand in for the lore you bring.
 - **Without one** a chapter still starts and plays. The narrator then knows only what the descriptions of the world, the campaign and the story say, plus what is in the chat.
@@ -142,8 +142,8 @@ DWE changes none of these. They are yours, and this is what each one does to DWE
 | **Streaming** | With it on, Cast Chat draws a reply while it is being written, and a reply stops at the moment the narrator calls for a roll. With it off, each reply arrives whole. | Switch it on. |
 | **Context size and response length** | DWE's shares of the prompt are percentages of the room these two leave. | Set them for your model, as you would anyway. |
 | **Auto-load Last Chat** (User Settings) | Nothing you need to set. DWE opens the last chat you used by itself when the page loads; where this setting is on, DWE leaves the opening to SillyTavern, and you land in the same chat. See [[How chats open]]. | As you like. |
-| **World Info settings** (budget, scan depth) | DWE hands its lorebook entries to SillyTavern's own lorebook engine, so these apply to them. See [[How lore reaches a reply]]. | Leave them as you like them. |
-| **Lorebooks switched on in SillyTavern itself** | They still apply in a chapter, on top of DWE's. | Switch off any you do not want in your chapters. |
+| **World Info settings** (budget, scan depth) | DWE hands the attached books to SillyTavern's own lorebook engine, so these apply to them. See [[How lore reaches a reply]]. | Leave them as you like them. |
+| **Lorebooks switched on in SillyTavern itself** | They still apply in a chapter, on top of the ones attached in DWE. A book that is both is told once. | Switch off any you do not want in your chapters. |
 | **Your persona** | Its description may still reach a chapter, and a persona locked to a chat may override the player character's name. | Keep it neutral while you play chapters. |
 | **Text size** | DWE follows it. Nothing else of SillyTavern's theme changes DWE. | As you like. |
 | **Server plugins** (in `config.yaml`) | Needed for replies to survive a locked phone. | The setup file switches it on for you. |
@@ -186,15 +186,15 @@ It keeps all of that within its share of the prompt, so the chat is never crowde
 - What has happened. Every so many messages DWE has the story's history, and each character's past and standing with the others, written down, and reminds the narrator of them. See [[Canon memory]].
 - Which chapter is open. A campaign has one at a time, and a finished chapter can only be read. See [[Chapter list]].
 
-**It saves everything, as you go.** In its own files, one for each world and one for each lorebook. Every file is checked and tidied when it is read. Nothing is kept by name, so renaming a world or a character breaks nothing. See [[Storage]] and [[Ids, not names]].
+**It saves everything, as you go.** In its own files, one for each world. Every file is checked and tidied when it is read. Nothing of DWE's own is kept by name, so renaming a world or a character breaks nothing. Lorebooks are the one exception: they are SillyTavern's books and SillyTavern knows a book by its name, so rename a book on the [[Lorebooks tab]] and everything follows, but rename it in SillyTavern's own editor and you point its links at the new name yourself, in one step. See [[Storage]] and [[Ids, not names]].
 
-**It brings things in and out.** Everything you had in DES in one step (characters, campaigns, stories with their chats, lorebooks, items, quests), lorebooks from SillyTavern, the chat you have open as a new chapter, and a whole world as one file. Each of these only reads where it copies from. See [[Copy from DES]], [[Import from SillyTavern]], [[Make this chat a chapter]] and [[Export and import a world]].
+**It brings things in and out.** Everything you had in DES in one step (characters, campaigns, stories with their chats, items, quests, and the lorebooks DES used attached where DES had them), the chat you have open as a new chapter, and a whole world as one file. Each of these only reads where it copies from. See [[Copy from DES]], [[Make this chat a chapter]] and [[Export and import a world]].
 
 **It looks after a phone.** Every screen is laid out for a phone as well as a desk. The screen is kept awake while a reply is written, where the browser allows it. With the server part set up, a reply carries on when the phone locks and is picked up when you come back. See [[Replies when the phone locks]].
 
 **It gets you around.** The [[D button]] is at the edge of the screen on SillyTavern's screen and on DWE's, and leads to the top from anywhere. See [[Getting around]].
 
-**It leaves SillyTavern as it found it.** DWE never writes SillyTavern's lorebook files, never switches a book on or off in SillyTavern's own list, and never changes your preset or your connection. A chat it copies from is only read. Close DWE and SillyTavern is exactly as it was. Slash commands and your other extensions still act on a chapter's chat, because it is a real SillyTavern chat.
+**It leaves SillyTavern as it found it.** DWE never switches a book on or off in SillyTavern's own list, and never changes your preset or your connection. It changes a SillyTavern lorebook only when you edit, rename or delete that book on the [[Lorebooks tab]] (deleting asks first), and when memory writes a story's Canon book. A chat it copies from is only read. Close DWE and SillyTavern is exactly as it was. Slash commands and your other extensions still act on a chapter's chat, because it is a real SillyTavern chat.
 
 ## Part three: in between
 

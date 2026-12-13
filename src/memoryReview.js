@@ -19,7 +19,7 @@
  * `state` is '' as filed, 'changed' once reworded and 'removed' once taken out.
  */
 
-import { newId } from './model.js';
+import { newId, isBookName } from './model.js';
 
 /** How many passes a chapter keeps to look over. */
 export const KEPT_PASSES = 8;
@@ -39,7 +39,7 @@ export function normalizeItem(raw) {
     if (!text) return null;
     const base = { id: raw.id, kind: raw.kind, text, state: STATES.includes(raw.state) ? raw.state : '' };
     if (raw.kind === 'history' || raw.kind === 'canon') {
-        const item = { ...base, book: id(raw.book, 'lb'), entry: id(raw.entry, 'le') };
+        const item = { ...base, book: isBookName(raw.book) ? raw.book : '', entry: id(raw.entry, 'le') };    // the book by its name in SillyTavern (an id, in a list from before the books were SillyTavern's own)
         if (!item.book || !item.entry) return null;
         return raw.kind === 'canon' ? { ...item, name: line(raw.name, 160), before: typeof raw.before === 'string' ? raw.before.slice(0, 4000) : '' } : item;
     }
