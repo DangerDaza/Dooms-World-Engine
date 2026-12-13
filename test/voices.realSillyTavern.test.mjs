@@ -97,7 +97,9 @@ test('reading aloud in a real SillyTavern', { skip, timeout: 600000 }, async (t)
             await page.click(`${R}[data-action="voice-toggle"]`);
             await page.waitForFunction(() => /no voice service is connected yet/.test(document.querySelector('#dwe-root .dwe-voice-setting .dwe-setting-status').textContent));
             assert.match(await page.innerText(`${R}.dwe-voice-setting`), /Not connected\. Paste your ElevenLabs API key/);
-            assert.match(await page.innerText(`${R}.dwe-voice-setting`), /Not connected\. Google's voices use the Google AI Studio key that SillyTavern keeps/);
+            assert.match(await page.innerText(`${R}.dwe-voice-setting`), /Not connected\. Paste a Google AI Studio key below\./);
+            assert.match(await page.innerText(`${R}.dwe-voice-setting`), /The voices you designed or cloned with Google in DES need the Google key they were made with\./, 'and says what the voices made in DES need');
+            assert.match(await page.innerText(`${R}.dwe-voice-setting`), /Not connected\. OpenRouter can read Google's standard voices too/);
 
             const state = await ask('/api/secrets/read');
             assert.equal(state.status, 200);
@@ -215,6 +217,29 @@ test('reading aloud in a real SillyTavern', { skip, timeout: 600000 }, async (t)
             await until(() => asked.length === 1, 'the new version to be read');
             await quiet(page);
             assert.deepEqual(asked.map(a => a.request.text), ['The lights go out.']);
+        });
+
+        await t.test('switched to read as it is written, the first lines are asked for while the reply is still being written, and nothing twice', async () => {
+            asked.length = 0;
+            // the choice as its button in Settings makes it; the reply is written slowly enough to be looked at a few times
+            await page.evaluate(() => { const s = SillyTavern.getContext().extensionSettings.doomsWorldEngine; s.voice = { ...s.voice, stream: true }; });
+            const was = { delayMs: model.state.delayMs, chunk: model.state.chunk };
+            Object.assign(model.state, { delayMs: 70, chunk: 4 });
+            const LINES = ['The power comes back with a hum.', '"There," Mara says. "Told you."', 'She slides the folder across the table.', 'It is thinner than it should be.'];
+            model.state.replies.push(`${LINES[0]}\n\n<say name="Mara" mood="neutral">${LINES[1]}</say>\n\n${LINES[2]}\n\n${LINES[3]}`);
+            await page.fill('.dwe-ch-box', 'I wait.');
+            await page.click('.dwe-ch-send');
+            await until(() => asked.length >= 1, 'the first line to be asked for');
+            assert.equal(await page.evaluate(() => document.body.dataset.generating === 'true'), true, 'the reply is still being written');
+            await idle(page);
+            // neighbouring lines in one voice go out as one piece, so how many pieces there are depends on when each look fell: the words are what count
+            const words = () => asked.map(a => a.request.text).join(' ');
+            await until(() => words().length >= LINES.join(' ').length, 'the rest of the reply to be read', 60000);
+            await quiet(page);
+            assert.equal(words(), LINES.join(' '), 'every line once, in order');
+            assert.ok(asked.length >= 2, 'in more than one piece: it did not wait for the end');
+            Object.assign(model.state, was);
+            await page.evaluate(() => { const s = SillyTavern.getContext().extensionSettings.doomsWorldEngine; s.voice = { ...s.voice, stream: false }; });
         });
 
         await t.test('Google\'s voices go through SillyTavern\'s own route, with how the speaker talks put before the line', async () => {

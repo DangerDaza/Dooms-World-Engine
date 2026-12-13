@@ -2,7 +2,7 @@
  * Reading aloud, in play: the choices about it (`voice` in the settings),
  * which services can be asked, the voices of the person's ElevenLabs
  * account, reading a message of the chapter on the screen, and reading
- * new replies by themselves. Also what the Voices section of Settings and
+ * new replies by themselves. Also what the Reading aloud section of Settings and
  * a character's Voice tab show, and what their buttons do.
  *
  * It is handed the services (src/voiceServices.js), the sound
@@ -106,9 +106,9 @@ export function unheard(lines, heard) {
     return lines.slice(k);
 }
 
-const NOTHING_READY = 'No voice service is connected yet, so nothing can be read aloud. Settings, under Voices, says how to connect one.';
-const NO_VOICE = 'Nobody in this message has a voice that can be played here, and the Narrator has none yet. Pick the Narrator\'s voice in Settings, under Voices.';
-const SOME_SILENT = 'Some lines were left out: their speaker has no voice that can be played here, and the Narrator has none. Pick the Narrator\'s voice in Settings, under Voices.';
+const NOTHING_READY = 'No voice service is connected yet, so nothing can be read aloud. Settings, under Reading aloud, says how to connect one.';
+const NO_VOICE = 'Nobody in this message has a voice that can be played here, and the Narrator has none yet. Pick the Narrator\'s voice in Settings, under Reading aloud.';
+const SOME_SILENT = 'Some lines were left out: their speaker has no voice that can be played here, and the Narrator has none. Pick the Narrator\'s voice in Settings, under Reading aloud.';
 
 /**
  * @param {object} deps
@@ -371,7 +371,7 @@ export function makeVoices({ prefs, services, sound, present = () => [], stopped
         };
     }
 
-    /** A button of the Voices section or of a character's Voice tab. Answers whether it was one; `draw` is called again when something that was waited for is done. */
+    /** A button of the Reading aloud section or of a character's Voice tab. Answers whether it was one; `draw` is called again when something that was waited for is done. */
     function click(action, btn = null, draw = () => {}) {
         if (!action.startsWith('voice-')) return false;
         const p = get();
@@ -432,7 +432,7 @@ export function makeVoices({ prefs, services, sound, present = () => [], stopped
         try { const v = JSON.parse(text); return Array.isArray(v) ? v.map(normalizeVoice).filter(Boolean) : []; } catch { return []; }
     }
 
-    /** Something picked or typed in the Voices section. Answers whether it was one of its boxes. */
+    /** Something picked or typed in the Reading aloud section. Answers whether it was one of its boxes. */
     function change(input) {
         const action = input && input.dataset ? input.dataset.action : '';
         if (!action || !action.startsWith('voice-')) return false;
@@ -453,7 +453,7 @@ export function makeVoices({ prefs, services, sound, present = () => [], stopped
         return true;
     }
 
-    /** A form of the Voices section: the box a key is typed in. Answers whether it was one. */
+    /** A form of the Reading aloud section: the box a key is typed in. Answers whether it was one. */
     function submit(action, form, draw = () => {}) {
         if (action !== 'voice-key') return false;
         const service = ['elevenlabs', 'google', 'openrouter'].includes(form.dataset.service) ? form.dataset.service : 'elevenlabs';
