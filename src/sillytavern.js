@@ -263,6 +263,21 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
         /** Hands the writing of prompts to a planner: { apply(play) }. */
         plannedBy(next) { planner = next; },
 
+        /**
+         * How SillyTavern wraps a reply's thinking when it puts it in front
+         * of the reply it is asked to carry on: { prefix, suffix, separator },
+         * each as it is written out (src/carriedOn.js needs it to the letter).
+         */
+        thoughtsWrap() {
+            const c = ctx();
+            const kept = (c.powerUserSettings && c.powerUserSettings.reasoning) || {};
+            const written = (v) => {
+                const s = typeof v === 'string' ? v : '';
+                try { return typeof c.substituteParams === 'function' ? c.substituteParams(s) : s; } catch { return s; }
+            };
+            return { prefix: written(kept.prefix), suffix: written(kept.suffix), separator: written(kept.separator) };
+        },
+
         /** Writes these prompts as they are: [{ key, text, where, depth }]. */
         setPrompts,
 

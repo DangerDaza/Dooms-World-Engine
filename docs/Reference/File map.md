@@ -119,6 +119,7 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `src/inline.js` | Bold, italics, quotes and the like inside a line, to safe markup. Plain. | [[Speaker marks]] |
 | `src/cast.js` | Who a spoken line belongs to, how it looks, and which characters a chapter's text has named. Plain. | [[Cast Chat]] |
 | `src/noteTags.js` | Finds the small tags a message may carry for another part of the app (items changing hands, a roll called for). Plain. | [[Parts inside a chapter]] |
+| `src/carriedOn.js` | Keeps a reply whole when it is carried on: for SillyTavern's Continue, the copy SillyTavern starts from is put back to the reply as the chat holds it, marks and all. Plain. | [[Carrying a reply on]] |
 
 ## Items
 
