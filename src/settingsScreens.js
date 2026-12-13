@@ -11,6 +11,7 @@
  * and view.items: { on, narrator, notices, packSlots, stashSlots, … }, when items can be tracked (src/itemScreens.js draws it)
  * and view.dice: { rules, stats }, when there are dice (its section is drawn by src/diceScreens.js)
  * and view.limits, when there are space limits to set (src/promptLimitScreens.js)
+ * and view.voice, when things can be read aloud (src/voiceScreens.js draws it)
  */
 
 import { esc } from './html.js';
@@ -20,6 +21,7 @@ import { memoryBlock } from './memoryScreens.js';
 import { itemsSetting } from './itemScreens.js';
 import { diceBlock } from './diceScreens.js';
 import { limitsBlock } from './promptLimitScreens.js';
+import { voicesSetting } from './voiceScreens.js';
 
 const toggle = (action, on) => `<button type="button" class="dwe-btn" data-action="${action}">${on ? 'Switch off' : 'Switch on'}</button>`;
 
@@ -153,6 +155,7 @@ export function renderSettings(view, { tabs, header }, { memory = null, now = Da
         + (view && view.tracker ? trackerSetting(view.tracker) : '')
         + (view && view.items ? itemsSetting(view.items) : '')
         + (view && view.dice ? diceBlock(view.dice) : '')    // with the other things that play inside a chapter
+        + (view && view.voice ? voicesSetting(view.voice) : '')
         + (dButton ? dButtonBlock(dButton) : '');
     const look = view && view.accent ? accentBlock(view.accent) : '';
     const own = view && view.ownScreen ? ownScreenBlock() : '';

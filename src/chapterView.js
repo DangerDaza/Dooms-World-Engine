@@ -33,20 +33,27 @@
  * tool: a small object, every member optional.
  *
  *   name                          a short word of its own; it names the tool's drawer
+ *   footHtml({ i, kind, reading })
+ *                                 its button for one message, drawn among that message's own buttons: `i` is the
+ *                                 message's place in the chat, `kind` is 'own', 'note' or 'reply'. What it answers
+ *                                 may change (a button that says Stop while its message is read aloud): the tool
+ *                                 then asks for a look with `ctx.redraw()`
  *   headHtml(play, { reading })   its button or buttons for the header. They are drawn before ⋯, in the order
  *                                 the tools were given. One that opens the drawer carries the class dwe-ch-tool
  *                                 and data-drawer="<name>", and is marked aria-expanded while that drawer is open
  *   mount(frame, play, ctx)       the view is on the page. `frame` is its .dwe-chapter element and `ctx` is
- *                                 { reading, chat, drawer }: whether a finished chapter is being read, the chat
- *                                 being shown (SillyTavern's open one, or the finished chapter's: `messages()`),
- *                                 and the drawer (below)
+ *                                 { reading, chat, drawer, redraw }: whether a finished chapter is being read, the
+ *                                 chat being shown (SillyTavern's open one, or the finished chapter's: `messages()`),
+ *                                 the drawer (below), and `redraw()`, which has the messages' buttons looked at
+ *                                 again on the next frame
  *   renew(play)                   the chapter in play was read again
  *   unmount()                     the view is leaving the page; its elements go with it
  *   click(action, btn), submit(action, form), change(input)
  *                                 for any action that doesn't start with `chapter-`; answer true when it was the tool's
  *   escape()                      Escape was pressed; answer true when the tool had something of its own to undo
- *   heard(what)                   the chat changed: SillyTavern's event name, as `st.chat.watch` gives it (a reply
- *                                 arrived, a message was edited, swiped or deleted). Never for each word of a reply
+ *   heard(what, ...details)       the chat changed: SillyTavern's event name, as `st.chat.watch` gives it (a reply
+ *                                 arrived, a message was edited, swiped or deleted), and whatever SillyTavern said
+ *                                 with it (the kind of reply that is starting). Never for each word of a reply
  *                                 still being written
  *   outgoing(text)                the player is sending `text`; answers the text to hand SillyTavern in its place
  *   sent(taken)                   afterwards: whether SillyTavern took the message
@@ -232,7 +239,14 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
         return `own|${look.name}|${look.color}|${look.picture}`;
     }
 
-    const footState = (i, m, n) => ({ i, kind: kindOf(m), last: i === n - 1, open: ui.open === i, confirming: ui.confirming === i, canSwipe: chat.canSwipe(), versions: versionsOf(m), locked: !!reading });
+    /** The buttons the tools put on one message, as markup. */
+    function toolFeet(i, kind) {
+        let html = '';
+        eachTool((tool) => { if (tool.footHtml) html += tool.footHtml({ i, kind, reading: !!reading }) || ''; });
+        return html;
+    }
+
+    const footState = (i, m, n) => ({ i, kind: kindOf(m), last: i === n - 1, open: ui.open === i, confirming: ui.confirming === i, canSwipe: chat.canSwipe(), versions: versionsOf(m), locked: !!reading, tools: toolFeet(i, kindOf(m)) });
 
     /** A drawn message's record, with what was last put on the page for it. */
     function stamp(item, m, i, parts, streaming, foot) {
@@ -667,15 +681,15 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
             el.box.addEventListener('keydown', onKey);
             if (growsByHand) { el.box.addEventListener('input', grow); grow(); }
         }
-        stopWatching = chat.watch((what) => {
+        stopWatching = chat.watch((what, ...details) => {
             const whole = what !== 'STREAM_TOKEN_RECEIVED';
             wake(whole);
-            if (whole) eachTool((tool) => { if (tool.heard) tool.heard(what); });
+            if (whole) eachTool((tool) => { if (tool.heard) tool.heard(what, ...details); });
         });
         if (win.ResizeObserver) { sizeWatch = new win.ResizeObserver(follow); sizeWatch.observe(el.scroll); }
         if (win.visualViewport) { win.visualViewport.addEventListener('resize', fit); win.visualViewport.addEventListener('scroll', fit); fit(); }
         if (chat.busy()) wake();
-        const ctx = { reading: !!reading, chat, drawer };
+        const ctx = { reading: !!reading, chat, drawer, redraw: () => wake() };
         eachTool((tool) => { if (tool.mount) tool.mount(el.frame, now, ctx); });
         return true;
     }

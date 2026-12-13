@@ -28,8 +28,9 @@ const inside = (route) => !!route && SCREENS.includes(route.level);
  * @param {object} deps.characters   the library store
  * @param {(file: Blob) => Promise<{type: string, base64: string}>} deps.readPicture
  * @param {object} [deps.campaigns]  every campaign a version can be for (src/versionActions.js): { known(): places }
+ * @param {() => object[]} [deps.accountVoices]  the voices of the person's ElevenLabs account, as a character keeps one (src/voicePlay.js `refs`)
  */
-export function makeWorkshop(host, { characters, readPicture, campaigns = null, gone = () => {}, now = () => Date.now(), log = console }) {
+export function makeWorkshop(host, { characters, readPicture, campaigns = null, accountVoices = () => [], gone = () => {}, now = () => Date.now(), log = console }) {
     const FRESH = Object.freeze({ find: '', where: '', show: 'all', scroll: 0 });
     let roster = { ...FRESH };    // the list: what its find box holds, which world or campaign and which characters it shows, and how far down it was when a character was opened from it
 
@@ -183,7 +184,7 @@ export function makeWorkshop(host, { characters, readPicture, campaigns = null, 
 
     async function saveVoice(id, form) {
         const data = new FormData(form);
-        const chosen = voiceFromKey(String(data.get('voice') || ''), customVoicesOf(host.library()));
+        const chosen = voiceFromKey(String(data.get('voice') || ''), [...accountVoices(), ...customVoicesOf(host.library())]);    // the account's own first: it has the voice's name as it is now
         const v = staged(id);
         const ok = await host.change(async () => {
             await save(put(id, v, { voice: chosen ? { ...chosen, note: String(data.get('note') || '') } : null }));

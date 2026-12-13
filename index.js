@@ -41,6 +41,10 @@ import { normalizeRules } from './src/dice.js';
 import { makeItems } from './src/itemsPlay.js';
 import { makeItemsPanel } from './src/itemsPanel.js';
 import { makeQuestActions } from './src/questActions.js';
+import { makeVoiceServices } from './src/voiceServices.js';
+import { makePageSound } from './src/voiceSound.js';
+import { makeVoices } from './src/voicePlay.js';
+import { makeVoiceTool } from './src/voiceTool.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -167,6 +171,15 @@ function fileSaver() {
 /** A short passing notice, through SillyTavern's own toasts. With `onTap`, tapping the notice does that. */
 function say(text, onTap = null) {
     if (globalThis.toastr) globalThis.toastr.info(text, 'Dooms World Engine', { preventDuplicates: true, ...(onTap ? { onclick: onTap } : {}) });
+}
+
+/**
+ * A voice service's key was just handed to SillyTavern's server: its own screens (the TTS panel, the key manager)
+ * are told to look again. Only a courtesy: when SillyTavern's page has no such part, they see it after a reload.
+ */
+async function tellSillyTavernOfKey() {
+    const secrets = await import('/scripts/secrets.js');
+    if (secrets && typeof secrets.readSecretState === 'function') await secrets.readSecretState();
 }
 
 /** A small "Chapter" button over SillyTavern's chat while a chapter is open there: back to the chapter view. */
@@ -313,7 +326,19 @@ jQuery(() => {
     items.start();
     // Quests show on a story's screen and in a panel of the chapter view; the app's screens are reached through `app` once it is made.
     const quests = makeQuestActions({ world: () => app.state().world, setWorld: (next) => app.setWorld(next), route: () => app.state().route, draw: () => app.redraw() }, { store, play, chat: st.chat });
-    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice }), memoryTool] });
+    // Reading aloud (src/voicePlay.js). A service's key stays in SillyTavern's secrets on its server; the page only asks SillyTavern's own routes for sound.
+    const voices = makeVoices({
+        prefs: settingsPart('voice'),
+        services: makeVoiceServices({ fetchFn: (url, init) => fetch(url, init), headers: () => st.headers() }),
+        sound: makePageSound({ win: window, onStop: () => voices.stop() }),
+        present: () => play.present(),
+        stoppedByPlayer: () => dice.stoppedByPlayer(),
+        say,
+        keySaved: tellSillyTavernOfKey,
+        stReads: () => { const tts = ctx().extensionSettings.tts; return !!(tts && tts.enabled && tts.auto_generation); },
+    });
+    voices.start();
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice }), memoryTool, makeVoiceTool({ voices, say })] });
     let replies = null;
     let setup = null;
     let copy = null;
@@ -358,7 +383,7 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories,
+        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, voices, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices,
         worldFiles: { disk, st, page: fileSaver() }, ownScreen,
         // Scene Zero intros: "Write one for me" asks the model outside the chat, and a SillyTavern card's greetings can be copied in (only read).
         intros: { ask: (request) => st.ask(request), marking: () => markingHome().get(), cards: { list: () => st.cards(), read: (avatar) => st.readCard(avatar) } },

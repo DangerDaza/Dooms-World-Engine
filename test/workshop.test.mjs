@@ -187,7 +187,7 @@ test('a character\'s page has its tabs', () => {
     assert.match(page(), /<strong>With Jack:<\/strong> Lover\. As Jack knows her/);
     assert.match(page('expressions'), /dwe-expr-has[\s\S]*data-action="expr-remove"[^>]*data-label="joy"/);
     assert.match(page('expressions'), /data-label="neutral"/);
-    assert.match(page('voice'), /<optgroup label="Your own voices"><option value="designed:v123" selected>Smoky alto<\/option>/);
+    assert.match(page('voice'), /<optgroup label="Made with Google in DES"><option value="designed:v123" selected>Smoky alto<\/option>/);
     assert.match(page('voice'), /value="stock:Kore">Kore \(Firm\)/);
     assert.match(page('stats'), /Dexterity[\s\S]*value="16"[\s\S]*\+3/);
     assert.match(page('stats'), /name="skill" value="sk_[a-z0-9]+" checked> Sleight of Hand/);

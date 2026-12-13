@@ -160,7 +160,7 @@ export function renderScreen(route, { worlds = [], world = null, library = null,
     if (route.level === DES_COPY_LEVEL) return renderDesCopy(desCopy, u, { header, errorLine, crumbs: crumbList });
     if (['characters', 'character', 'stats'].includes(route.level)) {
         if (!library) return `${header('Characters', '', tabs('characters'))}<main class="dwe-body">${u.error ? errorLine(u) : '<p class="dwe-empty">Loading…</p>'}</main>`;
-        const parts = { tabs, header, errorLine, crumbs: crumbList, lore, versions, sending: settings ? settings.personality : null, memory, now };    // versions: the campaigns a character's version can be for (src/versionActions.js)
+        const parts = { tabs, header, errorLine, crumbs: crumbList, lore, versions, sending: settings ? settings.personality : null, voices: settings ? settings.voice || null : null, memory, now };    // versions: the campaigns a character's version can be for (src/versionActions.js)
         if (route.level === 'characters') return renderCharacterList(library, u, parts, roster);
         if (route.level === 'stats') return renderStatList(library, route, u, parts);
         return renderCharacterPage(library, route, u, parts);

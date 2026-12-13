@@ -8,7 +8,7 @@
 
 import { esc } from './html.js';
 import { findCharacter, expressionLabelsOf, KINDS } from './library.js';
-import { STOCK_VOICES, customVoicesOf, voiceKey, voiceName } from './voices.js';
+import { voiceTab } from './voiceScreens.js';
 import { scoreOf, modifier, formatModifier, MIN_SCORE, MAX_SCORE } from './stats.js';
 import { renderCharacterBooks } from './lorebookScreens.js';
 import { characterIn, stagedOn } from './versions.js';
@@ -120,22 +120,6 @@ function expressionsTab(c, ui) {
     </section>`;
 }
 
-function voiceTab(c, library, ui) {
-    const current = voiceKey(c.voice);
-    const option = (key, label) => `<option value="${esc(key)}"${key === current ? ' selected' : ''}>${esc(label)}</option>`;
-    const customs = customVoicesOf(library);
-    return `<form class="dwe-sheet" data-action="voice-save" data-id="${esc(c.id)}">
-        <label class="dwe-field"><span>Voice</span><select class="dwe-input" name="voice">
-            ${option('', 'No voice')}
-            ${customs.length ? `<optgroup label="Your own voices">${customs.map(v => option(voiceKey(v), voiceName(v))).join('')}</optgroup>` : ''}
-            <optgroup label="Standard voices">${STOCK_VOICES.map(v => option(`stock:${v.id}`, `${v.id} (${v.trait})`)).join('')}</optgroup>
-        </select></label>
-        <label class="dwe-field"><span>How they speak</span><textarea class="dwe-input dwe-textarea dwe-textarea-short" name="note" maxlength="300" rows="3" placeholder="Pace, accent, mood. Such as: low and unhurried, with a slight rasp.">${esc(c.voice ? c.voice.note : '')}</textarea></label>
-        <p class="dwe-item-meta">Reading lines aloud arrives with the chapter view. The voice chosen here is the one it will use.</p>
-        <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main">Save</button>${ui.saved ? '<span class="dwe-saved" role="status">Saved</span>' : ''}</div>
-    </form>`;
-}
-
 function statsTab(c, library, ui) {
     const edit = `<button type="button" class="dwe-btn" data-action="go" data-route="${routeAttr({ level: 'stats', back: c.id })}">Edit the stat list</button>`;
     if (!library.attributes.length) {
@@ -165,7 +149,7 @@ function statsTab(c, library, ui) {
  * character as that version has them, so a tab draws from the `c` it is
  * given and needs to know nothing about versions.
  */
-export function renderCharacterPage(library, route, ui, { crumbs, header, errorLine, lore = null, versions = null, sending = null, memory = null, now = Date.now() }) {
+export function renderCharacterPage(library, route, ui, { crumbs, header, errorLine, lore = null, versions = null, sending = null, voices = null, memory = null, now = Date.now() }) {
     const whole = findCharacter(library, route.characterId);
     if (!whole) return `${header('Character', '', crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: 'Character' }]))}<main class="dwe-body"><p class="dwe-error">That character is no longer in the library.</p></main>`;
     const staged = stagedOn(route, whole);
@@ -175,7 +159,7 @@ export function renderCharacterPage(library, route, ui, { crumbs, header, errorL
         ? `<span class="dwe-tab dwe-tab-here" aria-current="page">${label}</span>`
         : `<button type="button" class="dwe-tab" data-action="go" data-route="${routeAttr({ level: 'character', characterId: c.id, tab: id, ...(staged ? { version: staged } : {}) })}">${label}</button>`)).join('')}</nav>`;
     const strip = renderVersionStrip(whole, staged, versions, ui, { fileUrl, tab: tab === 'sheet' ? '' : tab });
-    const body = tab === 'expressions' ? expressionsTab(c, ui) : tab === 'voice' ? voiceTab(c, library, ui) : tab === 'stats' ? statsTab(c, library, ui)
+    const body = tab === 'expressions' ? expressionsTab(c, ui) : tab === 'voice' ? voiceTab(c, library, ui, voices) : tab === 'stats' ? statsTab(c, library, ui)
         : tab === 'lorebooks' ? renderCharacterBooks(c, lore, ui) : tab === 'personality' ? renderPersonality(c, ui, { sending })
             : tab === 'memory' ? renderCharacterMemory(c, library, memory, now) : sheetTab(c, ui);
     return `${header(c.name || 'Unnamed', staged ? `${KIND_LABEL[c.kind]} · ${versionName(staged, versions)} version` : KIND_LABEL[c.kind], crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: c.name || 'Unnamed' }]))}
