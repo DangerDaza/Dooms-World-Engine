@@ -154,8 +154,9 @@ function suggestStory(story, { worlds }) {
  * @param {object} [args.choices]  what the person chose: { campaigns: { DES campaign id: place }, stories: { story key: place }, settings: boolean }
  * @param {object} [args.settings] { values (settingsFromDes), copiedAt }
  * @param {number} [args.keptAt]   when what has no home here was last saved (0 for never)
+ * @param {object} [args.voices]   { made (madeInDes: the voices made with Google in DES), here (the ones listed here already) }
  */
-export function planCopy({ des, found = null, worlds = [], library = null, books = [], stBooks = null, choices = {}, settings = null, keptAt = 0 }) {
+export function planCopy({ des, found = null, worlds = [], library = null, books = [], stBooks = null, choices = {}, settings = null, keptAt = 0, voices = null }) {
     const lib = library || { characters: [], attributes: [] };
     const chosen = { campaigns: (choices && choices.campaigns) || {}, stories: (choices && choices.stories) || {} };
     const desWorlds = des.worlds;
@@ -289,6 +290,7 @@ export function planCopy({ des, found = null, worlds = [], library = null, books
     if (values.items) parts.push('Items');
     if (values.dice) parts.push('Dice');
     if (values.look) parts.push('how Cast Chat looks');
+    if (values.voice) parts.push('Reading aloud');
     const copiedAt = (settings && settings.copiedAt) || 0;
     const tick = choices && typeof choices.settings === 'boolean' ? choices.settings : !copiedAt;
     const prefs = { parts, values, copiedAt, on: parts.length > 0 && tick };
@@ -298,6 +300,11 @@ export function planCopy({ des, found = null, worlds = [], library = null, books
     const count = (o) => (o && typeof o === 'object' ? Object.keys(o).length : 0);
     const kept = { worlds: desWorlds.length, maps: count(hub.maps), news: count(hub.news), savedAt: keptAt };
     kept.due = !keptAt && (kept.worlds + kept.maps + kept.news) > 0;
+
+    // The voices made with Google in DES: known as already here by Google's id for each.
+    const listed = new Set(list(voices && voices.here).map(v => v.id));
+    const madeThere = list(voices && voices.made).filter(v => v && typeof v.id === 'string' && v.id);
+    const made = { fresh: madeThere.filter(v => !listed.has(v.id)), here: madeThere.filter(v => listed.has(v.id)).length };
 
     const fresh = stories.reduce((n, s) => n + s.chapters.filter(c => c.what === 'new').length, 0);
     const here = stories.reduce((n, s) => n + s.chapters.filter(c => c.what === 'here' || c.what === 'named').length, 0);
@@ -313,9 +320,10 @@ export function planCopy({ des, found = null, worlds = [], library = null, books
         characters: characters ? characters.fresh + characters.pending : 0,
         versions: characters ? characters.versions : 0,
         colours: characters ? characters.colours : 0,
+        voices: made.fresh.length,
     };
-    const anything = counts.campaigns + counts.chapters + counts.states + counts.books + counts.attach + counts.characters + counts.versions + counts.colours > 0 || prefs.on || kept.due;
-    return { campaigns, stories, characters, links, lore, settings: prefs, kept, counts, anything };
+    const anything = counts.campaigns + counts.chapters + counts.states + counts.books + counts.attach + counts.characters + counts.versions + counts.colours + counts.voices > 0 || prefs.on || kept.due;
+    return { campaigns, stories, characters, links, lore, settings: prefs, kept, voices: made, counts, anything };
 }
 
 /** The choices a plan was made with, as the form names them: { 'campaign:<id>': place, 'story:<key>': place }. */

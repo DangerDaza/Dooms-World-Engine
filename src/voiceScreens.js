@@ -8,9 +8,11 @@
  *   voiceFoot(state)           the speaker on one message
  *
  * `view` is what src/voicePlay.js `view()` answers: the choices kept in
- * the settings, which services SillyTavern holds a key for (`keys`) and
- * which can be asked now (`ready`), the ElevenLabs account's voices
- * (`eleven`), and what happened to a key just typed (`keyNote`). A key is
+ * the settings, which services SillyTavern holds a key for (`keys`),
+ * whether the server part is there with its voice route (`plugin`), which
+ * services can be asked now (`ready`), the ElevenLabs account's voices
+ * (`eleven`), whether DES kept a Google key of its own (`desKey`: only yes
+ * or no), and what happened to a key just typed (`keyNote`). A key is
  * never part of it: the box one is typed in is always drawn empty.
  *
  * The symbols are drawn for this project, on a 24 by 24 grid in
@@ -70,6 +72,13 @@ export function voiceOptions(current, kept, eleven, none) {
         <optgroup label="Google's standard voices">${STOCK_VOICES.map(v => option(`stock:${v.id}`, `${v.id} (${v.trait})`)).join('')}</optgroup>`;
 }
 
+/** What the server part's state means for a voice that needs it, as the end of a sentence. */
+const partNeeds = (plugin) => (plugin === 'old'
+    ? 'is asked through Dooms World Engine\'s server part, and the one on the SillyTavern computer is an older one. Run its setup file again and restart SillyTavern: Settings, under "Replies when the phone locks", says where the file is.'
+    : plugin === 'missing'
+        ? 'is asked through Dooms World Engine\'s server part, the same one that keeps replies going when the phone locks, and it is not set up yet. Settings, under "Replies when the phone locks", says how.'
+        : 'is asked through Dooms World Engine\'s server part, which didn\'t answer. Check again in Settings, under Reading aloud.');
+
 /** Why a chosen voice can't be heard here yet, or '' when it can. `narrator`: the voice is the Narrator's own, so nobody stands in for it. */
 export function whyNot(voice, view, { narrator = false } = {}) {
     if (!voice || !view || playable(voice, view.ready)) return '';
@@ -77,8 +86,14 @@ export function whyNot(voice, view, { narrator = false } = {}) {
     if (!view.on) return 'Reading aloud is switched off. Switch it on in Settings, under Reading aloud, to hear this voice.';
     if (!view.checked) return '';
     if (kind === 'elevenlabs') return 'ElevenLabs isn\'t connected, so this voice can\'t be played yet. Save your key in Settings, under Reading aloud.';
-    if (kind === 'gemini') return 'Google\'s voices need a Google AI Studio key in SillyTavern. Add one there under API Connections, then check again in Settings, under Reading aloud.';
-    return `This voice was made with Google through DES. Dooms World Engine can't play those yet, so ${narrator ? 'pick another for now' : 'the Narrator reads these lines for now'}.`;
+    if (kind === 'gemini') {
+        return view.keys.openrouter && view.plugin !== 'ok'
+            ? `This is one of Google's standard voices. SillyTavern has no Google key, and OpenRouter ${partNeeds(view.plugin)}`
+            : 'Google\'s standard voices need a Google AI Studio key in SillyTavern, or OpenRouter. Settings, under Reading aloud, connects either.';
+    }
+    const meanwhile = narrator ? 'Pick another for now.' : 'The Narrator reads these lines meanwhile.';
+    if (!view.keys.google) return `This voice was made with Google through DES, and it plays only with the Google key it was made with. Settings, under Reading aloud, can hand that key to SillyTavern. ${meanwhile}`;
+    return `This voice was made with Google through DES. It ${partNeeds(view.plugin)} ${meanwhile}`;
 }
 
 // ─── Settings ──────────────────────────────────────────────────────────────
@@ -89,6 +104,17 @@ const modelSelect = (service, chosen, list, label) => {
     return `<label class="dwe-field dwe-voice-field"><span>${label}</span><select class="dwe-input" data-action="voice-model" data-service="${service}">${options}</select></label>`;
 };
 
+/** What happened to the key just typed for this service. */
+const keyNoteOf = (v, service) => (v.keyNote && (v.keyNote.service || 'elevenlabs') === service
+    ? `<p class="dwe-voice-note${v.keyNote.good ? ' dwe-voice-note-good' : ' dwe-error'}" role="status">${esc(v.keyNote.text)}</p>`
+    : '');
+
+/** The box a service's key is typed in. Always drawn empty: a key is never read back. */
+const keyForm = (service, name, has) => `<form class="dwe-add-form dwe-voice-key" data-action="voice-key" data-service="${service}">
+            <input class="dwe-input" type="password" name="key" autocomplete="off" spellcheck="false" aria-label="${name} key" placeholder="${has ? 'Paste a new key to use in place of the one saved' : `Paste your ${name} key`}">
+            <button type="submit" class="dwe-btn${has ? '' : ' dwe-btn-main'}">Save key</button>
+        </form>`;
+
 function elevenBlock(v) {
     const has = !!v.keys.elevenlabs;
     const list = v.eleven.voices;
@@ -98,29 +124,60 @@ function elevenBlock(v) {
                 : list ? `Connected. Your account has ${plural(list.length, 'voice')}, and each can be picked on a character's Voice tab in the Workshop.`
                     : 'SillyTavern has a key for ElevenLabs.';
     const good = has && !v.eleven.problem && !!list;
-    const note = v.keyNote ? `<p class="dwe-voice-note${v.keyNote.good ? ' dwe-voice-note-good' : ' dwe-error'}" role="status">${esc(v.keyNote.text)}</p>` : '';
-    const form = `<form class="dwe-add-form dwe-voice-key" data-action="voice-key" data-service="elevenlabs">
-            <input class="dwe-input" type="password" name="key" autocomplete="off" spellcheck="false" aria-label="ElevenLabs API key" placeholder="${has ? 'Paste a new key to replace the one saved' : 'Paste your ElevenLabs API key'}">
-            <button type="submit" class="dwe-btn${has ? '' : ' dwe-btn-main'}">Save key</button>
-        </form>`;
     return `<div class="dwe-voice-part">
         <h3 class="dwe-voice-h3">ElevenLabs</h3>
         <p class="dwe-voice-status${good ? ' dwe-setting-good' : ''}" role="status">${esc(status)}</p>
-        ${form}${note}
+        ${keyForm('elevenlabs', 'ElevenLabs API', has)}${keyNoteOf(v, 'elevenlabs')}
         <p class="dwe-item-meta">The key is handed to SillyTavern, which keeps it with its other API keys on the computer SillyTavern runs on. It is never kept in Dooms World Engine's settings, in a world's file or in an export, and this page can't read it back. To take the key away, use SillyTavern's own key manager.</p>
         ${has ? modelSelect('elevenlabs', v.models.elevenlabs, ELEVEN_MODELS, 'ElevenLabs model') : ''}
     </div>`;
+}
+
+/** The voices designed or cloned with Google in DES: whether they can be played, and DES's own Google key. */
+function madeInDes(v) {
+    const has = !!v.keys.google;
+    const status = v.ready.custom
+        ? 'The voices you designed or cloned with Google in DES can be played. Each belongs to the Google project of the key it was made with, so it plays only while SillyTavern holds that key.'
+        : !has ? 'The voices you designed or cloned with Google in DES need the Google key they were made with.'
+            : `A voice you designed or cloned with Google in DES ${partNeeds(v.plugin)}`;
+    const hand = v.desKey
+        ? `<div class="dwe-actions"><button type="button" class="dwe-btn${v.desKeyGiven ? '' : ' dwe-btn-main'}" data-action="voice-des-key">${v.desKeyGiven ? 'Hand over DES\'s Google key again' : 'Use the Google key DES kept'}</button></div>
+        <p class="dwe-item-meta">${v.desKeyGiven ? 'SillyTavern was given the Google key DES kept. ' : 'DES kept a Google key of its own in its settings, and the voices you made there belong to it. '}This hands that key to SillyTavern, where it becomes the Google key in use, for Google's models in chat as well. Keys SillyTavern already had stay in its key manager, and DES is not changed.</p>`
+        : '';
+    return `<p class="dwe-voice-status${v.ready.custom ? ' dwe-setting-good' : ''}" role="status" data-voice-made>${esc(status)}</p>${hand}`;
 }
 
 function googleBlock(v) {
     const has = !!v.keys.google;
     const status = has
         ? 'Connected. SillyTavern has a Google AI Studio key, so Google\'s thirty standard voices can be used.'
-        : 'Not connected. Google\'s voices use the Google AI Studio key that SillyTavern keeps. Add one in SillyTavern, under API Connections, with Google AI Studio chosen, then check again.';
+        : 'Not connected. Paste a Google AI Studio key below. You get one at aistudio.google.com, under "Get API key".';
     return `<div class="dwe-voice-part">
         <h3 class="dwe-voice-h3">Google's voices</h3>
         <p class="dwe-voice-status${has ? ' dwe-setting-good' : ''}" role="status">${esc(status)}</p>
+        ${keyForm('google', 'Google AI Studio', has)}${keyNoteOf(v, 'google')}
+        <p class="dwe-item-meta">This is the Google key SillyTavern keeps under API Connections, so a key saved here is also the one SillyTavern uses when a Google model writes the story.</p>
         ${has ? modelSelect('google', v.models.google, GEMINI_MODELS, 'Google model') : ''}
+        ${madeInDes(v)}
+    </div>`;
+}
+
+function openRouterBlock(v) {
+    const has = !!v.keys.openrouter;
+    const first = v.via === 'openrouter';
+    const status = v.ready.openrouter ? 'Connected. OpenRouter can read Google\'s standard voices, paid for from your OpenRouter credit.'
+        : !has ? 'Not connected. OpenRouter can read Google\'s standard voices too, paid for from your OpenRouter credit, with no Google key. Paste an OpenRouter key below, or leave this be.'
+            : `SillyTavern has an OpenRouter key, but OpenRouter ${partNeeds(v.plugin)}`;
+    const order = has
+        ? `<p class="dwe-voice-status" role="status">${first ? 'Google\'s standard voices are read by OpenRouter first, and by Google when OpenRouter can\'t be asked.' : 'Google\'s standard voices are read by Google first, and by OpenRouter when SillyTavern has no Google key.'}</p>
+        <div class="dwe-actions"><button type="button" class="dwe-btn" data-action="voice-via-toggle">${first ? 'Ask Google first' : 'Ask OpenRouter first'}</button></div>`
+        : '';
+    return `<div class="dwe-voice-part">
+        <h3 class="dwe-voice-h3">OpenRouter</h3>
+        <p class="dwe-voice-status${v.ready.openrouter ? ' dwe-setting-good' : ''}" role="status">${esc(status)}</p>
+        ${keyForm('openrouter', 'OpenRouter', has)}${keyNoteOf(v, 'openrouter')}
+        <p class="dwe-item-meta">This is the OpenRouter key SillyTavern keeps under API Connections, so a key saved here is also the one SillyTavern uses when an OpenRouter model writes the story. A voice made in DES can't be read by OpenRouter: those are Google's alone.</p>
+        ${order}
     </div>`;
 }
 
@@ -133,7 +190,7 @@ function narratorBlock(v) {
     return `<div class="dwe-voice-part">
         <h3 class="dwe-voice-h3">The Narrator</h3>
         <p class="dwe-item-meta">The Narrator reads everything that isn't somebody's line, and the lines of anyone who has no voice of their own.</p>
-        <label class="dwe-field dwe-voice-field"><span>The Narrator's voice</span><select class="dwe-input" data-action="voice-narrator">${voiceOptions(n, [], v.eleven, 'No voice: narration is not read')}</select></label>
+        <label class="dwe-field dwe-voice-field"><span>The Narrator's voice</span><select class="dwe-input" data-action="voice-narrator">${voiceOptions(n, v.made || [], v.eleven, 'No voice: narration is not read')}</select></label>
         ${note}
         ${why ? `<p class="dwe-voice-note" role="status">${esc(why)}</p>` : ''}
         ${n ? '<div class="dwe-actions"><button type="button" class="dwe-btn" data-action="voice-hear-narrator" title="Press again to stop">Hear it</button></div>' : ''}
@@ -142,8 +199,11 @@ function narratorBlock(v) {
 
 function autoBlock(v) {
     const status = v.auto
-        ? 'On. Each new reply is read once it is finished. The speaker in a chapter\'s header switches this off and on, and stops a reading.'
+        ? 'On. Each new reply is read by itself. The speaker in a chapter\'s header switches this off and on, and stops a reading.'
         : 'Switched off. Nothing is read until you press the speaker on a message.';
+    const when = v.stream
+        ? 'A reply is read while it is still being written, each line as soon as the next one has begun.'
+        : 'A reply is read once it is finished.';
     const at = v.speeds.indexOf(v.speed);
     const cap = v.caps.map(n => `<option value="${n}"${n === v.cap ? ' selected' : ''}>${n ? `${n} lines` : 'No limit'}</option>`).join('');
     const spent = v.capped
@@ -153,6 +213,9 @@ function autoBlock(v) {
         <h3 class="dwe-voice-h3">Reading new replies by itself</h3>
         <p class="dwe-voice-status${v.auto ? ' dwe-setting-good' : ''}" role="status">${esc(status)}</p>
         <div class="dwe-actions">${toggle('voice-auto-toggle', v.auto)}</div>
+        ${v.auto ? `<p class="dwe-voice-status" role="status">${when}</p>
+        <div class="dwe-actions"><button type="button" class="dwe-btn" data-action="voice-stream-toggle">${v.stream ? 'Wait until a reply is finished' : 'Start while it is still being written'}</button></div>
+        <p class="dwe-item-meta">Started early, the reading begins sooner, and a reply you stop or swipe away partway may already have been read in part and paid for.</p>` : ''}
         <p class="dwe-voice-status" role="status">${v.own ? 'Your own messages are read too, in your character\'s voice.' : 'Your own messages are not read.'}</p>
         <div class="dwe-actions"><button type="button" class="dwe-btn" data-action="voice-own-toggle">${v.own ? 'Don\'t read my messages' : 'Read my messages too'}</button></div>
         <label class="dwe-field dwe-voice-field"><span>The most lines read by themselves before it stops and asks</span><select class="dwe-input" data-action="voice-cap">${cap}</select></label>
@@ -175,7 +238,7 @@ export function voicesSetting(v) {
     const status = !v.on ? 'Switched off. Nothing is read aloud, and Cast Chat shows no speaker buttons.'
         : !v.checked ? 'On. Asking SillyTavern which voice services it holds a key for…'
             : !v.reachable ? 'On, but SillyTavern could not be asked which voice services it holds a key for. Check the connection, then check again.'
-                : !any ? 'On, but no voice service is connected yet, so nothing can be read. Connect ElevenLabs or Google below.'
+                : !any ? 'On, but no voice service is connected yet, so nothing can be read. Connect ElevenLabs, Google or OpenRouter below.'
                     : !v.narrator ? 'On. A character with a voice is read in it. The Narrator has no voice yet, so narration and anyone without a voice are not read: pick one below.'
                         : !playable(v.narrator, v.ready) ? 'On. A character with a voice is read in it, but the Narrator\'s voice can\'t be played yet, so narration is not read. See below.'
                             : 'On. Cast Chat reads the story aloud: each character in their own voice whenever they speak, and the Narrator for everything else.';
@@ -184,10 +247,10 @@ export function voicesSetting(v) {
     const twice = v.on && v.auto && v.stReads
         ? '<p class="dwe-voice-note dwe-error" role="status">SillyTavern\'s own TTS is also set to read new messages by itself, so every reply would be read twice. Switch one of the two off: SillyTavern\'s is under Extensions, TTS, "Auto Generation".</p>'
         : '';
-    const rest = v.on ? `${twice}${elevenBlock(v)}${googleBlock(v)}${narratorBlock(v)}${autoBlock(v)}` : '';
+    const rest = v.on ? `${twice}${elevenBlock(v)}${googleBlock(v)}${openRouterBlock(v)}${narratorBlock(v)}${autoBlock(v)}` : '';
     return `<section class="dwe-setting dwe-voice-setting">
         <h2 class="dwe-h2">Reading aloud</h2>
-        <p class="dwe-setting-about">Cast Chat can read the story to you. Each character speaks in the voice picked on their Voice tab in the Workshop, and the Narrator reads the rest. The voices come from ElevenLabs or from Google, on your own account with them.</p>
+        <p class="dwe-setting-about">Cast Chat can read the story to you. Each character speaks in the voice picked on their Voice tab in the Workshop, and the Narrator reads the rest. The voices come from ElevenLabs, from Google or through OpenRouter, on your own account with them.</p>
         <p class="dwe-setting-status${good ? ' dwe-setting-good' : ''}" role="status">${esc(status)}</p>
         <div class="dwe-actions">${toggle('voice-toggle', v.on)}${again}</div>
         ${rest}
@@ -201,7 +264,8 @@ export function voicesSetting(v) {
  * screen has them, so the voice shown and saved is that version's.
  */
 export function voiceTab(c, library, ui, view = null) {
-    const kept = customVoicesOf(library);
+    // The voices made elsewhere: those any character already uses, and those Copy from DES listed.
+    const kept = [...new Map([...customVoicesOf(library), ...((view && view.made) || [])].map(v => [voiceKey(v), v])).values()];
     const eleven = view ? view.eleven : null;
     const why = view ? whyNot(c.voice, view) : '';
     const state = !view ? ''

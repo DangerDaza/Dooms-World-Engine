@@ -8,10 +8,10 @@ import assert from 'node:assert/strict';
 import * as V from '../src/voices.js';
 import { wavOf, silence, namesItself } from '../src/voiceWav.js';
 import { spoken, linesOf, routeOf, asked, voiceFor, segmentsOf, cutText, soundKey, MOST_AT_ONCE } from '../src/voiceLines.js';
-import { makeVoiceServices, elevenVoices, directed, problemText, VoiceProblem, SECRET_SLOTS, DEFAULT_MODELS, modelId } from '../src/voiceServices.js';
+import { makeVoiceServices, elevenVoices, directed, problemText, VoiceProblem, SECRET_SLOTS, DEFAULT_MODELS, CUSTOM_MODEL, SERVER_PART, modelId, modelFor } from '../src/voiceServices.js';
 import { makeVoicePlayer } from '../src/voicePlayer.js';
-import { makeVoices, normalizeVoicePrefs, unheard, messageKey, SETTLE_MS } from '../src/voicePlay.js';
-import { voicesSetting, voiceTab, voiceHead, voiceFoot, voiceOptions, playable } from '../src/voiceScreens.js';
+import { makeVoices, normalizeVoicePrefs, madeVoices, unheard, messageKey, SETTLE_MS, STREAM_EVERY, MOST_MADE } from '../src/voicePlay.js';
+import { voicesSetting, voiceTab, voiceHead, voiceFoot, voiceOptions, playable, whyNot } from '../src/voiceScreens.js';
 import { makeVoiceTool } from '../src/voiceTool.js';
 import { makeCast } from '../src/cast.js';
 import { normalizeLibrary, VERSIONED } from '../src/library.js';
@@ -165,7 +165,7 @@ test('neighbouring lines in one voice go out together, a long one is cut between
 function fakeServer(answers = {}) {
     const calls = [];
     const fetchFn = async (url, init) => {
-        const body = JSON.parse(init.body);
+        const body = init && init.body ? JSON.parse(init.body) : null;
         calls.push({ url, body, headers: init.headers });
         const a = answers[url];
         if (a instanceof Error) throw a;
@@ -365,10 +365,17 @@ test('only what is read by itself counts against the cap, and the cap stops it',
 // ─── Reading in play ───────────────────────────────────────────────────────
 
 test('the choices about reading aloud are kept whole, and start switched off', () => {
-    assert.deepEqual(normalizeVoicePrefs(undefined), { on: false, auto: true, own: false, speed: 1, cap: 300, narrator: null, via: 'google', models: { ...DEFAULT_MODELS } });
-    const p = normalizeVoicePrefs({ on: true, auto: false, own: true, speed: 1.25, cap: 0, narrator: { source: 'stock', id: 'puck', note: 'warm' }, via: 'openrouter', models: { elevenlabs: 'eleven_v4', google: '<bad>' }, key: 'sk_should_not_be_here' });
-    assert.deepEqual(p, { on: true, auto: false, own: true, speed: 1.25, cap: 0, narrator: { source: 'stock', id: 'Puck', label: '', provider: '', note: 'warm' }, via: 'openrouter', models: { elevenlabs: 'eleven_v4', google: DEFAULT_MODELS.google } });
-    assert.equal('key' in p, false, 'nothing but the choices is kept');
+    assert.deepEqual(normalizeVoicePrefs(undefined), { on: false, auto: true, stream: false, own: false, speed: 1, cap: 300, narrator: null, via: 'google', desKeyGiven: false, made: [], models: { ...DEFAULT_MODELS } });
+    const p = normalizeVoicePrefs({ on: true, auto: false, stream: true, own: true, speed: 1.25, cap: 0, narrator: { source: 'stock', id: 'puck', note: 'warm' }, via: 'openrouter', desKeyGiven: true, made: [DESIGNED, { ...DESIGNED, label: 'Again' }, KORE, ELEVEN, null, { source: 'cloned', id: 'voice_c1', label: 'My own', note: 'not kept here' }], models: { elevenlabs: 'eleven_v4', google: '<bad>' }, key: 'sk_should_not_be_here', googleApiKey: 'AIza_should_not_be_here' });
+    assert.deepEqual(p, {
+        on: true, auto: false, stream: true, own: true, speed: 1.25, cap: 0, narrator: { source: 'stock', id: 'Puck', label: '', provider: '', note: 'warm' }, via: 'openrouter', desKeyGiven: true,
+        made: [{ source: 'designed', id: 'voice_abc123', label: 'Smoky alto', provider: 'google' }, { source: 'cloned', id: 'voice_c1', label: 'My own', provider: '' }],
+        models: { elevenlabs: 'eleven_v4', google: DEFAULT_MODELS.google },
+    });
+    assert.equal('key' in p || 'googleApiKey' in p, false, 'nothing but the choices is kept');
+    assert.equal(JSON.stringify(p).includes('should_not_be_here'), false);
+    assert.equal(madeVoices(Array.from({ length: MOST_MADE + 20 }, (_, i) => ({ source: 'designed', id: `voice_${i}` }))).length, MOST_MADE);
+    assert.deepEqual(madeVoices('nope'), []);
     assert.equal(normalizeVoicePrefs({ speed: 7, cap: 12 }).speed, 1);
     assert.equal(normalizeVoicePrefs({ speed: 7, cap: 12 }).cap, 300);
 });
@@ -385,19 +392,21 @@ test('a reply that was carried on is read from where the reading had got to', ()
 });
 
 /** Everything `makeVoices` is handed, as stand-ins, and a chapter on the screen. */
-function world({ prefs = {}, keys = { elevenlabs: true, google: true, openrouter: false }, list = [{ id: ELEVEN.id, name: 'Sarah', about: 'female', sample: 'https://storage.example/sarah.mp3' }], messages = [], stopped = false } = {}) {
+function world({ prefs = {}, keys = { elevenlabs: true, google: true, openrouter: false }, list = [{ id: ELEVEN.id, name: 'Sarah', about: 'female', sample: 'https://storage.example/sarah.mp3' }], messages = [], stopped = false, plugin = 'missing', desKey = '' } = {}) {
     let kept = { on: true, narrator: { ...KORE, note: 'calm' }, ...prefs };
     const sound = fakeSound();
     const spokenLines = [];
+    const asks = [];    // every voice a line was asked in, as the service was handed it
     const said = [];
     const waits = [];
     const saved = [];
-    const flags = { stopped, keys, list, voicesFail: null, saveFail: null, stReads: false };
+    const flags = { stopped, keys, list, voicesFail: null, saveFail: null, stReads: false, plugin, desKey };
     const services = {
         keys: async () => ({ ...flags.keys }),
+        serverPart: async () => flags.plugin,
         voices: async () => { if (flags.voicesFail) throw flags.voicesFail; return flags.list; },
-        saveKey: async (service, key) => { if (flags.saveFail) throw flags.saveFail; saved.push([service, key]); flags.keys = { ...flags.keys, [service]: true }; return true; },
-        speak: async (v, text) => { spokenLines.push(`${v.service}/${v.id}: ${text}`); return { text }; },
+        saveKey: async (service, key, label) => { if (flags.saveFail) throw flags.saveFail; saved.push(label ? [service, key, label] : [service, key]); flags.keys = { ...flags.keys, [service]: true }; return true; },
+        speak: async (v, text) => { spokenLines.push(`${v.service}/${v.id}: ${text}`); asks.push(v); return { text }; },
     };
     const voices = makeVoices({
         prefs: { get: () => kept, set: (v) => { kept = v; } },
@@ -406,6 +415,7 @@ function world({ prefs = {}, keys = { elevenlabs: true, google: true, openrouter
         stoppedByPlayer: () => flags.stopped,
         say: (text) => said.push(text),
         stReads: () => flags.stReads,
+        desKey: () => flags.desKey,
         wait: (fn, ms) => { waits.push({ fn, ms }); return waits.length; },
         unwait: (t) => { waits[t - 1] = null; },
         log: quiet,
@@ -414,7 +424,9 @@ function world({ prefs = {}, keys = { elevenlabs: true, google: true, openrouter
     const record = { chapter: { id: 'ch_1', title: 'Rain' }, library, players: [jack], present: [mara, eli, nyx] };
     /** The wait before a finished reply is read has passed. */
     const due = async () => { const w = waits.find(Boolean); if (w) { waits[waits.indexOf(w)] = null; w.fn(); } await settle(8); };
-    return { voices, sound, spokenLines, said, waits, saved, flags, chat, record, messages, due, prefs: () => kept };
+    /** The next look at a reply that is being written is due. */
+    const look = async () => { const t = waits.find(x => x && x.ms === STREAM_EVERY); if (t) { waits[waits.indexOf(t)] = null; t.fn(); } await settle(8); };
+    return { voices, sound, spokenLines, asks, said, waits, saved, flags, chat, record, messages, due, look, prefs: () => kept };
 }
 
 test('a new reply is read once it is finished: each character in their voice, the Narrator for the rest', async () => {
@@ -598,7 +610,7 @@ test('Settings: a key goes to SillyTavern and is never kept in the settings; cho
     assert.deepEqual(w.saved, [['elevenlabs', 'sk_live_secret_1234']]);
     assert.equal(JSON.stringify(w.prefs()).includes('sk_live'), false, 'the settings never hold the key');
     assert.equal(JSON.stringify(w.voices.view()).includes('sk_live'), false, 'and nothing drawn does');
-    assert.deepEqual(w.voices.view().keyNote, { good: true, text: 'Saved. SillyTavern keeps the key from here on.' });
+    assert.deepEqual(w.voices.view().keyNote, { service: 'elevenlabs', good: true, text: 'Saved. SillyTavern keeps the key from here on.' });
     assert.deepEqual(w.voices.refs(), [{ source: 'elevenlabs', id: ELEVEN.id, label: 'Sarah', provider: 'elevenlabs' }], 'the account\'s voices can now be picked');
 
     assert.equal(w.voices.submit('voice-key', fakeForm({ key: '   ' }, { service: 'elevenlabs' }), draw), true);
@@ -658,7 +670,7 @@ test('the screens only draw again when there is something new to see', async () 
 
 const VIEW = (over = {}) => ({
     ...normalizeVoicePrefs({ on: true, narrator: KORE }), speeds: [0.75, 0.9, 1, 1.1, 1.25, 1.5], caps: [100, 300, 600, 1000, 0],
-    checked: true, checking: false, reachable: true, keys: { elevenlabs: true, google: true, openrouter: false }, ready: { elevenlabs: true, google: true, openrouter: false, custom: false },
+    checked: true, checking: false, reachable: true, keys: { elevenlabs: true, google: true, openrouter: false }, ready: { elevenlabs: true, google: true, openrouter: false, custom: false }, plugin: 'missing', desKey: false,
     eleven: { voices: [{ id: ELEVEN.id, name: 'Sarah', about: 'female, young', sample: '' }], listing: false, problem: '' }, keyNote: null, asked: 0, capped: false, playing: '', stReads: false, ...over,
 });
 
@@ -681,10 +693,11 @@ test('the Settings section says how things stand, and the box a key is typed in 
 
     assert.match(voicesSetting(VIEW({ keys: { elevenlabs: false, google: false }, ready: {}, eleven: { voices: null, listing: false, problem: '' } })), /On, but no voice service is connected yet/);
     assert.match(voicesSetting(VIEW({ narrator: null })), /The Narrator has no voice yet/);
-    assert.match(voicesSetting(VIEW({ narrator: DESIGNED })), /the Narrator&#39;s voice can&#39;t be played yet[\s\S]*made with Google through DES\. Dooms World Engine can&#39;t play those yet, so pick another for now/);
+    assert.match(voicesSetting(VIEW({ narrator: DESIGNED })), /the Narrator&#39;s voice can&#39;t be played yet[\s\S]*made with Google through DES\. It is asked through Dooms World Engine&#39;s server part, the same one that keeps replies going when the phone locks, and it is not set up yet\.[\s\S]*Pick another for now\./);
     assert.match(voicesSetting(VIEW({ checked: false })), /Asking SillyTavern which voice services/);
     assert.match(voicesSetting(VIEW({ reachable: false })), /SillyTavern could not be asked/);
-    assert.match(voicesSetting(VIEW({ keyNote: { good: false, text: 'It <failed>.' } })), /dwe-error" role="status">It &lt;failed&gt;\./);
+    assert.match(voicesSetting(VIEW({ keyNote: { service: 'elevenlabs', good: false, text: 'It <failed>.' } })), /dwe-error" role="status">It &lt;failed&gt;\./);
+    assert.equal((voicesSetting(VIEW({ keyNote: { service: 'google', good: true, text: 'Saved here.' } })).match(/Saved here\./g) || []).length, 1, 'a note is shown once, with the service it is about');
     assert.match(voicesSetting(VIEW({ capped: true, asked: 300 })), /data-action="voice-carry-on">Carry on reading/);
     assert.match(voicesSetting(VIEW({ stReads: true })), /every reply would be read twice/);
     assert.equal(voicesSetting(VIEW({ stReads: true, auto: false })).includes('read twice'), false);
@@ -727,7 +740,8 @@ test('a character\'s Voice tab offers the account\'s voices, the ones made in DE
     assert.match(noList, /<option value="elevenlabs:EXAVITQu4vr4xnSDxMaL" selected>Sarah<\/option>/, 'kept by its name while the account can\'t be asked');
     assert.match(noList, /ElevenLabs isn&#39;t connected, so this voice can&#39;t be played yet/);
     assert.match(voiceTab(eli, library, {}, VIEW({ keys: { elevenlabs: false, google: true }, ready: { google: true }, eleven: { voices: null, listing: false, problem: '' } })), /To pick an ElevenLabs voice, save your ElevenLabs key in Settings/);
-    assert.match(voiceTab(nyx, library, {}, VIEW()), /made with Google through DES\. Dooms World Engine can&#39;t play those yet, so the Narrator reads these lines for now/);
+    assert.match(voiceTab(nyx, library, {}, VIEW()), /made with Google through DES\. It is asked through Dooms World Engine&#39;s server part[\s\S]*The Narrator reads these lines meanwhile\./);
+    assert.equal(/dwe-voice-note/.test(voiceTab(nyx, library, {}, VIEW({ plugin: 'ok', ready: { elevenlabs: true, google: true, openrouter: false, custom: true } }))), false, 'with the server part in place a voice made in DES can be played, and nothing is said');
     assert.match(voiceTab(eli, library, { saved: true }, VIEW()), /<option value="" selected>No voice: the Narrator reads their lines<\/option>[\s\S]*class="dwe-saved"/);
     assert.match(voiceTab(jack, library, {}, VIEW({ on: false })), /Reading aloud is switched off\. The voice chosen here is kept/);
     assert.match(voiceTab(jack, library, {}, null), /<option value="stock:Kore" selected>/, 'drawn without the services too');
@@ -808,3 +822,322 @@ function fakeFrame() {
         querySelector: (sel) => (sel === '.dwe-voice-slot' ? slot : null),
     };
 }
+
+// ─── The server part: OpenRouter, and the voices made with Google ──────────
+
+/** An answer of the server part's: marked as its own unless told otherwise. */
+const PART = (body, { status = 200, type = 'application/json', mark = true } = {}) => new Response(body instanceof Uint8Array ? body : JSON.stringify(body), { status, headers: { 'Content-Type': type, ...(mark ? { 'X-Dwe': '1' } : {}) } });
+const SPEAK = `${SERVER_PART}/voice/speak`;
+
+test('the model a service is asked for: a voice made with Google only ever a Gemini 3.8', () => {
+    assert.equal(modelFor('elevenlabs', { elevenlabs: 'eleven_v3', google: 'g' }), 'eleven_v3');
+    assert.equal(modelFor('google', { google: 'gemini-3.1-flash-tts-preview' }), 'gemini-3.1-flash-tts-preview');
+    assert.equal(modelFor('openrouter', { google: 'gemini-3.8-flash-tts' }), 'gemini-3.8-flash-tts', 'OpenRouter reads the same voices with the same model');
+    assert.equal(modelFor('custom', { google: 'gemini-3.8-flash-tts' }), 'gemini-3.8-flash-tts');
+    assert.equal(modelFor('custom', { google: 'gemini-3.1-flash-tts-preview' }), CUSTOM_MODEL, 'an older model can\'t take a made voice');
+    assert.equal(modelFor('custom', {}), CUSTOM_MODEL);
+    assert.equal(modelFor('google'), DEFAULT_MODELS.google);
+    assert.deepEqual(asked(DESIGNED, { ready: { custom: true }, models: { google: 'gemini-3.1-flash-tts-preview' } }), { service: 'custom', id: 'voice_abc123', model: CUSTOM_MODEL, note: '', label: 'Smoky alto' });
+    assert.equal(asked(KORE, { ready: { openrouter: true }, models: { google: 'gemini-3.8-flash-lite-tts' } }).model, 'gemini-3.8-flash-lite-tts');
+});
+
+test('a voice made with Google, and OpenRouter, are asked of the server part, with no key in the request', async () => {
+    const s = fakeServer({ [SPEAK]: () => PART(new Uint8Array([1, 2, 3, 4]), { type: 'audio/wav' }) });
+    const a = await s.services.speak({ service: 'custom', id: 'voice_abc123', model: 'gemini-3.8-flash-tts', note: 'low' }, 'Stay close.');
+    assert.equal(a.size, 4);
+    assert.deepEqual(s.calls[0], { url: SPEAK, body: { service: 'custom', voice: 'voice_abc123', model: 'gemini-3.8-flash-tts', text: 'Stay close.', note: 'low' }, headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': 't' } });
+    await s.services.speak({ service: 'openrouter', id: 'Kore', model: '', note: '' }, 'Hi.');
+    assert.deepEqual(s.calls[1].body, { service: 'openrouter', voice: 'Kore', model: DEFAULT_MODELS.google, text: 'Hi.', note: '' });
+    assert.equal(SERVER_PART, '/api/plugins/dooms-world-engine');
+});
+
+test('only the server part\'s own answers are believed, and each refusal is told apart', async () => {
+    const why = async (answer, service = 'custom') => { try { await fakeServer({ [SPEAK]: answer }).services.speak({ service, id: 'voice_x', model: CUSTOM_MODEL }, 'Hi'); return 'fine'; } catch (e) { return `${e.why}|${e.said}`; } };
+    assert.equal(await why(() => new Response('<html>Bad gateway</html>', { status: 502 })), 'network|answered 502', 'a tunnel\'s error page is nobody\'s word');
+    assert.equal(await why(() => new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { 'Content-Type': 'audio/wav' } })), 'network|answered 200', 'nor is an answer that looks fine but is not marked');
+    assert.equal(await why(() => new Response('Not found', { status: 404 })), 'no-plugin|answered 404', 'the server part is not there');
+    assert.equal(await why(() => PART({ error: 'unknown-service' }, { status: 400 })), 'no-plugin|');
+    assert.equal(await why(() => PART({ error: 'no-key' }, { status: 400 })), 'no-key|');
+    assert.equal(await why(() => PART({ error: 'bad-key', status: 400, said: 'API key not valid.' }, { status: 424 })), 'bad-key|API key not valid.');
+    assert.equal(await why(() => PART({ error: 'no-voice', status: 404, said: 'Voice not found.' }, { status: 424 })), 'no-voice|Voice not found.');
+    assert.equal(await why(() => PART({ error: 'spent', status: 429, said: 'Quota.' }, { status: 424 })), 'spent|Quota.');
+    assert.equal(await why(() => PART({ error: 'unreached', status: 0, said: '' }, { status: 424 })), 'refused|Google could not be reached from the SillyTavern computer');
+    assert.equal(await why(() => PART({ error: 'timeout', status: 0, said: '' }, { status: 424 }), 'openrouter'), 'refused|OpenRouter could not be reached from the SillyTavern computer');
+    assert.equal(await why(() => PART({ error: 'refused', status: 400, said: 'Something else.' }, { status: 424 })), 'refused|Something else.');
+    assert.equal(await why(() => PART({ error: 'busy' }, { status: 429 })), 'refused|busy');
+    assert.equal(await why(() => PART(new Uint8Array(0), { type: 'audio/wav' })), 'empty|');
+    assert.equal(await why(new TypeError('Failed to fetch')), 'network|Failed to fetch');
+    for (const p of [{ why: 'no-key', service: 'openrouter' }, { why: 'no-key', service: 'custom' }, { why: 'bad-key', service: 'custom', said: 'API key not valid.' }, { why: 'no-voice', service: 'custom', said: 'Voice not found.' }, { why: 'no-plugin', service: 'custom' }, { why: 'no-plugin', service: 'openrouter' }, { why: 'spent', service: 'openrouter' }, { why: 'refused', service: 'openrouter', said: 'No.' }]) {
+        const text = problemText(p);
+        assert.ok(text.length > 40 && /[.]$/.test(text), `says what to do: ${p.why} ${p.service}`);
+    }
+    assert.match(problemText({ why: 'no-voice', service: 'custom' }), /belongs to the Google project of the key DES used/);
+});
+
+test('whether the server part is there with its voice route', async () => {
+    const part = (answer) => fakeServer(answer === undefined ? {} : { [`${SERVER_PART}/status`]: answer }).services.serverPart();
+    assert.equal(await part(() => PART({ ok: true, protocol: 1, voices: 1, inside: true })), 'ok');
+    assert.equal(await part(() => PART({ ok: true, protocol: 1, inside: true })), 'old', 'from before it could ask for voices');
+    assert.equal(await part(undefined), 'missing');
+    assert.equal(await part(() => new Response('<html>', { status: 502 })), 'unknown');
+    assert.equal(await part(() => new Response(JSON.stringify({ voices: 1 }), { status: 200 })), 'unknown', 'not marked as the server part\'s: not believed');
+    assert.equal(await part(new TypeError('Failed to fetch')), 'unknown');
+    assert.equal(await part(() => new Response('not json', { status: 200, headers: { 'X-Dwe': '1' } })), 'unknown');
+});
+
+test('a key can be labelled as SillyTavern\'s key manager will show it', async () => {
+    const s = fakeServer({ '/api/secrets/write': { id: 'new' } });
+    await s.services.saveKey('google', 'AIza-1', 'From DES, by Dooms World Engine');
+    await s.services.saveKey('openrouter', 'sk-or-1');
+    assert.deepEqual(s.calls.map(c => c.body), [{ key: 'api_key_makersuite', value: 'AIza-1', label: 'From DES, by Dooms World Engine' }, { key: 'api_key_openrouter', value: 'sk-or-1', label: 'Dooms World Engine' }]);
+});
+
+test('while the last piece of one reading plays, the first piece of the next is fetched, and only once', async () => {
+    const sound = fakeSound();
+    const askedFor = [];
+    const player = makeVoicePlayer({ speak: async (v, text) => { askedFor.push(text); if (text === 'bad') throw new VoiceProblem('refused', 'elevenlabs'); return { text }; }, sound, log: quiet });
+    player.later({ key: 'msg:1', auto: true, segments: [seg('one'), seg('two')] });
+    await settle();
+    player.later({ key: 'msg:1', auto: true, segments: [seg('three'), seg('four')] });
+    await settle();
+    assert.deepEqual(askedFor, ['one', 'two'], 'not yet: "one" is not the last piece');
+    sound.end(); await settle();
+    assert.deepEqual(askedFor, ['one', 'two', 'three'], 'while "two", the last piece, plays');
+    sound.end(); await settle();
+    assert.deepEqual(askedFor, ['one', 'two', 'three', 'four'], '"three" plays from what was fetched, and "four" is fetched behind it');
+    sound.end(); await settle();    // "four" plays: the last piece, with nothing waiting
+    player.later({ key: 'msg:1', auto: true, segments: [seg('five')] });    // lines that arrive while it plays
+    await settle();
+    assert.deepEqual(askedFor.slice(4), ['five'], 'fetched at once, so there is no gap');
+    sound.end(); await settle();
+    assert.deepEqual(sound.log.filter(l => l.startsWith('play')), ['play one@1', 'play two@1', 'play three@1', 'play four@1', 'play five@1']);
+    assert.equal(askedFor.filter(t => t === 'five').length, 1);
+
+    // one that fails while fetched ahead is left out when its turn comes, and not asked for again
+    player.later({ key: 'msg:2', auto: true, segments: [seg('bad'), seg('six')] });
+    await settle();
+    sound.end(); await settle();
+    assert.equal(askedFor.filter(t => t === 'bad').length, 1);
+    assert.equal(sound.log.filter(l => l.startsWith('play')).pop(), 'play six@1');
+    assert.equal(player.state().problem.why, 'refused');
+
+    // stopping forgets what was fetched ahead
+    player.later({ key: 'msg:3', auto: true, segments: [seg('seven')] });
+    await settle();
+    player.stop();
+    sound.end(); await settle();
+    assert.equal(sound.log.some(l => l === 'play seven@1'), false);
+});
+
+test('with the server part in place a voice made in DES is read in itself, and OpenRouter can read the standard voices', async () => {
+    const reply = { ...REPLY, mes: '<say name="Nyx">"Hush."</say>\n\nShe waits.' };
+    const w = world({ plugin: 'ok', keys: { elevenlabs: false, google: true, openrouter: true }, messages: [OWN, reply] });
+    w.voices.enter({ chat: w.chat, record: w.record });
+    await w.voices.toggle(1);
+    await settle();
+    assert.deepEqual(w.voices.view().ready, { elevenlabs: false, google: true, openrouter: true, custom: true });
+    assert.equal(w.voices.view().plugin, 'ok');
+    assert.deepEqual(w.spokenLines, ['custom/voice_abc123: "Hush."', 'google/Kore: She waits.']);
+    assert.deepEqual(w.asks[0], { service: 'custom', id: 'voice_abc123', model: CUSTOM_MODEL, note: '', of: 'self', label: 'Smoky alto' });
+    w.voices.stop();
+
+    // OpenRouter first, when that is chosen
+    assert.equal(w.voices.click('voice-via-toggle'), true);
+    assert.equal(w.prefs().via, 'openrouter');
+    await w.voices.toggle(0);
+    await settle();
+    assert.equal(w.asks[w.asks.length - 1].service, 'openrouter', 'the player\'s own stock voice goes by OpenRouter now');
+    assert.equal(w.asks[w.asks.length - 1].model, DEFAULT_MODELS.google);
+    assert.equal(w.asks[w.asks.length - 1].note, 'dry and tired', 'with the note on how they speak');
+    w.voices.click('voice-via-toggle');
+    assert.equal(w.prefs().via, 'google');
+    w.voices.stop();
+
+    // without the server part, the Narrator stands in for a made voice, and OpenRouter can't be asked
+    const bare = world({ plugin: 'missing', keys: { elevenlabs: false, google: true, openrouter: true }, messages: [OWN, reply] });
+    bare.voices.enter({ chat: bare.chat, record: bare.record });
+    await bare.voices.toggle(1);
+    await settle();
+    assert.deepEqual(bare.voices.view().ready, { elevenlabs: false, google: true, openrouter: false, custom: false });
+    assert.deepEqual(bare.spokenLines, ['google/Kore: "Hush." She waits.']);
+    const old = world({ plugin: 'old', keys: { elevenlabs: false, google: true, openrouter: true } });
+    await old.voices.check();
+    assert.equal(old.voices.view().ready.custom, false, 'an older server part has no voice route');
+    await old.voices.hear(DESIGNED);
+    assert.match(old.said[0], /server part, which is not set up here yet, or is an older one/);
+});
+
+test('the Google key DES kept is handed to SillyTavern when asked, and is never kept here', async (t) => {
+    formsAreFields(t);
+    const w = world({ keys: { elevenlabs: false, google: false, openrouter: false }, plugin: 'ok', desKey: '  AIza-des-key-0001  ' });
+    await w.voices.check();
+    assert.equal(w.voices.view().desKey, true, 'only that there is one');
+    assert.equal(w.voices.view().ready.custom, false, 'no Google key yet');
+    let draws = 0;
+    assert.equal(w.voices.click('voice-des-key', null, () => { draws++; }), true);
+    await settle(10);
+    assert.deepEqual(w.saved, [['google', 'AIza-des-key-0001', 'From DES, by Dooms World Engine']]);
+    assert.equal(w.prefs().desKeyGiven, true);
+    assert.equal(JSON.stringify(w.prefs()).includes('AIza'), false, 'the settings never hold the key');
+    assert.equal(JSON.stringify(w.voices.view()).includes('AIza'), false, 'and nothing drawn does');
+    assert.deepEqual([w.voices.view().keyNote.service, w.voices.view().keyNote.good], ['google', true]);
+    assert.equal(w.voices.view().ready.custom, true);
+    assert.ok(draws >= 1);
+
+    const none = world({ desKey: '' });
+    none.voices.click('voice-des-key');
+    await settle();
+    assert.deepEqual(none.saved, []);
+    assert.equal(none.voices.view().keyNote.good, false);
+    assert.equal(none.voices.view().desKey, false);
+
+    const failing = world({ desKey: 'AIza-2' });
+    failing.flags.saveFail = new VoiceProblem('refused', 'google');
+    failing.voices.click('voice-des-key');
+    await settle(10);
+    assert.equal(failing.prefs().desKeyGiven, undefined, 'nothing is noted when SillyTavern didn\'t take it');
+    assert.match(failing.voices.view().keyNote.text, /nothing changed/);
+
+    // a Google or an OpenRouter key typed in Settings goes to that service's slot
+    w.voices.submit('voice-key', fakeForm({ key: 'sk-or-123' }, { service: 'openrouter' }));
+    await settle(10);
+    assert.deepEqual(w.saved[1], ['openrouter', 'sk-or-123']);
+    assert.deepEqual(w.voices.view().keyNote, { service: 'openrouter', good: true, text: 'Saved. SillyTavern keeps the key from here on.' });
+    w.voices.submit('voice-key', fakeForm({ key: 'AIza-typed' }, { service: 'google' }));
+    w.voices.submit('voice-key', fakeForm({ key: 'x' }, { service: 'somewhere-else' }));
+    await settle(10);
+    assert.deepEqual(w.saved.slice(2), [['google', 'AIza-typed'], ['elevenlabs', 'x']], 'an unknown service is never a slot');
+});
+
+test('read as it is written: each line once the next has begun, and the rest when the reply ends', async () => {
+    const m = { name: 'Narrator', is_user: false, is_system: false, mes: '', extra: {} };
+    const w = world({ prefs: { stream: true }, messages: [OWN] });
+    w.voices.enter({ chat: w.chat, record: w.record });
+    await w.voices.check();
+    const looks = () => w.waits.filter(x => x && x.ms === STREAM_EVERY).length;
+    w.voices.heard('GENERATION_STARTED', 'normal', {}, false);
+    assert.equal(looks(), 1, 'looked at by the clock, never on a token');
+    await w.look();
+    assert.deepEqual(w.spokenLines, [], 'nothing is written yet');
+    w.messages.push(m);
+    m.mes = 'The rain has not';
+    await w.look();
+    assert.deepEqual(w.spokenLines, [], 'one line, and it may still grow');
+    m.mes = 'The rain has not stopped.\n\n<say name="Mara Voss">"One number in it."</say>\n\nShe wai';
+    await w.look();
+    assert.deepEqual(w.spokenLines, ['google/Kore: The rain has not stopped.', `elevenlabs/${ELEVEN.id}: "One number in it."`], 'the two finished lines; the third is still being written');
+    assert.equal(w.voices.state().auto, true);
+    await w.look();
+    assert.equal(w.spokenLines.length, 2, 'nothing new: nothing asked');
+    m.mes = 'The rain has not stopped.\n\n<say name="Mara Voss">"One number in it."</say>\n\nShe waits.\n\nThen the lights go';
+    await w.look();
+    w.sound.end(); await settle();
+    w.sound.end(); await settle();
+    assert.equal(w.spokenLines[2], 'google/Kore: She waits.');
+    m.mes = 'The rain has not stopped.\n\n<say name="Mara Voss">"One number in it."</say>\n\nShe waits.\n\nThen the lights go out.';
+    w.voices.heard('GENERATION_ENDED');
+    assert.equal(looks(), 0, 'the looking ends with the reply');
+    await w.due();
+    w.sound.end(); await settle();
+    assert.deepEqual(w.spokenLines.slice(2), ['google/Kore: She waits.', 'google/Kore: Then the lights go out.'], 'the rest, and nothing twice');
+
+    // a reply asked for again: what the old one said is not read while the new one has not begun
+    w.voices.stop();
+    const before = w.spokenLines.length;
+    w.voices.heard('GENERATION_STARTED', 'swipe', {}, false);
+    await w.look();
+    assert.equal(w.spokenLines.length, before, 'the old words are still there, and are left alone');
+    m.swipe_id = 1;
+    m.mes = 'Somewhere a door closes.\n\nNobody mov';
+    await w.look();
+    assert.deepEqual(w.spokenLines.slice(before), ['google/Kore: Somewhere a door closes.']);
+    w.flags.stopped = true;
+    w.voices.heard('GENERATION_ENDED');
+    assert.equal(w.waits.filter(Boolean).length, 0, 'stopped by hand: the rest is not read');
+
+    // switched off, a reply is not looked at while it is written
+    const off = world({ messages: [OWN] });
+    off.voices.enter({ chat: off.chat, record: off.record });
+    off.voices.heard('GENERATION_STARTED', 'normal', {}, false);
+    assert.equal(off.waits.filter(Boolean).length, 0);
+    assert.equal(off.voices.click('voice-stream-toggle'), true);
+    assert.equal(off.prefs().stream, true);
+    off.voices.click('voice-stream-toggle');
+    assert.equal(off.prefs().stream, false);
+});
+
+test('read as it is written, a reply that is carried on is read from what is new', async () => {
+    const m = { name: 'Narrator', is_user: false, is_system: false, mes: 'The lock resists.\n\nThen it gives.', extra: {} };
+    const w = world({ prefs: { stream: true }, messages: [OWN, m] });
+    w.voices.enter({ chat: w.chat, record: w.record });
+    await w.voices.check();
+    w.voices.heard('GENERATION_STARTED', 'continue', {}, false);
+    await w.look();
+    assert.deepEqual(w.spokenLines, []);
+    m.mes = 'The lock resists.\n\nThen it gives. Slowly.\n\nBeyond it, a st';
+    await w.look();
+    assert.deepEqual(w.spokenLines, ['google/Kore: Slowly.'], 'only the rest of the line that grew');
+    m.mes = 'The lock resists.\n\nThen it gives. Slowly.\n\nBeyond it, a stair.';
+    w.voices.heard('GENERATION_ENDED');
+    await w.due();
+    w.sound.end(); await settle();
+    assert.deepEqual(w.spokenLines, ['google/Kore: Slowly.', 'google/Kore: Beyond it, a stair.']);
+    // leaving ends the looking
+    w.voices.heard('GENERATION_STARTED', 'normal', {}, false);
+    w.voices.leave();
+    assert.equal(w.waits.filter(Boolean).length, 0);
+});
+
+test('Settings: Google, OpenRouter and the voices made in DES each say how they stand', () => {
+    const none = voicesSetting(VIEW({ keys: { elevenlabs: true, google: false, openrouter: false }, ready: { elevenlabs: true, google: false, openrouter: false, custom: false } }));
+    assert.match(none, /<h3 class="dwe-voice-h3">Google's voices<\/h3>\s*<p class="dwe-voice-status" role="status">Not connected\. Paste a Google AI Studio key below\./);
+    assert.match(none, /<form class="dwe-add-form dwe-voice-key" data-action="voice-key" data-service="google">\s*<input class="dwe-input" type="password" name="key" autocomplete="off"[^>]*placeholder="Paste your Google AI Studio key">/);
+    assert.match(none, /data-voice-made>The voices you designed or cloned with Google in DES need the Google key they were made with\./);
+    assert.match(none, /<h3 class="dwe-voice-h3">OpenRouter<\/h3>\s*<p class="dwe-voice-status" role="status">Not connected\. OpenRouter can read Google&#39;s standard voices too/);
+    assert.match(none, /data-service="openrouter">/);
+    assert.equal(none.includes('voice-des-key'), false, 'DES kept no key: nothing to hand over');
+    assert.equal(none.includes('voice-via-toggle'), false);
+    assert.equal(/name="key"[^>]*value=/.test(none), false, 'no key box ever has a value');
+
+    const des = voicesSetting(VIEW({ keys: { elevenlabs: true, google: false, openrouter: false }, ready: { elevenlabs: true }, desKey: true }));
+    assert.match(des, /<button type="button" class="dwe-btn dwe-btn-main" data-action="voice-des-key">Use the Google key DES kept<\/button>/);
+    assert.match(des, /it becomes the Google key in use, for Google's models in chat as well\. Keys SillyTavern already had stay in its key manager, and DES is not changed\./);
+    assert.match(voicesSetting(VIEW({ desKey: true, desKeyGiven: true })), /data-action="voice-des-key">Hand over DES's Google key again<\/button>[\s\S]*SillyTavern was given the Google key DES kept\./);
+
+    const missing = voicesSetting(VIEW({ keys: { elevenlabs: true, google: true, openrouter: true } }));
+    assert.match(missing, /data-voice-made>A voice you designed or cloned with Google in DES is asked through Dooms World Engine&#39;s server part, the same one that keeps replies going when the phone locks, and it is not set up yet\./);
+    assert.match(missing, /SillyTavern has an OpenRouter key, but OpenRouter is asked through Dooms World Engine&#39;s server part/);
+    assert.match(voicesSetting(VIEW({ plugin: 'old' })), /the one on the SillyTavern computer is an older one\. Run its setup file again and restart SillyTavern/);
+    assert.match(voicesSetting(VIEW({ plugin: 'unknown' })), /server part, which didn&#39;t answer/);
+
+    const all = voicesSetting(VIEW({ plugin: 'ok', keys: { elevenlabs: true, google: true, openrouter: true }, ready: { elevenlabs: true, google: true, openrouter: true, custom: true }, made: [DESIGNED] }));
+    assert.match(all, /dwe-setting-good" role="status" data-voice-made>The voices you designed or cloned with Google in DES can be played\./);
+    assert.match(all, /dwe-setting-good" role="status">Connected\. OpenRouter can read Google&#39;s standard voices/);
+    assert.match(all, /read by Google first, and by OpenRouter when SillyTavern has no Google key\.<\/p>\s*<div class="dwe-actions"><button type="button" class="dwe-btn" data-action="voice-via-toggle">Ask OpenRouter first<\/button>/);
+    assert.match(voicesSetting(VIEW({ plugin: 'ok', via: 'openrouter', keys: { elevenlabs: true, google: true, openrouter: true }, ready: { elevenlabs: true, google: true, openrouter: true, custom: true } })), /data-action="voice-via-toggle">Ask Google first/);
+    assert.match(all, /data-action="voice-narrator">[\s\S]*<optgroup label="Made with Google in DES"><option value="designed:voice_abc123">Smoky alto<\/option><\/optgroup>/, 'the Narrator can be given a voice made in DES');
+    assert.match(all, /A reply is read once it is finished\.<\/p>\s*<div class="dwe-actions"><button type="button" class="dwe-btn" data-action="voice-stream-toggle">Start while it is still being written<\/button>/);
+    assert.match(voicesSetting(VIEW({ stream: true })), /A reply is read while it is still being written[\s\S]*data-action="voice-stream-toggle">Wait until a reply is finished/);
+    assert.equal(voicesSetting(VIEW({ auto: false })).includes('voice-stream-toggle'), false, 'nothing to choose while nothing is read by itself');
+
+    assert.equal(playable(DESIGNED, { custom: true }), true);
+    assert.equal(playable(KORE, { openrouter: true }), true);
+    assert.match(whyNot(KORE, VIEW({ keys: { elevenlabs: true, google: false, openrouter: true }, ready: { elevenlabs: true } })), /SillyTavern has no Google key, and OpenRouter is asked through Dooms World Engine's server part/);
+    assert.match(whyNot(DESIGNED, VIEW({ keys: { elevenlabs: true, google: false, openrouter: false }, ready: { elevenlabs: true } })), /plays only with the Google key it was made with[\s\S]*The Narrator reads these lines meanwhile\./);
+    assert.equal(whyNot(DESIGNED, VIEW({ plugin: 'ok', ready: { custom: true } })), '');
+});
+
+test('the voices Copy from DES listed can be picked for any character, and for the Narrator', async () => {
+    const other = { source: 'cloned', id: 'voice_mine01', label: 'My own voice', provider: '' };
+    const tab = voiceTab(eli, library, {}, VIEW({ made: [DESIGNED, other] }));
+    assert.match(tab, /<optgroup label="Made with Google in DES"><option value="designed:voice_abc123">Smoky alto<\/option><option value="cloned:voice_mine01">My own voice<\/option><\/optgroup>/, 'once each, with the ones characters already use');
+    const custom = JSON.parse(tab.match(/data-custom="([^"]*)"/)[1].replace(/&quot;/g, '"'));
+    assert.ok(custom.some(v => v.id === 'voice_mine01'), 'so "Hear it" can try one before it is saved');
+
+    const w = world({ prefs: { made: [other] }, plugin: 'ok' });
+    await w.voices.check();
+    assert.deepEqual(w.voices.refs().map(V.voiceKey), [`elevenlabs:${ELEVEN.id}`, 'cloned:voice_mine01'], 'what the Workshop resolves a picked voice among');
+    assert.equal(w.voices.change(fakeInput('voice-narrator', 'cloned:voice_mine01')), true);
+    assert.deepEqual(w.prefs().narrator, { source: 'cloned', id: 'voice_mine01', label: 'My own voice', provider: '', note: 'calm' }, 'the note on how the Narrator speaks stays');
+    assert.deepEqual(w.voices.view().made, [other]);
+});

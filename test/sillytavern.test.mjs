@@ -69,15 +69,17 @@ function runSetup(home, from = path.join(ROOT, 'server-plugin')) {
  * Starts the SillyTavern in ST_DIR on its own data folder, with this
  * extension installed. `setUp` runs the setup file first, so the server
  * part is there; without it SillyTavern is as it comes. `home` and `port`
- * carry on from an earlier start.
+ * carry on from an earlier start. `env` and `nodeArgs` are given to the
+ * SillyTavern that is started, for a test that stands in for a service
+ * its server would ask.
  */
-async function startSillyTavern({ home = '', port = 0, setUp = true } = {}) {
+async function startSillyTavern({ home = '', port = 0, setUp = true, env = null, nodeArgs = [] } = {}) {
     if (!home) home = await newHome();
     if (setUp) assert.match(runSetup(home), /Done\. Close SillyTavern and start it again/);
     const plugins = /^enableServerPlugins: true$/m.test(await readFile(path.join(home, 'config.yaml'), 'utf8'));
 
     if (!port) port = await freePort();
-    const child = spawn(process.execPath, ['server.js', '--configPath', path.join(home, 'config.yaml'), '--dataRoot', path.join(home, 'data'), '--port', String(port), '--browserLaunchEnabled', 'false'], { cwd: ST_DIR, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, [...nodeArgs, 'server.js', '--configPath', path.join(home, 'config.yaml'), '--dataRoot', path.join(home, 'data'), '--port', String(port), '--browserLaunchEnabled', 'false'], { cwd: ST_DIR, stdio: ['ignore', 'pipe', 'pipe'], ...(env ? { env: { ...process.env, ...env } } : {}) });
     let out = '';
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { out += d; });
@@ -462,5 +464,106 @@ test('in a real SillyTavern: the setup file takes Settings from "Not set up yet"
     } finally {
         await browser.close();
         await st.stop();
+    }
+});
+
+test('in a real SillyTavern: the server part reads a line with the key SillyTavern keeps, and the page never sees the key', { skip: !ST_DIR ? 'DWE_SILLYTAVERN is not set' : !chromium && 'Playwright not installed', timeout: 300000 }, async () => {
+    const http = (await import('node:http')).default;
+    // Google and OpenRouter, stood in for on this machine: no real service is asked, and no key leaves it.
+    const asked = [];
+    const pcm = Buffer.from(new Int16Array(2400).map((_, i) => Math.round(Math.sin(i / 12) * 6000)).buffer);
+    const outside = http.createServer((req, res) => {
+        const chunks = [];
+        req.on('data', c => chunks.push(c));
+        req.on('end', () => {
+            const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+            asked.push({ host: req.headers['x-test-host'], url: req.url, key: req.headers['x-goog-api-key'] || req.headers.authorization || '', body });
+            if (req.headers['x-test-host'] === 'openrouter.ai') { res.writeHead(200, { 'Content-Type': 'audio/pcm;rate=24000' }); res.end(pcm); return; }
+            if (body.generationConfig.speechConfig.voiceConfig.voice === 'voice_unknown') { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: { code: 400, message: 'Voice voice_unknown does not exist in this project.' } })); return; }
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/L16;codec=pcm;rate=24000', data: pcm.toString('base64') } }] } }] }));
+        });
+    });
+    await new Promise(resolve => outside.listen(0, '127.0.0.1', resolve));
+    const st = await startSillyTavern({ nodeArgs: ['--require', path.join(ROOT, 'test', 'helpers', 'voiceHosts.cjs')], env: { DWE_TEST_VOICE_STANDIN: `http://127.0.0.1:${outside.address().port}` } });
+    const browser = await chromium.launch();
+    const GOOGLE_KEY = 'google-test-key-000111';
+    const ROUTER_KEY = 'openrouter-test-key-000222';
+    try {
+        const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+        const errors = [];
+        page.on('pageerror', (e) => { if (/Dooms-World-Engine/.test(`${e.stack || e}`)) errors.push(String(e.stack || e)); });
+        await page.goto(`http://127.0.0.1:${st.port}`);
+        await page.waitForFunction(() => window.SillyTavern && document.getElementById('dwe-menu-open') && document.getElementById('send_textarea'), null, { timeout: 120000 });
+        for (let i = 0; i < 5; i += 1) {      // the first-run welcome and the like
+            const ok = page.locator('dialog[open] .popup-button-ok');
+            if (!(await ok.count())) break;
+            await ok.first().click().catch(() => {});
+            await sleep(400);
+        }
+        /** Asks a route of SillyTavern's from its own page, as the extension does. */
+        const ask = (where, body) => page.evaluate(async ({ where, body }) => {
+            const res = await fetch(where, { method: body ? 'POST' : 'GET', headers: SillyTavern.getContext().getRequestHeaders(), ...(body ? { body: JSON.stringify(body) } : {}) });
+            const type = res.headers.get('content-type') || '';
+            const bytes = new Uint8Array(await res.arrayBuffer());
+            return { status: res.status, type, mark: res.headers.get('x-dwe'), size: bytes.length, head: String.fromCharCode(...bytes.slice(0, 4)), text: /json/.test(type) ? new TextDecoder().decode(bytes) : '' };
+        }, { where, body });
+        const PART = '/api/plugins/dooms-world-engine';
+        const line = { service: 'custom', voice: 'voice_abc123', model: 'gemini-3.8-flash-lite-tts', text: 'Stay close, and keep your voice down.', note: 'low and unhurried' };
+
+        const status = await ask(`${PART}/status`);
+        assert.equal(JSON.parse(status.text).voices, 1, 'the server part says it has the voice route');
+
+        // No key in SillyTavern yet: nothing is asked of anyone.
+        const noKey = await ask(`${PART}/voice/speak`, line);
+        assert.deepEqual([noKey.status, noKey.mark, JSON.parse(noKey.text)], [400, '1', { error: 'no-key' }]);
+        assert.equal(asked.length, 0);
+
+        // SillyTavern is handed a Google key, the way Settings hands it one, and keeps it in its own secrets.
+        assert.equal((await ask('/api/secrets/write', { key: 'api_key_makersuite', value: GOOGLE_KEY, label: 'Dooms World Engine' })).status, 200);
+        const sound = await ask(`${PART}/voice/speak`, line);
+        assert.deepEqual([sound.status, sound.type, sound.mark, sound.head], [200, 'audio/wav', '1', 'RIFF']);
+        assert.equal(sound.size, 44 + pcm.length);
+        assert.deepEqual(asked[0], {
+            host: 'generativelanguage.googleapis.com', url: '/v1beta/models/gemini-3.8-flash-lite-tts:generateContent', key: GOOGLE_KEY,
+            body: { contents: [{ role: 'user', parts: [{ text: line.text, speech_metadata: { style: 'low and unhurried' } }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: 'voice_abc123' } } } },
+        }, 'Google is asked for the voice by its own id, with the key SillyTavern keeps');
+
+        // A voice Google doesn't know with this key is said to be that.
+        const unknown = await ask(`${PART}/voice/speak`, { ...line, voice: 'voice_unknown' });
+        assert.deepEqual([unknown.status, JSON.parse(unknown.text).error], [424, 'no-voice']);
+
+        // OpenRouter, with its own key from SillyTavern's secrets.
+        assert.equal(JSON.parse((await ask(`${PART}/voice/speak`, { ...line, service: 'openrouter', voice: 'Kore' })).text).error, 'no-key');
+        await ask('/api/secrets/write', { key: 'api_key_openrouter', value: ROUTER_KEY, label: 'Dooms World Engine' });
+        const routed = await ask(`${PART}/voice/speak`, { ...line, service: 'openrouter', voice: 'Kore' });
+        assert.deepEqual([routed.status, routed.type, routed.head, routed.size], [200, 'audio/wav', 'RIFF', 44 + pcm.length], 'raw sound comes back wrapped as a WAV');
+        const last = asked[asked.length - 1];
+        assert.deepEqual(last, { host: 'openrouter.ai', url: '/api/v1/audio/speech', key: `Bearer ${ROUTER_KEY}`, body: { model: 'google/gemini-3.8-flash-lite-tts', input: line.text, voice: 'Kore', response_format: 'wav', instructions: 'low and unhurried' } });
+
+        // The keys are in SillyTavern's secrets and nowhere the page or the extension can see.
+        const secrets = await readFile(path.join(st.home, 'data', 'default-user', 'secrets.json'), 'utf8');
+        assert.ok(secrets.includes(GOOGLE_KEY) && secrets.includes(ROUTER_KEY));
+        const settingsFile = await readFile(path.join(st.home, 'data', 'default-user', 'settings.json'), 'utf8');
+        assert.ok(!settingsFile.includes(GOOGLE_KEY) && !settingsFile.includes(ROUTER_KEY), 'not in the settings');
+        assert.ok(!st.output().includes(GOOGLE_KEY) && !st.output().includes(ROUTER_KEY), 'not in what SillyTavern printed');
+
+        // Settings says how things stand: reading aloud switched on, both services connected, the voices made in DES playable.
+        await page.evaluate(() => document.getElementById('dwe-menu-open').click());
+        await page.waitForSelector('#dwe-root');
+        await page.click('#dwe-root .dwe-tab:has-text("Settings")');
+        await page.click('[data-action="voice-toggle"]');
+        await page.waitForFunction(() => /can be played/.test(document.querySelector('[data-voice-made]')?.textContent || ''), null, { timeout: 15000 });
+        const shown = await page.textContent('.dwe-voice-setting');
+        assert.match(shown, /Connected\. SillyTavern has a Google AI Studio key/);
+        assert.match(shown, /Connected\. OpenRouter can read Google's standard voices/);
+        assert.ok(!shown.includes(GOOGLE_KEY) && !shown.includes(ROUTER_KEY));
+        assert.equal(await page.evaluate((keys) => keys.some(k => document.documentElement.innerHTML.includes(k) || JSON.stringify(SillyTavern.getContext().extensionSettings).includes(k)), [GOOGLE_KEY, ROUTER_KEY]), false, 'the page holds neither key');
+        await page.locator('.dwe-voice-setting').screenshot({ path: path.join(ROOT, 'test', 'out-voice-st-server-part.png') });
+        assert.deepEqual(errors, [], 'no page errors');
+    } finally {
+        await browser.close();
+        await st.stop();
+        await new Promise(resolve => { outside.closeAllConnections(); outside.close(resolve); });
     }
 });

@@ -26,6 +26,7 @@
 
 import { partsOf, kindOf } from './chapterScreens.js';
 import { serviceOf, voiceName } from './voices.js';
+import { modelFor } from './voiceServices.js';
 
 /** The most letters asked of a service in one go. */
 export const MOST_AT_ONCE = 600;
@@ -116,13 +117,13 @@ export function routeOf(voice, ready = {}, via = 'google') {
  * @param {object | null} voice  as a character keeps it (src/voices.js)
  * @param {object} table
  * @param {object} table.ready   which services can be asked (`routeOf`)
- * @param {object} table.models  the model each service is asked for, by service
+ * @param {object} table.models  the models chosen: { elevenlabs, google } (which one a service is asked for is `modelFor`)
  * @param {string} [table.via]   who reads Google's stock voices first
  */
 export function asked(voice, { ready = {}, models = {}, via = 'google' } = {}) {
     const service = routeOf(voice, ready, via);
     if (!service) return null;
-    return { service, id: voice.id, model: String(models[service] || ''), note: service === 'elevenlabs' ? '' : String(voice.note || ''), label: voiceName(voice) };
+    return { service, id: voice.id, model: modelFor(service, models), note: service === 'elevenlabs' ? '' : String(voice.note || ''), label: voiceName(voice) };
 }
 
 /**

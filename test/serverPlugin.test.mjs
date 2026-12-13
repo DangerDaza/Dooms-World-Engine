@@ -49,7 +49,7 @@ test('a reply started through the plugin streams in full, with SillyTavern\'s ow
     const st = await startStandIn();
     try {
         const status = await fetch(`${st.url}${st.prefix}/status`, { headers: HEADERS });
-        assert.deepEqual(await status.json(), { ok: true, name: info.name, protocol: 1, inside: true });
+        assert.deepEqual(await status.json(), { ok: true, name: info.name, protocol: 1, voices: 1, inside: true });
         assert.equal(status.headers.get('x-dwe'), '1', 'every answer of the plugin\'s is marked as its own');
         assert.equal((await startReply(st, 'reply-aaaa-0001', { stream: true, words: WORDS, gap: 5 })).status, 200);
         const got = await readStream(st, 'reply-aaaa-0001').done;

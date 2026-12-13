@@ -7,7 +7,9 @@
  *   the place of whatever was being read; what is read by itself, a new
  *   reply, waits its turn behind what is being read (`later`).
  * - One request is out at a time: while a piece plays, the next one's
- *   sound is fetched, so there is no gap between two lines.
+ *   sound is fetched, so there is no gap between two lines. The next
+ *   piece may be the first of what waits to be read, so a reply read as
+ *   it is written, a few lines at a time, runs on without a gap as well.
  * - A sound is kept for as long as the page is up (the last `KEPT` of
  *   them), so hearing a line again costs nothing.
  * - A piece that fails is left out and the reading goes on; two in a row,
@@ -29,7 +31,7 @@ import { soundKey } from './voiceLines.js';
 export const KEPT = 120;
 
 /** A problem that asking again won't mend. */
-const ENDS_IT = ['no-key', 'blocked', 'cap'];
+const ENDS_IT = ['no-key', 'bad-key', 'no-plugin', 'blocked', 'cap'];
 
 /**
  * @param {object} deps
@@ -48,6 +50,7 @@ export function makeVoicePlayer({ speak, sound, cap = () => 0, onChange = () => 
     let rate = 1;
     let asked = 0;          // pieces asked for by themselves this visit
     let problem = null;     // the last thing that went wrong: { why, service, said }
+    let warm = null;        // the first piece of what is read next, fetched while the last piece of this plays: { segment, sound }
     const kept = new Map(); // soundKey → address, the oldest first
 
     const state = () => {
@@ -83,6 +86,16 @@ export function makeVoicePlayer({ speak, sound, cap = () => 0, onChange = () => 
         job = null;
         at = -1;
         fetching = false;
+        warm = null;
+    }
+
+    /** While the last piece of what is being read plays, the first piece of what waits is fetched. */
+    function warmUp() {
+        const next = waiting[0];
+        if (!job || !next || !abort || fetching || at !== job.segments.length - 1) return;
+        if (warm && warm.segment === next.segments[0]) return;
+        warm = { segment: next.segments[0], sound: soundOf(next.segments[0], next.auto, abort.signal) };
+        warm.sound.catch(() => {});    // looked at when its turn comes
     }
 
     async function run() {
@@ -99,7 +112,9 @@ export function makeVoicePlayer({ speak, sound, cap = () => 0, onChange = () => 
                 changed();
                 let address = '';
                 try {
-                    address = await (ahead && ahead.k === k ? ahead.sound : soundOf(now.segments[k], now.auto, control.signal));
+                    const ready = ahead && ahead.k === k ? ahead.sound : warm && warm.segment === now.segments[k] ? warm.sound : null;
+                    warm = null;
+                    address = await (ready || soundOf(now.segments[k], now.auto, control.signal));
                 } catch (err) {
                     if (mine !== turn) return;
                     problem = problemOf(err);
@@ -114,6 +129,7 @@ export function makeVoicePlayer({ speak, sound, cap = () => 0, onChange = () => 
                 changed();
                 ahead = k + 1 < now.segments.length ? { k: k + 1, sound: soundOf(now.segments[k + 1], now.auto, control.signal) } : null;
                 if (ahead) ahead.sound.catch(() => {});    // looked at when its turn comes
+                else warmUp();
                 try {
                     await sound.play(address, rate);
                 } catch (err) {
@@ -152,7 +168,7 @@ export function makeVoicePlayer({ speak, sound, cap = () => 0, onChange = () => 
         /** Reads this after what is being read now, or at once when nothing is. */
         later(next) {
             if (!next || !next.segments || !next.segments.length) return;
-            if (job) { waiting.push(next); changed(); return; }
+            if (job) { waiting.push(next); warmUp(); changed(); return; }
             job = next;
             run();
         },

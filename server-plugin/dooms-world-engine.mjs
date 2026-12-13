@@ -9,6 +9,14 @@
  * byte that comes back, and hands them to the page whenever it connects,
  * from whichever byte it had reached.
  *
+ * It also asks two voice services for a line read aloud, for the voices
+ * SillyTavern's own routes can't play: a voice designed or cloned with
+ * Google (SillyTavern only knows Google's standard voices), and Google's
+ * standard voices through OpenRouter. The key for each is the one
+ * SillyTavern itself keeps, read here on the server from SillyTavern's
+ * secrets file for the user who asked, sent to that service and nowhere
+ * else, and never handed to the page.
+ *
  * One file, no dependencies, so it can be copied into SillyTavern's
  * `plugins` folder by itself. Kept replies live in memory only: nothing is
  * written to disk, and they are forgotten when SillyTavern restarts.
@@ -23,19 +31,35 @@
  *   POST   /replies/:id/stop          stop it, as the Stop button does
  *   POST   /replies/:id/taken         a page is picking it up; don't offer it to another meanwhile
  *   DELETE /replies/:id               the page has all of it; forget it
+ *   POST   /voice/speak               { service, voice, model, text, note }: one line as sound
  */
 
 import http from 'node:http';
 import https from 'node:https';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 
 export const info = {
     id: 'dooms-world-engine',
     name: 'Dooms World Engine',
-    description: 'Keeps replies going when the page that asked for them goes away, such as a locked phone.',
+    description: 'Keeps replies going when the page that asked for them goes away, such as a locked phone, and reads lines aloud in voices SillyTavern\'s own routes can\'t play.',
 };
 
 /** Raised when the page and the plugin must change together. */
 export const PROTOCOL = 1;
+
+/** What the voice route can do. The page reads it from /status; raised when the route changes in a way a page must know of. */
+export const VOICES = 1;
+
+/**
+ * The only services a voice is asked of here: where each lives, and the
+ * slot of SillyTavern's secrets that keeps its key. `custom` is a voice
+ * designed or cloned with Google, asked of Google itself.
+ */
+export const VOICE_SERVICES = Object.freeze({
+    custom: Object.freeze({ host: 'generativelanguage.googleapis.com', slot: 'api_key_makersuite' }),
+    openrouter: Object.freeze({ host: 'openrouter.ai', slot: 'api_key_openrouter' }),
+});
 
 /** The only places a reply may be asked for: SillyTavern's own generation routes. */
 export const TARGETS = Object.freeze({
@@ -54,6 +78,10 @@ const DEFAULTS = Object.freeze({
     maxPerUser: 12,
     sweepMs: 30 * 1000,
     routeRetryMs: 60 * 1000,       // how long "can't reach SillyTavern from the inside" is believed before trying again
+    voiceMaxText: 4000,            // letters in one line read aloud
+    voiceMaxBytes: 32 * 1024 * 1024,
+    voiceTimeoutMs: 90 * 1000,
+    voiceAtOnce: 6,                // lines one user may have being read at a time
 });
 
 const ID = /^[A-Za-z0-9_-]{8,64}$/;
@@ -91,6 +119,210 @@ export function readTag(header) {
 
 /** `::ffff:192.168.1.5` is 192.168.1.5. */
 const plainAddress = (a) => String(a || '').replace(/^::ffff:/i, '');
+
+// ─── Voices ────────────────────────────────────────────────────────────────
+
+const VOICE_MODEL = /^gemini-[a-z0-9][a-z0-9.-]{0,60}$/;      // it goes into an address on the way to Google
+const CUSTOM_VOICE = /^[A-Za-z0-9][\w.:/-]{0,199}$/;
+const STOCK_VOICE = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
+
+/**
+ * The key SillyTavern keeps in one slot of its secrets, for the user who
+ * asked: read from that user's secrets file, where SillyTavern's own
+ * routes read it. '' when there is none. A slot holds a list of keys with
+ * one marked as in use (an older SillyTavern kept a single text).
+ */
+export async function keyFor(req, slot) {
+    const root = req && req.user && req.user.directories && typeof req.user.directories.root === 'string' ? req.user.directories.root : '';
+    if (!root) return '';
+    let all = null;
+    try { all = JSON.parse(await fs.readFile(path.join(root, 'secrets.json'), 'utf8')); } catch { return ''; }
+    const kept = all && typeof all === 'object' ? all[slot] : null;
+    if (typeof kept === 'string') return kept.trim();
+    if (!Array.isArray(kept)) return '';
+    const has = (s) => s && typeof s === 'object' && typeof s.value === 'string' && s.value.trim();
+    const one = kept.find(s => has(s) && s.active) || kept.find(has);
+    return one ? one.value.trim() : '';
+}
+
+/** Raw sound (16-bit, one channel) as a WAV file. */
+export function wavFrom(pcm, rate = 24000) {
+    const head = Buffer.alloc(44);
+    head.write('RIFF', 0, 'ascii');
+    head.writeUInt32LE(36 + pcm.length, 4);
+    head.write('WAVEfmt ', 8, 'ascii');
+    head.writeUInt32LE(16, 16);
+    head.writeUInt16LE(1, 20);              // plain samples
+    head.writeUInt16LE(1, 22);              // one channel
+    head.writeUInt32LE(rate, 24);
+    head.writeUInt32LE(rate * 2, 28);
+    head.writeUInt16LE(2, 32);
+    head.writeUInt16LE(16, 34);
+    head.write('data', 36, 'ascii');
+    head.writeUInt32LE(pcm.length, 40);
+    return Buffer.concat([head, pcm]);
+}
+
+/** The kind of sound file these bytes say they are, or '' for bytes with no heading, which is what raw sound is. */
+function namedSound(bytes) {
+    const at = (offset, word) => bytes.length >= offset + word.length && bytes.toString('latin1', offset, offset + word.length) === word;
+    if (at(0, 'RIFF') && at(8, 'WAVE')) return 'audio/wav';
+    if (at(0, 'ID3')) return 'audio/mpeg';
+    if (at(0, 'OggS')) return 'audio/ogg';
+    if (at(0, 'fLaC')) return 'audio/flac';
+    return '';
+}
+
+/** Sound a browser can play: a file that names itself as it is, raw sound wrapped as a WAV at the rate its type names (Gemini's 24,000 when it names none). */
+export function soundFrom(bytes, type = '') {
+    if (!bytes || !bytes.length) return null;
+    const named = namedSound(bytes);
+    if (named) return { bytes, type: named };
+    const rate = Number((/rate=(\d{4,6})/i.exec(String(type)) || [])[1]) || 24000;
+    return { bytes: wavFrom(bytes, rate), type: 'audio/wav' };
+}
+
+/** The sound in one of Google's answers, wherever it sits: the first part that carries sound as base64. */
+export function soundIn(answer) {
+    const seen = new Set();
+    const look = (v, depth) => {
+        if (!v || typeof v !== 'object' || depth > 8 || seen.has(v)) return null;
+        seen.add(v);
+        if (Array.isArray(v)) { for (const x of v) { const hit = look(x, depth + 1); if (hit) return hit; } return null; }
+        const type = String(v.mimeType || v.mime_type || '');
+        if (typeof v.data === 'string' && v.data.length > 16 && (/^audio\//i.test(type) || v.type === 'audio')) return soundFrom(Buffer.from(v.data, 'base64'), type);
+        for (const x of Object.values(v)) { const hit = look(x, depth + 1); if (hit) return hit; }
+        return null;
+    };
+    return look(answer, 0);
+}
+
+const jsonOf = (answer) => { try { return JSON.parse(answer.body.toString('utf8')); } catch { return null; } };
+
+/** What a service said when it refused, as one short line with the key taken out should it ever be in there. */
+function saidBy(answer, key) {
+    const j = jsonOf(answer);
+    const e = j && j.error;
+    let said = typeof e === 'string' ? e : (e && typeof e.message === 'string' ? e.message : '');
+    said = said.replace(/\s+/g, ' ').trim();
+    if (key) said = said.split(key).join('(the key)');
+    return said.slice(0, 300);
+}
+
+/** One request to a voice service, over a connection of the usual kind, so a proxy SillyTavern is set to use for its own requests is used here too. */
+function askOutside({ host, path: where, headers, body, signal }, { timeoutMs, maxBytes }) {
+    return new Promise((resolve, reject) => {
+        const text = JSON.stringify(body);
+        // Given up here (too long, too much, or the page went away): the request is ended plainly. Ended with an error
+        // of its own, or by handing Node the signal, Node can raise that error where nothing hears it once the answer
+        // is all in, and an error nobody hears stops SillyTavern.
+        let over = false;
+        const giveUp = (why) => { if (over) return; over = true; reject(new Error(why)); out.destroy(); };
+        const onAbort = () => giveUp('aborted');
+        const settled = () => { over = true; if (signal) signal.removeEventListener('abort', onAbort); };
+        const out = https.request({
+            host, port: 443, path: where, method: 'POST', timeout: timeoutMs,
+            headers: { ...headers, 'content-type': 'application/json', 'content-length': Buffer.byteLength(text) },
+        }, (up) => {
+            const chunks = [];
+            let size = 0;
+            up.on('data', (chunk) => {
+                if (over) return;
+                size += chunk.length;
+                if (size > maxBytes) { giveUp('too-big'); return; }
+                chunks.push(chunk);
+            });
+            up.on('end', () => { if (over) return; settled(); resolve({ status: up.statusCode || 502, type: String(up.headers['content-type'] || ''), body: Buffer.concat(chunks) }); });
+            up.on('error', (err) => { settled(); reject(err); });
+        });
+        out.on('timeout', () => giveUp('timeout'));
+        out.on('error', (err) => { settled(); reject(err); });
+        if (signal) {
+            if (signal.aborted) { giveUp('aborted'); return; }
+            signal.addEventListener('abort', onAbort, { once: true });
+        }
+        out.end(text);
+    });
+}
+
+/** A refusal as the page is told of it: why, in a word the page knows, and what the service said. */
+function refusal(answer, key, { custom = false } = {}) {
+    const said = saidBy(answer, key);
+    if (answer.status === 401 || answer.status === 403 || /api[ _-]?key|unauthori[sz]ed|no auth|credentials/i.test(said)) return { error: 'bad-key', status: answer.status, said };
+    if (custom && (answer.status === 404 || (/voice/i.test(said) && /not found|does not exist|doesn't exist|unknown|no such|invalid|not available/i.test(said)))) return { error: 'no-voice', status: answer.status, said };
+    if (answer.status === 429 || /quota|rate limit|credits/i.test(said)) return { error: 'spent', status: answer.status, said };
+    return { error: 'refused', status: answer.status, said };
+}
+
+/**
+ * A voice designed or cloned with Google, asked of Google itself with the
+ * voice's own id. Asked the way such voices have been played so far
+ * (`generateContent`); where Google no longer takes that, the way its
+ * guide now gives first (`interactions`). Answers { sound } or { problem }.
+ */
+async function googleSpeak(key, { voice, model, text, note }, ask) {
+    const host = VOICE_SERVICES.custom.host;
+    const headers = { 'x-goog-api-key': key };
+    const first = await ask({
+        host, headers, path: `/v1beta/models/${model}:generateContent`,
+        body: {
+            contents: [{ role: 'user', parts: [{ text, ...(note ? { speech_metadata: { style: note } } : {}) }] }],
+            generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice } } },
+        },
+    });
+    if (first.status >= 200 && first.status < 300) {
+        const sound = soundIn(jsonOf(first));
+        return sound ? { sound } : { problem: { error: 'empty', status: first.status, said: '' } };
+    }
+    const problem = refusal(first, key, { custom: true });
+    const moved = first.status === 404 || (first.status === 400 && /unknown name|not supported|unsupported|deprecated|no longer/i.test(problem.said));
+    if (!moved || problem.error === 'bad-key') return { problem };
+    const second = await ask({
+        host, headers, path: '/v1beta/interactions',
+        body: {
+            model,
+            input: [{ type: 'user_input', content: [{ type: 'text', text, ...(note ? { annotations: [{ type: 'speech_metadata', style: note }] } : {}) }] }],
+            response_format: { type: 'audio' },
+            generation_config: { speech_config: [{ voice }] },
+        },
+    });
+    if (second.status >= 200 && second.status < 300) {
+        const sound = soundIn(jsonOf(second));
+        if (sound) return { sound };
+    }
+    return { problem };    // the first refusal is the one that says why
+}
+
+/**
+ * One of Google's standard voices through OpenRouter's speech route, as a
+ * WAV. Asked again when OpenRouter refuses the shape of the request and
+ * not the request itself: without the note on how to speak, or for raw
+ * sound in place of a WAV. Never more than three times, and a refused
+ * request costs nothing.
+ */
+async function openRouterSpeak(key, { voice, model, text, note }, ask) {
+    const host = VOICE_SERVICES.openrouter.host;
+    const headers = { authorization: `Bearer ${key}` };
+    let format = 'wav';
+    let noted = Boolean(note);
+    let problem = null;
+    for (let tries = 0; tries < 3; tries++) {
+        const answer = await ask({
+            host, headers, path: '/api/v1/audio/speech',
+            body: { model: `google/${model}`, input: text, voice, response_format: format, ...(noted ? { instructions: note } : {}) },
+        });
+        if (answer.status >= 200 && answer.status < 300) {
+            const sound = soundFrom(answer.body, answer.type);
+            return sound ? { sound } : { problem: { error: 'empty', status: answer.status, said: '' } };
+        }
+        problem = refusal(answer, key);
+        if (answer.status !== 400 || problem.error !== 'refused') break;
+        if (format === 'wav' && /response_format|wav|pcm/i.test(problem.said)) { format = 'pcm'; continue; }
+        if (noted) { noted = false; continue; }
+        break;
+    }
+    return { problem };
+}
 
 /**
  * @param {import('express').Router} router  SillyTavern mounts it at /api/plugins/dooms-world-engine
@@ -222,7 +454,7 @@ export async function init(router, options = {}) {
     }
 
     router.get('/status', async (req, res) => {
-        const here = { ok: true, name: info.name, protocol: PROTOCOL };
+        const here = { ok: true, name: info.name, protocol: PROTOCOL, voices: VOICES };
         // Asked from the inside, while finding the way in: only that it is here.
         if (req.query && req.query.inside !== undefined) { send(res, 200, here); return; }
         let inside = false;
@@ -334,6 +566,50 @@ export async function init(router, options = {}) {
         send(res, 200, { ok: true });
     });
 
+    // ─── Voices ────────────────────────────────────────────────────────────
+
+    const outside = options.outside || ((request) => askOutside(request, { timeoutMs: limits.voiceTimeoutMs, maxBytes: limits.voiceMaxBytes }));
+    const speaking = new Map();    // how many lines each user has being read now
+
+    router.post('/voice/speak', async (req, res) => {
+        const b = req.body && typeof req.body === 'object' ? req.body : null;
+        if (!b) { send(res, 400, { error: 'no-body' }); return; }
+        const service = typeof b.service === 'string' ? b.service : '';
+        if (!Object.hasOwn(VOICE_SERVICES, service)) { send(res, 400, { error: 'unknown-service' }); return; }
+        const text = typeof b.text === 'string' ? b.text.trim() : '';
+        const voice = typeof b.voice === 'string' ? b.voice.trim() : '';
+        const model = typeof b.model === 'string' ? b.model.trim() : '';
+        const note = typeof b.note === 'string' ? b.note.replace(/\s+/g, ' ').trim().slice(0, 300) : '';
+        if (!text || text.length > limits.voiceMaxText) { send(res, 400, { error: 'bad-text' }); return; }
+        if (!(service === 'custom' ? CUSTOM_VOICE : STOCK_VOICE).test(voice)) { send(res, 400, { error: 'bad-voice' }); return; }
+        if (!VOICE_MODEL.test(model)) { send(res, 400, { error: 'bad-model' }); return; }
+
+        const owner = ownerOf(req);
+        if ((speaking.get(owner) || 0) >= limits.voiceAtOnce) { send(res, 429, { error: 'busy' }); return; }
+        speaking.set(owner, (speaking.get(owner) || 0) + 1);
+        const gone = new AbortController();    // the page went away: the line is no longer wanted
+        res.on('close', () => { if (!res.writableEnded) gone.abort(); });
+        try {
+            const key = await keyFor(req, VOICE_SERVICES[service].slot);
+            if (!key) { send(res, 400, { error: 'no-key' }); return; }
+            const ask = (request) => outside({ ...request, signal: gone.signal });
+            const { sound, problem } = await (service === 'custom' ? googleSpeak : openRouterSpeak)(key, { voice, model, text, note }, ask);
+            if (gone.signal.aborted) return;
+            // 424, not 502: a tunnel may put a page of its own in place of a 502, and the reason would be lost.
+            if (!sound) { send(res, 424, problem || { error: 'refused', status: 0, said: '' }); return; }
+            res.writeHead(200, { ...MARK, 'Content-Type': sound.type, 'Cache-Control': 'no-store', 'Content-Length': sound.bytes.length });
+            res.end(sound.bytes);
+        } catch (err) {
+            if (gone.signal.aborted || res.headersSent) return;
+            const why = String((err && (err.code || err.message)) || 'failed');
+            log.warn(`[Dooms World Engine] a voice service was not reached (${service}): ${why}`);
+            send(res, 424, { error: why === 'timeout' ? 'timeout' : why === 'too-big' ? 'too-big' : 'unreached', status: 0, said: '' });
+        } finally {
+            const left = (speaking.get(owner) || 1) - 1;
+            if (left > 0) speaking.set(owner, left); else speaking.delete(owner);
+        }
+    });
+
     const sweep = setInterval(() => {
         const now = Date.now();
         for (const r of [...replies.values()]) {
@@ -348,7 +624,7 @@ export async function init(router, options = {}) {
         clearInterval(sweep);
         for (const r of [...replies.values()]) drop(r);
     };
-    log.log(`[Dooms World Engine] server plugin ready: replies keep going when the page goes away (protocol ${PROTOCOL})`);
+    log.log(`[Dooms World Engine] server plugin ready: replies keep going when the page goes away (protocol ${PROTOCOL}), and voices can be asked for (${VOICES})`);
 }
 
 export async function exit() {

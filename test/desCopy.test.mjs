@@ -7,13 +7,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { readDesWorlds, settingsFromDes, stateOf, stateCounts, worldCampaignId } from '../src/desWorlds.js';
+import { readDesWorlds, settingsFromDes, madeInDes, stateOf, stateCounts, worldCampaignId } from '../src/desWorlds.js';
 import { cleanText, cleanChat } from '../src/desChat.js';
 import { planCopy, MARK, markOf, choicesOf } from '../src/desCopyPlan.js';
 import { runDesCopy, lookAtDes, planFor, KEPT_FILE } from '../src/desCopyRun.js';
 import { makeWorld, addCampaign, addStory, addChapter, normalizeWorld, findCampaign } from '../src/model.js';
 import { partOf } from '../src/memory.js';
 import { STASH, PACK_SIZES, STASH_SIZES } from '../src/items.js';
+import { SPEEDS, CAPS } from '../src/voicePlay.js';
+import { renderDesCopy } from '../src/desCopyScreens.js';
 import { counter, snapshot, changes } from './support/worldFileHome.mjs';
 import { T0, desSettings, CARDS, desChats, setUp, worldsOf } from './support/desHome.mjs';
 
@@ -113,7 +115,7 @@ test('with nothing here yet, a DES world becomes a world and each campaign in us
     assert.deepEqual(plan.settings.parts, ['Items', 'Dice', 'how Cast Chat looks']);
     assert.equal(plan.settings.on, true);
     assert.deepEqual(plan.kept, { worlds: 1, maps: 1, news: 1, savedAt: 0, due: true });
-    assert.deepEqual(plan.counts, { campaigns: 2, worlds: 2, stories: 2, chapters: 4, chaptersHere: 0, states: 2, books: 7, attach: 0, characters: 3, versions: 1, colours: 0 });
+    assert.deepEqual(plan.counts, { campaigns: 2, worlds: 2, stories: 2, chapters: 4, chaptersHere: 0, states: 2, books: 7, attach: 0, characters: 3, versions: 1, colours: 0, voices: 0 });
     assert.equal(plan.anything, true);
     assert.deepEqual(choicesOf(plan), { campaigns: { camp_eld: 'new:p:hask', camp_bw: 'new:n', camp_nc: '' }, stories: { hask: 'd:camp_eld', 'hask~2': 'd:camp_bw' }, settings: true });
 });
@@ -220,7 +222,7 @@ test('a copy brings everything in, changes nothing of DES\'s, and a second run f
 
     // Again: nothing is brought twice.
     const plan = planFor(await lookAtDes(s.deps, s.opt));
-    assert.deepEqual(plan.counts, { campaigns: 0, worlds: 0, stories: 0, chapters: 0, chaptersHere: 4, states: 0, books: 0, attach: 0, characters: 0, versions: 0, colours: 0 });
+    assert.deepEqual(plan.counts, { campaigns: 0, worlds: 0, stories: 0, chapters: 0, chaptersHere: 4, states: 0, books: 0, attach: 0, characters: 0, versions: 0, colours: 0, voices: 0 });
     assert.equal(plan.settings.on, false, 'settings are ticked to start with only until they have been copied once');
     assert.equal(plan.anything, false);
     assert.deepEqual(plan.stories.map(x => x.chapters.map(c => c.what)), [['here', 'here'], ['here', 'here']]);
@@ -307,4 +309,81 @@ test('no DES in this SillyTavern is said so, and the mark on a copied record sur
     assert.equal('imported' in w.campaigns[0], false);
     assert.deepEqual(w.campaigns[0].stories[0].imported, { from: 'des', key: 'story:hask', at: 1, state: 9 });
     assert.equal('imported' in normalizeWorld({ id: 'w_abcdefghij', name: 'X' }), false, 'a world made here reads as it always did');
+});
+
+// ─── Voices ────────────────────────────────────────────────────────────────
+
+/** DES's voices as it kept them: two made with Google, one it knew to be gone, the choices about reading, and a key of its own. */
+const desVoices = (over = {}) => ({
+    enabled: true, autoRead: true, readUserMessages: true, playbackRate: 1.2, sessionRequestBudget: 500, geminiVia: 'openrouter', model: 'gemini-3.8-flash-tts',
+    narratorVoice: { source: 'designed', id: 'voice_teller01' },
+    googleApiKey: 'AIza-des-own-key-do-not-copy', openrouterKey: 'sk-or-des-own-key-do-not-copy',
+    customVoices: {
+        voice_teller01: { id: 'voice_teller01', source: 'designed', label: 'The old storyteller', designPrompt: 'An old man by a fire.', status: 'ok' },
+        voice_mine0001: { id: 'voice_mine0001', source: 'cloned', label: 'My own voice', status: 'ok' },
+        voice_gone0001: { id: 'voice_gone0001', source: 'designed', label: 'Expired', status: 'gone' },
+        broken: null,
+    },
+    ...over,
+});
+
+test('DES\'s choices about reading aloud come across as the values they would be here, and never a key', () => {
+    const sizes = { packSizes: PACK_SIZES, stashSizes: STASH_SIZES, speeds: SPEEDS, caps: CAPS };
+    const s = settingsFromDes({ voices: desVoices() }, sizes);
+    assert.deepEqual(s, { voice: { on: true, auto: true, own: true, speed: 1.25, cap: 600, via: 'openrouter', model: 'gemini-3.8-flash-tts', narrator: { source: 'designed', id: 'voice_teller01', label: 'The old storyteller' } } });
+    assert.equal(JSON.stringify(s).includes('do-not-copy'), false, 'DES\'s keys are not settings of ours');
+    assert.deepEqual(settingsFromDes({ voices: desVoices({ enabled: false }) }, sizes), {}, 'a part DES had switched off is left alone');
+    const plain = settingsFromDes({ voices: { enabled: true, narratorVoice: { source: 'stock', id: 'Charon' }, model: 'not a model', sessionRequestBudget: 0 } }, sizes).voice;
+    assert.deepEqual(plain, { on: true, auto: false, own: false, speed: 1, cap: 300, via: 'google', narrator: { source: 'stock', id: 'Charon', label: '' } });
+    assert.deepEqual(settingsFromDes({ voices: { enabled: true } }).voice, { on: true, auto: false, own: false, speed: 1, cap: 300, via: 'google' });
+});
+
+test('the voices made with Google in DES are listed by id and name, without the ones DES knew to be gone', () => {
+    assert.deepEqual(madeInDes({ voices: desVoices() }), [
+        { source: 'designed', id: 'voice_teller01', label: 'The old storyteller' },
+        { source: 'cloned', id: 'voice_mine0001', label: 'My own voice' },
+    ]);
+    assert.deepEqual(madeInDes({ voices: desVoices({ enabled: false }) }).length, 2, 'whether or not DES had its voices switched on');
+    assert.deepEqual(madeInDes({}), []);
+    assert.deepEqual(madeInDes(null), []);
+    assert.deepEqual(madeInDes({ voices: { customVoices: 'nope' } }), []);
+});
+
+test('a copy lists the voices made in DES here once, and a second run finds them here', async () => {
+    const s = setUp({ des: { ...desSettings(), voices: desVoices() } });
+    const listed = [];
+    s.deps.prefs.voices = () => listed.slice();
+    s.deps.prefs.addVoices = (list) => { listed.push(...list); };
+    const seen = await lookAtDes(s.deps, s.opt);
+    const plan = planFor(seen);
+    assert.deepEqual(plan.voices, { fresh: [{ source: 'designed', id: 'voice_teller01', label: 'The old storyteller' }, { source: 'cloned', id: 'voice_mine0001', label: 'My own voice' }], here: 0 });
+    assert.equal(plan.counts.voices, 2);
+    assert.ok(plan.settings.parts.includes('Reading aloud'));
+    const html = renderDesCopy({ status: 'ready', plan }, {}, { header: () => '', errorLine: () => '', crumbs: () => '' });
+    assert.match(html, /<h2 class="dwe-h2">Voices<\/h2>[\s\S]*2 voices you designed or cloned with Google in DES will be listed here, so any character can be given one on their Voice tab: The old storyteller, My own voice\./);
+    assert.match(html, /Only each voice&#39;s name and its id with Google are copied\.|Only each voice's name and its id with Google are copied\./);
+    assert.match(html, /Set Items, Dice, how Cast Chat looks and Reading aloud here the way DES had them/);
+
+    const result = await runDesCopy(s.deps, {}, s.opt);
+    assert.equal(result.voices, 2);
+    assert.deepEqual(listed.map(v => v.id), ['voice_teller01', 'voice_mine0001']);
+    assert.ok(result.settings.includes('voice'));
+    assert.equal(s.prefs().voice.narrator.id, 'voice_teller01');
+    assert.equal(JSON.stringify(s.prefs()).includes('do-not-copy'), false, 'no key of DES\'s is among what was set');
+    assert.equal(JSON.stringify(listed).includes('do-not-copy'), false);
+    const done = renderDesCopy({ status: 'done', result }, {}, { header: () => '', errorLine: () => '', crumbs: () => '' });
+    assert.match(done, /2 voices you made with Google, listed on every character&#39;s Voice tab|2 voices you made with Google, listed on every character's Voice tab/);
+
+    const again = planFor(await lookAtDes(s.deps, s.opt));
+    assert.deepEqual(again.voices, { fresh: [], here: 2 });
+    assert.equal(again.counts.voices, 0);
+    const second = await runDesCopy(s.deps, {}, s.opt);
+    assert.equal(second.voices, 0);
+    assert.equal(listed.length, 2, 'nothing is listed twice');
+    assert.match(renderDesCopy({ status: 'ready', plan: again }, {}, { header: () => '', errorLine: () => '', crumbs: () => '' }), /2 are already listed here\./);
+
+    // a DES that made no voices says nothing of them
+    const bare = planFor(await lookAtDes(setUp().deps, s.opt));
+    assert.deepEqual(bare.voices, { fresh: [], here: 0 });
+    assert.equal(renderDesCopy({ status: 'ready', plan: bare }, {}, { header: () => '', errorLine: () => '', crumbs: () => '' }).includes('<h2 class="dwe-h2">Voices</h2>'), false);
 });
