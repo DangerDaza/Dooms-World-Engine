@@ -35,6 +35,8 @@ DWE asks SillyTavern to keep these, the way it keeps its own.
 | **The stage card** | SillyTavern's characters, as `dooms-world-engine-stage.png` | A plain narrator card that every chapter's chat hangs from. See [[Stage card]]. |
 | **A chapter's chat** | The stage card's chats, named with the chapter's title and id | The messages, in SillyTavern's own chat format. Its header carries one line of DWE's saying which chapter it is, and one more for memory: how far it has read, and the last eight updates to look over. See [[Playing a chapter]] and [[Memory panel]]. |
 
+| **A voice service's key** | SillyTavern's own store of API keys, on the SillyTavern computer, in the slot SillyTavern itself uses for ElevenLabs, for Google and for OpenRouter | The key you typed in Settings under Reading aloud, or the Google key DES kept when you pressed the button for it. DWE hands it over and keeps no copy. It is taken away in SillyTavern's own key manager. See [[Voices]]. |
+
 A chapter's messages are in SillyTavern's chat file and nowhere else. The world's file holds the chapter's record (title, who plays, whether it is finished, and who you brought into or hid from the [[Cast View]]) and the chat's name, never the messages. What the [[Scene tracker]] says is inside the messages themselves, and is not kept anywhere else.
 
 ## On the SillyTavern computer
@@ -80,6 +82,8 @@ Lorebooks are not DWE's files. They are SillyTavern's own World Info books, kept
 - A chat that is not a chapter. [[Make this chat a chapter]] reads the open chat and writes a copy.
 - Anything of yours that a world's file would replace, unless you chose that and said yes when asked. A chat and a picture file are never written over at all. See [[Export and import a world]].
 - SillyTavern's `config.yaml` or `plugins` folder from the page. Only the setup file, run by hand, does that.
+- A voice service's key, anywhere of its own. Not in the settings, not in a world's file, not in an export, not in a file of DWE's. See [[Reading aloud]].
+- SillyTavern's own TTS settings. When both would read a reply, DWE says so and leaves SillyTavern's alone.
 
 ## What is left behind when you delete
 

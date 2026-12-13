@@ -93,6 +93,16 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Link SillyTavern's lorebooks; keep no copies. | "So for lore books, is there a reason that we are making copies of lore books and not just sorting the existing silly tavern books like the OG DES Lore library?" Offered (a) keep copies as built, or (b) have DWE link to SillyTavern's books by name, no copies: "B". This reverses the first design, in which DWE kept its own lorebook files and never wrote SillyTavern's. | [[Lorebook library]], [[Lorebooks tab]], [[How lore reaches a reply]] |
 | Go, with Claude's three picks. | Shown a plan with three open choices and Claude's pick for each, Dazia chose "Go, with your three picks". The three: a story's Canon is a real SillyTavern book ("Canon - " and the story's name), not kept inside DWE; the list is sorted as folders by where a book is attached (a world with its campaigns and stories inside, Characters, Not attached), not free folders of your own; and books already in DWE's library move by themselves on the first start, with a report, not from a button with a preview. | [[Canon memory]], [[Lorebooks tab]], [[Moving the old lorebook copies]] |
 
+## 13 Dec 2026: reading aloud
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| Bring DES's reading aloud, and add ElevenLabs. | "We need to add in the voice functionality from Des and I also want to be able to use 11 labs" | [[Reading aloud]], [[Voices]] |
+| All three voice services from the first day. | Asked whether to start with ElevenLabs and Google's voices and whether OpenRouter was still wanted: "yes all 3". So ElevenLabs, Google and OpenRouter. | [[Reading aloud]], [[Server plugin]] |
+| Making voices inside DWE can wait, but the ones made in DES must work here. | Asked whether designing or cloning a voice inside DWE could come later: "sure, but custom Google voices need to come over". | [[Reading aloud]], [[Copy from DES]], [[Coming next]] |
+| A character's own voice whenever they speak. | Asked whether a character should be read in their own voice whenever they speak, not only while they are in the Cast View as DES had it: "yes?". Built so. The question mark is Dazia's, so it is also on [[Waiting on Dazia]]. | [[Reading aloud]] |
+| Reading while a reply is still being written is optional. | Asked whether a reply should be read once it is finished and not while it streams: "optional". So it is a switch, off to start with. | [[Reading aloud]], [[Settings]] |
+
 ## Related
 
 - [[Waiting on Dazia]]

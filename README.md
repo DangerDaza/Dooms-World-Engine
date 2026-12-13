@@ -37,7 +37,8 @@ Dooms World Engine decides how you find and enter a chat.
   what would come before anything is written: Workshop characters with
   their pictures and campaign versions, campaigns, stories and scenes as
   stories and chapters with each chat copied into a new file, items,
-  quests, the canon ledger and the settings that match. The lorebooks DES
+  quests, the canon ledger, the voices made with Google, and the settings
+  that match. The lorebooks DES
   used are SillyTavern's own, so they are not copied: each is attached,
   by its name, where DES had it. DES is only read, nothing here is written over, and running
   it again brings nothing twice.
@@ -252,6 +253,19 @@ Dooms World Engine decides how you find and enter a chat.
   the clipboard. It is in the D button's menu and in the chapter's ⋯
   options while a chapter is in play. It shows what Dooms World Engine
   added, not SillyTavern's own parts of the prompt.
+- Reading aloud: Cast Chat can read the story to you, each character in
+  the voice picked on their **Voice** tab and everything else in a
+  Narrator's voice. The voices are ElevenLabs's (the voices of your own
+  account), Google's thirty standard voices, the same through OpenRouter,
+  and the voices you designed or cloned with Google in DES. It is off
+  until **Settings > Reading aloud** switches it on. A speaker on each
+  message reads it; a speaker at the top of a chapter says whether new
+  replies are read by themselves (once finished, or while they are still
+  being written), and stops whatever is being read. A key is typed once
+  and kept by SillyTavern with its other keys, never in Dooms World
+  Engine's settings, a world's file or an export. OpenRouter and the
+  voices made in DES are asked through the server part below, so it needs
+  its setup run (again, if it was set up before this arrived).
 
 ## Install
 
@@ -273,6 +287,12 @@ Dooms World Engine comes with a small server part (a SillyTavern "server
 plugin") that keeps the reply going on the computer SillyTavern runs on.
 It covers every chat in that SillyTavern, not only Dooms World Engine's
 chapters, streamed or not.
+
+The same server part has a second job: when reading aloud is on, it asks
+OpenRouter, or Google for a voice you made in DES, for a line's sound,
+with the key SillyTavern keeps. SillyTavern itself has no way to ask
+either. If the server part was set up before reading aloud arrived, run
+the setup below once more and restart SillyTavern.
 
 ### Setting it up
 

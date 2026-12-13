@@ -44,6 +44,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Memory** | What DWE writes down by itself as you play: the story's history and canon, and what each character carries with them. DES called it rolling memory. | [[Canon memory]] |
 | **Memory update** | One extra question to the AI every so many messages: what did those messages establish? The code calls it a pass. | [[Canon memory]] |
 | **Narrator** | The voice the AI writes in. Also the name of the hidden stage card. | [[Stage card]] |
+| **Narrator's voice** | The voice that reads narration aloud, and every line of a character who has no voice of their own. Picked in Settings. | [[Reading aloud]] |
 | **Note tag** | A small tag in a message meant for a part of the app, not for the reader. Never shown as text. | [[Parts inside a chapter]] |
 | **NPC** | A character the narrator plays. | [[Character library]] |
 | **Open chapter** | The one chapter in a campaign that is being played. | [[Chapter list]] |
@@ -60,6 +61,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Quest** | Something the player characters are working toward in a story. | [[Quests]] |
 | **Quill** | The button at the top of a chapter that opens the Memory panel. | [[Memory panel]] |
 | **Quote** | Something a character would say, kept to show the narrator their voice. | [[Personality tab]] |
+| **Reading aloud** | Cast Chat reading the story to you, each character in their own voice. Off until you switch it on. DES called it voices. | [[Reading aloud]] |
 | **Relationship** | How one character stands with another now, and what has happened between them. Kept with the first, for each campaign. | [[Memory tab]] |
 | **Saving throw** | A roll to resist something done to a character. | [[Dice]] |
 | **Scene Zero** | How a story begins, before its first reply. On a story's screen, the story's own copy of the intro it began with. | [[Scene Zero intros]] |
@@ -74,6 +76,8 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Token** | The unit a model measures text in. A word is one or two. A prompt has room for so many. | [[Space limits]] |
 | **Tool** | A part of the app with a button in the chapter's header and a panel in its one drawer. | [[Parts inside a chapter]] |
 | **Version** | A character as one campaign has them: their own picture, description, personality and voice there. Not the versions of a reply, which are SillyTavern's swipes. | [[Campaign versions]] |
+| **Voice** | The sound a character is read aloud in: one of your ElevenLabs voices, one of Google's thirty standard voices, or a voice you designed or cloned with Google in DES. Picked on a character's Voice tab. | [[Voices]] |
+| **Voice service** | The outside service that turns a line into sound, on your own account with it: ElevenLabs, Google or OpenRouter. | [[Reading aloud]] |
 | **Workshop** | The Characters tab: the character library and its screens. | [[Workshop]] |
 | **World** | A place that holds campaigns. | [[World, Campaign, Story, Chapter]] |
 | **World file** | A whole world saved as one file, with its characters and lorebooks. Its name ends in `.dweworld`. | [[World file]] |

@@ -5,7 +5,7 @@ status: on main
 since: PR 3
 aliases:
   - bubble chat
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Cast Chat
 
@@ -39,6 +39,8 @@ On a phone:
 ![[cast-chat-rows-phone.webp]]
 
 A character can also have their lines **filled** with a colour (set in the Workshop). The words on a filled line take the fill's opposite hue, light on dark and dark on light.
+
+**Read aloud.** With [[Reading aloud]] switched on, the same lines are read to you: each spoken line in its speaker's voice, the narration in the Narrator's, and the line being read is lit.
 
 ## Why it's there
 
@@ -91,3 +93,4 @@ This is the one exception to "fresh code only" (see [[Ground rules]]). What came
 - [[Workshop]]
 - [[Who is in the scene]]
 - [[Ordinary chats in Cast Chat]]
+- [[Reading aloud]]

@@ -12,6 +12,8 @@
 .dwe-voice-read { display: inline-grid; place-items: center; min-width: 44px; padding: 6px; }
 .dwe-voice-read .dwe-icon { display: block; width: 19px; height: 19px; }
 .dwe-voice-read.dwe-voice-reads { color: var(--dwe-accent); }
+/* On a phone the newest message's buttons stand in one row with little to spare, so the speaker takes a little less of it. */
+@media (max-width: 699px) { .dwe-voice-read { min-width: 36px; padding: 6px 2px; } }
 
 /* The line being read. A wash laid over whatever fill the row has, and a thin ring that takes no room. */
 .dwe-voice-now { outline: 1px solid var(--dwe-accent); outline-offset: -1px; border-radius: var(--dwe-cc-radius); background-image: linear-gradient(var(--dwe-accent-soft), var(--dwe-accent-soft)); }

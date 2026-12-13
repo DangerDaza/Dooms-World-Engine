@@ -105,6 +105,18 @@ This page is the list of what has only been tried in the workshop. When somethin
 - An update that is running when the phone locks. It goes through the same kept replies as any reply, and that was only tried in the tests.
 - The panel and the tab with a phone's on-screen keyboard.
 
+**[[Reading aloud]] and [[Voices]]**
+
+- **A real voice service.** No real ElevenLabs, Google or OpenRouter account has been asked. Each was stood in for on the test computer, answering the way its documentation says it does: in tests, in a test browser, and inside a real SillyTavern 1.19.1. A real key, a real voice and a real bill are untried.
+- **Your own ElevenLabs voices in the picker,** and how a long list of them reads on a phone.
+- **A voice you made with Google in DES, played here:** handing DES's Google key to SillyTavern with the button, and Google knowing the voice with it. Which of Google's two ways of asking it accepts today is only known from its documentation.
+- **OpenRouter reading one of Google's voices,** and what it charges for a line.
+- **Sound on a real phone:** a reply read by itself after you sent a message and put the phone down, sound carrying on with the screen locked, the lock screen's stop button, a headset's button, and Safari, which has its own rules about sound.
+- **Through the tunnel:** a long line's sound arriving whole, and what the tunnel does while a voice service takes its time.
+- **Reading while a reply is still being written, with a real model's pace,** and how it sounds when the model writes slower than the voice reads.
+- **The server part's voice route on your SillyTavern,** after running the setup again: with accounts, a password or a request proxy switched on.
+- **SillyTavern's own TTS extension switched on beside it,** which the warning in Settings is for.
+
 **[[Replies when the phone locks]]**
 
 - A real phone locking its screen in the middle of a reply, on iOS Safari and on Android Chrome.

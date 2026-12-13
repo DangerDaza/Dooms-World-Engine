@@ -57,9 +57,27 @@ See [[Quests]].
 | Mood pictures | 60, from a list of 28 named moods plus your own |
 | A portrait's longer side | 1,024 pixels (a bigger picture is made smaller) |
 | A note on a voice | 300 characters |
-| Stock voices to pick from | 30 |
+| Google's standard voices to pick from | 30 |
 
 See [[Character library]], [[Campaign versions]] and [[Voices]].
+
+## Reading aloud
+
+| What | Limit |
+| --- | --- |
+| Lines read by themselves before it stops and asks | 300 to start with; 100, 600, 1,000 or no limit. Counted from when the page was loaded |
+| Speed | 0.75, 0.9, 1, 1.1, 1.25 or 1.5 times normal |
+| Lines read of one message | 80 |
+| Letters asked of a voice service in one request | 600; a longer line is cut between sentences |
+| Sounds kept to be heard again without asking | 120, while the page is open |
+| Voices made in DES that can be listed | 200 |
+| A reply being written is looked at for finished lines | every 0.9 seconds |
+| A finished reply's reading starts after | about a third of a second |
+| Through the server part: one request's text | 4,000 letters |
+| Through the server part: a voice service is waited for | 90 seconds |
+| Through the server part: requests at once for one person | 6 |
+
+See [[Reading aloud]], [[Voices]] and [[Server plugin]].
 
 ## What the narrator is told about the cast
 

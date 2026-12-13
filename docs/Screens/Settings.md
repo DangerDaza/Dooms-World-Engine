@@ -3,12 +3,12 @@ tags:
   - dwe/screen
 status: on main
 since: PR 4
-changed: PR 40
+changed: PR 0000
 updated: 2026-12-13
 ---
 # Settings
 
-The last tab. Eleven sections.
+The last tab. Twelve sections.
 
 ![[settings-desktop.webp]]
 
@@ -41,6 +41,10 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 
 **Dice.** On: a chapter has a die button by its message box, and the narrator may call for rolls. Here you switch the dice off, say whether the narrator may call for rolls and for whom, how often, whether its reply carries on by itself after a roll or waits for you, whether a natural 20 and 1 decide, and the numbers: what being practised adds, the number behind each difficulty word, and the usual difficulty. Each change counts from the next roll. See [[Dice]].
 
+**Reading aloud.** Off to start with: one line says so, with **Switch on**. Switched on, it grows into the place where the voice services are connected (a box each for an ElevenLabs key, a Google AI Studio key and an OpenRouter key, each handed to SillyTavern to keep and never shown again), the Narrator's voice is picked, and reading new replies by itself is set: on or off, whether it starts while a reply is still being written, whether your own messages are read, the most lines read before it stops and asks, and the speed. It also says whether the voices you made with Google in DES can be played, and what to do when they can't. See [[Reading aloud]].
+
+![[reading-aloud-settings-desktop.webp]]
+
 **The D button.** Switch it off or on, and **Move it to the left/right edge**. See [[D button]].
 
 **Space in the prompt.** How much of the room in a prompt each kind of DWE's text may take, so the chat itself is never crowded out. A row for each kind (setting and player characters, personality, relationships, canon, lorebooks, items and quests, everything else) with its share as a percentage: type a number from 0 to 90, or press **−** and **+**. Each row says how many tokens that share comes to here and how many the last reply used. The top line says what they add up to and how much is always left for the chat. **Switch off** sends everything whole; **Back to the starting shares** shows once a share was changed; **Open the prompt viewer** shows what the last reply was sent. A change is in force from the next reply. See [[Space limits]] and [[Prompt viewer]].
@@ -54,6 +58,7 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 - Dazia asked for the phone-lock setup to be built into Settings if possible (11 Dec 2026). A button that does the setup is not possible, so Settings does the next best thing: it tells you exactly where to go and what to run. See [[Server plugin setup]].
 - Shown three accents, Dazia said: "Add an option for all 3 I won't know till I look at it." So all three are here to try.
 - Settings gets its own section for anything new that needs a switch.
+- Reading aloud is switched on here, and not by itself, because every line read is paid for on the player's own account with a voice service.
 - The shares were approved by Dazia on 12 Dec 2026, as "a set share of the context for each kind of injected info, so memory never crowds out the chat itself."
 
 ## How it works
@@ -70,6 +75,7 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 - Gold is the default accent. That was Claude's recommendation, not Dazia's pick. Which stays the default, and whether all three stay, is Dazia's to say after trying them.
 - Replies that keep going cover every SillyTavern chat, not only DWE chapters. Chosen because Dazia did not answer; the switch turns it off.
 - The starting shares for the space in the prompt, and that the limits are on from the start. See [[Space limits]].
+- Reading aloud is off until it is switched on here, and new replies are then read by themselves. See [[Reading aloud]].
 
 ## Known gaps
 
@@ -77,7 +83,7 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 
 ## Where it lives
 
-`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/castViewScreens.js` and `src/castKeeper.js` (the Scene tracker section), `src/itemsPlay.js` and `src/itemScreens.js` (the Items section), `src/dicePlay.js` and `src/diceScreens.js` (the Dice section), `src/dButton.js`, `src/promptLimits.js` and `src/promptLimitScreens.js` (the Space in the prompt section), `src/memoryScreens.js` and `src/memoryActions.js` (the Memory section).
+`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/castViewScreens.js` and `src/castKeeper.js` (the Scene tracker section), `src/itemsPlay.js` and `src/itemScreens.js` (the Items section), `src/dicePlay.js` and `src/diceScreens.js` (the Dice section), `src/dButton.js`, `src/promptLimits.js` and `src/promptLimitScreens.js` (the Space in the prompt section), `src/memoryScreens.js` and `src/memoryActions.js` (the Memory section), `src/voiceScreens.js` and `src/voicePlay.js` (the Reading aloud section).
 
 ## Related
 
@@ -90,3 +96,4 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 - [[Space limits]]
 - [[Prompt viewer]]
 - [[Canon memory]]
+- [[Reading aloud]]

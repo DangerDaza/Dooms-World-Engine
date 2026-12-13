@@ -274,6 +274,29 @@ async function servePictures(page) {
     });
 }
 
+/** The made-up ElevenLabs account the voice pictures show. */
+const ELEVEN_VOICES = [
+    { voice_id: 'Qm7vexampleVoice0001', name: 'Marlowe', category: 'premade', labels: { gender: 'male', age: 'middle aged', accent: 'American' } },
+    { voice_id: 'Qm7vexampleVoice0002', name: 'Odalys', category: 'premade', labels: { gender: 'female', age: 'young', accent: 'British' } },
+    { voice_id: 'Qm7vexampleVoice0003', name: 'Old Tam', category: 'generated', labels: { gender: 'male', age: 'old' } },
+    { voice_id: 'Qm7vexampleVoice0004', name: 'Vesper', category: 'cloned', labels: { gender: 'female' } },
+];
+
+/**
+ * SillyTavern's side of reading aloud, answered for the voice pictures the
+ * way SillyTavern 1.19.1 answers it: a key held for each service (only
+ * that there is one), a made-up ElevenLabs account, and the server part
+ * with its voice route. Put in place just before those pictures, which
+ * are the last ones, so no other picture meets it.
+ */
+async function serveVoices(page) {
+    const json = (route, body, headers = {}) => route.fulfill({ status: 200, contentType: 'application/json', headers, body: JSON.stringify(body) });
+    const held = [{ id: '1', value: '***', active: true }];
+    await page.route('**/api/secrets/read', (route) => json(route, { api_key_elevenlabs: held, api_key_makersuite: held, api_key_openrouter: held }));
+    await page.route('**/api/speech/elevenlabs/voices', (route) => json(route, { voices: ELEVEN_VOICES }));
+    await page.route('**/api/plugins/dooms-world-engine/status', (route) => json(route, { ok: true, voices: 1 }, { 'X-Dwe': '1' }));
+}
+
 const R = '#dwe-root ';
 const item = (text) => `${R}.dwe-item-open:has-text("${text}")`;
 const tab = (text) => `${R}.dwe-tab:has-text("${text}")`;
@@ -522,6 +545,31 @@ const SCREENS = [
         await p.click(tab('Characters')); await p.click(item('Mara')); await p.click(tab('Memory')); await p.waitForSelector(`${R}.dwe-mem-part`);
     }, { full: true }],
     ['character-memory-edit', async (p) => { await p.click(`${R}.dwe-mem-now [data-action="mem-edit"]`); await p.waitForSelector(`${R}form[data-action="mem-standing-save"]`); }, { full: true }],
+    // Reading aloud, after everything else, because it is switched on for these and SillyTavern's voice routes are answered (src/voicePlay.js).
+    ['settings-voice', async (p) => {    // the Reading aloud section of Settings: every service connected, a Narrator picked
+        await serveVoices(p);
+        await p.evaluate(() => { const all = SillyTavern.getContext().extensionSettings; all.doomsWorldEngine = { ...all.doomsWorldEngine, voice: { made: [{ source: 'designed', id: 'voice_example_mara', label: 'Mara, low and dry' }, { source: 'cloned', id: 'voice_example_fixer', label: 'The fixer' }] } }; });    // two voices as Copy from DES lists them
+        await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());    // a character's page has no tabs of the app's own: the name in the top bar leads up
+        await p.click(tab('Settings')); await p.waitForSelector(`${R}.dwe-voice-setting`);
+        await p.click(`${R}[data-action="voice-toggle"]`);
+        await p.waitForSelector(`${R}.dwe-voice-status:has-text("Your account has 4 voices")`);
+        await p.selectOption(`${R}select[data-action="voice-narrator"]`, 'stock:Charon');
+        await p.waitForSelector(`${R}.dwe-voice-setting .dwe-setting-status:has-text("Cast Chat reads the story aloud")`);
+    }, { only: `${R}.dwe-voice-setting` }],
+    ['character-voice-on', async (p) => {    // a character's Voice tab with reading aloud on: the account's voices, the ones made in DES, Google's
+        await p.click(tab('Characters')); await p.click(item('Mara')); await p.click(tab('Voice')); await p.waitForSelector(`${R}form[data-action="voice-save"]`);
+        await p.waitForSelector(`${R}select[name="voice"] optgroup[label="ElevenLabs"]`, { state: 'attached' });
+        await p.selectOption(`${R}select[name="voice"]`, 'elevenlabs:Qm7vexampleVoice0002');
+        await p.click(`${R}form[data-action="voice-save"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-saved`);
+    }],
+    ['chapter-voice', async (p) => {    // Cast Chat with reading aloud on: the speaker in the header, and one on each message
+        await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());
+        await p.waitForSelector(`${R}.dwe-slide-here`);
+        if (!await p.locator(`${R}.dwe-slide-here:has-text("Night City")`).count()) { await p.click(item('Night City')); await p.waitForSelector(`${R}.dwe-slide-here:has-text("Night City")`); }
+        await p.click(`${R}.dwe-worlds-tools [data-action="go"]`); await p.click(item('Escrow')); await p.click(item('Jack')); await p.click(item('The deal'));
+        await p.waitForSelector(`${R}.dwe-chapter .dwe-voice-read`, { timeout: 30000 });
+        await p.waitForSelector(`${R}.dwe-chapter .dwe-voice-button`);
+    }],
 ];
 
 /**
@@ -553,12 +601,14 @@ function diceChat() {
 }
 
 /** The whole of a long screen: the app scrolls inside itself, so it is made as tall as what it holds for the picture. */
-async function shoot(page, file, full) {
-    if (!full) { await page.screenshot({ path: file }); return; }
+async function shoot(page, file, full, only = '') {
+    if (!full && !only) { await page.screenshot({ path: file }); return; }
     const size = page.viewportSize();
     const tall = await page.evaluate(() => document.getElementById('dwe-root').scrollHeight);
-    await page.setViewportSize({ width: size.width, height: Math.max(size.height, Math.min(tall, 4000)) });
-    await page.screenshot({ path: file });
+    // `only`: one part of a long screen. The screen is made as tall as it is first, so the part is all there to be taken.
+    await page.setViewportSize({ width: size.width, height: Math.max(size.height, Math.min(tall, only ? 9000 : 4000)) });
+    if (only) await page.locator(only).first().screenshot({ path: file });
+    else await page.screenshot({ path: file });
     await page.setViewportSize(size);
 }
 
@@ -659,7 +709,7 @@ async function run(browser, world, kind) {
             await reach(page, world, { phone });
             await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
             await page.waitForTimeout(200);    // the screen's own short fade, and pictures arriving
-            await shoot(page, path.join(OUT, `${name}-${kind}.png`), opt.full);
+            await shoot(page, path.join(OUT, `${name}-${kind}.png`), opt.full, opt.only);
         } catch (err) {
             console.error(`${kind}: ${name} could not be reached: ${String(err).split('\n')[0]}`);
         }

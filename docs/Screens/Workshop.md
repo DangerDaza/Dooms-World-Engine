@@ -7,7 +7,7 @@ aliases:
   - Characters tab
   - Character Workshop
 changed: PR 36
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Workshop
 
@@ -64,7 +64,7 @@ One campaign chosen:
 
 There are 28 moods to start with (the same labels SillyTavern's expression pictures use, so pictures made for it fit), and you can add others. Pick several files named after their moods (`joy.png`, `anger.webp`) and each goes to its place.
 
-**Voice:** which voice reads their lines, and a note on how they speak (pace, accent, mood).
+**Voice:** which voice reads their lines in Cast Chat, and a note on how they speak (pace, accent, mood). The list offers the voices of your ElevenLabs account, the voices you made with Google in DES, and Google's thirty standard voices. **Hear it** tries a voice before you save. See [[Reading aloud]].
 
 ![[workshop-voice-desktop.webp]]
 
@@ -95,7 +95,7 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 - All characters are kept in one file, each with their versions for campaigns. Pictures are separate files named by the character's id. See [[Character library]] and [[Saved files]].
 - A new picture gets a new file name and the old file is removed, so a browser never shows a stale one.
 - The stat list is kept with the library, so a character's sheet means the same thing in every world. Stats and skills have ids, so renaming one keeps everyone's scores. See [[Stats]].
-- Voices are the 30 stock voices of Google's Gemini text-to-speech, or a voice made elsewhere, kept by its id and label. See [[Voices]].
+- A voice is one of your ElevenLabs account's, one of the 30 standard voices of Google's Gemini text-to-speech, or one made with Google in DES, kept by its id and label. See [[Voices]].
 
 ## Rules to keep
 
@@ -123,7 +123,7 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 
 - **An NPC's Identity description is not told to the narrator.** A player character's name, pronouns and description are. An NPC's personality and quotes are, while they are in the scene. A player character's lorebooks go with them into a chapter; an NPC's do not yet.
 - "Appearance" is stored but not used by anything yet.
-- Voices are stored, but nothing reads aloud yet.
+- A voice can be picked while its service is not connected. The Voice tab then says what is missing. See [[Reading aloud]].
 - A character's scores are used by the [[Dice]], and are not told to the narrator.
 - Relationships: the [[Memory tab]] is their first editor, and memory keeps them as you play. The text brought over from DES is still kept and shown, and stands in until something newer is written. The rest of the overhaul is on [[Coming next]].
 - **A character whose only version is for a deleted campaign** is found under Everywhere only: not under any world, and not under "no campaign yet".
@@ -133,13 +133,14 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 
 ## Where it lives
 
-`src/characterListScreens.js` (the front screen's markup), `src/characterListPage.js` (hiding the tiles the find box leaves out), `character-list.css` (its sheet), `src/characterScreens.js` (a character's page, the stat list, the import), `src/personalityScreens.js` (the Personality tab), `src/versionScreens.js` (the strip of versions), `src/memoryScreens.js` and `src/memoryActions.js` (the Memory tab), `src/workshop.js` (what the buttons do), `src/library.js`, `src/stats.js`, `src/voices.js`, `src/personality.js` (the data), `src/images.js` (shrinking a picture), `src/store.js` (the file).
+`src/characterListScreens.js` (the front screen's markup), `src/characterListPage.js` (hiding the tiles the find box leaves out), `character-list.css` (its sheet), `src/characterScreens.js` (a character's page, the stat list, the import), `src/personalityScreens.js` (the Personality tab), `src/voiceScreens.js` (the Voice tab), `src/versionScreens.js` (the strip of versions), `src/memoryScreens.js` and `src/memoryActions.js` (the Memory tab), `src/workshop.js` (what the buttons do), `src/library.js`, `src/stats.js`, `src/voices.js`, `src/personality.js` (the data), `src/images.js` (shrinking a picture), `src/store.js` (the file).
 
 ## Related
 
 - [[Personality tab]]
 - [[Campaign versions]]
 - [[Memory tab]]
+- [[Reading aloud]]
 - [[Copy from DES]]
 - [[Character library]]
 - [[Cast Chat]]

@@ -35,9 +35,10 @@ It has three parts:
 | 6 | Your world and your story | Yes. A name is enough to begin |
 | 7 | Your lorebooks: the lore of your world | Yes. They are yours to write or bring. DWE does not write your world |
 | 8 | Pictures, more characters, stats | No. Play works without them, and looks better with them |
-| 9 | The server part for a locking phone | Only if you play on a phone |
+| 9 | The server part, for a locking phone and for some voices | Only if you play on a phone, or want the voices that need it |
 | 10 | A way to reach SillyTavern from outside your home | Only if you play away from that computer |
 | 11 | DES | No. Only to copy characters over from it |
+| 12 | An account with a voice service, and its key | No. Only to have the story read aloud |
 
 That is all of it. If something that is not on this list turns out to be needed, that is a fault in DWE or in this page, not in you.
 
@@ -114,13 +115,14 @@ All optional. All yours to supply.
 - **Other characters.** The narrator can voice anyone. The ones you add to the Workshop get a face and colours in [[Cast Chat]], and a [[Personality tab|personality and quotes]] that keep them in voice.
 - **Stats.** If you want the dice to tell characters apart, give them scores on their Stats tab. Without them everyone rolls from the same starting score. See [[Stats]].
 
-### 9. The server part for a locking phone
+### 9. The server part
 
-Only if you play on a phone and want a reply to carry on while the screen is locked.
+Only if you play on a phone and want a reply to carry on while the screen is locked, or want a voice read aloud that needs it (see 12).
 
 - **Once, on the computer SillyTavern runs on:** run one setup file, then close SillyTavern and start it again. [[Settings]] names the exact folder and the exact command. See [[Server plugin setup]].
 - **Why this one is yours:** SillyTavern, on purpose, only lets someone sitting at that computer add a server part. No page can do it for you, and DWE does not try.
-- **Without it** everything else works. A reply is simply lost if the phone locks while it is being written, as it always was in SillyTavern. See [[Replies when the phone locks]].
+- **Without it** everything else works. A reply is simply lost if the phone locks while it is being written, as it always was in SillyTavern. See [[Replies when the phone locks]]. ElevenLabs voices and Google's standard voices on a Google key are still read aloud; voices through OpenRouter and the voices you made with Google in DES are not.
+- **If you set it up before reading aloud arrived,** run the setup file once more and start SillyTavern again, so the server part learns its second job. [[Settings]] says when that is needed.
 
 ### 10. Reaching SillyTavern from somewhere else
 
@@ -132,6 +134,25 @@ Only if you play away from the computer SillyTavern runs on.
 ### 11. DES
 
 Not needed. It matters only for [[Copy from DES]], which copies your characters, campaigns, stories with their chats, lorebooks, items and quests over and needs DES and DWE installed in the same SillyTavern. Nothing in DES is changed by it. The two side by side are untried.
+
+### 12. A voice service, for reading aloud
+
+Only if you want the story read to you. DWE has no voices of its own: every line that is read is made by a voice service, on your account with it, and what that costs is yours.
+
+- **One account is enough.** Any of these three:
+
+| Service | What it reads | What it needs from you |
+| --- | --- | --- |
+| **ElevenLabs** | The voices of your ElevenLabs account | An ElevenLabs API key |
+| **Google** (AI Studio) | Google's thirty standard voices, and the voices you designed or cloned with Google in DES | A Google AI Studio key. For the voices made in DES: the same key they were made with, and the server part (9) |
+| **OpenRouter** | Google's thirty standard voices, paid for from your OpenRouter credit | An OpenRouter key, and the server part (9) |
+
+- **Type the key once,** in [[Settings]], under **Reading aloud**. DWE hands it to SillyTavern, which keeps it with your other keys. It is never kept in DWE's settings, in a world's file or in anything you export, and it is never shown again. A key you already saved in SillyTavern for the same service is used as it is, with nothing to type.
+- **Pick the voices.** One for the Narrator in Settings, and one for each character you want to sound like themselves, on their Voice tab in the [[Workshop]]. A character with no voice is read by the Narrator's.
+- **Sound in the browser.** A phone's browser lets a page play sound only once you have pressed something on it. Sending a message counts, so this rarely shows; a reply that arrives on a page you have not touched yet waits for you to press its speaker.
+- **Without it** nothing is read aloud, and nothing else changes. Reading aloud is off until you switch it on.
+
+See [[Reading aloud]].
 
 ### SillyTavern settings DWE leans on
 
@@ -146,7 +167,9 @@ DWE changes none of these. They are yours, and this is what each one does to DWE
 | **Lorebooks switched on in SillyTavern itself** | They still apply in a chapter, on top of the ones attached in DWE. A book that is both is told once. | Switch off any you do not want in your chapters. |
 | **Your persona** | Its description may still reach a chapter, and a persona locked to a chat may override the player character's name. | Keep it neutral while you play chapters. |
 | **Text size** | DWE follows it. Nothing else of SillyTavern's theme changes DWE. | As you like. |
-| **Server plugins** (in `config.yaml`) | Needed for replies to survive a locked phone. | The setup file switches it on for you. |
+| **Server plugins** (in `config.yaml`) | Needed for replies to survive a locked phone, and for the voices that go through the server part. | The setup file switches it on for you. |
+| **API keys** (SillyTavern keeps them) | The keys for reading aloud are kept there, in the same places SillyTavern's own screens use. Removing one is done in SillyTavern. | Nothing. DWE saves a key there when you type one in its Settings. |
+| **SillyTavern's own TTS extension**, "Auto Generation" | With it on and DWE's reading aloud on, every reply is read twice, once by each. DWE's Settings warns when it sees this. | Switch SillyTavern's off while DWE reads. |
 
 ### Looking after your own things
 
@@ -188,7 +211,9 @@ It keeps all of that within its share of the prompt, so the chat is never crowde
 
 **It saves everything, as you go.** In its own files, one for each world. Every file is checked and tidied when it is read. Nothing of DWE's own is kept by name, so renaming a world or a character breaks nothing. Lorebooks are the one exception: they are SillyTavern's books and SillyTavern knows a book by its name, so rename a book on the [[Lorebooks tab]] and everything follows, but rename it in SillyTavern's own editor and you point its links at the new name yourself, in one step. See [[Storage]] and [[Ids, not names]].
 
-**It brings things in and out.** Everything you had in DES in one step (characters, campaigns, stories with their chats, items, quests, and the lorebooks DES used attached where DES had them), the chat you have open as a new chapter, and a whole world as one file. Each of these only reads where it copies from. See [[Copy from DES]], [[Make this chat a chapter]] and [[Export and import a world]].
+**It brings things in and out.** Everything you had in DES in one step (characters with their voices, campaigns, stories with their chats, items, quests, the voices you made with Google, and the lorebooks DES used attached where DES had them), the chat you have open as a new chapter, and a whole world as one file. Each of these only reads where it copies from. See [[Copy from DES]], [[Make this chat a chapter]] and [[Export and import a world]].
+
+**It reads the story to you,** once you have brought a voice service and switched it on. Each character's lines in their own voice and the narration in the Narrator's, a new reply by itself when it is finished (or while it is still being written, if you choose), the line being read lit in the chat, and a stop button always in reach. It never reads a dice box, a hidden note or anything that was not sent to the model, and it stops by itself after a number of lines you choose, so a forgotten tab does not run up a bill. See [[Reading aloud]].
 
 **It looks after a phone.** Every screen is laid out for a phone as well as a desk. The screen is kept awake while a reply is written, where the browser allows it. With the server part set up, a reply carries on when the phone locks and is picked up when you come back. See [[Replies when the phone locks]].
 
@@ -203,8 +228,10 @@ These are not meant to be your job, and DWE does not cover them yet.
 | What | Where it stands today |
 | --- | --- |
 | **Getting the extension** | The repository is private, so a player cannot yet install DWE from its address. How players will get it is not decided. |
-| **A check when DWE first opens** | DWE does not look your SillyTavern over and tell you what on this page is missing. It tells you about each thing only when it matters: no model when you send, an old SillyTavern on the Lorebooks screens, the server part in Settings. |
-| **Setting up the server part, and restarting SillyTavern** | By hand, on that computer. SillyTavern is built so that this cannot be done from a page. |
+| **A check when DWE first opens** | DWE does not look your SillyTavern over and tell you what on this page is missing. It tells you about each thing only when it matters: no model when you send, an old SillyTavern on the Lorebooks screens, the server part and a missing voice key in Settings. |
+| **Setting up the server part, and restarting SillyTavern** | By hand, on that computer. SillyTavern is built so that this cannot be done from a page. It has to be run once more when the server part gains a job, as it did with reading aloud. |
+| **Making a voice** | A voice is picked from the ones your account already has. Designing or cloning one inside DWE is not built; it is done at the voice service, or was done in DES. |
+| **Taking a voice key away** | DWE saves a key and never removes one. Removing it is done in SillyTavern's own key manager. |
 | **Your persona reaching a chapter** | Its description may still be sent, and a locked persona may override the name. |
 | **Lorebooks switched on in SillyTavern** | Still apply in a chapter. DWE never touches that list, so it cannot switch them off for you. |
 | **The hidden Narrator card** | Nothing stops it being edited or deleted in SillyTavern. |
