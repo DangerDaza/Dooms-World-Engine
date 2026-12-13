@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 31
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Canon memory
 
@@ -20,7 +20,7 @@ While a chapter is played, one request goes out after every 10 messages, to star
 | **Character facts:** lasting facts about your Workshop characters. | With the character, in a file of their own. | Whenever that character is in the scene. |
 | **Relationships:** how one Workshop character stands with another now, and what has happened between them. | With the first character, the one whose view it is. | Whenever both are in the scene. |
 
-- **The Canon lorebook** is named "Canon: " and the story's name. It is made the first time there is something to write, and attached to the story, so every chapter of the story uses it. It is an ordinary lorebook: open it on the [[Lorebooks tab]] and change anything.
+- **The Canon lorebook** is a real SillyTavern lorebook, named "Canon - " and the story's name (a dash and no colon, because SillyTavern keeps a book as a file of its name and a file name can't hold a colon; if that name is taken, a number is added). It is made the first time there is something to write, and attached to the story, so every chapter of the story uses it. It carries a small mark inside it saying which story it is the Canon of, and memory finds it by that mark, so it can be renamed. In every other way it is an ordinary lorebook: open it on the [[Lorebooks tab]], or in SillyTavern's own World Info, and change anything.
 - **A character's memory is kept apart for each campaign.** Every story in one campaign shares it. Another campaign starts with a clean page. It is shown on the character's [[Memory tab]].
 - **A relationship has two sides, kept apart.** How Mara sees Jack is kept with Mara. How Jack sees Mara is kept with Jack. A pair is only written about once the two have dealt with each other.
 - **What the narrator is told.** In the note on each character in the scene (see [[Who is in the scene]]), a line for each other person there, such as "With Jack: Annoyed with him, but still gives him work.", and then "Their past:" with what has happened to them.
@@ -53,7 +53,8 @@ Dazia also saw a snag: "Wouldn't the character have been in the chat for one tur
 - **What it is shown.** The messages, the Workshop characters they name with what is already on record for each, and what the Canon lorebook already says. So it adds what is new and does not repeat itself. The hidden tags other parts leave in a reply (an item gained, a quest pointed out, the scene tracker's block) are left out, so they are not read as part of the story.
 - **Reading the answer.** The answer is a small structured list. DWE reads past stray words round it, and keeps what was whole when an answer was cut short.
 - **A fact about a Workshop character never goes to the lorebook.** If the model files one under canon, DWE moves it to the character.
-- **Writing the Canon lorebook** goes through the same queue the [[Lorebooks tab]] writes through. A book open on that tab is changed in place, so what you are typing and what memory adds never undo each other. See [[Lorebook library]].
+- **Writing the Canon lorebook** goes through the same queue the [[Lorebooks tab]] writes through, and like every write of a book it puts only what changed into SillyTavern's book as it stands. A book open on that tab is changed in place, so what you are typing and what memory adds never undo each other. See [[Lorebook library]].
+- **An entry is known by its number in the book.** The list of what the last updates noted points at entries that way. If the entry of that number now says something else, because the book was changed in SillyTavern meanwhile, the number is not believed and nothing is changed.
 - **How far it has read** is kept with the chapter's chat, along with the last eight updates for the [[Memory panel]].
 - **When it fails** (no answer, or an answer in the wrong form), nothing is written and a notice says so once. It is tried again two messages later. After three failures in a row it goes back to the usual pace.
 - **Campaign versions.** A character's memory is filed under the character, so every version of them shares the one file, and the part for a campaign is the one that campaign's version plays with. Memory reads only what every version shares (names, who is played), so it works the same whether a campaign has its own version or uses Base. See [[Campaign versions]].
@@ -65,7 +66,8 @@ Dazia also saw a snag: "Wouldn't the character have been in the chat for one tur
 
 - One place decides which part of a character's memory a chapter uses: `memoryScopeOf` in `src/memory.js`. Today it answers with the campaign. Change it there and nowhere else.
 - Memory never writes into the chat. A pass that fails must leave everything as it was.
-- The Canon lorebook is written only through the lorebooks' own queue (`outside` in `src/lorebookActions.js`), never straight to its file.
+- The Canon lorebook is written only through the lorebooks' own queue (`outside` in `src/lorebookActions.js`), never straight to SillyTavern.
+- The Canon lorebook is found by the mark inside it, never by its name.
 - What a character remembers is loaded by DWE for whoever is in the scene, never by lorebook keyword. Otherwise it would arrive one reply late.
 - How a player character feels about anyone is never told to the narrator.
 - The newest reply is not read until it is answered.

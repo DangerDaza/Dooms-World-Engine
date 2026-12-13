@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 1
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Storage
 
@@ -15,7 +15,7 @@ DWE keeps its data as plain files in SillyTavern's user files folder, all starti
 
 - **One file per world**, holding the world with its campaigns, stories and chapter records.
 - **One file for all characters.**
-- **One file per lorebook**, and a short list of the books beside them.
+- **No file for lorebooks.** They are SillyTavern's own books; a world, campaign, story or character keeps only the names of the ones it uses. See [[Lorebook library]].
 - **One picture file** for each portrait and each mood picture.
 - **One file per campaign for what is carried** there, written the first time something is. See [[Items]].
 
@@ -64,7 +64,7 @@ With one file per world:
 
 ## Where it lives
 
-`src/store.js` (worlds, the short list, the character file, the disks), `src/lorebookStore.js` (lorebook files), `src/model.js` and `src/library.js` (the cleaning).
+`src/store.js` (worlds, the short list, the character file, the disks), `src/lorebookStore.js` (SillyTavern's lorebooks, read and written through SillyTavern), `src/model.js` and `src/library.js` (the cleaning).
 
 ## Related
 

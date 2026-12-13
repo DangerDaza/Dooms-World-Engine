@@ -2,7 +2,7 @@
 tags:
   - dwe/big-picture
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # How it sits inside SillyTavern
 
@@ -22,11 +22,12 @@ flowchart TD
 | Job | Done by |
 | --- | --- |
 | Finding and entering a chat (worlds, campaigns, stories, chapters) | DWE |
-| Keeping worlds, characters and lorebooks | DWE, in its own files. See [[Storage]]. |
+| Keeping worlds and characters | DWE, in its own files. See [[Storage]]. |
+| Keeping lorebooks | SillyTavern. They are its own World Info books; DWE lists them, edits them when you ask, and keeps only which places use which. See [[Lorebook library]]. |
 | Drawing the chat while you play | DWE. See [[Chapter view]] and [[Cast Chat]]. |
 | Keeping the chat's messages and saving them | SillyTavern. A chapter is one of its chat files. See [[Stage card]]. |
 | Building the prompt and talking to the model | SillyTavern. DWE adds its pieces of text through one list. See [[Prompt registry]]. |
-| Choosing which lorebook entries matter for a reply | SillyTavern's lorebook engine, handed DWE's entries. See [[How lore reaches a reply]]. |
+| Choosing which lorebook entries matter for a reply | SillyTavern's lorebook engine, handed the books attached to the chapter. See [[How lore reaches a reply]]. |
 | Send, stop, regenerate, swipe, continue, edit, delete | SillyTavern's own functions, called by DWE. |
 | Keeping a reply alive when the page goes away | DWE's [[Server plugin]], which SillyTavern loads. |
 

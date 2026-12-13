@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Pull requests
 
@@ -15,7 +15,7 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | No. | Merged | What it added | Pages |
 | --- | --- | --- | --- |
 | 1 | 10 Dec 2026 | Step 1. The full-screen app, and worlds in their own files: World > Campaign > Story > Chapter screens, with make, rename and delete. | [[Full-screen shell]], [[Storage]], [[Worlds model]] |
-| 2 | 11 Dec 2026 | Lorebooks as a third library, linked by worlds, campaigns, stories and characters. The import from SillyTavern. | [[Lorebook library]], [[Lorebook layers]], [[How lore reaches a reply]], [[Import from SillyTavern]] |
+| 2 | 11 Dec 2026 | Lorebooks as a third library, linked by worlds, campaigns, stories and characters. The import from SillyTavern (retired by PR XX, when lorebooks became SillyTavern's own). | [[Lorebook library]], [[Lorebook layers]], [[How lore reaches a reply]] |
 | 3 | 11 Dec 2026 | Step 2c. The chapter view and Cast Chat, drawn live while a reply streams. | [[Chapter view]], [[Cast Chat]], [[Speaker marks]] |
 | 4 | 11 Dec 2026 | Replies that keep going when the phone locks: the server plugin and the page's half. | [[Replies when the phone locks]], [[Server plugin]], [[Reply pickup]], [[Screen awake]] |
 | 5 | 11 Dec 2026 | The phone-lock setup as one file to run, and Settings saying where it is. | [[Server plugin setup]], [[Settings]] |
@@ -71,6 +71,7 @@ The build was planned as numbered steps. The numbers show up in some pull reques
 | Step | What | State |
 | --- | --- | --- |
 | 1 | The full-screen app and the World > Campaign > Story > Chapter screens. | On main |
+| XX | 13 Dec 2026 | Lorebooks are SillyTavern's own, linked by name, with no copies kept by DWE (Dazia: "B", to links over copies). The Lorebooks tab lists every book SillyTavern has, in folders by where it is attached; editing, renaming and deleting act on SillyTavern's real book; a chapter's books are still handed over one reply at a time and SillyTavern's own list is never switched. A story's Canon book is a real SillyTavern book. Copy from DES attaches books by name; the Import from SillyTavern screen is gone. A world's file carries its books' contents, and older files still open. Books DWE already kept are moved once, by themselves, with a report, and no SillyTavern book is written over. | [[Lorebooks tab]], [[Lorebook library]], [[How lore reaches a reply]], [[Moving the old lorebook copies]], [[Canon memory]], [[Copy from DES]], [[World file]] |
 | 2a | The character library. | On main |
 | 2b | Starting a chapter. | On main |
 | 2c | The chapter view with Cast Chat. | On main |

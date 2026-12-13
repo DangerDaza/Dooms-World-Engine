@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 1
 changed: PR 36
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Tests
 
@@ -34,7 +34,7 @@ The plain tests are possible only because the working parts of DWE never mention
 
 ## How it works
 
-- The stand-in page is a tiny pretend SillyTavern: its settings, its user files in memory, a chat that works, and a pretend model that answers at a set pace. It also has a small lorebook pass of its own (entries that are always on, or whose keyword is in the last two messages), a token count of a quarter of the letters, and a context size a test can set, so the space limits can be tried without a real SillyTavern.
+- The stand-in page is a tiny pretend SillyTavern: its settings, its user files in memory, a chat that works, and a pretend model that answers at a set pace. It also has SillyTavern's lorebooks, kept in memory, with SillyTavern's own ways of listing, reading, saving and removing one, and a small lorebook pass of its own (entries that are always on, or whose keyword is in the last two messages), a token count of a quarter of the letters, and a context size a test can set, so the space limits can be tried without a real SillyTavern.
 - The real-SillyTavern tests start an actual SillyTavern, install DWE into it, point it at the stand-in model, and drive it with a browser. They must be used for anything that touches how replies are sent.
 - The theme test reads the style sheets and fails on a colour written outside `theme.css`.
 - The world-looks test checks that every kind has a drawing.

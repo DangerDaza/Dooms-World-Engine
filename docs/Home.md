@@ -1,7 +1,7 @@
 ---
 tags:
   - dwe/home
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Dooms World Engine
 
@@ -65,15 +65,14 @@ What you see and press, in the order you meet them.
 | [[Campaign versions]] | A character's own version for a campaign, and how a character belongs to one. |
 | [[Memory tab]] | What a character remembers and where they stand with others, a part for each campaign. |
 | [[Copy from DES]] | Copies what you have in DES over, with a preview first: characters, campaigns, stories and their chats, lorebooks, items, quests and settings. |
-| [[Lorebooks tab]] | Every lorebook on one screen, in three panels. |
-| [[Import from SillyTavern]] | Copies SillyTavern's lorebooks over. |
+| [[Lorebooks tab]] | Every lorebook SillyTavern has on one screen, in folders by where it is attached. They are SillyTavern's own books; nothing is copied. |
 | [[Settings]] | Accent colour, how chats open, replies when the phone locks, screen awake, personalities, the scene tracker, items, dice, the D button, space in the prompt, memory. |
 
 ## How it works
 
 Under the hood, for when you want to know why something behaves the way it does.
 
-- Saving: [[Storage]], [[Ids, not names]], [[Worlds model]], [[Character library]], [[Stats]], [[Voices]], [[Lorebook library]], [[World file]]
+- Saving: [[Storage]], [[Ids, not names]], [[Worlds model]], [[Character library]], [[Stats]], [[Voices]], [[Lorebook library]], [[Moving the old lorebook copies]], [[World file]]
 - Playing: [[Stage card]], [[Playing a chapter]], [[Prompt registry]], [[Space limits]], [[Who is in the scene]], [[Scene tracker]], [[Canon memory]], [[Speaker marks]], [[Lorebook layers]], [[How lore reaches a reply]], [[Parts inside a chapter]], [[How a roll is kept]]
 - Inside SillyTavern: [[SillyTavern bridge]], [[Full-screen shell]], [[How screens are built]]
 - The phone: [[Replies when the phone locks]], [[Server plugin]], [[Server plugin setup]], [[Reply pickup]], [[Screen awake]]

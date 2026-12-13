@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 4
 changed: PR 35
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Settings
 
@@ -46,6 +46,8 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 **Space in the prompt.** How much of the room in a prompt each kind of DWE's text may take, so the chat itself is never crowded out. A row for each kind (setting and player characters, personality, relationships, canon, lorebooks, items and quests, everything else) with its share as a percentage: type a number from 0 to 90, or press **−** and **+**. Each row says how many tokens that share comes to here and how many the last reply used. The top line says what they add up to and how much is always left for the chat. **Switch off** sends everything whole; **Back to the starting shares** shows once a share was changed; **Open the prompt viewer** shows what the last reply was sent. A change is in force from the next reply. See [[Space limits]] and [[Prompt viewer]].
 
 **Memory.** Says whether memory is on, when the next update comes, and how the last one went. Two boxes set how often it runs ("Update after every … messages") and how much it reads ("and read the last … messages"), with **Save**. **Switch off** stops new things being noted; what is already written stays and is still told to the AI. While a chapter is open, **Update now** reads the latest messages at once. See [[Canon memory]].
+
+**Old lorebook copies.** Shown only to someone who used DWE while it still kept its own copies of lorebooks. It says the copies were moved to SillyTavern and are kept as a backup, with **Remove the old copies**. That asks first, removes only DWE's old files, and never touches a SillyTavern lorebook. Once they are gone the section says so and is not shown again. See [[Moving the old lorebook copies]].
 
 ## Why it's there
 

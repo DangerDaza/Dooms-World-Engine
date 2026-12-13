@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Known gaps
 
@@ -142,7 +142,13 @@ See [[Canon memory]], [[Memory panel]] and [[Memory tab]].
 
 - **An entry SillyTavern's own lorebook budget left out is not listed anywhere.** The [[Prompt viewer]] lists the entries that were sent and the ones DWE's share left out, and says when SillyTavern's budget ran out.
 - **No drag to reorder entries,** no copying or moving entries between books, no switching several on or off, no deleting several books at once. See [[Lorebooks tab]].
-- **An entry that was tied to certain SillyTavern character cards loses that tie** when imported. The import says how many. See [[Import from SillyTavern]].
+- **An entry tied to certain SillyTavern characters stays silent in a chapter.** SillyTavern applies that tie itself, and a chapter plays on DWE's stage card. The [[Lorebooks tab]] says how many entries of a book are tied that way. See [[How lore reaches a reply]].
+- **A book renamed in SillyTavern's own editor is not followed by itself.** Its links show "Not found" until you point them at the new name on the [[Lorebooks tab]].
+- **A book SillyTavern links to a character or a persona can't be renamed from the Lorebooks tab,** and a rename that only changes capitals is refused.
+- **SillyTavern's save does not say when the server refused it,** so a failed save of a book can go unnoticed until the book is read again. See [[Lorebook library]].
+- **No folders of your own making.** The folders are the places books are attached to, and which are open is forgotten when the page is loaded again.
+- **A note written on an unchanged copy in the old library was not carried over** when the copy became a link. See [[Moving the old lorebook copies]].
+- **A world that comes in beside yours shares the original story's Canon book as an ordinary book,** and memory starts a new Canon book for the copy. See [[World file]].
 - **On a SillyTavern older than 1.13.2 no lore is handed over.** The Lorebooks screens say so.
 
 ## Bringing things from DES

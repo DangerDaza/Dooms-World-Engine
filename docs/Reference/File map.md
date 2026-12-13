@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # File map
 
@@ -54,7 +54,7 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | File | What it holds | Page |
 | --- | --- | --- |
 | `src/worldFile.js` | What a world's file is: its lines, which characters and lorebooks go with a world, reading a file a line at a time, and the plan that says what bringing one in would do. Plain. | [[World file]] |
-| `src/worldFileExport.js` | Writes a world's file: reads the world, the characters, the lorebooks, each chapter's chat and the pictures. Writes nothing of DWE's. | [[World file]] |
+| `src/worldFileExport.js` | Writes a world's file: reads the world, the characters, the lorebooks (from SillyTavern), each chapter's chat and the pictures. Writes nothing of DWE's. | [[World file]] |
 | `src/worldFileImport.js` | Brings a file in: looks at what is here, then does what the plan says, in an order that leaves no half a world. | [[World file]] |
 | `src/worldFileScreens.js` | The Export screen's and the Import screen's markup. Plain. | [[Export and import a world]] |
 | `src/worldFileActions.js` | What those two screens' buttons do. | [[Export and import a world]] |
@@ -195,14 +195,16 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 
 | File | What it holds | Page |
 | --- | --- | --- |
-| `src/lorebooks.js` | The lorebook library: books, entries, keywords, the short list. Plain. | [[Lorebook library]] |
-| `src/lorebookStore.js` | Lorebook files: one per book, and the short list. | [[Storage]] |
-| `src/lorebookLinks.js` | Which books a world, campaign, story or character links to, which a chapter uses, and attaching and detaching. Plain. | [[Lorebook layers]] |
-| `src/lorebookSillyTavern.js` | Lorebooks to and from SillyTavern's shape. Plain. | [[Import from SillyTavern]] |
-| `src/lorePlay.js` | Hands the open chapter's entries to SillyTavern's lorebook engine before each reply. | [[How lore reaches a reply]] |
-| `src/loreLibraryScreens.js` | The Lorebooks tab's markup: three panels, and each part that is refreshed on its own. Plain. | [[Lorebooks tab]] |
-| `src/lorebookScreens.js` | The Import from SillyTavern screen, and the Lorebooks block on a world, campaign, story and character. Plain. | [[Import from SillyTavern]] |
-| `src/lorebookActions.js` | What the Lorebooks screens do: saving as you type, switches, finding, sorting, attaching, the import. | [[Lorebooks tab]] |
+| `src/lorebooks.js` | A lorebook as the screens show it: books, entries, keywords, a book's line in the list, and which names SillyTavern can keep as a file. Plain. | [[Lorebook library]] |
+| `src/lorebookStore.js` | SillyTavern's lorebooks, read and written through SillyTavern: listing, reading, saving only what changed, making, renaming and removing a book. Keeps no copy. | [[Lorebook library]] |
+| `src/lorebookOld.js` | Reads the lorebook files DWE kept before lorebooks were SillyTavern's own, and removes them when asked in Settings. Never writes one. | [[Moving the old lorebook copies]] |
+| `src/lorebookMove.js` | The one-time move of those old books to SillyTavern: which become links, which are written out, the links turned from ids into names, and the report. | [[Moving the old lorebook copies]] |
+| `src/lorebookLinks.js` | Which books a world, campaign, story or character links to (by the book's name), which a chapter uses, attaching and detaching, and pointing every link at another name. Plain. | [[Lorebook layers]] |
+| `src/lorebookSillyTavern.js` | Lorebooks to and from SillyTavern's shape: reading its record, putting a change into it, DWE's marks inside a book, telling whether two books say the same, and handing a book's entries over for a reply. Plain. | [[Lorebook library]] |
+| `src/lorePlay.js` | Hands the books attached to the open chapter to SillyTavern's lorebook engine before each reply, read from SillyTavern by name. | [[How lore reaches a reply]] |
+| `src/loreLibraryScreens.js` | The Lorebooks tab's markup: three panels, the folders, a link that leads nowhere, the note about the one-time move, and each part that is refreshed on its own. Plain. | [[Lorebooks tab]] |
+| `src/lorebookScreens.js` | The Lorebooks block on a world, campaign, story and character, which shows the layers. Plain. | [[Lorebook layers]] |
+| `src/lorebookActions.js` | What the Lorebooks screens do: saving as you type, switches, finding, sorting, folders, attaching, renaming, deleting, and pointing a link that leads nowhere at another book. | [[Lorebooks tab]] |
 | `src/lorePage.js` | The only lorebook file that touches the page: swaps one named part without a redraw. | [[Lorebooks tab]] |
 | `lore.css` | The Lorebooks tab's sheet. | [[Lorebooks tab]] |
 

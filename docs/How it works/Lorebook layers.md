@@ -3,7 +3,8 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 2
-updated: 2026-12-12
+changed: PR XX
+updated: 2026-12-13
 ---
 # Lorebook layers
 
@@ -34,15 +35,17 @@ That matches how lore really divides. The geography and history of a world belon
 
 ## How it works
 
-- Each of world, campaign, story and character keeps a plain list of book ids. Nothing owns a book.
+- Each of world, campaign, story and character keeps a plain list of book names: the names SillyTavern has for them, since the books are SillyTavern's own. Nothing owns a book. See [[Lorebook library]].
 - When a reply is about to be made, the open chapter's books are gathered in this order: world, campaign, story, then the players. See [[How lore reaches a reply]].
-- The Lorebooks tab works the other way round: for each book, it reads every world and every character to find where the book is attached, and shows that as tags.
+- The Lorebooks tab works the other way round: for each book, it reads every world and every character to find where the book is attached, and shows that as folders and tags.
+- A name that SillyTavern has no book for any more is kept, and shown as "Not found in SillyTavern" wherever it is attached, so it can be pointed at the book's new name. It is never dropped silently.
 
 ## Rules to keep
 
 - Nothing owns a book.
 - A campaign never names a character, here or anywhere. Characters carry their own books.
 - A world's file that can't be read is counted and left alone, never guessed at.
+- Attaching changes only these lists. Nothing is switched on or off in SillyTavern.
 
 ## Waiting on Dazia
 
@@ -59,4 +62,5 @@ That matches how lore really divides. The geography and history of a world belon
 ## Related
 
 - [[Lorebooks tab]]
+- [[Lorebook library]]
 - [[Three libraries side by side]]

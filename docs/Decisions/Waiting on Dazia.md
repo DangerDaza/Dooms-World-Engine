@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Waiting on Dazia
 
@@ -222,7 +222,7 @@ See [[Canon memory]], [[Memory panel]] and [[Memory tab]].
 - **The Memory tab shows every campaign's block** whichever campaign version is lit above it. It could narrow to the lit campaign instead.
 - **How much is told:** about 1,400 characters for a character in the scene and 700 for a player character's past, the newest first.
 - **When memory is over its share of the prompt, relationships are kept longest.** The past of the characters in the scene goes first, then the past of the characters you play. See [[Space limits]].
-- **Deleting a character deletes their memory. Deleting a story leaves its Canon lorebook** in the Lorebooks tab.
+- **Deleting a character deletes their memory. Deleting a story leaves its Canon lorebook** in SillyTavern, where the Lorebooks tab shows it as not attached.
 
 ## Lorebooks
 
@@ -231,8 +231,13 @@ See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].
 - **SillyTavern's engine picks which entries reach the AI.** The question was asked and never answered. A matcher of DWE's own is not built.
 - **A Select button for phones,** not a long press. Leaving the tab ends a selection.
 - **Story links as a third layer,** on top of the agreed world, campaign and character layers.
-- **A flat list of books with tags,** not DES's folders.
-- **"+ New entry" makes the entry at once. Deleting a book takes it off everything.**
+- **"+ New entry" makes the entry at once.**
+- **Inside the folders Dazia approved:** "Not attached" starts shut once anything is attached; a book attached in two places shows in both folders; which folders are open is forgotten when the page is loaded again.
+- **A rename done in SillyTavern's own editor is not followed by itself.** The links show "Not found" and you point them at the new name in one step. SillyTavern gives an extension no word that a book was renamed.
+- **A book SillyTavern itself links to a character or persona can't be renamed from the Lorebooks tab,** because SillyTavern's own links would be lost. The tab says to rename it in SillyTavern.
+- **A copy that was changed in DWE is written out beside SillyTavern's book** as "… (from DWE)", and you choose which to keep. Nothing is merged for you. See [[Moving the old lorebook copies]].
+- **A world's file still carries its lorebooks' contents,** and a same-named book that differs stays yours unless you choose the file's. See [[World file]].
+- **A second Canon book of the same name gets a number** ("Canon - Jack (2)") when two stories share a name.
 
 ## Settings, theme and replies
 
