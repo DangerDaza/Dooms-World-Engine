@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: step 2b
-changed: PR 38
+changed: PR 40
 updated: 2026-12-13
 ---
 # SillyTavern bridge

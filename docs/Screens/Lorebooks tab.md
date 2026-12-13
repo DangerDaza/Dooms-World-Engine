@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 2, PR 11, PR 12
-changed: PR XX
+changed: PR 40
 updated: 2026-12-13
 ---
 # Lorebooks tab

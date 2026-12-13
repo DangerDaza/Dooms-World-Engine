@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 2
-changed: PR XX
+changed: PR 40
 updated: 2026-12-13
 ---
 # Lorebook layers

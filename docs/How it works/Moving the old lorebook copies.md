@@ -2,7 +2,7 @@
 tags:
   - dwe/how-it-works
 status: on main
-since: PR XX
+since: PR 40
 updated: 2026-12-13
 ---
 # Moving the old lorebook copies
