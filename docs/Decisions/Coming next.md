@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Coming next
 
@@ -40,6 +40,9 @@ Mentioned, not decided.
 - A world's sphere shown small on its own screen.
 - Deleting a chapter, or moving one to another story.
 - A matcher of DWE's own for lorebook entries, in place of SillyTavern's. See [[How lore reaches a reply]].
+- The lorebooks of every character in the scene going into a chapter, not only the players'. See [[Lorebook layers]].
+- A character using the SillyTavern lorebook that has their own name without being told to, as DES did.
+- Folders of your own making on the [[Lorebooks tab]], beside the ones for where a book is attached.
 - Memory in two passes, if one call proves too much for a model, or a cheaper model for it. See [[Canon memory]].
 - A character's memory travelling in a world's file. See [[World file]].
 

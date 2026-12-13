@@ -43,7 +43,7 @@ test('the D button\'s menu: the prompt viewer while a chapter is in play, from S
 });
 
 test('Worlds, the top of the app, is in the D button\'s menu on every screen but Worlds itself', () => {
-    const LEVELS = ['world', 'campaign', 'story', 'chapter', 'characters', 'character', 'stats', 'des-copy', 'lorebooks', 'lorebook', 'lore-entry', 'lore-import', 'settings', 'adopt-chat', 'prompt'];
+    const LEVELS = ['world', 'campaign', 'story', 'chapter', 'characters', 'character', 'stats', 'des-copy', 'lorebooks', 'lorebook', 'lore-entry', 'settings', 'adopt-chat', 'prompt'];
     for (const level of LEVELS) {
         for (const open of [true, false]) {
             const items = menuFor({ open, level, chat: true, cameFrom: { level: 'story' } });

@@ -7,6 +7,7 @@
 import { readDes } from '../../src/desImport.js';
 import { makeItemStore } from '../../src/itemStore.js';
 import { makeMemoryStore } from '../../src/memoryStore.js';
+import { booksOver } from '../../src/memoryRun.js';
 import { home, counter } from './worldFileHome.mjs';
 
 export const T0 = 1_760_000_000_000;
@@ -106,7 +107,7 @@ export const ST_BOOKS = {
 
 /** A home with everything the copy is handed, DES included. */
 export function setUp({ des = desSettings(), chats = desChats(), stBooks = ST_BOOKS, random = counter(3) } = {}) {
-    const h = home();
+    const h = home({ stBooks });
     let clock = T0 + 10_000;
     const now = () => ++clock;
     let mark = {};
@@ -122,13 +123,7 @@ export function setUp({ des = desSettings(), chats = desChats(), stBooks = ST_BO
             listSprites: async () => [],
         },
         store: h.store, characters: h.characters, disk: h.disk, st: h.st,
-        books: {
-            list: () => h.lorebooks.list(),
-            load: (id) => h.lorebooks.load(id),
-            add: (book) => h.lorebooks.save(book),
-            async alter(id, fn) { const b = await h.lorebooks.load(id); if (!b) return null; const next = fn(b); return next && next !== b ? h.lorebooks.save(next) : b; },
-        },
-        stBooks: { names: async () => Object.keys(stBooks), read: async (name) => stBooks[name] || null },
+        books: booksOver(h.lorebooks),
         items: makeItemStore(h.disk),
         memories: makeMemoryStore(h.disk),
         prefs: {

@@ -2,11 +2,11 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Routes
 
-Every screen in DWE has an address, called a route. A route says which screen, and which world, campaign, story, chapter, character or lorebook it is about, by id. A button that goes somewhere carries the route it leads to.
+Every screen in DWE has an address, called a route. A route says which screen, and which world, campaign, story, chapter, character or lorebook it is about, by id (a lorebook by its name, since it is SillyTavern's book, and an entry by its number in the book). A button that goes somewhere carries the route it leads to.
 
 This page lists every route. For how they are used, see [[How screens are built]] and [[Getting around]].
 
@@ -41,7 +41,6 @@ This page lists every route. For how they are used, see [[How screens are built]
 | --- | --- | --- | --- |
 | `lorebook` | the book | The Lorebooks tab with a book picked. | [[Lorebooks tab]] |
 | `lore-entry` | the book, the entry | The Lorebooks tab with an entry picked. | [[Lorebooks tab]] |
-| `lore-import` | | Import from SillyTavern. | [[Import from SillyTavern]] |
 
 The three Lorebooks routes are one screen. The route says how deep you are, and the sheet shows the panels that fit: all three on a wide screen, the deepest alone on a phone.
 

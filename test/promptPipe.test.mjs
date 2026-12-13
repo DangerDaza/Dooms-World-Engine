@@ -11,7 +11,6 @@ import { makeLoreSpace } from '../src/loreSpace.js';
 import { makePlan, gather } from '../src/promptPlan.js';
 import { makeSillyTavern } from '../src/sillytavern.js';
 import { makePlay } from '../src/play.js';
-import { sillyTavernBookLabel } from '../src/lorebookSillyTavern.js';
 
 const quiet = { error() {}, warn() {}, log() {} };
 const tick = () => new Promise(r => setTimeout(r, 0));
@@ -140,7 +139,7 @@ test('pipe: a real reply is recorded when its request is built; a dry run and a 
     assert.equal(pipe.last(), null, 'nor is a request nobody was seen to ask for');
 
     pipe.started('regenerate', false);
-    pipe.lore({ sent: [{ section: 'lorebooks', book: 'Night City', title: 'The Glen', text: 'The Glen floods.', size: 6 }], out: [{ section: 'canon', book: 'Canon: Jack', title: 'Day one', text: 'Jack took the job.', size: 7 }], budgetHit: true });
+    pipe.lore({ sent: [{ section: 'lorebooks', book: 'Night City', title: 'The Glen', text: 'The Glen floods.', size: 6 }], out: [{ section: 'canon', book: 'Canon - Jack', title: 'Day one', text: 'Jack took the job.', size: 7 }], budgetHit: true });
     const record = pipe.sent({ prompt: [...request.prompt, { role: 'system', content: 'The Glen floods.' }] }, false);
     assert.equal(pipe.last(), record);
     assert.deepEqual([record.v, record.at, record.type, record.room, record.limited, record.loreBudgetHit], [RECORD_VERSION, 5000, 'regenerate', 2000, true, true]);
@@ -153,7 +152,7 @@ test('pipe: a real reply is recorded when its request is built; a dry run and a 
     assert.equal(by.setting.room, 200);
     assert.deepEqual(by.lorebooks.pieces, [{ title: 'The Glen', from: 'Night City', text: 'The Glen floods.', full: '', size: 6, state: 'sent', found: true }]);
     assert.equal(by.lorebooks.used, 6);
-    assert.deepEqual(by.canon.pieces.map(p => [p.title, p.from, p.state, p.found]), [['Day one', 'Canon: Jack', 'out', null]]);
+    assert.deepEqual(by.canon.pieces.map(p => [p.title, p.from, p.state, p.found]), [['Day one', 'Canon - Jack', 'out', null]]);
     assert.equal(by.canon.used, 0);
     assert.deepEqual(record.entries.map(e => [e.key, e.where, e.found]), [['dwe-narrator', 'prompt', true], ['dwe-speech', 'prompt', true]]);
     assert.ok(record.total > tally(record).added, 'the whole prompt is our text and the chat');
@@ -207,24 +206,22 @@ test('record: read back from storage, anything malformed is dropped and it still
 
 // ─── Lorebook entries within their share ─────────────────────────────────
 
-const BOOKS = {
-    lb_city000001: { id: 'lb_city000001', name: 'Night City', canonOf: '' },
-    lb_canon00001: { id: 'lb_canon00001', name: 'Canon: Jack', canonOf: 's_test000001' },
-};
-const stEntry = (book, uid, content, more = {}) => ({ world: sillyTavernBookLabel(book), uid, content, comment: `Entry ${uid}`, ...more });
+// The books handed over for the reply, by their names in SillyTavern; the feed says which of them is a story's Canon book.
+const CITY = 'Night City';
+const CANON = 'Canon - Jack';
+const stEntry = (book, uid, content, more = {}) => ({ world: book, uid, content, comment: `Entry ${uid}`, ...more });
 
-function loreSetup({ room = 1000, limits = null, used = Object.keys(BOOKS) } = {}) {
+function loreSetup({ room = 1000, limits = null, used = [CITY, CANON] } = {}) {
     const reports = [];
     const handed = [
-        stEntry(BOOKS.lb_city000001, 1, 'c'.repeat(60)),
-        stEntry(BOOKS.lb_city000001, 2, 'c'.repeat(60)),
-        stEntry(BOOKS.lb_city000001, 3, 'c'.repeat(30)),
-        stEntry(BOOKS.lb_canon00001, 4, 'h'.repeat(80)),
-        stEntry(BOOKS.lb_canon00001, 5, 'h'.repeat(80)),
+        stEntry(CITY, 1, 'c'.repeat(60)),
+        stEntry(CITY, 2, 'c'.repeat(60)),
+        stEntry(CITY, 3, 'c'.repeat(30)),
+        stEntry(CANON, 4, 'h'.repeat(80)),
+        stEntry(CANON, 5, 'h'.repeat(80)),
     ];
     const space = makeLoreSpace({
-        feed: { async fill(lists) { lists.chatLore.push(...handed); return { added: handed.length, used, skipped: [] }; } },
-        lorebooks: { load: async (id) => BOOKS[id] || null },
+        feed: { async fill(lists) { lists.chatLore.push(...handed); return { added: handed.length, used, skipped: [], canon: used.filter(n => n === CANON) }; } },
         limits: { get: () => limits },
         context: () => room,
         count: async (text) => text.length,
@@ -249,7 +246,7 @@ test('lorebooks: entries over the share are taken back out of what SillyTavern p
     await space.scanDone({ activated: { entries: map, text: '' }, sortedEntries, budget: { current: 5000, overflowed: false }, state: { next: 0 } });
     assert.deepEqual([...map.values()].map(e => e.comment), ['From SillyTavern itself', 'Entry 1', 'Entry 3', 'Entry 5'], 'SillyTavern\'s own entry is never touched, however big');
     const last = reports[reports.length - 1];
-    assert.deepEqual(last.sent.map(e => [e.section, e.book, e.title, e.size]), [['lorebooks', 'Night City', 'Entry 3', 30], ['lorebooks', 'Night City', 'Entry 1', 60], ['canon', 'Canon: Jack', 'Entry 5', 80]]);
+    assert.deepEqual(last.sent.map(e => [e.section, e.book, e.title, e.size]), [['lorebooks', 'Night City', 'Entry 3', 30], ['lorebooks', 'Night City', 'Entry 1', 60], ['canon', 'Canon - Jack', 'Entry 5', 80]]);
     assert.deepEqual(last.out.map(e => [e.section, e.title]), [['lorebooks', 'Entry 2'], ['canon', 'Entry 4']]);
     assert.equal(last.budgetHit, false);
 });
@@ -295,11 +292,10 @@ test('lorebooks: with the limits off, or the context not known, nothing is taken
 test('lorebooks: nothing here can make a reply fail', async () => {
     const reports = [];
     const space = makeLoreSpace({
-        feed: { async fill() { return { added: 0, used: ['lb_gone000001'], skipped: [] }; } },
-        lorebooks: { async load() { throw new Error('disk'); } },
+        feed: { async fill() { return { added: 0, used: ['A book'], skipped: [], canon: 'not a list' }; } },
         limits: { get: () => null }, context: () => 1000, count: async () => { throw new Error('counter'); }, report: (r) => reports.push(r), log: quiet,
     });
-    assert.deepEqual(await space.fill(null), { added: 0, used: ['lb_gone000001'], skipped: [] });
+    assert.deepEqual(await space.fill(null), { added: 0, used: ['A book'], skipped: [], canon: 'not a list' });
     await space.scanDone(null);
     await space.scanDone({ activated: { entries: 'not a map' } });
     await space.scanDone({ activated: { entries: new Map() } });

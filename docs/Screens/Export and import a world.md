@@ -3,7 +3,8 @@ tags:
   - dwe/screen
 status: on main
 since: PR 23
-updated: 2026-12-12
+changed: PR 40
+updated: 2026-12-13
 ---
 # Export and import a world
 
@@ -26,7 +27,7 @@ The Export screen first looks through the world. It reads every chapter's chat o
   - every character in the [[Workshop]].
 - **Their pictures.** Portraits and mood pictures, ticked to start with.
 
-Every lorebook the world, its campaigns, its stories or those characters link to goes in as well. The numbers on the screen follow your choices as you make them.
+Every lorebook the world, its campaigns, its stories or those characters link to goes in as well, with its contents, read from SillyTavern as the file is made. So the file is whole by itself: it can be opened in another SillyTavern that has none of those books. The numbers on the screen follow your choices as you make them.
 
 **Make the file** puts it together and hands it to your browser, which saves it where it keeps downloads. The file is named after the world and the day, and its name ends in `.dweworld`. The screen then shows what is in it, with a **Save the file** button in case the browser did not save it by itself, and **Make it again** to change the choices.
 
@@ -44,7 +45,7 @@ Then it says what pressing **Import** would do, part by part:
 
 - **The world.** If you do not have it, it is added as it is. If you already have it, you choose: add the file's **beside** yours, under the name "… (imported)", which is the choice already made, or put the file's **in place of** yours.
 - **Characters.** New ones are added to the Workshop. Ones you already have that are the same are left alone. Ones you have that **differ** are named, and you choose: **keep mine**, the choice already made, or **use the file's**.
-- **Lorebooks.** The same three cases, and the same choice.
+- **Lorebooks.** Lorebooks are SillyTavern's own, so these go to SillyTavern. A book SillyTavern does not have is added to it. One of the same name that says the same is left alone. One of the same name that **differs** is named, and you choose: **keep mine**, the choice already made, or **use the file's**, which writes over that SillyTavern book and is asked about first.
 
 Anything that would replace something of yours is **asked about first**, in one sentence that names it: "This replaces your world … and 1 character with what is in the file. That can't be undone." **Go back** does nothing.
 
@@ -105,6 +106,7 @@ Told in the plan, not answered:
 
 - **Pictures inside chat messages are not in the file.** Only characters' portraits and mood pictures are.
 - **A character's memory and anything else kept in a file of its own** is not in the file until that part is given a place in it. A story's Canon lorebook is in the file, being a lorebook. See [[World file]] and [[Canon memory]].
+- **A file made before 13 Dec 2026** (when DWE kept its own copies of lorebooks) still opens. Its lorebooks become SillyTavern books under their own names, made safe for a file name where needed.
 - **Settings are not in the file,** nor characters and lorebooks no world uses (unless you take every character).
 - **Chats left behind.** Replacing a world, or an import that stopped halfway, leaves the earlier chat files in SillyTavern under the stage card. They are not shown anywhere in DWE and not removed.
 - **Chat messages from someone else's file are taken as they are,** like any chat file given to SillyTavern.

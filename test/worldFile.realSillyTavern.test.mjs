@@ -5,16 +5,21 @@
  * exported, and brought back in twice. Checks the file that was saved,
  * and on SillyTavern's own disk that nothing was written over: the first
  * chat is byte for byte as it was, the imported chapters have chat files
- * of their own, and a picture comes back as the bytes it was.
+ * of their own, and a picture comes back as the bytes it was. The world
+ * links one of SillyTavern's own lorebooks: the file carries what the
+ * book says, a book SillyTavern still has is left byte for byte as it
+ * was, and one SillyTavern no longer has is made there again.
  * Skipped unless a SillyTavern is at hand: set DWE_ST_DIR
  * (test/support/realSt.mjs says how to get one).
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { readdir, readFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { makeMockModel } from './support/mockModel.mjs';
 import { startSillyTavern, openSillyTavern, findChromium, wanted } from './support/realSt.mjs';
+import { makeBook, addEntry } from '../src/lorebooks.js';
+import { sillyTavernFromBook } from '../src/lorebookSillyTavern.js';
 
 const chromium = findChromium();
 const skip = !chromium ? 'Playwright not installed' : !wanted() ? 'no SillyTavern to test in (set DWE_ST_DIR)' : false;
@@ -54,6 +59,13 @@ test('a world exported and brought back in, in a real SillyTavern', { skip, time
     const stageDir = path.join(user, 'chats', 'dooms-world-engine-stage');
     const stored = async () => (await readdir(filesDir)).filter(n => n.startsWith('dwe-')).sort();
     const chatFiles = async () => (await readdir(stageDir)).filter(n => n.endsWith('.jsonl')).sort();
+    // one of SillyTavern's own lorebooks, on its disk the way it keeps them
+    const bookFile = path.join(user, 'worlds', 'Eld Lore.json');
+    const SAYS = [['The Eld', 'The Eld is an old kingdom.'], ['Weather', 'It always rains in the Eld.']];
+    await mkdir(path.join(user, 'worlds'), { recursive: true });
+    await writeFile(bookFile, JSON.stringify(sillyTavernFromBook([{ title: SAYS[0][0], keys: ['Eld'], content: SAYS[0][1] }, { title: SAYS[1][0], content: SAYS[1][1], always: true }].reduce((b, e) => addEntry(b, e).book, makeBook('Eld Lore')))));
+    const bookBytes = await readFile(bookFile);
+    const said = (data) => Object.values(data.entries).map(e => [e.comment, e.content]);
     try {
         await openSillyTavern(page, st.url);
         await page.evaluate(() => document.getElementById('dwe-menu-open').click());
@@ -82,6 +94,11 @@ test('a world exported and brought back in, in a real SillyTavern', { skip, time
         await page.keyboard.press('Enter');
         await page.waitForSelector(middle('The Eld'));
         await page.click(`${R}.dwe-worlds-tools >> text=Open`);
+        // the world shares SillyTavern's book with everything in it: a link by the book's name
+        await page.click(`${R}>> text=Choose lorebooks`);
+        await page.check(`${R}label.dwe-check:has-text("Eld Lore") input`);
+        await page.click(`${R}form[data-action=links-save] >> text=Save`);
+        await page.waitForSelector(`${R}.dwe-links-rows .dwe-lore-row:has-text("Eld Lore")`);
         for (const [button, name] of [['+ New campaign', 'Bloodwine'], ['+ New story', 'Vael']]) {
             await page.click(`${R}>> text=${button}`);
             await page.fill(`${R}input[name=name]`, name);
@@ -121,8 +138,12 @@ test('a world exported and brought back in, in a real SillyTavern', { skip, time
         await page.waitForSelector(`${R}.dwe-wfile-save`);
         const file = linesOf(await readFile(made, 'utf8'));
         assert.equal(file[0].dwe, 'dooms-world-engine/world');
-        assert.deepEqual(file.map(l => l.kind || 'head'), ['head', 'world', 'stats', 'character', 'character', 'chat', 'picture', 'end']);
+        assert.deepEqual(file.map(l => l.kind || 'head'), ['head', 'world', 'stats', 'lorebook', 'character', 'character', 'chat', 'picture', 'end']);
         assert.equal(file[1].world.id, first.ref.worldId);
+        assert.deepEqual(file[1].world.lorebooks, ['Eld Lore'], 'the world links the book by its name');
+        const bookLine = file.find(l => l.kind === 'lorebook');
+        assert.deepEqual([bookLine.name, said(bookLine.data)], ['Eld Lore', SAYS], 'the file carries what SillyTavern\'s book says, so it is whole without this SillyTavern');
+        assert.ok(bookBytes.equals(await readFile(bookFile)), 'exporting changed nothing in SillyTavern\'s book');
         assert.deepEqual(file.filter(l => l.kind === 'character').map(l => l.character.name).sort(), ['Jack', 'Mara']);
         const chatLine = file.find(l => l.kind === 'chat');
         assert.equal(chatLine.chapter, first.ref.chapterId);
@@ -140,6 +161,7 @@ test('a world exported and brought back in, in a real SillyTavern', { skip, time
         const review = await page.textContent(`${R}form[data-action=world-import-run]`);
         assert.match(review, /You already have this world: "The Eld"/);
         assert.match(review, /2 characters are in your Workshop already, the same as in the file\. Nothing to do\./);
+        assert.match(review, /1 lorebook is in SillyTavern already, the same as in the file\. Nothing to do\./);
         assert.ok(await page.isChecked(`${R}input[name=world][value=copy]`), 'beside mine is what is picked to start with');
         const before = { files: await stored(), chats: await chatFiles() };
         await page.click(`${R}form[data-action=world-import-run] button[type=submit]`);
@@ -150,9 +172,11 @@ test('a world exported and brought back in, in a real SillyTavern', { skip, time
         assert.equal(after.chats.length, before.chats.length + 1, 'one new chat file');
         assert.equal(await readFile(firstFile, 'utf8'), firstChat, 'the first chapter\'s chat is untouched');
         assert.equal(await readFile(path.join(filesDir, 'dwe-characters.json'), 'utf8'), charactersBefore, 'the characters were left exactly as they were');
+        assert.ok(bookBytes.equals(await readFile(bookFile)), 'and SillyTavern\'s lorebook is byte for byte as it was');
         const newWorldFile = after.files.find(n => !before.files.includes(n));
         const copy = JSON.parse(await readFile(path.join(filesDir, newWorldFile), 'utf8'));
         assert.notEqual(copy.id, first.ref.worldId);
+        assert.deepEqual(copy.lorebooks, ['Eld Lore'], 'the copy links the same book: a book is SillyTavern\'s, not a world\'s');
         const copied = copy.campaigns[0].stories[0].chapters[0];
         assert.notEqual(copied.id, first.ref.chapterId);
         assert.equal(copied.status, 'open');
@@ -191,11 +215,15 @@ test('a world exported and brought back in, in a real SillyTavern', { skip, time
         await page.click(`${R}.dwe-worlds-tools [data-action=delete-ask]`);
         await page.click(`${R}.dwe-worlds-tools [data-action=delete-yes]`);
         await until(async () => !(await stored()).includes(`dwe-world-${first.ref.worldId}.json`), 'the world\'s file to go');
+        // and the lorebook is deleted in SillyTavern itself, as if the file were brought to a SillyTavern that never had it
+        await page.evaluate(async () => { const wi = await import('/scripts/world-info.js'); await wi.deleteWorldInfo('Eld Lore'); });
+        await until(async () => !(await readdir(path.join(user, 'worlds'))).includes('Eld Lore.json'), 'SillyTavern to delete its book');
         await page.click(`${R}.dwe-worlds-import .dwe-btn`);
         await pick(page, made);
         const again = await page.textContent(`${R}form[data-action=world-import-run]`);
         assert.match(again, /"The Eld" is not in your worlds yet\. It is added as it is\./);
         assert.match(again, /1 character is new and is added to your Workshop\./);
+        assert.match(again, /1 lorebook is new and is added to SillyTavern\./);
         const chatsBefore = await chatFiles();
         await page.click(`${R}form[data-action=world-import-run] button[type=submit]`);
         await page.waitForSelector(`${R}.dwe-wfile >> text=Open the world`, { timeout: 30000 });
@@ -208,6 +236,10 @@ test('a world exported and brought back in, in a real SillyTavern', { skip, time
         assert.equal(await readFile(firstFile, 'utf8'), firstChat, 'and the one that was still there is untouched');
         const library = JSON.parse(await readFile(path.join(filesDir, 'dwe-characters.json'), 'utf8'));
         assert.equal(library.characters.find(c => c.name === 'Jack').portrait, portrait);
+        assert.deepEqual(said(JSON.parse(await readFile(bookFile, 'utf8'))), SAYS, 'the lorebook is one of SillyTavern\'s own again, saying what it said');
+        assert.ok(await page.evaluate(() => SillyTavern.getContext().getWorldInfoNames().includes('Eld Lore')), 'and SillyTavern lists it');
+        assert.deepEqual(back.lorebooks, ['Eld Lore']);
+        assert.deepEqual((await stored()).filter(n => n.startsWith('dwe-lorebook')), [], 'no copy of a lorebook was ever kept in our files');
         assert.deepEqual(errors, []);
     } finally {
         await browser.close();

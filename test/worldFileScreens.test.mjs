@@ -120,7 +120,7 @@ test('export: the screen says what goes in, follows the choices, makes the file 
     assert.match(html, /name="who" value="world" data-action="world-export-option" checked/);
     assert.match(html, /name="chapters" data-action="world-export-option" checked/);
     assert.match(html, /Their pictures \(2\)/);
-    assert.match(html, /every lorebook they or the characters below link to \(2 as things stand\)/);
+    assert.match(html, /and a copy of every SillyTavern lorebook they or the characters below link to \(2 as things stand\)/);
 
     // a choice is changed: what the screen says follows it
     assert.equal(c.actions.change(input('world-export-option', { pictures: 'on', who: 'all' })), true);
@@ -233,7 +233,7 @@ test('import: a file is read and shown before anything is brought in; with nothi
     assert.match(html, /2 characters with 2 pictures/);
     assert.match(html, /"Night City" is not in your worlds yet\. It is added as it is\./);
     assert.match(html, /2 characters are new and are added to your Workshop\./);
-    assert.match(html, /2 lorebooks are new and are added to your lorebooks\./);
+    assert.match(html, /2 lorebooks are new and are added to SillyTavern\./);
     assert.match(html, /2 stats and skills these characters use are added to your stat list\./);
     assert.doesNotMatch(html, /type="radio"/, 'nothing to choose');
     assert.match(html, /<button type="submit" class="dwe-btn dwe-btn-main">Import<\/button>/);
@@ -249,7 +249,8 @@ test('import: a file is read and shown before anything is brought in; with nothi
     assert.match(html, /2 chats brought in, each as a new chat file/);
     assert.match(html, /2 characters added to your Workshop/);
     assert.match(html, /2 pictures copied in/);
-    assert.match(html, /2 lorebooks were written/);
+    assert.match(html, /2 lorebooks were written to SillyTavern/);
+    assert.deepEqual(b.books.names().sort(), ['Mara\'s past', 'The city']);
     assert.match(html, new RegExp(`data-route="\\{&quot;level&quot;:&quot;world&quot;,&quot;worldId&quot;:&quot;${t.world.id}&quot;\\}">Open the world<`));
     assert.deepEqual(b.store.list().map(w => w.name), ['Night City']);
 
@@ -293,7 +294,7 @@ test('import: a world I already have comes in beside mine unless I choose to rep
     assert.match(html, /name="world" value="copy" data-action="world-import-option" checked> <span>Add the file's beside it, as "Night City \(imported\)"\. Mine stays as it is\./);
     assert.match(html, /name="world" value="replace" data-action="world-import-option"> <span>Put the file's in place of mine/);
     assert.match(html, /2 characters are in your Workshop already, the same as in the file\. Nothing to do\./);
-    assert.match(html, /2 lorebooks are in your lorebooks already, the same as in the file\. Nothing to do\./);
+    assert.match(html, /2 lorebooks are in SillyTavern already, the same as in the file\. Nothing to do\./);
     assert.equal(c.view().imp.plan.mode, 'copy');
 
     // "replace" is picked: the screen says so, and Import asks before doing it
@@ -398,6 +399,25 @@ test('import: characters and lorebooks of mine that differ are named, kept by de
     await until(() => c.view().imp.status === 'done', 'the import');
     assert.equal(findCharacter(await b.characters.load(), t.mara).description, 'A fixer.');
     assert.match(c.html(route), /1 character of yours replaced with the file's/);
+
+    // A lorebook is SillyTavern's own book: one that differs is named, stays as it is by default, and the screen says whose it is.
+    const mine = { entries: { 0: { uid: 0, key: ['rain'], comment: 'Rain', content: 'It never rains here.' } } };
+    b.books.data.set(t.cityBook, JSON.stringify(mine));
+    b.lorebooks.refresh();
+    await c.actions.pick(file);
+    html = c.html(route);
+    assert.match(html, /<legend>Lorebooks<\/legend>[\s\S]*1 lorebook is in SillyTavern already, the same as in the file\. Nothing to do\.[\s\S]*1 lorebook is in SillyTavern already but different from the file's: The city\./);
+    assert.match(html, /name="lorebooks" value="mine" data-action="world-import-option" checked> <span>Keep mine</);
+    assert.match(html, /Lorebooks are SillyTavern's own\. One that is replaced is replaced for SillyTavern too\./);
+    c.actions.change(input('world-import-option', { lorebooks: 'theirs' }));
+    assert.equal(replacesText(c.view().imp), '1 lorebook in SillyTavern');
+    c.actions.submit('world-import-run', form({ lorebooks: 'theirs' }));
+    assert.equal(c.view().imp.confirming, true, 'it asks first');
+    assert.match(c.html(route), /This replaces 1 lorebook in SillyTavern with what is in the file/);
+    assert.deepEqual(b.books.record(t.cityBook), mine, 'and until the answer nothing is written');
+    c.actions.click('world-import-yes', button({ lorebooks: 'theirs' }));
+    await until(() => c.view().imp.status === 'done', 'the import');
+    assert.equal(b.books.record(t.cityBook).entries[0].content, 'It always rains.');
 });
 
 test('import: one that stops says nothing was lost, and Import pressed again carries on', async () => {

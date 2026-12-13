@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Saved files
 
@@ -16,8 +16,7 @@ All in one flat folder, all starting `dwe-`. This is everything DWE owns. Copy t
 | --- | --- | --- |
 | `dwe-world-<id>.json` | World | The whole world: its name, description, look, and every campaign, story and chapter record in it, with each campaign's Scene Zero intros and each story's own intro and quests. See [[Worlds model]]. |
 | `dwe-characters.json` | Library | Every character with their versions for campaigns, and the stat list. See [[Character library]], [[Campaign versions]] and [[Stats]]. |
-| `dwe-lorebooks.json` | Library | The short list of lorebooks: name, description, how many entries. See [[Lorebook library]]. |
-| `dwe-lorebook-<id>.json` | Lorebook | One book and all its entries. |
+| `dwe-lorebooks.json`, `dwe-lorebook-<id>.json` | The old lorebook library | **No longer written or read.** These are the copies of lorebooks DWE kept before 13 Dec 2026. They were moved to SillyTavern once, and the files stay as a backup until you remove them in [[Settings]]. Someone who starts with DWE now never has them. See [[Moving the old lorebook copies]]. |
 | `dwe-items-<campaignId>.json` | Campaign | What the player characters carry in that campaign: a pack for each, the party's stash, and the list of changes replies have made. Written the first time something is carried. See [[Items]]. |
 | `dwe-memory-<charId>.json` | Character with any memory | What that character remembers: their past and how they stand with others, in a part for each campaign. A character with no memory has no file. See [[Canon memory]] and [[Memory tab]]. |
 | `dwe-des-kept.json` | The whole of DWE | What [[Copy from DES]] found in DES that has no home here yet, untouched: maps, places, clocks, a world's cast, world news, and DES's own records of its worlds, stories and scenes. Written again on every copy. Nothing reads it yet. |
@@ -67,11 +66,16 @@ Made only when you ask, and saved by your browser, not by DWE.
 | --- | --- |
 | `<the world's name>-<the day>.dweworld` | A whole world with its characters, their pictures, its lorebooks and its chapters' chats, as one text file. DWE keeps no copy of it. See [[World file]] and [[Export and import a world]]. |
 
-Bringing such a file in writes the ordinary files above: a world's file, characters, lorebooks, pictures, and a new chat for each chapter. Characters' memory files are not in a world's file yet.
+Bringing such a file in writes the ordinary files above: a world's file, characters, pictures, and a new chat for each chapter. Its lorebooks go to SillyTavern, as books of SillyTavern's own. Characters' memory files are not in a world's file yet.
+
+## SillyTavern's lorebooks
+
+Lorebooks are not DWE's files. They are SillyTavern's own World Info books, kept where SillyTavern keeps them, and DWE keeps only their names in the places that use them. DWE changes one only when you edit, rename or delete it on the [[Lorebooks tab]], when memory writes a story's Canon book, when a world's file brings a book in, and once when the old copies were moved. Always through SillyTavern's own save. See [[Lorebook library]].
 
 ## What DWE never writes
 
-- SillyTavern's lorebook files, and which of its books are switched on.
+- Which of SillyTavern's lorebooks are switched on in its own list.
+- A SillyTavern lorebook you did not ask it to change. Nothing writes over one unasked: the one-time move never does, and a world's file does only when you chose "use the file's" and said yes.
 - DES's data: its settings, its chats, its cards and its pictures. [[Copy from DES]] only reads them.
 - A chat that is not a chapter. [[Make this chat a chapter]] reads the open chat and writes a copy.
 - Anything of yours that a world's file would replace, unless you chose that and said yes when asked. A chat and a picture file are never written over at all. See [[Export and import a world]].
@@ -82,8 +86,8 @@ Bringing such a file in writes the ordinary files above: a world's file, charact
 - Deleting a world or a story removes its records. The chapters' **chat files stay** in SillyTavern, under the stage card.
 - Deleting a campaign leaves its **items file**. See [[Items]].
 - Deleting a character removes its pictures and its memory file. What other characters remember of them stays on their own [[Memory tab]], under "Someone no longer in the Workshop", until it is deleted there.
-- Deleting a story leaves its **Canon lorebook** in the Lorebooks tab, and what its characters remember. See [[Canon memory]].
-- Deleting a lorebook takes it off everything it was attached to.
+- Deleting a story leaves its **Canon lorebook** in SillyTavern (it shows on the Lorebooks tab under "Not attached"), and what its characters remember. See [[Canon memory]].
+- Deleting a lorebook removes it from SillyTavern, and whatever it was attached to stops using it.
 - Putting a file's world in place of yours gives its chapters new chat files. The **earlier chat files stay** in SillyTavern, under the stage card.
 
 ## Related

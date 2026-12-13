@@ -18,6 +18,7 @@ import { locateChapter, chapterName, setChapter } from './model.js';
 import { findCharacter } from './library.js';
 import { chatFileName, chapterRef } from './chapters.js';
 import { joinNames } from './play.js';
+import { sameBookName } from './lorebooks.js';
 import { textLines, pictureOf, chatOf, picturesOf, freeName, keptMetadata } from './worldFile.js';
 
 /**
@@ -33,18 +34,18 @@ export async function lookHere(found, { store, characters, lorebooks, disk }) {
         if (loaded) worldHere = { id: loaded.id, name: loaded.name, updatedAt: loaded.updatedAt, campaigns: loaded.campaigns.length, stories: 0, chapters: 0 };
     }
     const library = await characters.load();
-    const bookList = await lorebooks.list();
-    const listed = new Set(bookList.map(b => b.id));
+    const bookNames = await lorebooks.names({ fresh: true });    // SillyTavern's lorebooks, as it has them now
     const sameBooks = new Map();
     for (const book of found.books) {
-        if (!listed.has(book.id)) continue;
+        const there = bookNames.find(n => sameBookName(n, book.name));    // capitals aside: SillyTavern keeps a book as a file
+        if (!there) continue;
         let mine = null;
-        try { mine = await lorebooks.load(book.id); } catch { mine = null; }
-        sameBooks.set(book.id, mine);
+        try { mine = await lorebooks.raw(there); } catch { mine = null; }
+        sameBooks.set(there, mine);
     }
     const names = [...new Set(found.characters.flatMap(c => picturesOf(c)))];
     const onDisk = names.length ? await disk.existing(names) : new Set();
-    return { worldHere, library, bookList, sameBooks, onDisk };
+    return { worldHere, library, bookNames, sameBooks, onDisk };
 }
 
 /**
@@ -118,9 +119,9 @@ export async function runImport(source, plan, { store, characters, lorebooks, di
         }
     }
 
-    for (const book of plan.books.write) {
+    for (const book of plan.books.write) {    // into SillyTavern: a new book, or, only where the screen was told so, in place of the one of that name
         step('lorebooks');
-        await lorebooks.save(book);
+        await lorebooks.put(book.name, book.data, { replace: book.replace === true });
     }
 
     if (plan.library) {

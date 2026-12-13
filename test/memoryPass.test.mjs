@@ -229,21 +229,24 @@ test('an answer with no JSON in it is no answer, and missing lists are empty lis
 // ─── The story's Canon lorebook ────────────────────────────────────────────
 
 const story = { id: 's_story00001', name: 'Free them' };
-const freshBook = () => C.makeCanonBook(story, 100, rnd);
+const freshBook = () => C.makeCanonBook(story);
 
-test('a story\'s Canon book is an ordinary lorebook marked with its story', () => {
+test('a story\'s Canon book is an ordinary SillyTavern lorebook, named after its story and marked with it', () => {
     const book = freshBook();
-    assert.match(book.id, /^lb_[a-z0-9]{10}$/);
-    assert.equal(book.name, 'Canon: Free them');
+    assert.equal(book.id, 'Canon - Free them', 'a book is known by its name in SillyTavern');
+    assert.equal(book.name, 'Canon - Free them');
     assert.equal(book.canonOf, 's_story00001');
+    assert.match(book.about, /^Kept by Dooms World Engine's memory/);
     assert.deepEqual(book.entries, []);
-    assert.equal(indexEntryOf(book).canonOf, 's_story00001', 'the short list says so too, so the book is found without opening files');
+    assert.equal(indexEntryOf(book).canonOf, 's_story00001', 'the list says so too');
     assert.equal(normalizeBook({ ...book, canonOf: 'anything else' }).canonOf, '');
-    assert.equal(C.canonBookName('  '), 'Canon: Untitled story');
+    assert.equal(C.canonBookName('  '), 'Canon - Untitled story');
+    assert.equal(C.canonBookName('Mara: the debt / part 2?'), 'Canon - Mara - the debt part 2', 'a book\'s name is a file\'s name in SillyTavern, so nothing a file can\'t have');
+    assert.equal(C.makeCanonBook(story, 'Canon - Free them 2').id, 'Canon - Free them 2', 'under another name when SillyTavern has a different book of that one');
 });
 
 test('history is one always-told entry for each chapter, added to line by line', () => {
-    const first = C.applyCanon(freshBook(), { history: ['Jack reached the docks.', 'Mara sold him the parcel.'], canon: [] }, { chapterName: 'The Belt Parcel' }, 200, rnd);
+    const first = C.applyCanon(freshBook(), { history: ['Jack reached the docks.', 'Mara sold him the parcel.'], canon: [] }, { chapterName: 'The Belt Parcel' });
     assert.equal(first.book.entries.length, 1);
     const entry = findEntry(first.book, first.historyEntryId);
     assert.equal(entry.title, 'History: The Belt Parcel');
@@ -254,7 +257,7 @@ test('history is one always-told entry for each chapter, added to line by line',
         { kind: 'history', entry: entry.id, text: 'Jack reached the docks.' },
         { kind: 'history', entry: entry.id, text: 'Mara sold him the parcel.' },
     ]);
-    const second = C.applyCanon(first.book, { history: ['mara sold him the parcel.', 'The Watch raided the Eel.'], canon: [] }, { historyEntryId: first.historyEntryId, chapterName: 'The Belt Parcel' }, 300, rnd);
+    const second = C.applyCanon(first.book, { history: ['mara sold him the parcel.', 'The Watch raided the Eel.'], canon: [] }, { historyEntryId: first.historyEntryId, chapterName: 'The Belt Parcel' });
     assert.equal(second.book.entries.length, 1);
     assert.equal(second.historyEntryId, first.historyEntryId);
     assert.deepEqual(C.historyLines(findEntry(second.book, second.historyEntryId)), ['Jack reached the docks.', 'Mara sold him the parcel.', 'The Watch raided the Eel.']);
@@ -262,8 +265,8 @@ test('history is one always-told entry for each chapter, added to line by line',
 });
 
 test('a new chapter starts its own history entry, and a full one carries on in a second', () => {
-    const one = C.applyCanon(freshBook(), { history: ['First chapter happened.'] }, { chapterName: 'One' }, 200, rnd);
-    const two = C.applyCanon(one.book, { history: ['Second chapter happened.'] }, { historyEntryId: '', chapterName: 'Two' }, 300, rnd);
+    const one = C.applyCanon(freshBook(), { history: ['First chapter happened.'] }, { chapterName: 'One' });
+    const two = C.applyCanon(one.book, { history: ['Second chapter happened.'] }, { historyEntryId: '', chapterName: 'Two' });
     assert.deepEqual(two.book.entries.map(e => e.title), ['History: One', 'History: Two']);
     assert.notEqual(two.historyEntryId, one.historyEntryId);
 
@@ -271,7 +274,7 @@ test('a new chapter starts its own history entry, and a full one carries on in a
     let id = one.historyEntryId;
     const line = `${'A long line of history that fills the entry up. '.repeat(4)}`.trim();
     for (let i = 0; i < 30 && book.entries.length === 1; i++) {
-        const next = C.applyCanon(book, { history: [`${i}: ${line}`] }, { historyEntryId: id, chapterName: 'One' }, 400 + i, rnd);
+        const next = C.applyCanon(book, { history: [`${i}: ${line}`] }, { historyEntryId: id, chapterName: 'One' });
         book = next.book;
         id = next.historyEntryId;
     }
@@ -282,23 +285,23 @@ test('a new chapter starts its own history entry, and a full one carries on in a
 
 test('the history being written sits above the canon entries and older history below them, so the oldest history is what a short prompt loses first', () => {
     const orders = (book) => Object.fromEntries(book.entries.map(e => [e.title, e.order]));
-    const one = C.applyCanon(freshBook(), { history: ['First chapter happened.'], canon: [{ name: 'The Gilded Eel', kind: 'place', keys: [], text: 'A gambling den.' }] }, { chapterName: 'One' }, 200, rnd);
+    const one = C.applyCanon(freshBook(), { history: ['First chapter happened.'], canon: [{ name: 'The Gilded Eel', kind: 'place', keys: [], text: 'A gambling den.' }] }, { chapterName: 'One' });
     assert.deepEqual(orders(one.book), { 'History: One': 200, 'The Gilded Eel': 100 });
-    const two = C.applyCanon(one.book, { history: ['Second chapter happened.'] }, { historyEntryId: '', chapterName: 'Two' }, 300, rnd);
+    const two = C.applyCanon(one.book, { history: ['Second chapter happened.'] }, { historyEntryId: '', chapterName: 'Two' });
     assert.deepEqual(orders(two.book), { 'History: One': 90, 'The Gilded Eel': 100, 'History: Two': 200 });
-    const three = C.applyCanon(two.book, { history: ['Third chapter happened.'] }, { historyEntryId: '', chapterName: 'Three' }, 400, rnd);
+    const three = C.applyCanon(two.book, { history: ['Third chapter happened.'] }, { historyEntryId: '', chapterName: 'Three' });
     assert.deepEqual(orders(three.book), { 'History: One': 89, 'The Gilded Eel': 100, 'History: Two': 90, 'History: Three': 200 });
     assert.ok(C.OLDER_HISTORY_ORDER < C.CANON_ORDER && C.CANON_ORDER < C.HISTORY_ORDER);
 
     // An order set by hand on the Lorebooks tab stays while the history is written to the same entry...
     const byHand = updateEntry(three.book, two.historyEntryId, { order: 5 });
-    const more = C.applyCanon(byHand, { history: ['And then more happened.'] }, { historyEntryId: three.historyEntryId, chapterName: 'Three' }, 500, rnd);
+    const more = C.applyCanon(byHand, { history: ['And then more happened.'] }, { historyEntryId: three.historyEntryId, chapterName: 'Three' });
     assert.deepEqual(orders(more.book), { 'History: One': 89, 'The Gilded Eel': 100, 'History: Two': 5, 'History: Three': 200 });
     // ...and a pass that files no history changes no order.
-    assert.deepEqual(orders(C.applyCanon(byHand, { history: [], canon: [] }, { historyEntryId: three.historyEntryId, chapterName: 'Three' }, 500, rnd).book), orders(byHand));
+    assert.deepEqual(orders(C.applyCanon(byHand, { history: [], canon: [] }, { historyEntryId: three.historyEntryId, chapterName: 'Three' }).book), orders(byHand));
 
     // A finished chapter that is opened again and played on: its history is the one being written, so it goes back on top.
-    const again = C.applyCanon(more.book, { history: ['Back in the first chapter.'] }, { historyEntryId: one.historyEntryId, chapterName: 'One' }, 600, rnd);
+    const again = C.applyCanon(more.book, { history: ['Back in the first chapter.'] }, { historyEntryId: one.historyEntryId, chapterName: 'One' });
     assert.deepEqual(orders(again.book), { 'History: One': 200, 'The Gilded Eel': 100, 'History: Two': 89, 'History: Three': 90 });
 
     // An entry is sent whole or not at all, so one is never bigger than a small context's Canon share can hold.
@@ -306,7 +309,7 @@ test('the history being written sits above the canon entries and older history b
 });
 
 test('a history entry that was deleted on the Lorebooks tab is simply started again', () => {
-    const made = C.applyCanon(freshBook(), { history: ['One.'] }, { historyEntryId: 'le_gone000000', chapterName: 'One' }, 200, rnd);
+    const made = C.applyCanon(freshBook(), { history: ['One.'] }, { historyEntryId: 'le_gone000000', chapterName: 'One' });
     assert.equal(made.book.entries.length, 1);
     assert.notEqual(made.historyEntryId, 'le_gone000000');
 });
@@ -316,7 +319,7 @@ test('canon is one entry for each name, found by its keywords and written again 
         { name: 'The Gilded Eel', kind: 'place', keys: ['Eel'], text: 'A gambling den on the east docks.' },
         { name: 'Curfew', kind: 'fact', keys: ['curfew', 'bells'], text: 'The city shuts at dusk.' },
         { name: 'Old Tam', kind: 'person', keys: [], text: 'Old Tam keeps the door of the Eel.' },
-    ] }, { chapterName: 'One' }, 200, rnd);
+    ] }, { chapterName: 'One' });
     const [eel, curfew, tam] = first.book.entries;
     assert.deepEqual([eel.title, eel.keys, eel.always, eel.order], ['The Gilded Eel', ['The Gilded Eel', 'Eel'], false, C.CANON_ORDER]);
     assert.equal(eel.content, 'The Gilded Eel: A gambling den on the east docks.', 'an entry reads alone: it names what it is about');
@@ -329,7 +332,7 @@ test('canon is one entry for each name, found by its keywords and written again 
     const second = C.applyCanon(first.book, { canon: [
         { name: 'the gilded eel', kind: 'place', keys: ['the den'], text: 'A gambling den on the east docks. The Watch raided it and it stands empty.' },
         { name: 'Curfew', kind: 'fact', keys: [], text: 'The city shuts at dusk.' },
-    ] }, { chapterName: 'One' }, 300, rnd);
+    ] }, { chapterName: 'One' });
     assert.equal(second.book.entries.length, 3, 'the same name, whatever its letter case, is the same entry');
     const eel2 = findEntry(second.book, eel.id);
     assert.equal(eel2.title, 'The Gilded Eel');
@@ -346,8 +349,8 @@ test('a pass is shown the chapter\'s latest history, the entries its messages to
             { name: 'Old Tam', kind: 'person', keys: [], text: 'Old Tam keeps the door.' },
             { name: 'Curfew', kind: 'fact', keys: ['bells'], text: 'The city shuts at dusk.' },
         ],
-    }, { chapterName: 'One' }, 200, rnd);
-    for (let i = 5; i < 14; i++) filed = C.applyCanon(filed.book, { history: [`Event ${i + 1} happened.`] }, { historyEntryId: filed.historyEntryId, chapterName: 'One' }, 300 + i, rnd);
+    }, { chapterName: 'One' });
+    for (let i = 5; i < 14; i++) filed = C.applyCanon(filed.book, { history: [`Event ${i + 1} happened.`] }, { historyEntryId: filed.historyEntryId, chapterName: 'One' });
     const known = C.knownOf(filed.book, 'They met at the eel when the BELLS rang.', filed.historyEntryId);
     assert.equal(known.history.length, C.SHOWN_HISTORY);
     assert.equal(known.history[known.history.length - 1], 'Event 14 happened.');
@@ -358,31 +361,55 @@ test('a pass is shown the chapter\'s latest history, the entries its messages to
 });
 
 test('what a pass filed in the book can be reworded, taken out, or put back as it was', () => {
-    const first = C.applyCanon(freshBook(), { history: ['Jack reached the docks.', 'Mara sold him the parcel.'], canon: [{ name: 'The Gilded Eel', kind: 'place', keys: [], text: 'A gambling den.' }] }, { chapterName: 'One' }, 200, rnd);
+    const first = C.applyCanon(freshBook(), { history: ['Jack reached the docks.', 'Mara sold him the parcel.'], canon: [{ name: 'The Gilded Eel', kind: 'place', keys: [], text: 'A gambling den.' }] }, { chapterName: 'One' });
     const h = first.historyEntryId;
     const eel = first.book.entries.find(e => e.title === 'The Gilded Eel');
 
-    const reworded = C.changeHistoryLine(first.book, h, 'jack reached the docks.', 'Jack reached the east docks at dusk.', 300);
+    const reworded = C.changeHistoryLine(first.book, h, 'jack reached the docks.', 'Jack reached the east docks at dusk.');
     assert.deepEqual(C.historyLines(findEntry(reworded, h)), ['Jack reached the east docks at dusk.', 'Mara sold him the parcel.']);
-    const without = C.changeHistoryLine(reworded, h, 'Mara sold him the parcel.', '', 310);
+    const without = C.changeHistoryLine(reworded, h, 'Mara sold him the parcel.', '');
     assert.deepEqual(C.historyLines(findEntry(without, h)), ['Jack reached the east docks at dusk.']);
-    assert.equal(C.changeHistoryLine(without, h, 'A line that is not there.', 'x', 320), without, 'nothing to change: the same book back');
-    assert.equal(C.changeHistoryLine(without, 'le_gone000000', 'x', 'y', 320), without);
+    assert.equal(C.changeHistoryLine(without, h, 'A line that is not there.', 'x'), without, 'nothing to change: the same book back');
+    assert.equal(C.changeHistoryLine(without, 'le_9999', 'x', 'y'), without);
 
-    const fixed = C.changeCanon(first.book, eel.id, 'The Gilded Eel is a tea house.', 330);
+    const fixed = C.changeCanon(first.book, eel.id, 'The Gilded Eel is a tea house.');
     assert.equal(findEntry(fixed, eel.id).content, 'The Gilded Eel is a tea house.');
-    assert.equal(C.changeCanon(first.book, eel.id, '   ', 330), first.book);
+    assert.equal(C.changeCanon(first.book, eel.id, '   '), first.book);
 
-    assert.equal(findEntry(C.undoCanon(first.book, eel.id, '', 340), eel.id), null, 'an entry the pass made is taken out');
-    assert.equal(findEntry(C.undoCanon(fixed, eel.id, eel.content, 340), eel.id).content, eel.content, 'an entry the pass changed goes back to what it said');
-    assert.equal(C.undoCanon(first.book, 'le_gone000000', '', 340), first.book);
+    assert.equal(findEntry(C.undoCanon(first.book, eel.id, ''), eel.id), null, 'an entry the pass made is taken out');
+    assert.equal(findEntry(C.undoCanon(fixed, eel.id, eel.content), eel.id).content, eel.content, 'an entry the pass changed goes back to what it said');
+    assert.equal(C.undoCanon(first.book, 'le_9999', ''), first.book);
+});
+
+test('an entry is its number in SillyTavern\'s book, so a number that names something else now is not believed', () => {
+    const first = C.applyCanon(freshBook(), { history: ['Jack reached the docks.'], canon: [{ name: 'The Gilded Eel', kind: 'place', keys: [], text: 'A gambling den.' }, { name: 'Curfew', kind: 'fact', keys: ['bells'], text: 'Curfew is at nine bells.' }] }, { chapterName: 'One' });
+    const [history, eel, curfew] = first.book.entries;
+    assert.deepEqual([history.id, eel.id, curfew.id], ['le_0000', 'le_0001', 'le_0002'], 'an entry\'s id is made from its number');
+
+    // The book as it reads after SillyTavern's editor gave the entries other numbers: the Eel is 2 now, and Curfew 1.
+    const moved = normalizeBook({ ...first.book, entries: [history, { ...curfew, id: undefined, uid: 1 }, { ...eel, id: undefined, uid: 2 }] });
+    assert.equal(findEntry(C.changeCanon(moved, eel.id, 'The Gilded Eel is a tea house.', 'The Gilded Eel'), 'le_0002').content, 'The Gilded Eel is a tea house.', 'found by the name it was filed under');
+    assert.equal(findEntry(C.changeCanon(moved, eel.id, 'The Gilded Eel is a tea house.', 'The Gilded Eel'), 'le_0001').content, curfew.content, 'and the entry that has its number now is left alone');
+    assert.deepEqual(C.undoCanon(moved, eel.id, '', 'The Gilded Eel').entries.map(e => e.title), ['History: One', 'Curfew']);
+    assert.equal(C.changeCanon(moved, eel.id, 'x', 'A name nothing has'), moved, 'gone under any number: nothing to change');
+
+    // A history line is looked for in the other history entries when its entry's number is another's now.
+    const shifted = normalizeBook({ ...first.book, entries: [{ ...eel, id: undefined, uid: 0 }, { ...history, id: undefined, uid: 5 }] });
+    assert.deepEqual(C.historyLines(findEntry(C.changeHistoryLine(shifted, history.id, 'Jack reached the docks.', 'Jack reached the east docks.'), 'le_0005')), ['Jack reached the east docks.']);
+    assert.equal(findEntry(C.changeHistoryLine(shifted, history.id, 'Jack reached the docks.', ''), 'le_0000').content, eel.content);
+
+    // And a chapter's history carries on in the entry that has its name, not in whatever has its old number.
+    const on = C.applyCanon(shifted, { history: ['The Watch came.'] }, { historyEntryId: history.id, chapterName: 'One' });
+    assert.equal(on.historyEntryId, 'le_0005');
+    assert.deepEqual(on.book.entries.map(e => e.title), ['The Gilded Eel', 'History: One']);
+    assert.deepEqual(C.knownOf(shifted, 'x', history.id, 'One').history, ['Jack reached the docks.']);
 });
 
 // ─── The review list ───────────────────────────────────────────────────────
 
 const ITEMS = [
-    { kind: 'history', book: 'lb_book000001', entry: 'le_entry00001', text: 'Jack reached the docks.' },
-    { kind: 'canon', book: 'lb_book000001', entry: 'le_entry00002', name: 'The Gilded Eel', text: 'The Gilded Eel: A den.', before: '' },
+    { kind: 'history', book: 'Canon - Free them', entry: 'le_0000', text: 'Jack reached the docks.' },
+    { kind: 'canon', book: 'Canon - Free them', entry: 'le_0001', name: 'The Gilded Eel', text: 'The Gilded Eel: A den.', before: '' },
     { kind: 'fact', char: 'char_mara000001', scope: 'c_bloodwine01', fact: 'mf_fact000001', who: 'Mara', text: 'Mara lost her left eye.' },
     { kind: 'standing', char: 'char_mara000001', scope: 'c_bloodwine01', to: 'char_jack000001', who: 'Mara', whom: 'Jack', text: 'Trusts him.', before: 'Wary of him.', beforeBy: 'you' },
     { kind: 'between', char: 'char_mara000001', scope: '', to: 'char_jack000001', fact: 'mf_fact000002', who: 'Mara', whom: 'Jack', text: 'Jack took a blade meant for Mara.' },
@@ -401,10 +428,10 @@ test('a pass keeps what it filed, each item with where it went', () => {
 
 test('items that do not say where they went are dropped', () => {
     const bad = [
-        { kind: 'history', book: 'lb_book000001', text: 'No entry.' },
+        { kind: 'history', book: 'Canon - Free them', text: 'No entry.' },
         { kind: 'fact', char: 'char_mara000001', scope: '', who: 'Mara', text: 'No fact id.' },
         { kind: 'standing', char: 'char_mara000001', scope: '', who: 'Mara', text: 'Nobody to stand with.' },
-        { kind: 'canon', book: 'lb_book000001', entry: 'le_entry00002', name: 'Empty', text: '  ' },
+        { kind: 'canon', book: 'Canon - Free them', entry: 'le_0001', name: 'Empty', text: '  ' },
         { kind: 'gossip', text: 'Not a kind.' },
         null,
     ];

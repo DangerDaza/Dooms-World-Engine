@@ -35,8 +35,8 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {object} [deps.play]        starting and entering chapters (src/play.js)
  * @param {object} [deps.des]         reading what Doom's Enhancement Suite keeps, for "Copy from DES" (src/desCopyActions.js)
  * @param {object} [deps.chapter]     the chapter view (src/chapterView.js); it draws the 'chapter' route itself
- * @param {object} [deps.lorebooks]   the lorebook library (src/lorebookStore.js)
- * @param {object} [deps.loreSource]  reading SillyTavern's own lorebooks, for the import (src/lorebookActions.js)
+ * @param {object} [deps.lorebooks]   SillyTavern's lorebooks (src/lorebookStore.js)
+ * @param {object} [deps.loreMove]    the one-time move of the lorebooks Dooms World Engine used to keep (src/lorebookMove.js)
  * @param {() => boolean} [deps.loreFeeds]  whether this SillyTavern can take lorebook entries
  * @param {object} [deps.settings]    the Settings screen's controller (src/settings.js)
  * @param {object} [deps.openChat]    SillyTavern's open chat, for making it a chapter (src/adoptActions.js) and for showing it as it is (src/plainChat.js)
@@ -50,7 +50,7 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {() => void} [deps.ownScreen]  puts the app away for SillyTavern's own screen, and keeps that screen up (src/opensIn.js `hold`)
  * @param {object} [deps.intros]      what the Scene Zero intros need of SillyTavern: { ask, marking, cards } (src/openingActions.js)
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreSource = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, quests = null, prompts = null, copy = null, worldFiles = null, desCopy = null, ownScreen = null, intros = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreMove = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, quests = null, prompts = null, copy = null, worldFiles = null, desCopy = null, ownScreen = null, intros = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -192,7 +192,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         } catch (err) {
             ok = false;
             log.error('[Dooms World Engine] saving failed', err);
-            ui = { ...BLANK_UI, error: err && err.pictureError ? 'That picture could not be read. Try a PNG, JPEG or WebP file.' : failMessage };
+            ui = { ...BLANK_UI, error: err && err.pictureError ? 'That picture could not be read. Try a PNG, JPEG or WebP file.' : err && err.said ? err.message : failMessage };    // `said`: a refusal already worded for the person (src/lorebookStore.js)
         } finally {
             busy = false;
             draw();
@@ -221,6 +221,10 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         route: () => route,
     }, { store, characters, now, log });
 
+    // The old lorebooks were moved to SillyTavern, which turned links from ids into names in every world and
+    // character: the copies held here follow, so a later save from a screen can't put an id back.
+    if (loreMove) loreMove.onChange(() => { if (world) worldChanged(world.id); if (library) characters.load().then((fresh) => { library = fresh; }, () => {}); });
+
     const lore = makeLorebookActions({
         root,
         setUi(patch) { ui = { ...ui, ...patch }; draw(); },
@@ -233,7 +237,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         herePath: () => herePath(),
         library: () => library,
         setLibrary(next) { library = next; },
-    }, { books: lorebooks, worlds: store, characters, source: loreSource, feeds: loreFeeds, now, log });
+    }, { books: lorebooks, worlds: store, characters, move: loreMove, feeds: loreFeeds, now, log });
 
     const worlds = makeWorldsView({ change, go: (next) => go(next) }, { store, now });
     const campaigns = makeCampaignActions({
@@ -328,13 +332,13 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         settle: () => lore.settled(),
     }, { store, characters, lorebooks, ...(worldFiles || {}), openChat, now, log });
 
-    // "Copy from DES": one screen that brings over everything DES holds (src/desCopyScreens.js). Lorebooks are written through the same door memory uses.
+    // "Copy from DES": one screen that brings over everything DES holds (src/desCopyScreens.js). Lorebooks are attached by name, and a story's Canon book is written through the same door memory uses.
     const fromDes = makeDesCopyActions({
         draw,
         route: () => route,
         setLibrary(next) { library = next; },
         worldsChanged(ids) { for (const id of ids || []) worldChanged(id); },
-    }, { source: des, store, characters, books: lorebooks ? lore.outside : null, stBooks: loreSource ? { names: () => loreSource.names(), read: (name) => loreSource.read(name) } : null, memories, ...(desCopy || {}), now, log });
+    }, { source: des, store, characters, books: lorebooks ? lore.outside : null, memories, ...(desCopy || {}), now, log });
 
     /** The path model.js uses for an item on the current screen: [] world, [campaignId], [campaignId, storyId]. */
     const pathOf = (id) => (route.level === 'world' ? [id] : route.level === 'campaign' ? [route.campaignId, id] : []);

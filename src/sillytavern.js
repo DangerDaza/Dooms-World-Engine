@@ -19,9 +19,17 @@ const ROLE_SYSTEM = 0;
  * @param {object} [opt]
  * @param {() => Promise<object>} [opt.loadScript]  SillyTavern's script.js, for setting the player's name
  * @param {() => Promise<object>} [opt.loadGroups]  SillyTavern's scripts/group-chats.js, for opening a group's chat again at the start
+ * @param {() => Promise<object>} [opt.loadWorldInfo]  SillyTavern's scripts/world-info.js, for removing a lorebook its own way
  */
-export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), loadGroups = () => import('/scripts/group-chats.js'), fetchFn = (...a) => fetch(...a), log = console } = {}) {
+export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), loadGroups = () => import('/scripts/group-chats.js'), loadWorldInfo = () => import('/scripts/world-info.js'), fetchFn = (...a) => fetch(...a), log = console } = {}) {
     let script = null;
+    let worldInfo = null;
+    /** SillyTavern's scripts/world-info.js, for the few things about its lorebooks the context does not offer (removing one, its own list of those switched on). {} when it can't be reached. */
+    const worldInfoFns = async () => {
+        if (!worldInfo) { try { worldInfo = await loadWorldInfo(); } catch (err) { log.warn('[Dooms World Engine] SillyTavern\'s world-info.js is not reachable', err); worldInfo = {}; } }
+        return worldInfo;
+    };
+    let bookNames = [];    // the lorebook names last listed, for a SillyTavern whose context does not give them
     const scriptFns = async () => {
         if (!script) { try { script = await loadScript(); } catch (err) { log.warn('[Dooms World Engine] script.js not reachable', err); script = {}; } }
         return script;
@@ -400,19 +408,101 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
             return true;
         },
 
-        /** The names of SillyTavern's own lorebooks (World Info files). */
-        async lorebookNames() {
-            const c = ctx();
-            if (typeof c.getWorldInfoNames === 'function') return c.getWorldInfoNames();
-            const data = await (await post('/api/settings/get', {})).json();
-            return Array.isArray(data && data.world_names) ? data.world_names : [];
-        },
+        /**
+         * SillyTavern's own lorebooks (its World Info files), which are the
+         * only lorebooks there are: src/lorebookStore.js reads and writes
+         * them through this. Everything written goes through SillyTavern's
+         * own save, so its World Info editor and its cache keep step.
+         */
+        books: {
+            /** The names SillyTavern holds now. No request. */
+            names() {
+                const c = ctx();
+                return typeof c.getWorldInfoNames === 'function' ? c.getWorldInfoNames() : bookNames.slice();
+            },
 
-        /** One of SillyTavern's own lorebooks as its file holds it, or null. Only ever read. */
-        async readLorebook(name) {
-            const c = ctx();
-            if (typeof c.loadWorldInfo === 'function') return (await c.loadWorldInfo(name)) || null;
-            return (await post('/api/worldinfo/get', { name })).json();
+            /** Every book as { name, extensions }: what a book's file keeps beside its entries, our own marks among it. One request. */
+            async list() {
+                const rows = await (await post('/api/worldinfo/list', {})).json();
+                const out = (Array.isArray(rows) ? rows : []).filter(r => r && typeof r.file_id === 'string').map(r => ({ name: r.file_id, extensions: r.extensions }));
+                bookNames = out.map(r => r.name);
+                return out;
+            },
+
+            /** Has SillyTavern read its list of books again (one made on another device is then known to it). */
+            async refresh() {
+                const c = ctx();
+                if (typeof c.updateWorldInfoList === 'function') await c.updateWorldInfoList();
+            },
+
+            /** A book as its file holds it: a copy, the caller's to change. SillyTavern answers an empty book for a name it lacks, so ask only for a name on the list. */
+            async read(name) {
+                const c = ctx();
+                if (typeof c.loadWorldInfo === 'function') return (await c.loadWorldInfo(name)) || null;
+                return (await post('/api/worldinfo/get', { name })).json();
+            },
+
+            /**
+             * Saves a book, a new one or in place of the one of that name.
+             * SillyTavern keeps `data` itself as its copy of the book, so
+             * the caller must never touch it again. A new book is put on
+             * SillyTavern's lists, and its editor, when it has this book
+             * open, is drawn again from what was saved (left as it was, it
+             * would write its older copy back over this one).
+             */
+            async write(name, data) {
+                const c = ctx();
+                const isNew = !(typeof c.getWorldInfoNames === 'function' ? c.getWorldInfoNames() : bookNames).includes(name);
+                if (typeof c.saveWorldInfo === 'function') await c.saveWorldInfo(name, data, true);
+                else await post('/api/worldinfo/edit', { name, data });
+                if (isNew) {
+                    bookNames.push(name);
+                    if (typeof c.updateWorldInfoList === 'function') await c.updateWorldInfoList();
+                }
+                if (typeof c.reloadWorldInfoEditor === 'function') { try { c.reloadWorldInfoEditor(name); } catch (err) { log.warn('[Dooms World Engine] SillyTavern\'s World Info editor was not redrawn', err); } }
+            },
+
+            /** Removes a book, SillyTavern's own way when it can be reached (which also takes it off SillyTavern's lists and out of its cache). */
+            async remove(name) {
+                const c = ctx();
+                const fns = await worldInfoFns();
+                let gone = false;
+                if (typeof fns.deleteWorldInfo === 'function') { try { gone = (await fns.deleteWorldInfo(name)) === true; } catch (err) { log.warn('[Dooms World Engine] SillyTavern did not remove the lorebook its own way', err); } }
+                if (!gone) {
+                    await post('/api/worldinfo/delete', { name });
+                    if (typeof c.updateWorldInfoList === 'function') await c.updateWorldInfoList();
+                }
+                bookNames = bookNames.filter(n => n !== name);
+            },
+
+            /** How SillyTavern itself uses a book: switched on in its own list (`on`), and how many of its characters and personas link it. */
+            async uses(name) {
+                const c = ctx();
+                const fns = await worldInfoFns();
+                const on = Array.isArray(fns.selected_world_info) && fns.selected_world_info.includes(name);
+                const extra = fns.world_info && Array.isArray(fns.world_info.charLore) ? fns.world_info.charLore.filter(l => l && Array.isArray(l.extraBooks) && l.extraBooks.includes(name)).length : 0;
+                const main = (c.characters || []).filter(ch => ch && ch.data && ch.data.extensions && ch.data.extensions.world === name).length;
+                const descriptions = (c.powerUserSettings && c.powerUserSettings.persona_descriptions) || {};
+                const personas = Object.values(descriptions).filter(d => d && d.lorebook === name).length;
+                return { on, cards: main + extra, personas };
+            },
+
+            /** Keeps a book switched on in SillyTavern's own list under its new name, after a rename of a book that was on. Never used to switch a book on otherwise. */
+            async keepOn(name) {
+                const c = ctx();
+                const fns = await worldInfoFns();
+                if (!Array.isArray(fns.selected_world_info) || fns.selected_world_info.includes(name)) return;
+                fns.selected_world_info.push(name);
+                if (typeof c.saveSettingsDebounced === 'function') c.saveSettingsDebounced();
+                if (typeof c.updateWorldInfoList === 'function') await c.updateWorldInfoList();
+            },
+
+            /** Calls fn(name, data) each time SillyTavern has saved a book, whoever asked it to. */
+            onChanged(fn) {
+                const c = ctx();
+                const type = (c.eventTypes || {}).WORLDINFO_UPDATED;
+                if (type) c.eventSource.on(type, fn);
+            },
         },
 
         onChatChanged(fn) { const c = ctx(); c.eventSource.on(c.eventTypes.CHAT_CHANGED, fn); },

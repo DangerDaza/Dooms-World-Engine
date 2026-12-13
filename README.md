@@ -36,9 +36,10 @@ Dooms World Engine decides how you find and enter a chat.
   what Doom's Enhancement Suite holds into Dooms World Engine, and shows
   what would come before anything is written: Workshop characters with
   their pictures and campaign versions, campaigns, stories and scenes as
-  stories and chapters with each chat copied into a new file, the
-  lorebooks DES used, items, quests, the canon ledger and the settings
-  that match. DES is only read, nothing here is written over, and running
+  stories and chapters with each chat copied into a new file, items,
+  quests, the canon ledger and the settings that match. The lorebooks DES
+  used are SillyTavern's own, so they are not copied: each is attached,
+  by its name, where DES had it. DES is only read, nothing here is written over, and running
   it again brings nothing twice.
 - Personalities: a character's **Personality** tab holds a short
   description of how they are and a list of quotes, things they would say,
@@ -66,7 +67,9 @@ Dooms World Engine decides how you find and enter a chat.
   they established. The story's history (a sentence for each thing that
   happened, in always-on entries for each chapter) and its canon (an entry
   for each person, place or thing the story has named) go into a **Canon
-  lorebook** made for the story and attached to it. Lasting facts about
+  lorebook** made for the story and attached to it: a real SillyTavern
+  lorebook named "Canon - " and the story's name, which you can open in
+  SillyTavern too. Lasting facts about
   Workshop characters, and how each stands with the others they have
   dealt with, are kept with the character, apart for each campaign, and
   the narrator is told them whenever the character is in the scene (of
@@ -114,24 +117,31 @@ Dooms World Engine decides how you find and enter a chat.
   is open, **Reopen** puts a finished one back in play. A campaign is not
   tied to a character: each chapter is played by whoever is picked when it
   starts.
-- Lorebooks (Lorebooks tab): a third library beside worlds and
-  characters, laid out as three panels: the books, each with small tags
-  for where it is attached; the picked book's entries, each with an on/off
-  switch; and the picked entry, saved as you type. A phone shows one panel
-  at a time. Books attach in layers: a world's are shared by every
+- Lorebooks (Lorebooks tab): SillyTavern's own lorebooks, every one of
+  them, with nothing to import and no copy kept: Dooms World Engine links
+  a book by its name, and what you change here is changed in SillyTavern
+  (a new book, a new name and a delete too; deleting asks first). The tab
+  is three panels: the books, in folders by where they are attached (a
+  world with its campaigns and their stories inside, Characters, and Not
+  attached), each with small tags; the picked book's entries, each with an
+  on/off switch; and the picked entry, saved as you type. A phone shows
+  one panel at a time. Books attach in layers: a world's are shared by every
   campaign in it, a campaign adds its own on top (a story can too), and a
   character's go with them into any chapter they play in. They are ticked
   on the world, campaign, story and character screens, or with Attach on
   the book itself. Several books can be attached or detached together:
   hold Shift and click books in the list (or press Select and tap them),
-  then Attach or Detach opens one list of places to tick. A chapter gets
-  all of them: SillyTavern's own lorebook
-  engine is handed the entries for each reply, so keywords, budgets and
-  the rest work as they do in SillyTavern. Needs SillyTavern 1.13.2 or
-  newer.
-  **Import from SillyTavern** copies World Info books over (DES's Lore
-  Library books are these too), can be run again to bring a copy up to
-  date, and never changes SillyTavern.
+  then Attach or Detach opens one list of places to tick. Attaching
+  changes only Dooms World Engine's links, never which books are switched
+  on in SillyTavern. A chapter gets all of its books: SillyTavern's own
+  lorebook engine is handed their entries for each reply, so keywords,
+  budgets and the rest work as they do in SillyTavern, and a book that is
+  also switched on in SillyTavern is told once. Needs SillyTavern 1.13.2
+  or newer. Lorebooks kept by an earlier version of Dooms World Engine are
+  moved to SillyTavern once, by themselves, the first time it starts after
+  the update: the tab says what happened to each, no book of SillyTavern's
+  is written over, and the old copies stay as a backup until **Settings >
+  Old lorebook copies** removes them.
 - Quests: a story keeps its quests, so they carry from one chapter to the
   next. They are on the story's screen and, while a chapter is played,
   behind the pennant button in its header. One open quest can be the main
@@ -209,16 +219,17 @@ Dooms World Engine decides how you find and enter a chat.
 - A world as one file: **Export** on the Worlds screen saves the world in
   the middle as one file on your device (its name ends in `.dweworld`):
   the world with its campaigns, stories and saved openings, its chapters
-  with their chats, the characters in it with their pictures, and the
-  lorebooks any of those link to. The screen says what goes in before the
+  with their chats, the characters in it with their pictures, and a copy of
+  every SillyTavern lorebook any of those link to. The screen says what goes in before the
   file is made, and lets you leave the chapters out (to hand the world to
   someone without what you played in it), leave the pictures out, or take
   every character in the Workshop. **Import a world**, under the row of
   spheres, brings such a file in, here or in another SillyTavern. It
   shows what the file holds first, and never replaces anything unless you
   choose it: a world you already have comes in beside it as "… (imported)",
-  a character or lorebook you already have stays yours, and chats always
-  arrive as new chat files. Choosing the file's over yours asks first.
+  a character or lorebook you already have stays yours, a lorebook
+  SillyTavern does not have is added to SillyTavern's own, and chats
+  always arrive as new chat files. Choosing the file's over yours asks first.
   Not in the file yet: pictures inside chat messages, and anything of a
   chat's settings but its author's note.
 - Space in the prompt: everything Dooms World Engine tells the narrator

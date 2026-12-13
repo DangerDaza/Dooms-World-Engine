@@ -61,6 +61,7 @@ test('everything is copied from DES in a real SillyTavern, and nothing of DES\'s
         }, CARDS);
         assert.deepEqual(await page.evaluate((names) => names.filter(n => SillyTavern.getContext().characters.some(c => c.avatar === n)), Object.keys(CARDS)), Object.keys(CARDS), 'the cards are where DES says they are');
 
+        const cameWith = (await readdir(path.join(user, 'worlds'))).filter(n => n.endsWith('.json')).map(n => n.replace(/\.json$/, '')).filter(n => !(n in ST_BOOKS));    // the books this SillyTavern came with
         const before = { chats: await Promise.all(chatPaths.map(p => readFile(p))), books: await Promise.all(Object.keys(ST_BOOKS).map(n => readFile(path.join(user, 'worlds', `${n}.json`)))) };
         const desBefore = await page.evaluate((key) => JSON.stringify(SillyTavern.getContext().extensionSettings[key]), DES_KEY);
 
@@ -70,7 +71,7 @@ test('everything is copied from DES in a real SillyTavern, and nothing of DES\'s
         await page.click(`${R}.dwe-btn:has-text("Copy from DES")`);
         await page.waitForSelector(`${R}form[data-action="des-copy-run"]`, { timeout: 30000 });
         const preview = (await page.locator(`${R}form[data-action="des-copy-run"]`).innerText()).replace(/\s+/g, ' ');
-        assert.match(preview, /3 characters.*2 new worlds.*2 new campaigns.*4 chapters.*7 lorebooks/);
+        assert.match(preview, /The 7 lorebooks DES uses are SillyTavern's own.*nothing is copied.*3 characters.*2 new worlds.*2 new campaigns.*4 chapters/);
         assert.match(preview, /Bloodwine - Narrator: 2 scenes/, 'a story is named after the card it was played on');
         assert.doesNotMatch(preview, /can no longer be found in SillyTavern/, 'SillyTavern has every lorebook DES names');
         assert.deepEqual(await stored(), [], 'looking writes nothing');
@@ -81,7 +82,7 @@ test('everything is copied from DES in a real SillyTavern, and nothing of DES\'s
         const said = (await page.locator(`${R}.dwe-body`).innerText()).replace(/\s+/g, ' ');
         assert.match(said, /2 new worlds and 2 new campaigns/);
         assert.match(said, /4 chapters in 2 new stories/);
-        assert.match(said, /7 lorebooks/);
+        assert.match(said, /SillyTavern's lorebooks attached in 8 places, where DES had them/);
         assert.doesNotMatch(said, /without a chat|could not be read/);
 
         // On SillyTavern's disk: DES's chats and lorebooks are byte for byte as they were, and its settings too.
@@ -111,14 +112,20 @@ test('everything is copied from DES in a real SillyTavern, and nothing of DES\'s
         assert.deepEqual(first.slice(1).map(m => [m.name, m.mes]), [['Narrator', 'The gate of Carrow stood open. <font color="#aa3311">"Late,"</font> said Mara.'], ['Raeth', 'I nod. {not data} [ITEM: +1 coin]']]);
 
         // Lorebooks, characters, items, quests, memory, and what has no home yet.
-        const lore = await json('dwe-lorebooks.json');
-        const bookNames = (lore.books || lore).map(b => b.name).sort();
-        assert.deepEqual(bookNames.filter(n => Object.keys(ST_BOOKS).includes(n)), ['BW Houses', 'BW Lore', 'Eld Lore', 'House Rules', 'Mara Book', 'Old Tam', 'Scenes Continuity BW']);
+        // The lorebooks are SillyTavern's own: none is copied, each is attached by its name where DES had it,
+        // and the only new files among SillyTavern's books are the two stories' Canon books, written through SillyTavern's own save.
+        assert.deepEqual(names.filter(n => n.startsWith('dwe-lorebook')), [], 'no copy of a lorebook is kept');
+        assert.deepEqual(camp.lorebooks.slice().sort(), ['BW Houses', 'BW Lore']);
+        assert.deepEqual([wine.lorebooks, eld.lorebooks, eld.campaigns[0].lorebooks], [['House Rules'], ['House Rules'], ['Eld Lore']]);
+        assert.deepEqual(story.lorebooks.slice().sort(), ['Canon - Bloodwine - Narrator', 'Scenes Continuity BW']);
+        const onDisk = (await readdir(path.join(user, 'worlds'))).filter(n => n.endsWith('.json')).map(n => n.replace(/\.json$/, ''));
+        assert.deepEqual(onDisk.filter(n => !(n in ST_BOOKS) && !cameWith.includes(n)).sort(), ['Canon - Bloodwine - Narrator', 'Canon - The Eld']);
+        assert.equal(JSON.parse(await readFile(path.join(user, 'worlds', 'Canon - Bloodwine - Narrator.json'), 'utf8')).extensions.dwe.canonOf, story.id, 'the Canon book is marked as its story\'s inside the book');
         const library = await json('dwe-characters.json');
         const raeth = library.characters.find(c => c.name === 'Raeth');
         const mara = library.characters.find(c => c.name === 'Mara');
         assert.deepEqual(mara.versions.map(v => [v.campaign, v.description]), [[camp.id, 'Mara in Carrow.']]);
-        assert.equal(mara.lorebooks.length, 1);
+        assert.deepEqual(mara.lorebooks, ['Mara Book']);
         const items = await json(`dwe-items-${camp.id}.json`);
         assert.deepEqual(items.packs[raeth.id].map(i => [i.name, i.count]), [['Iron key', 1], ['Coins', 42], ['Belt parcel', 1]]);
         assert.deepEqual(story.quests.list.map(q => [q.title, q.status]), [['Reach Carrow', 'done'], ['Free the hoes', 'open'], ['Find the parcel', 'open']]);

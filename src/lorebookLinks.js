@@ -1,8 +1,13 @@
 /**
  * Which lorebooks are used where. A world, a campaign, a story and a
- * character each keep a list of book ids (`lorebooks`); none of them owns
+ * character each keep a list of books (`lorebooks`); none of them owns
  * a book. A chapter uses its world's, its campaign's and its story's
  * books, and the books of the characters playing in it.
+ *
+ * The books are SillyTavern's own, and SillyTavern knows a book only by
+ * its name, so a link is the book's name (what the code here calls its
+ * id). A name SillyTavern has no book for is a link that leads nowhere:
+ * it is kept, shown as not found, and simply not used.
  *
  * Pure. `path` is as in src/model.js: [] the world, [campaignId] or
  * [campaignId, storyId].
@@ -171,3 +176,51 @@ export const attachBooks = (worlds, library, bookIds, keys, now = Date.now()) =>
 
 /** Takes every book in `bookIds` off every place named in `keys`. The books themselves are untouched. */
 export const detachBooks = (worlds, library, bookIds, keys, now = Date.now()) => moveBooks(worlds, library, bookIds, keys, false, now);
+
+/**
+ * Every link to a book in `to` (a Map from a name to the name it should
+ * be now, or to '' for a link that should go) changed accordingly, in
+ * every place: after a book was renamed, when links that lead nowhere are
+ * pointed at another book or removed, and for the move of the old
+ * library, whose links were ids. A place that then names a book twice
+ * names it once. Only what changed comes back, to be saved:
+ * { worlds: [world], library: library|null, links: number } (`links` counts the links changed).
+ */
+export function repointBooks(worlds, library, to, now = Date.now()) {
+    let links = 0;
+    const after = (had) => {
+        const out = [];
+        let touched = false;
+        for (const id of had) {
+            const next = to.has(id) ? to.get(id) : id;
+            if (next !== id) { touched = true; links++; }
+            if (next && !out.includes(next)) out.push(next);
+        }
+        return touched ? out : had;
+    };
+    const changed = [];
+    for (const world of worlds.filter(Boolean)) {
+        let next = world;
+        for (const p of placesOf([world])) {
+            const had = linkedAt(next, p.path);
+            const then = after(had);
+            if (then !== had) next = setLinked(next, p.path, then, now);
+        }
+        if (next !== world) changed.push(next);
+    }
+    let lib = library;
+    for (const c of library ? library.characters : []) {
+        const had = c.lorebooks || [];
+        const then = after(had);
+        if (then !== had) lib = updateCharacter(lib, c.id, { lorebooks: then }, now);
+    }
+    return { worlds: changed, library: lib !== library ? lib : null, links };
+}
+
+/** The names places link to that are not among `names`: links that lead nowhere, each once, in the order met. */
+export function missingBooks(places, names) {
+    const have = new Set(names);
+    const out = [];
+    for (const p of places) for (const id of p.books) if (!have.has(id) && !out.includes(id)) out.push(id);
+    return out;
+}

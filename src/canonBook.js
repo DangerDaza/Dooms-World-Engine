@@ -1,12 +1,14 @@
 /**
  * A story's Canon: what the story has established, kept as an ordinary
- * lorebook so SillyTavern's lorebook engine carries it into replies like
- * any other book, and the person can read and change every word of it on
- * the Lorebooks tab.
+ * SillyTavern lorebook so SillyTavern's lorebook engine carries it into
+ * replies like any other book, and the person can read and change every
+ * word of it on the Lorebooks tab or in SillyTavern's own World Info.
  *
  * Each story gets one, made the first time a memory pass has something
- * for it, marked `canonOf: <story id>` and attached to the story. It holds
- * two kinds of entry:
+ * for it: a real book in SillyTavern called "Canon - <the story>", marked
+ * inside its file as that story's (`canonOf: <story id>`, which is how it
+ * is found, never by its name) and attached to the story. It holds two
+ * kinds of entry:
  *
  *   History   what happened, in order, one entry for each chapter (a
  *             long chapter's carries on in a second and a third), always
@@ -21,8 +23,7 @@
  * Pure: books in, books out. src/memoryRun.js does the reading and writing.
  */
 
-import { newId } from './model.js';
-import { normalizeBook, addEntry, updateEntry, removeEntry, findEntry, MAX_KEYS } from './lorebooks.js';
+import { normalizeBook, addEntry, updateEntry, removeEntry, findEntry, fileSafeName, MAX_KEYS } from './lorebooks.js';
 
 /**
  * Where entries sit. SillyTavern tells a higher order later, closer to
@@ -51,20 +52,18 @@ const HISTORY_TITLE = /^History: /;
 const oneLine = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
 const lower = (v) => oneLine(v).toLowerCase();
 
-export const canonBookName = (storyName) => `Canon: ${oneLine(storyName) || 'Untitled story'}`;
+/** The name a story's Canon book is given: one SillyTavern can keep as a file's name (so no colon). */
+export const canonBookName = (storyName) => fileSafeName(`Canon - ${fileSafeName(storyName) || 'Untitled story'}`);
 export const historyTitle = (chapterName, part = 1) => `History: ${oneLine(chapterName) || 'Untitled chapter'}${part > 1 ? ` (${part})` : ''}`;
 const historyHead = (chapterName) => `What has happened so far in "${oneLine(chapterName) || 'this chapter'}":`;
 
-/** A new, empty Canon book for a story. */
-export function makeCanonBook(story, now = Date.now(), random = Math.random) {
+/** A new, empty Canon book for a story, under `name` (the caller makes sure SillyTavern has no book of that name). */
+export function makeCanonBook(story, name = canonBookName(story.name)) {
     return normalizeBook({
-        id: newId('lb', random),
-        name: canonBookName(story.name),
+        id: name,
         about: 'Kept by Dooms World Engine\'s memory: the history of this story and what it has established. It is added to as chapters are played. You can change or delete anything in it.',
         canonOf: story.id,
         entries: [],
-        createdAt: now,
-        updatedAt: now,
     });
 }
 
@@ -85,16 +84,40 @@ function bare(entry) {
 const worded = (name, text) => (lower(text).includes(lower(name)) ? text : `${name}: ${text}`);
 
 /**
+ * The chapter's history entry so far. An entry's id is its number in
+ * SillyTavern's book, so the id is believed only while it still names a
+ * history entry; when it names none (the book was moved, or the entry
+ * deleted), the newest history entry that carries the chapter's name is
+ * taken up again. Null for a chapter with no history yet (`entryId` '').
+ */
+function historyEntry(book, entryId, chapterName) {
+    if (!entryId) return null;
+    const byId = findEntry(book, entryId);
+    if (byId && isHistory(byId)) return byId;
+    if (!chapterName) return null;
+    const mine = book.entries.filter(e => isHistory(e) && e.title.startsWith(historyTitle(chapterName)));
+    return mine.length ? mine[mine.length - 1] : null;
+}
+
+/** A canon entry by its id, believed only while its title is still `name`; otherwise the entry of that title. Null when there is none. */
+function canonEntry(book, entryId, name) {
+    const byId = findEntry(book, entryId);
+    if (!name) return byId;
+    if (byId && !isHistory(byId) && lower(byId.title) === lower(name)) return byId;
+    return book.entries.find(e => !isHistory(e) && lower(e.title) === lower(name)) || null;
+}
+
+/**
  * What the book holds that a pass over `text` should see:
  * { history, touched, names }. `history` is the latest lines of the
  * chapter's history entry, `touched` the canon entries whose name or
  * keywords the text mentions ([{ name, text }]), and `names` the names of
  * the rest.
  */
-export function knownOf(book, text, historyEntryId = '') {
+export function knownOf(book, text, historyEntryId = '', chapterName = '') {
     const known = { history: [], touched: [], names: [] };
     if (!book) return known;
-    known.history = historyLines(findEntry(book, historyEntryId)).slice(-SHOWN_HISTORY);
+    known.history = historyLines(historyEntry(book, historyEntryId, chapterName)).slice(-SHOWN_HISTORY);
     const hay = lower(text);
     for (const e of book.entries) {
         if (isHistory(e) || !e.title) continue;
@@ -113,10 +136,11 @@ export function knownOf(book, text, historyEntryId = '') {
  * @returns {{ book: object, historyEntryId: string, items: object[] }}  `items` says what was filed, for the review list:
  *   { kind: 'history', entry, text } and { kind: 'canon', entry, name, text, before } (`before` is '' for a new entry)
  */
-export function applyCanon(book, found, { historyEntryId = '', chapterName = '' } = {}, now = Date.now(), random = Math.random) {
+export function applyCanon(book, found, { historyEntryId = '', chapterName = '' } = {}) {
     let next = book;
     const items = [];
-    let historyId = findEntry(next, historyEntryId) ? historyEntryId : '';
+    const sofar = historyEntry(next, historyEntryId, chapterName);
+    let historyId = sofar ? sofar.id : '';
 
     for (const line of found.history || []) {
         const text = oneLine(line);
@@ -125,16 +149,16 @@ export function applyCanon(book, found, { historyEntryId = '', chapterName = '' 
         if (entry && historyLines(entry).some(l => lower(l) === lower(text))) continue;
         if (!entry || entry.content.length + text.length > HISTORY_FULL) {
             const part = next.entries.filter(e => isHistory(e) && e.title.startsWith(historyTitle(chapterName))).length + 1;
-            const made = addEntry(next, { title: historyTitle(chapterName, part), content: historyHead(chapterName), always: true, order: HISTORY_ORDER }, now, random);
+            const made = addEntry(next, { title: historyTitle(chapterName, part), content: historyHead(chapterName), always: true, order: HISTORY_ORDER });
             if (!made) break;    // the book is full
             next = made.book;
             entry = made.entry;
             historyId = entry.id;
         }
-        next = updateEntry(next, historyId, { content: `${entry.content}\n- ${text}` }, now);
+        next = updateEntry(next, historyId, { content: `${entry.content}\n- ${text}` });
         items.push({ kind: 'history', entry: historyId, text });
     }
-    if (items.length) next = rankHistory(next, historyId, now);
+    if (items.length) next = rankHistory(next, historyId);
 
     for (const c of found.canon || []) {
         const name = oneLine(c.name);
@@ -146,13 +170,13 @@ export function applyCanon(book, found, { historyEntryId = '', chapterName = '' 
             if (old.content === content) continue;
             const keys = [...old.keys];
             for (const k of c.keys || []) if (!keys.some(x => lower(x) === lower(k)) && keys.length < MAX_KEYS) keys.push(k);
-            next = updateEntry(next, old.id, { content, keys }, now);
+            next = updateEntry(next, old.id, { content, keys });
             items.push({ kind: 'canon', entry: old.id, name: old.title, text: content, before: old.content });
             continue;
         }
         const keys = (c.keys || []).slice();
         if (c.kind !== 'fact' && !keys.some(k => lower(k) === lower(name))) keys.unshift(name);
-        const made = addEntry(next, { title: name, keys: keys.length ? keys : [name], content, always: false, order: CANON_ORDER }, now, random);
+        const made = addEntry(next, { title: name, keys: keys.length ? keys : [name], content, always: false, order: CANON_ORDER });
         if (!made) break;
         next = made.book;
         items.push({ kind: 'canon', entry: made.entry.id, name, text: content, before: '' });
@@ -167,7 +191,7 @@ export function applyCanon(book, found, { historyEntryId = '', chapterName = '' 
  * holds, so an order the person set by hand stays until the history moves
  * on to a new entry.
  */
-function rankHistory(book, topId, now) {
+function rankHistory(book, topId) {
     const history = book.entries.filter(isHistory);
     const top = history.find(e => e.id === topId);
     if (!top) return book;
@@ -176,35 +200,43 @@ function rankHistory(book, topId, now) {
     let order = OLDER_HISTORY_ORDER;
     for (const e of history.slice().reverse()) {
         const want = e.id === topId ? HISTORY_ORDER : Math.max(1, order--);
-        if (e.order !== want) next = updateEntry(next, e.id, { order: want }, now);
+        if (e.order !== want) next = updateEntry(next, e.id, { order: want });
     }
     return next;
 }
 
 // ─── Putting right what a pass filed (the review list) ─────────────────────
 
-/** The book with one history line reworded (`text`), or taken out (`text` empty). The same book back when the line is no longer there. */
-export function changeHistoryLine(book, entryId, was, text, now = Date.now()) {
-    const entry = findEntry(book, entryId);
+const lineAt = (entry, was) => (entry ? entry.content.split('\n').findIndex(l => /^\s*-\s+/.test(l) && lower(l.replace(/^\s*-\s+/, '')) === lower(was)) : -1);
+
+/**
+ * The book with one history line reworded (`text`), or taken out (`text`
+ * empty). The line is looked for in the entry named, and, when it is not
+ * there (the entry's number is another's now), in the other history
+ * entries. The same book back when the line is nowhere.
+ */
+export function changeHistoryLine(book, entryId, was, text) {
+    let entry = findEntry(book, entryId);
+    if (!entry || lineAt(entry, was) < 0) entry = book.entries.find(e => isHistory(e) && lineAt(e, was) >= 0) || null;
     if (!entry) return book;
     const lines = entry.content.split('\n');
-    const i = lines.findIndex(l => /^\s*-\s+/.test(l) && lower(l.replace(/^\s*-\s+/, '')) === lower(was));
-    if (i < 0) return book;
+    const i = lineAt(entry, was);
     const clean = oneLine(text);
     if (clean) lines[i] = `- ${clean}`; else lines.splice(i, 1);
-    return updateEntry(book, entryId, { content: lines.join('\n') }, now);
+    return updateEntry(book, entry.id, { content: lines.join('\n') });
 }
 
-/** The book with a canon entry's text set to `text`. The same book back when the entry is gone. */
-export function changeCanon(book, entryId, text, now = Date.now()) {
-    const entry = findEntry(book, entryId);
+/** The book with a canon entry's text set to `text`. `name` is the entry's title when the pass filed it: the id is believed only while it still names that entry. The same book back when the entry is gone. */
+export function changeCanon(book, entryId, text, name = '') {
+    const entry = canonEntry(book, entryId, name);
     const clean = oneLine(text);
     if (!entry || !clean || entry.content === clean) return book;
-    return updateEntry(book, entryId, { content: clean }, now);
+    return updateEntry(book, entry.id, { content: clean });
 }
 
 /** The book with what a pass did to a canon entry undone: its text put back as it was `before`, or the entry taken out when the pass made it. */
-export function undoCanon(book, entryId, before, now = Date.now()) {
-    if (!findEntry(book, entryId)) return book;
-    return before ? updateEntry(book, entryId, { content: before }, now) : removeEntry(book, entryId, now);
+export function undoCanon(book, entryId, before, name = '') {
+    const entry = canonEntry(book, entryId, name);
+    if (!entry) return book;
+    return before ? updateEntry(book, entry.id, { content: before }) : removeEntry(book, entry.id);
 }

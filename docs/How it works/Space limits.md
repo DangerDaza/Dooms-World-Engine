@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 28
 changed: PR 31
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Space limits
 
@@ -70,7 +70,7 @@ flowchart LR
 
 **SillyTavern waits.** It announces that it is starting on a reply and waits for whoever is listening. DWE finishes measuring and writing before it answers, so the prompt SillyTavern builds always has the fitted text.
 
-**Lorebooks and canon** are picked by SillyTavern's lorebook engine, not by DWE. So their share is applied afterwards: when SillyTavern has picked its entries, DWE looks at the ones that are its own, keeps them in SillyTavern's order while they fit the share, and takes the rest back out before the prompt is built. A book marked as a story's canon book counts as Canon; every other book counts as Lorebooks. SillyTavern's own lorebook budget still applies to everything; whichever limit is smaller wins. See [[How lore reaches a reply]].
+**Lorebooks and canon** are picked by SillyTavern's lorebook engine, not by DWE. So their share is applied afterwards: when SillyTavern has picked its entries, DWE looks at the ones from the books it handed over for that reply, keeps them in SillyTavern's order while they fit the share, and takes the rest back out before the prompt is built. A book marked as a story's canon book counts as Canon; every other book counts as Lorebooks. SillyTavern's own lorebook budget still applies to everything; whichever limit is smaller wins. See [[How lore reaches a reply]].
 
 **When the room is not known** (SillyTavern gives no figure), or the limits are switched off, everything is sent whole.
 

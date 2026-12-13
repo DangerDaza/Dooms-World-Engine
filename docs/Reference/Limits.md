@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Limits
 
@@ -166,7 +166,8 @@ See [[Dice]].
 | An entry's text | 40,000 characters |
 | An entry's title | 160 characters |
 | Keywords on an entry | 60, each up to 200 characters |
-| A book's description | 2,000 characters |
+| A book's name | 120 characters, and only what SillyTavern can keep as a file name |
+| A book's note | 2,000 characters |
 | Entries drawn in a book's list before it asks you to narrow the search | 200 |
 
 A new entry starts at order 100 and depth 4, the same starting values SillyTavern uses. See [[Lorebook library]].

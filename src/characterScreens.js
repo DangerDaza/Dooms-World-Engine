@@ -50,7 +50,7 @@ function importedBlock(c) {
     const pending = im.pending ? '<p class="dwe-item-meta">This character\'s pictures have not been copied from DES yet. Run the import again to finish.</p>' : '';
     if (!rows.length && !pending) return '';
     return `<section class="dwe-imported"><h2 class="dwe-h2">Brought over from DES</h2>${pending}
-        ${rows.length ? `<ul class="dwe-plain">${rows.join('')}</ul><p class="dwe-item-meta">Kept as they were. The new relationships will pick these up; the lorebook is linked on the Lorebooks tab once it has been brought over from SillyTavern.</p>` : ''}</section>`;
+        ${rows.length ? `<ul class="dwe-plain">${rows.join('')}</ul><p class="dwe-item-meta">Kept as they were. The new relationships will pick these up; the lorebook is attached on this character's Lorebooks tab.</p>` : ''}</section>`;
 }
 
 function sheetTab(c, ui) {

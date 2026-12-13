@@ -48,13 +48,14 @@ test('memory: after enough messages one request notes what happened, and files i
 
         // with the story: a Canon lorebook of its own, attached to the story
         const book = await canonBook(page);
-        assert.deepEqual([book.name, book.canonOf], ['Canon: Jack', ids.story]);
+        assert.deepEqual([book.name, book.canonOf], ['Canon - Jack', ids.story], 'a real SillyTavern book, named for the story and marked as its Canon book');
         assert.deepEqual(book.entries.map(e => [e.title, e.always, e.order]), [['History: The deal', true, 200], ['The Gilded Eel', false, 100], ['Old Tom', false, 100]]);
         assert.equal(book.entries[0].content, 'What has happened so far in "The deal":\n- Jack reached the Gilded Eel late, after losing a tail.');
         assert.deepEqual(book.entries[1].keys, ['The Gilded Eel', 'Gilded Eel', 'Eel']);
         assert.equal(book.entries[2].content, 'Old Tom: The doorman of the Gilded Eel.', 'someone who is not in the Workshop is kept in the Canon lorebook');
         const world = await file(page, `dwe-world-${ids.world}.json`);
-        assert.deepEqual(world.campaigns[0].stories[0].lorebooks, [book.id]);
+        assert.deepEqual(world.campaigns[0].stories[0].lorebooks, ['Canon - Jack'], 'attached to the story by its name');
+        assert.deepEqual(await page.evaluate(() => Object.keys(files).filter(f => f.startsWith('dwe-lorebook'))), [], 'and no copy of it is kept here');
 
         // with the chat: how far it has read, and what it filed, to look over
         const kept = await mark(page);
@@ -150,8 +151,8 @@ test('memory: the quill opens what was noted, where each thing can be fixed or d
         // the Canon lorebook is one press away, and it is the story's own
         await page.click('.dwe-mem-review [data-action=go]');
         await page.waitForSelector('.dwe-lore');
-        assert.match(await page.textContent('#dwe-root'), /Canon: Jack/);
-        assert.match(await page.textContent('#dwe-root'), /The Gilded Eel/);
+        await page.waitForSelector('.dwe-lore-mid .dwe-lore-row-open:has-text("The Gilded Eel")');    // the book is read from SillyTavern when it is opened
+        assert.match(await page.textContent('#dwe-root'), /Canon - Jack/);
         assert.deepEqual(t.errors, []);
     } finally {
         await t.close();
