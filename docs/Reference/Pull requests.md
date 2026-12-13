@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Pull requests
 
@@ -51,6 +51,7 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | 36 | 12 Dec 2026 | Copy from DES: one screen that copies what DES holds into DWE and shows what would come first. Characters with their versions and pictures, campaigns, stories and scenes as stories and chapters with their chats, the lorebooks DES used, items, quests, the canon ledger and the settings that match. DES is only read, nothing here is written over, and a second run brings nothing twice. The older Import from DES is part of it. | [[Copy from DES]], [[Worlds screen]], [[Workshop]], [[Left behind from DES]] |
 | 37 | 12 Dec 2026 | Scene Zero intros: a campaign keeps a list of ways a story can begin, in place of a character card's intros. **+ New story** asks for a name, an intro and who plays, and opens the story's first chapter in Cast Chat with the intro as the narrator's first message. Each story keeps its own copy. This replaced the saved openings a world kept; those were handed to each of its campaigns. | [[Scene Zero intros]], [[Campaign screen]], [[Starting a chapter]], [[Worlds model]] |
 | 38 | 12 Dec 2026 | Scene Zero intros, second step. **Write one for me** under every box an intro is typed in: the model writes the intro from the world, the campaign, the story, who plays and whatever notes are in the box, and it lands in the box to read and change. **Copy from a SillyTavern character** brings a character's first message and alternate greetings into a campaign's intros; the character is only read. | [[Scene Zero intros]], [[Starting a chapter]], [[SillyTavern bridge]] |
+| 39 | 13 Dec 2026 | One look for Windows and Android, first pass. A new dark look: deeper grounds, the same three accents, and two typefaces that ship with the extension (Inter for the words, Space Grotesk for titles), so nothing is fetched from outside. Buttons and boxes are taller on a phone. On a phone the four sections are a bar along the bottom of every screen but the chat. A character's picture is 4 wide by 5 high everywhere, and in Cast Chat it fills the corner of its line, in Rows and in Cards. Each screen's own layout comes in later passes. | [[Theme and accent]], [[Getting around]], [[Cast Chat]] |
 
 The numbers are in the order the pull requests were opened, which is not always the order they merged: 15 merged a few minutes after 16, 21 after 22, 26 after 30, 17 after 26, and 27 after 17, which it is built on.
 

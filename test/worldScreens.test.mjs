@@ -106,7 +106,7 @@ test('the colours offered follow the kind, with one always chosen', () => {
 
 test('the whole screen: top bar, arrows either side of the row, and the panel under it', () => {
     const html = renderScreen({ level: 'worlds' }, { worlds: [entry(1, { name: 'The Eld' })], now: NOW });
-    assert.match(html, /dwe-tab-here" aria-current="page">Worlds</);
+    assert.match(html, /dwe-tab-here" aria-current="page"><svg class="dwe-tab-icon"[^]*?<\/svg><span class="dwe-tab-label">Worlds</);
     assert.match(html, /<main class="dwe-body dwe-worlds">\s*<div class="dwe-worlds-stage"><button type="button" class="dwe-worlds-arrow dwe-worlds-prev" data-action="worlds-prev"[^>]*aria-label="The world before".*<ul class="dwe-slides".*<\/ul><button type="button" class="dwe-worlds-arrow dwe-worlds-next" data-action="worlds-next"[^>]*aria-label="The next world"/s);
     assert.match(html, /<section class="dwe-worlds-panel"><p class="dwe-worlds-meta">1 campaign/);
     const focused = renderScreen({ level: 'worlds' }, { worlds: [entry(1), entry(2)], focus: 'w_world0002', now: NOW });

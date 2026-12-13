@@ -40,9 +40,9 @@ function attached() {
 
 test('the three libraries sit side by side as tabs', () => {
     const html = renderScreen({ level: 'lorebooks' }, { lore: lore() });
-    assert.match(html, /dwe-tab-here" aria-current="page">Lorebooks/);
+    assert.match(html, /dwe-tab-here" aria-current="page"><svg class="dwe-tab-icon"[^]*?<\/svg><span class="dwe-tab-label">Lorebooks</);
     assert.match(html, /No lorebooks yet/);
-    assert.match(renderScreen({ level: 'worlds' }, { worlds: [] }), /data-route="{&quot;level&quot;:&quot;lorebooks&quot;}">Lorebooks/);
+    assert.match(renderScreen({ level: 'worlds' }, { worlds: [] }), /data-route="{&quot;level&quot;:&quot;lorebooks&quot;}"><svg class="dwe-tab-icon"[^]*?<\/svg><span class="dwe-tab-label">Lorebooks</);
 });
 
 test('the Lorebooks tab is three panels: the books, the chosen book\'s entries, the chosen entry', () => {

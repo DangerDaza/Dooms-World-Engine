@@ -14,3 +14,11 @@ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING
 FROM THE USE OF THE SOFTWARE.
+
+Third-party typefaces
+
+The font files in the "fonts" folder (Inter and Space Grotesk) are not covered
+by the terms above. They are the work of their own authors and are provided
+under the SIL Open Font License, Version 1.1. The full text and copyright
+notice for each is in that folder: fonts/OFL-Inter.txt and
+fonts/OFL-Space-Grotesk.txt.

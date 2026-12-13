@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Coming next
 
@@ -23,6 +23,7 @@ Whatever comes next joins the chapter the same way the [[Quests]], the [[Items]]
 
 Decided or agreed in principle, with no work begun.
 
+- **The rest of the design: each screen's layout.** The look (colours, typefaces, sizes, pictures) and the phone's bottom bar are on main. What is left is laying each screen out the way the design canvas draws it, a screen at a time: 91 drawings, Windows and Android. Some things on the canvas were Claude's own ideas and wait on Dazia's word before they are built: Cards shown as Cast Chat's look in the chapter options, "Hear a line" on the Voice tab, an Undo after an item is used, and "Copy the text" in the prompt viewer. Memory, Scene Zero intros and Copy from DES reached main after the canvas was drawn and have no drawing yet. See [[Theme and accent]].
 - **Casting, talents and NPC tiers for the dice.** DES's dice had them. They need fields in the Workshop first. Whether they come next is asked and not answered. See [[Dice]].
 - **Quest ideas on request.** DES could suggest quest hooks when asked. Announced as the second step of the [[Quests]]; waits on Dazia's word.
 - **Relationships overhaul.** Dazia: relationships are to be fully overhauled. The first part is on main: memory keeps track of how characters stand with each other, and the narrator is told it. See [[Canon memory]]. What else the overhaul should cover is Dazia's to say.

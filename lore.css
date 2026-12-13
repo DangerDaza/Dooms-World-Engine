@@ -112,7 +112,7 @@ button.dwe-lore-tag:hover, button.dwe-lore-tag:focus-visible { background: var(-
 /* ── The book's own small forms: its name, and what it is attached to ───── */
 .dwe-lore-bookform { padding: 12px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
 .dwe-lore-attach { align-content: start; }
-.dwe-lore-attach > .dwe-actions { position: sticky; bottom: 0; margin: 0 -14px; padding: 10px 14px; background: var(--dwe-bg); border-top: 1px solid var(--dwe-line); }    /* Save stays in reach under a long list of places */
+.dwe-lore-attach > .dwe-actions { position: sticky; bottom: var(--dwe-foot, 0px); margin: 0 -14px; padding: 10px 14px; background: var(--dwe-bg); border-top: 1px solid var(--dwe-line); }    /* Save stays in reach under a long list of places */
 .dwe-lore-places { display: grid; gap: 2px; }
 .dwe-lore-place-campaign { margin-left: 27px; }
 .dwe-lore-place-story { margin-left: 54px; }
@@ -168,7 +168,8 @@ button.dwe-lore-tag:hover, button.dwe-lore-tag:focus-visible { background: var(-
     .dwe-lore-x { display: none; }    /* the way back is at the top of the panel */
     .dwe-lore-top { padding: 10px 14px 12px; }
     .dwe-lore-row-open { min-height: 48px; }
-    .dwe-lore-foot { position: sticky; bottom: 0; z-index: 1; background: var(--dwe-bg); }
+    .dwe-lore { padding-bottom: var(--dwe-foot, 0px); }    /* clear of the bottom bar (style.css) */
+    .dwe-lore-foot { position: sticky; bottom: var(--dwe-foot, 0px); z-index: 1; background: var(--dwe-bg); }
     .dwe-lore-form { padding: 14px 14px 28px; }
     .dwe-lore-place-campaign { margin-left: 20px; }
     .dwe-lore-place-story { margin-left: 40px; }

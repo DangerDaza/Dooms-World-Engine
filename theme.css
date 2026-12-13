@@ -2,7 +2,9 @@
  * Dooms World Engine: the theme.
  *
  * Every colour on every screen is one of the --dwe-… variables set in this
- * file. style.css and chapter.css never name a colour themselves; they only
+ * file. It is one look for Windows and Android: dark, the same colours,
+ * type and corners on both, with only the sizes of what is pressed and the
+ * place of the sections changing with the screen (style.css). style.css and chapter.css never name a colour themselves; they only
  * say var(--dwe-…), and test/theme.test.mjs fails if one of them does
  * otherwise.
  *
@@ -37,35 +39,35 @@
     color-scheme: dark;                 /* what the browser's own parts (lists, scrollbars, pickers) are drawn for */
 
     /* The page, from the back to the front */
-    --dwe-bg: #0d0f14;                  /* behind everything */
-    --dwe-bar: #12141b;                 /* the top bar, a chapter's header and the strip its message box sits in */
-    --dwe-surface: #161920;             /* cards and panels */
-    --dwe-raised: #1e222c;              /* buttons, chips, the tab that is open, a card under the pointer */
-    --dwe-pressed: #282d3a;             /* a button under the pointer */
-    --dwe-field: #0f1218;               /* boxes that are typed in */
-    --dwe-line: #242935;                /* hairlines and the edges of cards */
-    --dwe-line-strong: #363d4d;         /* the edges of buttons and boxes */
-    --dwe-hover: rgba(232, 234, 240, 0.07);    /* a wash over a quiet thing under the pointer */
-    --dwe-scroll: #363d4d;              /* scrollbars */
+    --dwe-bg: #0b0d12;                  /* behind everything */
+    --dwe-bar: #10131a;                 /* the top bar, a chapter's header and the strip its message box sits in */
+    --dwe-surface: #151821;             /* cards and panels */
+    --dwe-raised: #1c202b;              /* buttons, chips, the tab that is open, a card under the pointer */
+    --dwe-pressed: #262b38;             /* a button under the pointer */
+    --dwe-field: #0e1117;               /* boxes that are typed in */
+    --dwe-line: #242a37;                /* hairlines and the edges of cards */
+    --dwe-line-strong: #343b4c;         /* the edges of buttons and boxes */
+    --dwe-hover: rgba(233, 236, 242, 0.07);    /* a wash over a quiet thing under the pointer */
+    --dwe-scroll: #343b4c;              /* scrollbars */
     --dwe-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);    /* under things that float over the page */
 
     /* Words */
-    --dwe-text: #e8eaf0;
-    --dwe-muted: #9aa2b2;               /* notes, labels, what matters less */
-    --dwe-faint: #697182;               /* hints inside empty boxes, the marks between crumbs */
+    --dwe-text: #e9ecf2;
+    --dwe-muted: #9ba3b4;               /* notes, labels, what matters less */
+    --dwe-faint: #808a9c;               /* hints inside empty boxes, the marks between crumbs; light enough to be read on every ground above */
 
     /* Signals */
-    --dwe-danger: #ff7b7b;              /* deleting, stopping, something went wrong: as words and edges */
+    --dwe-danger: #ff8a8a;              /* deleting, stopping, something went wrong: as words and edges */
     --dwe-danger-fill: #d9434b;         /* a delete button under the pointer */
     --dwe-on-danger: #ffffff;
-    --dwe-danger-soft: rgba(255, 107, 107, 0.1);
-    --dwe-danger-line: rgba(255, 107, 107, 0.4);
+    --dwe-danger-soft: rgba(255, 138, 138, 0.1);
+    --dwe-danger-line: rgba(255, 138, 138, 0.4);
     --dwe-good: #62cf91;                /* saved, working, a switch that is on */
     --dwe-info: #6cb0f5;                /* neither good nor bad, only different: a lorebook entry that is always on */
     --dwe-knob: #f4f6fa;                /* the knob of an on/off switch */
 
     /* Reading */
-    --dwe-code: rgba(232, 234, 240, 0.08);     /* behind code and file names */
+    --dwe-code: rgba(233, 236, 242, 0.08);     /* behind code and file names */
     --dwe-em: currentColor;             /* *leaning words* in a message: the colour of the words round them */
 
     /* Cast Chat. These are the colours of the look Dazia made for DES's chat, as they were there. */
@@ -97,10 +99,13 @@
     --dwe-pv-rest: #5a6273;             /* the chat and SillyTavern's own text: not ours, so no colour of its own */
 
     /* Shape and type. Not colours, but a theme may want its own. */
-    --dwe-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --dwe-font: "Dwe Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;    /* the words; the two "Dwe" faces are shipped in fonts/ (fonts.css), the rest stand in until they load */
+    --dwe-font-title: "Dwe Space Grotesk", "Dwe Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;    /* a screen's title, the name in the top bar, a panel's heading */
     --dwe-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --dwe-radius: 12px;                 /* cards and panels */
     --dwe-radius-small: 8px;            /* buttons and boxes */
+    --dwe-radius-touch: 10px;           /* buttons and boxes on a phone, where they are taller, and pictures */
+    --dwe-radius-tag: 4px;              /* small tags and marks */
 }
 
 /* ── Accents ───────────────────────────────────────────────────────────────

@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Decision log
 
@@ -85,6 +85,17 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | A world as one file. | Offered as "World export: save a whole world, with its characters and lorebooks, as one file for backup or sharing", in a list of things to build: "All of those except four are good to go." On main the same day. | [[Export and import a world]], [[World file]] |
 | Scene Zero intros, kept by the campaign. | "We need to add a scene zero intro option to campaigns so you have some senarios to play through when you start a new story. Or should I be attached to stories? This is a replacement for character card intros". Offered: the campaign holds the pool, and each new story takes a copy of the one you pick, so editing a story's copy never changes the campaign's list. "Send it". | [[Scene Zero intros]], [[Campaign screen]] |
 | How a new story starts. | "So you go to campaign and you select new story, and you select an intro, and you select a user character and it drops you into the cast chat" | [[Scene Zero intros]] |
+
+## 13 Dec 2026: one look
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| One design for Windows and Android, dark by default. | "We need a consistant UI design that is sleek and build for both Andriod and Windows for dooms world engine. it needs to have a default dark mode, and it needs to look professional" | [[Theme and accent]] |
+| Cast Chat's picture fills its corner. | "In cast chat make sure that the speakers picture takes up all the room around it as to not leave empty space and maximize the picture. it does still need to be standardized" | [[Cast Chat]] |
+| Pictures are 4 wide by 5 high, the typefaces ship with DWE, and every screen is designed. | "4:5, bundle fonts, all screens please" | [[Theme and accent]], [[Cast Chat]] |
+| Every part of the app drawn on the design canvas. | "yeah bro generate every ui element that is in the extension" | [[Coming next]] |
+| The design goes into the app. | "ok apply it". Asked how far the first pass should go, Dazia chose the look and the phone's navigation, with each screen's layout to follow. | [[Theme and accent]], [[Getting around]] |
+| Both of Cast Chat's looks get the corner picture, and Rows stays the default. | Chosen from three offers: both looks with Rows the default, Cards only with Cards the default, or Cards only with Rows the default. | [[Cast Chat]] |
 
 ## Related
 

@@ -65,9 +65,9 @@ test('the screen-awake switch is only offered where the browser allows it', () =
 
 test('Settings is a top-level tab, and says so plainly outside SillyTavern', () => {
     const html = renderScreen({ level: 'settings' }, { settings: view('ready') });
-    assert.match(html, /dwe-tab-here[^>]*>Settings/);
+    assert.match(html, /dwe-tab-here[^>]*><svg class="dwe-tab-icon"[^]*?<\/svg><span class="dwe-tab-label">Settings</);
     assert.match(html, /Replies when the phone locks/);
-    assert.match(renderScreen({ level: 'worlds' }, {}), /data-route="[^"]*settings[^"]*">Settings/);
+    assert.match(renderScreen({ level: 'worlds' }, {}), /data-route="[^"]*settings[^"]*"><svg class="dwe-tab-icon"[^]*?<\/svg><span class="dwe-tab-label">Settings</);
     assert.match(renderScreen({ level: 'settings' }, { settings: { replies: null } }), /only there inside SillyTavern/);
     assert.match(renderScreen({ level: 'settings' }, {}), /only there inside SillyTavern/);
 });

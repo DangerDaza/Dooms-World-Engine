@@ -19,7 +19,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (name) => readFile(path.join(ROOT, name), 'utf8');
 
 /** The sheets that draw the screens. A new sheet goes on this list. */
-const SHEETS = ['style.css', 'chapter.css', 'chapter-list.css', 'campaigns.css', 'worlds.css', 'lore.css', 'cast-view.css', 'dice.css', 'quests.css', 'character-list.css', 'world-file.css', 'items.css', 'prompt-view.css', 'versions.css', 'memory.css', 'openings.css'];
+const SHEETS = ['style.css', 'fonts.css', 'chapter.css', 'chapter-list.css', 'campaigns.css', 'worlds.css', 'lore.css', 'cast-view.css', 'dice.css', 'quests.css', 'character-list.css', 'world-file.css', 'items.css', 'prompt-view.css', 'versions.css', 'memory.css', 'openings.css'];
 
 /**
  * Variables that are not the theme's to set: a character's own colours
@@ -182,7 +182,7 @@ test('theme: the page wears it, and changing a variable re-colours the page', { 
         });
 
         const standard = await look();
-        assert.deepEqual(standard, { page: 'rgb(13, 15, 20)', words: 'rgb(232, 234, 240)', bar: 'rgb(18, 20, 27)', mark: 'rgb(230, 180, 80)', scheme: 'dark' }, 'the standard look is dark');
+        assert.deepEqual(standard, { page: 'rgb(11, 13, 18)', words: 'rgb(233, 236, 242)', bar: 'rgb(16, 19, 26)', mark: 'rgb(230, 180, 80)', scheme: 'dark' }, 'the standard look is dark');
 
         // what a further theme does: the same variables, other values
         await page.addStyleTag({ content: '[data-dwe-theme="test"] #dwe-root { --dwe-bg: rgb(250, 250, 250); --dwe-text: rgb(20, 20, 20); --dwe-bar: rgb(240, 240, 240); } [data-dwe-theme="test"][data-dwe-accent] #dwe-root { --dwe-accent-fill: rgb(0, 90, 200); }' });

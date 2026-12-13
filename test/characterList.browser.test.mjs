@@ -89,7 +89,7 @@ test('the Workshop list: 428 characters as tiles, pictures fetched only near the
             const name = tile.querySelector('.dwe-tile-name').getBoundingClientRect();
             return { tall: pic.height / pic.width, under: name.top >= pic.bottom, text: tile.querySelector('.dwe-tile-name').textContent, mark: getComputedStyle(tile.querySelector('.dwe-tile-open'), '::after').content };
         });
-        assert.ok(Math.abs(shape.tall - 4 / 3) < 0.05, `the picture is a portrait (${shape.tall})`);
+        assert.ok(Math.abs(shape.tall - 5 / 4) < 0.05, `the picture is 4 wide by 5 high, as every picture of a character is (${shape.tall})`);
         assert.equal(shape.under, true);
         assert.equal(shape.text, 'Ada Ravensworth-Montgomery');
         assert.equal(shape.mark, 'none', 'no list-row arrow on a tile');
@@ -143,7 +143,7 @@ test('the Workshop list: 428 characters as tiles, pictures fetched only near the
             return { broken: img.naturalWidth === 0, tall: box.height / box.width, name: img.closest('.dwe-tile').querySelector('.dwe-tile-name').textContent };
         });
         assert.equal(missing.broken, true);
-        assert.ok(Math.abs(missing.tall - 4 / 3) < 0.05, 'its tile keeps its shape');
+        assert.ok(Math.abs(missing.tall - 5 / 4) < 0.05, 'its tile keeps its shape');
         assert.equal(missing.name, 'Cass Oakhart');
 
         // the list keeps what was typed and its place while a character is looked at

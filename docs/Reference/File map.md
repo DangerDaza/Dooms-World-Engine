@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # File map
 
@@ -213,7 +213,9 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `src/settingsScreens.js`, `src/settings.js` | The Settings tab and what its buttons do. | [[Settings]] |
 | `src/accent.js` | The accent colours and the saved choice. Plain. | [[Theme and accent]] |
 | `theme.css` | The theme: every colour, the fonts and the corner sizes, as named variables. | [[Theme and accent]] |
-| `style.css` | Draws the screens that have no sheet of their own, and brings in the other sheets. | [[Theme and accent]] |
+| `fonts.css` | Names the two typefaces to the page: Inter for the words, Space Grotesk for titles. The files, and the licence each comes under, are in the `fonts` folder beside it. | [[Theme and accent]] |
+| `style.css` | Draws the screens that have no sheet of their own, sets the sizes that differ between a wide screen and a phone, and brings in the other sheets. | [[Theme and accent]] |
+| `src/sectionTabs.js` | The four sections as tabs with their symbols: in the top bar on a wide screen, along the bottom on a phone, and the second set a deeper screen is given for the phone. Plain. | [[Getting around]] |
 | `src/dButton.js` | The D button: what its menu offers, where it rests, and the part that puts it on the page. | [[D button]] |
 
 ## Replies when the phone locks
