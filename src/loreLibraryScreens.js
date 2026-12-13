@@ -32,7 +32,7 @@
  *   bookNote: { on, limited } | null      how SillyTavern itself uses the open book
  *   moved: object | null                  how the one-time move of the old library stands (src/lorebookMove.js view())
  *
- * ui (for this screen): adding, bookEditing, attaching, confirming, and
+ * ui (for this screen): adding, bookEditing, attaching, confirming, typed (a name that was refused, kept in its form), and
  *   bulk: ''|'attach'|'detach'            the list of places for the ticked books is open
  */
 
@@ -232,7 +232,7 @@ export function leftFoot(lore, ui = {}) {
     }
     if (ui.adding) {
         return `<form class="dwe-add-form" data-action="book-add">
-            <input class="dwe-input" name="name" maxlength="${MAX_BOOK_NAME}" placeholder="Name of the new lorebook" autofocus required>
+            <input class="dwe-input" name="name" maxlength="${MAX_BOOK_NAME}" value="${esc(ui.typed || '')}" placeholder="Name of the new lorebook" autofocus required>
             <button type="submit" class="dwe-btn dwe-btn-main">Create</button>
             <button type="button" class="dwe-btn" data-action="add-cancel">Cancel</button></form>`;
     }
@@ -420,7 +420,7 @@ function middlePanel(lore, route, ui) {
            <button type="button" class="dwe-btn" data-action="book-attach-open">Attach</button>
            <button type="button" class="dwe-btn" data-action="delete-ask" data-id="${esc(book.id)}">Delete</button>`;
     const edit = ui.bookEditing ? `<form class="dwe-lore-bookform dwe-sheet" data-action="book-save" data-id="${esc(book.id)}">
-            <label class="dwe-field"><span>Name. The book is renamed in SillyTavern too, and everything it is attached to here follows.</span><input class="dwe-input" name="name" maxlength="${MAX_BOOK_NAME}" value="${esc(book.name)}" autofocus required></label>
+            <label class="dwe-field"><span>Name. The book is renamed in SillyTavern too, and everything it is attached to here follows.</span><input class="dwe-input" name="name" maxlength="${MAX_BOOK_NAME}" value="${esc(ui.typed || book.name)}" autofocus required></label>
             <label class="dwe-field"><span>What this book is for. A note for you; the AI is not told this.</span><textarea class="dwe-input dwe-textarea dwe-textarea-short" name="about" maxlength="${MAX_BOOK_ABOUT}" rows="3">${esc(book.about)}</textarea></label>
             <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main">Save</button><button type="button" class="dwe-btn" data-action="book-edit-cancel">Cancel</button></div>
         </form>` : '';

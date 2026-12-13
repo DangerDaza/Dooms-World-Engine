@@ -114,6 +114,7 @@ export function makeLorebookActions(host, { books, worlds, characters, feeds = n
             book = found;
             bookGone = !found;
             bookNote = note;
+            touched();    // its line in the list can say how many entries it has, now that it was read
         });
         await queue;
     }
@@ -290,6 +291,7 @@ export function makeLorebookActions(host, { books, worlds, characters, feeds = n
             await relist();
         }, 'The lorebook could not be made. Check the connection to SillyTavern, then try again.');
         if (made) host.go({ level: 'lorebook', bookId: made.id });
+        else host.setUi({ adding: true, typed: name });    // refused or failed: the form stays, with what was typed
     }
 
     /** The open book's note and name. A new name renames SillyTavern's book, and every link here follows it. */
@@ -316,7 +318,7 @@ export function makeLorebookActions(host, { books, worlds, characters, feeds = n
         else if (renamed) {    // the book has its new name, but not every link followed
             host.setUi({ error: `The book is now called "${name}", but not everything that used it could be told. What still names "${from}" shows it as not found; open that and point its links at "${name}".` });
             host.go({ level: 'lorebook', bookId: name });
-        }
+        } else host.setUi({ bookEditing: true, typed: name });    // refused or failed: the form stays, with what was typed
     }
 
     /** Deletes a book from SillyTavern, and takes it off everything it was attached to. */
