@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 1
-changed: PR 41
+changed: PR 44
 updated: 2026-12-13
 ---
 # Tests
@@ -49,6 +49,7 @@ The plain tests are possible only because the working parts of DWE never mention
 - Memory's tests give the pretend model a list of answers for memory updates, kept apart from the narrator's replies, so a test that counts replies is never crossed by an update. The one in a real SillyTavern checks the whole round: the update is one request outside the chat, what it found lands on disk, and the next reply is told it. See [[Canon memory]].
 - The phone gestures are tested with a real finger as far as a test can have one (`test/support/touch.mjs`): touches sent through the browser itself, not made up inside the page, so the browser's own scrolling, its late clicks and its rules about which way a finger may scroll all take part. That is how one real fault was found: a page waiting off the right edge made a phone's screen twice as wide. A finger in a test rests a moment before it lifts, because for half a second after a fast flick the browser itself sends no click. The test in a real SillyTavern (`test/gestures.realSillyTavern.test.mjs`) switches SillyTavern's own swipe gesture on and checks that a swipe on Cast Chat does not ask for a new version of the last reply. See [[Phone gestures]].
 - Reading aloud is tested without a voice service ever being asked. In a browser the page's requests for voices and sound are answered by the test itself. The server part's own tests (`test/voicePlugin.test.mjs`) and the real-SillyTavern ones start it with `test/helpers/voiceHosts.cjs`, which sends anything meant for Google or OpenRouter to a pretend service on the same machine, so the tests can read exactly what a real service would have been sent. The real-SillyTavern test (`test/voices.realSillyTavern.test.mjs`) types a key in Settings and looks for it on SillyTavern's disk: it is in SillyTavern's secrets and in no file of DWE's. It then gives a character a voice, presses the speaker on a message, lets SillyTavern write a new reply and checks it is read once it is finished and no sooner, and switches on reading while a reply is written. `test/sillytavern.test.mjs` asks the server part inside a real SillyTavern for a voice made with Google and for one through OpenRouter. See [[Reading aloud]] and [[Voices]].
+- Carrying a reply on has a real-SillyTavern test of its own (`test/continueMarks.realSillyTavern.test.mjs`), with a Regex script that removes tags from the prompt switched on, as a player might have. It presses Continue on a reply with thinking saved, lets the dice carry a reply on, with streaming and without, and checks the reply still has its marks on the page and in the saved chat. The stand-in page cannot show this fault: it carries a reply on from the chat itself, where a real SillyTavern starts from its prompt copy. See [[Carrying a reply on]].
 - The button test (`test/wayfinding.browser.test.mjs`) presses every breadcrumb part, every tab, the name in the top bar and the D button's Worlds line on 29 screens, at desk and phone size, and checks each lands where it says.
 
 ## Rules to keep

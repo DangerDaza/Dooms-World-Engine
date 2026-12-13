@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 29
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Scene tracker
 
@@ -74,6 +74,7 @@ DES had a tracker too, and it broke often. It was one large structured block, so
 - **Read from the chat every time.** Nothing the block says is saved anywhere else.
 - **Reading never fails.** Whatever a model wrote, the reader answers something and never stops the chapter.
 - **Only the newest block is sent.** A new hidden block from another part of DWE that repeats every reply should be cut the same way, through the same list of things done before a prompt (`beforePrompt` in `index.js`).
+- **The reply being carried on keeps its block.** SillyTavern's Continue writes its copy of the reply back as the reply, so the copy of that one reply is put back whole after the cutting. See [[Carrying a reply on]].
 - A fact asked for is a line in the block. A new thing to track is a field on the scene's sheet, not a second block.
 - The player characters get no line. The narrator is told so by name.
 

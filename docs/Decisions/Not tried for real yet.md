@@ -103,6 +103,7 @@ This page is the list of what has only been tried in the workshop. When somethin
 
 - Whether a real model calls for rolls when it should, writes the tag as asked, and plays a result out without softening it.
 - A real model's stream being stopped at a roll and carried on, at its real pace.
+- A reply carried on in your own SillyTavern, with your own Regex scripts, since the fix that keeps its marks. See [[Carrying a reply on]].
 - The picker on a real phone, with the keyboard up.
 - A reply with a roll in it that is picked up after the phone locked. See [[Reply pickup]].
 

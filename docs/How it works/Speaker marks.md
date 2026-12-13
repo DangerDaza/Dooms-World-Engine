@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 3
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Speaker marks
 
@@ -67,6 +67,7 @@ Reading a message is done in two steps, by two small modules:
 
 - It depends on the model following the instructions. A model that ignores them gives narration only.
 - Marking by colour has no mood pictures.
+- A reply saved without its marks cannot get them back. That happened to replies carried on while a Regex script was removing tags from the prompt, until 13 Dec 2026. See [[Carrying a reply on]].
 
 ## Where it lives
 
@@ -75,6 +76,7 @@ Reading a message is done in two steps, by two small modules:
 ## Related
 
 - [[Cast Chat]]
+- [[Carrying a reply on]]
 - [[Prompt registry]]
 - [[Parts inside a chapter]]
 - [[Who is in the scene]]

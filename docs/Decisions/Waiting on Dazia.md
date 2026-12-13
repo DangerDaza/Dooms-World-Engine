@@ -125,6 +125,9 @@ See [[Cast Chat]] and [[Speaker marks]].
 - **Your own message shows your character's picture and name.**
 - **The faint hover highlight on rows was left out,** because it made scrolling with a mouse slower than SillyTavern's own screen.
 - **DES's five other chat setups and its size and spacing sliders were not brought over.**
+- **A reply being carried on is sent to the model as it was written,** tags and all, for that one request, even when a Regex script of yours takes tags out of what is sent. It is the only way SillyTavern writes the reply back whole. See [[Carrying a reply on]].
+- **Ordinary chats are not protected the same way.** In a chat that is not a chapter, a Continue with such a script still strips the reply, as on SillyTavern's own screen.
+- **Should a chapter send every earlier reply as written?** A script that removes tags also hides DWE's own marks from the narrator in every earlier reply. DWE could set such scripts aside for chapters. Not done: it is your script.
 
 ## Reading aloud
 

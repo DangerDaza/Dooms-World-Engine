@@ -3,7 +3,8 @@ tags:
   - dwe/screen
 status: on main
 since: PR 26
-updated: 2026-12-12
+changed: PR 43
+updated: 2026-12-13
 ---
 # Dice
 
@@ -75,6 +76,7 @@ The short version: a roll is written into the message it belongs to, and nothing
 - The die button, the picker and the waiting roll are a tool of the [[Chapter view]], and the roll's box is a note tag. See [[Parts inside a chapter]].
 - The narrator is told how to call for a roll, and which rolls its next words must play out, by two entries in the [[Prompt registry]].
 - The rules are one setting. See [[Settings keys]].
+- The reply the narrator carries on keeps every mark it had, whatever your own Regex scripts take out of what is sent. See [[Carrying a reply on]].
 
 ## Rules to keep
 
@@ -98,6 +100,7 @@ The short version: a roll is written into the message it belongs to, and nothing
 - No casting, talents or tiers, and no rolls that mark a vital. See above.
 - A reply that was being written when the phone locked, and is picked up later, has not been tried with a roll in it. See [[Reply pickup]].
 - With **Carry on at once**, each roll the narrator calls asks the model one more time.
+- A carry-on can come back with no words. Seen once, on 13 Dec 2026, when the narrator had ended its reply with a roll and its closing notes. The roll was hidden from the narrator by a Regex script then, which is fixed; whether it still happens needs play to tell.
 
 ## Where it lives
 
@@ -106,6 +109,7 @@ The short version: a roll is written into the message it belongs to, and nothing
 ## Related
 
 - [[How a roll is kept]]
+- [[Carrying a reply on]]
 - [[Stats]]
 - [[Chapter view]]
 - [[Cast Chat]]

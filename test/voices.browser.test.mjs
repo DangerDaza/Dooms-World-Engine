@@ -263,6 +263,8 @@ test('voices: switched off there is nothing of it in Cast Chat; a refusal is sai
         await page.waitForFunction(() => toasts.some(x => /wouldn't read that/.test(x.text)));
         await quiet(page);
         assert.equal(st.asked.length, 2, 'each line was tried once, and no more');
+        // the message's speaker is put right with the view's next look, a frame after the reading ends: wait for that frame
+        await page.waitForFunction(() => { const b = document.querySelector('.dwe-msg[data-i="0"] .dwe-voice-read'); return !!b && b.getAttribute('aria-label') === 'Read this message aloud'; }, null, { timeout: 5000 }).catch(() => {});
         assert.equal(await page.locator('.dwe-msg[data-i="0"] .dwe-voice-read').getAttribute('aria-label'), 'Read this message aloud');
         assert.deepEqual(t.errors, []);
     } finally { await t.close(); }

@@ -68,6 +68,7 @@ See [[Dice]] and [[How a roll is kept]].
 - **On SillyTavern's own chat screen a chapter's rolls are made, but no box is drawn.**
 - **A model that never calls for a roll never rolls,** and one that ignores a result is not caught.
 - **With "Carry on at once", each roll the narrator calls asks the model one more time.**
+- **A carry-on can come back with no words.** Seen once in Dazia's play, 13 Dec 2026: the narrator ended a reply with a roll and its closing notes, the dice asked it to carry on, and nothing more was written. The roll had been hidden from the narrator by a Regex script at the time, which is fixed; whether it still happens is not known. See [[Carrying a reply on]].
 
 ## Quests
 
@@ -82,6 +83,8 @@ See [[Quests]].
 
 - **Two characters who share a first name** get no picture from the first name alone. See [[Cast Chat]].
 - **Marking by colour has no mood pictures.**
+- **A reply that lost its marks before 13 Dec 2026 stays grey.** A reply carried on while a Regex script was removing tags from the prompt was saved without them, and they cannot be put back from the chat file. Swipe or regenerate it. New replies keep theirs. See [[Carrying a reply on]].
+- **A Regex script that removes tags from the prompt hides DWE's marks from the narrator** in every earlier reply: speakers, rolls, where a scene block began. Play works, since the narrator is told the rules and the results each time, but old scene blocks are then sent as loose lines and take up room.
 - **Pictures attached to messages are not drawn** in Cast Chat, nor anything another extension draws into SillyTavern's chat. This shows most in an ordinary chat. See [[Ordinary chats in Cast Chat]].
 - **In an ordinary chat, DES tracker blocks show as they were written,** and a coloured line is matched only to characters the chat's text names.
 - **Other extensions' floating buttons and panels show over Cast Chat.** Only SillyTavern's chat area is hidden under it, so anything another extension floats over the page (DES's own D, for one) is no longer hidden. See [[How chats open]].
