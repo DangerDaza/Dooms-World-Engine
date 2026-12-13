@@ -51,6 +51,7 @@ What you see and press, in the order you meet them.
 | [[Chapter view]] | Where a chapter is played. |
 | [[Cast Chat]] | How the chat looks there: each speaker's lines with their picture and colours, drawn live. |
 | [[Cast View]] | Beside the chat: the scene as it stands, and a card for everyone in it. |
+| [[Phone gestures]] | On a phone: swipe from the left for the Cast View as the whole screen, from the right for the Atlas's page, and tap three times for the D button's menu. |
 | [[Dice]] | Checks and saving throws in a chapter: a die button by the message box, and rolls the narrator calls for. |
 | [[Items]] | What the characters you play carry: a pack each and a shared stash, kept up to date by the narrator. |
 | [[Memory panel]] | The quill at the top of a chapter: what memory just noted, to fix or delete. |
@@ -67,7 +68,7 @@ What you see and press, in the order you meet them.
 | [[Memory tab]] | What a character remembers and where they stand with others, a part for each campaign. |
 | [[Copy from DES]] | Copies what you have in DES over, with a preview first: characters, campaigns, stories and their chats, lorebooks, items, quests, the voices you made and settings. |
 | [[Lorebooks tab]] | Every lorebook SillyTavern has on one screen, in folders by where it is attached. They are SillyTavern's own books; nothing is copied. |
-| [[Settings]] | Accent colour, how chats open, replies when the phone locks, screen awake, personalities, the scene tracker, items, dice, reading aloud, the D button, space in the prompt, memory. |
+| [[Settings]] | Accent colour, how chats open, replies when the phone locks, screen awake, personalities, the scene tracker, items, dice, reading aloud, the D button, the triple tap and the swipes, space in the prompt, memory. |
 
 ## How it works
 

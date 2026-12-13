@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 16
-changed: PR 31
+changed: PR 44
 updated: 2026-12-13
 ---
 # Parts inside a chapter
@@ -11,7 +11,7 @@ updated: 2026-12-13
 The three places where a part of DWE that plays inside a chapter joins in. Built for the inventory, the quests, the dice and the Cast View, which are all being written at once.
 
 > [!info] Who uses it
-> This is groundwork: it adds no button, no panel and no tag of its own. Six parts are built on it so far: [[Quests]], [[Items]], [[Dice]], the [[Cast View]], whose hidden scene block is a note tag, whose list rides on the chapter in play, and whose button sits in the chapter's header, memory: the [[Memory panel]] is a tool, and what characters remember is added to the chapter in play (see [[Canon memory]]), and [[Reading aloud]], which is a tool with a button in the header and one on each message.
+> This is groundwork: it adds no button, no panel and no tag of its own. Seven parts are built on it so far: [[Quests]], [[Items]], [[Dice]], the [[Cast View]], whose hidden scene block is a note tag, whose list rides on the chapter in play, and whose button sits in the chapter's header, memory: the [[Memory panel]] is a tool, and what characters remember is added to the chapter in play (see [[Canon memory]]), [[Reading aloud]], which is a tool with a button in the header and one on each message, and the Atlas's page, a tool with no button at all: a swipe from the right brings it in (see [[Phone gestures]]).
 
 ## What it does
 
@@ -61,7 +61,7 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 
 ## Known gaps
 
-- Six parts use it so far. [[Quests]] and [[Items]] each have one note tag and one tool, and share the drawer. The [[Cast View]] has one note tag and one tool, draws a column of its own beside the chat and leaves the drawer alone. [[Dice]] have two note tags (a check and a saving throw) and one tool (the die button, which has no header button and never opens the drawer). Memory has a tool (the [[Memory panel]], in the drawer) and no tag. [[Reading aloud]] has a tool with no tag and no drawer: a header button, and a button on each message.
+- Seven parts use it so far. [[Quests]] and [[Items]] each have one note tag and one tool, and share the drawer. The [[Cast View]] has one note tag and one tool, draws a column of its own beside the chat and leaves the drawer alone. [[Dice]] have two note tags (a check and a saving throw) and one tool (the die button, which has no header button and never opens the drawer). Memory has a tool (the [[Memory panel]], in the drawer) and no tag. [[Reading aloud]] has a tool with no tag and no drawer: a header button, and a button on each message. The Atlas's page ([[Phone gestures]]) is a tool with no tag, no drawer and no button: it puts one page in the chapter's frame, and hears its own ✕ and Escape.
 - Tried in a real SillyTavern started for the tests, with the quests, the dice, the Cast View and memory. Not in your own. See [[Not tried for real yet]].
 
 ## Where it lives

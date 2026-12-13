@@ -3,8 +3,8 @@ tags:
   - dwe/screen
 status: on main
 since: PR 29
-changed: PR 31
-updated: 2026-12-12
+changed: PR 44
+updated: 2026-12-13
 ---
 # Cast View
 
@@ -26,6 +26,10 @@ Open a chapter and the Cast View is there with it.
 **On a phone** it is one row between the chat and the message box: a small tile for the scene, then a face for each character, then a **+**. The row scrolls sideways inside itself. It steps out of the way while you type, so the keyboard does not squeeze the chat.
 
 ![[cast-view-phone.webp]]
+
+**On a phone, swipe from the left** and the Cast View comes in as the whole screen, to scroll through: the scene at the top, then a large card for each character with their picture and what the tracker last said of them (mood, what they are doing, what they are wearing, what they are thinking). A tap on a card opens the same sheet. Swipe back, or press ✕, and the row of faces is as it was. See [[Phone gestures]].
+
+![[cast-view-full-phone.webp]]
 
 **Press a card** and a sheet opens for that character:
 
@@ -67,6 +71,7 @@ It is also where "who is in the scene" is decided for the rest of DWE. Personali
 - What you asked for, who you brought in and who you hid, is kept on the chapter in its world's file, so it is the same on every device.
 - A card and its sheet show each character as the chapter's campaign has them: their own version for that campaign where they have one, Base where they do not. Cast View does nothing for this itself. It is handed the characters that way with the chapter. See [[Campaign versions]].
 - It joins the chapter the way every part inside a chapter does. See [[Parts inside a chapter]]. It is a column of its own, not the shared drawer, so the inventory or the quests can be open beside it.
+- The whole-screen page on a phone is the same panel, not a second one: it is marked as a page and its sheet lays it out large. The same cards are changed in place, and each one's lines come from the same place as its sheet's. See [[Phone gestures]].
 - It was written fresh. DES's panel was read for what it did, and none of its code was brought over. The one exception to fresh code covers how Cast Chat looks, not this panel. See [[Ground rules]].
 
 ## Rules to keep
@@ -83,6 +88,7 @@ It is also where "who is in the scene" is decided for the rest of DWE. Personali
 - **Which details the tracker keeps for each character.** Asked on 12 Dec 2026, not answered. Until then it is mood, what they are doing, what they are wearing and a private thought.
 - **The column is on the left** of the chat on a wide screen. DES had its panel on the right. The right is where the shared drawer for items and quests opens.
 - **On a phone the row hides while you type.**
+- **On a phone the row stays, and the whole-screen page is a second way to see it.** What a large card shows (picture, name, and the tracker's lines) is Claude's choice. See [[Phone gestures]].
 - **Everyone who has left is kept under "Earlier in this chapter"** and is not dropped.
 - **Hide is per chapter,** and a hidden character is still told to the narrator.
 - **Someone brought in is announced to the narrator once,** in the next reply only.
@@ -99,12 +105,13 @@ It is also where "who is in the scene" is decided for the rest of DWE. Personali
 
 ## Where it lives
 
-`src/castView.js` (the only file that touches its part of the page), `src/castViewScreens.js` (its markup), `cast-view.css` (its sheet), `src/castKeeper.js` (the list for the chapter in play, and bring in, hide, show again, add to the Workshop), `src/castHere.js` (who is here, read from the chat), `src/sceneTracker.js` (the block), `src/model.js` (`cast` on a chapter).
+`src/castView.js` (the only file that touches its part of the page), `src/castViewScreens.js` (its markup), `cast-view.css` (its sheet, the whole-screen page included), `src/sidePages.js` (slides that page in), `src/castKeeper.js` (the list for the chapter in play, and bring in, hide, show again, add to the Workshop), `src/castHere.js` (who is here, read from the chat), `src/sceneTracker.js` (the block), `src/model.js` (`cast` on a chapter).
 
 ## Related
 
 - [[Scene tracker]]
 - [[Who is in the scene]]
+- [[Phone gestures]]
 - [[Chapter view]]
 - [[Cast Chat]]
 - [[Parts inside a chapter]]

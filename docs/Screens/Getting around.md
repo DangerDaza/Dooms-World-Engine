@@ -3,8 +3,8 @@ tags:
   - dwe/screen
 status: on main
 since: PR 1
-changed: PR 35
-updated: 2026-12-12
+changed: PR 44
+updated: 2026-12-13
 ---
 # Getting around
 
@@ -27,13 +27,15 @@ On a wide screen the top bar stays in place while the screen scrolls. On a phone
 
 **To the top from anywhere.** The [[D button]]'s menu has a **Worlds** line on every screen but Worlds itself.
 
+**On a phone, with a finger.** Three quick taps on one spot open the D button's menu from any screen. In a chapter, a swipe from the left brings the Cast View in as the whole screen and a swipe from the right brings in the Atlas's page; Escape, ✕ or the swipe back puts either away. See [[Phone gestures]].
+
 **The last button pressed wins.** If a screen is slow to arrive (a chat SillyTavern is still opening, a world's file still loading) and you press something else meanwhile, the slow screen never lands on top of the one you asked for last.
 
 **The Escape key** always undoes the nearest thing first:
 
 1. If a SillyTavern popup is up, Escape is for it.
 2. In a form, Escape cancels the form.
-3. In the chapter view, Escape closes an edit, a question, the options or the drawer (a form in the drawer first), or stops a reply being written. It never leads away from Cast Chat. While one of SillyTavern's drawers is open over Cast Chat, Escape is SillyTavern's.
+3. In the chapter view, Escape closes a page that a swipe brought in, an edit, a question, the options or the drawer (a form in the drawer first), or stops a reply being written. It never leads away from Cast Chat. While one of SillyTavern's drawers is open over Cast Chat, Escape is SillyTavern's.
 4. On any other screen it leads back to the chat in Cast Chat, or shows SillyTavern when no chat is open.
 
 **Coming back.** DWE opens where you left it. Opening DWE never opens a chat in SillyTavern by itself: if the chapter you left is no longer SillyTavern's open chat, you land on its story. (The one time DWE opens a chat by itself is when the page loads: the last chat you used. See [[How chats open]].) While a chapter's chat is open in SillyTavern's own screen, a small **Chapter** button there leads back to the chapter view.

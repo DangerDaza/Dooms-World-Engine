@@ -109,6 +109,14 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | SillyTavern's top bar above Cast Chat only. | Asked on a card, "Keep SillyTavern's top bar above which Dooms World Engine screens?", with two choices: only above Cast Chat, or above every DWE screen. Dazia chose "Only above Cast Chat". That is how it was built on 12 Dec: Worlds, the Workshop, Lorebooks and Settings still cover the whole page. | [[How chats open]], [[Full-screen shell]] |
 
+## 13 Dec 2026: phone gestures
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| A swipe from the left for the Cast View, the whole screen; a swipe from the right for the Atlas, though it is not built. | "I want a swipe from the left side of the phone screen to bring forward the [present] characters panel to a full screen view that you can scroll through and I want a swipe from the right to open up the Atlas from Des which we haven't built yet but I want it there nonetheless" (said by voice; "present" was heard as another word). | [[Phone gestures]], [[Cast View]] |
+| Three taps open the D button's menu, as in Long Shot. | "And I want the three taps to open the d menu like project Longshot but yes that's good" | [[Phone gestures]], [[D button]] |
+| A swipe counts anywhere on the chat, not only from the very edge. | Shown the plan on a card, "Build the left swipe, right swipe and triple tap as planned?", with three choices (build it with swipes from anywhere, build it with swipes from the edge only, or wait for changes), Dazia chose "Build it, swipe from anywhere". | [[Phone gestures]] |
+
 ## Related
 
 - [[Waiting on Dazia]]

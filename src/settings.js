@@ -16,8 +16,9 @@
  * @param {object|null} [deps.limits]  src/promptLimits.js: how much of the context each kind of added text may take
  * @param {object|null} [deps.voices]  src/voicePlay.js: reading aloud, its services and its choices
  * @param {object|null} [deps.lorebookMove]  src/lorebookMove.js: the lorebooks kept here before they were SillyTavern's, to have the old files removed
+ * @param {{ view(): { knock: boolean, swipes: boolean }, set(which: string, on: boolean): void }|null} [deps.gestures]  src/gestures.js: the triple tap and the sideways swipes
  */
-export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, ownScreen = null, personality = null, tracker = null, items = null, dice = null, limits = null, voices = null, lorebookMove = null }) {
+export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, ownScreen = null, personality = null, tracker = null, items = null, dice = null, limits = null, voices = null, lorebookMove = null, gestures = null }) {
     let checking = false;
     let oldBooks = { asking: false, busy: false, removed: null, failed: false };    // the old lorebook files: asked about, being removed, how many went
 
@@ -43,7 +44,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
     }
 
     return {
-        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(ownScreen ? { ownScreen: true } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}), ...(limits ? { limits: limits.view() } : {}), ...(voices ? { voice: voices.view() } : {}), ...(lorebookMove ? { oldBooks: { ...lorebookMove.view(), ...oldBooks } } : {}) }),
+        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(ownScreen ? { ownScreen: true } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}), ...(limits ? { limits: limits.view() } : {}), ...(voices ? { voice: voices.view() } : {}), ...(gestures ? { gestures: gestures.view() } : {}), ...(lorebookMove ? { oldBooks: { ...lorebookMove.view(), ...oldBooks } } : {}) }),
 
         /** Called when the Settings screen is opened: what it shows may be stale. */
         entered(draw) {
@@ -71,6 +72,8 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
             if (ownScreen && action === 'own-screen') { ownScreen(); return true; }
             if (action === 'd-toggle' && dButton) { dButton.setShown(!dButton.view().on); draw(); return true; }
             if (action === 'd-side' && dButton) { dButton.setSide(dButton.view().side === 'left' ? 'right' : 'left'); draw(); return true; }
+            if (gestures && action === 'gesture-knock') { gestures.set('knock', !gestures.view().knock); draw(); return true; }
+            if (gestures && action === 'gesture-swipes') { gestures.set('swipes', !gestures.view().swipes); draw(); return true; }
             if (personality && action === 'personality-toggle') { personality.setOn(!personality.view().on); draw(); return true; }
             if (tracker && action === 'tracker-toggle') { tracker.setOn(!tracker.view().on); draw(); return true; }
             if (personality && (action === 'personality-fewer' || action === 'personality-more')) { personality.nudge(action === 'personality-more' ? 1 : -1); draw(); return true; }

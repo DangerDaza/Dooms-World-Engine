@@ -3,12 +3,12 @@ tags:
   - dwe/screen
 status: on main
 since: PR 4
-changed: PR 41
+changed: PR 44
 updated: 2026-12-13
 ---
 # Settings
 
-The last tab. Twelve sections.
+The last tab. Fourteen sections.
 
 ![[settings-desktop.webp]]
 
@@ -47,6 +47,10 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 
 **The D button.** Switch it off or on, and **Move it to the left/right edge**. See [[D button]].
 
+**Triple tap.** On: three quick taps on one spot of a touch screen open the D button's menu. **Switch off** and tapping does nothing; the D button opens its menu as before. See [[Phone gestures]].
+
+**Swipes in a chapter.** On: in a chapter on a phone, a swipe from left to right brings the Cast View in as the whole screen, and a swipe from right to left brings in the Atlas's page. **Switch off** and a sideways swipe does nothing. See [[Phone gestures]].
+
 **Space in the prompt.** How much of the room in a prompt each kind of DWE's text may take, so the chat itself is never crowded out. A row for each kind (setting and player characters, personality, relationships, canon, lorebooks, items and quests, everything else) with its share as a percentage: type a number from 0 to 90, or press **−** and **+**. Each row says how many tokens that share comes to here and how many the last reply used. The top line says what they add up to and how much is always left for the chat. **Switch off** sends everything whole; **Back to the starting shares** shows once a share was changed; **Open the prompt viewer** shows what the last reply was sent. A change is in force from the next reply. See [[Space limits]] and [[Prompt viewer]].
 
 **Memory.** Says whether memory is on, when the next update comes, and how the last one went. Two boxes set how often it runs ("Update after every … messages") and how much it reads ("and read the last … messages"), with **Save**. **Switch off** stops new things being noted; what is already written stays and is still told to the AI. While a chapter is open, **Update now** reads the latest messages at once. See [[Canon memory]].
@@ -76,6 +80,7 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 - Replies that keep going cover every SillyTavern chat, not only DWE chapters. Chosen because Dazia did not answer; the switch turns it off.
 - The starting shares for the space in the prompt, and that the limits are on from the start. See [[Space limits]].
 - Reading aloud is off until it is switched on here, and new replies are then read by themselves. See [[Reading aloud]].
+- The triple tap and the swipes are both on from the start, each with its own switch. See [[Phone gestures]].
 
 ## Known gaps
 

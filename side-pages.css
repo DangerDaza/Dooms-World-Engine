@@ -1,0 +1,51 @@
+/* The pages that slide in over a chapter's chat from the sides of a narrow
+   screen (src/sidePages.js): Cast View from the left (its own look is in
+   cast-view.css) and the Atlas from the right (src/atlasScreens.js, drawn
+   here while it is only a page that says it is not built yet). Loaded from
+   the top of style.css. Every class starts with dwe-side or dwe-atlas. No
+   colour is named here: each one is a --dwe-… variable from theme.css.
+
+   A page is in the chapter's frame and fills the screen under SillyTavern's
+   top bar, as the tools' drawer does on a phone (chapter.css): sized to the
+   screen itself, from --dwe-top, less the keyboard when it is up.
+
+   data-slide on the page says where it is: "moving" (under a finger, its
+   place written on it by the script), "open", "closing", or not there at
+   all, which is away. data-side says which edge it comes from.
+
+   A page from the right stands in a frame of its own, .dwe-side-clip, the
+   size of the screen, which cuts off what is outside it. Without it a page
+   waiting off the right edge counts as part of the screen: a phone's
+   browser then lays the whole of SillyTavern out twice as wide, lets it be
+   dragged sideways, and holds back the click of a tap. A page off the left
+   edge is never counted, so Cast View needs no such frame. */
+
+.dwe-chapter .dwe-side { position: fixed; top: var(--dwe-top, 0px); left: 0; right: auto; bottom: auto; z-index: 7; display: none; flex-direction: column; width: 100vw; max-width: none; height: calc(100vh - var(--dwe-top, 0px) - var(--dwe-keyboard, 0px)); height: calc(100dvh - var(--dwe-top, 0px) - var(--dwe-keyboard, 0px)); margin: 0; border: 0; background: var(--dwe-bg); color: var(--dwe-text); touch-action: pan-y; }
+.dwe-chapter .dwe-side[data-slide] { display: flex; }
+.dwe-chapter .dwe-side-clip { position: fixed; top: var(--dwe-top, 0px); left: 0; z-index: 7; width: 100vw; height: calc(100vh - var(--dwe-top, 0px) - var(--dwe-keyboard, 0px)); height: calc(100dvh - var(--dwe-top, 0px) - var(--dwe-keyboard, 0px)); margin: 0; padding: 0; overflow: hidden; overflow: clip; pointer-events: none; }
+.dwe-chapter .dwe-side-clip > .dwe-side { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: auto; }
+.dwe-chapter .dwe-side[data-side="left"] { transform: translateX(-100%); }
+.dwe-chapter .dwe-side[data-side="right"] { transform: translateX(100%); }
+.dwe-chapter .dwe-side[data-slide="open"] { transform: none; }
+.dwe-chapter .dwe-side[data-slide="moving"] { box-shadow: var(--dwe-shadow); }
+@media (prefers-reduced-motion: no-preference) {
+    /* the rest of the way, once the finger is lifted; src/sidePages.js waits as long (SLIDE_MS) before it calls a page away */
+    .dwe-chapter .dwe-side[data-slide="open"], .dwe-chapter .dwe-side[data-slide="closing"] { transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+
+/* A page's head: its name, a quiet word beside it, and the ✕ that puts it away */
+.dwe-side-head { flex: none; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px max(8px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left)); border-bottom: 1px solid var(--dwe-line); background: var(--dwe-bar); }
+.dwe-side-title { margin: 0; color: var(--dwe-text); font-family: inherit; font-size: 1.05em; font-weight: 650; line-height: 1.3; }
+.dwe-side-note { flex: 1; min-width: 0; color: var(--dwe-muted); font-size: 0.86em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dwe-side-x { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--dwe-muted); font: inherit; font-size: 1.05em; line-height: 1; cursor: pointer; }
+.dwe-side-x:focus-visible { background: var(--dwe-hover); color: var(--dwe-text); }
+@media (hover: hover) { .dwe-side-x:hover { background: var(--dwe-hover); color: var(--dwe-text); } }
+.dwe-side-body { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: thin; }
+
+/* The Atlas, until it is built: a mark, the world's name, and what will be here */
+.dwe-atlas .dwe-atlas-body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 28px max(26px, env(safe-area-inset-right)) max(36px, env(safe-area-inset-bottom)) max(26px, env(safe-area-inset-left)); text-align: center; }
+.dwe-atlas .dwe-atlas-mark { display: grid; place-items: center; width: 92px; height: 92px; margin-bottom: 12px; border: 1px solid var(--dwe-line-strong); border-radius: 50%; background: var(--dwe-surface); color: var(--dwe-accent); }
+.dwe-atlas .dwe-atlas-mark .dwe-icon { width: 46px; height: 46px; }
+.dwe-atlas .dwe-atlas-name { margin: 0 0 8px; color: var(--dwe-text); font-family: inherit; font-size: 1.3em; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.dwe-atlas .dwe-atlas-about { max-width: 30em; margin: 0 0 12px; line-height: 1.5; }
+.dwe-atlas .dwe-item-meta { max-width: 30em; margin: 0 0 6px; }

@@ -5,10 +5,13 @@
  * in), and the button for the chapter's header. Pure: data in, HTML out.
  * src/castView.js puts it on the page and keeps it in step with the chat;
  * cast-view.css draws it as a column beside the chat on a wide screen and
- * as a row of faces above the message box on a narrow one.
+ * as a row of faces above the message box on a narrow one. On a narrow
+ * screen a swipe from the left brings the same panel in as a page of its
+ * own, the whole screen (src/sidePages.js slides it): there each card is
+ * large and says what the tracker last said of its character.
  *
  *     <aside class="dwe-cv">
- *         <div class="dwe-cv-head">…title, how many are here, the + button…</div>
+ *         <div class="dwe-cv-head">…title, how many are here, the + button, and ✕ for the whole-screen page…</div>
  *         <div class="dwe-cv-scroll">
  *             <button class="dwe-cv-scene">…the scene's facts…</button>
  *             <div class="dwe-cv-cards dwe-cv-here">…a card for each one here…</div>
@@ -66,20 +69,37 @@ const picHtml = (look, cls = '') => `<span class="dwe-cv-pic${cls}">${look.pictu
     : `<span class="dwe-cv-letter" aria-hidden="true">${esc(look.initial)}</span>`}</span>`;
 
 /**
+ * What the scene tracker last said of one character, as the lines a large
+ * card carries on the whole-screen page: their mood, what they are doing,
+ * what they wear, what they think, and anything else that is tracked.
+ * '' when it has said nothing of them.
+ * @param {object} e           the entry
+ * @param {object[]} person    the fields asked for about each character (src/sceneTracker.js)
+ */
+export function toldHtml(e, person) {
+    return shownOf(e.details, person || []).map(({ field, value }) => `<span class="dwe-cv-told-row${field.id === 'thinks' ? ' dwe-cv-thinks' : ''}"><span class="dwe-cv-told-label">${esc(field.label)}</span><span class="dwe-cv-told-value">${esc(value)}</span></span>`).join('');
+}
+
+/**
  * One card, with what the page needs to keep it up to date without
  * drawing it again: `sig` is everything that makes it this card (change
- * it and the card is made anew); the picture, the word on it and its
- * state can change in place.
- * @returns {{ key: string, sig: string, html: string, picture: string, tag: string, name: string, speaking: boolean, arriving: boolean }}
+ * it and the card is made anew); the picture, the word on it, its state
+ * and what the tracker said (`told`) can change in place.
+ * @param {object} e
+ * @param {object} [o]
+ * @param {object[]|null} [o.told]  the fields about each character, to have the card say what the tracker said of this one.
+ *                                  Only the whole-screen page shows it, so it is left out everywhere else
+ * @returns {{ key: string, sig: string, html: string, picture: string, tag: string, name: string, speaking: boolean, arriving: boolean, told: string }}
  */
-export function cardOf(e) {
+export function cardOf(e, { told = null } = {}) {
     const look = lookOfEntry(e);
     const tag = tagOf(e);
     const cls = `dwe-cv-card${e.player ? ' dwe-cv-you' : ''}${e.character ? '' : ' dwe-cv-stranger'}`;
     const sig = `${cls}|${look.name}|${look.color}|${look.picture ? 'p' : look.initial}`;
     const state = `${e.speaking ? ' dwe-cv-speaking' : ''}${e.arriving ? ' dwe-cv-arriving' : ''}`;
-    const html = `<button type="button" class="${cls}${state}" role="listitem" data-action="cast-card" data-key="${esc(e.key)}" style="${esc(`--dwe-char:${look.color}`)}" aria-label="${esc(`${look.name}${tag ? `, ${tag.toLowerCase()}` : ''}`)}" title="${esc(look.name)}">${picHtml(look)}<span class="dwe-cv-tag"${tag ? '' : ' hidden'}>${esc(tag)}</span><span class="dwe-cv-name">${esc(look.name)}</span></button>`;
-    return { key: e.key, sig, html, picture: look.picture, tag, name: look.name, speaking: !!e.speaking, arriving: !!e.arriving };
+    const says = told ? toldHtml(e, told) : '';
+    const html = `<button type="button" class="${cls}${state}" role="listitem" data-action="cast-card" data-key="${esc(e.key)}" style="${esc(`--dwe-char:${look.color}`)}" aria-label="${esc(`${look.name}${tag ? `, ${tag.toLowerCase()}` : ''}`)}" title="${esc(look.name)}">${picHtml(look)}<span class="dwe-cv-tag"${tag ? '' : ' hidden'}>${esc(tag)}</span><span class="dwe-cv-name">${esc(look.name)}</span><span class="dwe-cv-told">${says}</span></button>`;
+    return { key: e.key, sig, html, picture: look.picture, tag, name: look.name, speaking: !!e.speaking, arriving: !!e.arriving, told: says };
 }
 
 /** "3 here", counting everyone in the scene; a finished chapter counts everyone it had. */
@@ -129,6 +149,7 @@ export function panelHtml({ reading = false } = {}) {
             <h2 class="dwe-cv-title">${reading ? 'In this chapter' : 'Cast View'}</h2>
             <span class="dwe-cv-count"></span>
             ${add('dwe-cv-add', '<span aria-hidden="true">+</span> Bring in')}
+            <button type="button" class="dwe-cv-full-x" data-action="cast-full-close" aria-label="Close Cast View" title="Back to the chat">✕</button>
         </div>
         <div class="dwe-cv-scroll">
             <button type="button" class="dwe-cv-scene" data-action="cast-scene" aria-expanded="false" title="The scene, and what its tracker keeps"></button>

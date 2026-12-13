@@ -185,6 +185,16 @@ See [[Replies when the phone locks]], [[Server plugin]] and [[Reply pickup]].
 - **Kept replies do not survive a restart of SillyTavern.**
 - **Restarting SillyTavern after the setup is a step you do by hand.** See [[Server plugin setup]].
 
+## Phone gestures
+
+See [[Phone gestures]].
+
+- **A tap right after a fast flick can be swallowed by the browser.** For about half a second after a finger is lifted while moving fast, the browser sends no click. So ✕ pressed at once after a quick flick may need a second press.
+- **The phone's own Back does not close a page.** DWE does not handle Back at all yet.
+- **The Atlas is only a page that says it is not built.**
+- **With DES's Long Shot build installed beside DWE, three taps open both menus.** Switch one of the two off.
+- **No way to the two pages without a touch screen.**
+
 ## Workshop
 
 - **A character whose only version is for a deleted campaign** is found under Everywhere only on the picture tiles: not under any world, and not under "no campaign yet". See [[Workshop]].

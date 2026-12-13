@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 6
 changed: PR 35
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Picture tool
 
@@ -28,6 +28,8 @@ node test/support/vaultPictures.mjs worlds-desktop settings-desktop
 ```
 
 With names, only those pictures are retaken.
+
+Some pictures only a phone has: the Cast View as the whole screen, the Atlas's page, and the menu opened by three taps. For those the tool swipes and taps with a finger sent through the browser itself. See [[Phone gestures]].
 
 Three pictures are taken inside a real SillyTavern, because SillyTavern's own top bar or chat screen is what they show: the two on [[How chats open]] of Cast Chat under the bar, and the one of SillyTavern's own screen. They need a SillyTavern folder named in `DWE_ST_DIR`. Without one they are left as they are when every picture is retaken, and asking for one of them by name says what is missing.
 

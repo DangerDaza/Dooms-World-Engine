@@ -12,6 +12,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | --- | --- | --- |
 | **Accent** | The colour of the main buttons and highlights: gold, crimson or violet-blue. | [[Theme and accent]] |
 | **Alpha** | The stage DWE is at. Shown as a tag in the top bar. | [[How the work is done]] |
+| **Atlas** | A world's map: its places, who is where, and what is going on in the world. DES had one. Not built in DWE yet; a page that says so stands where it will be. | [[Phone gestures]], [[Coming next]] |
 | **Attach** | To say that a world, campaign, story or character uses a lorebook. | [[Lorebook layers]] |
 | **Attribute** | One stat, such as Strength, with its skills. | [[Stats]] |
 | **Base** | Who a character is wherever a campaign has no version of its own. | [[Campaign versions]] |
@@ -68,6 +69,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Seed** | A number that fixes the shapes of a world's sphere. | [[World spheres]] |
 | **Server part** | The server plugin, as the screens call it. | [[Server plugin]] |
 | **Share** | How much of the room in a prompt one kind of DWE's text may take, as a percentage. | [[Space limits]] |
+| **Side page** | A page that slides in over a chapter's chat from the left or the right edge of a phone's screen, under a swipe. | [[Phone gestures]] |
 | **Sphere** | A world's picture on the Worlds screen. | [[Worlds screen]] |
 | **Stage card** | The hidden SillyTavern character every chapter's chat sits on. | [[Stage card]] |
 | **Story** | A group of chapters under one heading. | [[World, Campaign, Story, Chapter]] |
@@ -75,6 +77,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Symbol** | The drawing on a campaign's card. | [[Campaign symbols]] |
 | **Token** | The unit a model measures text in. A word is one or two. A prompt has room for so many. | [[Space limits]] |
 | **Tool** | A part of the app with a button in the chapter's header and a panel in its one drawer. | [[Parts inside a chapter]] |
+| **Triple tap** | Three quick taps on one spot of a touch screen. Opens the D button's menu. DES's Long Shot called its own the knock. | [[Phone gestures]] |
 | **Version** | A character as one campaign has them: their own picture, description, personality and voice there. Not the versions of a reply, which are SillyTavern's swipes. | [[Campaign versions]] |
 | **Voice** | The sound a character is read aloud in: one of your ElevenLabs voices, one of Google's thirty standard voices, or a voice you designed or cloned with Google in DES. Picked on a character's Voice tab. | [[Voices]] |
 | **Voice service** | The outside service that turns a line into sound, on your own account with it: ElevenLabs, Google or OpenRouter. | [[Reading aloud]] |
