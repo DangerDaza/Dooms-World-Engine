@@ -11,6 +11,7 @@
  *   only what was changed; SillyTavern's own editor shows it;
  * - a book made, renamed and deleted in the tab is made, renamed and
  *   deleted among SillyTavern's files, and SillyTavern's list keeps up;
+ *   one that is switched on in SillyTavern stays on under its new name;
  * - a chapter's reply is told the books linked to it, read by name, and
  *   a book that is also switched on in SillyTavern itself is told once;
  *   nothing is switched on or off in SillyTavern's own list.
@@ -218,6 +219,22 @@ test('lorebooks in a real SillyTavern: the old copies move once, the tab changes
         const names = await listed(page);
         assert.ok(names.includes('Table rules') && !names.includes('House rules'), 'SillyTavern\'s own list follows');
 
+        // a book that is switched on in SillyTavern's own list is still on under its new name, and SillyTavern's settings say so
+        await page.click(book('Table notes'));
+        await page.waitForSelector(entry('Dice'));
+        await page.click(`${R}[data-action=book-edit-open]`);
+        await page.fill(`${R}form[data-action=book-save] input[name=name]`, 'Dice notes');
+        await page.click(`${R}form[data-action=book-save] >> text=Save`);
+        await page.waitForSelector(`${R}.dwe-lore-mid .dwe-lore-name:has-text("Dice notes")`);
+        await until(async () => { const names = await onDisk(); return names.includes('Dice notes') && !names.includes('Table notes'); }, 'the switched-on book\'s file to be renamed');
+        assert.deepEqual(await switchedOn(page), ['Dice notes'], 'it is switched on under its new name, and nothing else is');
+        await until(async () => {
+            const kept = JSON.parse(await readFile(path.join(user, 'settings.json'), 'utf8'));
+            return JSON.stringify(((kept.world_info_settings || {}).world_info || {}).globalSelect) === JSON.stringify(['Dice notes']);
+        }, 'SillyTavern\'s settings to keep it switched on under its new name');
+        world = await ours(`dwe-world-${ids.world}.json`);
+        assert.deepEqual(world.lorebooks, ['Eld Lore', 'Dice notes'], 'and the world links it by its new name');
+
         await page.click(book('Port notes'));
         await page.waitForSelector(entry('The harbour'));
         await page.click(`${R}.dwe-lore-mid [data-action=delete-ask]`);
@@ -227,7 +244,7 @@ test('lorebooks in a real SillyTavern: the old copies move once, the tab changes
         await until(async () => !(await onDisk()).includes('Port notes'), 'the file to be gone from SillyTavern');
         await until(async () => !(await listed(page)).includes('Port notes'), 'SillyTavern\'s own list to drop it');
         await page.waitForSelector(`${R}>> text=Pick a lorebook to see its entries.`);
-        assert.deepEqual(await switchedOn(page), ['Table notes']);
+        assert.deepEqual(await switchedOn(page), ['Dice notes']);
 
         // 4. Settings removes the old copies when asked twice, and nothing of SillyTavern's goes with them
         await page.click(`${R}.dwe-tab:has-text("Settings")`);
@@ -235,7 +252,7 @@ test('lorebooks in a real SillyTavern: the old copies move once, the tab changes
         await page.click(`${R}[data-action=lore-old-remove-yes]`);
         await page.waitForSelector(`${R}.dwe-setting-good:has-text("Removed. The old copies are gone.")`);
         assert.deepEqual(await oldFiles(), []);
-        assert.deepEqual((await onDisk()).filter(n => !others.includes(n)), ['Eld Lore', 'Roxy Book', 'Roxy Book (from DWE)', 'Table notes', 'Table rules']);
+        assert.deepEqual((await onDisk()).filter(n => !others.includes(n)), ['Dice notes', 'Eld Lore', 'Roxy Book', 'Roxy Book (from DWE)', 'Table rules']);
 
         // 5. a chapter's reply is told the linked books, read from SillyTavern by name, each once
         await page.click(`${R}.dwe-tab:has-text("Worlds")`);
@@ -254,7 +271,7 @@ test('lorebooks in a real SillyTavern: the old copies move once, the tab changes
         assert.equal(times(text, 'There are no gods here.'), 1, 'the story\'s book, under its new name');
         assert.equal(times(text, 'The dice are never fudged at this table.'), 1, 'a linked book that is also switched on in SillyTavern is told once, not twice');
         assert.equal(times(text, 'Roxy runs the bar.'), 0, 'a book of SillyTavern\'s that nothing links and that is not switched on is not told');
-        assert.deepEqual(await switchedOn(page), ['Table notes'], 'nothing was switched on or off in SillyTavern\'s own list for the reply');
+        assert.deepEqual(await switchedOn(page), ['Dice notes'], 'nothing was switched on or off in SillyTavern\'s own list for the reply');
 
         // a change made in SillyTavern's own editor is what the very next reply gets: there is no copy to fall behind
         await page.evaluate(async () => {
