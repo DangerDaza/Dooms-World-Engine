@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 20
 changed: PR 35
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # How chats open
 
@@ -60,6 +60,8 @@ Their assistant put it back to them as: hide only the chat area and keep the top
 
 It replaces the three-way choice this page used to describe (SillyTavern's screen, chapters only, every chat), which was built earlier the same day (PR 20).
 
+The top bar shows above Cast Chat only, and DWE's other screens still cover the whole page. That was built first as Claude's pick and then put to Dazia on a card; on 13 Dec 2026 Dazia chose "Only above Cast Chat".
+
 ## How it works
 
 - The [[Full-screen shell]] hides SillyTavern in one of two ways. For Cast Chat it hides only SillyTavern's chat area and stands DWE under the top bar, below SillyTavern's drawers and menus in the page's layers. For every other screen it hides everything, as before.
@@ -81,7 +83,6 @@ It replaces the three-way choice this page used to describe (SillyTavern's scree
 
 ## Waiting on Dazia
 
-- **SillyTavern's top bar shows above Cast Chat only.** DWE's other screens still cover the whole page. Asked on a card ("Only above Cast Chat" or "Above every DWE screen"), not answered; built as the first.
 - **Cast Chat runs the full width of the screen under the bar,** wider than SillyTavern's own chat column, and the strip either side of the bar is DWE's colour. Claude's choice.
 - **SillyTavern's own screen stays up until DWE is opened again or the page is loaded again.** Claude's choice. The other way would be for it to last only until the next chat opens.
 - **✕ and Escape on DWE's other screens lead back to the chat,** not to SillyTavern's screen. Claude's choice, since that screen is no longer where chats are read.

@@ -103,6 +103,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | A character's own voice whenever they speak. | Asked whether a character should be read in their own voice whenever they speak, not only while they are in the Cast View as DES had it: "yes?". Built so. The question mark is Dazia's, so it is also on [[Waiting on Dazia]]. | [[Reading aloud]] |
 | Reading while a reply is still being written is optional. | Asked whether a reply should be read once it is finished and not while it streams: "optional". So it is a switch, off to start with. | [[Reading aloud]], [[Settings]] |
 
+## 13 Dec 2026: where SillyTavern's top bar shows
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| SillyTavern's top bar above Cast Chat only. | Asked on a card, "Keep SillyTavern's top bar above which Dooms World Engine screens?", with two choices: only above Cast Chat, or above every DWE screen. Dazia chose "Only above Cast Chat". That is how it was built on 12 Dec: Worlds, the Workshop, Lorebooks and Settings still cover the whole page. | [[How chats open]], [[Full-screen shell]] |
+
 ## Related
 
 - [[Waiting on Dazia]]
