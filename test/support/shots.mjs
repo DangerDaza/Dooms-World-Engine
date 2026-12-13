@@ -31,6 +31,8 @@ import { makeMockModel } from './mockModel.mjs';
 import { desSettings, CARDS as DES_CARDS, ST_BOOKS as DES_BOOKS } from './desHome.mjs';
 import { CHECK, SAVE, normalizeRules, rollCall, writeRoll } from '../../src/dice.js';
 import { normalizeLibrary } from '../../src/library.js';
+import { makeBook, addEntry } from '../../src/lorebooks.js';
+import { sillyTavernFromBook } from '../../src/lorebookSillyTavern.js';
 import { makeCast } from '../../src/cast.js';
 
 const arg = (name, fallback = '') => { const i = process.argv.indexOf(`--${name}`); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback; };
@@ -51,7 +53,7 @@ const ids = {
     drop: 'ch_shot0drop1', debt: 'ch_shot0debt1',
     qCase: 'q_shot0case1', qDebt: 'q_shot0debt1', qPaid: 'q_shot0paid1', qGlen: 'q_shot0glen1', qSell: 'q_shot0sell1',
     jack: 'char_shotjack1', eli: 'char_shoteli01', mara: 'char_shotmara1', rook: 'char_shotrook1', sable: 'char_shotsabl1', doc: 'char_shotdoc01',
-    cityBook: 'lb_shot0city1', gangs: 'lb_shot0gang1', eldBook: 'lb_shot00eld1', maraBook: 'lb_shot0mara1', notes: 'lb_shot0note1',
+    cityBook: 'Night City', gangs: 'Crews and fixers', eldBook: 'The Eld', maraBook: 'Mara', notes: 'Old notes',    // lorebooks are SillyTavern's own, known by their names
     body: 'attr_shotbody1', cool: 'attr_shotcool1', tech: 'attr_shottech1',
 };
 
@@ -219,26 +221,22 @@ function library() {
         })),
     });
 
-    const entry = (id, title, keys, content, extra = {}) => ({ id, title, keys, content, ...extra });
-    const books = [
-        { v: 1, id: ids.cityBook, name: 'Night City', about: 'The districts, the watch and who owns what.', createdAt: now - 30 * day, updatedAt: now - day, entries: [
-            entry('le_shot0glen1', 'The Glen', ['the Glen', 'Glen'], 'The Glen is the oldest district still standing: six blocks of market under the Kessler overpass, run by whoever paid the watch last.', { always: true }),
-            entry('le_shot0kess1', 'Kessler overpass', ['Kessler', 'overpass'], 'A dead highway. Its underside is the only dry ground in the Glen when it rains, so every deal worth making is made there.'),
-            entry('le_shot0wtch1', 'The watch', ['watch', 'badge'], 'Private security with a public contract. They can be bought, but never by the hour.', { place: 'depth', depth: 2 }),
-            entry('le_shot0rain1', '', [], 'It rains nine days in ten, and the tenth is worse.'),
-            entry('le_shot0corp1', 'Above the fortieth', ['fortieth floor', 'corporate'], 'Everything above the fortieth floor belongs to somebody with a logo.', { enabled: false }),
-        ] },
-        { v: 1, id: ids.gangs, name: 'Crews and fixers', about: '', createdAt: now - 20 * day, updatedAt: now - 3 * day, imported: { from: 'st', name: 'NC crews', at: now - 20 * day }, entries: [
-            entry('le_shot0fixr1', 'Fixers', ['fixer'], 'A fixer never touches the goods and never forgets a face.'),
-        ] },
-        { v: 1, id: ids.eldBook, name: 'The Eld', about: '', createdAt: now - 80 * day, updatedAt: now - 10 * day, entries: [] },
-        { v: 1, id: ids.maraBook, name: 'Mara', about: '', createdAt: now - 15 * day, updatedAt: now - 5 * day, entries: [
-            entry('le_shot0mara1', 'What Mara wants', ['Mara', 'the Fixer'], 'Mara is saving for a way out of the Glen, and will not say so.'),
-        ] },
-        { v: 1, id: ids.notes, name: 'Old notes', about: '', createdAt: now - 300 * day, updatedAt: now - 120 * day, entries: [] },
-    ];
-    for (const b of books) files[`dwe-lorebook-${b.id}.json`] = JSON.stringify(b);
-    files['dwe-lorebooks.json'] = JSON.stringify({ v: 1, books: books.map(b => ({ id: b.id, name: b.name, entries: b.entries.length, always: b.entries.filter(e => e.always).length, off: b.entries.filter(e => e.enabled === false).length, from: b.imported ? b.imported.name : '', updatedAt: b.updatedAt })) });
+    // SillyTavern's own lorebooks, as its files keep them: the only lorebooks there are.
+    const entry = (title, keys, content, extra = {}) => ({ title, keys, content, ...extra });
+    const shelf = (name, about, entries) => sillyTavernFromBook(entries.reduce((book, fields) => addEntry(book, fields).book, makeBook(name, { about })));
+    const books = {
+        [ids.cityBook]: shelf(ids.cityBook, 'The districts, the watch and who owns what.', [
+            entry('The Glen', ['the Glen', 'Glen'], 'The Glen is the oldest district still standing: six blocks of market under the Kessler overpass, run by whoever paid the watch last.', { always: true }),
+            entry('Kessler overpass', ['Kessler', 'overpass'], 'A dead highway. Its underside is the only dry ground in the Glen when it rains, so every deal worth making is made there.'),
+            entry('The watch', ['watch', 'badge'], 'Private security with a public contract. They can be bought, but never by the hour.', { place: 'depth', depth: 2 }),
+            entry('', [], 'It rains nine days in ten, and the tenth is worse.'),
+            entry('Above the fortieth', ['fortieth floor', 'corporate'], 'Everything above the fortieth floor belongs to somebody with a logo.', { enabled: false }),
+        ]),
+        [ids.gangs]: shelf(ids.gangs, '', [entry('Fixers', ['fixer'], 'A fixer never touches the goods and never forgets a face.')]),
+        [ids.eldBook]: shelf(ids.eldBook, '', []),
+        [ids.maraBook]: shelf(ids.maraBook, '', [entry('What Mara wants', ['Mara', 'the Fixer'], 'Mara is saving for a way out of the Glen, and will not say so.')]),
+        [ids.notes]: shelf(ids.notes, '', []),
+    };
 
     // What the party carries in Escrow (src/items.js): Jack's pack and the stash, with the symbols picked from the names.
     const stack = (id, name, count = 1, note = '') => ({ id: `it_shot${id}`, name, count, note, icon: '' });
@@ -259,7 +257,7 @@ function library() {
         [`What is owed - ${ids.debt}`]: [{ user_name: 'Jack', character_name: 'Narrator', chat_metadata: { dwe: { ...ref, chapterId: ids.debt } } }, ...CHAT.slice(0, 2).map(m => ({ is_system: false, extra: {}, ...m }))],
     };
 
-    return { files, chats, index: { v: 1, worlds: [city, eld, ash].map(w => ({ id: w.id, name: w.name, type: w.type, colours: w.colours, seed: w.seed, updatedAt: w.updatedAt, ...count(w) })), ...(ACCENT ? { accent: ACCENT } : {}) } };
+    return { files, chats, books, index: { v: 1, worlds: [city, eld, ash].map(w => ({ id: w.id, name: w.name, type: w.type, colours: w.colours, seed: w.seed, updatedAt: w.updatedAt, ...count(w) })), ...(ACCENT ? { accent: ACCENT } : {}) } };
 }
 
 /** The stand-in portraits are served to the page as if they were the saved picture files. */
@@ -455,8 +453,8 @@ const SCREENS = [
         await p.waitForSelector(`${R}form[data-action="des-copy-run"], ${R}[data-action="des-copy-again"]`);
     }, { full: true }],
     ['lorebooks', async (p) => { await p.click(`${R}.dwe-crumb:has-text("Worlds")`); await p.click(tab('Lorebooks')); await p.waitForSelector(row('Crews and fixers')); await p.waitForSelector(`${R}.dwe-lore-tag-world`); }],
-    ['lore-select', async (p) => {    // three books ticked: one tapped, then Shift held for the run down to another
-        await p.click(`${R}[data-action="lore-select"]`); await p.click(row('Crews and fixers')); await p.click(row('Night City'), { modifiers: ['Shift'] });
+    ['lore-select', async (p) => {    // three books ticked: one tapped, then Shift held for the run down the folders to another
+        await p.click(`${R}[data-action="lore-select"]`); await p.click(row('Night City')); await p.click(row('The Eld'), { modifiers: ['Shift'] });
         await p.waitForSelector(`${R}.dwe-lore-pickcount:has-text("3 lorebooks selected")`);
     }],
     ['lore-select-attach', async (p) => { await p.click(`${R}[data-action="bulk-open"][data-mode="attach"]`); await p.waitForSelector(`${R}form[data-action="bulk-save"][data-mode="attach"]`); }, { full: true }],
@@ -572,17 +570,17 @@ async function standIn() {
             await page.goto(server.url);
             await page.waitForSelector('#dwe-menu-open');
             if (phone) await page.evaluate(() => document.body.classList.add('phone'));
-            const { files, chats, index } = library();
-            await page.evaluate(({ files, chats, index, accent, des }) => {
+            const { files, chats, books, index } = library();
+            await page.evaluate(({ files, chats, books, index, accent, des }) => {
                 Object.assign(window.files, files);
                 Object.assign(window.chats, chats);
                 settings.doomsWorldEngine = index;
                 settings[des.key] = des.settings;    // a made-up DES beside it all, for the "Copy from DES" screen: its settings, the cards its stories are on, the lorebooks it names
                 for (const [avatar, card] of Object.entries(des.cards)) stctx.characters.push({ avatar, name: card.name, description: card.description });
-                window.worldInfo = des.books;
+                window.worldInfo = { ...des.books, ...books };    // SillyTavern's lorebooks: the library's own, and the ones the made-up DES names
                 window.filesFromOutside = true;    // the stand-in portraits are served by servePictures, for a world's export as well as for the screens
                 if (accent) document.documentElement.dataset.dweAccent = accent;    // a real start reads the saved choice; here the settings arrive after it
-            }, { files, chats, index, accent: ACCENT, des: { key: DES_KEY, settings: desSettings(), cards: DES_CARDS, books: DES_BOOKS } });
+            }, { files, chats, books, index, accent: ACCENT, des: { key: DES_KEY, settings: desSettings(), cards: DES_CARDS, books: DES_BOOKS } });
             await page.click('#dwe-menu-open');
         },
         answerSlowly: (page, text) => page.evaluate((reply) => { replies.push(reply); pace.ms = 60; pace.chars = 3; }, text),
@@ -606,11 +604,14 @@ async function standIn() {
 /** A real SillyTavern, started for this: the library goes into its user files on disk, and the stand-in model answers. */
 async function realSillyTavern() {
     const model = await makeMockModel({ delayMs: 10, chunk: 6 });
-    const { files, chats, index } = library();
+    const { files, chats, books, index } = library();
     const st = await startSillyTavern({ modelUrl: model.url, settings: (s) => { s.extension_settings = { ...s.extension_settings, doomsWorldEngine: index, [DES_KEY]: desSettings() }; } });
     const folder = path.join(st.dataRoot, 'default-user', 'user', 'files');
     await mkdir(folder, { recursive: true });
     for (const [name, text] of Object.entries(files)) await writeFile(path.join(folder, name), text);
+    const worlds = path.join(st.dataRoot, 'default-user', 'worlds');    // where SillyTavern keeps its lorebooks, one file a book
+    await mkdir(worlds, { recursive: true });
+    for (const [name, record] of Object.entries({ ...DES_BOOKS, ...books })) await writeFile(path.join(worlds, `${name}.json`), JSON.stringify(record));
     const forgotten = new Map();
     const stage = path.join(st.dataRoot, 'default-user', 'chats', 'dooms-world-engine-stage');    // where SillyTavern keeps the stage card's chats
     await mkdir(stage, { recursive: true });

@@ -77,7 +77,7 @@ const PAGE = `<!DOCTYPE html><html><head><link rel="stylesheet" href="/ext/style
     if (u === '/api/characters/create') { const b = JSON.parse(opt.body); stctx.characters.push({ name: b.ch_name, avatar: b.file_name + '.png' }); return new Response(b.file_name + '.png'); }
     if (u === '/api/chats/save') { const b = JSON.parse(opt.body); if (b.avatar_url !== 'dooms-world-engine-stage.png') return new Response('', { status: 400 }); chats[b.file_name] = b.chat; return new Response('{}'); }
     if (u.startsWith('/api/sprites/get')) { const name = new URL(u, location.href).searchParams.get('name'); return new Response(JSON.stringify((window.sprites || {})[name] || [])); }
-    if (u === '/api/settings/get') return new Response(JSON.stringify({ world_names: Object.keys(window.worldInfo || {}) }));    // SillyTavern's own lorebooks, for "Copy from DES"
+    if (u === '/api/worldinfo/list') return new Response(JSON.stringify(Object.keys(window.worldInfo || {}).map(name => ({ file_id: name, name, extensions: (window.worldInfo[name] || {}).extensions || {} }))));    // SillyTavern's own lorebooks, which are the only ones there are
     if (u === '/api/worldinfo/get') { const b = JSON.parse(opt.body); return new Response(JSON.stringify((window.worldInfo || {})[b.name] || null)); }
     if (u === '/api/files/delete') { const b = JSON.parse(opt.body); delete files[b.path.replace('user/files/', '')]; return new Response('{}'); }
     return realFetch(url, opt);
@@ -477,7 +477,7 @@ test('workshop: the sheet\'s extras, mood pictures, voice, stats, and the charac
         await page.waitForSelector('text=Found 2 characters in DES.');
         const preview = await page.textContent('#dwe-root');
         assert.match(preview, /2 are new: 1 player character and 1 NPC/);
-        assert.match(preview, /1 lorebook DES names can no longer be found in SillyTavern: Vex Book/);
+        assert.match(preview, /1 lorebook DES names can no longer be found in SillyTavern, and is left out: Vex Book\./);
         assert.match(preview, /Set Dice here the way DES had them/);
         await page.screenshot({ path: path.join(ROOT, 'test', 'out-import.png'), fullPage: true });
         await page.click('form[data-action="des-copy-run"] button[type=submit]');

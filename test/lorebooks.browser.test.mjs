@@ -101,6 +101,7 @@ const PAGE = `<!DOCTYPE html><html><head><link rel="stylesheet" href="/ext/style
     if (u.startsWith('/api/worldinfo/')) { stLog.push('route ' + u); return new Response('', { status: 500 }); }    // everything else goes through SillyTavern's own functions, never round them
     return realFetch(url, opt);
   };
+  if (window.seedBefore) window.seedBefore();    // what a test wants in place before the extension starts (a library from before the update)
 </script>
 <script type="module" src="/ext/index.js"></script>
 </body></html>`;
@@ -158,10 +159,11 @@ async function seen(page, selector) {
     }
 }
 
-async function start(browser, server, { width = 1280, height = 900, query = '', before = null } = {}) {
+async function start(browser, server, { width = 1280, height = 900, query = '', before = null, first = null } = {}) {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: SCALE });
     const errors = [];
     page.on('pageerror', e => errors.push(String(e)));
+    if (first) await page.addInitScript(({ fn, arg }) => { window.seedBefore = () => new Function('arg', `return (${fn})(arg)`)(arg); }, { fn: String(first.fn), arg: first.arg });    // run by the page before the extension is loaded
     await page.goto(`http://127.0.0.1:${server.address().port}/${query}`);
     await page.waitForSelector('#dwe-menu-open');
     if (before) await before(page);
@@ -765,6 +767,94 @@ test('lorebooks: on a phone Select ticks books with a tap, and the list of place
         await page.click('form[data-action=bulk-save] button[type=submit]');
         await page.waitForSelector('.dwe-lore-said:has-text("Detached 1 lorebook from 1 place.")');
         assert.deepEqual(await attachedIn(page), { world: [], campaign: ['Elm'], mara: [] });
+        assert.deepEqual(errors, []);
+    } finally {
+        await browser.close();
+        server.close();
+    }
+});
+
+/** The library Dooms World Engine kept for itself before this: four books in files of their own, linked by id from a world, its campaign, its story and a character. */
+const OLD = { world: 'w_oldworld01', campaign: 'c_oldcamp001', story: 's_oldstory01', roxy: 'char_oldroxy01', eld: 'lb_oldeld0001', bar: 'lb_oldbar0001', house: 'lb_oldhouse01', canon: 'lb_oldcanon01', gone: 'lb_oldgone001' };
+const oldLibrary = (ids) => {
+    const entry = (id, uid, fields) => ({ id, uid, title: '', keys: [], alsoKeys: [], alsoRule: 'any', content: '', always: false, enabled: true, order: 100, place: 'before', depth: 4, role: 'system', more: {}, ...fields });
+    const book = (id, name, entries, extra = {}) => ({ v: 1, id, name, about: '', entries, imported: null, canonOf: '', createdAt: 1, updatedAt: 2, ...extra });
+    const books = [
+        // an unchanged copy of SillyTavern's "Eld Lore", as the old import made it
+        book(ids.eld, 'Eld Lore', [entry('le_oldeld0001', 0, { title: 'The Eld', keys: ['Eld'], content: 'The Eld is an old kingdom.', more: { probability: 60 } }), entry('le_oldeld0002', 1, { title: 'Weather', content: 'It always rains in the Eld.', always: true, order: 10, place: 'depth', depth: 2 })], { imported: { from: 'st', name: 'Eld Lore', at: 1 } }),
+        // a copy of "Roxy Book" that was changed here afterwards
+        book(ids.bar, 'Roxy Book', [entry('le_oldbar0001', 0, { title: 'Roxy', keys: ['Roxy'], content: 'Roxy sold the bar last winter.' })], { imported: { from: 'st', name: 'Roxy Book', at: 1 } }),
+        // a book made here, and a story's Canon book
+        book(ids.house, 'House rules', [entry('le_oldhouse01', null, { title: 'No gods', content: 'There are no gods here.', always: true })], { about: 'Things true at this table.' }),
+        book(ids.canon, 'Canon: The debt', [entry('le_oldcanon01', null, { title: 'History: One', content: 'What has happened so far in "One":\n- Roxy lost the bar.', always: true, order: 200 })], { canonOf: ids.story }),
+    ];
+    for (const b of books) files[`dwe-lorebook-${b.id}.json`] = JSON.stringify(b);
+    files['dwe-lorebooks.json'] = JSON.stringify({ v: 1, books: books.map(b => ({ id: b.id, name: b.name, entries: b.entries.length, always: 0, off: 0, from: b.imported ? b.imported.name : '', canonOf: b.canonOf, updatedAt: 2 })) });
+    files[`dwe-world-${ids.world}.json`] = JSON.stringify({ v: 1, id: ids.world, name: 'The Eld', about: '', lorebooks: [ids.eld], createdAt: 1, updatedAt: 1, campaigns: [{ id: ids.campaign, name: 'Bloodwine', about: '', lorebooks: [ids.bar, ids.gone], createdAt: 1, stories: [{ id: ids.story, name: 'The debt', about: '', lorebooks: [ids.canon], createdAt: 1, chapters: [] }] }] });
+    files['dwe-characters.json'] = JSON.stringify({ v: 1, attributes: [], characters: [{ id: ids.roxy, kind: 'player', name: 'Roxy', lorebooks: [ids.house, ids.eld], createdAt: 1, updatedAt: 1 }] });
+    settings.doomsWorldEngine = { v: 1, worlds: [{ id: ids.world, name: 'The Eld', updatedAt: 1, campaigns: 1, stories: 1, chapters: 0 }] };
+};
+
+test('lorebooks: books Dooms World Engine kept before are moved to SillyTavern once, by themselves, and the tab says what happened to each', { skip }, async () => {
+    const server = await serve();
+    const browser = await chromium.launch();
+    try {
+        const { page, errors } = await start(browser, server, { first: { fn: oldLibrary, arg: OLD } });
+        const before = await page.evaluate(() => ({ eld: structuredClone(worldInfo['Eld Lore']), roxy: structuredClone(worldInfo['Roxy Book']), old: Object.fromEntries(Object.entries(files).filter(([k]) => k.startsWith('dwe-lorebook'))) }));
+        await page.click(TAB);
+        await seen(page, '.dwe-lore-move:has-text("Your lorebooks are SillyTavern\'s own now.")');
+        const report = (await page.innerText('.dwe-lore-move')).replace(/\s+/g, ' ');
+        assert.match(report, /of the 4 books it kept/);
+        assert.match(report, /1 link to books that were already gone was taken away\./);
+        assert.match(report, /Everything that was attached is still attached\./);
+        await page.click('.dwe-lore-move summary');
+        const lines = (await page.locator('.dwe-lore-move .dwe-plain li').allTextContents()).map(t => t.replace(/\s+/g, ' ').trim());
+        assert.equal(lines.length, 4, 'a line for each book');
+        assert.match(lines.join(' | '), /Roxy Book \(from DWE\)/, 'the copy that was changed here is a new book beside SillyTavern\'s');
+        assert.match(lines.join(' | '), /Canon - The debt/, 'the Canon book has a name SillyTavern can keep');
+        await shot(page, 'lore-moved');
+
+        // SillyTavern: its own two books are as they were; the three that were only here are real books now
+        assert.deepEqual(await stNames(page), ['Canon - The debt', 'Eld Lore', 'House rules', 'Roxy Book', 'Roxy Book (from DWE)']);
+        assert.deepEqual([await stBook(page, 'Eld Lore'), await stBook(page, 'Roxy Book')], [before.eld, before.roxy], 'no book SillyTavern had was written over');
+        const changed = await stBook(page, 'Roxy Book (from DWE)');
+        assert.deepEqual(Object.values(changed.entries).map(e => [e.uid, e.comment, e.content]), [[0, 'Roxy', 'Roxy sold the bar last winter.']]);
+        const house = await stBook(page, 'House rules');
+        assert.deepEqual([Object.values(house.entries).map(e => [e.comment, e.content, e.constant]), house.extensions.dwe.about], [[['No gods', 'There are no gods here.', true]], 'Things true at this table.']);
+        assert.equal((await stBook(page, 'Canon - The debt')).extensions.dwe.canonOf, OLD.story, 'the Canon book is still its story\'s, by the mark inside it');
+
+        // Every link is a name now, and the one to a book that was already gone went
+        const world = await worldFile(page);
+        assert.deepEqual([world.lorebooks, world.campaigns[0].lorebooks, world.campaigns[0].stories[0].lorebooks], [['Eld Lore'], ['Roxy Book (from DWE)'], ['Canon - The debt']]);
+        assert.deepEqual(await page.evaluate(() => JSON.parse(files['dwe-characters.json']).characters[0].lorebooks), ['House rules', 'Eld Lore']);
+        assert.deepEqual(await folders(page), ['The Eld 3', 'Bloodwine 2', 'The debt 1', 'Characters 2', 'Not attached 1']);
+
+        // The old files are kept as they were, as a backup, until Settings is asked to remove them
+        assert.deepEqual(await page.evaluate(() => Object.fromEntries(Object.entries(files).filter(([k]) => k.startsWith('dwe-lorebook')))), before.old);
+        await page.click('[data-action=lore-move-seen]');
+        await page.waitForFunction(() => !document.querySelector('.dwe-lore-move'));
+
+        // Leaving the tab and coming back moves nothing a second time, and the report was read
+        await page.click('.dwe-tab:has-text("Characters")');
+        await page.click(TAB);
+        await page.waitForSelector(book('House rules'));
+        assert.equal(await page.locator('.dwe-lore-move').count(), 0);
+        assert.deepEqual(await stNames(page), ['Canon - The debt', 'Eld Lore', 'House rules', 'Roxy Book', 'Roxy Book (from DWE)']);
+
+        // Settings removes the old copies once asked twice, and nothing of SillyTavern's goes with them
+        await page.click('.dwe-tab:has-text("Settings")');
+        await page.waitForSelector('[data-action=lore-old-remove]');
+        assert.match(await page.textContent('.dwe-setting:has-text("Old lorebook copies")'), /The old copies \(4 books\) are still kept as a backup\. Nothing reads them any more\./);
+        await page.click('[data-action=lore-old-remove]');
+        assert.match(await page.textContent('.dwe-setting:has-text("Old lorebook copies") .dwe-confirm'), /Remove the old copies for good\? SillyTavern's lorebooks are not touched\./);
+        await page.click('[data-action=lore-old-keep]');
+        assert.equal(await page.evaluate(() => Object.keys(files).filter(k => k.startsWith('dwe-lorebook')).length), 5, '"Keep them" keeps them');
+        await page.click('[data-action=lore-old-remove]');
+        await page.click('[data-action=lore-old-remove-yes]');
+        await page.waitForSelector('.dwe-setting-good:has-text("Removed. The old copies are gone.")');
+        assert.deepEqual(await page.evaluate(() => Object.keys(files).filter(k => k.startsWith('dwe-lorebook'))), []);
+        assert.deepEqual(await stNames(page), ['Canon - The debt', 'Eld Lore', 'House rules', 'Roxy Book', 'Roxy Book (from DWE)']);
+        assert.deepEqual(await page.evaluate(() => stLog.filter(x => x.startsWith('delete') || x.startsWith('route'))), [], 'nothing was removed from SillyTavern');
         assert.deepEqual(errors, []);
     } finally {
         await browser.close();

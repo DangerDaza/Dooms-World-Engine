@@ -10,6 +10,7 @@
  */
 import { serveStandIn, seedChapter } from './standIn.mjs';
 import { findChromium } from './realSt.mjs';
+import { bookFromSillyTavern } from '../../src/lorebookSillyTavern.js';
 
 const chromium = findChromium();
 export const skip = !chromium && 'Playwright not installed';
@@ -62,10 +63,11 @@ export const idle = (page) => page.waitForFunction(() => document.body.dataset.g
 export const file = (page, name) => page.evaluate((n) => (n in files ? JSON.parse(files[n]) : null), name);
 export const memoryOf = (page, id) => file(page, `dwe-memory-${id}.json`);
 export const mark = (page) => page.evaluate((c) => chats[c][0].chat_metadata.dwe_memory || null, CHAT);
-export const canonBook = (page) => page.evaluate(() => {
-    const line = JSON.parse(files['dwe-lorebooks.json'] || '{"books":[]}').books.find(b => b.canonOf);
-    return line ? JSON.parse(files[`dwe-lorebook-${line.id}.json`]) : null;
-});
+/** The story's Canon book, read out of the stand-in SillyTavern's own lorebooks (found by its mark) and shown as the screens show a book. */
+export const canonBook = async (page) => {
+    const found = await page.evaluate(() => { const name = Object.keys(worldInfo).find(n => ((worldInfo[n].extensions || {}).dwe || {}).canonOf); return name ? { name, data: worldInfo[name] } : null; });
+    return found ? bookFromSillyTavern(found.name, found.data) : null;
+};
 export const wide = (page) => page.evaluate(() => { const r = document.getElementById('dwe-root'); return r.scrollWidth - r.clientWidth; });
 
 /** The player says `text`, the narrator answers `reply`, and both are waited for. */

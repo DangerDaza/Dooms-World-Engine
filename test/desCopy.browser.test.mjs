@@ -58,7 +58,7 @@ test('Copy from DES: the preview says what would come, the copy brings it all in
         const preview = (await page.locator(`${R}form[data-action="des-copy-run"]`).innerText()).replace(/\s+/g, ' ');
         assert.match(preview, /Before the scenes/);
         assert.match(preview, /The Belt Parcel/);
-        assert.match(preview, /3 characters.*2 new worlds.*2 new campaigns.*4 chapters.*7 lorebooks/);
+        assert.match(preview, /The 7 lorebooks DES uses are SillyTavern's own.*nothing is copied.*3 characters.*2 new worlds.*2 new campaigns.*4 chapters/);
         assert.equal(await page.locator(`${R}input[name="settings"]`).isChecked(), true);
         assert.deepEqual(await t.worlds(), [], 'looking writes nothing');
         await shot(page, 'des-copy-preview');
@@ -69,7 +69,7 @@ test('Copy from DES: the preview says what would come, the copy brings it all in
         assert.match(said, /DES is as it was/);
         assert.match(said, /2 new worlds and 2 new campaigns/);
         assert.match(said, /4 chapters in 2 new stories/);
-        assert.match(said, /7 lorebooks/);
+        assert.match(said, /SillyTavern's lorebooks attached in 8 places, where DES had them/);
         assert.match(said, /3 quests/);
         assert.equal(await t.des(), before, 'not a letter of DES\'s settings or chats has changed');
         await shot(page, 'des-copy-done');
@@ -87,17 +87,23 @@ test('Copy from DES: the preview says what would come, the copy brings it all in
         assert.deepEqual(await page.evaluate(() => stctx.characters.filter(c => /stage/i.test(c.avatar)).length), 1, 'the copies are on the stage card');
 
         // Lorebooks, items, quests, canon and a character's memory.
-        const list = await t.file('dwe-lorebooks.json');
-        const lines = list.books || list;
-        const names = lines.map(b => b.name).sort();
-        for (const name of ['BW Houses', 'BW Lore', 'Eld Lore', 'House Rules', 'Mara Book', 'Old Tam', 'Scenes Continuity BW']) assert.ok(names.includes(name), `${name} is in the lorebooks`);
-        assert.ok(!names.includes('Unrelated'));
-        assert.equal(camp.lorebooks.length, 2);
+        // The lorebooks are SillyTavern's own: none is copied or changed, each is attached by its name where DES had it.
+        assert.equal(await t.file('dwe-lorebooks.json'), null, 'no library of copies is kept');
+        assert.deepEqual(await page.evaluate(() => Object.keys(files).filter(n => n.startsWith('dwe-lorebook'))), []);
+        assert.deepEqual(camp.lorebooks.slice().sort(), ['BW Houses', 'BW Lore']);
+        assert.deepEqual([wine.lorebooks, eld.lorebooks, eld.campaigns[0].lorebooks], [['House Rules'], ['House Rules'], ['Eld Lore']]);
+        assert.deepEqual(story.lorebooks.slice().sort(), ['Canon - Bloodwine - Narrator', 'Scenes Continuity BW'], 'the story keeps DES\'s continuity book and gets a Canon book of its own, a real one in SillyTavern');
+        assert.equal(JSON.stringify([wine, eld]).includes('Unrelated'), false, 'a book DES does not use is attached nowhere');
+        const stNow = await page.evaluate(() => structuredClone(worldInfo));
+        for (const [name, record] of Object.entries(ST_BOOKS)) assert.deepEqual(stNow[name], record, `${name} is as SillyTavern had it`);
+        assert.deepEqual(Object.keys(stNow).filter(n => !(n in ST_BOOKS)).sort(), ['Canon - Bloodwine - Narrator', 'Canon - The Eld'], 'the only books the copy made are the stories\' Canon books');
+        assert.equal(stNow['Canon - Bloodwine - Narrator'].extensions.dwe.canonOf, story.id);
         const library = await t.file('dwe-characters.json');
         const raeth = library.characters.find(c => c.name === 'Raeth');
         const mara = library.characters.find(c => c.name === 'Mara');
         assert.deepEqual(story.chapters[0].players, [raeth.id]);
         assert.deepEqual(mara.versions.map(v => [v.campaign, v.description]), [[camp.id, 'Mara in Carrow.']]);
+        assert.deepEqual(mara.lorebooks, ['Mara Book']);
         const items = await t.file(`dwe-items-${camp.id}.json`);
         assert.deepEqual(items.packs[raeth.id].map(i => [i.name, i.count]), [['Iron key', 1], ['Coins', 42], ['Belt parcel', 1]]);
         assert.deepEqual(story.quests.list.map(q => [q.title, q.status]), [['Reach Carrow', 'done'], ['Free the hoes', 'open'], ['Find the parcel', 'open']]);

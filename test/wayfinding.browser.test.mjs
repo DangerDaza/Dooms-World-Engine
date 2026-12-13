@@ -26,8 +26,8 @@ const ids = {
     run: 's_way00run01', eli: 's_way00eli01',
     drop: 'ch_way0drop1', debt: 'ch_way0debt1',
     jack: 'char_wayjack1', mara: 'char_waymara1',
-    cityBook: 'lb_way0city1', crews: 'lb_way0crew1', runBook: 'lb_way00run1', maraBook: 'lb_way0mara1',
-    glen: 'le_way0glen01',
+    cityBook: 'City notes', crews: 'Crews and fixers', runBook: 'Run notes', maraBook: 'What Mara wants',    // a lorebook is SillyTavern's own, known by its name
+    glen: 'le_0000',                                                                                          // and an entry by its number in the book
     body: 'attr_waybody1',
 };
 
@@ -61,21 +61,16 @@ function library() {
             { id: ids.mara, kind: 'npc', name: 'Mara', color: '#e0707c', lorebooks: [ids.maraBook], createdAt: now, updatedAt: now },
         ],
     });
-    const books = [
-        { v: 1, id: ids.cityBook, name: 'City notes', about: '', createdAt: now, updatedAt: now, entries: [{ id: ids.glen, title: 'The Glen', keys: ['Glen'], content: 'The oldest district still standing.' }] },
-        { v: 1, id: ids.crews, name: 'Crews and fixers', about: '', createdAt: now, updatedAt: now, entries: [] },
-        { v: 1, id: ids.runBook, name: 'Run notes', about: '', createdAt: now, updatedAt: now, entries: [] },
-        { v: 1, id: ids.maraBook, name: 'What Mara wants', about: '', createdAt: now, updatedAt: now, entries: [] },
-    ];
-    for (const b of books) files[`dwe-lorebook-${b.id}.json`] = JSON.stringify(b);
-    files['dwe-lorebooks.json'] = JSON.stringify({ v: 1, books: books.map(b => ({ id: b.id, name: b.name, entries: b.entries.length, always: 0, off: 0, from: '', updatedAt: b.updatedAt })) });
+    // SillyTavern's own lorebooks, which are the only ones there are.
+    const books = { [ids.cityBook]: { entries: { 0: { uid: 0, comment: 'The Glen', key: ['Glen'], keysecondary: [], content: 'The oldest district still standing.', order: 100, position: 0, displayIndex: 0 } } } };
+    for (const name of [ids.crews, ids.runBook, ids.maraBook]) books[name] = { entries: {} };
     const ref = (chapterId) => ({ worldId: ids.city, campaignId: ids.escrow, storyId: ids.run, chapterId });
     const line = (name, is_user, mes) => ({ name, is_user, is_system: false, mes, extra: {} });
     const chats = {
         [`The drop - ${ids.drop}`]: [{ user_name: 'Jack', character_name: 'Narrator', chat_metadata: { dwe: ref(ids.drop) } }, line('Narrator', false, 'The rain has not stopped.'), line('Jack', true, 'I shake the rain off.')],
         [`What is owed - ${ids.debt}`]: [{ user_name: 'Jack', character_name: 'Narrator', chat_metadata: { dwe: ref(ids.debt) } }, line('Narrator', false, 'Mara is waiting.')],
     };
-    return { files, chats, index: { v: 1, worlds: [city, ash].map(w => ({ id: w.id, name: w.name, type: w.type, colours: w.colours, seed: w.seed, updatedAt: w.updatedAt, ...count(w) })) } };
+    return { files, chats, books, index: { v: 1, worlds: [city, ash].map(w => ({ id: w.id, name: w.name, type: w.type, colours: w.colours, seed: w.seed, updatedAt: w.updatedAt, ...count(w) })) } };
 }
 
 const W = { worldId: ids.city };
@@ -107,7 +102,6 @@ const SCREENS = [
     ['Lorebooks', { level: 'lorebooks' }, 'Lorebooks'],
     ['a lorebook', { level: 'lorebook', bookId: ids.cityBook }, 'Lorebooks'],
     ['a lorebook entry', { level: 'lore-entry', bookId: ids.cityBook, entryId: ids.glen }, 'Lorebooks'],
-    ['Import from SillyTavern', { level: 'lore-import' }, 'Import from SillyTavern'],
     ['Settings', { level: 'settings' }, 'Settings'],
     ['Make this chat a chapter', { level: 'adopt-chat' }, 'Make this chat a chapter'],
     ['Export a world', { level: 'world-export', ...W }, 'Export Night City'],
@@ -134,8 +128,9 @@ async function open(size = 'desk') {
     await page.goto(server.url);
     await page.waitForSelector('#dwe-d');
     if (size === 'phone') await page.evaluate(() => document.body.classList.add('phone'));
-    await page.evaluate(({ files, chats, index }) => {
+    await page.evaluate(({ files, chats, books, index }) => {
         Object.assign(window.files, files);
+        Object.assign(window.worldInfo, books);
         Object.assign(window.chats, chats);
         settings.doomsWorldEngine = index;
         stctx.characters.push({ name: 'Narrator', avatar: 'dooms-world-engine-stage.png' });
