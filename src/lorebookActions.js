@@ -29,7 +29,7 @@ import { setLinked, placesOf, attachedTo, attachBook, attachBooks, detachBooks, 
 import { limitedToCards } from './lorebookSillyTavern.js';
 import { updateCharacter } from './library.js';
 import { LORE_LEVELS } from './lorebookScreens.js';
-import { bookRows, booksShown, leftFoot, entryRows, saveMark, sizeMark, entryName, footLine, count, SHOWS } from './loreLibraryScreens.js';
+import { bookRows, booksShown, leftFoot, entryRows, saveMark, sizeMark, entryName, footLine, count, SHOWS, LOOSE } from './loreLibraryScreens.js';
 import { makeLorePage } from './lorePage.js';
 
 /** How long after the last keystroke an entry is written, in milliseconds. */
@@ -290,8 +290,10 @@ export function makeLorebookActions(host, { books, worlds, characters, feeds = n
             made = await inTurn(() => books.create(name));
             await relist();
         }, 'The lorebook could not be made. Check the connection to SillyTavern, then try again.');
-        if (made) host.go({ level: 'lorebook', bookId: made.id });
-        else host.setUi({ adding: true, typed: name });    // refused or failed: the form stays, with what was typed
+        if (made) {
+            if (!(LOOSE in folded)) folded = { ...folded, [LOOSE]: false };    // a new book is not attached yet: its folder is opened, and stays open, so the book is seen in the list
+            host.go({ level: 'lorebook', bookId: made.id });
+        } else host.setUi({ adding: true, typed: name });    // refused or failed: the form stays, with what was typed
     }
 
     /** The open book's note and name. A new name renames SillyTavern's book, and every link here follows it. */

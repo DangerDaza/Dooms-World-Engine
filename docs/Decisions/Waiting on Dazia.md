@@ -232,7 +232,7 @@ See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].
 - **A Select button for phones,** not a long press. Leaving the tab ends a selection.
 - **Story links as a third layer,** on top of the agreed world, campaign and character layers.
 - **"+ New entry" makes the entry at once.**
-- **Inside the folders Dazia approved:** "Not attached" starts shut once anything is attached; a book attached in two places shows in both folders; which folders are open is forgotten when the page is loaded again.
+- **Inside the folders Dazia approved:** "Not attached" starts shut once anything is attached, and opens for a book just made or the one that is open; a book attached in two places shows in both folders; which folders are open is forgotten when the page is loaded again.
 - **A rename done in SillyTavern's own editor is not followed by itself.** The links show "Not found" and you point them at the new name in one step. SillyTavern gives an extension no word that a book was renamed.
 - **A book SillyTavern itself links to a character or persona can't be renamed from the Lorebooks tab,** because SillyTavern's own links would be lost. The tab says to rename it in SillyTavern.
 - **A copy that was changed in DWE is written out beside SillyTavern's book** as "… (from DWE)", and you choose which to keep. Nothing is merged for you. See [[Moving the old lorebook copies]].

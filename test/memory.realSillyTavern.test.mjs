@@ -4,7 +4,8 @@
  * SillyTavern then sends is read. The pass is one request outside the
  * chat, with the settled messages and nothing of the narrator's setup;
  * what it answers lands in the characters' files, the story's Canon
- * lorebook and the chat's own header on SillyTavern's disk; and the next
+ * lorebook (a real SillyTavern book, written through SillyTavern's own
+ * save) and the chat's own header on SillyTavern's disk; and the next
  * reply's request carries it: what the character in the scene remembers,
  * the player character's past, and the Canon lorebook's entries through
  * SillyTavern's own lorebook engine. Skipped unless a SillyTavern is at
@@ -16,6 +17,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { makeMockModel } from './support/mockModel.mjs';
 import { startSillyTavern, openSillyTavern, findChromium, wanted } from './support/realSt.mjs';
+import { bookFromSillyTavern } from '../src/lorebookSillyTavern.js';
 
 const chromium = findChromium();
 const skip = !chromium ? 'Playwright not installed' : !wanted() ? 'no SillyTavern to test in (set DWE_ST_DIR)' : false;
@@ -120,10 +122,20 @@ test('memory in a real SillyTavern: one request outside the chat, what it files,
         assert.deepEqual(hers.facts.map(f => f.text), ['Mara runs her trade from the back of the Gilded Eel.']);
         assert.deepEqual(hers.relations.map(r => [r.to, r.now, r.facts.map(f => f.text)]), [[jack.id, 'Annoyed with him, but still gives him work.', ['Jack kept Mara waiting in the rain.']]]);
         assert.deepEqual((await userFile(page, `dwe-memory-${jack.id}.json`)).parts[0].facts.map(f => f.text), ['Jack is always late, and always blames the traffic.']);
-        const line = (await userFile(page, 'dwe-lorebooks.json')).books.find(b => b.canonOf);
-        assert.equal(line.name, 'Canon: Jack');
-        const book = await userFile(page, `dwe-lorebook-${line.id}.json`);
+        // the Canon book is a real SillyTavern book: a file among its own lorebooks, marked as this story's, and the story links it by name
+        const worlds = path.join(st.dataRoot, 'default-user', 'worlds');
+        await until(async () => (await readdir(worlds).catch(() => [])).includes('Canon - Jack.json'), 'SillyTavern to have the Canon book');
+        const onDisk = JSON.parse(await readFile(path.join(worlds, 'Canon - Jack.json'), 'utf8'));
+        const book = bookFromSillyTavern('Canon - Jack', onDisk);
         assert.deepEqual(book.entries.map(e => [e.title, e.always]), [['History: The deal', true], ['The Gilded Eel', false]]);
+        const index = await page.evaluate(() => SillyTavern.getContext().extensionSettings.doomsWorldEngine.worlds);
+        const world = await userFile(page, `dwe-world-${index[0].id}.json`);
+        const story = world.campaigns[0].stories[0];
+        assert.equal(onDisk.extensions.dwe.canonOf, story.id, 'marked inside the book, which is how it is found');
+        assert.deepEqual(story.lorebooks, ['Canon - Jack'], 'and attached to its story by name');
+        assert.equal(await userFile(page, 'dwe-lorebooks.json'), null, 'no copy of a lorebook is kept in our files');
+        assert.ok(await page.evaluate(() => SillyTavern.getContext().getWorldInfoNames?.().includes('Canon - Jack') ?? [...document.querySelectorAll('#world_info option')].some(o => o.textContent === 'Canon - Jack')), 'and SillyTavern lists it among its own');
+        assert.ok(!(await page.evaluate(() => [...document.querySelectorAll('#world_info option:checked')].map(o => o.textContent))).includes('Canon - Jack'), 'without it being switched on in SillyTavern\'s own list');
         assert.equal(await page.evaluate(() => SillyTavern.getContext().chat.length), 3, 'nothing was added to the chat');
         assert.equal(await page.evaluate(() => SillyTavern.getContext().chatMetadata.dwe_memory.upTo), 2);
         // the chat's own file carries it, so it is still there when the chapter is opened another day

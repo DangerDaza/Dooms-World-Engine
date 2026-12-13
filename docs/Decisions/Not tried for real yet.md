@@ -122,8 +122,8 @@ This page is the list of what has only been tried in the workshop. When somethin
 **[[Lorebooks tab]], [[Lorebook library]] and [[Moving the old lorebook copies]]**
 
 - Your own SillyTavern's lorebooks in the folders: how the list reads with every book you have, on a desk and on a phone.
-- Editing one of your real books here while SillyTavern's own World Info editor has it open.
-- The one-time move on a real library: the books already attached in DWE on your computer. It has only met made-up libraries, in tests and in a test browser.
+- Editing one of your real books here while SillyTavern's own World Info editor has it open. A test does this inside a real SillyTavern with a made-up book, and both sides kept step; your real books have more in them.
+- The one-time move on a real library: the books already attached in DWE on your computer. It has only met made-up libraries, in tests, in a test browser and inside a real SillyTavern 1.19.1.
 - A book with entries tied to SillyTavern characters, groups, timing or chance, handed to a real reply.
 - Renaming and deleting a real book from the tab, with a book that is switched on in SillyTavern's own list.
 

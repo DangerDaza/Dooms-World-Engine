@@ -18,7 +18,7 @@ The books here are **SillyTavern's own**. There is nothing to import and DWE kee
 
 **Left: the books, in folders.** A folder for each world, with its campaigns inside it and their stories inside those; one for **Characters**; and **Not attached** at the bottom. A folder can be shut and opened. A book attached in two places is in both folders. Each book still carries its small tags for where it is attached. Above them: a find box, and All / Attached / Not attached. Under them: **+ Lorebook**, which makes a new book in SillyTavern, and **Select**.
 
-**Not attached** starts shut once anything is attached, so a long list of SillyTavern books you do not use here stays out of the way. Finding something by name opens every folder.
+**Not attached** starts shut once anything is attached, so a long list of SillyTavern books you do not use here stays out of the way. It opens by itself when you make a new book, since a new book is not attached to anything yet, and while the book you have open is inside it. Finding something by name opens every folder.
 
 **Middle: the picked book's entries.** Each with an on/off switch. A find box, and sorting by the book's order, title, order number or size. **+ New entry** makes the entry at once. The book's line says how SillyTavern itself uses it: whether it is also switched on in SillyTavern's own list, and how many of its entries are tied to certain SillyTavern characters.
 
@@ -105,7 +105,7 @@ How the entries reach the AI is on [[How lore reaches a reply]].
 
 ## Waiting on Dazia
 
-- Folders by where a book is attached was Claude's pick, approved by Dazia on 13 Dec 2026 ("Go, with your three picks"). The details inside it are Claude's: "Not attached" starting shut once anything is attached, a book showing in every folder it is attached to, and which folders are open being forgotten when the page is loaded again.
+- Folders by where a book is attached was Claude's pick, approved by Dazia on 13 Dec 2026 ("Go, with your three picks"). The details inside it are Claude's: "Not attached" starting shut once anything is attached (and opening for a book just made or the one that is open), a book showing in every folder it is attached to, and which folders are open being forgotten when the page is loaded again.
 - A **Select** button for phones (not a long press). Leaving the tab ends a selection.
 - Story links kept as a third layer.
 - **+ New entry** makes the entry at once.
@@ -120,7 +120,7 @@ How the entries reach the AI is on [[How lore reaches a reply]].
 - No drag to reorder entries, no copying or moving entries between books, no switching several on or off or deleting several books at once.
 - No folders of your own making, as DES's libraries were. The folders are the places books are attached to.
 - On a wide screen the D button's starting spot covers the right edge of the entry panel. It can be dragged away.
-- Not tried in your own SillyTavern or on a real phone. See [[Not tried for real yet]].
+- Tested inside a real SillyTavern 1.19.1 with made-up books. Not tried in your own SillyTavern or on a real phone. See [[Not tried for real yet]].
 
 ## Where it lives
 

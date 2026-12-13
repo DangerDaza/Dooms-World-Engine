@@ -127,7 +127,9 @@ export function foldersOf(lore) {
     const total = (f) => new Set([f, ...under(f)].flatMap(x => x.rows.map(r => r.name))).size;
     const forced = words.length > 0 || view.show === 'unused';    // what was looked for is never hidden in a shut folder
     const chosen = lore.folded || {};
-    const shut = (f) => !forced && (f.key in chosen ? chosen[f.key] === true : f.kind === 'loose' && lore.used.size > 0);
+    const open = lore.book ? lore.book.id : '';
+    // Not attached starts shut once anything is attached, except while it holds the book that is open (one just made lands there)
+    const shut = (f) => !forced && (f.key in chosen ? chosen[f.key] === true : f.kind === 'loose' && lore.used.size > 0 && !f.rows.some(r => r.name === open));
     const byKey = new Map(folders.map(f => [f.key, f]));
     const out = [];
     for (const f of folders) {

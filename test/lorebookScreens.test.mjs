@@ -92,6 +92,9 @@ test('the list is folders by where a book is attached; each book wears small tag
     assert.deepEqual(booksShown(d.state), ['World book', 'Campaign <book>'], 'each book once, top to bottom; a shut folder\'s books are not in a Shift-click\'s run');
     assert.deepEqual(shape(lore({ index: d.state.index, places: placesOf([], null), used: new Map() })), [['loose', 'Not attached', 0, false, 3, ['Campaign <book>', 'Spare', 'World book']]], 'with nothing attached yet, Not attached is open: it is the whole list');
 
+    assert.deepEqual(foldersOf({ ...d.state, book: { id: 'Spare' } }).map(f => [f.name, f.shut]).pop(), ['Not attached', false], 'Not attached is open while it holds the book that is open, so a book just made is seen in the list');
+    assert.deepEqual(foldersOf({ ...d.state, book: { id: 'Spare' }, folded: { loose: true } }).map(f => [f.name, f.shut]).pop(), ['Not attached', true], 'unless the person shut it');
+
     // Folders fold. One inside a shut folder is not listed; what is being looked for is never hidden in a shut one.
     const shut = { ...d.state, folded: { [d.world.id]: true, loose: false } };
     assert.deepEqual(foldersOf(shut).map(f => [f.name, f.shut]), [['The Eld', true], ['Characters', false], ['Not attached', false]]);

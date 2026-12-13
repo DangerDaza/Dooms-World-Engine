@@ -54,7 +54,7 @@ That it runs by itself on the first start, with a report, was Claude's pick, app
 
 - A note written on an unchanged copy is not carried over: the copy becomes a plain link to SillyTavern's book, which has no note.
 - A world whose file can never be read keeps the move open, and it is tried again at every start.
-- Not tried on a real library yet. See [[Not tried for real yet]].
+- Tried inside a real SillyTavern 1.19.1 with a made-up library, where it left SillyTavern's own books byte for byte as they were. Not tried on your real library yet. See [[Not tried for real yet]].
 
 ## Where it lives
 
