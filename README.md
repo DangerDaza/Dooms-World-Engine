@@ -153,6 +153,13 @@ Dooms World Engine decides how you find and enter a chat.
   `theme.css`, so further themes can be added later as one block each.
   **Settings > Accent colour** swaps the colour of the main buttons and
   highlights between gold, crimson and violet-blue.
+  It is one design for Windows and Android: the same colours, corners and
+  typefaces (Inter for the words, Space Grotesk for titles, both shipped in
+  `fonts/`, so nothing is fetched from elsewhere). What is pressed is 40
+  pixels high on a wide screen and 48 on a phone, and on a phone the four
+  sections are a bar along the bottom of every screen but a chapter's.
+  Every picture of a character is 4 wide by 5 high, and in Cast Chat it
+  fills the corner of its line.
 - The D button: a small D at the edge of the screen, over SillyTavern's own
   screen and over Dooms World Engine. Tap it to open Dooms World Engine
   where you left it, or to go straight to Worlds (the top, from however
@@ -387,6 +394,10 @@ file is not named in the vault or a link in it is broken
 
 ## Licence
 
-Proprietary. See LICENSE.
+Proprietary. See LICENSE. The two typefaces in `fonts/` (Inter and Space
+Grotesk) are under the SIL Open Font License; their licence texts are in
+that folder.
 
 Design: https://claude.ai/artifact/MgDLC6og7V6T7mkMgpDtcF
+
+The look, every screen drawn for Windows and Android: https://claude.ai/artifact/RNvuneUewTV1qD32jqG35p

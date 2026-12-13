@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Known gaps
 
@@ -169,6 +169,8 @@ See [[Replies when the phone locks]], [[Server plugin]] and [[Reply pickup]].
 
 ## Settings and look
 
+- Only the look and the phone's bottom bar of the new design are applied. Each screen is still laid out as it was. See [[Coming next]].
+- Letters outside Latin, Cyrillic, Greek and Vietnamese are shown in the computer's own font, not DWE's typefaces.
 - **No theme picker, and only the one theme.** See [[Theme and accent]].
 - **The two chapter options** (rows or cards, and how speakers are marked) are in the chapter's ⋯ menu, not in [[Settings]].
 - **No backup of everything at once.** A world is saved as one file with its characters and lorebooks ([[Export and import a world]]). Settings, and characters and lorebooks no world uses, are not in any world's file; those files can be copied by hand. See [[Saved files]].

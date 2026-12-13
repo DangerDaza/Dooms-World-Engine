@@ -213,7 +213,7 @@ const ordinaryChat = (page) => page.evaluate(async () => {
     await stctx.eventSource.emit(stctx.eventTypes.CHAT_CHANGED, 'Tavern night');
 });
 
-/** Goes through every screen at one size, pressing each crumb, each tab and the D button's "Worlds". */
+/** Goes through every screen at one size, pressing each crumb, each tab (a phone's bottom bar included) and the D button's "Worlds". */
 async function everyScreen(size) {
     const t = await open(size);
     const { page } = t;
@@ -242,6 +242,18 @@ async function everyScreen(size) {
                 await press(page, `${R}.dwe-head-row button.dwe-tab`, label);
                 await arrive(page, label);
                 assert.deepEqual(await where(page), { title: label, tab: label }, `${at(name)}: the "${label}" tab`);
+            }
+
+            // a phone's bottom bar: a deeper screen has the sections there too, and each leads to its section's front screen
+            await jump(page, route, title);
+            const foot = await seen(page, `${R}.dwe-tabs-foot button.dwe-tab`);
+            const deep = size === 'phone' && !tabs.length && !['chat', 'chapter'].includes(route.level);    // Cast Chat has no bar: the room is the chat's
+            assert.deepEqual(foot, deep ? ['Worlds', 'Characters', 'Lorebooks', 'Settings'] : [], `${at(name)}: the bottom bar`);
+            for (const label of foot) {
+                await jump(page, route, title);
+                await press(page, `${R}.dwe-tabs-foot button.dwe-tab`, label);
+                await arrive(page, label);
+                assert.deepEqual(await where(page), { title: label, tab: label }, `${at(name)}: "${label}" in the bottom bar`);
             }
 
             // a way up without the D button: a crumb, a tab, or the name in the top bar

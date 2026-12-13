@@ -23,7 +23,7 @@ body.dwe-under .dwe-ch-head { padding-top: 8px; }
 .dwe-ch-tool .dwe-icon { width: 21px; height: 21px; }
 .dwe-ch-tool-count { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--dwe-accent-fill); color: var(--dwe-on-accent); font-size: 0.68em; font-weight: 700; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; pointer-events: none; }
 .dwe-ch-titles { flex: 1; min-width: 0; }
-.dwe-ch-title { margin: 0; color: var(--dwe-text); font-family: inherit; font-size: 1.1em; font-weight: 650; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dwe-ch-title { margin: 0; color: var(--dwe-text); font-family: var(--dwe-font-title); font-size: 1.1em; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dwe-ch-where { display: flex; align-items: center; gap: 2px; font-size: 0.85em; min-width: 0; }
 .dwe-ch-where .dwe-crumb { padding: 2px 4px; min-width: 0; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dwe-ch-where .dwe-crumb:first-child { margin-left: -4px; }
@@ -59,7 +59,7 @@ body.dwe-under .dwe-ch-head { padding-top: 8px; }
 .dwe-ch-drawer { flex: none; display: flex; flex-direction: column; width: 384px; max-width: 100%; min-height: 0; background: var(--dwe-surface); border-left: 1px solid var(--dwe-line); }
 .dwe-ch-drawer:focus { outline: none; }
 .dwe-ch-drawer-head { flex: none; display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 5px 8px 5px 16px; border-bottom: 1px solid var(--dwe-line); }
-.dwe-ch-drawer-title { flex: 1; min-width: 0; margin: 0; color: var(--dwe-text); font-family: inherit; font-size: 1.02em; font-weight: 650; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dwe-ch-drawer-title { flex: 1; min-width: 0; margin: 0; color: var(--dwe-text); font-family: var(--dwe-font-title); font-size: 1.02em; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dwe-ch-drawer-close { flex: none; width: 40px; height: 40px; background: none; border: 0; border-radius: 50%; color: var(--dwe-muted); font: inherit; font-size: 1.05em; line-height: 1; cursor: pointer; }
 .dwe-ch-drawer-close:hover, .dwe-ch-drawer-close:focus-visible { color: var(--dwe-text); background: var(--dwe-hover); }
 .dwe-ch-drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: thin; padding: 14px 16px max(18px, env(safe-area-inset-bottom)); }
@@ -92,18 +92,30 @@ body.dwe-under .dwe-ch-head { padding-top: 8px; }
 .dwe-note-tag { display: inline-block; margin: 0 16px 6px 19px; padding: 2px 8px; border: 1px dashed var(--dwe-line-strong); border-radius: 999px; color: var(--dwe-muted); font-size: 0.8em; }
 
 /* ── Cast Chat: how the lines of a message look ──────────────────────────
-   The look is the one Dazia made for DES's chat, brought over at their word:
-   its Classic setup, as rows ("Discord" there) and as cards. The sizes are
-   DES's defaults and are set just below; the colours are DES's defaults
-   too, and sit with every other colour in theme.css as --dwe-cc-….
+   The look began as the one Dazia made for DES's chat, brought over at their
+   word: its Classic setup, as rows ("Discord" there) and as cards. Its
+   colours are still DES's, and sit with every other colour in theme.css as
+   --dwe-cc-….
+
+   What is new here is the speaker's picture (Dazia, 13 Dec 2026: it should
+   take up all the room around it, leave no empty space, and still be one
+   standard size). It is 4 wide by 5 high on every line, in both looks, and
+   fills the corner of its line: flush against the coloured edge and the top
+   of the line, cut from the top of the file so the face stays in. The strip
+   under it is the speaker's own colour, darkened, and runs on down the line
+   and down the lines that carry on, so nothing beside the words is empty.
+   The picture scrolls with its line. Holding it at the top of the screen
+   while a long line is read (position: sticky) was tried and taken out: on
+   a slowed phone it tripled the work of scrolling (test/support/measure.mjs).
+   Someone with no picture has their first letter there, at the same size.
 
    Every line is a .dwe-row (src/chapterScreens.js draws them):
 
        .dwe-row  +  .dwe-say | .dwe-nar | .dwe-own     who it belongs to
                  +  .dwe-row-new | .dwe-row-again      a new speaker, or the same one carrying on
-           .dwe-row-indent      (carrying on only) keeps the words in line with those above
-           .dwe-row-main
-               .dwe-row-pic     the speaker's picture; it floats, so long text runs beside it and then under it
+           .dwe-row-indent      (carrying on only) the strip under the picture, running on
+           .dwe-row-main        the room round the words; a grid of the picture's column and the words
+               .dwe-row-pic     the picture's column, as tall as the line, with the picture at its top
                .dwe-row-head    .dwe-row-name, and on a card .dwe-row-role
                .dwe-row-text    the words
 
@@ -112,20 +124,25 @@ body.dwe-under .dwe-ch-head { padding-top: 8px; }
 .dwe-chapter {
     --dwe-cc-narrator-style: italic;
     --dwe-cc-font: 0.92em;
-    --dwe-cc-pic-w: 40px;
-    --dwe-cc-pic-h: 51px;              /* a portrait: 1.28 times its width */
-    --dwe-cc-radius: 6px;
+    --dwe-cc-pic-w: 96px;
+    --dwe-cc-pic-h: 120px;             /* 4 by 5; smaller on a phone (below), the same shape */
+    --dwe-cc-radius: var(--dwe-radius);    /* a card, a filled line */
     --dwe-cc-gap: 12px;                /* between one speaker and the next */
+    --dwe-cc-pad-x: 16px;              /* the room round a line's words. The picture reaches back across it to the line's own edges. */
+    --dwe-cc-pad-t: 8px;
+    --dwe-cc-pad-b: 8px;
 }
 
 /* Both looks */
-.dwe-row { display: flex; align-items: flex-start; width: 100%; border-left: 3px solid transparent; }
-.dwe-row-main { flex: 1; min-width: 0; position: relative; }
-.dwe-row-main::after { content: ""; display: block; clear: both; }    /* a short line still holds its picture */
-.dwe-row-pic { float: left; margin: 0 12px 4px 0; width: var(--dwe-cc-pic-w); height: var(--dwe-cc-pic-h); flex-shrink: 0; border-radius: var(--dwe-cc-radius); overflow: hidden; background: var(--dwe-cc-pic); display: flex; align-items: center; justify-content: center; }
-.dwe-row-pic img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; border-radius: var(--dwe-cc-radius); }
-.dwe-row-letter { font-size: 1.6em; color: var(--dwe-cc-letter); }
-.dwe-row-indent { width: var(--dwe-cc-pic-w); flex-shrink: 0; }
+.dwe-row { display: flex; align-items: stretch; width: 100%; border-left: 3px solid transparent; overflow: clip; }    /* the picture is cut to a card's corners; clip, not hidden, so a line never becomes a scroller of its own */
+.dwe-row-main { flex: 1; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; padding: var(--dwe-cc-pad-t) var(--dwe-cc-pad-x) var(--dwe-cc-pad-b); }
+.dwe-row-main > * { grid-column: 2; min-width: 0; }
+.dwe-row-main > .dwe-row-pic { grid-column: 1; grid-row: 1 / span 2; }
+.dwe-row-pic { display: block; width: var(--dwe-cc-pic-w); min-height: var(--dwe-cc-pic-h); margin: calc(0px - var(--dwe-cc-pad-t)) var(--dwe-cc-pad-x) calc(0px - var(--dwe-cc-pad-b)) calc(0px - var(--dwe-cc-pad-x)); background: color-mix(in srgb, var(--dwe-char, var(--dwe-cc-edge)) 22%, var(--dwe-bg)); }
+.dwe-row-pic img, .dwe-row-letter { width: 100%; height: var(--dwe-cc-pic-h); }
+.dwe-row-pic img { display: block; object-fit: cover; object-position: top; background: var(--dwe-cc-pic); }
+.dwe-row-letter { display: grid; place-items: center; color: var(--dwe-char, var(--dwe-cc-letter)); font-family: var(--dwe-font-title); font-size: 2.6em; font-weight: 600; line-height: 1; }
+.dwe-row-indent { width: var(--dwe-cc-pic-w); flex-shrink: 0; background: color-mix(in srgb, var(--dwe-char, var(--dwe-cc-edge)) 22%, var(--dwe-bg)); }
 .dwe-row-head { display: flex; gap: 8px; }
 .dwe-row-name { color: var(--dwe-text); }
 .dwe-row-role { display: none; }
@@ -140,7 +157,7 @@ body.dwe-under .dwe-ch-head { padding-top: 8px; }
 .dwe-nar-code .dwe-row-text { font-style: normal; }
 .dwe-own { background: transparent; border-left-color: var(--dwe-cc-accent); }
 .dwe-own .dwe-row-name { color: var(--dwe-cc-accent); }
-.dwe-own .dwe-msg-body { display: block; width: auto; }    /* a block, so the words run round the picture */
+.dwe-own .dwe-msg-body { display: block; width: auto; }    /* a block of paragraphs: what the player typed is nobody else's lines */
 .dwe-own .dwe-par + .dwe-par { margin-top: 0.6em; }
 
 /* A filled line: the row in the speaker's fill colour, the words in its ink */
@@ -148,32 +165,33 @@ body.dwe-under .dwe-ch-head { padding-top: 8px; }
 .dwe-say-filled .dwe-row-text, .dwe-say-filled .dwe-row-name { color: var(--dwe-ink); }
 
 /* Rows */
-.dwe-look-rows .dwe-row { gap: 12px; padding: 8px 16px; }
-.dwe-look-rows .dwe-row-new { margin-top: var(--dwe-cc-gap); padding-top: var(--dwe-cc-gap); border-top: 1px solid var(--dwe-cc-divide); }
-.dwe-look-rows .dwe-row-new:first-child { margin-top: 0; border-top: none; }
-.dwe-look-rows .dwe-row-again { padding-top: 2px; }
+.dwe-look-rows .dwe-row-new { --dwe-cc-pad-t: var(--dwe-cc-gap); border-top: 1px solid var(--dwe-cc-divide); }    /* a hairline between one speaker and the next; the picture starts right under it */
+.dwe-look-rows .dwe-row-new:first-child { border-top: none; }
+.dwe-look-rows .dwe-row-again { --dwe-cc-pad-t: 2px; }
 .dwe-look-rows .dwe-row-head { align-items: baseline; margin-bottom: 2px; }
 .dwe-look-rows .dwe-row-name { font-weight: 600; font-size: 0.92em; }
 .dwe-look-rows .dwe-row.dwe-say-filled, .dwe-look-rows .dwe-row.dwe-say-filled:first-child { margin-top: 3px; margin-bottom: 3px; }
+.dwe-look-rows .dwe-row.dwe-say-filled.dwe-row-again { margin-top: -3px; border-top-left-radius: 0; border-top-right-radius: 0; }    /* a filled line carrying on joins the one above */
+.dwe-look-rows .dwe-row.dwe-say-filled:has(+ .dwe-row-again) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 
 /* Cards */
 .dwe-look-cards .dwe-msg-body { gap: calc(var(--dwe-cc-gap) / 2); }
 .dwe-look-cards .dwe-own .dwe-msg-body { gap: 0; }
-.dwe-look-cards .dwe-row { gap: 10px; padding: 10px 14px; border-radius: var(--dwe-cc-radius); background: var(--dwe-cc-card); border-top: 1px solid var(--dwe-cc-divide); border-right: 1px solid var(--dwe-cc-divide); border-bottom: 1px solid var(--dwe-cc-divide); }
+.dwe-look-cards .dwe-row { --dwe-cc-pad-x: 14px; --dwe-cc-pad-t: 10px; --dwe-cc-pad-b: 10px; border-radius: var(--dwe-cc-radius); background: var(--dwe-cc-card); border-top: 1px solid var(--dwe-cc-divide); border-right: 1px solid var(--dwe-cc-divide); border-bottom: 1px solid var(--dwe-cc-divide); }
 .dwe-look-cards .dwe-row-head { align-items: center; margin-bottom: 4px; }
 .dwe-look-cards .dwe-row-name { font-weight: 700; font-size: 0.88em; font-style: normal; }
-.dwe-look-cards .dwe-row-role { display: inline-block; font-size: 0.62em; padding: 1px 6px; border-radius: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; background: var(--dwe-cc-tag); color: var(--dwe-cc-tag-text); }
+.dwe-look-cards .dwe-row-role { display: inline-block; font-size: 0.62em; padding: 1px 6px; border-radius: var(--dwe-radius-tag); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; background: var(--dwe-cc-tag); color: var(--dwe-cc-tag-text); }
 .dwe-look-cards .dwe-own .dwe-row-role { background: color-mix(in srgb, var(--dwe-cc-accent) 15%, transparent); color: var(--dwe-cc-accent); }
 .dwe-look-cards .dwe-row-text { line-height: 1.6; }
 .dwe-look-cards .dwe-nar { background: color-mix(in srgb, var(--dwe-cc-accent) 3%, transparent); border-color: color-mix(in srgb, var(--dwe-cc-accent) 8%, transparent); }
 .dwe-look-cards .dwe-own { background: transparent; border-top-color: transparent; border-right-color: transparent; border-bottom-color: transparent; }
-.dwe-look-cards .dwe-row-again { margin-top: -2px; border-top: none; border-top-left-radius: 0; border-top-right-radius: 0; }    /* the same speaker carrying on: one card with the line above */
-.dwe-look-cards .dwe-row-new:has(+ .dwe-row-again) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.dwe-look-cards .dwe-row-again { margin-top: calc(var(--dwe-cc-gap) / -2); border-top: none; border-top-left-radius: 0; border-top-right-radius: 0; }    /* the same speaker carrying on: one card with the line above, so the strip under the picture runs on unbroken */
+.dwe-look-cards .dwe-row:has(+ .dwe-row-again) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }    /* a rule on a row and the one after it, never on what holds the chat */
 .dwe-look-cards .dwe-row.dwe-say-filled { background: var(--dwe-fill); }
 
 /* A note tag's row (src/noteTags.js): what a part of the app left where its tag stood in the message. Small
    and quiet, nobody's line, in both looks; what is inside it is styled by the part that drew it. */
-.dwe-chapter .dwe-row.dwe-tagnote { margin-top: 0; padding-top: 3px; padding-bottom: 3px; background: none; border: 0; border-left: 3px solid transparent; border-radius: 0; }
+.dwe-chapter .dwe-row.dwe-tagnote { --dwe-cc-pad-t: 3px; --dwe-cc-pad-b: 3px; margin-top: 0; background: none; border: 0; border-left: 3px solid transparent; border-radius: 0; }
 .dwe-chapter .dwe-tagnote .dwe-row-text, .dwe-chapter .dwe-par.dwe-tagnote { color: var(--dwe-muted); font-size: 0.85em; font-style: normal; line-height: 1.45; }
 .dwe-chapter .dwe-par.dwe-tagnote { margin-top: 0.4em; }
 
@@ -232,6 +250,9 @@ body.dwe-under .dwe-ch-head { padding-top: 8px; }
 .dwe-ch-closed { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; width: 100%; max-width: 844px; margin: 0 auto; padding: 10px max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
 .dwe-ch-closed-text { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; margin: 0; color: var(--dwe-muted); }
 
+@media (max-width: 699px) {
+    .dwe-chapter { --dwe-cc-pic-w: 80px; --dwe-cc-pic-h: 100px; --dwe-cc-pad-x: 12px; }    /* a phone: the same picture, a size down */
+}
 @media (min-width: 700px) {
     .dwe-ch-list { padding-top: 20px; }
     .dwe-ch-where .dwe-ch-top { display: inline-block; }

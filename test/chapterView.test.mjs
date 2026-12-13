@@ -303,7 +303,7 @@ test('chapter view: reading earlier text is never pulled down; Latest goes back 
     }
 });
 
-test('Cast Chat: the look brought over from DES, as rows and as cards, swapped from the options', { skip }, async () => {
+test('Cast Chat: rows and cards, swapped from the options, with the speaker\'s picture filling the corner of its line', { skip }, async () => {
     const characters = [
         { id: 'char_jack0001', name: 'Jack', kind: 'player', color: '#7fb4ff', created: 1, updated: 1 },
         { id: 'char_mara0001', name: 'Mara', kind: 'npc', color: '#e0707c', portrait: 'dwe-portrait-char_mara0001-1.png', created: 1, updated: 1 },
@@ -320,10 +320,21 @@ test('Cast Chat: the look brought over from DES, as rows and as cards, swapped f
     const css = (sel, ...props) => page.evaluate(({ sel, props }) => { const c = getComputedStyle(document.querySelector(sel)); return props.map(k => c[k]); }, { sel, props });
     const say = '.dwe-msg[data-i="0"] .dwe-say';
     try {
-        // rows: the speaker's colour down the left edge, their words in it, the portrait floated beside them
+        // rows: the speaker's colour down the left edge, their words in it, their picture filling the corner of the line
         assert.equal(await page.locator('.dwe-chapter.dwe-look-rows').count(), 1, 'rows unless chosen otherwise');
-        assert.deepEqual(await css(say, 'borderLeftWidth', 'borderLeftColor', 'paddingLeft', 'paddingRight', 'borderTopWidth', 'marginTop'), ['3px', 'rgb(224, 112, 124)', '16px', '16px', '1px', '12px']);
-        assert.deepEqual(await css(`${say} .dwe-row-pic`, 'float', 'width', 'height', 'borderTopLeftRadius', 'marginRight'), ['left', '40px', '51px', '6px', '12px']);
+        assert.deepEqual(await css(say, 'borderLeftWidth', 'borderLeftColor', 'paddingLeft', 'borderTopWidth', 'marginTop', 'overflowX'), ['3px', 'rgb(224, 112, 124)', '0px', '1px', '0px', 'clip']);
+        assert.deepEqual(await css(`${say} .dwe-row-main`, 'paddingLeft', 'paddingRight'), ['16px', '16px'], 'the room round the words');
+        // the picture: 4 wide by 5 high, cut from the top. It scrolls with its line: one that stayed put tripled the work of scrolling on a slowed phone
+        assert.deepEqual(await css(`${say} .dwe-row-pic img`, 'width', 'height', 'objectFit', 'objectPosition', 'position'), ['96px', '120px', 'cover', '50% 0%', 'static']);
+        const boxes = (...sels) => page.evaluate((list) => list.map(s => { const r = document.querySelector(s).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; }), sels);
+        const near = (a, b) => Math.abs(a - b) <= 1;
+        {
+            const [row, column, picture, words] = await boxes(say, `${say} .dwe-row-pic`, `${say} .dwe-row-pic img`, `${say} .dwe-row-text`);
+            assert.ok(near(column.left, row.left + 3) && near(column.top, row.top + 1) && near(column.bottom, row.bottom), 'the picture\'s column fills the corner: against the coloured edge, the top and the bottom of the line');
+            assert.ok(near(picture.left, column.left) && near(picture.top, column.top) && near(picture.right, column.right), 'the picture fills its column from the top');
+            assert.ok(near(row.bottom - row.top, 121), 'a short line is as tall as the picture, and no taller');
+            assert.ok(words.left >= picture.right + 12, 'the words stand beside the picture');
+        }
         assert.deepEqual(await css(`${say} .dwe-row-text`, 'color'), ['rgb(224, 112, 124)']);
         assert.deepEqual(await css(`${say} .dwe-row-name`, 'fontWeight'), ['600']);
         assert.deepEqual(await css(`${say} .dwe-row-role`, 'display'), ['none'], 'the Speaking tag is for cards');
@@ -340,10 +351,16 @@ test('Cast Chat: the look brought over from DES, as rows and as cards, swapped f
         assert.equal(fill, 'rgb(75, 166, 214)');
         assert.deepEqual(await css(`${filled} .dwe-row-name`, 'color'), [ink]);
         assert.equal(await page.evaluate((v) => { const probe = document.createElement('i'); probe.style.color = 'hsl(21 65% 88%)'; document.body.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c === v; }, ink), true, 'the ink is the fill\'s opposite hue, light on a dark fill');
-        // a long line runs beside the portrait and then under it
-        await page.evaluate(() => { document.querySelector('.dwe-msg[data-i="0"] .dwe-say .dwe-row-text').textContent = 'word '.repeat(400); });
-        const [box, pic] = await page.evaluate(() => ['.dwe-msg[data-i="0"] .dwe-say .dwe-row-text', '.dwe-msg[data-i="0"] .dwe-say .dwe-row-pic'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return { left: r.left, bottom: r.bottom }; }));
-        assert.ok(box.left <= pic.left + 1 && box.bottom > pic.bottom + 40, 'the words wrap under the picture at full width');
+        // a long line: the words stay beside the picture, its column runs on to the bottom of the line in the speaker's colour, darkened,
+        // and the picture keeps its size, at the top of its line
+        await page.evaluate(() => { document.querySelector('.dwe-msg[data-i="0"] .dwe-say .dwe-row-text').textContent = 'word '.repeat(1200); });
+        {
+            const [row, column, picture, words] = await boxes(say, `${say} .dwe-row-pic`, `${say} .dwe-row-pic img`, `${say} .dwe-row-text`);
+            assert.ok(row.bottom - row.top > 300, 'the line grew');
+            assert.ok(near(column.bottom, row.bottom) && words.left >= column.right + 12 && near(picture.bottom - picture.top, 120), 'nothing beside the words is empty, and the picture is the size it always is');
+            assert.notEqual((await css(`${say} .dwe-row-pic`, 'backgroundColor'))[0], 'rgba(0, 0, 0, 0)', 'the strip under the picture has the speaker\'s colour');
+            assert.ok(near(picture.top, column.top), 'the picture is at the top of its line');
+        }
 
         // cards: only the styles change, nothing is drawn again
         await page.evaluate(() => { document.querySelector('.dwe-msg[data-i="2"] .dwe-say').dataset.kept = 'yes'; });
@@ -353,7 +370,9 @@ test('Cast Chat: the look brought over from DES, as rows and as cards, swapped f
         assert.deepEqual(await page.evaluate(() => [...document.querySelector('.dwe-chapter').classList].filter(c => c.startsWith('dwe-look-'))), ['dwe-look-cards']);
         assert.equal(await page.evaluate(() => settings.doomsWorldEngine.look), 'cards', 'kept in the settings');
         assert.equal(await page.evaluate(() => document.querySelector('.dwe-msg[data-i="2"] .dwe-say').dataset.kept), 'yes');
-        assert.deepEqual(await css('.dwe-msg[data-i="0"] .dwe-say', 'paddingLeft', 'borderTopLeftRadius', 'backgroundColor', 'borderTopWidth', 'borderLeftColor', 'marginTop', 'transitionDuration'), ['14px', '6px', 'rgba(255, 255, 255, 0.03)', '1px', 'rgb(224, 112, 124)', '0px', '0s']);    // no fade: fading rows cost frames while scrolling
+        assert.deepEqual(await css('.dwe-msg[data-i="0"] .dwe-say', 'borderTopLeftRadius', 'backgroundColor', 'borderTopWidth', 'borderLeftColor', 'marginTop', 'transitionDuration'), ['12px', 'rgba(255, 255, 255, 0.03)', '1px', 'rgb(224, 112, 124)', '0px', '0s']);
+        assert.deepEqual(await css('.dwe-msg[data-i="0"] .dwe-say .dwe-row-main', 'paddingRight'), ['14px']);
+        assert.deepEqual(await css('.dwe-msg[data-i="0"] .dwe-say .dwe-row-pic img', 'width', 'height', 'position'), ['96px', '120px', 'static'], 'the same picture on a card');    // no fade: fading rows cost frames while scrolling
         assert.deepEqual(await css('.dwe-msg[data-i="0"] .dwe-say .dwe-row-role', 'display', 'textTransform'), ['block', 'uppercase']);    // shown now (a flex item, so a block)
         assert.equal(await page.textContent('.dwe-msg[data-i="0"] .dwe-say .dwe-row-role'), 'Speaking');
         assert.equal(await page.textContent('.dwe-msg[data-i="1"] .dwe-own .dwe-row-role'), 'You');

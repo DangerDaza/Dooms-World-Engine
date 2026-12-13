@@ -43,7 +43,7 @@
 .dwe-roster .dwe-tile .dwe-tile-open:hover { background: var(--dwe-raised); border-color: var(--dwe-line-strong); }
 .dwe-roster .dwe-tile .dwe-tile-open:focus-visible { border-color: var(--dwe-accent); }
 /* The picture: tall, like a portrait, cut from the top so a face stays in it. Its foot is edged in the character's colour. */
-.dwe-roster .dwe-tile-pic { flex: none; display: block; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; background: var(--dwe-raised); border-bottom: 2px solid var(--dwe-char, var(--dwe-line-strong)); }
+.dwe-roster .dwe-tile-pic { flex: none; display: block; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; background: var(--dwe-raised); border-bottom: 2px solid var(--dwe-char, var(--dwe-line-strong)); }
 .dwe-roster .dwe-tile-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; -webkit-user-drag: none; }
 /* No picture: their first letter, in their colour. */
 .dwe-roster .dwe-tile-blank { display: grid; place-items: center; color: var(--dwe-char, var(--dwe-faint)); font-size: 2.6em; font-weight: 700; line-height: 1; }

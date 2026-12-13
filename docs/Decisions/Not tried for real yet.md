@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Not tried for real yet
 
@@ -29,6 +29,9 @@ This page is the list of what has only been tried in the workshop. When somethin
 
 - Dragging the D with a finger, and the slim tab on a real phone's edge.
 - The button check ([[Getting around]]) on a real phone.
+- The phone's bottom bar on a real phone: with the browser's own bars coming and going, above a gesture bar, and when the on-screen keyboard comes up.
+- The shipped typefaces in your own SillyTavern, on Windows and on Android, and how long they take to arrive over a tunnel.
+- Cast Chat's corner pictures with real portraits of other shapes (square, wide), and how the chat scrolls with them on a real phone. It was timed on a test page slowed down fourfold.
 
 **[[Worlds screen]], [[Campaign cards]]**
 

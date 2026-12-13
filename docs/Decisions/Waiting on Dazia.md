@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Waiting on Dazia
 
@@ -21,6 +21,7 @@ When Dazia answers one, it moves to the [[Decision log]] and comes off this page
 - **The chapter view shows "Worlds" in its breadcrumb only on a screen 700 pixels wide or more.** A phone uses the D button's Worlds line.
 - **The top bar's design:** the mark and name as a button to Worlds, staying in place on a desk, hidden on a phone when a breadcrumb follows.
 - **The list of what every button does**, given on 12 Dec 2026 to test against, has not been reviewed.
+- **The phone's bottom bar:** 60 pixels high, a symbol and a word for each section, a lit pill behind the one that is up, and the breadcrumb kept in the top bar of deeper screens instead of a single back arrow. The top bar now stays in place on a phone too. See [[Getting around]].
 
 ## D button
 
@@ -238,6 +239,9 @@ See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].
 
 - **Gold is the default accent.** That was a recommendation. Which stays the default, and whether all three accents stay, is Dazia's to say after trying them. See [[Theme and accent]].
 - **Lists drawn as cards, and DWE's own tick boxes and radio buttons.**
+- **The design's own numbers:** the greys, 40 pixels for what is pressed on a wide screen and 48 on a phone, Inter and Space Grotesk, and which headings take the title typeface. Dazia saw them on the design canvas and said "ok apply it", without speaking to each. See [[Theme and accent]].
+- **A note in the `LICENSE` file** saying the two typefaces are under their own licence. Dazia has not read the wording.
+- **Cast Chat's picture:** how dark the strip under it is, and that Rows lost the gap between speakers so the pictures stack. The picture scrolls with its line: one that stayed at the top of the chat while a long line was read was tried, and cost too much on a phone. Cast Chat's own colours were left as DES's. See [[Cast Chat]].
 - **Replies that keep going cover every SillyTavern chat,** not only DWE chapters, with a switch to turn it off. Chosen because the question was not answered. See [[Replies when the phone locks]].
 - **SillyTavern's top bar shows above Cast Chat only.** DWE's other screens (Worlds, the Workshop, Lorebooks, Settings) still cover the whole page. Asked on a card ("Only above Cast Chat" or "Above every DWE screen"), not answered; built as the first. See [[How chats open]].
 - **Cast Chat runs the full width of the screen under SillyTavern's bar,** wider than SillyTavern's own chat column. See [[How chats open]].

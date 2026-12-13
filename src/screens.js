@@ -33,6 +33,7 @@ import { renderPromptView, PROMPT_LEVEL } from './promptViewScreens.js';
 import { renderQuests } from './questScreens.js';
 import { renderIntros, renderNewStory, renderStoryIntro, introFormOpen } from './openingScreens.js';
 import { renderWorldFile, WORLD_FILE_LEVELS } from './worldFileScreens.js';
+import { sectionTabs, footTabs } from './sectionTabs.js';
 
 export { esc };
 
@@ -52,13 +53,8 @@ function crumbs(route, world, campaign, story) {
     return crumbList(parts);
 }
 
-/** The top-level tabs, in place of a breadcrumb on the top screens. */
-function tabs(here) {
-    const tab = (level, label) => (level === here
-        ? `<span class="dwe-tab dwe-tab-here" aria-current="page">${label}</span>`
-        : `<button type="button" class="dwe-tab" data-action="go" data-route="${esc(JSON.stringify({ level }))}">${label}</button>`);
-    return `<nav class="dwe-tabs" aria-label="Sections">${tab('worlds', 'Worlds')}${tab('characters', 'Characters')}${tab('lorebooks', 'Lorebooks')}${tab('settings', 'Settings')}</nav>`;
-}
+/** The top-level tabs, in place of a breadcrumb on the top screens (src/sectionTabs.js draws them). */
+const tabs = sectionTabs;
 
 /** How far along the build is, shown as a small tag beside the name. Empty for no tag. */
 export const STAGE = 'Alpha';
@@ -148,8 +144,16 @@ export function renderStory(world, campaign, story, ui, library = null, lore = n
 /**
  * The whole screen for a route. `world` is the loaded world for any level
  * below Worlds (null while it loads or when it can't be read).
+ *
+ * A screen that shows crumbs in its top bar is given the sections again after it, for a phone's bottom bar
+ * (style.css shows them only there); one that has the tabs in its top bar needs no second set.
  */
-export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, desCopy = null, lore = null, settings = null, adopt = null, memory = null, quests = null, prompt = null, worldFile = null, versions = null, roster = null, focus = null, now = Date.now() } = {}) {
+export function renderScreen(route, parts = {}) {
+    const html = screenFor(route, parts);
+    return html.includes('<nav class="dwe-tabs"') ? html : `${html}${footTabs(route.level)}`;
+}
+
+function screenFor(route, { worlds = [], world = null, library = null, ui = {}, desCopy = null, lore = null, settings = null, adopt = null, memory = null, quests = null, prompt = null, worldFile = null, versions = null, roster = null, focus = null, now = Date.now() } = {}) {
     const u = { adding: false, renaming: '', confirming: '', error: '', ...ui };
     if (route.level === 'worlds') return renderWorlds(worlds, u, { tabs, header }, { focus, now });
     if (LORE_LEVELS.includes(route.level)) return renderLoreScreen(route, lore, u, { tabs, header, errorLine, crumbs: crumbList });

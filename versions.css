@@ -15,7 +15,7 @@
 .dwe-vstrip button.dwe-vtile:hover, .dwe-vstrip button.dwe-vtile:focus-visible { background: var(--dwe-raised); color: var(--dwe-text); }
 .dwe-vstrip .dwe-vtile-here { background: var(--dwe-raised); border-color: var(--dwe-accent); box-shadow: 0 0 0 3px var(--dwe-accent-soft); color: var(--dwe-text); cursor: default; }
 
-.dwe-vstrip .dwe-vtile-pic { flex: none; width: 42px; height: 42px; object-fit: cover; object-position: top; border-radius: 9px; border: 2px solid var(--dwe-char, var(--dwe-line-strong)); background: var(--dwe-field); }
+.dwe-vstrip .dwe-vtile-pic { flex: none; width: 40px; height: 50px; object-fit: cover; object-position: top; border-radius: var(--dwe-radius-small); border: 2px solid var(--dwe-char, var(--dwe-line-strong)); background: var(--dwe-field); }
 .dwe-vstrip .dwe-vtile-empty { display: inline-flex; align-items: center; justify-content: center; font-weight: 600; color: var(--dwe-char, var(--dwe-muted)); }
 
 .dwe-vstrip .dwe-vtile-text { display: grid; min-width: 0; line-height: 1.25; }

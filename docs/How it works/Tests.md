@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 1
 changed: PR 36
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Tests
 
@@ -37,6 +37,7 @@ The plain tests are possible only because the working parts of DWE never mention
 - The stand-in page is a tiny pretend SillyTavern: its settings, its user files in memory, a chat that works, and a pretend model that answers at a set pace. It also has a small lorebook pass of its own (entries that are always on, or whose keyword is in the last two messages), a token count of a quarter of the letters, and a context size a test can set, so the space limits can be tried without a real SillyTavern.
 - The real-SillyTavern tests start an actual SillyTavern, install DWE into it, point it at the stand-in model, and drive it with a browser. They must be used for anything that touches how replies are sent.
 - The theme test reads the style sheets and fails on a colour written outside `theme.css`.
+- The look test (`test/look.browser.test.mjs`) checks that the `fonts` folder and `fonts.css` name the same files and that both licences are there, that the page is really set in the shipped typefaces with nothing fetched from elsewhere, and, at desk and phone size, how tall what is pressed is and where the sections sit: in the top bar on a wide screen, along the bottom edge on a phone, on front screens and deeper ones.
 - The world-looks test checks that every kind has a drawing.
 - The world file's tests run a whole export and import against a home kept in memory (`test/support/worldFileHome.mjs`), and compare everything before and after an import to prove nothing was written over. One more makes a file in one stand-in SillyTavern and brings it into a second. See [[World file]].
 - The space limits' real-SillyTavern test (`test/promptView.realSillyTavern.test.mjs`) plays a chapter on a small context and reads the request the stand-in model was sent: what was cut is really not in it, what the viewer calls sent really is, and with the limits off everything goes out whole. See [[Space limits]].

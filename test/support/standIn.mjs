@@ -323,7 +323,7 @@ export function serveStandIn(root = ROOT) {
                 if (!file.startsWith(root)) { res.writeHead(403); res.end(); return; }
                 try {
                     const body = await readFile(file);
-                    res.writeHead(200, { 'Content-Type': file.endsWith('.css') ? 'text/css' : 'text/javascript' });
+                    res.writeHead(200, { 'Content-Type': file.endsWith('.css') ? 'text/css' : file.endsWith('.woff2') ? 'font/woff2' : 'text/javascript' });
                     res.end(body);
                 } catch { res.writeHead(404); res.end(); }
                 return;
