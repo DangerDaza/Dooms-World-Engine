@@ -151,8 +151,8 @@ test('memory: the quill opens what was noted, where each thing can be fixed or d
         // the Canon lorebook is one press away, and it is the story's own
         await page.click('.dwe-mem-review [data-action=go]');
         await page.waitForSelector('.dwe-lore');
+        await page.waitForSelector('.dwe-lore-mid .dwe-lore-row-open:has-text("The Gilded Eel")');    // the book is read from SillyTavern when it is opened
         assert.match(await page.textContent('#dwe-root'), /Canon - Jack/);
-        assert.match(await page.textContent('#dwe-root'), /The Gilded Eel/);
         assert.deepEqual(t.errors, []);
     } finally {
         await t.close();

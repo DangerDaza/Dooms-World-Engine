@@ -123,7 +123,7 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
             assert.equal(await page.locator('.dwe-chapter .dwe-ch-box').count(), 1, 'Escape with a drawer open is SillyTavern\'s');
             assert.equal((await layout(page)).under, true);
             await page.click('.dwe-ch-box');
-            await page.waitForSelector('#rm_api_block:not(.openDrawer)');
+            await page.waitForSelector('#rm_api_block:not(.openDrawer)', { state: 'attached' });    // a shut drawer is hidden, so it is only ever "visible" while it slides
             assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('dwe-ch-box')), true);
 
             // the list of characters, on the right
@@ -132,7 +132,7 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
             await page.waitForTimeout(400);
             assert.equal(await page.evaluate(() => { const p = document.getElementById('right-nav-panel').getBoundingClientRect(); return !!document.elementFromPoint(p.left + p.width / 2, p.top + 120)?.closest('#right-nav-panel'); }), true);
             await page.click('.dwe-ch-box');
-            await page.waitForSelector('#right-nav-panel:not(.openDrawer)');
+            await page.waitForSelector('#right-nav-panel:not(.openDrawer)', { state: 'attached' });
         });
 
         await t.test('a side panel pinned open keeps its room beside Cast Chat', async () => {
@@ -149,7 +149,7 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
             assert.equal(await page.locator('#left-nav-panel.pinnedOpen.openDrawer').count(), 1, 'a pinned panel stays');
             await page.evaluate(() => document.getElementById('lm_button_panel_pin').click());
             await page.click('.dwe-ch-box');
-            await page.waitForSelector('#left-nav-panel:not(.openDrawer)');
+            await page.waitForSelector('#left-nav-panel:not(.openDrawer)', { state: 'attached' });
             assert.equal((await layout(page)).chapter.left, 0);
         });
 
@@ -335,7 +335,7 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
                 await phone.waitForTimeout(400);
                 assert.equal(await phone.evaluate(() => !!document.elementFromPoint(195, 300)?.closest('#rm_api_block')), true, 'the drawer covers Cast Chat');
                 await phone.tap('#sys-settings-button .drawer-toggle');
-                await phone.waitForSelector('#rm_api_block:not(.openDrawer)');
+                await phone.waitForSelector('#rm_api_block:not(.openDrawer)', { state: 'attached' });    // a shut drawer is hidden, so it is only ever "visible" while it slides
 
                 await phone.tap(D);
                 await phone.waitForSelector(`#dwe-d .dwe-d-item:has-text("${OWN}")`);
