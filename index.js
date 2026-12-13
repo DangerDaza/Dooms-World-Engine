@@ -6,6 +6,8 @@
 
 import { makeStore, makeLibraryStore, makeSillyTavernDisk, SETTINGS_KEY } from './src/store.js';
 import { makeLorebookStore } from './src/lorebookStore.js';
+import { makeOldLorebooks } from './src/lorebookOld.js';
+import { makeLorebookMove } from './src/lorebookMove.js';
 import { makeLoreFeed } from './src/lorePlay.js';
 import { fileToPortrait } from './src/images.js';
 import { makeShell } from './src/shell.js';
@@ -266,9 +268,11 @@ jQuery(() => {
     const disk = makeSillyTavernDisk(() => ctx().getRequestHeaders());
     const store = makeStore(disk, settingsHome());
     const characters = makeLibraryStore(disk);
-    const lorebooks = makeLorebookStore(disk);
     const shell = makeShell(document);
     const st = makeSillyTavern(ctx);
+    const lorebooks = makeLorebookStore(st.books);    // the lorebooks are SillyTavern's own; nothing of them is kept here
+    // The lorebooks Dooms World Engine kept for itself before that are moved to SillyTavern once (src/lorebookMove.js).
+    const lorebookMove = makeLorebookMove({ old: makeOldLorebooks(disk), lorebooks, store, characters, prefs: settingsPart('lorebookMove') });
     const limits = settingsPart('limits');
     const prompts = makePromptPipe({ st, limits, keep: lastPromptHome() });    // everything added to a prompt goes through here: measured, kept to its share, remembered for the viewer
     st.plannedBy(prompts);
@@ -292,7 +296,7 @@ jQuery(() => {
     const memories = makeMemoryStore(disk);
     const memory = makeMemory({
         store, characters, memories, st,
-        books: { list: () => app.books.list(), load: (id) => app.books.load(id), add: (book) => app.books.add(book), alter: (id, change) => app.books.alter(id, change) },
+        books: { list: (opt) => app.books.list(opt), names: (opt) => app.books.names(opt), load: (name) => app.books.load(name), add: (book) => app.books.add(book), alter: (name, change) => app.books.alter(name, change) },
         prefs: settingsPart('memory'),
         say: (text, review) => say(review ? `${text} Tap here to look it over.` : text, review ? () => lookOverMemory() : null),
         worldChanged: (id) => app.worldChanged(id),
@@ -357,8 +361,8 @@ jQuery(() => {
     });
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
-        lorebooks, loreSource: { names: () => st.lorebookNames(), read: (name) => st.readLorebook(name) }, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories,
+        lorebooks, loreMove: lorebookMove, loreFeeds: () => st.takesLoreEntries(),
+        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, lorebookMove, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories,
         worldFiles: { disk, st, page: fileSaver() }, ownScreen,
         // Scene Zero intros: "Write one for me" asks the model outside the chat, and a SillyTavern card's greetings can be copied in (only read).
         intros: { ask: (request) => st.ask(request), marking: () => markingHome().get(), cards: { list: () => st.cards(), read: (avatar) => st.readCard(avatar) } },
@@ -369,8 +373,8 @@ jQuery(() => {
         const chat = openChat.now();
         opensIn.opened({ key: chat.key, chapter: current ? ref : null, ordinary: !!castable(chat, ref), card: chat.card, group: chat.groupId });
     });
-    const loreFeed = makeLoreFeed({ store, characters, lorebooks, st });
-    const loreSpace = makeLoreSpace({ feed: loreFeed, lorebooks, limits, context: () => st.promptRoom(), count: (text) => prompts.count(text), report: (result) => prompts.lore(result) });
+    const loreFeed = makeLoreFeed({ store, characters, lorebooks, st, ready: () => lorebookMove.settled() });
+    const loreSpace = makeLoreSpace({ feed: loreFeed, limits, context: () => st.promptRoom(), count: (text) => prompts.count(text), report: (result) => prompts.lore(result) });
     st.onLoreEntriesLoaded((lists) => loreSpace.fill(lists));
     st.onLoreScanDone((args) => loreSpace.scanDone(args));    // lorebook entries over their share are taken back out of what SillyTavern picked
     st.onGeneration('started', (type, _options, dryRun) => prompts.started(type, dryRun));
@@ -387,6 +391,7 @@ jQuery(() => {
     st.onGeneration('stopped', () => castKeeper.ended());
     st.onGeneration('ended', () => { memory.afterReply(); });    // not waited for: a memory pass must never hold a reply up
     play.sync();
+    st.onReady(() => { lorebookMove.settled(); });    // SillyTavern has its lorebook list: books kept here before are moved to it, once
     st.onReady(() => opensIn.start());    // SillyTavern has read its characters: the last chat used is opened, and comes up in Cast Chat
     console.log('[Dooms World Engine] ready');
 });

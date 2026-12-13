@@ -149,13 +149,12 @@ function suggestStory(story, { worlds }) {
  * @param {object|null} args.found what readDes answered: DES's characters (src/desImport.js), or null for none
  * @param {object[]} args.worlds   every world here, as loaded
  * @param {object} args.library    the character library
- * @param {object[]} args.books    the lorebooks' short list
- * @param {string[]|null} args.stBooks  the names of SillyTavern's own lorebooks, or null when they could not be listed
+ * @param {string[]|null} args.stBooks  the names of SillyTavern's lorebooks, or null when they could not be listed
  * @param {object} [args.choices]  what the person chose: { campaigns: { DES campaign id: place }, stories: { story key: place }, settings: boolean }
  * @param {object} [args.settings] { values (settingsFromDes), copiedAt }
  * @param {number} [args.keptAt]   when what has no home here was last saved (0 for never)
  */
-export function planCopy({ des, found = null, worlds = [], library = null, books = [], stBooks = null, choices = {}, settings = null, keptAt = 0 }) {
+export function planCopy({ des, found = null, worlds = [], library = null, stBooks = null, choices = {}, settings = null, keptAt = 0 }) {
     const lib = library || { characters: [], attributes: [] };
     const chosen = { campaigns: (choices && choices.campaigns) || {}, stories: (choices && choices.stories) || {} };
     const desWorlds = des.worlds;
@@ -253,7 +252,8 @@ export function planCopy({ des, found = null, worlds = [], library = null, books
         if (!openHere) row.open = true;
     }
 
-    // The lorebooks DES uses for anything being copied, and which of them are not here yet.
+    // The lorebooks DES uses for anything being copied. They are SillyTavern's own books, and so are ours: none is copied,
+    // each is attached by its name where DES had it. One SillyTavern no longer has is named and left out.
     const going = campaigns.filter(c => c.to.kind !== 'none');
     const wanted = new Set();
     for (const c of going) c.books.forEach(b => wanted.add(b));
@@ -265,21 +265,18 @@ export function planCopy({ des, found = null, worlds = [], library = null, books
         const names = new Set(people.map(c => lower(c.name)));
         for (const b of stBooks) if (names.has(lower(b))) wanted.add(b);
     }
-    const hereBooks = new Set(books.filter(b => b.from).map(b => b.from));
     const inSt = stBooks ? new Set(stBooks) : null;
-    const lore = { wanted: [...wanted], fresh: [], here: 0, missing: [] };
+    const lore = { wanted: [...wanted], here: 0, missing: [] };
     for (const name of lore.wanted) {
-        if (hereBooks.has(name)) lore.here++;
-        else if (inSt && !inSt.has(name)) lore.missing.push(name);
-        else lore.fresh.push(name);
+        if (inSt && !inSt.has(name)) lore.missing.push(name);
+        else lore.here++;
     }
-    // Books that are here, or will be, and are not yet attached to the campaign their DES campaign is here.
+    // Books that are not yet attached to the campaign their DES campaign is here.
     let attach = 0;
-    const idOf = new Map(books.filter(b => b.from).map(b => [b.from, b.id]));
     for (const c of going) {
         if (c.to.kind !== 'here' || c.to.linked) continue;
         const at = hereOf(`c:${c.to.worldId}:${c.to.campaignId}`, worlds);
-        attach += c.books.filter(b => !lore.missing.includes(b) && !(idOf.has(b) && at && at.campaign.lorebooks.includes(idOf.get(b)))).length;
+        attach += c.books.filter(b => !lore.missing.includes(b) && !(at && at.campaign.lorebooks.includes(b))).length;
     }
     lore.attach = attach;
 
@@ -308,13 +305,12 @@ export function planCopy({ des, found = null, worlds = [], library = null, books
         chapters: fresh,
         chaptersHere: here,
         states: stories.filter(s => s.state.due).length,
-        books: lore.fresh.length,
         attach,
         characters: characters ? characters.fresh + characters.pending : 0,
         versions: characters ? characters.versions : 0,
         colours: characters ? characters.colours : 0,
     };
-    const anything = counts.campaigns + counts.chapters + counts.states + counts.books + counts.attach + counts.characters + counts.versions + counts.colours > 0 || prefs.on || kept.due;
+    const anything = counts.campaigns + counts.chapters + counts.states + counts.attach + counts.characters + counts.versions + counts.colours > 0 || prefs.on || kept.due;
     return { campaigns, stories, characters, links, lore, settings: prefs, kept, counts, anything };
 }
 

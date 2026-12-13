@@ -1,14 +1,18 @@
 /**
- * The Lorebooks tab: the whole library on one screen, as three panels side
- * by side. The books on the left, each with small tags for where it is
+ * The Lorebooks tab: SillyTavern's lorebooks on one screen, as three
+ * panels side by side. The books on the left, sorted into folders by
+ * where they are attached, each with small tags for every place it is
  * attached; the chosen book's entries in the middle, each with its on/off
  * switch; the chosen entry on the right, saved as it is typed. A phone
  * shows one panel at a time, deepest first, with a way back.
  *
- * The layout follows the Lore Library of Doom's Enhancement Suite. What a
- * book is attached to is different here: DES filed books into folders and
- * switched them on and off in SillyTavern; here a world, a campaign, a
- * story or a character says which books it uses, and the tags show that.
+ * The books are SillyTavern's own (there are no copies): the list is
+ * what SillyTavern has, and what is changed here is changed there. The
+ * layout follows the Lore Library of Doom's Enhancement Suite, folders
+ * and all. What a folder is differs: DES's were its own campaigns, and
+ * it switched books on and off in SillyTavern; here a folder is a world,
+ * campaign or story (or "Characters"), a book is in it because that
+ * place says it uses the book, and nothing is switched in SillyTavern.
  *
  * Pure: data in, markup out. The pieces a keystroke changes (the rows, the
  * saved mark, the size) are also exported on their own, so the controller
@@ -17,26 +21,31 @@
  *
  * lore: see src/lorebookScreens.js, and for this screen
  *   view: { find, show: 'all'|'used'|'unused', entryFind, sort }
- *   used: Map<bookId, place[]> | null     where each book is attached (null while the worlds are read)
+ *   folded: { [folder key]: boolean }      the folders the person shut (true) or opened (false)
+ *   used: Map<book name, place[]> | null   where each book is attached (null while the worlds are read)
  *   places: place[] | null                every place a book can be attached (src/lorebookLinks.js placesOf)
  *   missed: number                        worlds whose file could not be read
  *   save: ''|'saving'|'saved'|'failed'    how the entry on screen stands
  *   picking: boolean                      books are being ticked, to attach or detach several at once
- *   picked: string[]                      the ticked books' ids
- *   said: string                          what the last attach or detach of several books did, said once
+ *   picked: string[]                      the ticked books' names
+ *   said: string                          what the last change to several things did, said once
+ *   bookNote: { on, limited } | null      how SillyTavern itself uses the open book
+ *   moved: object | null                  how the one-time move of the old library stands (src/lorebookMove.js view())
  *
  * ui (for this screen): adding, bookEditing, attaching, confirming, and
  *   bulk: ''|'attach'|'detach'            the list of places for the ticked books is open
  */
 
 import { esc } from './html.js';
-import { entryLabel, searchEntries, sortEntries, findEntry, keysToText, sortedBooks, roughTokens, PLACES, ROLES, ALSO_RULES, ENTRY_SORTS, MAX_CONTENT, MAX_TITLE, MAX_BOOK_ABOUT } from './lorebooks.js';
+import { entryLabel, searchEntries, sortEntries, findEntry, keysToText, sortedBooks, roughTokens, PLACES, ROLES, ALSO_RULES, ENTRY_SORTS, MAX_CONTENT, MAX_TITLE, MAX_BOOK_ABOUT, MAX_BOOK_NAME } from './lorebooks.js';
 
 export const MAX_ROWS = 200;
 export const SHOWS = Object.freeze(['all', 'used', 'unused']);
 export const LIST = Object.freeze({ level: 'lorebooks' });
-export const TOO_OLD = 'This SillyTavern is too old to take lorebooks from Dooms World Engine, so attached books will not reach the AI. Update SillyTavern to 1.13.2 or newer.';
-export const NOT_LOADED = 'The lorebook list could not be loaded. Nothing was changed; close Dooms World Engine and open it again.';
+export const TOO_OLD = 'This SillyTavern is too old to be handed a chapter\'s lorebooks, so attached books will not reach the AI. Update SillyTavern to 1.13.2 or newer.';
+export const NOT_LOADED = 'SillyTavern\'s lorebooks could not be listed. Nothing was changed; check the connection to SillyTavern, then close Dooms World Engine and open it again.';
+/** What a link says when SillyTavern has no book of its name. */
+export const NOT_FOUND = 'Not found in SillyTavern';
 
 export const routeAttr = (route) => esc(JSON.stringify(route));
 export const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -76,41 +85,130 @@ function whereLine(lore, book) {
 
 // ─── Left: the books ───────────────────────────────────────────────────────
 
-/** The books the find box and the All / Attached / Not attached choice leave. */
-export function booksShown(lore) {
+/** The two folders that are not a place: books attached to characters, and books attached to nothing. */
+export const PEOPLE = 'characters';
+export const LOOSE = 'loose';
+
+const findWords = (lore) => viewOf(lore).find.toLowerCase().split(/\s+/).filter(Boolean);
+const byName = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }) || (a < b ? -1 : a > b ? 1 : 0);
+
+/**
+ * The list as folders, in the order they are shown: a folder for each
+ * world with its campaigns and their stories inside it, one for the books
+ * attached to characters, and "Not attached" last. A book attached in two
+ * places is in both. A folder with nothing in it or under it is left out,
+ * and one inside a shut folder is not listed. Null while where books are
+ * attached is still being read (the books are then one plain list).
+ *
+ * [{ key, kind: 'world'|'campaign'|'story'|'characters'|'loose', name, depth, shut, total, rows: [{ name, missing }] }]
+ * `total` counts the books in the folder and in everything inside it;
+ * `missing` marks a name SillyTavern has no book for.
+ */
+export function foldersOf(lore) {
+    if (!lore.places || !lore.used) return null;
     const view = viewOf(lore);
-    const words = view.find.toLowerCase().split(/\s+/).filter(Boolean);
-    return sortedBooks(lore.index || []).filter(b => {
-        if (words.length && !words.every(w => bookName(b).toLowerCase().includes(w))) return false;
-        if (view.show === 'all' || !lore.used) return true;
-        return lore.used.has(b.id) === (view.show === 'used');
-    });
+    const all = sortedBooks(lore.index || []);
+    const have = new Set(all.map(b => b.id));
+    const words = findWords(lore);
+    const fits = (name) => !words.length || words.every(w => name.toLowerCase().includes(w));
+    const rowsOf = (names) => [...new Set(names)].filter(fits).sort(byName).map(name => ({ name, missing: !have.has(name) }));
+    const folders = [];
+    if (view.show !== 'unused') {
+        const people = [];
+        for (const p of lore.places) {
+            if (p.kind === 'character') { people.push(...p.books); continue; }
+            const depth = p.kind === 'world' ? 0 : p.kind === 'campaign' ? 1 : 2;
+            folders.push({ key: p.key, kind: p.kind, name: p.name, depth, parent: depth === 0 ? '' : p.key.slice(0, p.key.lastIndexOf('/')), rows: rowsOf(p.books) });
+        }
+        folders.push({ key: PEOPLE, kind: 'characters', name: 'Characters', depth: 0, parent: '', rows: rowsOf(people) });
+    }
+    if (view.show !== 'used') folders.push({ key: LOOSE, kind: 'loose', name: 'Not attached', depth: 0, parent: '', rows: rowsOf(all.filter(b => !lore.used.has(b.id)).map(b => b.id)) });
+    const under = (f) => folders.filter(c => c.key.startsWith(`${f.key}/`));
+    const total = (f) => new Set([f, ...under(f)].flatMap(x => x.rows.map(r => r.name))).size;
+    const forced = words.length > 0 || view.show === 'unused';    // what was looked for is never hidden in a shut folder
+    const chosen = lore.folded || {};
+    const shut = (f) => !forced && (f.key in chosen ? chosen[f.key] === true : f.kind === 'loose' && lore.used.size > 0);
+    const byKey = new Map(folders.map(f => [f.key, f]));
+    const out = [];
+    for (const f of folders) {
+        const n = total(f);
+        if (!n) continue;
+        let hidden = false;
+        for (let up = byKey.get(f.parent); up; up = byKey.get(up.parent)) if (shut(up)) { hidden = true; break; }
+        if (!hidden) out.push({ key: f.key, kind: f.kind, name: f.name, depth: f.depth, shut: shut(f), total: n, rows: f.rows });
+    }
+    return out;
 }
 
-/** The rows of the left panel (the part "books"). */
-export function bookRows(lore, route) {
-    const all = lore.index || [];
-    if (!all.length) return '<li class="dwe-lore-none">No lorebooks yet. Make one below, or bring yours over from SillyTavern with Import.</li>';
-    const shown = booksShown(lore);
-    if (!shown.length) return '<li class="dwe-lore-none">No lorebook matches. Clear the find box, or choose All.</li>';
-    const picked = new Set(lore.picking ? lore.picked || [] : []);
-    return shown.map(b => {
-        const here = b.id === route.bookId;
-        const inside = `<span class="dwe-lore-row-line"><span class="dwe-lore-row-name">${esc(bookName(b))}</span><span class="dwe-lore-row-count" title="${esc(count(b.entries, 'entry', 'entries'))}">${b.entries}</span></span>
+/** The names of the books the list shows now, top to bottom, each once: what the find box, the All / Attached / Not attached choice and the shut folders leave. */
+export function booksShown(lore) {
+    const folders = foldersOf(lore);
+    if (!folders) {
+        const words = findWords(lore);
+        return sortedBooks(lore.index || []).filter(b => !words.length || words.every(w => bookName(b).toLowerCase().includes(w))).map(b => b.id);
+    }
+    const out = [];
+    for (const f of folders) if (!f.shut) for (const r of f.rows) if (!r.missing && !out.includes(r.name)) out.push(r.name);
+    return out;
+}
+
+const FOLDER_KIND = Object.freeze({ world: 'World', campaign: 'Campaign', story: 'Story', characters: '', loose: '' });
+
+/** One book's row. `depth` is how far in its folder sits. */
+function bookRow(lore, route, b, depth, picked) {
+    const here = b.id === route.bookId;
+    const counted = Number.isInteger(b.entries) ? `<span class="dwe-lore-row-count" title="${esc(count(b.entries, 'entry', 'entries'))}">${b.entries}</span>` : '';
+    const inside = `<span class="dwe-lore-row-line"><span class="dwe-lore-row-name">${esc(bookName(b))}</span>${counted}</span>
                 ${rowTags(lore, b.id)}`;
-        // While books are being ticked a row is a tick box; otherwise it opens its book, and Shift or Ctrl with the click ticks it instead (data-pick).
-        if (lore.picking) {
-            return `<li class="dwe-lore-row${here ? ' dwe-lore-row-here' : ''}${picked.has(b.id) ? ' dwe-lore-row-picked' : ''}">
+    // While books are being ticked a row is a tick box; otherwise it opens its book, and Shift or Ctrl with the click ticks it instead (data-pick).
+    if (lore.picking) {
+        return `<li class="dwe-lore-row${here ? ' dwe-lore-row-here' : ''}${picked.has(b.id) ? ' dwe-lore-row-picked' : ''}" data-depth="${depth}">
             <button type="button" class="dwe-lore-row-open dwe-lore-book dwe-lore-pickrow" role="checkbox" aria-checked="${pressed(picked.has(b.id))}" data-action="lore-pick" data-id="${esc(b.id)}">
                 <span class="dwe-lore-tick" aria-hidden="true"></span>
                 <span class="dwe-lore-pickbody">${inside}</span>
             </button></li>`;
-        }
-        return `<li class="dwe-lore-row${here ? ' dwe-lore-row-here' : ''}">
+    }
+    return `<li class="dwe-lore-row${here ? ' dwe-lore-row-here' : ''}" data-depth="${depth}">
             <button type="button" class="dwe-lore-row-open dwe-lore-book" data-action="go" data-route="${routeAttr({ level: 'lorebook', bookId: b.id })}" data-pick="${esc(b.id)}"${here ? ' aria-current="true"' : ''}>
                 ${inside}
             </button></li>`;
-    }).join('');
+}
+
+/** The row of a link that leads nowhere: a name SillyTavern has no book for. It opens what can be done about it; it can't be ticked. */
+function missingRow(lore, route, name, depth) {
+    const here = name === route.bookId;
+    return `<li class="dwe-lore-row dwe-lore-row-missing${here ? ' dwe-lore-row-here' : ''}" data-depth="${depth}">
+            <button type="button" class="dwe-lore-row-open dwe-lore-gone" data-action="go" data-route="${routeAttr({ level: 'lorebook', bookId: name })}"${lore.picking ? ' disabled' : ''}${here ? ' aria-current="true"' : ''} title="SillyTavern has no lorebook of this name any more. Open it to point its links at another book, or to remove them.">
+                <span class="dwe-lore-row-line"><span class="dwe-lore-row-name">${esc(name)}</span></span>
+                <span class="dwe-lore-tags"><span class="dwe-lore-tag dwe-lore-tag-gone">${NOT_FOUND}</span></span>
+            </button></li>`;
+}
+
+/** The rows of the left panel (the part "books"): the folders, each with its books under it. */
+export function bookRows(lore, route) {
+    const all = sortedBooks(lore.index || []);
+    const folders = foldersOf(lore);
+    const picked = new Set(lore.picking ? lore.picked || [] : []);
+    if (!folders) {    // where books are attached is still being read: the books, plainly
+        if (!all.length) return '<li class="dwe-lore-none">SillyTavern has no lorebooks yet. Make one below.</li>';
+        const names = new Set(booksShown(lore));
+        const shown = all.filter(b => names.has(b.id));
+        if (!shown.length) return '<li class="dwe-lore-none">No lorebook matches. Clear the find box, or choose All.</li>';
+        return shown.map(b => bookRow(lore, route, b, 0, picked)).join('');
+    }
+    if (!folders.length) return all.length || lore.used.size ? '<li class="dwe-lore-none">No lorebook matches. Clear the find box, or choose All.</li>' : '<li class="dwe-lore-none">SillyTavern has no lorebooks yet. Make one below.</li>';
+    const byId = new Map(all.map(b => [b.id, b]));
+    const out = [];
+    for (const f of folders) {
+        const kind = FOLDER_KIND[f.kind];
+        out.push(`<li class="dwe-lore-folder dwe-lore-folder-${f.kind}" data-depth="${f.depth}">
+            <button type="button" class="dwe-lore-folder-btn" data-action="lore-fold" data-id="${esc(f.key)}" data-folded="${f.shut ? '1' : '0'}" aria-expanded="${pressed(!f.shut)}" title="${f.shut ? 'Open this folder' : 'Shut this folder'}">
+                <span class="dwe-lore-chev" aria-hidden="true"></span>${kind ? `<span class="dwe-lore-tag-kind">${kind}</span>` : ''}<span class="dwe-lore-folder-name">${esc(f.name)}</span><span class="dwe-lore-row-count" title="${esc(count(f.total, 'lorebook'))}">${f.total}</span>
+            </button></li>`);
+        if (f.shut) continue;
+        for (const r of f.rows) out.push(r.missing ? missingRow(lore, route, r.name, f.depth + 1) : bookRow(lore, route, byId.get(r.name), f.depth + 1, picked));
+    }
+    return out.join('');
 }
 
 const SHOW_LABEL = Object.freeze({ all: 'All', used: 'Attached', unused: 'Not attached' });
@@ -126,7 +224,7 @@ export function leftFoot(lore, ui = {}) {
         const off = n ? '' : ' disabled';
         return `<div class="dwe-lore-pickbar">
             <span class="dwe-lore-pickcount" role="status">${n ? `${count(n, 'lorebook')} selected` : 'Tick the lorebooks you want'}</span>
-            <button type="button" class="dwe-lore-pill" data-action="lore-pick-all" title="Tick every lorebook in the list">All</button>
+            <button type="button" class="dwe-lore-pill" data-action="lore-pick-all" title="Tick every lorebook the list shows now">All</button>
             <button type="button" class="dwe-lore-pill" data-action="lore-pick-cancel" title="Stop selecting; nothing is changed">Cancel</button>
         </div>
         <button type="button" class="dwe-btn dwe-btn-main" data-action="bulk-open" data-mode="attach"${off}>Attach</button>
@@ -134,12 +232,11 @@ export function leftFoot(lore, ui = {}) {
     }
     if (ui.adding) {
         return `<form class="dwe-add-form" data-action="book-add">
-            <input class="dwe-input" name="name" maxlength="80" placeholder="Name of the new lorebook" autofocus required>
+            <input class="dwe-input" name="name" maxlength="${MAX_BOOK_NAME}" placeholder="Name of the new lorebook" autofocus required>
             <button type="submit" class="dwe-btn dwe-btn-main">Create</button>
             <button type="button" class="dwe-btn" data-action="add-cancel">Cancel</button></form>`;
     }
-    return `<button type="button" class="dwe-btn dwe-btn-main" data-action="add-open">+ Lorebook</button>
-           <button type="button" class="dwe-btn" data-action="go" data-route="${routeAttr({ level: 'lore-import' })}">Import</button>
+    return `<button type="button" class="dwe-btn dwe-btn-main" data-action="add-open" title="Makes a new lorebook in SillyTavern">+ Lorebook</button>
            ${(lore.index || []).length ? '<button type="button" class="dwe-btn" data-action="lore-select" title="Select several lorebooks, to attach or detach them together. With a keyboard: hold Shift and click a lorebook.">Select</button>' : ''}`;
 }
 
@@ -258,7 +355,7 @@ function bulkPanel(lore, ui) {
         const held = lore.places.filter(p => has(p) > 0);
         if (!held.length) return wrap(`<p class="dwe-lore-none">${n === 1 ? 'This lorebook is not' : 'None of these lorebooks is'} attached to anything, so there is nothing to detach.</p>${missed}<div class="dwe-actions">${cancel}</div>`);
         const row = (p) => tick(p, `${KIND[p.kind]}${p.inside ? `, in ${p.inside}` : ''}: has ${some(has(p))}`);
-        return form(`<p class="dwe-item-meta">Tick what ${n === 1 ? 'this lorebook' : 'these lorebooks'} should come off. Only what has ${n === 1 ? 'it' : 'at least one of them'} is listed. ${n === 1 ? 'The lorebook itself stays' : 'The lorebooks themselves stay'} in the library.</p>
+        return form(`<p class="dwe-item-meta">Tick what ${n === 1 ? 'this lorebook' : 'these lorebooks'} should come off. Only what has ${n === 1 ? 'it' : 'at least one of them'} is listed. ${n === 1 ? 'The lorebook itself stays' : 'The lorebooks themselves stay'} in SillyTavern.</p>
             ${group('Worlds, campaigns and stories', held.filter(p => p.kind !== 'character').map(row))}
             ${group('Characters', held.filter(p => p.kind === 'character').map(row))}`,
         `<button type="submit" class="dwe-btn dwe-btn-main">Detach</button>`);
@@ -278,32 +375,66 @@ function bulkPanel(lore, ui) {
     `<button type="submit" class="dwe-btn dwe-btn-main">Attach</button>`);
 }
 
+/** What is shown for a name that is linked but that SillyTavern has no book for: where it is linked, and the two things that can be done. */
+function notFoundPanel(lore, route, ui, back) {
+    const name = route.bookId;
+    const gone = `gone:${name}`;
+    const others = sortedBooks(lore.index || []);
+    const drop = ui.confirming === gone
+        ? `<span class="dwe-confirm">Take "${esc(name)}" off everything that names it?</span>
+           <button type="button" class="dwe-btn dwe-btn-danger" data-action="links-drop-yes" data-id="${esc(name)}">Remove the links</button>
+           <button type="button" class="dwe-btn" data-action="delete-no">Keep</button>`
+        : `<button type="button" class="dwe-btn" data-action="delete-ask" data-id="${esc(gone)}">Remove the links</button>`;
+    return `<div class="dwe-lore-top">${back}
+            <div class="dwe-lore-top-line"><h2 class="dwe-lore-name">${esc(name)}</h2></div>
+            <p class="dwe-error" role="alert">SillyTavern has no lorebook of this name any more: it was renamed or deleted there. Chapters play without it until its links point at a book again.</p>
+            ${whereLine(lore, { id: name })}
+        </div>
+        <div class="dwe-lore-scroll" data-keep-scroll="lore-gone">
+            <form class="dwe-sheet dwe-lore-repoint" data-action="links-repoint" data-id="${esc(name)}">
+                <label class="dwe-field"><span>If it was renamed in SillyTavern, choose the book it is now. Everything that used "${esc(name)}" then uses that book.</span>
+                    <select class="dwe-input" name="to"><option value="">Choose a lorebook</option>${others.map(b => `<option value="${esc(b.id)}">${esc(bookName(b))}</option>`).join('')}</select></label>
+                <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main"${others.length ? '' : ' disabled'}>Point the links there</button>${drop}</div>
+            </form>
+        </div>`;
+}
+
 function middlePanel(lore, route, ui) {
     if (bulkOpen(lore, ui)) return bulkPanel(lore, ui);
     const open = (inside) => `<section class="dwe-lore-panel dwe-lore-mid" aria-label="Entries">${inside}</section>`;
     const back = `<button type="button" class="dwe-lore-back" data-action="go" data-route="${routeAttr(LIST)}">Lorebooks</button>`;
     if (!route.bookId) return open(`<p class="dwe-lore-pick">${lore.picking ? 'Tick the lorebooks you want, then press Attach or Detach under the list. Hold Shift and click to tick a whole run.' : 'Pick a lorebook to see its entries.'}</p>`);
     const book = lore.book && lore.book.id === route.bookId ? lore.book : null;
-    if (!book) return open(`<div class="dwe-lore-top">${back}</div>${lore.bookGone ? '<p class="dwe-error" role="alert">That lorebook is no longer in the library.</p>' : '<p class="dwe-lore-pick">Loading…</p>'}`);
+    if (!book) {
+        if (!lore.bookGone) return open(`<div class="dwe-lore-top">${back}</div><p class="dwe-lore-pick">Loading…</p>`);
+        if (lore.used && (lore.used.get(route.bookId) || []).length) return open(notFoundPanel(lore, route, ui, back));
+        return open(`<div class="dwe-lore-top">${back}</div><p class="dwe-error" role="alert">SillyTavern has no lorebook called "${esc(route.bookId)}".</p>`);
+    }
     const view = viewOf(lore);
+    const note = lore.bookNote || { on: false, limited: 0 };
     const tools = ui.confirming === book.id
-        ? `<span class="dwe-confirm">Delete "${esc(bookName(book))}" and its ${count(book.entries.length, 'entry', 'entries')}? Whatever it is attached to will simply stop using it.</span>
+        ? `<span class="dwe-confirm">Delete "${esc(bookName(book))}" and its ${count(book.entries.length, 'entry', 'entries')}? This is SillyTavern's own book, so it is gone from SillyTavern too. Whatever it is attached to will simply stop using it.</span>
            <button type="button" class="dwe-btn dwe-btn-danger" data-action="book-delete-yes" data-id="${esc(book.id)}">Delete</button>
            <button type="button" class="dwe-btn" data-action="delete-no">Keep</button>`
         : `<button type="button" class="dwe-btn" data-action="book-edit-open">Rename</button>
            <button type="button" class="dwe-btn" data-action="book-attach-open">Attach</button>
            <button type="button" class="dwe-btn" data-action="delete-ask" data-id="${esc(book.id)}">Delete</button>`;
     const edit = ui.bookEditing ? `<form class="dwe-lore-bookform dwe-sheet" data-action="book-save" data-id="${esc(book.id)}">
-            <label class="dwe-field"><span>Name</span><input class="dwe-input" name="name" maxlength="80" value="${esc(book.name)}" autofocus required></label>
+            <label class="dwe-field"><span>Name. The book is renamed in SillyTavern too, and everything it is attached to here follows.</span><input class="dwe-input" name="name" maxlength="${MAX_BOOK_NAME}" value="${esc(book.name)}" autofocus required></label>
             <label class="dwe-field"><span>What this book is for. A note for you; the AI is not told this.</span><textarea class="dwe-input dwe-textarea dwe-textarea-short" name="about" maxlength="${MAX_BOOK_ABOUT}" rows="3">${esc(book.about)}</textarea></label>
             <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main">Save</button><button type="button" class="dwe-btn" data-action="book-edit-cancel">Cancel</button></div>
         </form>` : '';
+    const says = [
+        book.canonOf ? 'A story\'s Canon book: memory writes it as the story is played.' : 'SillyTavern\'s own lorebook: what you change here is changed there.',
+        note.on ? 'It is also switched on in SillyTavern\'s own list, so SillyTavern uses it in every chat, attached here or not.' : '',
+        note.limited ? `${count(note.limited, 'entry is', 'entries are')} tied to certain SillyTavern characters. SillyTavern applies that tie itself, so in a chapter ${note.limited === 1 ? 'it stays' : 'they stay'} silent.` : '',
+    ].filter(Boolean);
     const top = `<div class="dwe-lore-top">${back}
             <div class="dwe-lore-top-line"><h2 class="dwe-lore-name">${esc(bookName(book))}</h2><span class="dwe-lore-tools">${tools}</span></div>
             ${edit}
             ${book.about && !ui.bookEditing ? `<p class="dwe-lore-about">${esc(book.about)}</p>` : ''}
             ${whereLine(lore, book)}
-            ${book.imported ? `<p class="dwe-item-meta">Copied from the SillyTavern lorebook "${esc(book.imported.name)}". Changes made here stay here; SillyTavern's own book is never touched.</p>` : ''}`;
+            <p class="dwe-item-meta dwe-lore-says">${says.map(esc).join(' ')}</p>`;
     if (ui.attaching) return open(`${top}</div><div class="dwe-lore-scroll" data-keep-scroll="lore-attach">${attachForm(lore, book)}</div>`);
     return open(`${top}
             <div class="dwe-lore-bar">
@@ -415,7 +546,7 @@ function rightPanel(lore, route, ui) {
                 <label class="dwe-field"><span>Messages from the newest. Only for inside the chat.</span><input class="dwe-input" type="number" inputmode="numeric" name="depth" min="0" max="9999" value="${e.depth}"></label>
                 <label class="dwe-field"><span>Said by. Only for inside the chat.</span><select class="dwe-input" name="role">${ROLES.map(r => `<option value="${r}"${picked(e.role === r)}>${ROLE_LABEL[r]}</option>`).join('')}</select></label>
             </div>
-            ${kept.length ? `<details class="dwe-more"><summary>Kept from SillyTavern (${kept.length})</summary><div><p class="dwe-item-meta">These settings came with the entry and are still in force:</p><ul class="dwe-plain">${kept.map(([k, v]) => `<li>${esc(MORE_LABEL[k] || k)}: ${esc(moreValue(v))}</li>`).join('')}</ul></div></details>` : ''}
+            ${kept.length ? `<details class="dwe-more"><summary>Other settings, set in SillyTavern (${kept.length})</summary><div><p class="dwe-item-meta">These are changed in SillyTavern's own World Info editor, and are in force:</p><ul class="dwe-plain">${kept.map(([k, v]) => `<li>${esc(MORE_LABEL[k] || k)}: ${esc(moreValue(v))}</li>`).join('')}</ul></div></details>` : ''}
             <div class="dwe-actions dwe-lore-formfoot"><span class="dwe-lore-save" data-lore-part="save">${saveMark(lore)}</span><span class="dwe-spacer"></span>${tools}</div>
         </form>`);
 }
@@ -425,14 +556,51 @@ function rightPanel(lore, route, ui) {
 /** The strip along the bottom: how many books, and how many are attached (the part "foot"). */
 export function footLine(lore) {
     const all = lore.index || [];
-    const entries = all.reduce((n, b) => n + b.entries, 0);
-    const parts = [count(all.length, 'lorebook'), count(entries, 'entry', 'entries')];
+    const parts = [count(all.length, 'lorebook')];
     if (lore.used && all.length) {
         const used = all.filter(b => lore.used.has(b.id)).length;
         parts.push(`${used} attached`, `${all.length - used} not attached`);
     }
+    if (lore.used) {
+        const have = new Set(all.map(b => b.id));
+        const gone = [...lore.used.keys()].filter(name => !have.has(name)).length;
+        if (gone) parts.push(`${count(gone, 'linked book')} not found`);
+    }
     const late = lore.save === 'failed' ? '<span class="dwe-confirm" role="alert">A change is not saved yet. It is tried again with the next change you make.</span>' : '';
     return `${parts.map(p => `<span>${esc(p)}</span>`).join('')}${late}`;
+}
+
+/** What became of one book of the old library, as a line of the move's report. */
+function movedLine(row) {
+    const old = `"${row.old || 'An unnamed book'}"`;
+    if (row.did === 'unreadable') return 'One book\'s file could not be read, and was left out. Its file is still among the old ones.';
+    if (row.did === 'linked') return `${old} was an unchanged copy, so everything now uses SillyTavern's own "${row.name}".${row.note ? ' The note you kept on the copy was not carried over.' : ''}`;
+    if (row.why === 'changed') return `${old} had been changed here, so it is in SillyTavern as "${row.name}". SillyTavern's own book was left as it is.`;
+    if (row.why === 'gone') return `${old} was a copy of a book SillyTavern no longer has, so it is in SillyTavern again as "${row.name}".`;
+    return `${old} was made here, and is in SillyTavern as "${row.name}".`;
+}
+
+/** How the one-time move of the old library stands, said over the panels until it is put away. */
+export function moveNote(moved) {
+    if (!moved) return '';
+    if (moved.running) return '<p class="dwe-lore-said" role="status">Moving the lorebooks Dooms World Engine kept to SillyTavern…</p>';
+    const again = '<button type="button" class="dwe-btn" data-action="lore-move-again">Try again</button>';
+    if (moved.failed) return `<div class="dwe-lore-move"><p class="dwe-error" role="alert">${esc(moved.failed)} Nothing was lost: the old files are untouched, and what was already moved is not moved twice.</p><div class="dwe-actions">${again}</div></div>`;
+    if (moved.seen || !moved.books) return '';
+    const linked = moved.report.filter(r => r.did === 'linked').length;
+    const written = moved.report.filter(r => r.did === 'written').length;
+    const parts = [
+        linked ? `${linked === moved.books ? (linked === 1 ? 'It was an unchanged copy and now links' : 'All were unchanged copies and now link') : `${count(linked, 'was an unchanged copy and now links', 'were unchanged copies and now link')}`} to SillyTavern's own book.` : '',
+        written ? `${count(written, 'was', 'were')} written to SillyTavern as ${written === 1 ? 'a book' : 'books'} of ${written === 1 ? 'its' : 'their'} own.` : '',
+        moved.dropped ? `${count(moved.dropped, 'link')} to books that were already gone ${moved.dropped === 1 ? 'was' : 'were'} taken away.` : '',
+    ].filter(Boolean).join(' ');
+    return `<div class="dwe-lore-move" role="status">
+        <p><strong>Your lorebooks are SillyTavern's own now.</strong> Dooms World Engine no longer keeps copies: of the ${count(moved.books, 'book')} it kept, ${parts} Everything that was attached is still attached.</p>
+        ${moved.unread ? `<p class="dwe-error" role="alert">${count(moved.unread, 'world')} could not be read, so ${moved.unread === 1 ? 'its' : 'their'} lorebook links are not moved yet. They are tried again the next time Dooms World Engine starts.</p>` : ''}
+        ${moved.report.length ? `<details class="dwe-more"><summary>What happened to each book</summary><div><ul class="dwe-plain">${moved.report.map(r => `<li>${esc(movedLine(r))}</li>`).join('')}</ul></div></details>` : ''}
+        <p class="dwe-item-meta">The old files are kept as a backup until you remove them in Settings.</p>
+        <div class="dwe-actions"><button type="button" class="dwe-btn dwe-btn-main" data-action="lore-move-seen">Got it</button>${moved.unread ? again : ''}</div>
+    </div>`;
 }
 
 /**
@@ -443,11 +611,11 @@ export function renderLibrary(lore, route, ui, { tabs, header, errorLine }) {
     const whole = header('Lorebooks', '', tabs('lorebooks'));
     if (!lore || !lore.index) {
         const head = whole;
-        return `${head}<main class="dwe-body">${lore && lore.failed ? `<p class="dwe-error" role="alert">${esc(NOT_LOADED)}</p>` : '<p class="dwe-empty">Loading…</p>'}</main>`;
+        return `${head}<main class="dwe-body">${lore && lore.failed ? `<p class="dwe-error" role="alert">${esc(NOT_LOADED)}</p>` : `<p class="dwe-empty">${lore && lore.moved && lore.moved.running ? 'Moving the lorebooks Dooms World Engine kept to SillyTavern…' : 'Loading…'}</p>`}</main>`;
     }
     const head = whole.replace('class="dwe-head"', 'class="dwe-head dwe-head-slim"');    // the title gives its room to the panels (lore.css)
     const depth = bulkOpen(lore, ui) ? 2 : route.level === 'lore-entry' ? 3 : route.level === 'lorebook' ? 2 : 1;    // the places for the ticked books take the middle panel
-    const notes = `${errorLine(ui)}${lore.said ? `<p class="dwe-lore-said" role="status"><span class="dwe-saved">${esc(lore.said)}</span></p>` : ''}${lore.feeds === false ? `<p class="dwe-error" role="alert">${esc(TOO_OLD)}</p>` : ''}`;
+    const notes = `${errorLine(ui)}${moveNote(lore.moved)}${lore.said ? `<p class="dwe-lore-said" role="status"><span class="dwe-saved">${esc(lore.said)}</span></p>` : ''}${lore.feeds === false ? `<p class="dwe-error" role="alert">${esc(TOO_OLD)}</p>` : ''}`;
     return `${head}<main class="dwe-lore" data-depth="${depth}">
         ${notes.trim() ? `<div class="dwe-lore-notes">${notes}</div>` : ''}
         <div class="dwe-lore-panels">${leftPanel(lore, route, ui)}${middlePanel(lore, route, ui)}${rightPanel(lore, route, ui)}</div>

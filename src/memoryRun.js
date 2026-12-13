@@ -24,7 +24,8 @@ import {
     clip, MAX_FACT, MAX_NOW,
 } from './memory.js';
 import { MARK_KEY, ANSWER_TOKENS, normalizeSettings, normalizeMark, rangeDue, settledCount, linesOf, makeNameFinder, buildRequest, readAnswer } from './memoryPass.js';
-import { makeCanonBook, knownOf, applyCanon, changeHistoryLine, changeCanon, undoCanon } from './canonBook.js';
+import { makeCanonBook, canonBookName, knownOf, applyCanon, changeHistoryLine, changeCanon, undoCanon } from './canonBook.js';
+import { freeBookName } from './lorebooks.js';
 import { makePass, withPass, findItem, withItem, countsOf } from './memoryReview.js';
 import { plural } from './words.js';
 
@@ -49,17 +50,20 @@ class PassError extends Error {
     constructor(reason) { super(`memory pass: ${reason}`); this.reason = reason; }
 }
 
-/** A lorebook store as the plain "books" this module asks for. Inside the app, src/lorebookActions.js gives its own, so a book open on the Lorebooks tab is never written behind its back. */
+/** SillyTavern's lorebooks (src/lorebookStore.js) as the plain "books" this module asks for. Inside the app, src/lorebookActions.js gives its own, so a book open on the Lorebooks tab is never written behind its back. */
 export function booksOver(lorebooks) {
     return {
-        list: () => lorebooks.list(),
+        list: (opts) => lorebooks.list(opts),
+        names: (opts) => lorebooks.names(opts),
         load: (id) => lorebooks.load(id),
-        add: (book) => lorebooks.save(book),
+        add: (book) => lorebooks.create(book.id, book),
         async alter(id, change) {
             const book = await lorebooks.load(id);
             if (!book) return null;
             const next = change(book);
-            return next && next !== book ? lorebooks.save(next) : book;
+            if (!next || next === book) return book;
+            const saved = await lorebooks.save(next);
+            return saved ? saved.book : null;
         },
     };
 }
@@ -80,7 +84,7 @@ export function summaryOf(counts) {
  * @param {object} deps.store        worlds (src/store.js)
  * @param {object} deps.characters   the character library
  * @param {object} deps.memories     characters' memories (src/memoryStore.js)
- * @param {object} deps.books        lorebooks: { list(), load(id), add(book), alter(id, change) } (booksOver, or the app's own)
+ * @param {object} deps.books        SillyTavern's lorebooks: { list(), names(), load(name), add(book), alter(name, change) } (booksOver, or the app's own)
  * @param {object} deps.st           src/sillytavern.js: currentRef(), chat.messages(), chat.busy(), meta(key), setMeta(key, value), ask({ system, prompt, maxTokens })
  * @param {{ get(): object|undefined, set(value: object): void }} deps.prefs  where the settings are kept
  * @param {(text: string, review?: boolean) => void} [deps.say]  a short passing notice; `review` when it is about something to look over
@@ -126,15 +130,27 @@ export function makeMemory({
         }
     }
 
-    /** The story's Canon book, or null when it has none yet. */
+    /**
+     * The story's Canon book, or null when it has none yet. It is found by
+     * the mark it carries inside its file (the story's id), never by its
+     * name, so it may be renamed; of two that carry the mark, the one the
+     * story is attached to is taken.
+     */
     async function canonBookOf(story) {
-        const line = (await books.list()).find(b => b.canonOf === story.id);
-        return line ? books.load(line.id) : null;
+        for (const fresh of [false, true]) {
+            const marked = (await books.list({ fresh })).filter(b => b.canonOf === story.id);
+            const linked = new Set(story.lorebooks || []);
+            for (const line of [...marked.filter(b => linked.has(b.id)), ...marked.filter(b => !linked.has(b.id))]) {
+                const book = await books.load(line.id);
+                if (book) return book;
+            }
+        }
+        return null;
     }
 
-    /** Makes a story's Canon book and attaches it to the story, so its chapters use it. */
+    /** Makes a story's Canon book, a new book in SillyTavern under a name nothing there has, and attaches it to the story, so its chapters use it. */
     async function startCanonBook(play) {
-        const book = await books.add(makeCanonBook(play.story, now(), random));
+        const book = await books.add(makeCanonBook(play.story, freeBookName(canonBookName(play.story.name), await books.names({ fresh: true }))));
         const path = [play.campaign.id, play.story.id];
         await store.update(play.world.id, (w) => {
             const had = linkedAt(w, path);
@@ -212,7 +228,7 @@ export function makeMemory({
             try {
                 const book = (await canonBookOf(play.story)) || await startCanonBook(play);
                 let filed = null;
-                await books.alter(book.id, (b) => { filed = applyCanon(b, { history: found.history, canon }, { historyEntryId, chapterName: title }, now(), random); return filed.book; });
+                await books.alter(book.id, (b) => { filed = applyCanon(b, { history: found.history, canon }, { historyEntryId, chapterName: title }); return filed.book; });
                 if (filed) {
                     historyId = filed.historyEntryId || historyId;
                     for (const i of filed.items) items.push({ ...i, book: book.id });
@@ -258,7 +274,7 @@ export function makeMemory({
             story: displayName(play.story, 'Untitled story'),
             chapter: chapterName(play.chapter, play.number),
             people: shown,
-            known: knownOf(book, text, before.history),
+            known: knownOf(book, text, before.history, chapterName(play.chapter, play.number)),
             lines,
         });
 
@@ -324,16 +340,26 @@ export function makeMemory({
         }
     }
 
+    /**
+     * The Canon book an item of the review list was filed in. The item
+     * names the book as it was called then; when SillyTavern has no book
+     * of that name any more (it was renamed, or the item is from before
+     * the books were SillyTavern's own), the open chapter's story's Canon
+     * book is the one.
+     */
+    async function bookOfItem(item, change) {
+        const book = await books.alter(item.book, change);
+        if (book) return book;
+        const ref = st.currentRef();
+        const play = ref ? await chapterOf(ref) : null;
+        const canon = play ? await canonBookOf(play.story) : null;
+        return canon && canon.id !== item.book ? books.alter(canon.id, change) : null;
+    }
+
     /** Changes the real thing an item of the review list points at. `text` empty takes it out (or puts back what was there before the pass). */
     async function amend(item, text) {
-        if (item.kind === 'history') {
-            const book = await books.alter(item.book, (b) => changeHistoryLine(b, item.entry, item.text, text, now()));
-            return !!book;
-        }
-        if (item.kind === 'canon') {
-            const book = await books.alter(item.book, (b) => (text ? changeCanon(b, item.entry, text, now()) : undoCanon(b, item.entry, item.before, now())));
-            return !!book;
-        }
+        if (item.kind === 'history') return !!await bookOfItem(item, (b) => changeHistoryLine(b, item.entry, item.text, text));
+        if (item.kind === 'canon') return !!await bookOfItem(item, (b) => (text ? changeCanon(b, item.entry, text, item.name) : undoCanon(b, item.entry, item.before, item.name)));
         await memories.update(item.char, (m) => withPart(m, item.scope, (p) => {
             if (item.kind === 'standing') return setStanding(p, item.to, text || item.before, text ? 'you' : item.beforeBy, now());
             return text ? editFact(p, item.fact, text) : removeFact(p, item.fact);

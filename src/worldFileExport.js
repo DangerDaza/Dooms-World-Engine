@@ -3,14 +3,14 @@
  * through the world once, saying what would go in for the choices made,
  * and writing the file.
  *
- * Everything here only reads: the world, the library, the lorebooks, the
- * chapters' chats and the picture files. No SillyTavern and no page: it
+ * Everything here only reads: the world, the library, SillyTavern's
+ * lorebooks, the chapters' chats and the picture files. No SillyTavern and no page: it
  * is handed the stores, the disk and `st` (src/sillytavern.js), so it
  * runs against memory under `npm test`.
  */
 
 import { makeNameScanner } from './cast.js';
-import { displayName, chapterName } from './model.js';
+import { chapterName } from './model.js';
 import { castOf, charactersFor, forWorld, picturesOf, booksFor, withoutChapters, chaptersOf, textsOf, headOf, lineOf, fileNameFor, WHO } from './worldFile.js';
 
 /** What a file takes unless told otherwise: the chapters with their chats, the pictures, and the world's own characters. */
@@ -29,14 +29,14 @@ export function normalizeOptions(raw) {
  * @param {string} worldId
  * @param {{ store: object, characters: object, lorebooks: object, st: object }} deps
  * @param {{ onProgress?: (p: { done: number, total: number, name: string }) => void }} [opt]
- * @returns {Promise<{ world, library, bookList, cast, chats: Map, messages: number, unread: string[] }>}
+ * @returns {Promise<{ world, library, bookNames, cast, chats: Map, messages: number, unread: string[] }>}
  *   `chats`: chapter id → { line: Blob, messages }; `unread`: the names of chapters whose chat could not be read.
  */
 export async function lookAtWorld(worldId, { store, characters, lorebooks, st }, { onProgress = null, log = console } = {}) {
     const world = await store.load(worldId);
     if (!world) throw new Error('That world could not be read');
     const library = await characters.load();
-    const bookList = await lorebooks.list();
+    const bookNames = await lorebooks.names({ fresh: true });    // SillyTavern's lorebooks, as it has them now
     const scan = makeNameScanner(library, { sameCase: true });    // "Hope" the character, not "I hope so": a wrong guess would be carried along for good
     const named = new Set();
     for (const text of textsOf(world)) for (const id of scan(text)) named.add(id);
@@ -59,18 +59,19 @@ export async function lookAtWorld(worldId, { store, characters, lorebooks, st },
         }
     }
     if (onProgress) onProgress({ done: withChat.length, total: withChat.length, name: '' });
-    return { world, library, bookList, cast: castOf(world, library, named), chats, messages, unread };
+    return { world, library, bookNames, cast: castOf(world, library, named), chats, messages, unread };
 }
 
 /**
  * What the file would hold for these choices, worked out from a look.
- * { world, characters, books: [id], pictures: [{ name, of }], counts }
+ * { world, characters, books: [name], lost: [name], pictures: [{ name, of }], counts }
+ * `lost` are lorebooks the world or its characters link that SillyTavern has no book for.
  */
 export function contentsFor(look, options) {
     const opt = normalizeOptions(options);
     const characters = charactersFor(look.cast, opt.who).map(c => forWorld(c, look.world));
     const world = opt.chapters ? look.world : withoutChapters(look.world);
-    const books = booksFor(look.world, characters, look.bookList);
+    const { books, missing: lost } = booksFor(look.world, characters, look.bookNames || []);
     const pictures = opt.pictures ? characters.flatMap(c => picturesOf(c).map(name => ({ name, of: c.id }))) : [];
     const why = (w) => look.cast.filter(x => x.why === w).length;
     let stories = 0;
@@ -80,6 +81,7 @@ export function contentsFor(look, options) {
         world,
         characters,
         books,
+        lost,
         pictures,
         counts: {
             campaigns: look.world.campaigns.length,
@@ -115,14 +117,13 @@ export async function buildFile(look, options, { lorebooks, disk }, { onProgress
         lineOf({ kind: 'world', world: contents.world }),
         lineOf({ kind: 'stats', attributes: look.library.attributes }),
     ];
-    const missing = { lorebooks: [], pictures: 0 };
+    const missing = { lorebooks: [...contents.lost], pictures: 0 };
     let lorebookCount = 0;
-    for (const id of contents.books) {
-        const entry = look.bookList.find(b => b.id === id);
-        step(displayName(entry, 'A lorebook'));
-        let book = null;
-        try { book = await lorebooks.load(id); } catch (err) { log.warn('[Dooms World Engine] a lorebook could not be read for the export', err); }
-        if (book) { parts.push(lineOf({ kind: 'lorebook', book })); lorebookCount++; } else missing.lorebooks.push(displayName(entry, 'A lorebook'));
+    for (const name of contents.books) {
+        step(name);
+        let data = null;
+        try { data = await lorebooks.raw(name); } catch (err) { log.warn('[Dooms World Engine] a lorebook could not be read for the export', err); }
+        if (data) { parts.push(lineOf({ kind: 'lorebook', name, data })); lorebookCount++; } else missing.lorebooks.push(name);
     }
     for (const character of contents.characters) parts.push(lineOf({ kind: 'character', character }));
     let chatCount = 0;

@@ -14,9 +14,25 @@
  * @param {object|null} [deps.items]  src/itemsPlay.js: whether items are tracked, and how
  * @param {object|null} [deps.dice]  src/dicePlay.js: the dice's rules, and what the Dice section's buttons change
  * @param {object|null} [deps.limits]  src/promptLimits.js: how much of the context each kind of added text may take
+ * @param {object|null} [deps.lorebookMove]  src/lorebookMove.js: the lorebooks kept here before they were SillyTavern's, to have the old files removed
  */
-export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, ownScreen = null, personality = null, tracker = null, items = null, dice = null, limits = null }) {
+export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, ownScreen = null, personality = null, tracker = null, items = null, dice = null, limits = null, lorebookMove = null }) {
     let checking = false;
+    let oldBooks = { asking: false, busy: false, removed: null, failed: false };    // the old lorebook files: asked about, being removed, how many went
+
+    /** Removes the old lorebook files, after the person said yes. */
+    async function removeOldBooks(draw) {
+        if (!lorebookMove || oldBooks.busy) return;
+        oldBooks = { asking: false, busy: true, removed: null, failed: false };
+        draw();
+        try {
+            oldBooks = { asking: false, busy: false, removed: await lorebookMove.removeBackup(), failed: false };
+        } catch (err) {
+            console.error('[Dooms World Engine] the old lorebook files could not be removed', err);
+            oldBooks = { asking: false, busy: false, removed: null, failed: true };
+        }
+        draw();
+    }
 
     async function check(draw) {
         if (!replies || checking) return;
@@ -26,12 +42,13 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
     }
 
     return {
-        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(ownScreen ? { ownScreen: true } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}), ...(limits ? { limits: limits.view() } : {}) }),
+        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(ownScreen ? { ownScreen: true } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}), ...(limits ? { limits: limits.view() } : {}), ...(lorebookMove ? { oldBooks: { ...lorebookMove.view(), ...oldBooks } } : {}) }),
 
         /** Called when the Settings screen is opened: what it shows may be stale. */
         entered(draw) {
             check(draw);
             if (setup) setup.find().then(draw, () => {});
+            if (lorebookMove) { oldBooks = { asking: false, busy: false, removed: null, failed: false }; lorebookMove.settled().then(draw, () => {}); }    // whether the old files are still there is known once it has looked
         },
 
         /** Something typed or picked in a box. Answers whether it was one of this screen's. */
@@ -51,6 +68,9 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
             if (personality && (action === 'personality-fewer' || action === 'personality-more')) { personality.nudge(action === 'personality-more' ? 1 : -1); draw(); return true; }
             if (items && action.startsWith('items-') && items.setting(action)) { draw(); return true; }
             if (dice && dice.act(action)) { draw(); return true; }
+            if (lorebookMove && action === 'lore-old-remove') { oldBooks = { ...oldBooks, asking: true, removed: null, failed: false }; draw(); return true; }
+            if (lorebookMove && action === 'lore-old-keep') { oldBooks = { ...oldBooks, asking: false }; draw(); return true; }
+            if (lorebookMove && action === 'lore-old-remove-yes') { removeOldBooks(draw); return true; }
             if (!replies) return false;
             switch (action) {
                 case 'keep-toggle': replies.setKeep(!replies.view().keep.on); draw(); return true;

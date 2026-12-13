@@ -6,18 +6,21 @@
  * of the entries SillyTavern is scanning are ours, and each time a pass
  * of the scan is done it takes ours that are over the share back out of
  * what SillyTavern has picked, lowest in SillyTavern's own order first.
- * Entries from a story's canon book (`book.canonOf`) are the 'canon'
- * section; every other book's are 'lorebooks' (src/promptSections.js).
+ * Entries from a story's Canon book (the book carries that mark) are the
+ * 'canon' section; every other book's are 'lorebooks'
+ * (src/promptSections.js).
  *
  * SillyTavern's own lorebook budget still applies to everything it scans,
- * ours included; this is a second, narrower limit on ours alone. Entries
- * from books switched on in SillyTavern itself are never touched.
+ * ours included; this is a second, narrower limit on ours alone. Ours are
+ * the entries of the books handed over for this reply, known by the
+ * book's name and the entry's number. A book that is switched on in
+ * SillyTavern itself is not handed over (SillyTavern has it already), so
+ * its entries are never touched, linked to the chapter or not.
  *
  * What was sent and what was left out is reported after every pass, for
  * the prompt viewer; the last report of a scan is the one that stands.
  */
 
-import { sillyTavernBookLabel } from './lorebookSillyTavern.js';
 import { roomOf } from './promptSections.js';
 
 const keyOf = (entry) => `${entry.world}.${entry.uid}`;
@@ -25,14 +28,13 @@ const keyOf = (entry) => `${entry.world}.${entry.uid}`;
 /**
  * @param {object} deps
  * @param {{ fill(lists: object): Promise<object> }} deps.feed  src/lorePlay.js
- * @param {{ load(id: string): Promise<object|null> }} deps.lorebooks  the lorebook library
  * @param {{ get(): object|undefined }} deps.limits  the saved space limits
  * @param {() => number} deps.context  the room a prompt has, in tokens
  * @param {(text: string) => Promise<number>} deps.count  a text's size in tokens
  * @param {(result: { sent: object[], out: object[], budgetHit: boolean }) => void} deps.report
  */
-export function makeLoreSpace({ feed, lorebooks, limits, context, count, report = () => {}, log = console }) {
-    let ours = new Map();    // 'label.uid' -> { section, book, title }: the entries handed over for this scan
+export function makeLoreSpace({ feed, limits, context, count, report = () => {}, log = console }) {
+    let ours = new Map();    // 'book name.uid' -> { section, book, title }: the entries handed over for this scan
     let out = new Map();     // the ones taken back out during this scan
 
     return {
@@ -44,11 +46,8 @@ export function makeLoreSpace({ feed, lorebooks, limits, context, count, report 
             ours = new Map();
             out = new Map();
             try {
-                const books = new Map();
-                for (const id of (result && result.used) || []) {
-                    const book = await lorebooks.load(id);
-                    if (book) books.set(sillyTavernBookLabel(book), { name: book.name || 'Untitled lorebook', section: book.canonOf ? 'canon' : 'lorebooks' });
-                }
+                const canon = new Set((result && result.canon) || []);
+                const books = new Map(((result && result.used) || []).map(name => [name, { name, section: canon.has(name) ? 'canon' : 'lorebooks' }]));
                 for (const entry of list ? list.slice(before) : []) {
                     const book = entry && books.get(entry.world);
                     if (book) ours.set(keyOf(entry), { section: book.section, book: book.name, title: typeof entry.comment === 'string' ? entry.comment : '' });

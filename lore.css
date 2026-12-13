@@ -70,6 +70,36 @@
 .dwe-lore-book .dwe-lore-row-name { font-weight: 600; }
 .dwe-lore-row-off .dwe-lore-row-open { opacity: 0.5; }
 
+/* ── Folders: the books sorted by where they are attached ───────────────── */
+/* A world's folder holds its campaigns', and those their stories'; a book sits one step in from its folder. */
+.dwe-lore-folder { display: flex; margin: 0; list-style: none; }
+.dwe-lore-folder-btn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px 6px 11px; background: none; border: 0; border-left: 3px solid transparent; color: var(--dwe-muted); cursor: pointer; font: inherit; font-weight: 600; text-align: left; }
+.dwe-lore-folder-btn:hover, .dwe-lore-folder-btn:focus-visible { background: var(--dwe-hover); color: var(--dwe-text); }
+.dwe-lore-folder[data-depth="0"] .dwe-lore-folder-btn { color: var(--dwe-text); }
+.dwe-lore-folder-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dwe-lore-chev { flex: none; width: 7px; height: 7px; margin: 0 3px 2px 2px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }    /* open: points down */
+.dwe-lore-folder-btn[aria-expanded="false"] .dwe-lore-chev { margin: 0 5px 0 0; transform: rotate(-45deg); }    /* shut: points at the name */
+.dwe-lore-left [data-depth="1"] { padding-left: 14px; }
+.dwe-lore-left [data-depth="2"] { padding-left: 28px; }
+.dwe-lore-left [data-depth="3"] { padding-left: 42px; }
+.dwe-lore-folder[data-depth="0"] + .dwe-lore-folder[data-depth="0"], .dwe-lore-row + .dwe-lore-folder[data-depth="0"] { border-top: 1px solid var(--dwe-line); }
+
+/* A link that leads nowhere: a name SillyTavern has no book for. */
+.dwe-lore-row-missing .dwe-lore-row-name { color: var(--dwe-muted); font-weight: 400; text-decoration: line-through; text-decoration-color: var(--dwe-danger-line); }
+.dwe-lore-gone { flex-direction: column; align-items: stretch; justify-content: center; gap: 5px; }
+.dwe-lore-gone[disabled] { cursor: default; opacity: 0.6; }
+.dwe-lore-tag-gone { background: var(--dwe-danger-soft); border-color: var(--dwe-danger-line); color: var(--dwe-danger); }
+.dwe-links .dwe-lore-row-missing { border-left-color: var(--dwe-danger-line); }
+.dwe-links .dwe-lore-gone { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.dwe-lore-says { margin: 8px 0 0; }
+
+/* What the one-time move of the old library did, over the panels until it is put away. */
+.dwe-lore-move { margin: 0 0 12px; padding: 12px 14px; background: var(--dwe-surface); border: 1px solid var(--dwe-line-strong); border-left: 3px solid var(--dwe-accent); border-radius: var(--dwe-radius-small); }
+.dwe-lore-move > p { margin: 0 0 8px; }
+.dwe-lore-move > .dwe-more { margin: 0 0 8px; }
+.dwe-lore-move .dwe-more ul { max-height: 30vh; overflow-y: auto; }
+.dwe-lore-move > .dwe-actions { margin: 0; }
+
 /* ── Ticking several books, to attach or detach them together ───────────── */
 .dwe-lore-left .dwe-lore-book { user-select: none; -webkit-user-select: none; }    /* a Shift-click ticks a run of books; it must not also mark their words */
 .dwe-lore-pickrow { flex-direction: row; align-items: center; gap: 11px; }

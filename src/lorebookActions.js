@@ -1,7 +1,11 @@
 /**
- * What the buttons and boxes on the Lorebooks screens do: books and their
- * entries, attaching books to a world, campaign, story or character, and
- * the import from SillyTavern.
+ * What the buttons and boxes on the Lorebooks screens do: SillyTavern's
+ * books and their entries, and attaching books to a world, campaign,
+ * story or character.
+ *
+ * The books are SillyTavern's own; what is changed here is changed in
+ * SillyTavern (src/lorebookStore.js). The links are ours: a world,
+ * campaign, story or character names the books it uses.
  *
  * The app (src/app.js) owns the screen and hands this a small `host` to
  * read and change what is on it and redraw. Returns handlers that answer
@@ -20,9 +24,9 @@
  * so it outlasts opening a book to look inside it.
  */
 
-import { makeBook, updateBook, addEntry, updateEntry, removeEntry, findEntry, keysFromText, entryLabel, roughTokens, indexEntryOf, ENTRY_SORTS } from './lorebooks.js';
-import { setLinked, placesOf, attachedTo, attachBook, attachBooks, detachBooks } from './lorebookLinks.js';
-import { bookFromSillyTavern, isSillyTavernBook } from './lorebookSillyTavern.js';
+import { updateBook, addEntry, updateEntry, removeEntry, findEntry, keysFromText, entryLabel, roughTokens, indexEntryOf, carryOn, entryIdOf, uidOfEntryId, ENTRY_SORTS } from './lorebooks.js';
+import { setLinked, placesOf, attachedTo, attachBook, attachBooks, detachBooks, repointBooks } from './lorebookLinks.js';
+import { limitedToCards } from './lorebookSillyTavern.js';
 import { updateCharacter } from './library.js';
 import { LORE_LEVELS } from './lorebookScreens.js';
 import { bookRows, booksShown, leftFoot, entryRows, saveMark, sizeMark, entryName, footLine, count, SHOWS } from './loreLibraryScreens.js';
@@ -32,44 +36,28 @@ import { makeLorePage } from './lorePage.js';
 export const SAVE_AFTER = 600;
 
 /**
- * The library with each character brought over from DES linked to the book
- * DES had for them, where that book has been copied in and the character
- * has no books yet. { library, linked }.
- */
-export function linkDesCharacters(library, index, now = Date.now()) {
-    const bookOf = new Map(index.filter(b => b.from).map(b => [b.from, b.id]));
-    let next = library;
-    let linked = 0;
-    for (const c of library.characters) {
-        const id = c.imported && c.imported.lorebook ? bookOf.get(c.imported.lorebook) : null;
-        if (!id || c.lorebooks.length) continue;
-        next = updateCharacter(next, c.id, { lorebooks: [id] }, now);
-        linked++;
-    }
-    return { library: next, linked };
-}
-
-/**
  * @param {object} host  { setUi(patch), draw(), change(fn, failMessage), go(route), route(), world(), setWorld(w), herePath(), library(), setLibrary(l), root?() }
  * @param {object} deps
- * @param {object} deps.books        the lorebook store (src/lorebookStore.js)
+ * @param {object} deps.books        SillyTavern's lorebooks (src/lorebookStore.js)
  * @param {object} deps.worlds       the world store
  * @param {object} deps.characters   the character library store
- * @param {{ names(): Promise<string[]>, read(name: string): Promise<object|null> }} [deps.source]  SillyTavern's own lorebooks, for the import
  * @param {() => boolean} [deps.feeds]  whether this SillyTavern can take lorebook entries from us
+ * @param {object} [deps.move]       the one-time move of the old library (src/lorebookMove.js)
  * @param {(form: object) => { get(name: string): any, getAll(name: string): any[] }} [deps.readForm]  a form's fields; tests pass their own
  * @param {{ put(part: string, html: string): void, narrow(input: object): void }} [deps.page]  the page's small changes (src/lorePage.js); tests pass their own
  * @param {(fn: Function, ms: number) => any} [deps.setTimer]  and deps.clearTimer: the clock for writing after typing stops
  */
-export function makeLorebookActions(host, { books, worlds, characters, source = null, feeds = null, readForm = (form) => new FormData(form), page = null, setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = (t) => clearTimeout(t), now = () => Date.now(), random = Math.random, log = console }) {
-    let index = books ? null : [];    // the short list of books, once read
-    let failed = false;     // the short list could not be read
+export function makeLorebookActions(host, { books, worlds, characters, feeds = null, move = null, readForm = (form) => new FormData(form), page = null, setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = (t) => clearTimeout(t), now = () => Date.now(), log = console }) {
+    let index = books ? null : [];    // SillyTavern's books, once listed
+    let failed = false;     // they could not be listed
     let loading = null;
+    let inTab = false;      // a Lorebooks screen is up: the list was read afresh when it was entered
     let book = null;        // the book on screen, with everything typed so far
     let bookGone = false;
-    let imp = null;         // the import screen's state (see renderLoreImport)
+    let bookNote = null;    // { on, limited }: how SillyTavern itself uses the open book
 
     let view = { find: '', show: 'all', entryFind: '', sort: 'book' };    // what the library screen is narrowed to
+    let folded = {};        // the list's folders the person has opened or shut: { key: true (shut) | false (open) }
     let everyWorld = [];    // the worlds that could be read, for the tags and for attaching
     let places = null;      // every place a book can be attached; null until the worlds are read
     let used = null;        // where each book is attached
@@ -81,23 +69,28 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
     let queue = Promise.resolve();    // writes of books, one after another
 
     let picking = false;    // books are being ticked in the list, to attach or detach several at once
-    let picked = [];        // the ticked books' ids, in the order they were ticked
+    let picked = [];        // the ticked books' names, in the order they were ticked
     let anchor = '';        // the book a Shift-click runs from: the last one clicked
-    let said = '';          // what the last attach or detach of several books did, said once
+    let said = '';          // what the last change to several things did, said once
+    let sayNext = '';       // the same, for the screen about to open
 
     const screen = page || makeLorePage(() => (host.root ? host.root() : null));
-    const relist = async () => { index = await books.list(); };
+    const relist = async (fresh = false) => { index = await books.list({ fresh }); };
     const bookLevel = (route) => route.level === 'lorebook' || route.level === 'lore-entry';
     const libraryLevel = (route) => route.level === 'lorebooks' || bookLevel(route);
-    const state = () => ({ index, failed, book, bookGone, imp, feeds: feeds ? feeds() : null, view, places, used, missed, save, picking, picked, said });
+    const state = () => ({ index, failed, book, bookGone, bookNote, feeds: feeds ? feeds() : null, view, folded, places, used, missed, save, picking, picked, said, moved: move ? move.view() : null });
 
-    /** Reads the short list once; every screen that names books needs it. Redraws when it arrives. */
-    function ensureIndex() {
-        if (index || !books) return Promise.resolve();
+    /** Lists SillyTavern's books once (after the old library has been moved); every screen that names books needs it. Redraws when it arrives. */
+    function ensureIndex(fresh = false) {
+        if ((index && !fresh) || !books) return Promise.resolve();
         if (!loading) {
-            loading = books.list().then((list) => { index = list; failed = false; }, (err) => {
-                log.error('[Dooms World Engine] loading the lorebook list failed', err);
-                failed = true;
+            loading = (async () => {
+                if (move) await move.settled();
+                index = await books.list({ fresh: true });
+                failed = false;
+            })().catch((err) => {
+                log.error('[Dooms World Engine] listing SillyTavern\'s lorebooks failed', err);
+                if (!index) failed = true;
             }).finally(() => { loading = null; host.draw(); });
         }
         return loading;
@@ -105,14 +98,22 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
 
     async function openBook(id) {
         if (book && book.id === id) return;
-        // Read in its turn among the writes: a change to this book may still be on its way to its
-        // file, and nothing may be written between this read and the book being held here.
+        // Read in its turn among the writes: a change to this book may still be on its way to
+        // SillyTavern, and nothing may be written between this read and the book being held here.
         queue = queue.then(async () => {
             let found = null;
-            try { found = await books.load(id); } catch (err) { log.error('[Dooms World Engine] loading a lorebook failed', err); }
+            let note = null;
+            try {
+                found = await books.load(id);
+                if (found) {
+                    const [uses, data] = await Promise.all([books.uses(id), books.raw(id)]);
+                    note = { on: !!(uses && uses.on), limited: data ? limitedToCards(data) : 0 };
+                }
+            } catch (err) { log.error('[Dooms World Engine] reading a lorebook failed', err); }
             if (host.route().bookId !== id) return;    // they moved on while it loaded
             book = found;
             bookGone = !found;
+            bookNote = note;
         });
         await queue;
     }
@@ -139,7 +140,7 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
         screen.put('foot', footLine(state()));
     }
 
-    /** The book's line in the short list, kept up before its file is written, so names and counts never lag. */
+    /** The book's line in the list, kept up before it is written, so counts never lag. */
     function touched() {
         if (book && index) index = index.map(b => (b.id === book.id ? indexEntryOf(book) : b));
     }
@@ -153,13 +154,25 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
         queue = queue.then(async () => {
             try {
                 const saved = await books.save(copy);
+                if (!saved) {    // SillyTavern has no such book any more
+                    if (book && book.id === copy.id) { book = null; bookGone = true; unsaved = false; save = ''; }
+                    await relist(true);
+                    host.setUi({ error: `"${copy.name}" is no longer in SillyTavern, so the last change to it was not saved.` });
+                    return;
+                }
                 await relist();
-                if (book === copy) book = saved;
-                else touched();    // more was typed meanwhile: the list shows that, and its own write follows
+                if (book && book.id === copy.id) {
+                    const held = book;
+                    book = held === copy ? saved.book : carryOn(saved.book, copy, held, saved.renumbered);    // more was typed meanwhile: it stays, and its own write follows
+                    const route = host.route();
+                    const uid = route.level === 'lore-entry' ? uidOfEntryId(route.entryId) : null;
+                    if (uid !== null && saved.renumbered.has(uid)) host.go({ level: 'lore-entry', bookId: book.id, entryId: entryIdOf(saved.renumbered.get(uid)) });    // SillyTavern had given that number away meanwhile
+                }
+                touched();
                 if (!unsaved) save = 'saved';
             } catch (err) {
                 log.error('[Dooms World Engine] saving a lorebook failed', err);
-                if (book && book.id === copy.id) { unsaved = true; save = 'failed'; } else host.setUi({ error: `The last change to "${copy.name || 'Untitled lorebook'}" could not be saved. Check the connection to SillyTavern, then make the change again.` });
+                if (book && book.id === copy.id) { unsaved = true; save = 'failed'; } else host.setUi({ error: `The last change to "${copy.name}" could not be saved. Check the connection to SillyTavern, then make the change again.` });
             }
             showSave();
             screen.put('books', bookRows(state(), host.route()));
@@ -200,22 +213,23 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
 
     /**
      * The lorebooks for something that writes books away from these screens
-     * (memory keeps a story's Canon book: src/memoryRun.js). Its writes take
-     * their turn in the same queue as the screen's, and a book that is open
-     * on the screen is changed there, where what was typed is, so neither
-     * can land on top of the other.
+     * (memory keeps a story's Canon book: src/memoryRun.js; Copy from DES).
+     * Its writes take their turn in the same queue as the screen's, and a
+     * book that is open on the screen is changed there, where what was
+     * typed is, so neither can land on top of the other.
      */
     const outside = {
-        list: () => books.list(),
+        list: (opts) => books.list(opts),
+        names: (opts) => books.names(opts),
 
         async load(id) {
             await queue;
             return book && book.id === id ? book : books.load(id);
         },
 
-        /** Adds a new book. Answers it as saved. */
+        /** Makes a new book in SillyTavern from one of ours (its id is the name it gets). Answers it as saved. */
         add: (made) => inTurn(async () => {
-            const saved = await books.save(made);
+            const saved = await books.create(made.id, made);
             await relist();
             shownAgain();
             return saved;
@@ -236,7 +250,8 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
                 if (!found) return;
                 const next = fn(found);
                 if (!next || next === found) { result = found; return; }
-                result = await books.save(next);
+                const saved = await books.save(next);
+                result = saved ? saved.book : null;
                 await relist();
                 shownAgain();
             });
@@ -247,42 +262,99 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
         },
     };
 
+    // ─── Links ─────────────────────────────────────────────────────────────
+
+    /** Changes links to books in every place (`to`: a name to the name it should be, or to '' to take it off) and writes what changed. Answers how many links changed. */
+    async function repoint(to) {
+        if (!places) await readPlaces();
+        const changed = repointBooks(everyWorld, host.library(), to, now());
+        try {
+            for (const w of changed.worlds) {
+                const saved = await worlds.update(w.id, (current) => repointBooks([current], null, to, now()).worlds[0] || current);
+                const open = host.world();
+                if (saved && open && open.id === saved.id) host.setWorld(saved);
+            }
+            if (changed.library) host.setLibrary(await characters.save(changed.library));
+        } finally {
+            await readPlaces();    // whatever was written, the tags say what is so now
+        }
+        return changed.links;
+    }
+
     // ─── Books ─────────────────────────────────────────────────────────────
 
     async function addBook(name) {
         let made = null;
         await host.change(async () => {
-            made = await books.save(makeBook(name, now(), random));
+            made = await inTurn(() => books.create(name));
             await relist();
-        });
+        }, 'The lorebook could not be made. Check the connection to SillyTavern, then try again.');
         if (made) host.go({ level: 'lorebook', bookId: made.id });
     }
 
-    function saveBook(form) {
+    /** The open book's note and name. A new name renames SillyTavern's book, and every link here follows it. */
+    async function saveBook(form) {
         const data = readForm(form);
         const name = String(data.get('name') || '').trim();
-        if (!name || !book) return;
-        if (alter(b => updateBook(b, { name, about: String(data.get('about') || '') }, now()))) write();
-        host.setUi({ bookEditing: false });
+        if (!book) return;
+        const from = book.id;
+        if (alter(b => updateBook(b, { about: String(data.get('about') || '') }))) write();
+        if (!name || name === from) { host.setUi({ bookEditing: false }); return; }
+        let renamed = false;
+        const ok = await host.change(async () => {
+            await write();    // everything typed lands under the old name first
+            if (save === 'failed') throw new Error('The lorebook could not be saved before its rename');
+            const next = await inTurn(() => books.rename(from, name));
+            renamed = true;
+            if (book && book.id === from) { book = next; bookGone = false; }
+            picked = picked.map(x => (x === from ? name : x));
+            if (anchor === from) anchor = name;
+            await relist();
+            await repoint(new Map([[from, name]]));
+        }, 'The lorebook could not be renamed. Check the connection to SillyTavern, then try again.');
+        if (ok) host.go({ level: 'lorebook', bookId: name });
+        else if (renamed) {    // the book has its new name, but not every link followed
+            host.setUi({ error: `The book is now called "${name}", but not everything that used it could be told. What still names "${from}" shows it as not found; open that and point its links at "${name}".` });
+            host.go({ level: 'lorebook', bookId: name });
+        }
     }
 
-    /** Deletes a book, and takes it off everything it was attached to. */
+    /** Deletes a book from SillyTavern, and takes it off everything it was attached to. */
     async function deleteBook(id) {
         const ok = await host.change(async () => {
             if (book && book.id === id) { unsaved = false; if (timer != null) { clearTimer(timer); timer = null; } }
             await queue;
-            await books.remove(id);
+            await inTurn(() => books.remove(id));
             if (book && book.id === id) { book = null; save = ''; }
             await relist();
             keepPicked();
-        });
+        }, 'The lorebook could not be deleted. Check the connection to SillyTavern, then try again.');
         if (!ok) return;
         try {
-            if (!places) await readPlaces();
-            await attachEverywhere(id, []);
+            await repoint(new Map([[id, '']]));
         } catch (err) {
             log.warn('[Dooms World Engine] a deleted lorebook is still named where it was attached; it is simply not used', err);
         }
+        host.go({ level: 'lorebooks' });
+    }
+
+    /** Points every link to a book SillyTavern no longer has at another book. */
+    async function repointMissing(from, to) {
+        if (!from || !to || from === to || !(index || []).some(b => b.id === to)) { host.setUi({ error: 'Choose the lorebook these links should point at.' }); return; }
+        let n = 0;
+        const ok = await host.change(async () => { n = await repoint(new Map([[from, to]])); }, 'The links could not all be changed. Nothing was lost; the tags show where each book is attached now. Try again.');
+        if (!ok) return;
+        sayNext = `Pointed ${count(n, 'link')} at "${to}".`;
+        host.go({ level: 'lorebook', bookId: to });
+    }
+
+    /** Removes every link to a book SillyTavern no longer has. */
+    async function dropMissing(from) {
+        if (!from) return;
+        let n = 0;
+        const ok = await host.change(async () => { n = await repoint(new Map([[from, '']])); }, 'The links could not all be removed. Nothing was lost; try again.');
+        if (!ok) return;
+        sayNext = `Removed ${count(n, 'link')} to "${from}".`;
         host.go({ level: 'lorebooks' });
     }
 
@@ -317,7 +389,7 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
         if (!before) return;
         const fields = entryFields(form);
         if (!alter((b) => {
-            const next = updateEntry(b, id, fields, now());
+            const next = updateEntry(b, id, fields);
             return JSON.stringify(findEntry(next, id)) === JSON.stringify(before) ? b : next;
         })) return;
         const after = findEntry(book, id);
@@ -333,7 +405,7 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
         if (!book) return;
         let made = null;
         const fits = alter((b) => {
-            const r = addEntry(b, {}, now(), random);
+            const r = addEntry(b, {});
             if (r) made = r.entry;
             return r ? r.book : b;
         });
@@ -346,13 +418,13 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
     function toggleEntry(id) {
         const e = book ? findEntry(book, id) : null;
         if (!e) return;
-        alter(b => updateEntry(b, id, { enabled: !e.enabled }, now()));
+        alter(b => updateEntry(b, id, { enabled: !e.enabled }));
         write();
         host.draw();
     }
 
     function deleteEntry(id) {
-        if (!alter(b => removeEntry(b, id, now()))) return;
+        if (!alter(b => removeEntry(b, id))) return;
         write();
         host.go({ level: 'lorebook', bookId: book.id });
     }
@@ -430,7 +502,7 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
             anchor = shift ? host.route().bookId || '' : '';
         }
         said = '';
-        const shown = booksShown(state()).map(b => b.id);
+        const shown = booksShown(state());
         const from = shown.indexOf(anchor);
         const to = shown.indexOf(id);
         if (shift && from >= 0 && to >= 0 && from !== to) {
@@ -445,7 +517,7 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
 
     function pickAll() {
         if (!picking) return;
-        for (const b of booksShown(state())) if (!picked.includes(b.id)) picked.push(b.id);
+        for (const id of booksShown(state())) if (!picked.includes(id)) picked.push(id);
         showPicks();
     }
 
@@ -458,7 +530,7 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
         const ids = (index || []).filter(b => picked.includes(b.id)).map(b => b.id);    // in the list's order, whatever order they were ticked in
         if (!ids.length) return;
         if (!keys.length) { host.setUi({ error: detach ? 'Tick at least one thing to take the lorebooks off.' : 'Tick at least one place to attach the lorebooks to.' }); return; }
-        let touched = 0;
+        let touchedPlaces = 0;
         const ok = await host.change(async () => {
             const changed = (detach ? detachBooks : attachBooks)(everyWorld, host.library(), ids, keys, now());
             const were = new Map((places || []).map(p => [p.key, p.books]));
@@ -471,79 +543,29 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
                 if (changed.library) host.setLibrary(await characters.save(changed.library));
             } finally {
                 await readPlaces();    // whatever was written, the tags say what is so now
-                touched = (places || []).filter(p => keys.includes(p.key) && (were.get(p.key) || []).join() !== p.books.join()).length;
+                touchedPlaces = (places || []).filter(p => keys.includes(p.key) && (were.get(p.key) || []).join('\n') !== p.books.join('\n')).length;
             }
         }, detach
             ? 'The lorebooks could not be taken off everything you ticked. Nothing was lost; the tags show where each is attached now. Try again.'
             : 'The lorebooks could not be attached to everything you ticked. Nothing was lost; the tags show where each is attached now. Try again.');
         if (!ok) return;    // they are still ticked, to try again
-        const books = count(ids.length, 'lorebook');
-        said = !touched ? (detach ? 'Nothing changed: none of those lorebooks was attached there.' : 'Nothing changed: those lorebooks were already attached there.')
-            : detach ? `Detached ${books} from ${count(touched, 'place')}.` : `Attached ${books} to ${count(touched, 'place')}.`;
+        const what = count(ids.length, 'lorebook');
+        said = !touchedPlaces ? (detach ? 'Nothing changed: none of those lorebooks was attached there.' : 'Nothing changed: those lorebooks were already attached there.')
+            : detach ? `Detached ${what} from ${count(touchedPlaces, 'place')}.` : `Attached ${what} to ${count(touchedPlaces, 'place')}.`;
         stopPicking();
         host.draw();
     }
 
-    // ─── Import from SillyTavern ───────────────────────────────────────────
+    // ─── The move of the old library ───────────────────────────────────────
 
-    const found = (names) => names.map(name => ({ name, here: (index || []).some(b => b.from === name) }));
-
-    /** Lists SillyTavern's lorebooks and shows what an import would do. Changes nothing. */
-    async function lookAtSillyTavern() {
-        if (imp && imp.status === 'running') return;
-        if (!source) { imp = { status: 'none' }; return; }
-        imp = { status: 'looking' };
-        host.draw();
-        try {
-            const names = [...new Set((await source.names()).filter(n => typeof n === 'string' && n.trim()))].sort((a, b) => a.localeCompare(b));
-            imp = names.length ? { status: 'ready', names, books: found(names), pick: 'new' } : { status: 'none' };
-        } catch (err) {
-            log.error('[Dooms World Engine] listing SillyTavern\'s lorebooks failed', err);
-            imp = { status: 'unreachable' };
-        }
-    }
-
-    async function runImport(form) {
-        if (!source || !imp || !['ready', 'failed'].includes(imp.status)) return;
-        const known = new Set(imp.names);
-        const names = readForm(form).getAll('book').map(String).filter(n => known.has(n));
-        if (!names.length) { host.setUi({ error: 'Tick at least one lorebook to copy.' }); return; }
-        const all = imp.names;
-        const result = { added: 0, updated: 0, entries: 0, limited: 0, linked: 0, missed: [] };
-        imp = { ...imp, status: 'running', progress: { done: 0, total: names.length, name: '' } };
-        host.setUi({ error: '' });
-        try {
-            await write();    // nothing typed is left behind a copy that replaces it
-            for (let i = 0; i < names.length; i++) {
-                const name = names[i];
-                imp = { ...imp, progress: { done: i, total: names.length, name } };
-                host.draw();
-                let data = null;
-                try { data = await source.read(name); } catch (err) { log.warn(`[Dooms World Engine] the SillyTavern lorebook ${name} was not read`, err); }
-                if (!isSillyTavernBook(data)) { result.missed.push(name); continue; }
-                const line = (await books.list()).find(b => b.from === name);
-                const into = line ? await books.load(line.id) : null;
-                if (line && !into) await books.remove(line.id);    // its file is gone: clear the line and copy it afresh
-                const r = bookFromSillyTavern(name, data, { now: now(), random, into });
-                const saved = await books.save(r.book);
-                if (book && book.id === saved.id) book = saved;
-                if (into) result.updated++; else result.added++;
-                result.entries += r.copied;
-                result.limited += r.limited;
-            }
-            await relist();
-            const library = host.library() || await characters.load();
-            const links = linkDesCharacters(library, index, now());
-            if (links.linked) host.setLibrary(await characters.save(links.library));
-            result.linked = links.linked;
-            imp = { status: 'done', result };
-        } catch (err) {
-            log.error('[Dooms World Engine] the import from SillyTavern stopped', err);
-            try { await relist(); } catch { /* the list on screen stays */ }
-            imp = { status: 'failed', names: all, books: found(all), pick: 'new' };
-        } finally {
-            host.draw();
-        }
+    if (move) {
+        move.onChange(() => {    // it ended, or its report was put away: the list is SillyTavern's as it now stands
+            if (books) books.refresh();
+            index = null;
+            places = null;
+            used = null;
+            if (libraryLevel(host.route())) { ensureIndex(); readPlaces().then(() => host.draw(), () => {}); } else host.draw();
+        });
     }
 
     // ─── What the app calls ────────────────────────────────────────────────
@@ -582,24 +604,27 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
         state,
 
         /** Books were written away from these screens (a world's file was brought in): the list, the book held here and where books are attached are read again when next needed. */
-        forget() { index = books ? null : []; failed = false; book = null; bookGone = false; places = null; used = null; },
+        forget() { if (books) books.refresh(); index = books ? null : []; failed = false; book = null; bookGone = false; bookNote = null; places = null; used = null; },
 
         /** Called when a screen outside the Lorebooks tab opens: what was typed is written now, and ticked books are let go. */
-        left() { write(); stopPicking(); said = ''; },
+        left() { write(); stopPicking(); said = ''; sayNext = ''; inTab = false; },
 
-        /** Called when a Lorebooks screen is opened. Writes what was typed, clears the last book at once, then loads what the screen needs. */
+        /** Called when a Lorebooks screen is opened. Writes what was typed, clears the last book at once, then reads what the screen needs from SillyTavern. */
         entered(route) {
             write();
             if (!libraryLevel(route)) stopPicking();
-            said = '';    // said once: gone at the next screen
-            if (bookLevel(route) && (!book || book.id !== route.bookId)) { book = null; bookGone = false; view = { ...view, entryFind: '' }; }
+            said = sayNext;    // said once: gone at the next screen
+            sayNext = '';
+            if (bookLevel(route) && (!book || book.id !== route.bookId)) { book = null; bookGone = false; bookNote = null; view = { ...view, entryFind: '' }; }
+            if (!bookLevel(route)) { bookGone = false; }
             if (!unsaved && save !== 'failed') save = '';
+            const fresh = libraryLevel(route) && !inTab;    // coming to the tab: SillyTavern's list is read again, a book made there since is on it
+            inTab = libraryLevel(route);
             return (async () => {
-                await ensureIndex();
+                await ensureIndex(fresh);
                 const jobs = [];
                 if (bookLevel(route)) jobs.push(openBook(route.bookId));
                 if (libraryLevel(route)) jobs.push(readPlaces().catch((err) => { log.error('[Dooms World Engine] reading where lorebooks are attached failed', err); }));
-                if (route.level === 'lore-import') jobs.push(lookAtSillyTavern());
                 await Promise.all(jobs);
             })();
         },
@@ -626,6 +651,7 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
                 case 'lore-pick': pick(id, !!(keys && keys.shiftKey)); return true;
                 case 'lore-pick-all': pickAll(); return true;
                 case 'lore-pick-cancel': stopPicking(); host.setUi({ bulk: '' }); return true;
+                case 'lore-fold': if (id) { folded = { ...folded, [id]: btn.dataset.folded !== '1' }; screen.put('books', bookRows(state(), host.route())); } return true;
                 case 'bulk-open': keepPicked(); if (picking && picked.length) host.setUi({ bulk: btn.dataset.mode === 'detach' ? 'detach' : 'attach', attaching: false, bookEditing: false, confirming: '', error: '' }); return true;
                 case 'bulk-cancel': host.setUi({ bulk: '', error: '' }); return true;
                 case 'lore-show': view = { ...view, show: SHOWS.includes(btn.dataset.show) ? btn.dataset.show : 'all' }; host.draw(); return true;
@@ -639,7 +665,9 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
                 case 'book-delete-yes': deleteBook(id); return true;
                 case 'links-open': host.setUi({ linking: true }); return true;
                 case 'links-cancel': host.setUi({ linking: false }); return true;
-                case 'lore-import-pick': if (imp && imp.books) { imp = { ...imp, pick: btn.dataset.pick || 'new' }; host.draw(); } return true;
+                case 'links-drop-yes': dropMissing(id); return true;
+                case 'lore-move-seen': if (move) move.seen(); return true;
+                case 'lore-move-again': if (move) { move.again(); host.draw(); } return true;
                 default: return false;
             }
         },
@@ -653,8 +681,8 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
                 case 'bulk-save': saveBulk(form); return true;
                 case 'entry-save': typed(form); if (unsaved) save = 'saving'; write(); showSave(); return true;    // Enter, or "Try again": written now
                 case 'links-save': saveLinks(form); return true;
+                case 'links-repoint': repointMissing(id, String(readForm(form).get('to') || '')); return true;
                 case 'char-books-save': saveCharacterBooks(id, form); return true;
-                case 'lore-import-run': runImport(form); return true;
                 default: return false;
             }
         },
@@ -662,7 +690,7 @@ export function makeLorebookActions(host, { books, worlds, characters, source = 
         /** Answers once everything typed has been written. For tests, and for anything that must not run ahead of a write. */
         settled: () => write(),
 
-        /** The lorebooks for writers outside these screens: { list(), load(id), add(book), alter(id, fn) }. */
+        /** The lorebooks for writers outside these screens: { list(), names(), load(name), add(book), alter(name, fn) }. */
         outside,
     };
 }
