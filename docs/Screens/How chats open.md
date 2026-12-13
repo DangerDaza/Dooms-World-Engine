@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 20
-changed: PR 35
+changed: PR 42
 updated: 2026-12-13
 ---
 # How chats open
