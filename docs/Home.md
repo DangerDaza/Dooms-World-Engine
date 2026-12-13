@@ -74,7 +74,7 @@ What you see and press, in the order you meet them.
 Under the hood, for when you want to know why something behaves the way it does.
 
 - Saving: [[Storage]], [[Ids, not names]], [[Worlds model]], [[Character library]], [[Stats]], [[Voices]], [[Lorebook library]], [[Moving the old lorebook copies]], [[World file]]
-- Playing: [[Stage card]], [[Playing a chapter]], [[Prompt registry]], [[Space limits]], [[Who is in the scene]], [[Scene tracker]], [[Canon memory]], [[Speaker marks]], [[Lorebook layers]], [[How lore reaches a reply]], [[Parts inside a chapter]], [[How a roll is kept]]
+- Playing: [[Stage card]], [[Playing a chapter]], [[Prompt registry]], [[Space limits]], [[Who is in the scene]], [[Scene tracker]], [[Canon memory]], [[Speaker marks]], [[Carrying a reply on]], [[Lorebook layers]], [[How lore reaches a reply]], [[Parts inside a chapter]], [[How a roll is kept]]
 - Inside SillyTavern: [[SillyTavern bridge]], [[Full-screen shell]], [[How screens are built]]
 - The phone: [[Replies when the phone locks]], [[Server plugin]], [[Server plugin setup]], [[Reply pickup]], [[Screen awake]]
 - The look: [[Theme and accent]], [[World spheres]], [[Campaign symbols]]

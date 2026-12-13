@@ -17,6 +17,7 @@ import { makePlay } from './src/play.js';
 import { makeChapterView } from './src/chapterView.js';
 import { makeCastKeeper } from './src/castKeeper.js';
 import { trimScenes } from './src/sceneTracker.js';
+import { keepWritten } from './src/carriedOn.js';
 import { makeCastView } from './src/castView.js';
 import { findDes, readDes } from './src/desImport.js';
 import { makeReplies, pageOf } from './src/replies.js';
@@ -126,10 +127,17 @@ function dPlaceHome() {
  * place of that list (`chat[i] = { ...chat[i], mes }`), and must never
  * change a message itself. An extension gets one such function, so every
  * part of the app that needs this adds to the list.
+ *
+ * `lastBeforePrompt` is run after all of those. It is for the one thing
+ * that must see the list as SillyTavern is about to use it: a reply being
+ * carried on goes out as the chat holds it (src/carriedOn.js), because
+ * SillyTavern's Continue writes that copy back as the reply. Whatever the
+ * first list took out of that copy would otherwise be gone from the chat.
  */
 const beforePrompt = [];
+const lastBeforePrompt = [];
 globalThis.dweBeforePrompt = (chat, contextSize, abort, type) => {
-    for (const fn of beforePrompt) {
+    for (const fn of [...beforePrompt, ...lastBeforePrompt]) {
         try { fn(chat, type); } catch (err) { console.error('[Dooms World Engine] before a prompt', err); }
     }
 };
@@ -318,6 +326,7 @@ jQuery(() => {
     play.sceneFrom((record, messages) => castKeeper.scene(record, messages));    // Cast View keeps the one list of who is in the scene
     play.addPart((record) => castKeeper.part(record));    // that list and what the scene tracker asks for, for the prompts
     beforePrompt.push((chat) => { if (play.current()) trimScenes(chat, { keepNewest: castKeeper.from() === 'tracker' }); });    // only the newest scene block is sent, and none while the tracker is off
+    lastBeforePrompt.push((chat, type) => { if (play.current()) keepWritten(chat, st.chat.messages(), type, st.thoughtsWrap()); });    // Continue writes its copy back as the reply: it gets the reply as written, marks and all
     const castView = makeCastView({ keeper: castKeeper, play, place: castPlaceHome() });
 
     // Memory: every so many messages one request notes what the chapter established (src/memoryRun.js). The story's

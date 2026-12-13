@@ -81,6 +81,7 @@ This is the one exception to "fresh code only" (see [[Ground rules]]). What came
 - It depends on the model following the marking instructions.
 - Names are searched in the whole library, so two characters who share a first name get no picture from a first name alone.
 - Marking by colour has no mood pictures.
+- A reply with no marks at all is drawn as narration, in grey. A reply that lost its marks while it was carried on (before 13 Dec 2026) looks like that, and a swipe or regenerate mends it. See [[Carrying a reply on]].
 
 ## Where it lives
 
@@ -90,6 +91,7 @@ This is the one exception to "fresh code only" (see [[Ground rules]]). What came
 
 - [[Chapter view]]
 - [[Speaker marks]]
+- [[Carrying a reply on]]
 - [[Workshop]]
 - [[Who is in the scene]]
 - [[Ordinary chats in Cast Chat]]
