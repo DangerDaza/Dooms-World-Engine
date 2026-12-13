@@ -54,6 +54,7 @@ What you see and press, in the order you meet them.
 | [[Dice]] | Checks and saving throws in a chapter: a die button by the message box, and rolls the narrator calls for. |
 | [[Items]] | What the characters you play carry: a pack each and a shared stash, kept up to date by the narrator. |
 | [[Memory panel]] | The quill at the top of a chapter: what memory just noted, to fix or delete. |
+| [[Reading aloud]] | Cast Chat reads the story to you: each character in their own voice, a Narrator for the rest, with voices from ElevenLabs, Google or OpenRouter. |
 | [[Finished chapters]] | A finished chapter opens to read, and nothing can change it. |
 | [[Quests]] | What a story's characters are working toward: on the story's screen and beside the chat, pointed out by the narrator, decided by you. |
 | [[Prompt viewer]] | What DWE added to the last prompt, kind by kind, and what it left out. |
@@ -64,9 +65,9 @@ What you see and press, in the order you meet them.
 | [[Personality tab]] | How a character is and how they talk, kept in front of the narrator. |
 | [[Campaign versions]] | A character's own version for a campaign, and how a character belongs to one. |
 | [[Memory tab]] | What a character remembers and where they stand with others, a part for each campaign. |
-| [[Copy from DES]] | Copies what you have in DES over, with a preview first: characters, campaigns, stories and their chats, lorebooks, items, quests and settings. |
+| [[Copy from DES]] | Copies what you have in DES over, with a preview first: characters, campaigns, stories and their chats, lorebooks, items, quests, the voices you made and settings. |
 | [[Lorebooks tab]] | Every lorebook SillyTavern has on one screen, in folders by where it is attached. They are SillyTavern's own books; nothing is copied. |
-| [[Settings]] | Accent colour, how chats open, replies when the phone locks, screen awake, personalities, the scene tracker, items, dice, the D button, space in the prompt, memory. |
+| [[Settings]] | Accent colour, how chats open, replies when the phone locks, screen awake, personalities, the scene tracker, items, dice, reading aloud, the D button, space in the prompt, memory. |
 
 ## How it works
 

@@ -219,6 +219,9 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
 
         rules,
 
+        /** Whether the reply that was last being written was stopped by the player, not by the dice at a call of its own. Reading aloud asks, so a reply stopped by hand is not read. */
+        stoppedByPlayer: () => stopped,
+
         /** For the picker by the message box: who can roll, on what, and by which rules. Null when no chapter is in play. */
         table() {
             const current = play.current();

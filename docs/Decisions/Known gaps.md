@@ -82,11 +82,25 @@ See [[Quests]].
 
 - **Two characters who share a first name** get no picture from the first name alone. See [[Cast Chat]].
 - **Marking by colour has no mood pictures.**
-- **Nothing reads aloud.** Voices are stored. See [[Voices]].
 - **Pictures attached to messages are not drawn** in Cast Chat, nor anything another extension draws into SillyTavern's chat. This shows most in an ordinary chat. See [[Ordinary chats in Cast Chat]].
 - **In an ordinary chat, DES tracker blocks show as they were written,** and a coloured line is matched only to characters the chat's text names.
 - **Other extensions' floating buttons and panels show over Cast Chat.** Only SillyTavern's chat area is hidden under it, so anything another extension floats over the page (DES's own D, for one) is no longer hidden. See [[How chats open]].
 - **At the start, a finished chapter or a deleted character opens nothing,** and nothing says why. SillyTavern starts on its welcome screen. See [[How chats open]].
+
+## Reading aloud
+
+See [[Reading aloud]] and [[Voices]].
+
+- **No voice can be designed or cloned inside DWE.** The ones made in DES play here. See [[Coming next]].
+- **A voice made in DES plays only with the Google key it was made with,** and only with the server part set up. With another key Google does not know the voice.
+- **A server part set up before reading aloud arrived cannot read aloud** until its setup is run again and SillyTavern restarted. Settings says so. See [[Server plugin setup]].
+- **An ElevenLabs voice takes no note on how to speak.**
+- **When ElevenLabs refuses a line, SillyTavern does not pass on why.** The notice lists what to check, and the reason is in SillyTavern's console.
+- **At most 80 lines of one message are read.**
+- **An ordinary SillyTavern chat in Cast Chat is not read.** Only chapters are.
+- **On a phone, the chapter's name in the header is cut short** by the sixth round button while reading aloud is on, and on a screen narrower than about 380 points the newest message's buttons take two rows.
+- **The list of voices made in DES is kept with the settings,** so it is not in a world's file. A character's own voice travels with the character.
+- **Sound with the screen locked depends on the phone's browser.** DWE asks for it the way a music page does; how long a browser allows it is the browser's to say.
 
 ## Characters and their versions
 
@@ -179,7 +193,7 @@ See [[Replies when the phone locks]], [[Server plugin]] and [[Reply pickup]].
 - **The two chapter options** (rows or cards, and how speakers are marked) are in the chapter's ⋯ menu, not in [[Settings]].
 - **No backup of everything at once.** A world is saved as one file with its characters and lorebooks ([[Export and import a world]]). Settings, and characters and lorebooks no world uses, are not in any world's file; those files can be copied by hand. See [[Saved files]].
 - **One stat list for everything.** A different list for each world is not possible.
-- **The list of stock voices is written into the code.** If the voices change, the list has to be updated by hand.
+- **The lists of Google's standard voices and of the ElevenLabs and Google speech models are written into the code.** If a service changes them, the lists have to be updated by hand.
 
 ## Related
 

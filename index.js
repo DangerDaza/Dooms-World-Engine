@@ -43,6 +43,10 @@ import { normalizeRules } from './src/dice.js';
 import { makeItems } from './src/itemsPlay.js';
 import { makeItemsPanel } from './src/itemsPanel.js';
 import { makeQuestActions } from './src/questActions.js';
+import { makeVoiceServices } from './src/voiceServices.js';
+import { makePageSound } from './src/voiceSound.js';
+import { makeVoices, normalizeVoicePrefs } from './src/voicePlay.js';
+import { makeVoiceTool } from './src/voiceTool.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -171,6 +175,15 @@ function say(text, onTap = null) {
     if (globalThis.toastr) globalThis.toastr.info(text, 'Dooms World Engine', { preventDuplicates: true, ...(onTap ? { onclick: onTap } : {}) });
 }
 
+/**
+ * A voice service's key was just handed to SillyTavern's server: its own screens (the TTS panel, the key manager)
+ * are told to look again. Only a courtesy: when SillyTavern's page has no such part, they see it after a reload.
+ */
+async function tellSillyTavernOfKey() {
+    const secrets = await import('/scripts/secrets.js');
+    if (secrets && typeof secrets.readSecretState === 'function') await secrets.readSecretState();
+}
+
 /** A small "Chapter" button over SillyTavern's chat while a chapter is open there: back to the chapter view. */
 function makeBackButton(onClick) {
     let btn = null;
@@ -228,14 +241,18 @@ function makeDesSource(st) {
  * setting the parts DES has a counterpart for. A part is laid over what
  * is here, so a choice DES has no word for stays as it is.
  */
-function desCopyPrefs({ play, look }) {
+function desCopyPrefs({ play, look, voices }) {
     const mark = settingsPart('desCopy');
     const itemPrefs = settingsPart('items');
     const dicePrefs = settingsPart('dice');
+    const voicePrefs = settingsPart('voice');
     return {
         get: () => mark.get() || {},
         set: (value) => mark.set(value),
         slots: () => { const p = normalizeItemPrefs(itemPrefs.get()); return { packSlots: p.packSlots, stashSlots: p.stashSlots }; },
+        /** The voices made with Google in DES that are listed here, and adding to that list. */
+        voices: () => normalizeVoicePrefs(voicePrefs.get()).made,
+        addVoices(list) { const was = normalizeVoicePrefs(voicePrefs.get()); voicePrefs.set({ ...was, made: [...was.made, ...list] }); },
         async apply(values) {
             const done = [];
             if (values.items) { itemPrefs.set(normalizeItemPrefs({ ...normalizeItemPrefs(itemPrefs.get()), ...values.items })); done.push('items'); }
@@ -245,6 +262,18 @@ function desCopyPrefs({ play, look }) {
                 done.push('dice');
             }
             if (values.look) { look.set(values.look); done.push('look'); }
+            if (values.voice) {
+                // Laid over what is here; a Narrator already picked here stays.
+                const was = normalizeVoicePrefs(voicePrefs.get());
+                const { narrator = null, model = '', ...rest } = values.voice;
+                voicePrefs.set(normalizeVoicePrefs({
+                    ...was, ...rest,
+                    narrator: was.narrator || narrator,
+                    models: { ...was.models, ...(model ? { google: model } : {}) },
+                }));
+                if (voices) voices.check().catch(() => {});
+                done.push('voice');
+            }
             if (done.length && play.current()) { try { await play.refresh(); } catch (err) { console.warn('[Dooms World Engine] the open chapter was not told of the copied settings', err); } }
             return done;
         },
@@ -317,7 +346,22 @@ jQuery(() => {
     items.start();
     // Quests show on a story's screen and in a panel of the chapter view; the app's screens are reached through `app` once it is made.
     const quests = makeQuestActions({ world: () => app.state().world, setWorld: (next) => app.setWorld(next), route: () => app.state().route, draw: () => app.redraw() }, { store, play, chat: st.chat });
-    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice }), memoryTool] });
+    // Reading aloud (src/voicePlay.js). A service's key stays in SillyTavern's secrets on its server; the page only asks SillyTavern's own routes,
+    // and the server part for the voices those can't play, for sound.
+    const voices = makeVoices({
+        prefs: settingsPart('voice'),
+        services: makeVoiceServices({ fetchFn: (url, init) => fetch(url, init), headers: () => st.headers() }),
+        sound: makePageSound({ win: window, onStop: () => voices.stop() }),
+        present: () => play.present(),
+        stoppedByPlayer: () => dice.stoppedByPlayer(),
+        say,
+        keySaved: tellSillyTavernOfKey,
+        stReads: () => { const tts = ctx().extensionSettings.tts; return !!(tts && tts.enabled && tts.auto_generation); },
+        // The Google key DES kept in its own settings (DES's choice of place): read only when the person asks for it to be handed to SillyTavern.
+        desKey: () => { const des = findDes(ctx().extensionSettings, SETTINGS_KEY); const v = des && des.settings.voices; return v && typeof v.googleApiKey === 'string' ? v.googleApiKey.trim() : ''; },
+    });
+    voices.start();
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice }), memoryTool, makeVoiceTool({ voices, say })] });
     let replies = null;
     let setup = null;
     let copy = null;
@@ -362,11 +406,11 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreMove: lorebookMove, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, lorebookMove, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories,
+        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, voices, lorebookMove, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices,
         worldFiles: { disk, st, page: fileSaver() }, ownScreen,
         // Scene Zero intros: "Write one for me" asks the model outside the chat, and a SillyTavern card's greetings can be copied in (only read).
         intros: { ask: (request) => st.ask(request), marking: () => markingHome().get(), cards: { list: () => st.cards(), read: (avatar) => st.readCard(avatar) } },
-        desCopy: { items: itemStore, disk, st, prefs: desCopyPrefs({ play, look: lookHome() }) },
+        desCopy: { items: itemStore, disk, st, prefs: desCopyPrefs({ play, look: lookHome(), voices }) },
     });
     // After the app's own listener: the chat SillyTavern has just opened comes up in Cast Chat, and is remembered as the last one used.
     play.onChange((current, ref) => {

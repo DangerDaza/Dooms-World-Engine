@@ -3,12 +3,12 @@ tags:
   - dwe/screen
 status: on main
 since: step 2 (the Workshop)
-changed: PR 40
+changed: PR 41
 updated: 2026-12-13
 ---
 # Copy from DES
 
-One screen that copies what you have in Doom's Enhancement Suite into Dooms World Engine: characters, campaigns, stories with their chats, items, quests, canon and the settings that match, and attaches the lorebooks DES used. It shows what would come first. Nothing in DES is changed.
+One screen that copies what you have in Doom's Enhancement Suite into Dooms World Engine: characters, campaigns, stories with their chats, items, quests, canon, the voices you made and the settings that match, and attaches the lorebooks DES used. It shows what would come first. Nothing in DES is changed.
 
 ![[copy-from-des-desktop.webp]]
 
@@ -24,7 +24,8 @@ One screen that copies what you have in Doom's Enhancement Suite into Dooms Worl
 - **Campaigns.** In DES a campaign stands beside its world. In DWE a world holds its campaigns. So every DES campaign gets a box that says where it goes: a campaign you already have, a new campaign in a world you already have, a new campaign in a new world, or "Leave it in DES for now". The screen picks a start for each: a campaign of the same name if there is exactly one, otherwise a new campaign in the world that matches the DES world it was played on. A DES campaign with nothing in it starts on "Leave it in DES for now".
 - **Stories and chapters.** A DES story becomes a story and each of its scenes becomes a chapter. Every scene is listed with what will happen to it: copied as a finished chapter, copied and left open to play, already here, or left in DES. Each story has a box too: it follows its DES campaign unless you send it to another campaign here.
 - **Lorebooks.** How many of SillyTavern's books DES uses, which will be attached where DES had them. None is copied: they are SillyTavern's own books, and DWE uses those as they are. Any book DES names that SillyTavern no longer has is named here and left out.
-- **Settings.** One tick box: set Items, Dice and how Cast Chat looks the way DES had them. It starts ticked the first time and unticked after that.
+- **Voices.** How many voices you designed or cloned with Google in DES will be listed here, by name, so any character can be given one on their Voice tab. Shown only when DES has any. Only each voice's name and its id with Google are copied; the voice itself stays with Google.
+- **Settings.** One tick box: set Items, Dice, how Cast Chat looks and, when DES had its voices switched on, reading aloud the way DES had them. It starts ticked the first time and unticked after that.
 - **Kept for later.** Maps, places, clocks, a world's cast and world news have no home in DWE yet. They are saved untouched in one file, so those features can fill from it when they are built.
 
 The second picture is the same screen on a phone.
@@ -41,9 +42,10 @@ The second picture is the same screen on a phone.
 - **Items.** The pack and the shared pouch a story carried go into [[Items]]: the pack to the character who played the story, the pouch to the party stash.
 - **Quests.** The main quest, the side quests and the finished ones become the story's [[Quests]].
 - **Canon.** DES's canon ledger goes into the story's Canon lorebook. What the ledger says about a Workshop character is filed with that character instead, for that campaign. Scene recaps become the story's history. See [[Canon memory]].
-- **Settings that match:** whether Items and Dice are on and how they are set, and whether Cast Chat shows rows or cards.
+- **Voices you made.** The voices designed or cloned with Google in DES, as a list of names and ids, offered in every voice picker from then on. One DES knew to be gone from Google is left out. Each character's own voice comes with the character, as before. See [[Reading aloud]].
+- **Settings that match:** whether Items and Dice are on and how they are set, whether Cast Chat shows rows or cards, and reading aloud: whether it is on, whether new replies are read by themselves, whether your own messages are read, the speed, the limit on lines, which service is asked first, the Google model, and the Narrator's voice.
 
-**What is left behind:** knives, LoRAs, linked personas and "played on these cards", as before. DES's other chat looks and its tracker setting have no match here.
+**What is left behind:** knives, LoRAs, linked personas and "played on these cards", as before. DES's other chat looks and its tracker setting have no match here. **No key is copied.** DES kept a Google key of its own in its settings; the copy leaves it there. Settings, under Reading aloud, has a button that hands it to SillyTavern when you want the voices made in DES to play.
 
 **One open chapter.** A campaign here has one open chapter. A DES scene stays open only when it is the last scene of its story, it still has its chat, and its campaign has no open chapter yet. Every other scene comes in finished, to read.
 
@@ -71,7 +73,8 @@ Before this there was only **Import from DES**, which brought characters, and wo
 - **What a story carried is copied once.** Items, quests and canon go into the story that holds the story's latest scene, and the story is marked with when. A later run leaves them alone, so things you have used up or changed here do not come back.
 - **The newest state wins.** DES seals a copy of a story's state when a scene ends. If the last scene is still open, what that scene's chat holds is newer, and is used.
 - **Lorebooks** are attached by name and never copied or changed, since SillyTavern's books are the only lorebooks there are (see [[Lorebook library]]). A name SillyTavern has no book for gets no link. If SillyTavern's list can't be had at all, nothing is called missing and nothing is attached on a guess. Books are attached to a campaign only when that campaign is new or is being tied to its DES campaign for the first time, so a book you took off later stays off. The one book the copy writes is each story's Canon book, a real SillyTavern book named "Canon - " and the story's name, which holds DES's canon ledger and recaps.
-- **Settings** are laid over yours: a setting DES has no word for stays as it is. A part DES had switched off is left alone, so a copy never switches anything off here.
+- **Settings** are laid over yours: a setting DES has no word for stays as it is. A part DES had switched off is left alone, so a copy never switches anything off here. Reading aloud comes only when DES had its voices switched on, and a Narrator's voice already picked here is never replaced.
+- **The voices you made** are a step of their own, not under the settings tick: a voice already listed here is not listed twice, and a second run brings only ones made since.
 - **Relationships** are not copied into memory. The text DES kept rides along with each character and stands in until memory or you write something newer. See [[Memory tab]].
 - **Characters** are brought by the same code as before. See [[Character library]] for what `imported` holds.
 
@@ -83,6 +86,7 @@ Before this there was only **Import from DES**, which brought characters, and wo
 - **Never copy DES's code** to read its data. Its saved shapes are a file format; the reading is written fresh.
 - **A chat is written before its chapter,** and a world is changed with `store.update`, never from a copy held by a screen.
 - **The copy never switches a setting off.**
+- **The copy never brings a key.** A key belongs in SillyTavern's own store, and is handed there only when the player asks, in Settings.
 
 ## Waiting on Dazia
 
@@ -96,6 +100,7 @@ Choices Claude made that Dazia has not confirmed:
 - **Settings are ticked the first time only,** and the tracker setting is not copied.
 - **A DES campaign that has only character versions or lorebooks,** and no world, becomes a new world of its own unless you pick somewhere else.
 - **The button is on both the Worlds screen and the Workshop's list.**
+- **The voices made in DES are listed whether or not the settings box is ticked,** and reading aloud's settings come only when DES had voices switched on.
 
 ## Known gaps
 
@@ -109,7 +114,7 @@ Choices Claude made that Dazia has not confirmed:
 
 ## Where it lives
 
-`src/desWorlds.js` (reading DES's worlds, campaigns, stories and settings), `src/desChat.js` (cleaning a DES chat for the copy), `src/desCopyPlan.js` (the preview: what would happen), `src/desCopyRun.js` (looking at DES and doing the copy), `src/desCopyScreens.js` and `src/desCopyActions.js` (the screen and its buttons), `src/desImport.js` and `src/desImportRun.js` (the characters), `index.js` (reading DES's settings, cards and chats out of SillyTavern).
+`src/desWorlds.js` (reading DES's worlds, campaigns, stories, settings and the voices made there), `src/desChat.js` (cleaning a DES chat for the copy), `src/desCopyPlan.js` (the preview: what would happen), `src/desCopyRun.js` (looking at DES and doing the copy), `src/desCopyScreens.js` and `src/desCopyActions.js` (the screen and its buttons), `src/desImport.js` and `src/desImportRun.js` (the characters), `index.js` (reading DES's settings, cards and chats out of SillyTavern).
 
 ## Related
 
@@ -117,4 +122,5 @@ Choices Claude made that Dazia has not confirmed:
 - [[Worlds screen]]
 - [[Campaign versions]]
 - [[Export and import a world]]
+- [[Reading aloud]]
 - [[Left behind from DES]]

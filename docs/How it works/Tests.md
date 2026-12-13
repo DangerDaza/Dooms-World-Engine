@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 1
-changed: PR 40
+changed: PR 41
 updated: 2026-12-13
 ---
 # Tests
@@ -18,7 +18,7 @@ How DWE checks itself. One command: `npm test`.
 | --- | --- | --- |
 | **Plain** | The pure modules: the model, the libraries, screens as text, speech, prompts, storage against a pretend disk. | Only Node. |
 | **In a browser** | The real files in a real browser, over a small stand-in for SillyTavern's page with a working chat. | Playwright. Skipped when it is not installed. |
-| **In a real SillyTavern** | Replies that keep going, the chapter view, the D button, chat-to-chapter, the dice (a reply stopped at its roll, rolled and carried on), a world's file out and back in, the space limits and the prompt viewer, a memory update, a whole copy from DES, the lorebooks (SillyTavern's own files read, changed, made, renamed and removed, the one-time move, and what a reply is told), inside a real SillyTavern started on a spare port with a throwaway data folder and a stand-in for the model. | A SillyTavern folder with its dependencies installed, named in `DWE_SILLYTAVERN` or `DWE_ST_DIR`. Skipped otherwise. |
+| **In a real SillyTavern** | Replies that keep going, the chapter view, the D button, chat-to-chapter, the dice (a reply stopped at its roll, rolled and carried on), a world's file out and back in, the space limits and the prompt viewer, a memory update, a whole copy from DES, the lorebooks (SillyTavern's own files read, changed, made, renamed and removed, the one-time move, and what a reply is told), reading aloud (a key kept by SillyTavern alone, a message and a new reply read, the server part's voice route), inside a real SillyTavern started on a spare port with a throwaway data folder and a stand-in for the model. | A SillyTavern folder with its dependencies installed, named in `DWE_SILLYTAVERN` or `DWE_ST_DIR`. Skipped otherwise. |
 | **The vault** | That this vault's links work and every file is named in it. See [[Keeping this vault current]]. | Only Node. |
 
 Besides the tests there are two tools that are not tests:
@@ -47,6 +47,7 @@ The plain tests are possible only because the working parts of DWE never mention
 - The Scene Zero intros have a real-SillyTavern test of their own (`test/openings.realSillyTavern.test.mjs`): an intro is added on a campaign, a story is started from the campaign's form, and the test checks that Cast Chat comes up with the intro as the narrator's first message under the player's name, that SillyTavern's own chat and the files on disk say the same, and that the model is sent the intro with the first reply. It then presses **Write one for me** and checks what SillyTavern really sent: SillyTavern puts the person's name in place of `{{user}}` in every request, so the test fails if the name of the character being played turns up there. Last, it makes a character the way SillyTavern does, copies its first message and alternate greetings into the campaign, and checks the character's file is byte for byte as it was. See [[Scene Zero intros]].
 - The lorebooks have a real-SillyTavern test of their own (`test/lorebooks.realSillyTavern.test.mjs`), and it reads SillyTavern's own disk, where each book is a file. The books DWE kept before are put there the old way, and the test checks the move: an unchanged copy became a link, a changed one was written beside SillyTavern's book, and no book SillyTavern had changed by a single byte. Then it types in the Lorebooks tab and checks that SillyTavern's file changed in that one place and nowhere else, and that SillyTavern's own editor shows the change. It makes, renames and deletes a book and watches the file appear, change its name and go. Last it plays a chapter and reads what the pretend model was sent: every linked book once, including one that is also switched on in SillyTavern itself, and nothing switched on or off in SillyTavern's own list. The world file's real-SillyTavern test also carries a lorebook out and back: a book SillyTavern still has is left byte for byte as it was, and one it no longer has is made there again. See [[Lorebook library]] and [[Moving the old lorebook copies]].
 - Memory's tests give the pretend model a list of answers for memory updates, kept apart from the narrator's replies, so a test that counts replies is never crossed by an update. The one in a real SillyTavern checks the whole round: the update is one request outside the chat, what it found lands on disk, and the next reply is told it. See [[Canon memory]].
+- Reading aloud is tested without a voice service ever being asked. In a browser the page's requests for voices and sound are answered by the test itself. The server part's own tests (`test/voicePlugin.test.mjs`) and the real-SillyTavern ones start it with `test/helpers/voiceHosts.cjs`, which sends anything meant for Google or OpenRouter to a pretend service on the same machine, so the tests can read exactly what a real service would have been sent. The real-SillyTavern test (`test/voices.realSillyTavern.test.mjs`) types a key in Settings and looks for it on SillyTavern's disk: it is in SillyTavern's secrets and in no file of DWE's. It then gives a character a voice, presses the speaker on a message, lets SillyTavern write a new reply and checks it is read once it is finished and no sooner, and switches on reading while a reply is written. `test/sillytavern.test.mjs` asks the server part inside a real SillyTavern for a voice made with Google and for one through OpenRouter. See [[Reading aloud]] and [[Voices]].
 - The button test (`test/wayfinding.browser.test.mjs`) presses every breadcrumb part, every tab, the name in the top bar and the D button's Worlds line on 29 screens, at desk and phone size, and checks each lands where it says.
 
 ## Rules to keep
@@ -69,7 +70,7 @@ There is no automatic run on GitHub. The thread that pushes runs the tests.
 
 ## Where it lives
 
-The `test` folder. Shared pieces: `test/support/standIn.mjs`, `test/support/realSt.mjs`, `test/support/mockModel.mjs`, `test/support/measure.mjs`, `test/support/shots.mjs`, `test/support/vaultPictures.mjs`, `test/support/worldFileHome.mjs`, `test/support/memoryPage.mjs`, and the older helpers `test/helpers/standInServer.mjs`, `test/helpers/modelStandIn.mjs`, `test/helpers/cuttableLine.mjs`.
+The `test` folder. Shared pieces: `test/support/standIn.mjs`, `test/support/realSt.mjs`, `test/support/mockModel.mjs`, `test/support/measure.mjs`, `test/support/shots.mjs`, `test/support/vaultPictures.mjs`, `test/support/worldFileHome.mjs`, `test/support/memoryPage.mjs`, and the helpers `test/helpers/standInServer.mjs`, `test/helpers/modelStandIn.mjs`, `test/helpers/cuttableLine.mjs` and `test/helpers/voiceHosts.cjs`. The last stands in for the voice services on this machine, so that no test ever sends a line or a key to a real one.
 
 ## Related
 

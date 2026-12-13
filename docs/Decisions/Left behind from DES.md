@@ -54,7 +54,7 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 | A character's version per campaign | Back, as [[Campaign versions]], with nothing swapped behind your back. On main. |
 | Relationships | Being overhauled. The first part is on main: memory tracks how characters stand with each other, on the [[Memory tab]]. The old text is kept on imported characters and stands in until memory or you write something newer. |
 | The scene opening generator | Built, written fresh: **Write one for me** under every box an intro is typed in. See [[Scene Zero intros]]. |
-| Reading aloud | Voices are stored. Nothing reads yet. |
+| Reading aloud | Back, written fresh, with ElevenLabs added: see [[Reading aloud]]. Each character in their own voice whenever they speak, a Narrator for the rest. The voices made with Google in DES play here. Designing or cloning a voice inside DWE is not rebuilt yet, and DES's one delivery note for every voice was not brought. On main. |
 | Example lines on a character | Now quotes on the [[Personality tab]], and sent to the narrator. On main. |
 | The map, places and clocks of a world | No home in DWE yet. [[Copy from DES]] saves them untouched in a holding file, to fill from later. |
 | World news and hooks | No home in DWE yet. Saved in the same holding file. |
@@ -62,7 +62,7 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 
 ## What can be brought across today
 
-- **Everything DES holds, in one step:** [[Copy from DES]] brings the Workshop's characters with their pictures, moods, voice, stats and campaign versions; campaigns, stories and scenes as campaigns, stories and chapters, with every chat copied; the lorebooks DES used; and what each story carried (items, quests, the canon ledger). It shows what would come before it writes anything.
+- **Everything DES holds, in one step:** [[Copy from DES]] brings the Workshop's characters with their pictures, moods, voice, stats and campaign versions; the voices you made with Google in DES, and how you had reading aloud set; campaigns, stories and scenes as campaigns, stories and chapters, with every chat copied; the lorebooks DES used; and what each story carried (items, quests, the canon ledger). It shows what would come before it writes anything.
 - **Lorebooks:** nothing to bring. Every lorebook SillyTavern has, DES's Lore Library books among them, is on the [[Lorebooks tab]] as it is.
 - **One chat:** [[Make this chat a chapter]] copies the chat that is open into a chapter.
 

@@ -87,6 +87,17 @@ function settingsBlock(s) {
         <p class="dwe-item-meta">Only settings that have a match here. ${s.copiedAt ? 'They were copied before, so this is off unless you tick it.' : 'Untick it to keep your settings here as they are.'}</p>`;
 }
 
+function voicesBlock(v) {
+    if (!v || !(v.fresh.length + v.here)) return '';
+    const names = v.fresh.map(x => x.label).filter(Boolean);
+    return `<h2 class="dwe-h2">Voices</h2>
+        ${list([
+        v.fresh.length ? `${esc(plural(v.fresh.length, 'voice'))} you designed or cloned with Google in DES will be listed here, so any character can be given one on their Voice tab${names.length ? `: ${esc(names.slice(0, 12).join(', '))}${names.length > 12 ? ' and more' : ''}` : ''}.` : '',
+        v.here ? `${esc(plural(v.here, 'is', 'are'))} already listed here.` : '',
+    ])}
+        <p class="dwe-item-meta">Only each voice's name and its id with Google are copied. The voice itself stays with Google, in the project of the key DES made it with, so it plays here while SillyTavern holds that key. Settings, under Reading aloud, can hand SillyTavern that key.</p>`;
+}
+
 function keptBlock(k) {
     if (!(k.worlds + k.maps + k.news)) return '';
     return `<h2 class="dwe-h2">Kept for later</h2>
@@ -103,6 +114,7 @@ function review(state) {
         c.campaigns ? plural(c.campaigns, 'new campaign') : '',
         c.chapters ? plural(c.chapters, 'chapter') : '',
         c.attach ? `${plural(c.attach, 'lorebook')} to attach` : '',
+        c.voices ? plural(c.voices, 'voice') : '',
     ]);
     const button = plan.anything
         ? `<button type="submit" class="dwe-btn dwe-btn-main">${c.chaptersHere || (plan.characters && plan.characters.already) ? 'Copy what is not here yet' : 'Copy from DES'}</button>`
@@ -117,6 +129,7 @@ function review(state) {
             <p class="dwe-item-meta">A DES story becomes a story and each of its scenes a chapter, with the chat copied in. The tracker blocks DES had the narrator write are left out of the copy; the DES chat itself is not touched.</p>
             <ul class="dwe-import-links">${plan.stories.map(storyRow).join('')}</ul></section>` : '<p class="dwe-item-meta">DES has no worlds with stories in this SillyTavern.</p>'}
         <h2 class="dwe-h2">Lorebooks</h2>${loreBlock(plan.lore)}
+        ${voicesBlock(plan.voices)}
         ${settingsBlock(plan.settings)}
         ${keptBlock(plan.kept)}
         ${state.status === 'failed' ? `<p class="dwe-error" role="alert">${esc(state.error || 'The copy stopped before it finished.')} Nothing was lost, and what was copied is kept. Run it again to carry on.</p>` : ''}
@@ -137,7 +150,7 @@ function running(state) {
 function done(state) {
     const r = state.result;
     const ch = r.characters;
-    const nothing = !(r.worlds + r.campaigns + r.stories + r.chapters + r.attached + r.items + r.quests + r.canon + r.facts + r.history + r.settings.length + r.marked) && !(ch && (ch.added + ch.versions + ch.pictures + ch.expressions + ch.colours));
+    const nothing = !(r.worlds + r.campaigns + r.stories + r.chapters + r.attached + r.items + r.quests + r.canon + r.facts + r.history + r.settings.length + r.marked + (r.voices || 0)) && !(ch && (ch.added + ch.versions + ch.pictures + ch.expressions + ch.colours));
     return `<p class="dwe-import-progress" role="status">${nothing ? 'Done. Everything from DES was already here.' : 'Done. DES is as it was, and this is here now:'}</p>
         ${list([
         ch && ch.added + ch.versions ? `${esc(words([ch.added ? plural(ch.added, 'character') : '', ch.versions ? plural(ch.versions, 'campaign version') : '']))}, with ${esc(plural(ch.pictures, 'portrait'))} and ${esc(plural(ch.expressions, 'mood picture'))}` : (ch && ch.pictures + ch.expressions ? `${esc(plural(ch.pictures + ch.expressions, 'picture'))} that were still owed` : ''),
@@ -150,6 +163,7 @@ function done(state) {
         r.quests ? esc(plural(r.quests, 'quest')) : '',
         r.canon + r.history ? `${esc(words([r.canon ? plural(r.canon, 'canon entry', 'canon entries') : '', r.history ? plural(r.history, 'line') + ' of history' : '']))} in the stories' Canon lorebooks` : '',
         r.facts ? `${esc(plural(r.facts, 'fact'))} filed with the characters they are about` : '',
+        r.voices ? `${esc(plural(r.voices, 'voice'))} you made with Google, listed on every character's Voice tab` : '',
         r.settings.length ? 'the settings that match' : '',
         r.kept ? 'maps, places, clocks and news, saved untouched for later' : '',
     ])}

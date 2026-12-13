@@ -1,0 +1,33 @@
+/* Reading aloud: the speaker in a chapter's header, the speaker on a message, the line being read,
+   and the "Reading aloud" section of Settings. Every rule starts with a class of its own (dwe-voice-…),
+   and every colour is one of the theme's. Nothing on a Cast Chat row moves or fades: the mark on the
+   line being read is put on and taken off whole. */
+
+/* The header button sits in a slot that takes no room of its own, so it can be swapped without the header being drawn again. */
+.dwe-voice-slot { display: contents; }
+.dwe-voice-button.dwe-voice-auto { border-color: var(--dwe-accent); color: var(--dwe-accent); }
+.dwe-voice-button.dwe-voice-busy { border-color: var(--dwe-accent); background: var(--dwe-accent-soft); color: var(--dwe-accent); }
+
+/* The speaker among a message's buttons. */
+.dwe-voice-read { display: inline-grid; place-items: center; min-width: 44px; padding: 6px; }
+.dwe-voice-read .dwe-icon { display: block; width: 19px; height: 19px; }
+.dwe-voice-read.dwe-voice-reads { color: var(--dwe-accent); }
+/* On a phone the newest message's buttons stand in one row with little to spare, so the speaker takes a little less of it. */
+@media (max-width: 699px) { .dwe-voice-read { min-width: 36px; padding: 6px 2px; } }
+
+/* The line being read. A wash laid over whatever fill the row has, and a thin ring that takes no room. */
+.dwe-voice-now { outline: 1px solid var(--dwe-accent); outline-offset: -1px; border-radius: var(--dwe-cc-radius); background-image: linear-gradient(var(--dwe-accent-soft), var(--dwe-accent-soft)); }
+
+/* A finished chapter has no buttons of its own on a message, but it can still be read aloud. */
+.dwe-ch-voiced.dwe-ch-reading .dwe-msg-foot { display: flex; }
+
+/* Settings. */
+.dwe-voice-part { margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--dwe-line); }
+.dwe-voice-h3 { margin: 0 0 8px; color: var(--dwe-text); font-size: 0.98em; font-weight: 600; }
+.dwe-voice-status { margin: 0 0 10px; line-height: 1.5; }
+.dwe-voice-note { margin: 8px 0; line-height: 1.5; }
+.dwe-voice-note-good { color: var(--dwe-good); }
+.dwe-voice-field { max-width: 520px; margin: 10px 0; }
+.dwe-voice-key { margin: 0 0 8px; }
+.dwe-voice-setting .dwe-item-meta, .dwe-voice-tab .dwe-item-meta { margin: 6px 0 10px; line-height: 1.5; }
+.dwe-voice-part > .dwe-actions { margin: 0 0 10px; }

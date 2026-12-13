@@ -49,8 +49,9 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {object} [deps.desCopy]     what "Copy from DES" needs besides: { items, disk, st, prefs } (src/desCopyRun.js)
  * @param {() => void} [deps.ownScreen]  puts the app away for SillyTavern's own screen, and keeps that screen up (src/opensIn.js `hold`)
  * @param {object} [deps.intros]      what the Scene Zero intros need of SillyTavern: { ask, marking, cards } (src/openingActions.js)
+ * @param {object} [deps.voices]      reading aloud (src/voicePlay.js): the voices a character's Voice tab offers
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreMove = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, quests = null, prompts = null, copy = null, worldFiles = null, desCopy = null, ownScreen = null, intros = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreMove = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, quests = null, prompts = null, copy = null, worldFiles = null, desCopy = null, ownScreen = null, intros = null, voices = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -105,6 +106,14 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
 
     const LIBRARY_LEVELS = ['characters', 'character', 'stats'];
 
+    /** Whether a form on the screen is still as it was drawn: nothing was picked or typed in it since. */
+    function untouched(selector) {
+        const top = root();
+        const form = top && top.querySelector(selector);
+        if (!form) return false;
+        return [...form.elements].every(el => (el.tagName === 'SELECT' ? [...el.options].every(o => o.selected === o.defaultSelected) : typeof el.defaultValue !== 'string' || el.value === el.defaultValue));
+    }
+
     async function go(next) {
         if (next.level === 'chapter') { await showChapter(next); return; }
         if (next.level === CHAT_LEVEL) { if (inPlay()) await showCurrent(); else await showChat(); return; }    // the chat SillyTavern has open, whichever kind it is
@@ -140,6 +149,9 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             workshop.entered(route);
             draw();
             workshop.arrived(route);
+            // A character's Voice tab lists the voices of the person's ElevenLabs account, which may only now be asked for. They are put in when they
+            // arrive, unless something was already picked or typed there: a redraw would lose it, and Save draws the tab again anyway.
+            if (voices && route.level === 'character' && route.tab === 'voice') voices.entered(() => { if (mine === trip && untouched('.dwe-voice-tab')) draw(); });
             const fresh = await versions.entered(next);    // the campaigns a version can be for, once the worlds are read
             if (mine !== trip) return;
             if (fresh && route.level !== 'characters') { workshop.entered(route); draw(); }
@@ -209,7 +221,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         change,
         go: (next) => go(next),
         route: () => route,
-    }, { characters, readPicture: readPortrait, campaigns: { known: () => versions.view().places }, gone: (id) => { if (memories) memories.remove(id).catch(err => log.warn('[Dooms World Engine] a deleted character\'s memory was not removed', err)); }, now, log });
+    }, { characters, readPicture: readPortrait, campaigns: { known: () => versions.view().places }, accountVoices: () => (voices ? voices.refs() : []), gone: (id) => { if (memories) memories.remove(id).catch(err => log.warn('[Dooms World Engine] a deleted character\'s memory was not removed', err)); }, now, log });
 
     const versions = makeVersionActions({
         library: () => library,
@@ -626,6 +638,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (form.dataset.action === 'about-save') { saveAbout(String(new FormData(form).get('about') || '')); return; }
         if (form.dataset.action === 'chapter-start') { startChapter(form); return; }
         if (quests && quests.submit(form.dataset.action, form)) return;
+        if (settings && settings.submit && settings.submit(form.dataset.action, form, () => { if (route.level === 'settings') draw(); })) return;    // a key takes a moment to save: the answer is only drawn while Settings is still up
         if (adopt.submit(form.dataset.action, form)) return;
         if (files.submit(form.dataset.action, form)) return;
         if (fromDes.submit(form.dataset.action, form)) return;

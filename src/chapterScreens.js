@@ -26,6 +26,11 @@
  *
  * A block's text sits in the element marked dwe-txt, so while a reply
  * streams only that element's contents are replaced.
+ *
+ * The rows of a message are the children of its dwe-msg-body, one per
+ * block and in the blocks' order: whatever reads a message's blocks with
+ * partsOf can find a block's row by its place (reading aloud lights the
+ * row being read that way).
  */
 
 import { esc } from './html.js';
@@ -60,10 +65,13 @@ const pictureHtml = (look) => `<span class="dwe-row-pic">${look.picture
 const headHtml = (name, role = '') => `<div class="dwe-row-head"><span class="dwe-row-name">${esc(name)}</span>${role ? `<span class="dwe-row-role">${role}</span>` : ''}</div>`;
 
 /**
- * A message's blocks, each ready for the page: { key, html, text }.
+ * A message's blocks, each ready for the page: { key, html, text, kind }.
  * `key` says what the block's element is (kind, speaker, look), `text` is
  * what goes in its dwe-txt element, `html` the whole element. Two blocks
- * with one key differ only in `text`.
+ * with one key differ only in `text`. `kind` says what the block is
+ * ('speech', 'narration', 'code', 'note', 'own' for the player's words,
+ * 'typing' while nothing is written yet), and a spoken line also carries
+ * the `name` and `color` it was marked with.
  * `teller` names whose the unmarked text of a reply is: nobody's in a
  * chapter, where it is the narrator's; in an ordinary chat, whoever
  * SillyTavern says wrote the message (src/plainChat.js).
@@ -89,7 +97,7 @@ export function partsOf(m, cast, { streaming = false, teller = '', noteTags = NO
         const html = typeof draw === 'function' ? String(draw(b.note, { cast, streaming, own }) || '') : '';
         if (html) blocks.push({ ...b, html });
     }
-    if (!blocks.length && streaming) return [{ key: 'typing', text: '', html: TYPING }];
+    if (!blocks.length && streaming) return [{ key: 'typing', text: '', html: TYPING, kind: 'typing' }];
     const words = kind === 'note' ? text : withoutNotes(text, { own, noteTags });
     if (!blocks.length && words.trim()) blocks.push({ kind: 'narration', name: '', mood: '', color: '', html: esc(words.trim()) });    // nothing but "…" or a dash is still what was written
     let before = '';    // who spoke in the row just above, and with which picture; '' after narration
@@ -97,15 +105,15 @@ export function partsOf(m, cast, { streaming = false, teller = '', noteTags = NO
         if (b.kind === 'note') {
             before = '';
             const cls = `dwe-tagnote dwe-tagnote-${b.note.tag}`;
-            if (own) return { key: `dwe-par ${cls}`, text: b.html, html: `<div class="dwe-par ${cls} dwe-txt">${b.html}</div>` };
-            return { key: `dwe-row ${cls}`, text: b.html, html: `<div class="dwe-row ${cls}"><div class="dwe-row-main"><div class="dwe-row-text dwe-txt">${b.html}</div></div></div>` };
+            if (own) return { key: `dwe-par ${cls}`, text: b.html, html: `<div class="dwe-par ${cls} dwe-txt">${b.html}</div>`, kind: 'note' };
+            return { key: `dwe-row ${cls}`, text: b.html, html: `<div class="dwe-row ${cls}"><div class="dwe-row-main"><div class="dwe-row-text dwe-txt">${b.html}</div></div></div>`, kind: 'note' };
         }
-        if (own) return { key: 'dwe-par', text: b.html, html: `<div class="dwe-par dwe-txt">${b.html}</div>` };    // the player's paragraphs share one row (messageHtml)
+        if (own) return { key: 'dwe-par', text: b.html, html: `<div class="dwe-par dwe-txt">${b.html}</div>`, kind: b.kind === 'code' ? 'code' : 'own' };    // the player's paragraphs share one row (messageHtml)
         if (b.kind !== 'speech' || kind !== 'reply') {
             before = '';
             const bare = kind !== 'reply' || b.html.startsWith('<hr');    // a note isn't the narrator's, and a scene break needs no name over it
             const cls = `dwe-row dwe-nar${b.kind === 'code' ? ' dwe-nar-code' : ''}${bare ? ' dwe-nar-bare' : ''} dwe-row-new`;
-            return { key: teller && !bare ? `${cls}|${teller}` : cls, text: b.html, html: `<div class="${cls}"><div class="dwe-row-main">${bare ? '' : headHtml(teller || NARRATOR)}<div class="dwe-row-text dwe-txt">${b.html}</div></div></div>` };
+            return { key: teller && !bare ? `${cls}|${teller}` : cls, text: b.html, html: `<div class="${cls}"><div class="dwe-row-main">${bare ? '' : headHtml(teller || NARRATOR)}<div class="dwe-row-text dwe-txt">${b.html}</div></div></div>`, kind: b.kind === 'code' ? 'code' : 'narration' };
         }
         const look = cast.lookOf(b);
         const known = !!look.name;
@@ -119,6 +127,9 @@ export function partsOf(m, cast, { streaming = false, teller = '', noteTags = NO
             key: `${cls}|${style}|${lead}`,
             text: b.html,
             html: `<div class="${cls}"${style ? ` style="${esc(style)}"` : ''}>${again ? '<span class="dwe-row-indent" aria-hidden="true"></span>' : ''}<div class="dwe-row-main">${lead}<div class="dwe-row-text dwe-txt">${b.html}</div></div></div>`,
+            kind: 'speech',
+            name: b.name,
+            color: b.color,
         };
     });
 }
@@ -147,17 +158,18 @@ export function thoughtsHtml(text) {
  * @param {boolean} s.confirming a delete is waiting for its answer
  * @param {boolean} s.canSwipe
  * @param {{ at: number, of: number } | null} s.versions  which version of the reply is showing
- * @param {boolean} [s.locked]   the chapter is finished and only read: a message has no buttons
+ * @param {boolean} [s.locked]   the chapter is finished and only read: a message has no buttons of the chapter's own
+ * @param {string} [s.tools]     the buttons the tools of the chapter view put on this message (src/chapterView.js), already as markup
  */
-export function footHtml({ i, kind, last = false, open = false, confirming = false, canSwipe = false, versions = null, locked = false }) {
-    if (locked) return '';
+export function footHtml({ i, kind, last = false, open = false, confirming = false, canSwipe = false, versions = null, locked = false, tools = '' }) {
+    if (locked) return tools;
     const at = `data-i="${Number(i)}"`;
     if (confirming) {
         return `<span class="dwe-confirm">Delete this message?</span>
             <button type="button" class="dwe-btn dwe-btn-danger" data-action="chapter-delete-yes" ${at}>Delete</button>
             <button type="button" class="dwe-btn" data-action="chapter-delete-no">Keep</button>`;
     }
-    const more = `<button type="button" class="dwe-tool dwe-tool-more" data-action="chapter-tools" ${at} aria-expanded="${open ? 'true' : 'false'}" aria-label="Edit or delete this message" title="Edit or delete this message">⋯</button>${open
+    const more = `${tools}<button type="button" class="dwe-tool dwe-tool-more" data-action="chapter-tools" ${at} aria-expanded="${open ? 'true' : 'false'}" aria-label="Edit or delete this message" title="Edit or delete this message">⋯</button>${open
         ? `<button type="button" class="dwe-tool" data-action="chapter-edit" ${at}>Edit</button><button type="button" class="dwe-tool" data-action="chapter-delete-ask" ${at}>Delete</button>` : ''}`;
     if (!last || kind !== 'reply') return more;
     const count = versions && versions.of > 0 ? `<span class="dwe-versions" aria-label="Version ${versions.at} of ${versions.of}">${versions.at}/${versions.of}</span>` : '';
@@ -178,10 +190,10 @@ export function versionsOf(m) {
  * A whole message, as it first goes on the page.
  * @param {object} [state]  as for footHtml, plus `streaming`; `parts` when the caller has read the message already
  */
-export function messageHtml(m, i, cast, { streaming = false, last = false, open = false, confirming = false, canSwipe = false, locked = false, parts = null, teller = '' } = {}) {
+export function messageHtml(m, i, cast, { streaming = false, last = false, open = false, confirming = false, canSwipe = false, locked = false, parts = null, teller = '', tools = '' } = {}) {
     const kind = kindOf(m);
     const body = (parts || partsOf(m, cast, { streaming, teller })).map(p => p.html).join('');
-    const foot = `<div class="dwe-msg-foot">${footHtml({ i, kind, last, open, confirming, canSwipe, locked, versions: versionsOf(m) })}</div>`;
+    const foot = `<div class="dwe-msg-foot">${footHtml({ i, kind, last, open, confirming, canSwipe, locked, versions: versionsOf(m), tools })}</div>`;
     const at = `data-i="${Number(i)}"`;
     if (kind === 'own') {
         const look = ownLook(m, cast);

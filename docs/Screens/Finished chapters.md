@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 8
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Finished chapters
 
@@ -17,7 +17,7 @@ A finished chapter opens to read. Nothing can be added to it or changed.
 - It opens in the same view as a chapter in play, drawn as [[Cast Chat]], with a **Finished** tag by its title.
 - It starts at its **first** message, not its last. It shows 40 messages at a time; **Show more of this chapter** adds the next 40, and a line says how many are showing.
 - There is no message box. In its place: "This chapter is finished. You can read it here, but not add to it or change it." and **Back to the chapters**.
-- There are no buttons on a message.
+- There are no buttons on a message, with one exception: while [[Reading aloud]] is switched on, each message has its speaker, so a finished chapter can be read to you. It changes nothing.
 - The ⋯ options still let you switch between Rows and Cards.
 
 A chapter becomes finished when you press **Finish**, or when a new chapter is started in the same campaign. While no chapter is open in the campaign, **Reopen** puts a finished one back in play.

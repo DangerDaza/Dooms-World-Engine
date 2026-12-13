@@ -37,12 +37,13 @@ import { chatFileName, chapterRef } from './chapters.js';
 import { joinNames } from './play.js';
 import { freeName } from './worldFile.js';
 import { runDesImport } from './desImportRun.js';
-import { readDesWorlds, settingsFromDes, stateOf, STATE_STORES } from './desWorlds.js';
+import { readDesWorlds, settingsFromDes, madeInDes, stateOf, STATE_STORES } from './desWorlds.js';
 import { cleanChat } from './desChat.js';
 import { planCopy, MARK, markOf } from './desCopyPlan.js';
 import { freeBookName } from './lorebooks.js';
 import { linkedAt, setLinked } from './lorebookLinks.js';
 import { putItem, STASH, PACK_SIZES, STASH_SIZES } from './items.js';
+import { SPEEDS, CAPS } from './voicePlay.js';
 import { addQuest, endQuest, changeQuests, titleKey } from './quests.js';
 import { makeCanonBook, canonBookName, applyCanon } from './canonBook.js';
 import { withPart, addFacts, clip, MAX_FACT } from './memory.js';
@@ -69,10 +70,11 @@ export async function lookAtDes({ source, store, characters, books, prefs = null
     let names = null;
     try { names = books ? await books.names({ fresh: true }) : null; } catch (err) { log.warn('[Dooms World Engine] SillyTavern\'s lorebooks could not be listed', err); }
     const kept = prefs ? prefs.get() || {} : {};
-    const sizes = { packSizes: PACK_SIZES, stashSizes: STASH_SIZES };
+    const sizes = { packSizes: PACK_SIZES, stashSizes: STASH_SIZES, speeds: SPEEDS, caps: CAPS };
     return {
         des, found, worlds, library, stBooks: Array.isArray(names) ? names.filter(n => typeof n === 'string') : null,
         settings: { values: settingsFromDes(raw, sizes), copiedAt: Number(kept.settingsAt) || 0 },
+        voices: { made: madeInDes(raw), here: prefs && prefs.voices ? prefs.voices() : [] },
         keptAt: Number(kept.keptAt) || 0,
     };
 }
@@ -166,7 +168,7 @@ export async function runDesCopy(deps, choices = {}, { onProgress = () => {}, no
     if (!seen) throw new Error('DES was not found');
     const plan = planFor(seen, choices);
     const { des, found } = seen;
-    const result = { worlds: 0, campaigns: 0, stories: 0, chapters: 0, noChat: 0, marked: 0, missedBooks: [...plan.lore.missing], attached: 0, characters: null, items: 0, itemsLeft: [], quests: 0, canon: 0, facts: 0, history: 0, settings: [], kept: false, changed: [] };
+    const result = { worlds: 0, campaigns: 0, stories: 0, chapters: 0, noChat: 0, marked: 0, missedBooks: [...plan.lore.missing], attached: 0, characters: null, items: 0, itemsLeft: [], quests: 0, canon: 0, facts: 0, history: 0, settings: [], voices: 0, kept: false, changed: [] };
     const changed = new Set();
     const update = async (worldId, change) => { const w = await store.update(worldId, change); if (w) changed.add(worldId); return w; };
 
@@ -186,6 +188,11 @@ export async function runDesCopy(deps, choices = {}, { onProgress = () => {}, no
     if (plan.settings.on && prefs && prefs.apply) {
         result.settings = (await prefs.apply(plan.settings.values)) || [];
         prefs.set({ ...(prefs.get() || {}), settingsAt: now() });
+    }
+    // The voices made with Google in DES go on the list of voices a character can be given. Added only: none here is changed or taken off.
+    if (plan.voices && plan.voices.fresh.length && prefs && prefs.addVoices) {
+        await prefs.addVoices(plan.voices.fresh);
+        result.voices = plan.voices.fresh.length;
     }
 
     // 3. Campaigns, and the worlds new ones need.

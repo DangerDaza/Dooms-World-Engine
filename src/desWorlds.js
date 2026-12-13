@@ -255,13 +255,20 @@ const kebab = (id) => String(id).replace(/[A-Z]/g, c => `-${c.toLowerCase()}`);
 
 /**
  * The settings of DES that have a counterpart here, as the values they
- * would be here: any of { items, dice, look }. A part DES has
+ * would be here: any of { items, dice, look, voice }. A part DES has
  * nothing saved for is left out, and so is one DES had switched off: a
  * copy never switches anything off here (DES's inventory starts off, and
  * its numbers are then nobody's choice). `sizes` are the numbers of boxes
- * a pack and the stash can have (src/items.js).
+ * a pack and the stash can have (src/items.js), and the speeds and caps
+ * reading aloud can be set to (src/voicePlay.js).
+ *
+ * `voice` is reading aloud, only when DES had its voices switched on:
+ * the choices about reading (`on`, `auto`, `own`, `speed`, `cap`, `via`,
+ * the Google model and the Narrator's voice). Never a key: DES's keys
+ * are not settings of ours. The voices made in DES are not a setting
+ * either: `madeInDes`.
  */
-export function settingsFromDes(des, { packSizes = [16], stashSizes = [8] } = {}) {
+export function settingsFromDes(des, { packSizes = [16], stashSizes = [8], speeds = [1], caps = [300] } = {}) {
     const d = isObj(des) ? des : {};
     const out = {};
     if (isObj(d.inventory) && d.inventory.enabled === true) {
@@ -293,5 +300,34 @@ export function settingsFromDes(des, { packSizes = [16], stashSizes = [8] } = {}
     }
     if (d.chatBubbleMode === 'discord') out.look = 'rows';
     else if (d.chatBubbleMode === 'cards') out.look = 'cards';
+    if (isObj(d.voices) && d.voices.enabled === true) {
+        const v = d.voices;
+        const registry = isObj(v.customVoices) ? v.customVoices : {};
+        const n = isObj(v.narratorVoice) && typeof v.narratorVoice.id === 'string' && v.narratorVoice.id ? v.narratorVoice : null;
+        out.voice = {
+            on: true,
+            auto: v.autoRead === true,
+            own: v.readUserMessages === true,
+            speed: nearest(speeds, Number(v.playbackRate), 1),
+            cap: Number(v.sessionRequestBudget) > 0 ? nearest(caps.filter(c => c > 0), Number(v.sessionRequestBudget), 300) : 300,
+            via: v.geminiVia === 'openrouter' ? 'openrouter' : 'google',
+            ...(typeof v.model === 'string' && /^gemini-[a-z0-9.-]+$/.test(v.model) ? { model: v.model } : {}),
+            ...(n ? { narrator: { source: typeof n.source === 'string' && n.source ? n.source : 'stock', id: n.id, label: isObj(registry[n.id]) ? str(registry[n.id].label) : '' } } : {}),
+        };
+    }
     return out;
+}
+
+/**
+ * The voices designed or cloned with Google in DES, as DES listed them:
+ * [{ source, id, label }], without the ones DES knew to be gone. Only a
+ * voice's id with Google and the name it was given: the voice itself
+ * stays with Google, in the project of the key it was made with.
+ */
+export function madeInDes(des) {
+    const v = isObj(des) && isObj(des.voices) ? des.voices : null;
+    const registry = v && isObj(v.customVoices) ? v.customVoices : {};
+    return Object.entries(registry)
+        .filter(([id, entry]) => id && isObj(entry) && entry.status !== 'gone')
+        .map(([id, entry]) => ({ source: entry.source === 'cloned' ? 'cloned' : 'designed', id, label: str(entry.label) }));
 }

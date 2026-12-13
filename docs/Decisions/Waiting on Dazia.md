@@ -126,6 +126,27 @@ See [[Cast Chat]] and [[Speaker marks]].
 - **The faint hover highlight on rows was left out,** because it made scrolling with a mouse slower than SillyTavern's own screen.
 - **DES's five other chat setups and its size and spacing sliders were not brought over.**
 
+## Reading aloud
+
+Told to Dazia in the plan on 13 Dec 2026. Four questions were answered (see the [[Decision log]]); these were not asked or not settled. See [[Reading aloud]] and [[Voices]].
+
+- **A character's own voice whenever they speak,** not only while they are in the Cast View as DES had it. Dazia's answer was "yes?", so it is built, and easy to change back.
+- **Off until switched on in Settings.** Once on, new replies are read by themselves, and the speaker at the top of a chapter switches that off and on.
+- **That speaker is one more round button in a chapter's header.** On a phone it is the sixth, and the chapter's name beside it is cut shorter. It could live somewhere else on a phone.
+- **A reply you stopped by hand is not read,** and sending your next message ends whatever was being read.
+- **A limit of 300 lines read by themselves** since the page was loaded, after which it stops and asks. DES had a limit of 300 requests. Reading with the speaker on a message is never counted.
+- **OpenRouter and the voices made in DES go through the server part,** so they need its setup, and a server part set up earlier needs its setup run once more. ElevenLabs and Google's standard voices need only a key.
+- **OpenRouter uses the OpenRouter key SillyTavern already keeps for chat, and Google the Google key SillyTavern keeps.** A key saved under Reading aloud is therefore also the one SillyTavern uses for that service's models in chat.
+- **"Use the Google key DES kept" makes that key SillyTavern's Google key in use.** Keys SillyTavern already had stay in its key manager.
+- **A key is taken away in SillyTavern's own key manager,** not from DWE.
+- **A voice made in DES is read with the Google model picked in Settings when that is a Gemini 3.8 one, and with the lighter 3.8 model otherwise.**
+- **Read as it is written means line by line:** every 900 thousandths of a second the lines that are finished are read, and the last line waits until the next one begins.
+- **Hearing an ElevenLabs voice in the Workshop plays its own sample,** which costs nothing; a Google voice says one short line, which is a request.
+- **DES's one "delivery note" for every voice was not brought.** Each character's own note on how they speak, and the Narrator's, are.
+- **Chapters only.** An ordinary SillyTavern chat in Cast Chat is not read by DWE; SillyTavern's own TTS still can.
+- **A warning, not a switch,** when SillyTavern's own TTS is also set to read new messages: DWE says so in Settings and changes nothing of SillyTavern's.
+- **Copy from DES lists the voices made in DES whether or not the settings box is ticked,** and never replaces a Narrator's voice already picked here.
+
 ## Workshop
 
 - **Whether the tab should be renamed from "Characters" to "Workshop".** Asked, not answered. See [[Workshop]].

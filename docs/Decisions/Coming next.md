@@ -27,7 +27,7 @@ Decided or agreed in principle, with no work begun.
 - **Quest ideas on request.** DES could suggest quest hooks when asked. Announced as the second step of the [[Quests]]; waits on Dazia's word.
 - **Relationships overhaul.** Dazia: relationships are to be fully overhauled. The first part is on main: memory keeps track of how characters stand with each other, and the narrator is told it. See [[Canon memory]]. What else the overhaul should cover is Dazia's to say.
 - **A home for maps, places, clocks and world news.** DES had them. [[Copy from DES]] saves them untouched in a holding file so they can be filled in from it. Nothing is designed yet.
-- **Reading aloud.** Voices are stored for it. See [[Voices]].
+- **Designing or cloning a voice inside DWE.** DES could make a voice with Google from a description or a recording. Dazia said this can come later (13 Dec 2026: "sure"); the voices already made in DES play in DWE now. See [[Reading aloud]].
 - **Other platforms.** A core that knows nothing of SillyTavern, with a thin layer for each platform. See [[Why it was rebuilt]].
 
 ## Maybe later

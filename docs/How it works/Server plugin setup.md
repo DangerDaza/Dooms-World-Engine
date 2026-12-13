@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 5
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Server plugin setup
 
@@ -28,6 +28,8 @@ The setup does two things and nothing else:
 It says what it did, and lists what else is in the `plugins` folder, because switching server plugins on makes SillyTavern load everything there, not only this.
 
 **Running it again is harmless.** It changes only what is out of date. So it is also how the server part is brought up to date after DWE updates: Settings tells you when the two no longer match.
+
+**Reading aloud needs a current server part** for OpenRouter and for the voices made with Google in DES. If you set the server part up before reading aloud arrived, run the setup once more and restart SillyTavern. Settings, under Reading aloud, says when the one it finds is an older one. See [[Reading aloud]].
 
 If it can't find SillyTavern (its data folder was moved, for instance), you can name the folder, and the config file too. The README shows how, and how to do the whole thing by hand.
 
@@ -65,3 +67,4 @@ So the setup is the next best thing: one file to run there, and Settings tells y
 
 - [[Server plugin]]
 - [[Settings]]
+- [[Reading aloud]]

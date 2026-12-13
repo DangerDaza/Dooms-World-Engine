@@ -516,6 +516,15 @@
 			"y": 1650,
 			"width": 270,
 			"height": 100
+		},
+		{
+			"id": "reading-aloud",
+			"type": "text",
+			"text": "**[[Reading aloud]]**\nThe story read to you, each character in their voice.",
+			"x": 420,
+			"y": 150,
+			"width": 270,
+			"height": 100
 		}
 	],
 	"edges": [
@@ -894,6 +903,14 @@
 			"toNode": "memory-tab",
 			"toSide": "left",
 			"label": "kept with each character"
+		},
+		{
+			"id": "settings--reading-aloud",
+			"fromNode": "settings",
+			"fromSide": "top",
+			"toNode": "reading-aloud",
+			"toSide": "bottom",
+			"label": "switches on"
 		}
 	]
 }

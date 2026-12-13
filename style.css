@@ -14,6 +14,7 @@
 @import url("prompt-view.css");     /* the prompt viewer, and the space limits in Settings */
 @import url("versions.css");        /* a character's versions: Base and one for a campaign */
 @import url("openings.css");        /* Scene Zero intros: a campaign's list, a new story, a story's own */
+@import url("voice.css");           /* reading aloud: the speakers in Cast Chat, the line being read, its Settings */
 
 /* Dooms World Engine. Every class starts with dwe-. No colour is named in
    this file: each one is a --dwe-… variable from theme.css. The size of the

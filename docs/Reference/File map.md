@@ -64,7 +64,7 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 
 | File | What it holds | Page |
 | --- | --- | --- |
-| `src/desWorlds.js` | Reads what DES saved besides characters: its worlds, campaigns, stories and scenes, what each story carried (items, quests, the canon ledger), and the settings that have a match here. Plain, and only ever reads. | [[Copy from DES]] |
+| `src/desWorlds.js` | Reads what DES saved besides characters: its worlds, campaigns, stories and scenes, what each story carried (items, quests, the canon ledger), the voices made with Google there, and the settings that have a match here. Plain, and only ever reads. | [[Copy from DES]] |
 | `src/desChat.js` | Cleans a copy of a DES chat: takes out the tracker blocks and tags DES had the narrator write, and everything DES kept on the messages. Plain. | [[Copy from DES]] |
 | `src/desCopyPlan.js` | The preview: where each DES campaign and story would go, which chapters are new and which are already here, and the counts. Does nothing itself. Plain. | [[Copy from DES]] |
 | `src/desCopyRun.js` | Looks at DES and at what is here, and does the copy in an order that can be stopped and run again. | [[Copy from DES]] |
@@ -162,7 +162,7 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `src/personality.js` | A character's personality and quotes: how they are kept, which quotes go out this time, and the two choices in Settings. Plain. | [[Personality tab]] |
 | `src/personalityScreens.js` | The Personality tab's markup, and the Personalities section of Settings. Plain. | [[Personality tab]] |
 | `src/stats.js` | The stat list and a character's sheet of scores. Plain. | [[Stats]] |
-| `src/voices.js` | The list of voices and a character's voice. Plain. | [[Voices]] |
+| `src/voices.js` | Google's thirty standard voices, a character's voice of any kind (ElevenLabs, standard, made with Google), and its name in a picker. Plain. | [[Voices]] |
 | `src/characterListScreens.js` | The Workshop's front screen: every character as a picture tile, the find box, the choice of a world or campaign, and the choice of who is shown. Plain. | [[Workshop]] |
 | `src/characterListPage.js` | The only Characters file that touches the page: hides the tiles the find box leaves out, and puts in the choice of a world or campaign once they are read, both without a redraw. | [[Workshop]] |
 | `character-list.css` | The picture tiles' sheet. | [[Workshop]] |
@@ -174,6 +174,22 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `src/versionScreens.js` | The strip of tiles above a character's tabs: Base, each campaign's version, and the form that makes one. Plain. | [[Campaign versions]] |
 | `src/versionActions.js` | What the strip's buttons do, and the list of campaigns a version can be for, read from every world's file. | [[Campaign versions]] |
 | `versions.css` | The strip's sheet, and the boxes that pick a place on the Copy from DES screen. | [[Campaign versions]] |
+
+## Reading aloud
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/voiceLines.js` | A message as the lines to be said, the voice for each line, which service reads a voice, and the pieces asked for at once. Plain. | [[Voices]] |
+| `src/voicePlayer.js` | The player: asks for each piece's sound, plays them in order, fetches the next while one plays, keeps sounds to be heard again, and counts what is read by itself. Plain. | [[Voices]] |
+| `src/voiceServices.js` | The voice services: which keys SillyTavern holds, handing it a key, the ElevenLabs account's voices, one piece of text as sound from each service, and what went wrong in plain words. Plain. | [[Voices]] |
+| `src/voicePlay.js` | Reading aloud in play: the choices kept in the settings, reading a message, reading new replies by themselves or while they are written, the cap, and what the Settings section's and the Voice tab's buttons do. Plain. | [[Reading aloud]] |
+| `src/voiceSound.js` | The sound itself: one audio element of DWE's own, readied by a tap so a phone lets a later reply be heard, and the lock screen's stop. | [[Voices]] |
+| `src/voiceWav.js` | Plain sound made into a file a browser can play, and a moment of silence. Plain. | [[Voices]] |
+| `src/voiceScreens.js` | Reading aloud's markup: the Settings section, a character's Voice tab, the speaker in a chapter's header and the one on a message. Plain. | [[Reading aloud]] |
+| `src/voiceTool.js` | Reading aloud as a tool of the chapter view: its two buttons and the light on the line being read. The only voice file that touches the chapter's page. | [[Reading aloud]] |
+| `voice.css` | Reading aloud's sheet: the buttons, the line being read, the Settings section and the Voice tab. | [[Reading aloud]] |
+
+A character's own voice is `src/voices.js`, under Characters above. The voice route on the server is in `server-plugin/dooms-world-engine.mjs`, under Replies when the phone locks below.
 
 ## Memory
 
@@ -222,7 +238,7 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 
 | File | What it holds | Page |
 | --- | --- | --- |
-| `server-plugin/dooms-world-engine.mjs` | The part that runs inside SillyTavern's server and keeps a reply going when the page goes away. | [[Server plugin]] |
+| `server-plugin/dooms-world-engine.mjs` | The part that runs inside SillyTavern's server: keeps a reply going when the page goes away, and reads a line aloud through OpenRouter, or through Google for a voice made in DES, with the key SillyTavern keeps. | [[Server plugin]] |
 | `server-plugin/setup.mjs`, `server-plugin/setup-windows.bat` | The one-time setup, run on the SillyTavern computer. | [[Server plugin setup]] |
 | `src/setupHelp.js` | Works out where the setup file is, so Settings can name the folder and the command. Plain. | [[Server plugin setup]] |
 | `src/keptReplies.js` | The page's half: sends replies through the plugin and reconnects after a lost connection. Plain. | [[Replies when the phone locks]] |
@@ -246,6 +262,7 @@ The tests themselves are the files in the `test` folder whose names end in `.tes
 | `test/support/desHome.mjs` | A made-up DES for the Copy from DES tests (its settings, narrator cards, chats and lorebooks), and a whole home in memory to copy it into. The picture tool uses it too. | [[Copy from DES]] |
 | `test/support/worldFileHome.mjs` | A whole home kept in memory (worlds, characters, lorebooks, chats, pictures) for the world file's tests. | [[World file]] |
 | `test/helpers/standInServer.mjs` | A stand-in for SillyTavern's server, with the plugin mounted, for the phone-lock tests. | [[Tests]] |
+| `test/helpers/voiceHosts.cjs` | For the real-SillyTavern voice test only: loaded into that test's SillyTavern so the server part's requests to Google and OpenRouter go to a stand-in on the same computer. No real service is ever asked, and no key leaves the computer. | [[Tests]] |
 | `test/helpers/modelStandIn.mjs` | A stand-in model that streams slowly and records what became of each request. | [[Tests]] |
 | `test/helpers/cuttableLine.mjs` | A connection that can be cut, the way a sleeping phone's is. | [[Tests]] |
 | `test/vault.test.mjs` | Checks this vault: links, this page, pictures, file names. | [[Keeping this vault current]] |

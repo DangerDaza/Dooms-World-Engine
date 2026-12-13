@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 3
 changed: PR 35
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Chapter view
 
@@ -14,7 +14,7 @@ DWE's own place where a chapter is played. It stands where SillyTavern's chat ar
 
 ## What it does
 
-**The header:** a back arrow to the story, the chapter's title, the breadcrumb (Worlds › world › campaign › story; the **Worlds** part shows on a screen 700 pixels wide or more, and a phone uses the [[D button]]'s Worlds line), a pennant button for the story's [[Quests]], a pack button for [[Items]] and a quill for what memory has noted, the [[Memory panel]] (each opens the drawer beside the chat), and **⋯** for the chapter's options. There is no ✕: a chapter always comes up here when SillyTavern opens it, and SillyTavern's own chat screen stays hidden behind it. That screen is the last line of the D button's menu, **Show SillyTavern's own screen**, and a **Chapter** button there comes back. See [[How chats open]].
+**The header:** a back arrow to the story, the chapter's title, the breadcrumb (Worlds › world › campaign › story; the **Worlds** part shows on a screen 700 pixels wide or more, and a phone uses the [[D button]]'s Worlds line), a pennant button for the story's [[Quests]], a pack button for [[Items]] and a quill for what memory has noted, the [[Memory panel]] (each opens the drawer beside the chat), a speaker while [[Reading aloud]] is switched on (it says whether new replies are read by themselves, and stops a reading), and **⋯** for the chapter's options. There is no ✕: a chapter always comes up here when SillyTavern opens it, and SillyTavern's own chat screen stays hidden behind it. That screen is the last line of the D button's menu, **Show SillyTavern's own screen**, and a **Chapter** button there comes back. See [[How chats open]].
 
 **Above the header** is SillyTavern's own top bar, still working: its connection, presets, extensions and character list open over the chapter. If no model is connected when you send, the view says so and points at the plug in that bar.
 
@@ -24,7 +24,7 @@ DWE's own place where a chapter is played. It stands where SillyTavern's chat ar
 
 **On the newest reply:** **‹ 1/2 ›** to move between versions (past the last one, a new version is asked for), **Regenerate** (throw this reply away and ask again) and **Continue** (ask the narrator to carry on from where it ends).
 
-**On any message:** **⋯** unfolds **Edit** and **Delete**. Delete asks first. While a reply is being written, messages can't be changed.
+**On any message:** **⋯** unfolds **Edit** and **Delete**. Delete asks first. While a reply is being written, messages can't be changed. While reading aloud is switched on, each message also has a speaker that reads it. See [[Reading aloud]].
 
 **Thoughts.** When the model sent its own thinking, a folded "Thoughts" line sits above the reply.
 
@@ -72,7 +72,7 @@ It was timed against SillyTavern's own chat screen on a 1,500-message chat and c
 - Right after the view opens, scrolling is slower than it should be until the message box is first tapped. Found, not fixed. See [[Known gaps]].
 - Slash-command suggestions do not show in DWE's message box (the commands themselves work).
 - No Finish button inside the view; finish a chapter from the [[Chapter list]].
-- No reading aloud yet. The [[Cast View]], the [[Quests]], the [[Items]] and the [[Dice]] are there.
+- On a phone, with reading aloud switched on, the header holds six round buttons and the chapter's name beside them is cut short. See [[Reading aloud]].
 - The iPhone keyboard has not been tried. See [[Not tried for real yet]].
 
 ## Where it lives
@@ -88,6 +88,7 @@ It was timed against SillyTavern's own chat screen on a 1,500-message chat and c
 - [[Parts inside a chapter]]
 - [[Quests]]
 - [[Items]]
+- [[Reading aloud]]
 - [[Memory panel]]
 - [[How chats open]]
 - [[Ordinary chats in Cast Chat]]
