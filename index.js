@@ -47,6 +47,9 @@ import { makeVoiceServices } from './src/voiceServices.js';
 import { makePageSound } from './src/voiceSound.js';
 import { makeVoices, normalizeVoicePrefs } from './src/voicePlay.js';
 import { makeVoiceTool } from './src/voiceTool.js';
+import { makeGestures } from './src/gestures.js';
+import { makeSidePages } from './src/sidePages.js';
+import { makeAtlasPage } from './src/atlasPage.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -318,7 +321,9 @@ jQuery(() => {
     play.sceneFrom((record, messages) => castKeeper.scene(record, messages));    // Cast View keeps the one list of who is in the scene
     play.addPart((record) => castKeeper.part(record));    // that list and what the scene tracker asks for, for the prompts
     beforePrompt.push((chat) => { if (play.current()) trimScenes(chat, { keepNewest: castKeeper.from() === 'tracker' }); });    // only the newest scene block is sent, and none while the tracker is off
-    const castView = makeCastView({ keeper: castKeeper, play, place: castPlaceHome() });
+    // The two pages a sideways swipe brings in over a chapter's chat on a narrow screen (src/sidePages.js): Cast View from the left, the Atlas from the right.
+    const sidePages = makeSidePages({ win: window });
+    const castView = makeCastView({ keeper: castKeeper, play, place: castPlaceHome(), pages: sidePages });
 
     // Memory: every so many messages one request notes what the chapter established (src/memoryRun.js). The story's
     // Canon lorebook is written through the app's own door to the lorebooks, so the Lorebooks tab and it never cross.
@@ -361,7 +366,7 @@ jQuery(() => {
         desKey: () => { const des = findDes(ctx().extensionSettings, SETTINGS_KEY); const v = des && des.settings.voices; return v && typeof v.googleApiKey === 'string' ? v.googleApiKey.trim() : ''; },
     });
     voices.start();
-    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice }), memoryTool, makeVoiceTool({ voices, say })] });
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [makeAtlasPage({ pages: sidePages }), castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice }), memoryTool, makeVoiceTool({ voices, say })] });    // the Atlas first, so Escape puts its page away before anything under it
     let replies = null;
     let setup = null;
     let copy = null;
@@ -403,10 +408,12 @@ jQuery(() => {
         doc: document, win: window, prefs: settingsPart('dButton'), place: dPlaceHome(),
         host: { isOpen: () => shell.isOpen(), route: () => app.state().route, open: () => app.open(), go: (to) => app.go(to), own: ownScreen, chat: () => !!adoptable(openChat.now(), openChat.ref()), cast: showable, chapter: () => !!play.current() },
     });
+    // Touch gestures (src/gestures.js): three quick taps open the D button's menu, a sideways swipe in a chapter brings a side page in.
+    const gestures = makeGestures({ doc: document, win: window, prefs: settingsPart('gestures'), on: { knock: (point) => dButton.knock(point), swipe: (dir, target) => sidePages.swipe(dir, target) } });
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreMove: lorebookMove, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, voices, lorebookMove, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices,
+        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, voices, lorebookMove, gestures, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices,
         worldFiles: { disk, st, page: fileSaver() }, ownScreen,
         // Scene Zero intros: "Write one for me" asks the model outside the chat, and a SillyTavern card's greetings can be copied in (only read).
         intros: { ask: (request) => st.ask(request), marking: () => markingHome().get(), cards: { list: () => st.cards(), read: (avatar) => st.readCard(avatar) } },
@@ -425,6 +432,7 @@ jQuery(() => {
     st.onGeneration('afterData', (request, dryRun) => { prompts.sent(request, dryRun); });
     addMenuEntry(() => app.open());
     dButton.mount();
+    gestures.start();
     st.onChatChanged(() => play.sync());
     st.onGenerationStarted((type) => castKeeper.starting(type));    // before the prompts are built just below: Cast View must know when the newest reply is being written again
     st.onGenerationStarted((type, options, dryRun) => quests.beforeGeneration(type, options, dryRun));    // before play hears it: a cut the story moved past is ended before the prompts are built

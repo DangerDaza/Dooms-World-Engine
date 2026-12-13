@@ -10,6 +10,16 @@
  * chapter's frame. It doesn't use the tools' shared drawer: it stays up
  * beside the chat while another tool has the drawer.
  *
+ * On a narrow screen the same panel is also a page of its own: a swipe
+ * from the left brings it in over the chat, the whole screen, to be
+ * scrolled through (`full`). It is the left of the two side pages
+ * (src/sidePages.js, which does the sliding); here it is only told to
+ * make itself whole (`showFull`) and that it has gone (`hideFull`). The
+ * panel is not drawn a second time for it: the same element is marked
+ * (`dwe-side` on it, `data-cv-full` on the chapter's frame) and
+ * cast-view.css lays it out as a page, where each card also says what
+ * the tracker last said of its character.
+ *
  * How it stays light:
  * - While a reply is written it looks at the chat a few times a second,
  *   by the clock, not on every word. It keeps no listener of its own on
@@ -41,9 +51,10 @@ const NOT_A_FIELD = 'That is already tracked, or has no name the tracker can use
  * @param {object} deps.keeper  src/castKeeper.js
  * @param {object} deps.play    src/play.js
  * @param {{ get(): boolean | null, set(open: boolean): void }} [deps.place]  whether the panel is unfolded, kept for this device
+ * @param {object|null} [deps.pages]  src/sidePages.js: the pages that slide in from the sides. With it, Cast View is the left one
  * @param {Window} [deps.win]
  */
-export function makeCastView({ keeper, play, place = null, win = globalThis.window, log = console }) {
+export function makeCastView({ keeper, play, place = null, pages = null, win = globalThis.window, log = console }) {
     let unfolded = true;
     const folds = place || { get: () => unfolded, set: (v) => { unfolded = v; } };
     const isOpen = () => folds.get() !== false;
@@ -68,6 +79,8 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
     let timer = 0;
     let owed = 0;            // looks still to come after a reply was asked for
     let readList = null;
+    let full = false;        // the panel is the whole-screen page just now
+    const toldOn = new WeakMap();    // card → what it says the tracker said, as it was last drawn
 
     const fromHtml = (html) => { const t = aside.ownerDocument.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
     const record = () => reading || play.current();
@@ -90,6 +103,11 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         node.classList.toggle('dwe-cv-arriving', c.arriving);
         const label = `${c.name}${c.tag ? `, ${c.tag.toLowerCase()}` : ''}`;
         if (node.getAttribute('aria-label') !== label) node.setAttribute('aria-label', label);
+        if ((toldOn.get(node) || '') !== c.told) {
+            const told = node.querySelector('.dwe-cv-told');
+            if (told) told.innerHTML = c.told;
+            toldOn.set(node, c.told);
+        }
     }
 
     /** Brings a row of cards up to the list: adds, moves, changes and drops only what differs. */
@@ -105,8 +123,10 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
                 node.replaceWith(fresh);
                 if (at === node) at = fresh;
                 node = fresh;
+                toldOn.set(node, c.told);
             } else if (!node) {
                 node = fromHtml(c.html);
+                toldOn.set(node, c.told);
                 if (arrivals) node.classList.add('dwe-cv-new');
             } else patch(node, c);
             node.dataset.sig = c.sig;
@@ -210,7 +230,8 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         }
         // someone arrives with a new message, a reply being written, or "Bring in"; a whole chat loading at once is not an arrival
         const n = reading ? 0 : chat.messages().length;
-        reconcile(el.here, list.here.map(e => cardOf(e)), { arrivals: drawn && Math.abs(n - seen) <= 1 });
+        const told = full ? fields.person : null;    // only the whole-screen page has room for what the tracker said of each
+        reconcile(el.here, list.here.map(e => cardOf(e, { told })), { arrivals: drawn && Math.abs(n - seen) <= 1 });
         seen = n;
         const was = list.earlier;
         el.wasToggle.hidden = !was.length;
@@ -282,6 +303,7 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
             case 'cast-toggle': setFolded(!isOpen()); break;
             case 'cast-card': openSheet(sheet && sheet.kind === 'detail' && sheet.key === key ? null : { kind: 'detail', key }); break;
             case 'cast-sheet-close': openSheet(null); break;
+            case 'cast-full-close': if (pages) pages.close(); break;
             case 'cast-manage': openSheet(sheet && sheet.kind === 'manage' ? null : { kind: 'manage', find: '' }); break;
             case 'cast-scene': openSheet(sheet && sheet.kind === 'scene' ? null : { kind: 'scene' }); break;
             case 'cast-earlier': wasOpen = !wasOpen; draw(); break;
@@ -342,12 +364,40 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         draw();
     }
 
-    /** Escape closes the sheet. False: there was nothing of Cast View's to close. */
+    /** Escape closes the sheet, then the whole-screen page. False: there was nothing of Cast View's to close. */
     function escape() {
-        if (!aside || !sheet) return false;
-        openSheet(null);
-        return true;
+        if (!aside) return false;
+        if (sheet) { openSheet(null); return true; }
+        if (full && pages) { pages.close(); return true; }
+        return false;
     }
+
+    // ─── The whole screen ──────────────────────────────────────────────────
+
+    /** The page is about to slide in (src/sidePages.js): the panel becomes it, with what the tracker said on each card. */
+    function showFull() {
+        if (!aside || full) return;
+        full = true;
+        frame.dataset.cvFull = '';
+        aside.classList.add('dwe-side');
+        aside.dataset.side = 'left';
+        draw();
+    }
+
+    /** The page has gone from the screen: the panel is the row above the message box again. */
+    function hideFull() {
+        if (!aside || !full) return;
+        full = false;
+        delete frame.dataset.cvFull;
+        aside.classList.remove('dwe-side');
+        delete aside.dataset.side;
+        sheet = null;    // a sheet that was up on the page does not come down onto the row
+        error = '';
+        draw();
+    }
+
+    /** What src/sidePages.js is handed for the left side. */
+    const page = { get el() { return aside; }, ready: () => !!aside, show: showFull, hide: hideFull };
 
     // ─── On and off the page ───────────────────────────────────────────────
 
@@ -365,6 +415,9 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
 
     function unmount() {
         if (!aside) return;
+        if (pages) pages.drop('left', page);
+        full = false;
+        if (frame) delete frame.dataset.cvFull;
         if (frameAsk) win.cancelAnimationFrame(frameAsk);
         if (timer) win.clearTimeout(timer);
         frameAsk = 0;
@@ -418,6 +471,7 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
         aside.addEventListener('input', onInput);
         frame.addEventListener('focusin', onFocus);
         frame.addEventListener('focusout', onFocus);
+        if (pages) pages.put('left', page);
         draw();
         if (!reading && chat.busy()) later();
     }
@@ -447,5 +501,7 @@ export function makeCastView({ keeper, play, place = null, win = globalThis.wind
             wake();
         },
         mounted: () => !!aside,
+        /** Whether the panel is the whole-screen page just now. */
+        full: () => full,
     };
 }

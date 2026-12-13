@@ -5,7 +5,9 @@
  * Chat, the Workshop, Settings, the prompt viewer while a chapter is in
  * play, back to where you were, and SillyTavern's own screen, for when
  * something breaks. It can be dragged along either edge and stays where it
- * was left, on this device.
+ * was left, on this device. Three quick taps anywhere on a touch screen
+ * open the same menu (`knock`; src/gestures.js says what a triple tap is),
+ * even while the button itself is switched off.
  *
  * The first half is pure (what the menu offers, where the button comes to
  * rest). makeDButton is the only part that touches the page, and it is
@@ -19,6 +21,21 @@ export const DEFAULT_PLACE = Object.freeze({ side: 'right', y: 0.2 });
 
 /** How far the pointer must travel before a press is a drag and not a tap, in pixels. */
 const DRAG_FROM = 8;
+
+/**
+ * A menu opened by a triple tap, and the last tap's own click. A phone
+ * sends the click for a tap after the finger is up, sometimes a good part
+ * of a second after, and by then the menu is open: if a line of it came
+ * up under the finger, that click would press it. So for `FRESH_MS` the
+ * menu can't be pressed at all (the click falls on the page under it, as
+ * it would have), and for `NEAR_MS` a click within `NEAR_PX` of where the
+ * taps landed presses nothing.
+ */
+const FRESH_MS = 400;
+const NEAR_MS = 1000;
+const NEAR_PX = 48;
+/** Three taps while the menu is open put it away: the first does, as any press outside it does, and for this long the third does not bring it back. */
+const QUIET_MS = 1500;
 
 const clamp = (n, low = 0, high = 1) => Math.min(high, Math.max(low, n));
 
@@ -146,8 +163,9 @@ const BUTTON = '<button type="button" class="dwe-d-button" aria-haspopup="menu" 
  * @param {() => boolean} [deps.host.chat]   whether SillyTavern has an ordinary chat open that could be made a chapter
  * @param {() => boolean} [deps.host.cast]   whether SillyTavern has a chat open that Cast Chat can show
  * @param {() => boolean} [deps.host.chapter]   whether the open chat is a chapter in play
+ * @param {() => number} [deps.now]   the clock, in milliseconds
  */
-export function makeDButton({ doc, win, prefs, place, host, log = console }) {
+export function makeDButton({ doc, win, prefs, place, host, now = () => Date.now(), log = console }) {
     let wrap = null;
     let button = null;
     let menu = null;
@@ -155,6 +173,9 @@ export function makeDButton({ doc, win, prefs, place, host, log = console }) {
     let cameFrom = null;     // the route the button led away from, so the menu can offer the way back
     let drag = null;         // a press on the button: { id, x0, y0, dx, dy, moved, at }
     let skipClick = false;   // the click that ends a drag is not a tap
+    let knocked = null;      // where and when a triple tap opened the menu: { x, y, at }
+    let freshTimer = 0;
+    let pressedAway = -Infinity;    // when a press outside last put the menu away
 
     const isShown = () => !normalizePrefs(prefs.get()).hidden;
     const menuOpen = () => !!menu && !menu.hidden;
@@ -186,6 +207,13 @@ export function makeDButton({ doc, win, prefs, place, host, log = console }) {
         menu.innerHTML = '';
         delete wrap.dataset.open;
         button.setAttribute('aria-expanded', 'false');
+        knocked = null;
+        if (freshTimer) { win.clearTimeout(freshTimer); freshTimer = 0; }
+        delete menu.dataset.fresh;
+        if (wrap.dataset.bare) {    // it was open with no button (a triple tap while the button is switched off): all of it goes again
+            delete wrap.dataset.bare;
+            wrap.hidden = !isShown();
+        }
     }
 
     function openMenu(byKeyboard) {
@@ -198,7 +226,8 @@ export function makeDButton({ doc, win, prefs, place, host, log = console }) {
         let chapter = false;
         try { chapter = !!(host.chapter && host.chapter()); } catch (err) { log.warn('[Dooms World Engine] the chapter in play could not be read', err); }
         menu.innerHTML = menuHtml(menuFor({ open, level, cameFrom, chat, cast, chapter }));
-        const box = button.getBoundingClientRect();
+        if (!isShown()) { wrap.dataset.bare = 'true'; wrap.hidden = false; }    // the button is switched off: the menu alone, where the button would be
+        const box = (wrap.dataset.bare ? wrap : button).getBoundingClientRect();
         wrap.dataset.drop = box.top + box.height / 2 > win.innerHeight / 2 ? 'up' : 'down';    // towards the middle of the screen, where there is room
         wrap.dataset.open = 'true';
         menu.hidden = false;
@@ -277,8 +306,24 @@ export function makeDButton({ doc, win, prefs, place, host, log = console }) {
     }
 
     function onMenuClick(e) {
+        if (knocked && e.detail !== 0 && now() - knocked.at < NEAR_MS && Math.hypot(e.clientX - knocked.x, e.clientY - knocked.y) <= NEAR_PX) return;    // the triple tap's own late click
         const item = e.target.closest('[data-do]');
         if (item) act(item.dataset.do);
+    }
+
+    /**
+     * Three quick taps landed on the screen at `point` (src/gestures.js): the menu opens as a press of the
+     * button opens it, and three more put it away. Answers whether anything was done.
+     */
+    function knock(point) {
+        if (!wrap) return false;
+        if (menuOpen()) { closeMenu(); return true; }
+        if (now() - pressedAway < QUIET_MS) return false;    // the first of these taps put the menu away: the third doesn't bring it back
+        openMenu(false);
+        knocked = { x: Number(point && point.x) || 0, y: Number(point && point.y) || 0, at: now() };
+        menu.dataset.fresh = '';
+        freshTimer = win.setTimeout(() => { freshTimer = 0; delete menu.dataset.fresh; }, FRESH_MS);
+        return true;
     }
 
     /** Up and Down walk the menu, as in any menu. */
@@ -292,7 +337,9 @@ export function makeDButton({ doc, win, prefs, place, host, log = console }) {
 
     /** A press anywhere else puts the menu away. */
     function onPagePress(e) {
-        if (menuOpen() && !wrap.contains(e.target)) closeMenu();
+        if (!menuOpen() || wrap.contains(e.target)) return;
+        closeMenu();
+        pressedAway = now();
     }
 
     /** Escape puts the menu away, and only that: the app underneath stays up. */
@@ -308,7 +355,7 @@ export function makeDButton({ doc, win, prefs, place, host, log = console }) {
     function refresh() {
         if (!wrap) return;
         const shown = isShown();
-        if (!shown) closeMenu();
+        closeMenu();    // with or without the button, the menu starts shut: one opened without it would otherwise keep standing alone
         wrap.hidden = !shown;
     }
 
@@ -318,6 +365,7 @@ export function makeDButton({ doc, win, prefs, place, host, log = console }) {
             if (wrap) return;
             wrap = doc.createElement('div');
             wrap.id = 'dwe-d';
+            wrap.dataset.noSwipe = '';    // a finger dragging the button is not a sideways swipe (src/gestures.js)
             wrap.innerHTML = BUTTON;
             button = wrap.querySelector('.dwe-d-button');
             menu = wrap.querySelector('.dwe-d-menu');
@@ -336,6 +384,7 @@ export function makeDButton({ doc, win, prefs, place, host, log = console }) {
             doc.body.appendChild(wrap);
         },
         refresh,
+        knock,
         /** For the Settings screen. */
         view: () => ({ on: isShown(), side: spot.side }),
         setShown(shown) {

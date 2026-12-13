@@ -28,6 +28,7 @@ import path from 'node:path';
 import { serveStandIn, ROOT } from './standIn.mjs';
 import { findChromium, startSillyTavern, openSillyTavern } from './realSt.mjs';
 import { makeMockModel } from './mockModel.mjs';
+import { makeFinger } from './touch.mjs';
 import { desSettings, CARDS as DES_CARDS, ST_BOOKS as DES_BOOKS } from './desHome.mjs';
 import { CHECK, SAVE, normalizeRules, rollCall, writeRoll } from '../../src/dice.js';
 import { normalizeLibrary } from '../../src/library.js';
@@ -389,7 +390,31 @@ const SCREENS = [
         await p.fill(`${R}.dwe-cv-find`, 'do'); await p.waitForSelector(`${R}.dwe-cv-row:has-text("Doc Hollis")`);
     }],
     ['cast-view-arriving', async (p) => { await p.click(`${R}.dwe-cv-row:has-text("Doc Hollis")`); await p.waitForSelector(`${R}.dwe-cv-arriving`); }],
+    // A phone's gestures (src/gestures.js), with a finger sent through the browser itself: Cast View as the whole screen, the Atlas's page, and the D button's menu from three taps
+    ['cast-view-full', async (p) => {
+        const finger = await makeFinger(p);
+        await finger.drag(60, 380, 320, 384);
+        await p.waitForSelector(`${R}.dwe-cv[data-slide="open"]`);
+        await p.evaluate(() => { document.querySelector('.dwe-cv-scroll').scrollTop = 0; });
+        await p.waitForTimeout(300);    // the page slides the rest of the way
+    }, { phone: true }],
+    ['atlas', async (p) => {
+        const finger = await makeFinger(p);
+        await finger.drag(330, 380, 70, 384);    // Cast View goes back to the left
+        await p.waitForFunction(() => !document.querySelector('#dwe-root .dwe-side[data-slide]'));
+        await finger.drag(330, 380, 70, 384);
+        await p.waitForSelector(`${R}.dwe-atlas[data-slide="open"]`);
+        await p.waitForTimeout(300);
+    }, { phone: true }],
+    ['triple-tap-menu', async (p) => {
+        const finger = await makeFinger(p);
+        await finger.drag(70, 380, 330, 384);    // the Atlas goes back to the right
+        await p.waitForFunction(() => !document.querySelector('#dwe-root .dwe-side[data-slide]'));
+        await finger.knock(140, 430);
+        await p.waitForSelector('#dwe-d .dwe-d-menu:not([hidden])');
+    }, { phone: true }],
     ['chapter-items', async (p) => {
+        if (await p.locator('#dwe-d .dwe-d-menu:not([hidden])').count()) await p.keyboard.press('Escape');    // the D button's menu, up for the picture before this one
         await p.evaluate(() => { for (const el of document.querySelectorAll('.dwe-cv, .dwe-cv *')) if (el.scrollTop) el.scrollTop = 0; });    // Cast View back at its top: the pictures before this one scrolled it
         await p.click(`${R}.dwe-items-button`); await p.waitForSelector(`${R}.dwe-items[data-mode="list"]`);
     }],    // the Items panel, in the chapter's drawer
@@ -705,6 +730,7 @@ async function run(browser, world, kind) {
     await page.waitForSelector(item('Night City'));
     if (SET.length) await page.addStyleTag({ content: `#dwe-root, #dwe-back, #dwe-d { ${SET.map(([k, v]) => `${k}: ${v} !important;`).join(' ')} }` });
     for (const [name, reach, opt = {}] of SCREENS) {
+        if (opt.phone && !phone) continue;    // a picture only a phone has
         try {
             await reach(page, world, { phone });
             await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));

@@ -3,8 +3,8 @@ tags:
   - dwe/screen
 status: on main
 since: PR 7
-changed: PR 35
-updated: 2026-12-12
+changed: PR 43
+updated: 2026-12-13
 ---
 # D button
 
@@ -30,6 +30,8 @@ Tap it and a short menu opens. What it offers depends on where you are:
 | **Show SillyTavern's own screen** | DWE is open | Puts DWE away and shows SillyTavern's own chat screen, which then stays up whatever chat you open, until you open DWE again. For when something looks wrong in Cast Chat. Always the last line. See [[How chats open]]. |
 
 A reply being written carries on while you go to the Workshop or Settings and back.
+
+**Three quick taps open the same menu.** On a phone or any touch screen, tap three times quickly on one spot, anywhere that is not a button, a link or a text box. The menu opens as if the D had been pressed. Three more taps put it away. It works while the D button is switched off too: the menu then comes up alone, where the button would be, and goes again when it closes. [[Settings]] has a switch for it. See [[Phone gestures]].
 
 **Where it sits.** It starts on the right edge, a fifth of the way down. Drag it up or down, or across to the other edge, and it stays there on that device. Settings can also move it to the other edge without a drag, and switch it off.
 
@@ -59,10 +61,13 @@ The last line became **Show SillyTavern's own screen** (PR 35) when every chat b
 - It sits over SillyTavern's chat but under SillyTavern's own drawers, menus and popups, and over DWE. So it never covers something that was opened on purpose. Over Cast Chat it sits the same way as over SillyTavern's own chat: SillyTavern's drawers open over both.
 - Where it sits is kept in the browser, since a phone and a desk want different spots. Whether it is shown is kept with the settings. See [[Settings keys]].
 - Its colours are the theme's, and follow the accent.
+- A menu opened by three taps cannot be pressed for the first moment, and for a second a click that lands where the taps did presses nothing. A phone sends the last tap's click late, and without this it would press whatever line came up under the finger. See [[Phone gestures]].
 
 ## Rules to keep
 
 - A new way into a screen is a line in this menu, not a second floating button.
+- The triple tap opens this menu and nothing else. It is a second way to the same lines, never a menu of its own.
+- Keep the two guards on a menu that three taps opened (no press at first, and no press from a click where the taps landed).
 - **Worlds** must never be left out of the menu. It is the way to the top from however deep.
 - **Show SillyTavern's own screen** must be the last line whenever DWE is up. It is the way out when Cast Chat itself is what broke.
 - A new line in the menu means updating every test that lists the menu's lines. See [[Tests]].
@@ -80,17 +85,19 @@ A round 40-pixel disc covered the ends of chat lines on a phone. And a sideways 
 - The gold-ringed look that follows the accent, and the menu's wording.
 - "Open Dooms World Engine" still reopens the last screen. Making it always start at Worlds was offered, not answered.
 - No Lorebooks line in the menu. Offered once, not answered.
+- Three taps open the menu even while the D button is switched off. See [[Phone gestures]].
 
 ## Known gaps
 
 - On a wide screen its starting spot covers the right edge of the Lorebooks entry panel. Drag it away.
-- Not tried on a real phone, including dragging with a finger. See [[Not tried for real yet]].
+- Not tried on a real phone, including dragging with a finger and the triple tap. See [[Not tried for real yet]].
 
 ## Where it lives
 
-`src/dButton.js` (the first half is plain logic: what the menu offers and where the button rests; the second half is the only part that touches the page), `src/shell.js` (keeps it up), `theme.css` and `style.css` (its look), `index.js` (wires it).
+`src/dButton.js` (the first half is plain logic: what the menu offers and where the button rests; the second half is the only part that touches the page), `src/gestures.js` (what a triple tap is), `src/shell.js` (keeps it up), `theme.css` and `style.css` (its look), `index.js` (wires it).
 
 ## Related
 
 - [[Getting around]]
+- [[Phone gestures]]
 - [[Settings]]

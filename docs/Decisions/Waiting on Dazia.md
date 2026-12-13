@@ -171,6 +171,19 @@ See [[Cast View]] and [[Scene tracker]].
 - **Left out from DES's panel:** thought bubbles drawn over the chat, relationship badges, stats bars on the cards, the panel's own themes.
 - **Folding the Cast View, the items and the quests into one panel** was floated and not decided. Today the Cast View is its own column and the others share a drawer.
 
+## Phone gestures
+
+See [[Phone gestures]]. The plan Dazia approved said most of these; they are here because a plan read aloud is not the same as the thing in the hand.
+
+- **Swipes only on a screen under 1000 pixels wide.** A tablet held sideways gets none.
+- **The row of faces stays,** and the whole-screen Cast View is a second way to see it.
+- **What a large card shows:** picture, name and the tracker's lines. No stats and no description; those are on the sheet a tap opens.
+- **The words on the Atlas's page.**
+- **Both gestures on from the start,** each with its own switch in Settings.
+- **Three taps open the menu even while the D button is switched off,** and three more put it away.
+- **No button for the two pages.** Without a touch screen there is no way to them.
+- **One page at a time:** from the Cast View to the Atlas is two swipes.
+
 ## Personalities
 
 See [[Personality tab]] and [[Who is in the scene]].

@@ -143,7 +143,18 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `src/castKeeper.js` | The Cast View's list for the chapter in play, the tracker's choices, and bring in, hide, show again and add to the Workshop. Where other parts ask who is here. | [[Who is in the scene]] |
 | `src/castViewScreens.js` | The Cast View's markup: the scene, the cards, and the sheets. Plain. | [[Cast View]] |
 | `src/castView.js` | The only file that touches the Cast View's part of the page: keeps the cards in step while a reply is written. | [[Cast View]] |
-| `cast-view.css` | The Cast View's sheet. | [[Cast View]] |
+| `cast-view.css` | The Cast View's sheet, the whole-screen page on a phone included. | [[Cast View]] |
+
+## Phone gestures
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/gestures.js` | What a tap, a triple tap and a sideways swipe are, and the one listener that tells them apart on the page. It knows nothing of what a gesture opens. The first half is plain. | [[Phone gestures]] |
+| `src/sidePages.js` | The two pages that slide in over a chapter's chat on a phone, one from each side: which page a swipe means, and moving it under the finger. | [[Phone gestures]] |
+| `side-pages.css` | The side pages' sheet: where a page stands, how it slides, the frame that keeps a page from the right from widening the screen, and the Atlas page's look. | [[Phone gestures]] |
+| `src/atlasScreens.js` | The Atlas's page as far as it is built: it names the world and says the Atlas is not built yet. Plain. | [[Phone gestures]] |
+| `src/atlasPage.js` | Puts the Atlas's page in a chapter, as a tool of the chapter view, and hands it to the side pages as the one from the right. | [[Phone gestures]] |
+| `src/gestureScreens.js` | The two Settings sections: the triple tap and the swipes. Plain. | [[Phone gestures]] |
 ## Dice
 
 | File | What it holds | Page |
@@ -232,7 +243,7 @@ A character's own voice is `src/voices.js`, under Characters above. The voice ro
 | `src/accent.js` | The accent colours and the saved choice. Plain. | [[Theme and accent]] |
 | `theme.css` | The theme: every colour, the fonts and the corner sizes, as named variables. | [[Theme and accent]] |
 | `style.css` | Draws the screens that have no sheet of their own, and brings in the other sheets. | [[Theme and accent]] |
-| `src/dButton.js` | The D button: what its menu offers, where it rests, and the part that puts it on the page. | [[D button]] |
+| `src/dButton.js` | The D button: what its menu offers, where it rests, the part that puts it on the page, and the menu opened by three taps. | [[D button]] |
 
 ## Replies when the phone locks
 
@@ -260,6 +271,7 @@ The tests themselves are the files in the `test` folder whose names end in `.tes
 | `test/support/vaultPictures.mjs` | Not a test: retakes this vault's pictures. | [[Picture tool]] |
 | `test/support/memoryPage.mjs` | What memory's three browser test files share: the stand-in page with a small cast, an answer for a memory update, and the steps they all take. They are three files so they run side by side and none is long. | [[Canon memory]] |
 | `test/support/desHome.mjs` | A made-up DES for the Copy from DES tests (its settings, narrator cards, chats and lorebooks), and a whole home in memory to copy it into. The picture tool uses it too. | [[Copy from DES]] |
+| `test/support/touch.mjs` | A finger for tests: touches sent through the browser itself, so its scrolling and its late clicks take part. | [[Tests]] |
 | `test/support/worldFileHome.mjs` | A whole home kept in memory (worlds, characters, lorebooks, chats, pictures) for the world file's tests. | [[World file]] |
 | `test/helpers/standInServer.mjs` | A stand-in for SillyTavern's server, with the plugin mounted, for the phone-lock tests. | [[Tests]] |
 | `test/helpers/voiceHosts.cjs` | For the real-SillyTavern voice test only: loaded into that test's SillyTavern so the server part's requests to Google and OpenRouter go to a stand-in on the same computer. No real service is ever asked, and no key leaves the computer. | [[Tests]] |

@@ -48,7 +48,7 @@ While a reply streams on a phone:
 
 Dazia chose on 11 Dec 2026 to show chats in DWE's own full-screen view with live Cast Chat, not in SillyTavern's chat screen. One of their two worst complaints about DES was that the chat only showed a message after the reply had finished. Here it is drawn live.
 
-Having its own view also means DWE decides what surrounds the chat: the header and options, the [[Cast View]] beside the chat, and later the rest. See [[Coming next]].
+Having its own view also means DWE decides what surrounds the chat: the header and options, the [[Cast View]] beside the chat, and later the rest. See [[Coming next]]. On a phone, two pages slide in over the chat from the sides: the Cast View from the left and the Atlas's page from the right. See [[Phone gestures]].
 
 ## How it works
 

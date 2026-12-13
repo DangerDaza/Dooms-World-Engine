@@ -55,6 +55,15 @@ This page is the list of what has only been tried in the workshop. When somethin
 - A group chat with more than one member.
 - DES installed beside DWE: its own floating button is no longer hidden while Cast Chat is up.
 
+**[[Phone gestures]]**
+
+- Any of it under a real finger. The tests send touches through a desk browser set to a phone's size.
+- An iPhone, where a swipe in from the screen's edge is the browser's own back and forward, and Android, where it is the system's Back. A swipe that starts a little way in should be ours; where exactly the phone lets go is not known.
+- The triple tap's feel: whether three taps are easy to do on purpose and hard to do by accident while reading.
+- The last tap's late click on a real phone, which is what the menu's two guards are for.
+- The whole-screen Cast View with your real characters' pictures and a real model's tracker lines, some of them long.
+- DES installed beside DWE, with its own triple tap.
+
 **[[Cast View]] and the [[Scene tracker]]**
 
 - A real model writing the scene block: whether it keeps to the lines, how often it leaves the block out, and what it costs in words on every reply.

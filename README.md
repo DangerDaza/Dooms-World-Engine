@@ -107,6 +107,15 @@ Dooms World Engine decides how you find and enter a chat.
   tracked, and any of your own, are chosen on the scene's sheet; the
   tracker can be switched off there. This list is also the one answer to
   who is in the scene for everything told to the narrator about the cast.
+- Phone gestures: in a chapter on a phone, a swipe from left to right
+  anywhere on the chat brings Cast View in from the left as a whole
+  screen to scroll through, each character a large card with what the
+  tracker last said of them. A swipe from right to left brings in the
+  Atlas's page from the right; the Atlas itself is not built yet, and
+  the page says so. Swipe back the other way, or press ✕, to return to
+  the chat. Three quick taps on one spot, anywhere on a touch screen,
+  open the D button's menu. Both have a switch in Settings, and a mouse
+  gets none of it.
 - The chapter list: a story's chapters are rows in order, like a table of
   contents, each with its number, name, a one-line summary and when it was
   last played. A campaign has one open chapter at a time, across all its
