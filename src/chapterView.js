@@ -38,6 +38,9 @@
  *                                 message's place in the chat, `kind` is 'own', 'note' or 'reply'. What it answers
  *                                 may change (a button that says Stop while its message is read aloud): the tool
  *                                 then asks for a look with `ctx.redraw()`
+ *   moreHtml({ i, kind, reading })
+ *                                 its buttons behind one message's ⋯, after Edit and Delete: asked for only while
+ *                                 that message's ⋯ is open, and never in a finished chapter
  *   headHtml(play, { reading })   its button or buttons for the header. They are drawn before ⋯, in the order
  *                                 the tools were given. One that opens the drawer carries the class dwe-ch-tool
  *                                 and data-drawer="<name>", and is marked aria-expanded while that drawer is open
@@ -247,7 +250,14 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
         return html;
     }
 
-    const footState = (i, m, n) => ({ i, kind: kindOf(m), last: i === n - 1, open: ui.open === i, confirming: ui.confirming === i, canSwipe: chat.canSwipe(), versions: versionsOf(m), locked: !!reading, tools: toolFeet(i, kindOf(m)) });
+    /** What the tools put behind one message's ⋯, as markup. */
+    function toolMore(i, kind) {
+        let html = '';
+        eachTool((tool) => { if (tool.moreHtml) html += tool.moreHtml({ i, kind, reading: !!reading }) || ''; });
+        return html;
+    }
+
+    const footState = (i, m, n) => ({ i, kind: kindOf(m), last: i === n - 1, open: ui.open === i, confirming: ui.confirming === i, canSwipe: chat.canSwipe(), versions: versionsOf(m), locked: !!reading, tools: toolFeet(i, kindOf(m)), more: ui.open === i && !reading ? toolMore(i, kindOf(m)) : '' });
 
     /** A drawn message's record, with what was last put on the page for it. */
     function stamp(item, m, i, parts, streaming, foot) {

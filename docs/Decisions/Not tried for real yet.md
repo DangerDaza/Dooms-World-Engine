@@ -160,6 +160,15 @@ This page is the list of what has only been tried in the workshop. When somethin
 - **Write it for me** with a real model: whether it keeps to one line of things that can be seen.
 - DES's real image settings and LoRAs coming over with Copy from DES.
 
+**[[Scene pictures]]**
+
+- A real model describing a scene: whether it keeps to one moment, to what can be seen, and away from names.
+- A real ComfyUI drawing that description, with your workflow, your style words and several characters' LoRAs in one picture.
+- How long the two steps take together on your machine, and whether a picture every 5 replies keeps up with how fast you play.
+- A scene picture on a real phone, and through the tunnel.
+- A picture drawn while the dice carry a reply on, or while a memory update is due, with a real model.
+- DES's real scene picture choices coming over with Copy from DES.
+
 **[[Copy from DES]], [[Make this chat a chapter]]**
 
 - A copy run from the screen against a real DES: real worlds, stories and long chats, and a large library. It has only met a made-up DES, in a test browser and in a real SillyTavern started for the tests. A copy was made by hand once, outside the screen, with DWE's own import code.

@@ -168,7 +168,29 @@ Told to Dazia in the plan on 14 Dec 2026. Four questions were answered (see the 
 - **One picture at a time,** and a picture being drawn is lost if the tab is closed: the server part does not keep it going.
 - **The test picture is a made-up traveller,** and is never kept.
 - **Copy from DES brings image generation's settings with the settings box,** and gives a character already here DES's LoRAs only when they have none.
-- **Nothing is drawn by itself.** DES could redraw a portrait when a character's state changed, or with every reply. That is planned as its own step, with scene pictures.
+- **No portrait is drawn by itself.** DES could redraw a portrait when a character's state changed, or with every reply. That is planned as its own step.
+
+## Scene pictures
+
+See [[Scene pictures]]. Built on Dazia's "scene pictures next" and their description of them in DES.
+
+**Asked on 14 Dec 2026 and not answered yet:** where a scene picture shows once it is drawn. In the chat under its reply (built), in Cast View's scene panel, or both.
+
+Not asked, or not settled:
+
+- **Off until switched on,** in the Image generation section of Settings.
+- **Every 5 replies, 12 messages read, the wide shape.**
+- **Counted in the narrator's replies,** not in your messages.
+- **The LoRAs of the characters in the scene go into the picture,** the players' first, with a switch to leave them out.
+- **Picture this scene on any reply,** behind its ⋯, drawn as the story stood at that reply.
+- **Draw picture again and Remove picture.** Removing asks first and deletes the picture's file.
+- **A tap on a picture opens it by itself** in a new tab.
+- **Another version of a reply that has a picture** is not drawn again by itself.
+- **By itself only while the chapter is on the screen.**
+- **After two failures in a row it stops trying by itself** until one asked for by hand works or the chapter is opened again.
+- **A picture is kept as a WebP file, at most 1,536 pixels on its longer side.**
+- **The model is told to describe one moment in 60 to 140 words and never to write a name.** "Asked of every description" in Settings adds to that.
+- **Copy from DES brings DES's scene picture choices, never its switch.**
 
 ## Workshop
 

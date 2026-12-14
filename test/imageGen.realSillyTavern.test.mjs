@@ -282,7 +282,8 @@ test('image generation in a real SillyTavern', { skip, timeout: 600000 }, async 
             const all = JSON.stringify(await page.evaluate(() => SillyTavern.getContext().extensionSettings.doomsWorldEngine));
             assert.ok(!/api[_-]?key|secret|token"/i.test(all), 'no key in our settings');
             const mine = await kept();
-            assert.deepEqual(Object.keys(mine).sort(), ['comfy', 'portrait', 'source']);
+            assert.deepEqual(Object.keys(mine).sort(), ['comfy', 'portrait', 'scene', 'source']);
+            assert.equal(mine.scene.on, false, 'scene pictures are off until they are switched on');
             assert.deepEqual([mine.source, mine.comfy.workflow, mine.portrait.size], ['comfy', 'DWE portraits.json', 'tall']);
         });
 

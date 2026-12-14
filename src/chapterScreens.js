@@ -160,8 +160,9 @@ export function thoughtsHtml(text) {
  * @param {{ at: number, of: number } | null} s.versions  which version of the reply is showing
  * @param {boolean} [s.locked]   the chapter is finished and only read: a message has no buttons of the chapter's own
  * @param {string} [s.tools]     the buttons the tools of the chapter view put on this message (src/chapterView.js), already as markup
+ * @param {string} [s.more]      the buttons the tools put behind this message's ⋯, after Edit and Delete, already as markup
  */
-export function footHtml({ i, kind, last = false, open = false, confirming = false, canSwipe = false, versions = null, locked = false, tools = '' }) {
+export function footHtml({ i, kind, last = false, open = false, confirming = false, canSwipe = false, versions = null, locked = false, tools = '', more: toolMore = '' }) {
     if (locked) return tools;
     const at = `data-i="${Number(i)}"`;
     if (confirming) {
@@ -170,7 +171,7 @@ export function footHtml({ i, kind, last = false, open = false, confirming = fal
             <button type="button" class="dwe-btn" data-action="chapter-delete-no">Keep</button>`;
     }
     const more = `${tools}<button type="button" class="dwe-tool dwe-tool-more" data-action="chapter-tools" ${at} aria-expanded="${open ? 'true' : 'false'}" aria-label="Edit or delete this message" title="Edit or delete this message">⋯</button>${open
-        ? `<button type="button" class="dwe-tool" data-action="chapter-edit" ${at}>Edit</button><button type="button" class="dwe-tool" data-action="chapter-delete-ask" ${at}>Delete</button>` : ''}`;
+        ? `<button type="button" class="dwe-tool" data-action="chapter-edit" ${at}>Edit</button><button type="button" class="dwe-tool" data-action="chapter-delete-ask" ${at}>Delete</button>${toolMore}` : ''}`;
     if (!last || kind !== 'reply') return more;
     const count = versions && versions.of > 0 ? `<span class="dwe-versions" aria-label="Version ${versions.at} of ${versions.of}">${versions.at}/${versions.of}</span>` : '';
     const swipes = canSwipe
@@ -190,10 +191,10 @@ export function versionsOf(m) {
  * A whole message, as it first goes on the page.
  * @param {object} [state]  as for footHtml, plus `streaming`; `parts` when the caller has read the message already
  */
-export function messageHtml(m, i, cast, { streaming = false, last = false, open = false, confirming = false, canSwipe = false, locked = false, parts = null, teller = '', tools = '' } = {}) {
+export function messageHtml(m, i, cast, { streaming = false, last = false, open = false, confirming = false, canSwipe = false, locked = false, parts = null, teller = '', tools = '', more = '' } = {}) {
     const kind = kindOf(m);
     const body = (parts || partsOf(m, cast, { streaming, teller })).map(p => p.html).join('');
-    const foot = `<div class="dwe-msg-foot">${footHtml({ i, kind, last, open, confirming, canSwipe, locked, versions: versionsOf(m), tools })}</div>`;
+    const foot = `<div class="dwe-msg-foot">${footHtml({ i, kind, last, open, confirming, canSwipe, locked, versions: versionsOf(m), tools, more })}</div>`;
     const at = `data-i="${Number(i)}"`;
     if (kind === 'own') {
         const look = ownLook(m, cast);

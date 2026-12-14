@@ -104,7 +104,7 @@ Told in the plan, not answered:
 
 ## Known gaps
 
-- **Pictures inside chat messages are not in the file.** Only characters' portraits and mood pictures are.
+- **Pictures inside chat messages are not in the file.** Only characters' portraits and mood pictures are. That includes [[Scene pictures]]: the chat comes over with each picture's tag, but not the picture's file, so each shows as a line saying its file is gone.
 - **A character's memory and anything else kept in a file of its own** is not in the file until that part is given a place in it. A story's Canon lorebook is in the file, being a lorebook. See [[World file]] and [[Canon memory]].
 - **A file made before 13 Dec 2026** (when DWE kept its own copies of lorebooks) still opens. Its lorebooks become SillyTavern books under their own names, made safe for a file name where needed.
 - **Settings are not in the file,** nor characters and lorebooks no world uses (unless you take every character).

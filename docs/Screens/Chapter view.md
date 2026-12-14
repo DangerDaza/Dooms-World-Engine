@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 3
-changed: PR 35
+changed: PR 48
 updated: 2026-12-14
 ---
 # Chapter view
@@ -24,7 +24,7 @@ DWE's own place where a chapter is played. It stands where SillyTavern's chat ar
 
 **On the newest reply:** **‹ 1/2 ›** to move between versions (past the last one, a new version is asked for), **Regenerate** (throw this reply away and ask again) and **Continue** (ask the narrator to carry on from where it ends).
 
-**On any message:** **⋯** unfolds **Edit** and **Delete**. Delete asks first. While a reply is being written, messages can't be changed. While reading aloud is switched on, each message also has a speaker that reads it. See [[Reading aloud]].
+**On any message:** **⋯** unfolds **Edit** and **Delete**. Delete asks first. On a reply it also unfolds **Picture this scene**, or **Draw picture again** and **Remove picture** when the reply has one. See [[Scene pictures]]. While a reply is being written, messages can't be changed. While reading aloud is switched on, each message also has a speaker that reads it. See [[Reading aloud]].
 
 **Thoughts.** When the model sent its own thinking, a folded "Thoughts" line sits above the reply.
 

@@ -28,7 +28,67 @@ test('the choices start whole, and anything malformed goes back to how it starts
     assert.deepEqual(odd.portrait, { size: 'square', style: '', negative: '', loras: [] });
     assert.deepEqual(G.normalizeImagePrefs(G.normalizeImagePrefs(odd)), odd, 'reading it twice changes nothing');
     assert.deepEqual(G.SOURCES.map(s => s.id), ['sillytavern', 'comfy']);
-    assert.deepEqual(G.KINDS, ['portrait'], 'scene pictures and a set of mood pictures get a kind here when they are built');
+    assert.deepEqual(G.KINDS, ['portrait', 'scene'], 'a set of mood pictures gets a kind here when it is built');
+});
+
+test('scene pictures: off until switched on, with a shape and choices of their own', () => {
+    const start = G.normalizeImagePrefs(undefined).scene;
+    assert.deepEqual(start, { size: 'wide', style: '', negative: '', loras: [], on: false, every: 5, read: 12, guide: '', cast: true });
+    const odd = G.normalizeImagePrefs({ scene: { on: 'yes', every: 0, read: 900, size: 'huge', guide: 7, cast: 0, loras: [{ name: 'moss', strength: 0.6 }] } }).scene;
+    assert.equal(odd.on, false, 'only ever switched on by a true');
+    assert.equal(odd.every, 1);
+    assert.equal(odd.read, 40);
+    assert.equal(odd.size, 'wide');
+    assert.equal(odd.guide, '');
+    assert.equal(odd.cast, true, 'the characters\' LoRAs go in unless that was switched off');
+    assert.deepEqual(odd.loras, [{ name: 'moss', strength: 0.6 }]);
+    assert.equal(G.normalizeImagePrefs({ scene: { cast: false } }).scene.cast, false);
+
+    // The boxes of the Scene pictures part
+    let p = G.normalizeImagePrefs(undefined);
+    p = G.withChoice(p, 'scene.on', 'yes');
+    assert.equal(p.scene.on, true);
+    assert.equal(G.withChoice(p, 'scene.on', '').scene.on, false, 'a tick box that is not ticked');
+    p = G.withChoice(p, 'scene.every', '3');
+    p = G.withChoice(p, 'scene.read', '15');
+    p = G.withChoice(p, 'scene.size', 'tall');
+    p = G.withChoice(p, 'scene.style', 'oil painting');
+    p = G.withChoice(p, 'scene.guide', 'Write it as short tags.');
+    p = G.withChoice(p, 'scene.cast', '');
+    p = G.withChoice(p, 'scene.loras', 'moss_style:0.6');
+    assert.deepEqual(p.scene, { size: 'tall', style: 'oil painting', negative: '', loras: [{ name: 'moss_style', strength: 0.6 }], on: true, every: 3, read: 15, guide: 'Write it as short tags.', cast: false });
+    assert.deepEqual(p.portrait, G.normalizeImagePrefs(undefined).portrait, 'a portrait\'s choices are untouched');
+    assert.deepEqual(G.withChoice(p, 'portrait.every', '9'), p, 'only a scene has those boxes');
+});
+
+test('what is asked for one scene picture: the style words, the description, and the scene\'s LoRAs', () => {
+    const prefs = G.normalizeImagePrefs({ scene: { style: 'digital illustration,\ncinematic light', negative: 'text | watermark', loras: [{ name: 'moss_style', strength: 0.6 }, { name: 'mara_face', strength: 0.3 }] } });
+    const r = G.sceneRequest(prefs, { caption: 'A tall woman in a red coat stands at a rain-streaked window.\nBehind her a fire burns low.', loras: [{ name: 'mara_face', strength: 0.8 }] });
+    assert.equal(r.kind, 'scene');
+    assert.equal(r.prompt, 'digital illustration, cinematic light, A tall woman in a red coat stands at a rain-streaked window., Behind her a fire burns low.');
+    assert.equal(r.negative, 'text, watermark');
+    assert.deepEqual([r.size, r.width, r.height], ['wide', 1536, 864]);
+    assert.deepEqual(r.loras, [{ name: 'mara_face', strength: 0.8 }, { name: 'moss_style', strength: 0.6 }], 'the characters\' own first, and each name once');
+    assert.equal(r.problem, undefined);
+
+    const alone = G.sceneRequest({ ...prefs, scene: { ...prefs.scene, cast: false } }, { caption: 'A road.', loras: [{ name: 'mara_face', strength: 0.8 }] });
+    assert.deepEqual(alone.loras, [{ name: 'moss_style', strength: 0.6 }, { name: 'mara_face', strength: 0.3 }], 'with that switched off, only the ones every scene picture gets');
+    assert.match(G.sceneRequest(prefs, { caption: '  ' }).problem, /no description/);
+    assert.ok(!G.sceneRequest(prefs, { caption: 'She says {{user}} is late' }).prompt.includes('{{'), 'nothing SillyTavern would read as a macro');
+});
+
+test('DES\'s scene picture choices come over, but never its switch', () => {
+    const des = { enabled: true, every: 3, window: 10, size: 'landscape', preamble: 'Anime-style digital illustration. ', negative: 'worst quality', guide: '', notify: true };
+    assert.deepEqual(G.prefsFromDes(null, des), { comfy: {}, portrait: {}, scene: { every: 3, read: 10, size: 'wide', style: 'Anime-style digital illustration. ', negative: 'worst quality' } });
+    const both = G.prefsFromDes({ v: 1, source: 'comfy', comfy: { workflow: 'Moss.json' } }, des);
+    assert.equal(both.scene.every, 3);
+    assert.equal(both.comfy.workflow, 'Moss.json');
+    assert.equal(G.prefsFromDes(null, {}), null, 'nothing worth bringing');
+    assert.equal(G.prefsFromDes(null, null), null);
+    const laid = G.layOver({ scene: { on: false, guide: 'mine', every: 9 } }, both);
+    assert.equal(laid.scene.on, false, 'drawing by itself is only ever switched on by the person');
+    assert.equal(laid.scene.guide, 'mine', 'an empty box there never empties one here');
+    assert.equal(laid.scene.every, 3);
 });
 
 test('one box of the page changed changes that choice and nothing else', () => {

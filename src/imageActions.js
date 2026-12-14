@@ -277,8 +277,27 @@ export function makeImages({ prefs, sources = null, ask = null, root = () => nul
 
     return {
         view,
-        /** The choices as they stand, for anything that makes a picture later (scene pictures, when they are built). */
+        /** The choices as they stand, for anything else that makes a picture (scene pictures: src/scenePicsRun.js). */
         prefs: get,
+
+        /** Whether a picture is being made now, whoever asked. */
+        busy: () => !!job,
+
+        /** Why no picture can be asked for right now, in words for the person, or '' when one can. */
+        problem: () => (sources ? problemOf(get(), facts()) : 'Pictures can only be made inside SillyTavern.'),
+
+        /**
+         * One picture for another part of the app, through the same gate as every other: { done, stop() }, or null
+         * when a picture is being made already. `done` answers { result } or { error } and never throws; what is
+         * done with the picture is the caller's business.
+         */
+        make(kind, request) {
+            if (job || !sources) return null;
+            const done = begin(kind, request);
+            const mine = job;
+            refresh();    // the page's own buttons say that a picture is being made
+            return { done: done.then((out) => { refresh(); return out; }), stop: () => { if (job === mine) mine.handle.stop(); } };
+        },
 
         /** Called when Settings is opened: what the page shows may be stale. */
         entered() {
@@ -291,14 +310,15 @@ export function makeImages({ prefs, sources = null, ask = null, root = () => nul
         change(input, draw) {
             const name = input && input.dataset ? input.dataset.imageChoice : '';
             if (!name) return false;
-            const next = withChoice(get(), name, String(input.value ?? ''));
+            const ticked = input.type === 'checkbox';
+            const next = withChoice(get(), name, ticked ? (input.checked ? 'yes' : '') : String(input.value ?? ''));
             set(next);
             test = null;    // what a test found may no longer hold
             if (name === 'source') {
                 draw();     // the choice decides which sections the page has
                 if (next.source === 'comfy' && !workflows) list();
             } else {
-                page.setBox(input, shownAs(next, name));
+                if (!ticked) page.setBox(input, shownAs(next, name));
                 // Never a part that holds a button: a box is often left by pressing one, and a button put in again under the press loses it.
                 show('status', 'tested', ...(name === 'comfy.workflow' ? ['workflow'] : []));
             }

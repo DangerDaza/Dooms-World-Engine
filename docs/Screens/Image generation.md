@@ -3,12 +3,12 @@ tags:
   - dwe/screen
 status: partly built
 since: PR 46
-changed: PR 47
+changed: PR 48
 updated: 2026-12-14
 ---
 # Image generation
 
-DWE can make pictures. For now that is a character's portrait, made on their page in the Workshop. Where every picture comes from, and how it is made, is set in one section of [[Settings]], and every place a picture is changed leads to that section.
+DWE can make pictures: a character's portrait, made on their page in the Workshop, and [[Scene pictures|pictures of the scene]] in a chapter. Where every picture comes from, and how it is made, is set in one section of [[Settings]], and every place a picture is changed leads to that section.
 
 ![[image-generation-desktop.webp]]
 
@@ -16,7 +16,7 @@ DWE can make pictures. For now that is a character's portrait, made on their pag
 
 ### The Image generation section
 
-One of the eight sections of [[Settings]]. Its row in the list says in a few words where pictures come from now, or what is missing. It is reached from that row, and from the line under a character's picture in the [[Workshop]]. It has four parts.
+One of the eight sections of [[Settings]]. Its row in the list says in a few words where pictures come from now, or what is missing. It is reached from that row, and from the line under a character's picture in the [[Workshop]]. It has five parts.
 
 **Where pictures come from.** One line says how things stand, and there are two choices:
 
@@ -47,7 +47,9 @@ With SillyTavern's Image Generation chosen, that part says instead where those t
 
 ![[image-generation-test-picture-desktop.webp]]
 
-**Still to come** says what is not built yet: scene pictures in Cast Chat, portraits that keep themselves up to date, and a generator for a character's whole set of mood pictures. Each gets its choices in this section when it is.
+**Scene pictures.** Whether a picture of the story is drawn by itself every so many replies, how many messages the model reads to describe the scene, and the shape, style words and LoRAs of every scene picture. All of it is on [[Scene pictures]].
+
+**Still to come** says what is not built yet: portraits that keep themselves up to date, and a generator for a character's whole set of mood pictures. Each gets its choices in this section when it is.
 
 Every box is saved as soon as you leave it. There is no Save button.
 
@@ -72,7 +74,7 @@ A character's LoRAs and their picture are part of their [[Campaign versions|vers
 
 The **Expressions** tab has one new line: mood pictures are added by hand for now, a generator for the whole set is planned, and a button leads to the Image generation section.
 
-One picture is made at a time, whoever asked for it.
+One picture is made at a time, whoever asked for it: a portrait and a scene picture are never drawn at once.
 
 ### What you need
 
@@ -113,7 +115,7 @@ The short version. The longer one is on [[How a picture is made]].
 - **One place.** Where pictures come from is set here and nowhere else. A place that makes or changes a picture gets a line that leads here, not a second set of choices.
 - **Two sources, and no others,** until Dazia says so.
 - **A key is never kept by DWE.** Not in the settings, a world's file or an export.
-- **Nothing is drawn unasked.** Every picture costs time on the player's own machine or money on their own account, so a picture is only made when a button is pressed.
+- **Nothing is drawn unasked.** Every picture costs time on the player's own machine or money on their own account, so a picture is only made when a button is pressed. The one exception is a switch the player turns on themselves: scene pictures drawn every so many replies, which are off to start with.
 - **A new picture is shown first.** It replaces nothing until Use this picture is pressed.
 - **Nothing here redraws the screen while you type.** When something arrives by itself (a test's answer, a finished picture) only its own part of the page is put in. And a box being left never replaces a button: the press that left the box would be lost. That happened to the Test button while this was being built.
 - **A new kind of picture** (a scene, a mood) gets its choices in this section, as a part like Portraits.
@@ -137,7 +139,7 @@ Choices Claude made that Dazia has not confirmed:
 ## Known gaps
 
 - **Not tried with a real ComfyUI or a real image service.** Both were stood in for on the test computer. See [[Not tried for real yet]].
-- **Portraits only.** Scene pictures in Cast Chat, portraits that keep themselves up to date, mood pictures, and pictures of places and maps are not built. See [[Coming next]].
+- **Portraits and scene pictures only.** Portraits that keep themselves up to date, mood pictures, and pictures of places and maps are not built. See [[Coming next]].
 - **LoRAs only go in through ComfyUI.** With SillyTavern's Image Generation they are kept but not used, and the note under the picture says how many were left out.
 - **A LoRA goes on the model only.** A workflow whose model cannot be followed back to a loader gets none, and the note says so.
 - **Closing the tab while a picture is drawn loses it.** The server part does not keep a picture going the way it keeps a reply going.
@@ -148,11 +150,12 @@ Choices Claude made that Dazia has not confirmed:
 
 ## Where it lives
 
-`src/imageGen.js` (the choices, a LoRA, what is asked for one picture), `src/comfyGraph.js` (a ComfyUI workflow made ready for one picture), `src/imageSources.js` (asking either source for a picture), `src/imageWriter.js` (Write it for me), `src/imageScreens.js` (what the section holds, and what the Workshop shows), `src/imageActions.js` (what the buttons and boxes do), `src/imagePage.js` (putting one part of the section in again), `image-gen.css`, `src/sillytavern.js` (the way to SillyTavern's extension), `src/library.js` (a character's LoRAs), `src/workshop.js` (saving the picture and the LoRAs).
+`src/imageGen.js` (the choices, a LoRA, what is asked for one picture), `src/comfyGraph.js` (a ComfyUI workflow made ready for one picture), `src/imageSources.js` (asking either source for a picture), `src/imageWriter.js` (Write it for me), `src/imageScreens.js` (what the section holds, and what the Workshop shows), `src/imageActions.js` (what the buttons and boxes do), `src/imagePage.js` (putting one part of the section in again), `image-gen.css`, `src/sillytavern.js` (the way to SillyTavern's extension), `src/library.js` (a character's LoRAs), `src/workshop.js` (saving the picture and the LoRAs). Scene pictures' own files are listed on [[Scene pictures]].
 
 ## Related
 
 - [[How a picture is made]]
+- [[Scene pictures]]
 - [[Settings]]
 - [[Workshop]]
 - [[Campaign versions]]

@@ -109,7 +109,7 @@ See [[Reading aloud]] and [[Voices]].
 
 See [[Image generation]] and [[How a picture is made]].
 
-- **Portraits only.** Scene pictures, portraits that keep themselves up to date, mood pictures, and pictures of places and maps are not built. See [[Coming next]].
+- **Portraits and scene pictures only.** Portraits that keep themselves up to date, mood pictures, and pictures of places and maps are not built. See [[Coming next]].
 - **LoRAs only go in through ComfyUI.** With SillyTavern's Image Generation they are kept and not used; the note under the picture says how many were left out.
 - **A LoRA is put on the model only,** and only where the workflow's model can be followed back to a loader.
 - **Closing the tab while a picture is drawn loses it.** The server part keeps replies going, not pictures.
@@ -117,6 +117,18 @@ See [[Image generation]] and [[How a picture is made]].
 - **Model, CLIP and VAE are typed,** not picked from a list of what ComfyUI has.
 - **With SillyTavern's Image Generation, that extension's own prompt prefix still applies** on top of DWE's style words.
 - **The image settings and the workflow are not in a world's file.** A character's LoRAs are, with the character.
+
+## Scene pictures
+
+See [[Scene pictures]].
+
+- **A world's file does not carry scene pictures.** The chat comes over with each picture's tag, and each shows as a line saying its file is gone.
+- **A reply that is deleted or asked for again leaves its picture's file behind** in SillyTavern's user files.
+- **The description the model wrote is not kept or shown,** and can't be edited before it is drawn.
+- **A reply carried on with Continue after it got its picture** keeps the picture in the middle, and for that one request the narrator is sent the picture's hidden tag.
+- **No picture by itself for a reply written while the chapter was off the screen,** such as with the phone locked.
+- **Closing the tab while a scene is drawn loses it,** and there is only a count of the seconds.
+- **Not in an ordinary chat,** only in a chapter.
 
 ## Characters and their versions
 
@@ -185,7 +197,7 @@ See [[Canon memory]], [[Memory panel]] and [[Memory tab]].
 
 - **A DES campaign's versions come over only once you say which campaign here it is.** One left unpicked is skipped, and can be brought on a later run. See [[Copy from DES]].
 - **Maps, places, clocks, a world's cast and world news come over only into a holding file.** Nothing shows them yet. A scene's place, cast, in-story dates and notes are in that file too, and not on the chapter.
-- **Scene and place pictures are not copied.**
+- **Scene and place pictures are not copied.** DES's choices for scene pictures are; the pictures it drew are not.
 - **When and whether DES drew portraits by itself is not copied.** DWE draws a picture only when asked. See [[Image generation]].
 - **A chapter deleted here comes back on the next copy,** since nothing says it was removed on purpose. A whole story deleted and copied again brings its items a second time.
 - **A scene whose chat DES no longer has** comes in as a finished chapter with its title and record only.

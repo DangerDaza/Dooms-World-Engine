@@ -202,8 +202,8 @@ Dooms World Engine decides how you find and enter a chat.
   added to what is sent to the model. Lines coloured the way Doom's
   Enhancement Suite writes them show as their speakers when the Workshop
   knows the character; everything else shows under the name of whoever
-  wrote the message. Not drawn in Cast Chat yet: pictures attached to
-  messages, and anything another extension draws on SillyTavern's own chat
+  wrote the message. Not drawn in Cast Chat yet: pictures SillyTavern or
+  another extension attached to messages, and anything another extension draws on SillyTavern's own chat
   screen.
 - Campaign cards: inside a world, its campaigns are a row of tall cards,
   each with a symbol at the top, the name, the start of its description
@@ -295,8 +295,21 @@ Dooms World Engine decides how you find and enter a chat.
   keeps a face the same from one picture to the next (ComfyUI only; a
   campaign's version has its own). Every place a picture is changed leads
   to that one section. No key is kept by Dooms World Engine. Copy from DES
-  brings DES's image settings and LoRAs. Scene pictures and a generator
-  for a character's mood pictures come later.
+  brings DES's image settings and LoRAs. A generator for a character's
+  mood pictures comes later.
+- Scene pictures: a picture of the story as it stands, in Cast Chat under
+  the reply it was drawn after. Under any reply, **⋯** then **Picture this
+  scene** draws one of the story as it stood at that reply; with **Draw
+  scene pictures by themselves** switched on in **Settings > Image
+  generation** (it starts off), one is also drawn after every so many
+  replies (5 to start with) while the chapter is on the screen. The model
+  is first asked, outside the chat, to describe the moment from the latest
+  messages and how the characters in the scene look; that description is
+  drawn with your style words and, with ComfyUI, the LoRAs of everyone in
+  the scene. A line over the message box says what is happening, with
+  **Stop**. **Draw picture again** and **Remove picture** (which asks
+  first) are behind the same ⋯. Nothing of a picture is sent to the
+  narrator. Not in a world's file yet.
 
 ## Install
 

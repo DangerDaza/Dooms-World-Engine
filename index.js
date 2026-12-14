@@ -51,6 +51,9 @@ import { makeVoices, normalizeVoicePrefs } from './src/voicePlay.js';
 import { makeImageSources } from './src/imageSources.js';
 import { makeImages } from './src/imageActions.js';
 import { makeVoiceTool } from './src/voiceTool.js';
+import { makeScenePics, SCENE_SIDE } from './src/scenePicsRun.js';
+import { makeScenePicsTool } from './src/scenePicsTool.js';
+import { trimPics } from './src/scenePicMarks.js';
 import { makeGestures } from './src/gestures.js';
 import { makeSidePages } from './src/sidePages.js';
 import { makeAtlasPage } from './src/atlasPage.js';
@@ -333,6 +336,7 @@ jQuery(() => {
     play.sceneFrom((record, messages) => castKeeper.scene(record, messages));    // Cast View keeps the one list of who is in the scene
     play.addPart((record) => castKeeper.part(record));    // that list and what the scene tracker asks for, for the prompts
     beforePrompt.push((chat) => { if (play.current()) trimScenes(chat, { keepNewest: castKeeper.from() === 'tracker' }); });    // only the newest scene block is sent, and none while the tracker is off
+    beforePrompt.push((chat) => { if (play.current()) trimPics(chat); });    // nothing of a scene picture is sent to the narrator: its tag is only for Cast Chat (src/scenePicMarks.js)
     lastBeforePrompt.push((chat, type) => { if (play.current()) keepWritten(chat, st.chat.messages(), type, st.thoughtsWrap()); });    // Continue writes its copy back as the reply: it gets the reply as written, marks and all
     // The two pages a sideways swipe brings in over a chapter's chat on a narrow screen (src/sidePages.js): Cast View from the left, the Atlas from the right.
     const sidePages = makeSidePages({ win: window });
@@ -387,7 +391,21 @@ jQuery(() => {
         ask: (request) => st.ask(request),
         root: () => shell.root(),
     });
-    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [makeAtlasPage({ pages: sidePages }), castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice }), memoryTool, makeVoiceTool({ voices, say })] });    // the Atlas first, so Escape puts its page away before anything under it
+    // Scene pictures (src/scenePicsRun.js): a picture of the story as it stands, kept as a tag on the reply it was drawn after. It goes through
+    // image generation's one gate, and waits for a memory pass, so the model is asked one thing of ours at a time.
+    const scenePics = makeScenePics({
+        prefs: () => images.prefs(),
+        images,
+        ask: (request) => st.ask(request),
+        chat: st.chat,
+        play,
+        keeper: castKeeper,
+        disk,
+        toPicture: (picture) => fileToPortrait(picture, SCENE_SIDE),
+        others: () => memory.view().running,
+        stoppedByPlayer: () => dice.stoppedByPlayer(),
+    });
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [makeAtlasPage({ pages: sidePages }), castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice }), memoryTool, makeVoiceTool({ voices, say }), makeScenePicsTool({ pics: scenePics })] });    // the Atlas first, so Escape puts its page away before anything under it
     let replies = null;
     let setup = null;
     let copy = null;

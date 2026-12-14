@@ -1,7 +1,8 @@
 /**
  * Turning a picked image file into a portrait: at most 1024 pixels on the
  * long side, as WebP where the browser can write it (PNG otherwise).
- * Browser only.
+ * Browser only. A scene picture is kept the same way, at a larger size
+ * (index.js), and uses the `width` and `height` answered with it.
  */
 
 export const MAX_SIDE = 1024;
@@ -20,5 +21,5 @@ export async function fileToPortrait(file, maxSide = MAX_SIDE) {
     const url = canvas.toDataURL('image/webp', 0.9);
     const m = /^data:(image\/[a-z]+);base64,(.*)$/.exec(url);
     if (!m) throw new Error('The picture could not be read');
-    return { type: m[1], base64: m[2] };
+    return { type: m[1], base64: m[2], width: w, height: h };
 }

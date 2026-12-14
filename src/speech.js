@@ -41,6 +41,7 @@ import { rollNote } from './diceScreens.js';
 import { itemsNoteHtml } from './itemMarks.js';
 import { QUEST_TAG } from './quests.js';
 import { questNoteHtml } from './questScreens.js';
+import { PIC_TAG, picNoteHtml } from './scenePicMarks.js';
 
 export const SAY_TAG = 'say';
 export const SAY_NAME = 'name';
@@ -102,6 +103,7 @@ export const NOTE_TAGS = Object.freeze({
     check: { single: true, own: true, draw: rollNote },
     save: { single: true, own: true, draw: rollNote },
     [QUEST_TAG]: { draw: questNoteHtml },    // quests the narrator points out at the end of a reply (src/quests.js)
+    [PIC_TAG]: { single: true, draw: picNoteHtml },    // a picture of the scene, kept on the reply it was drawn after (src/scenePicMarks.js)
 });
 
 const noteReaders = new WeakMap();

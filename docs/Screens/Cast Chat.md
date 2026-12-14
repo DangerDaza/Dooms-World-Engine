@@ -3,6 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 3
+changed: PR 48
 aliases:
   - bubble chat
 updated: 2026-12-14
@@ -23,6 +24,8 @@ A reply is not shown as one block of text. It is split, top to bottom, into:
 The picture follows the **mood** the narrator gave the line: a line marked "amusement" shows that character's amusement picture, if they have one in the [[Workshop]]. Otherwise their portrait.
 
 A speaker the Workshop does not know still gets a line of their own, with a steady colour worked out from the name. A line whose speaker cannot be told shows as "Unknown" rather than guessed.
+
+**A scene picture** stands under the reply it was drawn after, as part of that reply. See [[Scene pictures]].
 
 **Two looks**, switched in the chapter's ⋯ options or in [[Settings]], under Cast Chat:
 

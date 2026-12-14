@@ -132,7 +132,7 @@ test('a section\'s page: marked as chosen, its row lit, a crumb back to the list
         'cast-chat': ['Who is speaking', 'Rows or cards', 'SillyTavern\'s own chat screen'],
         play: ['Scene tracker', 'Items', 'Dice'],
         narrator: ['Personalities', 'Memory', 'Space in the prompt'],
-        images: ['Where pictures come from', 'ComfyUI', 'Portraits', 'Still to come'],
+        images: ['Where pictures come from', 'ComfyUI', 'Portraits', 'Scene pictures', 'Still to come'],
         voice: ['Reading aloud'],
         phone: ['Replies when the phone locks', 'Screen awake', 'The D button', 'Triple tap', 'Swipes in a chapter'],
         data: ['Copy from DES', 'A world as one file', 'Old lorebook copies'],
