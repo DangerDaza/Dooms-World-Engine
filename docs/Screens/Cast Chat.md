@@ -5,7 +5,7 @@ status: on main
 since: PR 3
 aliases:
   - bubble chat
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Cast Chat
 
@@ -57,9 +57,10 @@ This is the one exception to "fresh code only" (see [[Ground rules]]). What came
 
 ## How it works
 
-- The narrator is told to mark every spoken line, either with the speaker's name and mood or with a colour. See [[Speaker marks]] and [[Prompt registry]].
+- The narrator is told to mark every spoken line: with the speaker's name and mood, with their Workshop colour, or with both at once, which is where DWE starts. See [[Speaker marks]] and [[Prompt registry]].
 - A name is matched to a character by name or alias, the chapter's players first. If no one has that name, a single character whose first name it is will do; two such characters and nobody is picked.
-- A colour is matched among the characters present in the chapter: its players and everyone its text has named.
+- A colour with no name is matched among the characters present in the chapter: its players and everyone its text has named.
+- A line that carries a name and a colour is its named speaker's. A Workshop character is drawn in their Workshop colour whatever colour the line was written in; someone the Workshop does not know is drawn in the colour they were written in.
 - While a reply streams, a half-written mark at the end is held back, so you never see broken tags.
 
 ## Rules to keep
@@ -74,13 +75,13 @@ This is the one exception to "fresh code only" (see [[Ground rules]]). What came
 - The faint hover highlight on rows was left out, because it made mouse scrolling slower than SillyTavern's own screen.
 - Your own message shows your character's picture and name.
 - DES's five other setups (Grimoire, Ops Console, Lumen, Arcade, Inked) and its size and spacing sliders were not brought over.
-- Marking by name is the default, and the switch is one for the whole app.
+- DWE starts on Both (the narrator names each speaker and colours the line), and the toggle is one for the whole app.
 
 ## Known gaps
 
 - It depends on the model following the marking instructions.
 - Names are searched in the whole library, so two characters who share a first name get no picture from a first name alone.
-- Marking by colour has no mood pictures.
+- By colour alone has no mood pictures.
 - A reply with no marks at all is drawn as narration, in grey. A reply that lost its marks while it was carried on (before 13 Dec 2026) looks like that, and a swipe or regenerate mends it. See [[Carrying a reply on]].
 
 ## Where it lives

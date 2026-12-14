@@ -7,14 +7,22 @@
  *     <say name="Mara" mood="amusement">"You're late."</say>
  *
  * so the chapter view never has to guess a speaker from the words around
- * a quote. The other way, kept for people who prefer it, marks a speaker
- * by colour alone:
+ * a quote. The second way marks a speaker by colour alone, as DES does:
  *
  *     <font color=#4ba6d6>"You're late."</font>
  *
- * Both are read always, so a chat written one way still draws right after
- * the other is switched on. This file is the only reader of the marks and
- * prompts.js the only writer of their rules; both use the names below.
+ * and the third is both at once, one tag that carries the colour, the
+ * name and the mood:
+ *
+ *     <font color=#4ba6d6 name="Mara" mood="amusement">"You're late."</font>
+ *
+ * All three are read always, so a chat written one way still draws right
+ * after another is switched on. This file is the only reader of the marks
+ * and prompts.js the only writer of their rules; both use the names below.
+ *
+ * A model asked for both may write them its own way, and those are read
+ * as well: a say tag that carries `color`, a say tag with a font tag just
+ * inside it, and a font tag with a say tag just inside it.
  *
  * A message becomes a list of blocks, top to bottom: narration paragraphs
  * and spoken lines. While a reply is still streaming the same function
@@ -38,13 +46,23 @@ export const SAY_TAG = 'say';
 export const SAY_NAME = 'name';
 export const SAY_MOOD = 'mood';
 
-/** The two ways a speaker can be marked. */
-export const MARKINGS = Object.freeze(['names', 'colours']);
-export const normalizeMarking = (v) => (MARKINGS.includes(v) ? v : MARKINGS[0]);
+/** The attribute of a mark that holds the speaker's colour (a font tag's own word for it). */
+export const SAY_COLOR = 'color';
+
+/** The ways a speaker can be marked: by name, by colour, or by both at once. */
+export const MARKINGS = Object.freeze(['names', 'colours', 'both']);
+/** The way a new install starts on (Dazia asked for the narrator to be told the colours, 14 Dec 2026; that it starts on both is not confirmed). */
+export const DEFAULT_MARKING = 'both';
+export const normalizeMarking = (v) => (MARKINGS.includes(v) ? v : DEFAULT_MARKING);
+/** Whether the narrator is asked to name the speaker, and whether to colour the line. */
+export const marksNames = (marking) => normalizeMarking(marking) !== 'colours';
+export const marksColours = (marking) => normalizeMarking(marking) !== 'names';
 
 const MARK = new RegExp(`<(\\/?)(${SAY_TAG}|font)\\b([^<>]*)>`, 'gi');
 const FONT_COLOR = /\bcolor\s*=\s*["']?\s*(#[0-9a-f]{6}|#[0-9a-f]{3})(?![0-9a-f])/i;
+const HEX_COLOR = /^#(?:[0-9a-f]{6}|[0-9a-f]{3})$/i;
 const OPENS_WITH_QUOTE = /^\s*["'\u201c\u2018\u00ab\u300c]/;
+const OPENS_WITH_SAY = new RegExp(`^\\s*<${SAY_TAG}\\b`, 'i');
 const FENCE = /```(?:[^\n`]*\n)?([\s\S]*?)(?:\n?```|$)/g;
 /** The start of a tag whose end hasn't arrived yet, at the very end of the text. */
 const HALF_TAG = new RegExp(`<\\/?(?:(?:${SAY_TAG}|${KNOWN_TAGS})\\b[^<>\\n]{0,160}|[a-z]{0,6})$`, 'i');
@@ -102,31 +120,51 @@ const fullHex = (hex) => (hex.length === 4 ? `#${hex[1]}${hex[1]}${hex[2]}${hex[
 /**
  * The text cut at each speaker mark, in order:
  * [{ kind: 'narration' | 'speech', name, mood, color, text }].
- * A say tag names its speaker. A font tag is a speaker's only when what it
- * colours starts with a quotation mark; any other coloured text stays where
- * it is, as coloured text.
+ * A say tag names its speaker. A font tag is a speaker's when it names one,
+ * or when what it colours starts with a quotation mark; any other coloured
+ * text stays where it is, as coloured text. A speaker marked both ways has
+ * a name and a colour.
  */
 export function segmentsOf(text) {
     const src = String(text ?? '');
     const out = [];
-    let speaker = null;    // { name, mood, color, by: 'say' | 'font' } while inside a mark
+    let speaker = null;    // { name, mood, color, by: 'say' | 'font', said } while inside a mark
+    let around = '';       // the colour of a font tag wrapped round a say tag, until that say tag is read
+    let shells = 0;        // font tags that only wrap a say tag, or sit just inside one: their closing tags are marks too
+    let inner = 0;         // font tags left in the words while a shell is open: the next closing tag is theirs
     let at = 0;
     const cut = (m) => {
         const part = src.slice(at, m ? m.index : src.length);
         if (part) out.push(speaker ? { kind: 'speech', name: speaker.name, mood: speaker.mood, color: speaker.color, text: part } : { kind: 'narration', name: '', mood: '', color: '', text: part });
+        if (part.trim() && speaker) speaker.said = true;
         if (m) at = m.index + m[0].length;
     };
     for (const m of src.matchAll(MARK)) {
         const closing = !!m[1];
+        const after = src.slice(m.index + m[0].length);
         if (m[2].toLowerCase() === SAY_TAG) {
             cut(m);
             const a = closing ? null : attrsOf(m[3]);
-            speaker = a ? { name: clean(a[SAY_NAME], 80), mood: clean(a[SAY_MOOD], 32).toLowerCase(), color: '', by: 'say' } : null;    // a tag with no name is still speech: a line with no name on it
+            // a tag with no name is still speech: a line with no name on it
+            speaker = a ? { name: clean(a[SAY_NAME], 80), mood: clean(a[SAY_MOOD], 32).toLowerCase(), color: HEX_COLOR.test(a[SAY_COLOR] || '') ? fullHex(a[SAY_COLOR]) : around, by: 'say', said: false } : null;
+            around = '';
         } else if (closing) {
-            if (speaker && speaker.by === 'font') { cut(m); speaker = null; }
-        } else if (!speaker) {
+            if (speaker && speaker.by === 'font') { cut(m); speaker = null; } else if (inner) inner--; else if (shells) { cut(m); shells--; }
+        } else {
             const c = FONT_COLOR.exec(m[3]);
-            if (c && OPENS_WITH_QUOTE.test(src.slice(m.index + m[0].length))) { cut(m); speaker = { name: '', mood: '', color: fullHex(c[1]), by: 'font' }; }
+            const color = c ? fullHex(c[1]) : '';
+            if (!speaker) {
+                const a = attrsOf(m[3]);
+                const name = clean(a[SAY_NAME], 80);
+                if (name) { cut(m); speaker = { name, mood: clean(a[SAY_MOOD], 32).toLowerCase(), color, by: 'font', said: false }; }
+                else if (color && OPENS_WITH_QUOTE.test(after)) { cut(m); speaker = { name: '', mood: '', color, by: 'font', said: false }; }
+                else if (color && OPENS_WITH_SAY.test(after)) { cut(m); around = color; shells++; }    // <font color=…><say name=…>: the colour is that speaker's
+                else if (shells) inner++;
+            } else if (speaker.by === 'say' && color && !speaker.said && !src.slice(at, m.index).trim() && OPENS_WITH_QUOTE.test(after)) {
+                cut(m);    // <say name=…><font color=…>"…": the colour is the speaker's, and the tag is no part of the words
+                if (!speaker.color) speaker.color = color;
+                shells++;
+            } else if (shells) inner++;
         }
     }
     cut(null);

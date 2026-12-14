@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Settings keys
 
@@ -16,7 +16,7 @@ All under one name, `doomsWorldEngine`, in SillyTavern's extension settings. Sil
 | --- | --- | --- | --- | --- |
 | `v` | The version of this layout. | `1` | DWE itself | [[Storage]] |
 | `worlds` | The short list of worlds. One line each: id, name, when it was last changed, how many campaigns, stories and chapters it holds, and its look (`type`, `colours`, `seed`). Enough to draw the Worlds screen without opening a world's file. | A list | Making, changing or deleting a world | [[Storage]], [[World spheres]] |
-| `marking` | How the narrator is asked to mark who is speaking. | `names` (the start) or `colours` | The chapter's ⋯ options | [[Speaker marks]] |
+| `marking` | How the narrator is asked to mark who is speaking. | `names`, `colours` or `both` (the start, and what nothing saved means) | Settings, "Who is speaking", and the chapter's ⋯ options | [[Speaker marks]] |
 | `look` | How Cast Chat lays out a message. | `rows` (the start) or `cards` | The chapter's ⋯ options | [[Cast Chat]] |
 | `accent` | The accent colour. | `gold` (the start), `crimson` or `violet` | Settings | [[Theme and accent]] |
 | `lastChat` | The last chat used, so it can be opened again when the page loads: `key` (which chat it was), and how to open it again: `ref` (the world, campaign, story and chapter, for a chapter), `card` (the character's file, for an ordinary chat) or `group` (the group's id, for a group chat). | Empty at the start | DWE itself, each time SillyTavern opens a chat that Cast Chat can show | [[How chats open]] |

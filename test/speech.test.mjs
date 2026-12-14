@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inlineHtml } from '../src/inline.js';
-import { blocksOf, segmentsOf, plainText, speakerKey, normalizeMarking, MARKINGS } from '../src/speech.js';
+import { blocksOf, segmentsOf, plainText, speakerKey, normalizeMarking, MARKINGS, DEFAULT_MARKING, marksNames, marksColours } from '../src/speech.js';
 
 test('inline marks become markup, and nothing else can', () => {
     assert.equal(inlineHtml('She *smiles* and **nods**, ~~not~~ "hello" there'),
@@ -30,7 +30,56 @@ test('a message is cut at its speaker marks: say tags by name, font tags by colo
     assert.equal(segmentsOf('<font color=#abc>“Short hex.”</font>')[0].color, '#aabbcc');
     assert.equal(plainText('Rain. <say name="Mara" mood="joy">"Hi."</say>'), 'Rain. "Hi."');
     assert.deepEqual([speakerKey(' Mara '), speakerKey('', '#AABBCC')], ['mara', '#aabbcc']);
-    assert.deepEqual([normalizeMarking('colours'), normalizeMarking('x'), MARKINGS[0]], ['colours', 'names', 'names']);
+    assert.deepEqual(MARKINGS, ['names', 'colours', 'both']);
+    assert.deepEqual([normalizeMarking('colours'), normalizeMarking('names'), normalizeMarking('x'), normalizeMarking(''), DEFAULT_MARKING], ['colours', 'names', 'both', 'both', 'both'], 'both is where it starts');
+    assert.deepEqual(MARKINGS.map(m => [marksNames(m), marksColours(m)]), [[true, false], [false, true], [true, true]]);
+});
+
+test('a speaker marked both ways: one font tag carries the colour, the name and the mood', () => {
+    const read = (text) => segmentsOf(text).map(s => [s.kind, s.name, s.mood, s.color, s.text]);
+    assert.deepEqual(read('Rain. <font color=#E0707C name="Mara" mood="Joy">"Hi."</font> She nods.'), [
+        ['narration', '', '', '', 'Rain. '],
+        ['speech', 'Mara', 'joy', '#e0707c', '"Hi."'],
+        ['narration', '', '', '', ' She nods.'],
+    ]);
+    assert.deepEqual(read('<font name="Mara" color="#abc">Not even a quotation mark.</font>'), [['speech', 'Mara', '', '#aabbcc', 'Not even a quotation mark.']], 'a font tag that names a speaker is theirs whatever it colours, with the attributes in any order');
+    assert.deepEqual(read('<font name="Mara" mood="joy">"No colour."</font>'), [['speech', 'Mara', 'joy', '', '"No colour."']], 'the colour forgotten: still her line');
+    assert.deepEqual(read('<font color=#e0707c>"No name."</font>'), [['speech', '', '', '#e0707c', '"No name."']], 'the name forgotten: a line in a colour, as DES writes one');
+    assert.deepEqual(read('<font color=#e0707c name="">"Empty name."</font>'), [['speech', '', '', '#e0707c', '"Empty name."']]);
+
+    // The same thing as a model may write it of its own accord
+    assert.deepEqual(read('<say name="Mara" mood="joy" color="#E0707C">"Hi."</say>'), [['speech', 'Mara', 'joy', '#e0707c', '"Hi."']], 'a say tag that carries the colour');
+    assert.deepEqual(read('<say name="Mara" color="red">"Hi."</say>'), [['speech', 'Mara', '', '', '"Hi."']], 'only a colour written as a number counts');
+    assert.deepEqual(read('<say name="Mara" mood="joy"><font color=#e0707c>"Hi."</font></say> Rain.'), [
+        ['speech', 'Mara', 'joy', '#e0707c', '"Hi."'],
+        ['narration', '', '', '', ' Rain.'],
+    ], 'a font tag just inside a say tag: its colour is the speaker\'s, and neither tag is left in the words');
+    assert.deepEqual(read('<font color=#e0707c><say name="Mara" mood="joy">"Hi."</say></font> Rain.'), [
+        ['speech', 'Mara', 'joy', '#e0707c', '"Hi."'],
+        ['narration', '', '', '', ' Rain.'],
+    ], 'a font tag round a say tag: the same');
+    assert.deepEqual(read('<say name="Mara" color="#112233"><font color=#e0707c>"Hi."</font></say>'), [['speech', 'Mara', '', '#112233', '"Hi."']], 'the say tag\'s own colour comes first');
+
+    // Coloured words inside a line stay coloured words
+    assert.deepEqual(read('<say name="Mara">"The sign says <font color=#ff0000>DANGER</font>, see?"</say>'), [['speech', 'Mara', '', '', '"The sign says <font color=#ff0000>DANGER</font>, see?"']]);
+    assert.deepEqual(read('<say name="Mara"><font color=#e0707c>"It says <font color=#ff0000>DANGER</font>, see?"</font></say> Rain.'), [
+        ['speech', 'Mara', '', '#e0707c', '"It says <font color=#ff0000>DANGER</font>, see?"'],
+        ['narration', '', '', '', ' Rain.'],
+    ], 'and the closing tag of such words is theirs, not the line\'s');
+    assert.deepEqual(read('<font color=#e0707c name="Mara">"It says <font color=#ff0000>DANGER"</font> Rain.'), [
+        ['speech', 'Mara', '', '#e0707c', '"It says <font color=#ff0000>DANGER"'],
+        ['narration', '', '', '', ' Rain.'],
+    ], 'inside a font tag the first closing tag ends the line, as it always did');
+
+    const blocks = blocksOf('<font color=#e0707c name="Mara" mood="joy">"Hi."</font> <font color=#e0707c name="Mara" mood="joy">"Again."</font>\n\n<font color=#123456 name="Guard">"Halt."</font>');
+    assert.deepEqual(blocks.map(b => [b.kind, b.name, b.mood, b.color]), [['speech', 'Mara', 'joy', '#e0707c'], ['speech', 'Guard', '', '#123456']], 'one speaker\'s lines are joined by the name');
+    assert.equal(blocks[0].html, '<span class="dwe-q">&quot;Hi.&quot;</span> <span class="dwe-q">&quot;Again.&quot;</span>', 'no tag is left in the words');
+    assert.equal(plainText('Rain. <font color=#e0707c name="Mara" mood="joy">"Hi."</font>'), 'Rain. "Hi."');
+
+    // While it is being written
+    assert.deepEqual(blocksOf('Rain. <font color=#e0707c name="Mara" mo', { streaming: true }).map(b => b.html), ['Rain.'], 'a half-written tag is held back');
+    const open = blocksOf('Rain. <font color=#e0707c name="Mara" mood="joy">"Hi, I', { streaming: true });
+    assert.deepEqual(open.map(b => [b.kind, b.name, b.color]), [['narration', '', ''], ['speech', 'Mara', '#e0707c']], 'an open one runs to the end');
 });
 
 test('blocks: narration paragraphs and spoken lines, one speaker\'s back-to-back lines joined', () => {

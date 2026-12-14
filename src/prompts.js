@@ -3,7 +3,7 @@
  * a prompt is an entry here, with a key, a label and where it goes, so
  * one place writes them all, one place clears them all, and the prompt
  * viewer can list them. Pure: entries build text from the chapter in play
- * ({ world, campaign, story, chapter, players, marking, present, scene },
+ * ({ world, campaign, story, chapter, players, marking, present, strangers, scene },
  * and what other parts add to it, such as `items`, and Cast View's `cast`,
  * `castFrom` and `castFields` (src/castKeeper.js); see src/play.js).
  *
@@ -23,7 +23,7 @@
  */
 
 import { EXPRESSION_LABELS } from './library.js';
-import { SAY_TAG, SAY_NAME, SAY_MOOD } from './speech.js';
+import { SAY_TAG, SAY_NAME, SAY_MOOD, SAY_COLOR, normalizeMarking } from './speech.js';
 import { colorOf } from './cast.js';
 import { gather, makePlan } from './promptPlan.js';
 import { castPieces, ABOUT_GROUP } from './castPrompt.js';
@@ -70,15 +70,35 @@ function narratorPieces({ world, campaign, story, chapter, players }) {
     ];
 }
 
+/** The colours that are spoken for, a line each: the players, the Workshop characters the story has named, then anyone else the narrator has coloured. */
+function takenColours({ players = [], present = [], strangers = [] }) {
+    const known = [...players, ...present.filter(c => !players.some(p => p.id === c.id))].filter(c => c.name).map(c => `- ${c.name}: ${colorOf(c)}`);
+    return [...known, ...strangers.filter(s => s && s.name && s.color).map(s => `- ${s.name}: ${s.color}`)];
+}
+
+const MOOD_LINE = `- ${SAY_MOOD}: one word from this list: ${EXPRESSION_LABELS.join(', ')}.`;
+const NAME_LINE = `- ${SAY_NAME}: the character's name, spelled the same way every time. For someone not named yet, use what the narration calls them, such as "Guard".`;
+const OUTSIDE_LINE = `- Narration, actions and thoughts stay outside the tags. One tag holds one speaker's words: close it when the narration cuts in or someone else speaks.`;
+
 /**
- * How the narrator marks who is speaking: by name (the usual way) or by
- * colour alone. src/speech.js reads what this asks for, both ways.
+ * How the narrator marks who is speaking: by name, by colour as DES does,
+ * or by both at once (`marking`, one choice for the whole app).
+ * src/speech.js reads what this asks for, all three ways.
+ *
+ * Wherever a colour is asked for, the narrator is told which colours are
+ * taken: the Workshop's own for the players and for every Workshop
+ * character the story has named (`present`; a steady spare colour for one
+ * with none saved), and with both, the colours it has already given to
+ * anyone the Workshop doesn't know (`strangers`, src/speakerColours.js).
+ * It is told every time, so it needn't see its own earlier marks.
+ *
  * Also given to the model when it writes an intro (src/openingWriter.js),
  * so an intro is marked the way replies are.
  */
-export function speechRules({ marking, players = [], present = [] }) {
-    if (marking === 'colours') {
-        const taken = [...players, ...present.filter(c => !players.some(p => p.id === c.id))].filter(c => c.name).map(c => `- ${c.name}: ${colorOf(c)}`);
+export function speechRules({ marking, players = [], present = [], strangers = [] }) {
+    const way = normalizeMarking(marking);
+    if (way === 'colours') {
+        const taken = takenColours({ players, present });
         return lines(
             'Mark who is speaking with colour. Wrap every line a character says aloud, quotation marks included, in a font tag with that speaker\'s colour:',
             '<font color=#5f9ea0>"You\'re late."</font>',
@@ -88,13 +108,43 @@ export function speechRules({ marking, players = [], present = [] }) {
             'Narration, actions and thoughts stay outside the tags.',
         );
     }
+    if (way === 'both') {
+        const taken = takenColours({ players, present, strangers });
+        return lines(
+            'Mark who is speaking, by name and by colour. Wrap every line a character says aloud, quotation marks included, in a font tag that gives the speaker\'s colour, their name and their mood:',
+            `<font ${SAY_COLOR}=#5f9ea0 ${SAY_NAME}="Mara" ${SAY_MOOD}="amusement">"You're late."</font>`,
+            `- ${SAY_COLOR}: the speaker's own colour, the same one for the whole story.${taken.length ? ' Use the colours listed below as they are.' : ''} Give anyone ${taken.length ? 'not listed' : 'new'} a colour of their own, easy to tell from the others, and keep it for them.`,
+            NAME_LINE,
+            MOOD_LINE,
+            OUTSIDE_LINE,
+            taken.length ? 'These colours are taken:' : '',
+            ...taken,
+        );
+    }
     return lines(
         `Mark who is speaking. Put every line a character says aloud, quotation marks included, inside a ${SAY_TAG} tag that names the speaker and gives their mood:`,
         `<${SAY_TAG} ${SAY_NAME}="Mara" ${SAY_MOOD}="amusement">"You're late."</${SAY_TAG}>`,
-        `- ${SAY_NAME}: the character's name, spelled the same way every time. For someone not named yet, use what the narration calls them, such as "Guard".`,
-        `- ${SAY_MOOD}: one word from this list: ${EXPRESSION_LABELS.join(', ')}.`,
-        `- Narration, actions and thoughts stay outside the tags. One tag holds one speaker's words: close it when the narration cuts in or someone else speaks.`,
+        NAME_LINE,
+        MOOD_LINE,
+        OUTSIDE_LINE,
     );
+}
+
+/**
+ * The same rule again in one line, near the end of the chat (DES puts its
+ * colouring rule at the end too): the full rule goes out with the card, a
+ * long chat away from where the reply is written, and a Regex script may
+ * have taken every mark out of the earlier replies the narrator is shown.
+ * It sits one message from the end, so the player's message stays the last
+ * thing the narrator reads, as everywhere in this registry that is not an
+ * instruction for one reply alone.
+ */
+export function speechReminder({ marking }) {
+    const way = normalizeMarking(marking);
+    const tag = way === 'colours' ? `<font ${SAY_COLOR}=#…>`
+        : way === 'both' ? `<font ${SAY_COLOR}=#… ${SAY_NAME}="…" ${SAY_MOOD}="…">`
+            : `<${SAY_TAG} ${SAY_NAME}="…" ${SAY_MOOD}="…">`;
+    return `[Every line said aloud in this reply goes inside its speaker's ${tag} tag, as the rules for marking who is speaking set out.]`;
 }
 
 /**
@@ -148,6 +198,15 @@ export const REGISTRY = Object.freeze([
         depth: 0,
         section: 'rules',
         build: (play) => speechRules(play),
+    },
+    {
+        // The rule above again, in one line near where the reply is written: just before the chat's last message.
+        key: 'dwe-speech-again',
+        label: 'Who is speaking: the reminder',
+        where: 'chat',
+        depth: 1,
+        section: 'rules',
+        build: (play) => speechReminder(play),
     },
     {
         key: 'dwe-here',

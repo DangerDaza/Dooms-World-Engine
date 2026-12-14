@@ -28,6 +28,7 @@
 
 import { MAX_OPENING } from './model.js';
 import { speechRules } from './prompts.js';
+import { DEFAULT_MARKING } from './speech.js';
 import { makeNameScanner } from './cast.js';
 
 /** The most the model may write: a few paragraphs and room to spare. */
@@ -81,9 +82,9 @@ export function namedIn(library, text, playerIds = []) {
  * @param {string} [a.title]               the intro's title, or the story's or chapter's name
  * @param {string} [a.notes]               what was in the box: taken as what should happen
  * @param {boolean} [a.chapter]            it opens a later chapter of the story, not the story itself
- * @param {'names'|'colours'} [a.marking]  how replies mark who is speaking
+ * @param {'names'|'colours'|'both'} [a.marking]  how replies mark who is speaking (src/speech.js)
  */
-export function writerRequest({ world, campaign, story = null, library = null, playerIds = [], title = '', notes = '', chapter = false, marking = 'names' } = {}) {
+export function writerRequest({ world, campaign, story = null, library = null, playerIds = [], title = '', notes = '', chapter = false, marking = DEFAULT_MARKING } = {}) {
     const everyone = (library && library.characters) || [];
     const players = playerIds.map(id => everyone.find(c => c.id === id)).filter(c => c && c.name);
     const wish = String(notes || '').trim().slice(0, MAX_OPENING);

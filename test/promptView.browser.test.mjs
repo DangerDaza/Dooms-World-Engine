@@ -59,7 +59,8 @@ test('prompt viewer: a reply\'s prompt keeps to its shares, and the viewer shows
         // what the model was sent: the rules whole, the player's description cut at a sentence, within 10% of 2,000 tokens
         const request = await lastRequest(page);
         assert.match(request, /You are the narrator of an ongoing roleplay\./);
-        assert.match(request, /Mark who is speaking\./);
+        assert.match(request, /Mark who is speaking, by name and by colour\./);
+        assert.match(request, /\[Every line said aloud in this reply goes inside its speaker's <font color=#… name="…" mood="…"> tag/, 'and the reminder, which is a rule too');
         assert.match(request, /World: Night City\nCampaign: Escrow\nStory: Jack\nChapter: The deal/);
         assert.ok(!request.includes('Rain, neon and debt.'), 'the world\'s description is the first thing the setting gives up');
         const described = request.split('- Jack (he/him): ')[1].split('\n')[0];
