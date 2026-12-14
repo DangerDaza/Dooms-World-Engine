@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Known gaps
 
@@ -82,7 +82,7 @@ See [[Quests]].
 ## Cast Chat
 
 - **Two characters who share a first name** get no picture from the first name alone. See [[Cast Chat]].
-- **Marking by colour has no mood pictures.**
+- **Marking by colour alone has no mood pictures,** and someone the Workshop does not know has no name there. Both has both. See [[Speaker marks]].
 - **A reply that lost its marks before 13 Dec 2026 stays grey.** A reply carried on while a Regex script was removing tags from the prompt was saved without them, and they cannot be put back from the chat file. Swipe or regenerate it. New replies keep theirs. See [[Carrying a reply on]].
 - **A Regex script that removes tags from the prompt hides DWE's marks from the narrator** in every earlier reply: speakers, rolls, where a scene block began. Play works, since the narrator is told the rules and the results each time, but old scene blocks are then sent as loose lines and take up room.
 - **Pictures attached to messages are not drawn** in Cast Chat, nor anything another extension draws into SillyTavern's chat. This shows most in an ordinary chat. See [[Ordinary chats in Cast Chat]].

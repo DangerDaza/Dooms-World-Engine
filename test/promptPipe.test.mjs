@@ -126,7 +126,7 @@ test('pipe: a real reply is recorded when its request is built; a dry run and a 
     pipe.onRecord(r => heard.push(r.type));
     await pipe.apply(PLAY);
     const narrator = st.latest('dwe-narrator');
-    const request = { prompt: [{ role: 'system', content: narrator }, { role: 'system', content: st.latest('dwe-speech') }, { role: 'user', content: 'I shake the rain off.' }] };
+    const request = { prompt: [{ role: 'system', content: narrator }, { role: 'system', content: st.latest('dwe-speech') }, { role: 'system', content: st.latest('dwe-speech-again') }, { role: 'user', content: 'I shake the rain off.' }] };
 
     assert.equal(pipe.last(), null);
     pipe.started('normal', true);
@@ -146,7 +146,7 @@ test('pipe: a real reply is recorded when its request is built; a dry run and a 
     assert.deepEqual(record.ref, { worldId: 'w_test000001', campaignId: 'c_test000001', storyId: 's_test000001', chapterId: 'ch_test00001' });
     assert.deepEqual(record.names, { world: 'Night City', campaign: 'Escrow', story: 'Jack', chapter: 'The deal' });
     const by = Object.fromEntries(record.sections.map(s => [s.id, s]));
-    assert.deepEqual(by.rules.pieces.map(p => p.title), ['The narrator\'s task', 'Who is speaking']);
+    assert.deepEqual(by.rules.pieces.map(p => p.title), ['The narrator\'s task', 'Who is speaking', 'Who is speaking: the reminder']);
     assert.ok(by.setting.pieces.every(p => p.state === 'sent' && p.found === true));
     assert.deepEqual(by.setting.pieces.map(p => p.title), ['World', 'World: description', 'Campaign', 'Story', 'Chapter', 'Player characters, played by the user:', 'Jack'], 'a heading that was sent is listed too, so the rows add up to the section');
     assert.equal(by.setting.room, 200);
@@ -154,7 +154,7 @@ test('pipe: a real reply is recorded when its request is built; a dry run and a 
     assert.equal(by.lorebooks.used, 6);
     assert.deepEqual(by.canon.pieces.map(p => [p.title, p.from, p.state, p.found]), [['Day one', 'Canon - Jack', 'out', null]]);
     assert.equal(by.canon.used, 0);
-    assert.deepEqual(record.entries.map(e => [e.key, e.where, e.found]), [['dwe-narrator', 'prompt', true], ['dwe-speech', 'prompt', true]]);
+    assert.deepEqual(record.entries.map(e => [e.key, e.where, e.found]), [['dwe-narrator', 'prompt', true], ['dwe-speech', 'prompt', true], ['dwe-speech-again', 'chat', true]]);
     assert.ok(record.total > tally(record).added, 'the whole prompt is our text and the chat');
     assert.deepEqual(heard, ['regenerate']);
     assert.equal(kept.length, 1, 'kept for after a reload');
@@ -315,7 +315,7 @@ test('sillytavern.js: prompts go through the planner once there is one, and it c
     let script = {};
     const st = makeSillyTavern(() => ctx, { loadScript: async () => script, log: quiet });
     await st.applyPrompts(PLAY);
-    assert.deepEqual(set.map(a => a[0]), ['dwe-narrator', 'dwe-speech', 'dwe-here', 'dwe-arrivals', 'dwe-cast', 'dwe-player-past', 'dwe-item-rules', 'dwe-items', 'dwe-quest-rules', 'dwe-quests', 'dwe-quest-cut', 'dwe-dice-rules', 'dwe-dice-verdict'], 'without a planner the whole text is written, as before');
+    assert.deepEqual(set.map(a => a[0]), ['dwe-narrator', 'dwe-speech', 'dwe-speech-again', 'dwe-here', 'dwe-arrivals', 'dwe-cast', 'dwe-player-past', 'dwe-item-rules', 'dwe-items', 'dwe-quest-rules', 'dwe-quests', 'dwe-quest-cut', 'dwe-dice-rules', 'dwe-dice-verdict'], 'without a planner the whole text is written, as before');
     assert.deepEqual(set[0].slice(2), [0, 0, false, 0], 'before the chat, as a system prompt, not scanned for lorebook keywords');
 
     const applied = [];

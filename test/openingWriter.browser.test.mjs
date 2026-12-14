@@ -95,7 +95,7 @@ test('write one for me: the model\'s scene lands in the box, and nothing else in
         // the stand-in puts the person's name in place of {{user}}, as SillyTavern does: the request must give it nowhere to
         assert.match(asked[0].systemPrompt, /write \{user\}, exactly so/);
         assert.ok(!/Dazia|\{\{/.test(asked[0].systemPrompt + asked[0].prompt), 'no name of the person\'s went to the model');
-        assert.match(asked[0].systemPrompt, /<say name="Mara"/);
+        assert.match(asked[0].systemPrompt, /<font color=#5f9ea0 name="Mara" mood="amusement">/, 'marked the way replies are');
         assert.equal(await page.evaluate(() => stctx.chat.length), 0, 'nothing was added to a chat');
 
         // the way back, and forward again

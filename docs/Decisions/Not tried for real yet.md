@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Not tried for real yet
 
@@ -45,6 +45,7 @@ This page is the list of what has only been tried in the workshop. When somethin
 
 - The iPhone keyboard: whether the message box stays above it and the chat stays in place.
 - A real model's stream, at its real pace, with its real habits about the [[Speaker marks]].
+- The three ways of marking who is speaking with a real model: how reliably it writes the one tag that Both asks for, whether it keeps to the colours it is told, and whether the one-line reminder near the end of the chat helps.
 
 **[[How chats open]] and [[Ordinary chats in Cast Chat]]**
 

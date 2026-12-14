@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Decision log
 
@@ -116,6 +116,13 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | A swipe from the left for the Cast View, the whole screen; a swipe from the right for the Atlas, though it is not built. | "I want a swipe from the left side of the phone screen to bring forward the [present] characters panel to a full screen view that you can scroll through and I want a swipe from the right to open up the Atlas from Des which we haven't built yet but I want it there nonetheless" (said by voice; "present" was heard as another word). | [[Phone gestures]], [[Cast View]] |
 | Three taps open the D button's menu, as in Long Shot. | "And I want the three taps to open the d menu like project Longshot but yes that's good" | [[Phone gestures]], [[D button]] |
 | A swipe counts anywhere on the chat, not only from the very edge. | Shown the plan on a card, "Build the left swipe, right swipe and triple tap as planned?", with three choices (build it with swipes from anywhere, build it with swipes from the edge only, or wait for changes), Dazia chose "Build it, swipe from anywhere". | [[Phone gestures]] |
+
+## 14 Dec 2026: who is speaking, three ways
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| The narrator must be told to colour dialogue, as DES does. | "Does dwe tell the ai to do dialogue colors like des?" and then "It needs to have it if it doesn't". It had it only as the second choice of a switch that started on names. | [[Speaker marks]] |
+| One toggle with three choices: the narrator names each speaker, the narrator colours each speaker's lines with their Workshop colour, or both. | Shown the plan, Dazia said: "I want it to be a toggle so one toggle is an instruction for the AI to name each speaker in the other toggle is for the AI to color each speaker dialogue based on their color in the workshop and then a third that is both" | [[Speaker marks]], [[Settings]], [[Chapter view]] |
 
 ## Related
 

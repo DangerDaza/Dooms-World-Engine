@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # File map
 
@@ -115,9 +115,10 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `chapter.css` | The chapter view's sheet, holding the look brought over from DES. | [[Cast Chat]] |
 | `src/stChat.js` | SillyTavern's open chat for the chapter view: its messages, its events, and send, stop, regenerate, swipe, continue, edit, delete, and putting a reply's text right before it is saved. | [[Chapter view]] |
 | `src/readChat.js` | A finished chapter's messages, a page at a time, for reading only. Plain. | [[Finished chapters]] |
-| `src/speech.js` | Reads a message: who speaks each line, and in what mood. Plain. | [[Speaker marks]] |
+| `src/speech.js` | Reads a message: who speaks each line, in what mood and in which colour, and the three ways a speaker can be marked. Plain. | [[Speaker marks]] |
 | `src/inline.js` | Bold, italics, quotes and the like inside a line, to safe markup. Plain. | [[Speaker marks]] |
 | `src/cast.js` | Who a spoken line belongs to, how it looks, and which characters a chapter's text has named. Plain. | [[Cast Chat]] |
+| `src/speakerColours.js` | The colours the narrator has given to speakers the Workshop does not know, read from the chat so the narrator can be told them again. Plain. | [[Speaker marks]] |
 | `src/noteTags.js` | Finds the small tags a message may carry for another part of the app (items changing hands, a roll called for). Plain. | [[Parts inside a chapter]] |
 | `src/carriedOn.js` | Keeps a reply whole when it is carried on: for SillyTavern's Continue, the copy SillyTavern starts from is put back to the reply as the chat holds it, marks and all. Plain. | [[Carrying a reply on]] |
 

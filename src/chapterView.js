@@ -73,12 +73,13 @@ import { chapterFrame, messageHtml, editHtml, partsOf, footHtml, kindOf, ownLook
 import { makeCast, makePresence } from './cast.js';
 import { makeReadChat } from './readChat.js';
 import { tellerOf } from './plainChat.js';
+import { marksColours } from './speech.js';
 
 export const PAGE = 30;      // messages drawn on entering, and more with each "Show earlier"
 export const MOST = 150;     // past this many drawn, the oldest are let go while the newest are being read
 export const KEEP = 60;
 const NEAR = 8;              // this close to the bottom, in pixels, counts as reading the newest
-const RECAST_EVERY = 30;     // frames between looks at who a streaming reply has named (colour marking only)
+const RECAST_EVERY = 30;     // frames between looks at who a streaming reply has named (only while lines are written in a speaker's colour)
 
 const NOT_CONNECTED = 'SillyTavern isn\'t connected to a model, so nobody can reply. Connect under the plug icon in SillyTavern\'s bar at the top, then send again. Your message is still in the box.';
 const NOT_TAKEN = 'SillyTavern didn\'t take the message, so nothing was sent. It is back in the box. SillyTavern\'s own notice says why.';
@@ -212,13 +213,13 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
     }
 
     /**
-     * With speakers marked by colour, whose colour is whose depends on who
+     * With lines written in a speaker's colour, whose colour is whose depends on who
      * the text has named so far. Keeps the cast up with that; answers whether
      * it changed.
      */
     function recast() {
         sinceCast = 0;
-        if (reading || (!plain && now.marking !== 'colours')) return false;    // a finished chapter's cast was worked out when it was read
+        if (reading || (!plain && !marksColours(now.marking))) return false;    // a finished chapter's cast was worked out when it was read
         const present = plain ? presentHere() : play.present();    // an ordinary chat may hold marks of either kind, so who it names is always kept up
         const key = idsOf(present);
         if (key === presentKey) return false;

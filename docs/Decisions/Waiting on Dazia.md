@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Waiting on Dazia
 
@@ -120,8 +120,12 @@ Told to Dazia in the plan on 12 Dec 2026, not answered. See [[Copy from DES]].
 
 See [[Cast Chat]] and [[Speaker marks]].
 
-- **Marking by name is the default,** and the switch is one for the whole app.
-- **A line in a known character's colour with no name shows as "Unknown"** when marking is set to names. Whether that is wanted is undecided.
+- **DWE starts on Both:** the narrator names each speaker and colours the line. You asked for the three-way toggle (14 Dec 2026) and did not say which it starts on. An install where a way was already picked keeps that pick. The toggle is one for the whole app.
+- **The toggle is in Settings as well as in a chapter's ⋯ options.**
+- **Both is written as one tag:** a colour tag that also carries the speaker's name and mood.
+- **One line near the end of the chat reminds the narrator to mark who is speaking,** in all three ways. DES puts its colouring rule at the very end; here it sits just before your last message, so what you wrote is still the last thing the narrator reads.
+- **A Workshop character is always drawn in their Workshop colour,** even when the narrator wrote the line in another colour. Someone the Workshop does not know is drawn in the colour the narrator gave them, and the narrator is told that colour again with each reply.
+- **A line in a known character's colour with no name shows as "Unknown"** when the toggle is on By name. Whether that is wanted is undecided.
 - **Your own message shows your character's picture and name.**
 - **The faint hover highlight on rows was left out,** because it made scrolling with a mouse slower than SillyTavern's own screen.
 - **DES's five other chat setups and its size and spacing sliders were not brought over.**

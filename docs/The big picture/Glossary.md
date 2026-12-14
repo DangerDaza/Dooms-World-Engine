@@ -2,7 +2,7 @@
 tags:
   - dwe/big-picture
 status: on main
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Glossary
 
@@ -41,7 +41,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Lorebook** | A book of entries. SillyTavern calls it World Info, and the books are SillyTavern's own: DWE links them by name and keeps no copies. | [[Lorebooks tab]] |
 | **Not found** | The tag on a link to a lorebook that SillyTavern no longer has under that name. | [[Lorebooks tab]] |
 | **Main quest** | The one open quest a story is chiefly about. Listed first. | [[Quests]] |
-| **Marking** | How the narrator shows who is speaking: by name, or by colour. | [[Speaker marks]] |
+| **Marking** | How the narrator shows who is speaking: by name, by colour, or by both at once. | [[Speaker marks]] |
 | **Memory** | What DWE writes down by itself as you play: the story's history and canon, and what each character carries with them. DES called it rolling memory. | [[Canon memory]] |
 | **Memory update** | One extra question to the AI every so many messages: what did those messages establish? The code calls it a pass. | [[Canon memory]] |
 | **Narrator** | The voice the AI writes in. Also the name of the hidden stage card. | [[Stage card]] |

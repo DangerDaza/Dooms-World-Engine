@@ -72,6 +72,30 @@ test('Settings is a top-level tab, and says so plainly outside SillyTavern', () 
     assert.match(renderScreen({ level: 'settings' }, {}), /only there inside SillyTavern/);
 });
 
+test('who is speaking: Settings offers the three ways, and picking one is taken up at once', () => {
+    let chosen = 'both';
+    const picked = [];
+    const settings = makeSettings({ replies: null, marking: { view: () => ({ chosen }), set: (way) => { chosen = way; picked.push(way); } } });
+    assert.deepEqual(settings.view().marking, { chosen: 'both' });
+    const html = renderScreen({ level: 'settings' }, { settings: settings.view() });
+    assert.match(html, /<h2 class="dwe-h2">Who is speaking<\/h2>/);
+    assert.deepEqual([...html.matchAll(/name="marking" value="(\w+)" data-action="setting-marking"( checked)?/g)].map(m => [m[1], !!m[2]]), [['names', false], ['colours', false], ['both', true]]);
+    assert.match(html, /<strong>By name<\/strong>[\s\S]*<strong>By colour<\/strong>[\s\S]*<strong>Both<\/strong>/);
+    assert.match(html, /A chapter's options have the same choice\./);
+
+    let draws = 0;
+    const draw = () => { draws += 1; };
+    const box = (value, checked = true, action = 'setting-marking') => ({ value, checked, dataset: { action } });
+    assert.equal(settings.change(box('colours'), draw), true);
+    assert.deepEqual([picked, chosen, draws], [['colours'], 'colours', 1]);
+    assert.match(renderScreen({ level: 'settings' }, { settings: settings.view() }), /value="colours" data-action="setting-marking" checked/);
+    assert.equal(settings.change(box('both', false), draw), true, 'the box that was left is this screen\'s too');
+    assert.deepEqual([picked.length, draws], [1, 1], 'but it changes nothing');
+    assert.equal(settings.change(box('names', true, 'chapter-marking'), draw), false, 'the chapter\'s own options are not this screen\'s');
+    assert.equal(makeSettings({ replies: null }).change(box('names'), draw), false, 'no such section where there is nothing to choose');
+    assert.ok(!renderScreen({ level: 'settings' }, { settings: makeSettings({ replies: null }).view() }).includes('Who is speaking'));
+});
+
 test('the Settings buttons flip the switches and check again', async () => {
     const calls = [];
     let state = 'missing';

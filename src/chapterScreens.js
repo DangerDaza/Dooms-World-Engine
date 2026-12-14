@@ -35,7 +35,7 @@
 
 import { esc } from './html.js';
 import { displayName } from './model.js';
-import { blocksOf, speakerKey, withoutNotes, NOTE_TAGS } from './speech.js';
+import { blocksOf, speakerKey, withoutNotes, normalizeMarking, NOTE_TAGS } from './speech.js';
 import { ADOPT_LEVEL } from './adoptScreens.js';
 
 /** 'own' (the player wrote it), 'note' (never sent to the AI) or 'reply'. */
@@ -218,10 +218,15 @@ export function sendingHtml(text, name, cast) {
     return messageHtml({ is_user: true, name, mes: text }, -1, cast).replace('class="dwe-msg dwe-msg-own', 'class="dwe-msg dwe-msg-own dwe-msg-sending');
 }
 
-const MARKING_CHOICES = [
-    ['names', 'By name', 'The narrator names each speaker and their mood. Speakers are exact, and mood pictures show.'],
-    ['colours', 'By colour, as in DES', 'The narrator colours each speaker\'s lines. A speaker is matched to their Workshop dialogue colour; someone new shows as Unknown until the Workshop knows them.'],
+/** The three ways the narrator can be asked to mark who is speaking (src/speech.js `MARKINGS`), in the words the options and Settings share. */
+export const MARKING_CHOICES = [
+    ['names', 'By name', 'The narrator names each speaker and their mood. Cast Chat colours the line itself, from the Workshop. Speakers are exact, and mood pictures show.'],
+    ['colours', 'By colour', 'The narrator colours each speaker\'s lines with their Workshop dialogue colour, as in DES. A speaker is found by that colour; someone new shows as Unknown until the Workshop knows them, and there are no mood pictures.'],
+    ['both', 'Both', 'The narrator names each speaker and their mood, and colours the line with their Workshop dialogue colour. Speakers are exact, mood pictures show, and the colours are in the text itself.'],
 ];
+
+/** The choices as radio buttons: [value, label, about]. */
+export const markingChoicesHtml = (action, chosen) => choicesHtml('marking', action, MARKING_CHOICES, normalizeMarking(chosen));
 
 const LOOK_CHOICES = [
     ['rows', 'Rows', 'Each line sits in a row with the speaker\'s colour down its left edge.'],
@@ -233,7 +238,7 @@ const choicesHtml = (name, action, choices, chosen) => choices.map(([value, labe
 
 /**
  * The chapter's options: how Cast Chat looks, and how replies mark who is speaking.
- * @param {string} marking  'names' or 'colours' (src/speech.js)
+ * @param {string} marking  'names', 'colours' or 'both' (src/speech.js)
  * @param {string} [look]   'rows' or 'cards'
  * @param {boolean} [reading]  a finished chapter, only read: no replies to come, so only the look is offered
  * @param {boolean} [plain]    an ordinary SillyTavern chat (src/plainChat.js): the look, and what showing it here does and doesn't do
@@ -248,8 +253,8 @@ export function optionsHtml(marking, look = LOOKS[0], reading = false, plain = f
         <div class="dwe-actions"><button type="button" class="dwe-btn" data-action="go" data-route="${esc(JSON.stringify({ level: ADOPT_LEVEL }))}">Make this chat a chapter</button></div></fieldset>`;
     }
     return `${looks}
-        <fieldset class="dwe-fieldset"><legend>How replies mark who is speaking</legend><div class="dwe-checks dwe-openings">${choicesHtml('marking', 'chapter-marking', MARKING_CHOICES, marking)}</div>
-        <p class="dwe-item-meta">Used from the next reply on. Messages already written keep their marks and still show.</p></fieldset>
+        <fieldset class="dwe-fieldset"><legend>How replies mark who is speaking</legend><div class="dwe-checks dwe-openings">${markingChoicesHtml('chapter-marking', marking)}</div>
+        <p class="dwe-item-meta">Used from the next reply on. Messages already written keep their marks and still show. The same choice is in Settings.</p></fieldset>
         <div class="dwe-ch-more"><button type="button" class="dwe-btn" data-action="prompt-open">Prompt viewer</button><span class="dwe-item-meta">What Dooms World Engine added to the last prompt, and what it left out.</span></div>`;
 }
 

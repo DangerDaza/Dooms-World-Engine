@@ -48,7 +48,8 @@ test('chapter view: the chat as Cast Chat, drawn live while a reply streams', { 
         assert.equal(await page.getAttribute('.dwe-ch-box', 'placeholder'), 'Write as Jack');
         assert.equal(await page.isVisible('#sheld'), false, 'SillyTavern is hidden underneath');
         assert.equal(await page.evaluate(() => document.getElementById('sheld').inert), true, 'and inert');
-        assert.match(await page.evaluate(() => prompts['dwe-speech'].text), /inside a say tag that names the speaker/);
+        assert.match(await page.evaluate(() => prompts['dwe-speech'].text), /in a font tag that gives the speaker's colour, their name and their mood/, 'where nothing was chosen, speakers are marked by name and colour both');
+        assert.match(await page.evaluate(() => prompts['dwe-speech-again'].text), /^\[Every line said aloud in this reply goes inside its speaker's <font color=#… name="…" mood="…"> tag/, 'and the rule is said again near the end of the chat');
 
         // send: the player's row is up at once, then the reply grows in place
         await page.evaluate((reply) => { replies.push(reply); pace.ms = 25; pace.chars = 4; }, REPLY);
@@ -372,13 +373,16 @@ test('Cast Chat: the look brought over from DES, as rows and as cards, swapped f
     }
 });
 
-test('chapter view: speakers by name or by colour, swapped from the options', { skip }, async () => {
+test('chapter view: speakers by name, by colour or by both, swapped from the options', { skip }, async () => {
     const t = await open();
     const { page } = t;
     try {
         await page.evaluate(() => { pace.ms = 2; });
         await page.click('.dwe-ch-menu');
-        assert.equal(await page.isChecked('input[name=marking][value=names]'), true, 'names unless chosen otherwise');
+        assert.deepEqual(await page.locator('input[name=marking]').evaluateAll(list => list.map(i => i.value)), ['names', 'colours', 'both']);
+        assert.equal(await page.isChecked('input[name=marking][value=both]'), true, 'both unless chosen otherwise');
+        assert.equal(await page.evaluate(() => settings.doomsWorldEngine.marking), undefined, 'and nothing is saved until something is chosen');
+        assert.match(await page.evaluate(() => prompts['dwe-speech'].text), /These colours are taken:\n- Jack: #7fb4ff\n- Mara: #e0707c$/, 'with both, the colours go out with the rule');
         await page.check('input[name=marking][value=colours]');
         await page.waitForFunction(() => /Mark who is speaking with colour/.test(prompts['dwe-speech'].text));
         assert.equal(await page.evaluate(() => settings.doomsWorldEngine.marking), 'colours', 'kept in the settings');
@@ -404,6 +408,37 @@ test('chapter view: speakers by name or by colour, swapped from the options', { 
         assert.equal(await page.evaluate(() => settings.doomsWorldEngine.marking), 'names');
         await page.waitForFunction(() => document.querySelector('.dwe-ch-messages > .dwe-msg:last-child .dwe-say .dwe-row-name').textContent === 'Unknown');    // the view draws the change on its next frame: wait for it, not for luck
         assert.deepEqual(await lines(page), [['Unknown', '"Good."', '#e0707c'], ['Unknown', '"Sit."', '#22aa66']], 'lines marked by colour still show; without the colour list a known colour is not matched');
+        assert.ok(!/colour/.test(await page.evaluate(() => prompts['dwe-speech'].text)), 'by name, the narrator is told nothing of colours');
+
+        // both at once: the name finds the speaker, and a character the Workshop knows keeps their own colour whatever the line was written in
+        await page.check('input[name=marking][value=both]');    // the options are still open
+        await page.waitForFunction(() => /by name and by colour/.test(prompts['dwe-speech'].text));
+        assert.equal(await page.evaluate(() => settings.doomsWorldEngine.marking), 'both');
+        assert.match(await page.evaluate(() => prompts['dwe-speech-again'].text), /<font color=#… name="…" mood="…"> tag/, 'the reminder follows the choice');
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => document.querySelector('.dwe-ch-messages > .dwe-msg:last-child .dwe-say .dwe-row-name').textContent === 'Mara');
+        assert.deepEqual(await lines(page), [['Mara', '"Good."', '#e0707c'], ['Unknown', '"Sit."', '#22aa66']], 'a line in a colour alone finds its speaker again');
+        await page.evaluate(() => replies.push('<font color=#111111 name="Mara" mood="joy">"Better."</font> The guard at the door turns. <font color=#22AA66 name="Guard" mood="anger">"Quiet."</font>'));
+        await page.fill('.dwe-ch-box', 'I wait.');
+        await page.click('.dwe-ch-send');
+        await page.waitForFunction(() => stctx.chat.length === 5);
+        await idle(page);
+        assert.deepEqual(await lines(page), [['Mara', '"Better."', '#e0707c'], ['Guard', '"Quiet."', '#22aa66']], 'Mara in her Workshop colour, not the one written; the guard, whom the Workshop doesn\'t know, in the colour he was written in');
+        const rule = () => page.evaluate(() => sent[sent.length - 1].find(m => m.role === 'system' && /^Mark who is speaking/.test(m.content)).content);
+        assert.match(await rule(), /These colours are taken:\n- Jack: #7fb4ff\n- Mara: #e0707c$/, 'that reply was asked for before the guard had spoken');
+
+        // and from the next reply on the narrator is told the guard's colour, so he keeps it
+        await page.evaluate(() => replies.push('<font color=#22aa66 name="Guard" mood="neutral">"Move along."</font>'));
+        await page.fill('.dwe-ch-box', 'I stand.');
+        await page.click('.dwe-ch-send');
+        await page.waitForFunction(() => stctx.chat.length === 7);
+        await idle(page);
+        assert.match(await page.evaluate(() => prompts['dwe-speech'].text), /These colours are taken:\n- Jack: #7fb4ff\n- Mara: #e0707c\n- Guard: #22aa66$/);
+        const request = await page.evaluate(() => sent[sent.length - 1]);
+        assert.match(await rule(), /- Guard: #22aa66$/, 'it is in what was sent, with the rule');
+        const reminderAt = request.findIndex(m => m.role === 'system' && /^\[Every line said aloud/.test(m.content));
+        assert.ok(reminderAt > request.findIndex(m => m.content === 'I wait.'), 'the reminder is near the end of the chat');
+        assert.deepEqual([request[request.length - 1].role, request[request.length - 1].content], ['user', 'I stand.'], 'and what the player wrote is still the last thing the narrator reads');
         assert.deepEqual(t.errors, []);
     } finally {
         await t.close();
