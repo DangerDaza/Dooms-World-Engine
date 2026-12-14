@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import * as D from '../src/dice.js';
 import { rollHtml, outcomeWord, dieButton, readPick, pickLine, pickerHtml, waitingHtml, diceBlock, DIE } from '../src/diceScreens.js';
 import { renderSettings } from '../src/settingsScreens.js';
+
+const IN_PLAY = { route: { level: 'settings', section: 'play' } };    // the section of Settings these are in (src/settingsSections.js)
 import { makeSettings } from '../src/settings.js';
 import { makeDicePlay } from '../src/dicePlay.js';
 import { normalizeLibrary } from '../src/library.js';
@@ -206,8 +208,8 @@ test('Settings draws the Dice section, and its buttons change the rules', () => 
     let drawn = 0;
     const draw = () => { drawn += 1; };
 
-    assert.match(renderSettings(settings.view(), shell), /<h2 class="dwe-h2">Dice<\/h2>/);
-    assert.equal(count(renderSettings(makeSettings({}).view(), shell), 'dwe-dice-setting'), 0, 'no dice, no section');
+    assert.match(renderSettings(settings.view(), shell, IN_PLAY), /<h2 class="dwe-h2">Dice<\/h2>/);
+    assert.equal(count(renderSettings(makeSettings({}).view(), shell, IN_PLAY), 'dwe-dice-setting'), 0, 'no dice, no section');
 
     assert.equal(settings.click('dice-more-hard', draw), true);
     assert.equal(settings.click('dice-more-hard', draw), true);
@@ -219,7 +221,7 @@ test('Settings draws the Dice section, and its buttons change the rules', () => 
     assert.equal(settings.click('dice-crits', draw), true);
     assert.equal(drawn, 8);
     assert.deepEqual([kept.dc.hard, kept.proficiency, kept.usual, kept.often, kept.carryOn, kept.others, kept.crits, kept.on, kept.narrator], [22, 1, 'very-hard', 'freely', false, false, false, true, true]);
-    assert.match(renderSettings(settings.view(), shell), /aria-label="Hard">22</);
+    assert.match(renderSettings(settings.view(), shell, IN_PLAY), /aria-label="Hard">22</);
 
     // Not the dice's, or not a button of theirs: left for whoever else it belongs to, and nothing is drawn.
     for (const action of ['dice-open', 'dice-usual-trivial', 'dice-more-luck', 'dice-on-and-on', 'dice-', 'accent-gold', 'dice-often-always']) {
@@ -229,5 +231,5 @@ test('Settings draws the Dice section, and its buttons change the rules', () => 
 
     assert.equal(settings.click('dice-on', draw), true);
     assert.equal(kept.on, false);
-    assert.equal(count(renderSettings(settings.view(), shell), 'data-action="dice-'), 1);
+    assert.equal(count(renderSettings(settings.view(), shell, IN_PLAY), 'data-action="dice-'), 1);
 });

@@ -1,16 +1,16 @@
 /**
  * Image generation on the page. Pure: data in, markup out.
  *
- *   - the Image generation page of Settings (`renderImageSettings`, route
+ *   - Image generation's section of Settings (`imagesPane`, route
  *     `IMAGES_ROUTE`): where pictures come from, ComfyUI's connection, and
  *     how each kind of picture is made. The one place any of it is set.
- *   - its block on the Settings screen (`imagesSetting`), which says how
- *     it stands and leads there.
+ *     The frame round it (the list of sections, the section's name) is
+ *     src/settingsScreens.js, which marks the section's page `dwe-images`.
  *   - what the Workshop adds to a character's page: "Generate picture"
  *     and the new picture to keep or not (`portraitMaker`), "Write it for
  *     me" under the Appearance box (`lookRow`), the LoRAs box
  *     (`lorasField`), and the note on the Expressions tab (`moodNote`).
- *     Each of them leads to the page.
+ *     Each of them leads to the section.
  *
  * A part that changes while something is being waited for (a test, a
  * picture) carries `data-image-part` and is drawn by a function of its
@@ -32,12 +32,12 @@
 import { esc } from './html.js';
 import { SOURCES, SIZES, MAX_STYLE, lorasToText, sourceWords, sourceShort, problemOf } from './imageGen.js';
 
-/** The Image generation page: a section of Settings with a page of its own. */
+/** Image generation's section of Settings (src/settingsSections.js lists the sections; this one's id is `images`). */
 export const IMAGES_ROUTE = Object.freeze({ level: 'settings', section: 'images' });
 export const isImagesRoute = (route) => !!route && route.level === 'settings' && route.section === 'images';
 
 const TO_PAGE = esc(JSON.stringify(IMAGES_ROUTE));
-/** A button that leads to the page, worded by whoever places it. */
+/** A button that leads to the section, worded by whoever places it. */
 const pageButton = (words, main = false) => `<button type="button" class="dwe-btn${main ? ' dwe-btn-main' : ''} dwe-image-setup" data-action="go" data-route="${TO_PAGE}">${esc(words)}</button>`;
 
 const SOURCE_ABOUT = {
@@ -203,31 +203,19 @@ function portraitSection(view) {
 
 const LATER = `<section class="dwe-setting dwe-images-later">
         <h2 class="dwe-h2">Still to come</h2>
-        <p class="dwe-setting-about">Scene pictures in Cast Chat, portraits that keep themselves up to date, and a generator for a character's whole set of mood pictures are not built yet. Each gets its choices on this page when it is.</p>
+        <p class="dwe-setting-about">Scene pictures in Cast Chat, portraits that keep themselves up to date, and a generator for a character's whole set of mood pictures are not built yet. Each gets its choices here when it is.</p>
     </section>`;
 
-/** The Image generation page. `view` null (outside SillyTavern) says so and nothing more. */
-export function renderImageSettings(view, { header, crumbs }) {
-    const top = header('Image generation', 'Where the pictures Dooms World Engine makes come from, and how they are made.', crumbs([{ label: 'Settings', to: { level: 'settings' } }, { label: 'Image generation' }]));
-    if (!view) return `${top}<main class="dwe-body dwe-images"><p class="dwe-empty">Pictures can only be made inside SillyTavern.</p></main>`;
-    return `${top}<main class="dwe-body dwe-images">
-        ${sourceSection(view)}
+/**
+ * Image generation's section of Settings: what src/settingsScreens.js puts in the section's page, under its name.
+ * `view` null (outside SillyTavern) says so and nothing more.
+ */
+export function imagesPane(view) {
+    if (!view) return '<p class="dwe-empty">Pictures can only be made inside SillyTavern.</p>';
+    return `${sourceSection(view)}
         ${view.prefs.source === 'comfy' ? comfySection(view) : sillyTavernSection()}
         ${portraitSection(view)}
-        ${LATER}
-    </main>`;
-}
-
-/** Image generation's block on the Settings screen: how it stands, and the way to its page. */
-export function imagesSetting(view) {
-    if (!view) return '';
-    const good = !problemOf(view.prefs, view.facts);
-    return `<section class="dwe-setting dwe-images-setting">
-        <h2 class="dwe-h2">Image generation</h2>
-        <p class="dwe-setting-about">Dooms World Engine can make pictures: a character's portrait in the Workshop for now, with scene pictures to follow. Where they come from and how they are made is set on one page.</p>
-        <p class="dwe-setting-status${good ? ' dwe-setting-good' : ''}" role="status">${esc(sourceWords(view.prefs, view.facts))}</p>
-        <div class="dwe-actions">${pageButton('Image generation settings')}</div>
-    </section>`;
+        ${LATER}`;
 }
 
 // ─── The Workshop ──────────────────────────────────────────────────────────

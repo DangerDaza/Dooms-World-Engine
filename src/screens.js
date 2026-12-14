@@ -10,7 +10,7 @@
  *      | { level: 'campaign', worldId, campaignId }
  *      | { level: 'story', worldId, campaignId, storyId }                (its chapter list: src/chapterListScreens.js)
  *      | the Characters routes (src/characterListScreens.js, src/characterScreens.js) and the Lorebooks routes (src/lorebookScreens.js)
- *      | { level: 'settings' }, and { level: 'settings', section: 'images' } for the Image generation page (src/imageScreens.js)
+ *      | { level: 'settings' } for the list of Settings' sections, and { level: 'settings', section } for one section's page (src/settingsSections.js)
  *      | { level: 'prompt' }                      (the prompt viewer: src/promptViewScreens.js)
  *      | { level: 'world-export', worldId } and { level: 'world-import' }   (src/worldFileScreens.js)
  * ui:    { adding: boolean, renaming: id|'', confirming: id|'', error: '' }
@@ -33,7 +33,6 @@ import { renderPromptView, PROMPT_LEVEL } from './promptViewScreens.js';
 import { renderQuests } from './questScreens.js';
 import { renderIntros, renderNewStory, renderStoryIntro, introFormOpen } from './openingScreens.js';
 import { renderWorldFile, WORLD_FILE_LEVELS } from './worldFileScreens.js';
-import { renderImageSettings, isImagesRoute } from './imageScreens.js';
 
 export { esc };
 
@@ -154,8 +153,7 @@ export function renderScreen(route, { worlds = [], world = null, library = null,
     const u = { adding: false, renaming: '', confirming: '', error: '', ...ui };
     if (route.level === 'worlds') return renderWorlds(worlds, u, { tabs, header }, { focus, now });
     if (LORE_LEVELS.includes(route.level)) return renderLoreScreen(route, lore, u, { tabs, header, errorLine, crumbs: crumbList });
-    if (isImagesRoute(route)) return renderImageSettings(settings ? settings.images || null : null, { header, crumbs: crumbList });    // a section of Settings with a page of its own
-    if (route.level === 'settings') return renderSettings(settings, { tabs, header }, { memory, now });
+    if (route.level === 'settings') return renderSettings(settings, { tabs, header, crumbs: crumbList }, { route, memory, now });    // the list of sections, and the page of the one the route names
     if (route.level === ADOPT_LEVEL) return renderAdopt(adopt, { header, errorLine });
     if (route.level === PROMPT_LEVEL) return renderPromptView(prompt, { header, crumbs: crumbList });
     if (WORLD_FILE_LEVELS.includes(route.level)) return renderWorldFile(route, worldFile, { header, errorLine, crumbs: crumbList });

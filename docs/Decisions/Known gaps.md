@@ -217,7 +217,7 @@ See [[Phone gestures]].
 ## Settings and look
 
 - **No theme picker, and only the one theme.** See [[Theme and accent]].
-- **The two chapter options** (rows or cards, and how speakers are marked) are in the chapter's ⋯ menu, not in [[Settings]].
+- **Settings cannot be searched,** and opening it does not remember the section used last. See [[Settings]].
 - **No backup of everything at once.** A world is saved as one file with its characters and lorebooks ([[Export and import a world]]). Settings, and characters and lorebooks no world uses, are not in any world's file; those files can be copied by hand. See [[Saved files]].
 - **One stat list for everything.** A different list for each world is not possible.
 - **The lists of Google's standard voices and of the ElevenLabs and Google speech models are written into the code.** If a service changes them, the lists have to be updated by hand.

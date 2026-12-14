@@ -12,7 +12,7 @@ How a reply says who is speaking, and how DWE reads it.
 
 ## What it does
 
-For [[Cast Chat]] to give each line to its speaker, the reply has to say who speaks. There are three ways, and one toggle between them. The toggle is in [[Settings]], under "Who is speaking", and the same one is in a chapter's ⋯ options.
+For [[Cast Chat]] to give each line to its speaker, the reply has to say who speaks. There are three ways, and one toggle between them. The toggle is in [[Settings]], under Cast Chat, in "Who is speaking", and the same one is in a chapter's ⋯ options.
 
 **By name.** The narrator wraps each spoken line in a tag that names the speaker and their mood:
 

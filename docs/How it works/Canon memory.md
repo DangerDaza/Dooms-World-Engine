@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 31
 changed: PR 40
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Canon memory
 
@@ -29,7 +29,7 @@ While a chapter is played, one request goes out after every 10 messages, to star
 - **A passing notice** says what was noted. Tap it and the chapter opens with the [[Memory panel]] up, where anything wrong can be fixed or deleted.
 - **The newest reply waits.** A reply is only read once you have answered it. So a reply you swipe away or ask for again never leaves facts behind.
 - **Update now** (in the panel and in [[Settings]]) reads the latest messages at once, the newest reply included.
-- **In Settings, under Memory:** switch it off, or change how often it runs and how many messages it reads.
+- **In Settings, under What the narrator is told, in Memory:** switch it off, or change how often it runs and how many messages it reads.
 
 ## Why it's there
 

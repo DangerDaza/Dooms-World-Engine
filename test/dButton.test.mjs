@@ -7,6 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_PLACE, LEADS_TO, backAfter, menuFor, menuHtml, normalizePlace, normalizePrefs, placeAt, placeOf } from '../src/dButton.js';
 import { renderSettings } from '../src/settingsScreens.js';
+
+const IN_PHONE = { route: { level: 'settings', section: 'phone' } };    // the section of Settings these are in (src/settingsSections.js)
 import { makeSettings } from '../src/settings.js';
 
 const labels = (state) => menuFor(state).map(item => `${item.do}: ${item.label}`);
@@ -127,25 +129,25 @@ const parts = { tabs: (here) => `<nav data-here="${here}"></nav>`, header: (titl
 const repliesView = { keep: { on: true, state: 'ready' }, awake: { on: true, supported: true } };
 
 test('the Settings screen has the D button\'s switch, and says how to get in without it', () => {
-    const on = renderSettings({ replies: repliesView, checking: false, setup: null, dButton: { on: true, side: 'right' } }, parts);
+    const on = renderSettings({ replies: repliesView, checking: false, setup: null, dButton: { on: true, side: 'right' } }, parts, IN_PHONE);
     assert.match(on, /<h2 class="dwe-h2">The D button<\/h2>/);
     assert.match(on, /On\. A small D floats at the edge of the screen, here and over SillyTavern\. Tap it to open Dooms World Engine, the Workshop or these settings\./);
     assert.match(on, /Drag it up or down to move it\. It stays where you leave it on this device\./);
     assert.match(on, /data-action="d-toggle">Switch off</);
     assert.match(on, /data-action="d-side">Move it to the left edge</, 'the other edge is a button, not only a drag');
-    assert.match(renderSettings({ replies: repliesView, checking: false, setup: null, dButton: { on: true, side: 'left' } }, parts), /data-action="d-side">Move it to the right edge</);
+    assert.match(renderSettings({ replies: repliesView, checking: false, setup: null, dButton: { on: true, side: 'left' } }, parts, IN_PHONE), /data-action="d-side">Move it to the right edge</);
     assert.ok(on.indexOf('The D button') > on.indexOf('Screen awake'), 'after the settings that were there');
 
-    const off = renderSettings({ replies: repliesView, checking: false, setup: null, dButton: { on: false, side: 'right' } }, parts);
+    const off = renderSettings({ replies: repliesView, checking: false, setup: null, dButton: { on: false, side: 'right' } }, parts, IN_PHONE);
     assert.match(off, /Switched off\. From Cast Chat, the ‹ at the top left leads to the story or to Worlds, and Settings is the last tab on the top screens\. On SillyTavern&#39;s own screen, Dooms World Engine opens from the wand menu beside the message box\./);
     assert.match(off, /data-action="d-toggle">Switch on</);
     assert.ok(!off.includes('d-side'), 'nothing to move while it is off');
 
-    assert.ok(!renderSettings({ replies: repliesView, checking: false, setup: null, dButton: null }, parts).includes('The D button'), 'no button, no section');
-    assert.ok(!renderSettings({ replies: repliesView, checking: false }, parts).includes('The D button'));
+    assert.ok(!renderSettings({ replies: repliesView, checking: false, setup: null, dButton: null }, parts, IN_PHONE).includes('The D button'), 'no button, no section');
+    assert.ok(!renderSettings({ replies: repliesView, checking: false }, parts, IN_PHONE).includes('The D button'));
 
     // outside SillyTavern's reply routes the switch is still there
-    const bare = renderSettings({ replies: null, checking: false, setup: null, dButton: { on: true, side: 'right' } }, parts);
+    const bare = renderSettings({ replies: null, checking: false, setup: null, dButton: { on: true, side: 'right' } }, parts, IN_PHONE);
     assert.match(bare, /These settings are only there inside SillyTavern\.[\s\S]*The D button/);
 });
 

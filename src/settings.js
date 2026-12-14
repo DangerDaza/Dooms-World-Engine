@@ -18,10 +18,14 @@
  * @param {object|null} [deps.voices]  src/voicePlay.js: reading aloud, its services and its choices
  * @param {object|null} [deps.lorebookMove]  src/lorebookMove.js: the lorebooks kept here before they were SillyTavern's, to have the old files removed
  * @param {{ view(): { knock: boolean, swipes: boolean }, set(which: string, on: boolean): void }|null} [deps.gestures]  src/gestures.js: the triple tap and the sideways swipes
- * @param {object|null} [deps.images]  src/imageActions.js: image generation, whose page is a section of Settings
+ * @param {object|null} [deps.images]  src/imageActions.js: image generation, a section of Settings
+ * @param {{ view(): { chosen: string }, set(look: string): void }|null} [deps.look]  how Cast Chat sets a line out: 'rows' or 'cards' (src/chapterScreens.js)
  */
-export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, ownScreen = null, marking = null, personality = null, tracker = null, items = null, dice = null, limits = null, voices = null, lorebookMove = null, gestures = null, images = null }) {
+export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, ownScreen = null, marking = null, personality = null, tracker = null, items = null, dice = null, limits = null, voices = null, lorebookMove = null, gestures = null, images = null, look = null }) {
     let checking = false;
+    let shown = { draw: () => {}, section: '' };    // the page of Settings opened last: the list (''), or one section's
+    /** Something asked after when Settings was opened has answered: drawn where it shows, which is the list and its own section's page. */
+    const arrived = (id) => { if (!shown.section || shown.section === id) shown.draw(); };
     let oldBooks = { asking: false, busy: false, removed: null, failed: false };    // the old lorebook files: asked about, being removed, how many went
 
     /** Removes the old lorebook files, after the person said yes. */
@@ -46,20 +50,31 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
     }
 
     return {
-        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(ownScreen ? { ownScreen: true } : {}), ...(marking ? { marking: marking.view() } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}), ...(limits ? { limits: limits.view() } : {}), ...(voices ? { voice: voices.view() } : {}), ...(gestures ? { gestures: gestures.view() } : {}), ...(images && images.view() ? { images: images.view() } : {}), ...(lorebookMove ? { oldBooks: { ...lorebookMove.view(), ...oldBooks } } : {}) }),
+        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(ownScreen ? { ownScreen: true } : {}), ...(marking ? { marking: marking.view() } : {}), ...(look ? { look: look.view() } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}), ...(limits ? { limits: limits.view() } : {}), ...(voices ? { voice: voices.view() } : {}), ...(gestures ? { gestures: gestures.view() } : {}), ...(images && images.view() ? { images: images.view() } : {}), ...(lorebookMove ? { oldBooks: { ...lorebookMove.view(), ...oldBooks } } : {}) }),
 
-        /** Called when the Settings screen is opened: what it shows may be stale. */
-        entered(draw) {
-            check(draw);
-            if (setup) setup.find().then(draw, () => {});
-            if (voices) voices.entered(draw);
-            if (images) images.entered();
-            if (lorebookMove) { oldBooks = { asking: false, busy: false, removed: null, failed: false }; lorebookMove.settled().then(draw, () => {}); }    // whether the old files are still there is known once it has looked
+        /**
+         * Called when the Settings screen is opened: what it shows may be stale.
+         * `section` is the section whose page was asked for ('' for the list). The list asks after everything,
+         * since it says how each section stands; a section's page asks only after its own. An answer is drawn
+         * only where it shows (`arrived`), so nothing that arrives for another section draws a page again under
+         * what is being typed there.
+         */
+        entered(draw, section = '') {
+            shown = { draw, section };
+            const here = (id) => !section || section === id;
+            if (here('phone')) {
+                check(() => arrived('phone'));
+                if (setup) setup.find().then(() => arrived('phone'), () => {});
+            }
+            if (voices && here('voice')) voices.entered(() => arrived('voice'));
+            if (images && here('images')) images.entered();
+            if (lorebookMove && here('data')) { oldBooks = { asking: false, busy: false, removed: null, failed: false }; lorebookMove.settled().then(() => arrived('data'), () => {}); }    // whether the old files are still there is known once it has looked
         },
 
         /** Something typed or picked in a box. Answers whether it was one of this screen's. */
         change(input, draw) {
             if (marking && input.dataset.action === 'setting-marking') { if (input.checked) { marking.set(input.value); draw(); } return true; }
+            if (look && input.dataset.action === 'setting-look') { if (input.checked) { look.set(input.value); draw(); } return true; }
             if (limits && limits.change(input)) { draw(); return true; }
             if (voices && voices.change(input)) { draw(); return true; }
             if (images && images.change(input, draw)) return true;    // it draws only what the choice changed: a box left by pressing a button must not take the button with it

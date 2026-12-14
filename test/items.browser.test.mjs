@@ -275,7 +275,7 @@ test('items: Settings switches it off and on, and sets how the narrator and the 
     const { page, ids } = t;
     try {
         await waitKept(page, ids, { jack: ['1 Burner phone'], stash: [] });
-        const toSettings = async () => { await page.click('#dwe-d .dwe-d-button'); await page.click('.dwe-d-menu [data-do="settings"]'); await page.waitForSelector('.dwe-items-setting'); };
+        const toSettings = async () => { await page.click('#dwe-d .dwe-d-button'); await page.click('.dwe-d-menu [data-do="settings"]'); await page.click('.dwe-set-row[data-section="play"]'); await page.waitForSelector('.dwe-items-setting'); };    // Settings is a list of sections: Items is in "Playing a chapter"
         const toChapter = async () => { await page.click('#dwe-d .dwe-d-button'); await page.click('.dwe-d-menu [data-do="back"]'); await page.waitForSelector('.dwe-chapter'); };
         await toSettings();
         assert.match(await page.textContent('.dwe-items-setting .dwe-setting-status'), /^On\. Each player character has a pack/);

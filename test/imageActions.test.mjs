@@ -21,7 +21,7 @@ import { makeWorkshop } from '../src/workshop.js';
 import { makeSettings } from '../src/settings.js';
 import { makeImages, loraNote } from '../src/imageActions.js';
 import { lookRequest, readLook, LOOK_TOKENS } from '../src/imageWriter.js';
-import { renderImageSettings, imagesSetting, portraitMaker, lookRow, lorasField, moodNote, statusPart, testPart, testedPart, workflowPart, pastePart, samplePart, IMAGES_ROUTE, isImagesRoute } from '../src/imageScreens.js';
+import { imagesPane, portraitMaker, lookRow, lorasField, moodNote, statusPart, testPart, testedPart, workflowPart, pastePart, samplePart, IMAGES_ROUTE, isImagesRoute } from '../src/imageScreens.js';
 import { renderScreen } from '../src/screens.js';
 import { renderSettings } from '../src/settingsScreens.js';
 import { readDes, planImport, importInto } from '../src/desImport.js';
@@ -176,7 +176,7 @@ test('what the model wrote is kept as one plain line, however it dressed it up',
 
 // ─── The screens ───────────────────────────────────────────────────────────
 
-const bar = { header: (title, sub, crumbs) => `<header>${title}|${sub}|${crumbs}</header>`, crumbs: (list) => list.map(c => c.label).join(' > ') };
+const bar = { tabs: () => '<nav>tabs</nav>', header: (title, sub, crumbs) => `<header>${title}|${sub}|${crumbs}</header>`, crumbs: (list) => list.map(c => c.label).join(' > ') };
 const viewOf = (over = {}) => ({
     prefs: G.normalizeImagePrefs(over.prefs || {}), facts: { sdReady: true, sdService: 'comfy' }, canWrite: true,
     workflows: null, listing: false, listFailed: false, test: null, paste: { open: false, name: '', text: '', error: '', busy: false },
@@ -184,17 +184,16 @@ const viewOf = (over = {}) => ({
     ...over, ...(over.prefs ? { prefs: G.normalizeImagePrefs(over.prefs) } : {}),
 });
 
-test('the Image generation page has the sections its source needs, and says so outside SillyTavern', () => {
+test('Image generation\'s section has the parts its source needs, and says so outside SillyTavern', () => {
     assert.deepEqual(IMAGES_ROUTE, { level: 'settings', section: 'images' });
     assert.ok(isImagesRoute({ level: 'settings', section: 'images' }));
     assert.ok(!isImagesRoute({ level: 'settings' }) && !isImagesRoute(null) && !isImagesRoute({ level: 'characters', section: 'images' }));
 
-    const none = renderImageSettings(null, bar);
+    const none = imagesPane(null);
     assert.match(none, /Pictures can only be made inside SillyTavern\./);
-    assert.match(none, /Settings &gt; Image generation|Settings > Image generation/);
     assert.ok(!none.includes('data-image-choice'));
 
-    const st = renderImageSettings(viewOf(), bar);
+    const st = imagesPane(viewOf());
     assert.match(st, /<h2 class="dwe-h2">Where pictures come from<\/h2>/);
     assert.match(st, /value="sillytavern" data-image-choice="source" checked/);
     assert.match(st, /value="comfy" data-image-choice="source">/);
@@ -207,7 +206,7 @@ test('the Image generation page has the sections its source needs, and says so o
     assert.match(st, /whole set of mood pictures/);
     for (const part of ['status', 'test', 'tested', 'sample']) assert.equal(st.split(`data-image-part="${part}"`).length, 2, `${part} is there once`);
 
-    const comfy = renderImageSettings(viewOf({ prefs: { ...COMFY, comfy: { workflow: 'Moss.json', url: 'http://10.0.0.5:8188', model: 'a"b<c>.safetensors' }, portrait: { size: 'tall', style: '<b>oil</b>', negative: 'text', loras: [{ name: 'moss_style', strength: 0.6 }] } }, workflows: ['Moss.json', 'Other.json'] }), bar);
+    const comfy = imagesPane(viewOf({ prefs: { ...COMFY, comfy: { workflow: 'Moss.json', url: 'http://10.0.0.5:8188', model: 'a"b<c>.safetensors' }, portrait: { size: 'tall', style: '<b>oil</b>', negative: 'text', loras: [{ name: 'moss_style', strength: 0.6 }] } }, workflows: ['Moss.json', 'Other.json'] }));
     assert.match(comfy, /value="comfy" data-image-choice="source" checked/);
     assert.match(comfy, /data-image-choice="comfy\.url" value="http:\/\/10\.0\.0\.5:8188"/);
     assert.match(comfy, /<option value="Moss\.json" selected>Moss<\/option><option value="Other\.json">Other<\/option>/);
@@ -275,25 +274,23 @@ test('each part of the page that changes by itself says how things stand', () =>
     assert.match(samplePart(viewOf({ sample: { url: '', error: 'ComfyUI <said> no.', note: '' } })), /role="alert">ComfyUI &lt;said&gt; no\./);
 });
 
-test('the Settings screen has a block that says how pictures stand and leads to the page', () => {
-    assert.equal(imagesSetting(null), '');
-    const block = imagesSetting(viewOf({ prefs: COMFY }));
-    assert.match(block, /<h2 class="dwe-h2">Image generation<\/h2>/);
-    assert.match(block, /dwe-setting-good[^>]*>Pictures come from ComfyUI at http:\/\/127\.0\.0\.1:8188, with the workflow &quot;Moss\.json&quot;\./);
-    assert.match(block, /data-action="go" data-route="\{&quot;level&quot;:&quot;settings&quot;,&quot;section&quot;:&quot;images&quot;\}">Image generation settings/);
+test('Image generation is a section of Settings: its row says how pictures stand, and its page holds every choice', () => {
+    const list = renderSettings({ replies: null, checking: false, images: viewOf({ prefs: COMFY }) }, bar);
+    assert.match(list, /data-route="\{&quot;level&quot;:&quot;settings&quot;,&quot;section&quot;:&quot;images&quot;\}" data-section="images"><span class="dwe-set-name">Image generation<\/span><span class="dwe-set-status">ComfyUI, workflow &quot;Moss\.json&quot;<\/span>/);
+    assert.ok(!list.includes('data-image-choice'), 'its choices are on its own page, not in the list');
+    assert.match(renderSettings({ replies: null, checking: false }, bar), /data-section="images"><span class="dwe-set-name">Image generation<\/span><\/button>/, 'outside SillyTavern the row is there and says nothing of how pictures stand');
 
-    // On the real Settings screen, and the page by its route
-    const tabs = { tabs: () => '', header: (t) => `<header>${t}</header>` };
-    const whole = renderSettings({ replies: null, checking: false, images: viewOf() }, tabs);
-    assert.match(whole, /dwe-images-setting/);
-    assert.ok(!renderSettings({ replies: null, checking: false }, tabs).includes('dwe-images-setting'), 'nothing where pictures can\'t be made');
-
+    // The section's page, by its route: the one the Workshop's buttons lead to
     const page = renderScreen(IMAGES_ROUTE, { settings: { images: viewOf({ prefs: COMFY }) } });
-    assert.match(page, /class="dwe-body dwe-images"/);
+    assert.match(page, /class="dwe-body dwe-settings" data-section="images" data-chosen>/);
+    assert.match(page, /class="dwe-set-pane dwe-images" data-pane="images">\s*<h2 class="dwe-set-title">Image generation<\/h2>/);
+    assert.match(page, /class="dwe-crumb" data-action="go" data-route="\{&quot;level&quot;:&quot;settings&quot;\}">Settings<\/button>[\s\S]*dwe-crumb-here[^>]*>Image generation</, 'a narrow screen\'s way back to the list');
+    assert.match(page, /class="dwe-set-row dwe-set-here"[^>]*data-section="images" aria-current="page"/);
+    assert.match(page, /dwe-setting-good[^>]*>Pictures come from ComfyUI at http:\/\/127\.0\.0\.1:8188, with the workflow &quot;Moss\.json&quot;\./);
     assert.match(page, /data-image-choice="comfy\.url"/);
     assert.match(renderScreen(IMAGES_ROUTE, { settings: {} }), /Pictures can only be made inside SillyTavern\./);
     assert.match(renderScreen(IMAGES_ROUTE, {}), /Pictures can only be made inside SillyTavern\./);
-    assert.ok(!renderScreen({ level: 'settings' }, { settings: { replies: null, images: viewOf() } }).includes('dwe-body dwe-images"'), 'Settings itself is still the long page');
+    assert.ok(!renderScreen({ level: 'settings', section: 'voice' }, { settings: { replies: null, images: viewOf() } }).includes('data-image-choice'), 'and no other section holds them');
 });
 
 test('what the Workshop adds to a character\'s page: Generate picture, the new picture, and the way to the settings', () => {

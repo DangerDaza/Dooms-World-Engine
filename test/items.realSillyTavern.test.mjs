@@ -145,6 +145,7 @@ test('items in a real SillyTavern: what the model is sent, and what its replies 
         await page.click('.dwe-ch-back');
         await page.click(`${R}.dwe-brand`);
         await page.click(`${R}.dwe-tab:has-text("Settings")`);
+        await page.click(`${R}.dwe-set-row[data-section="play"]`);    // Settings is a list of sections: Items is in "Playing a chapter"
         await page.click(`${R}[data-action=items-toggle]`);
         await page.waitForSelector(`${R}.dwe-items-setting:has-text("Switched off")`);
         await page.click(`${R}.dwe-tab:has-text("Worlds")`);

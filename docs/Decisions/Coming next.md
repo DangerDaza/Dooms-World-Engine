@@ -15,8 +15,6 @@ A feature stays here as one line until its pull request merges. Then it gets a p
 
 ## Being built now
 
-- **The Settings menu, redone in sections.** Dazia, 14 Dec 2026: "We need to redo the settings menu and make it actually useful and have sections". Shown eight sections, each a line that says how things stand (Look, Cast Chat, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data), Dazia said: "Just go ahead and build it I doubt it will be the last version". Every setting stays and only moves. See [[Settings]].
-
 Each thing Dazia asked for on 12 Dec 2026 that was listed here has landed on main and has a page of its own: see [[Home]].
 
 Whatever comes next joins the chapter the same way the [[Quests]], the [[Items]], the [[Dice]] and the [[Cast View]] already do. That groundwork is on main: see [[Parts inside a chapter]]. So is the one list of who is in the scene, which the Cast View now keeps and which memory reads: see [[Who is in the scene]]. And so is the one place that measures everything told to the narrator and keeps each kind to its share: see [[Space limits]]. What these parts add shows in the [[Prompt viewer]] without further work.
@@ -25,9 +23,9 @@ Whatever comes next joins the chapter the same way the [[Quests]], the [[Items]]
 
 Decided or agreed in principle, with no work begun.
 
-- **Scene pictures in Cast Chat.** Next after portraits, by Dazia's word (14 Dec 2026: "Workshop first with scene pictures next"). In DES, in Dazia's words: "every 5 turns or so an AI comes in and reads the last 10-15 messages and makes a picture of it, with my current pipeline and my LoRAs". They get their choices on the [[Image generation]] page.
+- **Scene pictures in Cast Chat.** Next after portraits, by Dazia's word (14 Dec 2026: "Workshop first with scene pictures next"). In DES, in Dazia's words: "every 5 turns or so an AI comes in and reads the last 10-15 messages and makes a picture of it, with my current pipeline and my LoRAs". They get their choices in the [[Image generation]] section of Settings.
 - **Portraits that keep themselves up to date.** DES could redraw a portrait when it was missing, when a character's state changed, or with every reply. Planned with scene pictures.
-- **An expression generator.** Dazia, 14 Dec 2026: "In the future I want to add feature that will go through and generate a character's expressions but that's going to take a bit". A character's whole set of mood pictures, drawn in one go. Room is left for it on the [[Image generation]] page and on the Expressions tab.
+- **An expression generator.** Dazia, 14 Dec 2026: "In the future I want to add feature that will go through and generate a character's expressions but that's going to take a bit". A character's whole set of mood pictures, drawn in one go. Room is left for it in the [[Image generation]] section of Settings and on the Expressions tab.
 - **Pictures of places and maps.** DES drew them for its Atlas. They wait for the Atlas, below.
 - **Casting, talents and NPC tiers for the dice.** DES's dice had them. They need fields in the Workshop first. Whether they come next is asked and not answered. See [[Dice]].
 - **Quest ideas on request.** DES could suggest quest hooks when asked. Announced as the second step of the [[Quests]]; waits on Dazia's word.

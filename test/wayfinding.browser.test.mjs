@@ -102,8 +102,15 @@ const SCREENS = [
     ['Lorebooks', { level: 'lorebooks' }, 'Lorebooks'],
     ['a lorebook', { level: 'lorebook', bookId: ids.cityBook }, 'Lorebooks'],
     ['a lorebook entry', { level: 'lore-entry', bookId: ids.cityBook, entryId: ids.glen }, 'Lorebooks'],
-    ['Settings', { level: 'settings' }, 'Settings'],
-    ['Image generation, a page of Settings', { level: 'settings', section: 'images' }, 'Image generation'],
+    ['Settings', { level: 'settings' }, 'Settings'],    // the list of its sections; each section's page is checked to be the one asked for, below
+    ['Settings: Look', { level: 'settings', section: 'look' }, 'Settings'],
+    ['Settings: Cast Chat', { level: 'settings', section: 'cast-chat' }, 'Settings'],
+    ['Settings: Playing a chapter', { level: 'settings', section: 'play' }, 'Settings'],
+    ['Settings: What the narrator is told', { level: 'settings', section: 'narrator' }, 'Settings'],
+    ['Settings: Image generation', { level: 'settings', section: 'images' }, 'Settings'],
+    ['Settings: Reading aloud', { level: 'settings', section: 'voice' }, 'Settings'],
+    ['Settings: Phone and controls', { level: 'settings', section: 'phone' }, 'Settings'],
+    ['Settings: Your data', { level: 'settings', section: 'data' }, 'Settings'],
     ['Make this chat a chapter', { level: 'adopt-chat' }, 'Make this chat a chapter'],
     ['Export a world', { level: 'world-export', ...W }, 'Export Night City'],
     ['Import a world', { level: 'world-import' }, 'Import a world'],
@@ -178,6 +185,9 @@ async function jump(page, route, title = '') {
     if (title) await arrive(page, title);
 }
 
+/** The section of Settings whose page was asked for and is up; '' for the list of sections (and anywhere else). */
+const chosenSection = (page) => page.evaluate(() => { const main = document.querySelector('#dwe-root .dwe-settings'); return main && main.hasAttribute('data-chosen') ? main.dataset.section : ''; });
+
 /** The labels of the controls matching `sel` that can be seen and pressed. */
 const seen = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].filter(el => el.offsetWidth > 0 && el.offsetHeight > 0).map(el => el.textContent.trim()), sel);
 
@@ -220,6 +230,9 @@ async function everyScreen(size) {
         for (const [name, route, title, before] of SCREENS) {
             if (before) await before(page);
             await jump(page, route, title);
+            // a section of Settings has the title of Settings itself, so the section that is up is asked for by name
+            const section = route.level === 'settings' ? route.section || '' : null;
+            if (section !== null) assert.equal(await chosenSection(page), section, `${at(name)}: the section that was asked for`);
 
             // breadcrumbs: each one that can be pressed names a screen, and leads to it
             const crumbs = await seen(page, `${R}button.dwe-crumb`);
@@ -228,6 +241,23 @@ async function everyScreen(size) {
                 await press(page, `${R}button.dwe-crumb`, label);
                 await arrive(page, label);
                 assert.equal((await where(page)).title, label, `${at(name)}: the "${label}" crumb`);
+                if (section) assert.equal(await chosenSection(page), '', `${at(name)}: the "${label}" crumb leads to the list of sections`);
+            }
+
+            // Settings: the list's rows each lead to their section; a section has the list beside it on a desk, and a crumb back to it on a phone
+            if (section === '') {
+                const rows = await page.evaluate(() => [...document.querySelectorAll('#dwe-root .dwe-set-row')].filter(el => el.offsetWidth > 0).map(el => el.dataset.section));
+                assert.equal(rows.length, 8, `${at(name)}: its eight sections`);
+                for (const id of rows) {
+                    await jump(page, route, title);
+                    await page.click(`${R}.dwe-set-row[data-section="${id}"]`);
+                    assert.equal(await chosenSection(page), id, `${at(name)}: the row of "${id}"`);
+                }
+                await jump(page, route, title);
+            } else if (section) {
+                await jump(page, route, title);
+                assert.deepEqual(crumbs, size === 'phone' ? ['Settings'] : [], `${at(name)}: the way back to the list`);
+                assert.equal((await seen(page, `${R}.dwe-set-row`)).length, size === 'phone' ? 0 : 8, `${at(name)}: the list beside the section`);
             }
 
             // the tabs, on the screens that have them

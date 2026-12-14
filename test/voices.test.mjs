@@ -18,6 +18,8 @@ import { normalizeLibrary, VERSIONED } from '../src/library.js';
 import { libraryIn } from '../src/versions.js';
 import { footHtml, messageHtml, partsOf } from '../src/chapterScreens.js';
 import { renderSettings } from '../src/settingsScreens.js';
+
+const IN_VOICE = { route: { level: 'settings', section: 'voice' } };    // the section of Settings these are in (src/settingsSections.js)
 import { makeSettings } from '../src/settings.js';
 
 const KORE = { source: 'stock', id: 'Kore' };
@@ -710,7 +712,7 @@ test('Settings draws the section among the others and hands its buttons, boxes a
     formsAreFields(t);
     const w = world({ prefs: { on: true } });
     const settings = makeSettings({ voices: w.voices });
-    const html = renderSettings(settings.view(), { tabs: () => '', header: () => '' });
+    const html = renderSettings(settings.view(), { tabs: () => '', header: () => '' }, IN_VOICE);
     assert.match(html, /Reading aloud/);
     let draws = 0;
     assert.equal(settings.click('voice-own-toggle', () => { draws++; }), true);

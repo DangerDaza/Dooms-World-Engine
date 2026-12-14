@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 15
 changed: PR 17
-updated: 2026-12-12
+updated: 2026-12-14
 ---
 # Personality tab
 
@@ -28,7 +28,7 @@ Open a character in the [[Workshop]] and pick **Personality**, between Identity 
 - **Quotes take turns.** Five go out at a time, to start with. A character with more gets the next handful each time you send a message, so over a few replies the narrator hears the whole range.
 - The narrator is told the quotes are examples of a voice, not lines to reuse.
 
-**In [[Settings]], under Personalities:** switch the whole thing off, or send fewer or more quotes each time (from 1 to 12).
+**In [[Settings]], under What the narrator is told, in Personalities:** switch the whole thing off, or send fewer or more quotes each time (from 1 to 12).
 
 ## Why it's there
 

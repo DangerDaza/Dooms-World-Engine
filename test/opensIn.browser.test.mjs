@@ -296,7 +296,8 @@ test('SillyTavern\'s own screen, from the D button: it stays whatever chat is op
 
         // Settings has the same way out, for when the D button is switched off
         await pick(page, 'Settings');
-        await page.waitForSelector('.dwe-setting');
+        await page.click('.dwe-set-row[data-section="cast-chat"]');    // Settings is a list of sections: this is in "Cast Chat"
+        await page.waitForSelector('[data-action=own-screen]');
         assert.equal(await count(page, 'input[name=opensIn]'), 0, 'there is no choice of how chats open any more');
         assert.match(await page.textContent('#dwe-root'), /Every chat opens in Cast Chat/);
         await page.click('[data-action=own-screen]');

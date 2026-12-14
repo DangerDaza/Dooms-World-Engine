@@ -141,7 +141,7 @@ export function renderPromptView(view, { header, crumbs }) {
         ref ? go(chapterRoute(ref), 'Back to the chapter', 'dwe-btn dwe-btn-main') : '',
         `<button type="button" class="dwe-btn" data-action="prompt-all" aria-pressed="${v.openAll ? 'true' : 'false'}">${v.openAll ? 'Hide all the text' : 'Show all the text'}</button>`,
         v.canCopy ? `<button type="button" class="dwe-btn" data-action="prompt-copy">${v.copied ? 'Copied' : 'Copy all of it'}</button>` : '',
-        go({ level: 'settings' }, 'Change the shares'),
+        go({ level: 'settings', section: 'narrator' }, 'Change the shares'),    // "Space in the prompt" is in that section of Settings (src/settingsSections.js)
     ].join('');
     return `${head}<main class="dwe-body dwe-pv">
         <section class="dwe-pv-top">

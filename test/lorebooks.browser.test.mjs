@@ -843,6 +843,7 @@ test('lorebooks: books Dooms World Engine kept before are moved to SillyTavern o
 
         // Settings removes the old copies once asked twice, and nothing of SillyTavern's goes with them
         await page.click('.dwe-tab:has-text("Settings")');
+        await page.click('.dwe-set-row[data-section="data"]');    // Settings is a list of sections: the old copies are in "Your data"
         await page.waitForSelector('[data-action=lore-old-remove]');
         assert.match(await page.textContent('.dwe-setting:has-text("Old lorebook copies")'), /The old copies \(4 books\) are still kept as a backup\. Nothing reads them any more\./);
         await page.click('[data-action=lore-old-remove]');

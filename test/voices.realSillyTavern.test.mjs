@@ -92,6 +92,7 @@ test('reading aloud in a real SillyTavern', { skip, timeout: 600000 }, async (t)
         await t.test('SillyTavern holds no key yet: Settings says so, and SillyTavern\'s own routes answer the way the page expects', async () => {
             await page.click('#dwe-d .dwe-d-button');
             await page.click('.dwe-d-menu [data-do="settings"]');
+            await page.click(`${R}.dwe-set-row[data-section="voice"]`);    // Settings is a list of sections: this is "Reading aloud"
             await page.waitForSelector(`${R}.dwe-voice-setting`);
             assert.match(await page.innerText(`${R}.dwe-voice-setting .dwe-setting-status`), /^Switched off/);
             await page.click(`${R}[data-action="voice-toggle"]`);
@@ -247,6 +248,7 @@ test('reading aloud in a real SillyTavern', { skip, timeout: 600000 }, async (t)
             assert.equal((await ask('/api/secrets/write', { key: 'api_key_makersuite', value: 'AIza_test_never_sent', label: 'test' })).status, 200);
             await page.click('#dwe-d .dwe-d-button');
             await page.click('.dwe-d-menu [data-do="settings"]');
+            await page.click(`${R}.dwe-set-row[data-section="voice"]`);
             await page.waitForFunction(() => /Connected\. SillyTavern has a Google AI Studio key/.test(document.querySelector('#dwe-root .dwe-voice-setting').textContent), null, { timeout: 15000 });
             await page.selectOption(`${R}[data-action="voice-narrator"]`, 'stock:Kore');
             await page.fill(`${R}[data-action="voice-narrator-note"]`, 'calm and unhurried');

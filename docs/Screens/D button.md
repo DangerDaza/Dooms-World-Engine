@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 7
 changed: PR 44
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # D button
 
@@ -25,7 +25,7 @@ Tap it and a short menu opens. What it offers depends on where you are:
 | **Make this chat a chapter** | SillyTavern has an ordinary chat open | Opens [[Make this chat a chapter]]. |
 | **Back to the chapter** (or the story, campaign, world, character, lorebook, chat) | The button took you to the Workshop or Settings from inside DWE | Goes back to where you were. |
 | **Workshop** | You are not in the Workshop | Opens the [[Workshop]] (the Characters screens). |
-| **Settings** | You are not in Settings | Opens [[Settings]]. |
+| **Settings** | You are not in Settings | Opens [[Settings]], at its list of sections. |
 | **Prompt viewer** | A chapter is in play, and the viewer is not already up | Opens the [[Prompt viewer]]: what DWE added to the last prompt. |
 | **Show SillyTavern's own screen** | DWE is open | Puts DWE away and shows SillyTavern's own chat screen, which then stays up whatever chat you open, until you open DWE again. For when something looks wrong in Cast Chat. Always the last line. See [[How chats open]]. |
 

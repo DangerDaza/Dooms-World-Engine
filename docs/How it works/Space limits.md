@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 28
 changed: PR 31
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Space limits
 
@@ -29,7 +29,7 @@ DWE sorts what it adds into kinds, and each kind may take a share of the room:
 
 Together that is 55%. At least 45% of the room is always left for the chat.
 
-The shares are set in Settings, under **Space in the prompt**: a box and a − and + for each kind, from 0 to 90, with **Back to the starting shares** and a switch for the whole thing. Each row says how many tokens that share comes to here, and how many the last reply used. A change is in force from the next reply. See [[Settings]].
+The shares are set in Settings, under What the narrator is told, in **Space in the prompt**: a box and a − and + for each kind, from 0 to 90, with **Back to the starting shares** and a switch for the whole thing. Each row says how many tokens that share comes to here, and how many the last reply used. A change is in force from the next reply. See [[Settings]].
 
 **When a kind is over its share,** what matters least is left out of that one prompt:
 

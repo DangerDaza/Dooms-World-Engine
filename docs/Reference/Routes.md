@@ -17,15 +17,16 @@ This page lists every route. For how they are used, see [[How screens are built]
 | `worlds` | The row of spheres. The top of the app. | [[Worlds screen]] |
 | `characters` | The Workshop's list of characters. | [[Workshop]] |
 | `lorebooks` | The Lorebooks tab, with no book picked. | [[Lorebooks tab]] |
-| `settings` | Settings. | [[Settings]] |
+| `settings` | Settings: the list of its sections. | [[Settings]] |
 
-## A page of Settings
+## The sections of Settings
 
 | Route | Also names | Screen | Page |
 | --- | --- | --- | --- |
-| `settings` | `section`: `images` | The Image generation page. Reached from its block on the Settings screen, and from the line under a character's picture and on the Expressions tab in the Workshop. Its crumb leads back to Settings. | [[Image generation]] |
+| `settings` | nothing | The list of the eight sections. On a wide screen the first section, Look, is shown beside it. | [[Settings]] |
+| `settings` | `section`: `look`, `cast-chat`, `play`, `narrator`, `images`, `voice`, `phone` or `data` | That section's page: Look, Cast Chat, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data. On a wide screen the list stays beside it; on a narrow one it is the whole screen and its crumb leads back to the list. | [[Settings]] |
 
-A section of Settings that other screens lead to gets a page this way: the same route with the section's name. Without a name it is the Settings screen itself.
+A button on another screen that needs a setting changed leads to the section, not to the list: the line under a character's picture and on the Expressions tab in the Workshop lead to `images` ([[Image generation]]), and the prompt viewer's "Change the shares" leads to `narrator`. A section name that is not on the list is read as the list itself.
 
 ## Inside a world
 

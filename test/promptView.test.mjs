@@ -11,6 +11,8 @@ import { makePromptLimits } from '../src/promptLimits.js';
 import { limitsBlock } from '../src/promptLimitScreens.js';
 import { renderScreen } from '../src/screens.js';
 import { renderSettings } from '../src/settingsScreens.js';
+
+const IN_NARRATOR = { route: { level: 'settings', section: 'narrator' } };    // the section of Settings these are in (src/settingsSections.js)
 import { makeSettings } from '../src/settings.js';
 import { optionsHtml } from '../src/chapterScreens.js';
 import { normalizeRecord, RECORD_VERSION } from '../src/promptRecord.js';
@@ -83,7 +85,7 @@ test('prompt viewer: when, how much, and each section with what was sent, cut sh
     assert.ok(!html.includes('<details open'), 'the text is folded away until it is asked for');
     assert.match(html, /data-action="go" data-route="{&quot;level&quot;:&quot;chapter&quot;,&quot;worldId&quot;:&quot;w_test000001&quot;[^"]+">Back to the chapter<\/button>/);
     assert.match(html, /data-action="prompt-copy">Copy all of it</);
-    assert.match(html, /data-action="go" data-route="{&quot;level&quot;:&quot;settings&quot;}">Change the shares</);
+    assert.match(html, /data-action="go" data-route="{&quot;level&quot;:&quot;settings&quot;,&quot;section&quot;:&quot;narrator&quot;}">Change the shares</);
 
     const open = renderPromptView({ available: true, record: RECORD, openAll: true, copied: true, canCopy: true, now: NOW }, parts);
     assert.equal((open.match(/<details open>/g) || []).length, 6, 'five pieces and the one entry as it was handed over');
@@ -209,7 +211,7 @@ test('limits: they are a section of Settings, and Settings passes its clicks and
     let saved;
     const limits = makePromptLimits({ prefs: { get: () => saved, set: (v) => { saved = v; } } });
     const settings = makeSettings({ limits });
-    const html = renderSettings(settings.view(), { tabs: () => '', header: () => '' });
+    const html = renderSettings(settings.view(), { tabs: () => '', header: () => '' }, IN_NARRATOR);
     assert.match(html, /Space in the prompt/);
     let draws = 0;
     assert.equal(settings.click('limit-more', () => { draws++; }, { dataset: { id: 'setting' } }), true);
@@ -218,5 +220,5 @@ test('limits: they are a section of Settings, and Settings passes its clicks and
     assert.equal(saved.shares.setting, 12);
     assert.equal(draws, 2);
     assert.equal(settings.change({ dataset: {} }, () => {}), false);
-    assert.ok(!renderSettings(makeSettings({}).view(), { tabs: () => '', header: () => '' }).includes('Space in the prompt'));
+    assert.ok(!renderSettings(makeSettings({}).view(), { tabs: () => '', header: () => '' }, IN_NARRATOR).includes('Space in the prompt'));
 });

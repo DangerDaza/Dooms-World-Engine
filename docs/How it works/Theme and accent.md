@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 6
-updated: 2026-12-12
+updated: 2026-12-14
 ---
 # Theme and accent
 
@@ -12,7 +12,7 @@ DWE's look: a dark theme of its own, with every colour kept in one place.
 ## What it does
 
 - Every screen, phone and desktop, wears DWE's own dark theme. It does not change with SillyTavern's theme. Only the text size follows SillyTavern's setting.
-- **Settings > Accent colour** swaps the colour of the main buttons and highlights between **gold** (the default), **crimson** and **violet-blue**.
+- **Settings > Look > Accent colour** swaps the colour of the main buttons and highlights between **gold** (the default), **crimson** and **violet-blue**.
 - The **Alpha** tag sits beside the name in the top bar.
 
 ## Why it's there

@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 25
 changed: PR 28
-updated: 2026-12-12
+updated: 2026-12-14
 ---
 # Items
 
@@ -49,7 +49,7 @@ What the characters you play are carrying. Each one has a pack, the party shares
 
 **Kept for the whole campaign.** A character's pack and the party's stash are the same in every story and chapter of one campaign. Another campaign starts with empty packs, even for the same character.
 
-**In [[Settings]], under Items:**
+**In [[Settings]], under Playing a chapter, in Items:**
 
 - **Switch off** the whole thing. Nothing is sent, nothing is recorded, and the pack button goes. What is carried is kept for when it is switched on again.
 - **The narrator records changes.** Off: the narrator is still told what is carried, but only you change it.

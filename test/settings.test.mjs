@@ -7,35 +7,36 @@ import { normalizePrefs, makeReplies } from '../src/replies.js';
 
 const parts = { tabs: (here) => `<nav data-here="${here}"></nav>`, header: (title, sub, crumbs) => `<header>${title}${crumbs}</header>` };
 const view = (state, on = true, awake = { on: true, supported: true }) => ({ replies: { keep: { on, state }, awake }, checking: false });
+const PHONE = { route: { level: 'settings', section: 'phone' } };    // the section these settings are in (src/settingsSections.js)
 
 test('the Settings screen says where replies stand, and what to do about it', () => {
-    const ready = renderSettings(view('ready'), parts);
+    const ready = renderSettings(view('ready'), parts, PHONE);
     assert.match(ready, /Working\. A reply now carries on/);
     assert.match(ready, /data-action="keep-toggle">Switch off/);
     assert.ok(!ready.includes('config.yaml'), 'no setup steps once it works');
     assert.ok(!ready.includes('keep-check'));
 
-    const missing = renderSettings(view('missing'), parts);
+    const missing = renderSettings(view('missing'), parts, PHONE);
     assert.match(missing, /Not set up yet/);
     assert.match(missing, /enableServerPlugins: true/);
     assert.match(missing, /server-plugin\/dooms-world-engine\.mjs/);
     assert.match(missing, /Close SillyTavern and start it again, then reload this page/);
     assert.match(missing, /data-action="keep-check">Check again/);
 
-    assert.match(renderSettings(view('old'), parts), /don&#39;t match[\s\S]*Run the setup again[\s\S]*setup-windows\.bat/);
-    assert.match(renderSettings(view('broken'), parts), /could not reach SillyTavern from the inside/);
-    assert.match(renderSettings(view('unknown'), parts), /could not be asked[\s\S]*Check again/);
+    assert.match(renderSettings(view('old'), parts, PHONE), /don&#39;t match[\s\S]*Run the setup again[\s\S]*setup-windows\.bat/);
+    assert.match(renderSettings(view('broken'), parts, PHONE), /could not reach SillyTavern from the inside/);
+    assert.match(renderSettings(view('unknown'), parts, PHONE), /could not be asked[\s\S]*Check again/);
 
-    const off = renderSettings(view('ready', false), parts);
+    const off = renderSettings(view('ready', false), parts, PHONE);
     assert.match(off, /Switched off\. Replies are sent the way SillyTavern always sends them/);
     assert.match(off, /data-action="keep-toggle">Switch on/);
 
-    assert.match(renderSettings({ ...view('missing'), checking: true }, parts), /disabled>Checking…/);
+    assert.match(renderSettings({ ...view('missing'), checking: true }, parts, PHONE), /disabled>Checking…/);
 });
 
 test('the setup steps name one file to run, exactly where it is once that is known', () => {
     // Before SillyTavern has said where the extension is: both places it can be.
-    const unsure = renderSettings(view('missing'), parts);
+    const unsure = renderSettings(view('missing'), parts, PHONE);
     assert.match(unsure, /This page can&#39;t do it for you|This page can't do it for you/);
     assert.match(unsure, /data\/default-user\/extensions\/Dooms-World-Engine\/server-plugin<\/code> \(or <code>public\/scripts\/extensions\/third-party\/Dooms-World-Engine\/server-plugin/);
     assert.match(unsure, /double-click <code>setup-windows\.bat<\/code>/);
@@ -44,32 +45,34 @@ test('the setup steps name one file to run, exactly where it is once that is kno
     assert.match(unsure, /<details[\s\S]*Do it by hand instead[\s\S]*enableServerPlugins: true[\s\S]*<\/details>/);
 
     const setup = { place: 'data/dazia/extensions/Dooms-World-Engine', command: 'node data/dazia/extensions/Dooms-World-Engine/server-plugin/setup.mjs', canCopy: true, copied: false };
-    const sure = renderSettings({ ...view('missing'), setup }, parts);
+    const sure = renderSettings({ ...view('missing'), setup }, parts, PHONE);
     assert.match(sure, /go to <code>data\/dazia\/extensions\/Dooms-World-Engine\/server-plugin<\/code>\./);
     assert.ok(!sure.includes('default-user'));
     assert.match(sure, /<code class="dwe-command">node data\/dazia\/extensions\/Dooms-World-Engine\/server-plugin\/setup\.mjs<\/code> <button type="button" class="dwe-btn" data-action="setup-copy">Copy<\/button>/);
-    assert.match(renderSettings({ ...view('missing'), setup: { ...setup, copied: true } }, parts), /data-action="setup-copy">Copied</);
-    assert.ok(!renderSettings({ ...view('missing'), setup: { ...setup, canCopy: false } }, parts).includes('setup-copy'), 'no Copy button where the browser can\'t copy');
-    assert.match(renderSettings({ ...view('old'), setup }, parts), /data\/dazia\/extensions/);
-    assert.ok(!renderSettings({ ...view('ready'), setup }, parts).includes('setup.mjs'), 'nothing to set up once it works');
-    assert.match(renderSettings({ ...view('missing'), setup: { place: '<b>', command: 'node <b>', canCopy: true, copied: false } }, parts), /&lt;b&gt;/);
+    assert.match(renderSettings({ ...view('missing'), setup: { ...setup, copied: true } }, parts, PHONE), /data-action="setup-copy">Copied</);
+    assert.ok(!renderSettings({ ...view('missing'), setup: { ...setup, canCopy: false } }, parts, PHONE).includes('setup-copy'), 'no Copy button where the browser can\'t copy');
+    assert.match(renderSettings({ ...view('old'), setup }, parts, PHONE), /data\/dazia\/extensions/);
+    assert.ok(!renderSettings({ ...view('ready'), setup }, parts, PHONE).includes('setup.mjs'), 'nothing to set up once it works');
+    assert.match(renderSettings({ ...view('missing'), setup: { place: '<b>', command: 'node <b>', canCopy: true, copied: false } }, parts, PHONE), /&lt;b&gt;/);
 });
 
 test('the screen-awake switch is only offered where the browser allows it', () => {
-    assert.match(renderSettings(view('ready'), parts), /The screen stays awake while a reply is being written[\s\S]*data-action="awake-toggle">Switch off/);
-    assert.match(renderSettings(view('ready', true, { on: false, supported: true }), parts), /may lock itself[\s\S]*data-action="awake-toggle">Switch on/);
-    const none = renderSettings(view('ready', true, { on: true, supported: false }), parts);
+    assert.match(renderSettings(view('ready'), parts, PHONE), /The screen stays awake while a reply is being written[\s\S]*data-action="awake-toggle">Switch off/);
+    assert.match(renderSettings(view('ready', true, { on: false, supported: true }), parts, PHONE), /may lock itself[\s\S]*data-action="awake-toggle">Switch on/);
+    const none = renderSettings(view('ready', true, { on: true, supported: false }), parts, PHONE);
     assert.match(none, /doesn't let a page keep the screen awake here/);
     assert.ok(!none.includes('awake-toggle'));
 });
 
 test('Settings is a top-level tab, and says so plainly outside SillyTavern', () => {
-    const html = renderScreen({ level: 'settings' }, { settings: view('ready') });
+    const html = renderScreen({ level: 'settings', section: 'phone' }, { settings: view('ready') });
     assert.match(html, /dwe-tab-here[^>]*>Settings/);
     assert.match(html, /Replies when the phone locks/);
+    assert.match(renderScreen({ level: 'settings' }, { settings: view('ready') }), /dwe-tab-here[^>]*>Settings/);
     assert.match(renderScreen({ level: 'worlds' }, {}), /data-route="[^"]*settings[^"]*">Settings/);
-    assert.match(renderScreen({ level: 'settings' }, { settings: { replies: null } }), /only there inside SillyTavern/);
-    assert.match(renderScreen({ level: 'settings' }, {}), /only there inside SillyTavern/);
+    assert.match(renderScreen({ level: 'settings', section: 'phone' }, { settings: { replies: null } }), /only there inside SillyTavern/);
+    assert.match(renderScreen({ level: 'settings', section: 'phone' }, {}), /only there inside SillyTavern/);
+    assert.match(renderScreen({ level: 'settings' }, {}), /only there inside SillyTavern/, 'and so does the section a wide screen shows beside the list');
 });
 
 test('who is speaking: Settings offers the three ways, and picking one is taken up at once', () => {
@@ -77,7 +80,7 @@ test('who is speaking: Settings offers the three ways, and picking one is taken 
     const picked = [];
     const settings = makeSettings({ replies: null, marking: { view: () => ({ chosen }), set: (way) => { chosen = way; picked.push(way); } } });
     assert.deepEqual(settings.view().marking, { chosen: 'both' });
-    const html = renderScreen({ level: 'settings' }, { settings: settings.view() });
+    const html = renderScreen({ level: 'settings', section: 'cast-chat' }, { settings: settings.view() });
     assert.match(html, /<h2 class="dwe-h2">Who is speaking<\/h2>/);
     assert.deepEqual([...html.matchAll(/name="marking" value="(\w+)" data-action="setting-marking"( checked)?/g)].map(m => [m[1], !!m[2]]), [['names', false], ['colours', false], ['both', true]]);
     assert.match(html, /<strong>By name<\/strong>[\s\S]*<strong>By colour<\/strong>[\s\S]*<strong>Both<\/strong>/);
@@ -88,12 +91,12 @@ test('who is speaking: Settings offers the three ways, and picking one is taken 
     const box = (value, checked = true, action = 'setting-marking') => ({ value, checked, dataset: { action } });
     assert.equal(settings.change(box('colours'), draw), true);
     assert.deepEqual([picked, chosen, draws], [['colours'], 'colours', 1]);
-    assert.match(renderScreen({ level: 'settings' }, { settings: settings.view() }), /value="colours" data-action="setting-marking" checked/);
+    assert.match(renderScreen({ level: 'settings', section: 'cast-chat' }, { settings: settings.view() }), /value="colours" data-action="setting-marking" checked/);
     assert.equal(settings.change(box('both', false), draw), true, 'the box that was left is this screen\'s too');
     assert.deepEqual([picked.length, draws], [1, 1], 'but it changes nothing');
     assert.equal(settings.change(box('names', true, 'chapter-marking'), draw), false, 'the chapter\'s own options are not this screen\'s');
     assert.equal(makeSettings({ replies: null }).change(box('names'), draw), false, 'no such section where there is nothing to choose');
-    assert.ok(!renderScreen({ level: 'settings' }, { settings: makeSettings({ replies: null }).view() }).includes('Who is speaking'));
+    assert.ok(!renderScreen({ level: 'settings', section: 'cast-chat' }, { settings: makeSettings({ replies: null }).view() }).includes('Who is speaking'));
 });
 
 test('the Settings buttons flip the switches and check again', async () => {

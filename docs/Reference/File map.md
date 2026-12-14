@@ -212,10 +212,10 @@ A character's own voice is `src/voices.js`, under Characters above. The voice ro
 | `src/comfyGraph.js` | A ComfyUI workflow made ready for one picture: the words it asks to have filled in, filling them, putting a loader in for each LoRA, and the picture out of the answer. Plain. | [[How a picture is made]] |
 | `src/imageSources.js` | Asking for a picture: SillyTavern's Image Generation extension, or ComfyUI through SillyTavern's server. Also the Test, SillyTavern's list of workflows, and keeping a pasted one. Handed the way to fetch, so it runs against a stand-in. | [[How a picture is made]] |
 | `src/imageWriter.js` | Write it for me: what the model is asked for how a character looks, and what is kept of its answer. Plain. | [[Image generation]] |
-| `src/imageScreens.js` | Image generation's markup: its page in Settings, its block on the Settings screen, and what a character's page gains (Generate picture and the new picture, Write it for me, the LoRAs box, the line on the Expressions tab). Plain. | [[Image generation]] |
+| `src/imageScreens.js` | Image generation's markup: what its section of Settings holds, and what a character's page gains (Generate picture and the new picture, Write it for me, the LoRAs box, the line on the Expressions tab). Plain. | [[Image generation]] |
 | `src/imageActions.js` | What those buttons and boxes do: a box saved as it is left, the Test, the test picture, pasting a workflow, and a portrait drawn, shown, used or discarded. Holds the one picture being made. | [[Image generation]] |
 | `src/imagePage.js` | The only image file that touches the page: puts one named part in again without a redraw, keeps the seconds counting, and holds what is typed across the one redraw there is. | [[Image generation]] |
-| `image-gen.css` | Image generation's sheet: the page, the new picture on a character's page, and the rows under the Appearance box. | [[Image generation]] |
+| `image-gen.css` | Image generation's sheet: its section of Settings, the new picture on a character's page, and the rows under the Appearance box. | [[Image generation]] |
 
 The way to SillyTavern's own Image Generation extension is `images` in `src/sillytavern.js`. A character's LoRAs are kept by `src/library.js`, under Characters above.
 
@@ -256,7 +256,9 @@ The way to SillyTavern's own Image Generation extension is `images` in `src/sill
 
 | File | What it holds | Page |
 | --- | --- | --- |
-| `src/settingsScreens.js`, `src/settings.js` | The Settings tab and what its buttons do. | [[Settings]] |
+| `src/settingsSections.js` | The eight sections of Settings: their names and order, which section a route means, and the short line each row says about how it stands. Plain. | [[Settings]] |
+| `src/settingsScreens.js`, `src/settings.js` | The Settings tab: the list of sections, a section's page and which setting sits in which section; and what its buttons do and what each section asks when it opens. | [[Settings]] |
+| `settings.css` | Settings' sheet: the list beside the open section on a wide screen, and the two as separate pages under 900 wide. | [[Settings]] |
 | `src/accent.js` | The accent colours and the saved choice. Plain. | [[Theme and accent]] |
 | `theme.css` | The theme: every colour, the fonts and the corner sizes, as named variables. | [[Theme and accent]] |
 | `style.css` | Draws the screens that have no sheet of their own, and brings in the other sheets. | [[Theme and accent]] |

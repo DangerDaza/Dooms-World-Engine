@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 20
 changed: PR 42
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # How chats open
 
@@ -30,7 +30,7 @@ Every chat opens in [[Cast Chat]]. SillyTavern's own chat area stays hidden behi
 **SillyTavern's own chat screen is still there when you ask for it,** for when something looks wrong in Cast Chat:
 
 - the last line of the [[D button]]'s menu, **Show SillyTavern's own screen**;
-- the same button in [[Settings]], under **SillyTavern's own chat screen** (for when the D button is switched off).
+- the same button in [[Settings]], under Cast Chat, in **SillyTavern's own chat screen** (for when the D button is switched off).
 
 It then stays up, whatever chat you open, until you open DWE again (the D button's **Show this chat in Cast Chat** or **Open Dooms World Engine**, the **Chapter** button over SillyTavern's chat) or load the page again.
 

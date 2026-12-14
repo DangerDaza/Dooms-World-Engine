@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 5
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Server plugin setup
 
@@ -13,7 +13,7 @@ The one-time setup of the server part: one file to run on the SillyTavern comput
 
 Once, on the computer SillyTavern runs on:
 
-1. Open SillyTavern's folder and go to DWE's `server-plugin` folder inside it. **Settings** in DWE names the exact folder.
+1. Open SillyTavern's folder and go to DWE's `server-plugin` folder inside it. **Settings** in DWE, under Phone and controls, names the exact folder.
 2. Run the setup.
    - **Windows:** double-click `setup-windows.bat`.
    - **Mac or Linux:** run `setup.mjs` with Node from a terminal. Settings shows the exact line, with a **Copy** button.

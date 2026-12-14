@@ -9,6 +9,8 @@ import { normalizeFields } from '../src/sceneTracker.js';
 import { normalizeLibrary } from '../src/library.js';
 import { strangerKey } from '../src/castHere.js';
 import { renderSettings } from '../src/settingsScreens.js';
+
+const IN_PLAY = { route: { level: 'settings', section: 'play' } };    // the section of Settings these are in (src/settingsSections.js)
 import { makeSettings } from '../src/settings.js';
 
 const library = normalizeLibrary({ characters: [
@@ -158,10 +160,10 @@ test('Settings has a Scene tracker section: what is asked, and a switch', () => 
     let drawn = 0;
     const settings = makeSettings({ tracker: { view: () => ({ on: kept, fields }), setOn: (v) => { kept = v; } } });
     const parts = { tabs: () => '', header: (title) => `<header>${title}</header>` };
-    assert.match(renderSettings(settings.view(), parts), /Scene tracker[\s\S]*Switch off/);
+    assert.match(renderSettings(settings.view(), parts, IN_PLAY), /Scene tracker[\s\S]*Switch off/);
     assert.equal(settings.click('tracker-toggle', () => { drawn++; }), true);
     assert.equal(kept, false);
     assert.equal(drawn, 1);
-    assert.match(renderSettings(settings.view(), parts), /Scene tracker[\s\S]*Switch on/);
-    assert.ok(!renderSettings(makeSettings({}).view(), parts).includes('Scene tracker'), 'no section where there is no tracker to switch');
+    assert.match(renderSettings(settings.view(), parts, IN_PLAY), /Scene tracker[\s\S]*Switch on/);
+    assert.ok(!renderSettings(makeSettings({}).view(), parts, IN_PLAY).includes('Scene tracker'), 'no section where there is no tracker to switch');
 });

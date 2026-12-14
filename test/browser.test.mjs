@@ -525,8 +525,9 @@ test('settings: replies when the phone locks, without the server part and switch
         await page.waitForSelector('#dwe-menu-open');
         await page.click('#dwe-menu-open');
         await page.click('.dwe-tab:has-text("Settings")');
+        await page.click('.dwe-set-row[data-section="phone"]');    // Settings is a list of sections: these are in "Phone and controls"
         // This stand-in has no server plugin, as a SillyTavern that hasn't been set up doesn't.
-        await page.waitForSelector('text=Not set up yet');
+        await page.waitForSelector('.dwe-setting-status:has-text("Not set up yet")');    // the block's own line: the section's row in the list says it in fewer words
         const text = await page.textContent('#dwe-root');
         assert.match(text, /enableServerPlugins: true/);
         assert.match(text, /server-plugin\/dooms-world-engine\.mjs/);
@@ -540,9 +541,10 @@ test('settings: replies when the phone locks, without the server part and switch
         await page.waitForSelector('text=Switched off. Replies are sent the way SillyTavern always sends them');
         assert.deepEqual(await page.evaluate(() => settings.doomsWorldEngine.replies), { keep: false, awake: true });
         await page.click('[data-action="keep-toggle"]');
-        await page.waitForSelector('text=Not set up yet');
+        await page.waitForSelector('.dwe-setting-status:has-text("Not set up yet")');    // the block's own line: the section's row in the list says it in fewer words
         assert.equal(await page.evaluate(() => settings.doomsWorldEngine.replies.keep), true);
 
+        await page.click('.dwe-head-row button.dwe-crumb:has-text("Settings")');    // on a phone a section is a page of its own: the crumb leads back to the list, where the tabs are
         await page.click('.dwe-tab:has-text("Worlds")');
         await page.waitForSelector('text=No worlds yet');
         assert.deepEqual(errors, []);

@@ -159,6 +159,7 @@ test('in a chapter: whoever is in the scene is told to the narrator, the player\
         await page.click('.dwe-ch-back');
         await page.click('.dwe-brand');
         await page.click('.dwe-tab:has-text("Settings")');
+        await page.click('.dwe-set-row[data-section="narrator"]');    // Settings is a list of sections: Personalities is in "What the narrator is told"
         assert.match(await page.textContent('.dwe-setting:has-text("Personalities")'), /On\. While a character is in the scene, the narrator is told their personality and up to 5 quotes/);
         await page.click('[data-action=personality-fewer]');
         assert.match(await page.textContent('.dwe-setting:has-text("Personalities")'), /up to 4 quotes/);

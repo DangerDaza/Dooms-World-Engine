@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 28
 changed: PR 31
-updated: 2026-12-12
+updated: 2026-12-14
 ---
 # Prompt viewer
 
@@ -20,7 +20,7 @@ Each time a reply is asked for in a chapter, DWE keeps a record of what it added
 
 - the D button's menu: **Prompt viewer** (while a chapter is in play);
 - the chapter's ⋯ options: **Prompt viewer**;
-- Settings, under Space in the prompt: **Open the prompt viewer** (always there; with no reply made yet, the viewer says so).
+- Settings, under What the narrator is told, at the end of Space in the prompt: **Open the prompt viewer** (always there; with no reply made yet, the viewer says so).
 
 **The top.** Which chapter, when, and how the reply was asked for (a new reply, asked for again, another version, carried on). Then three numbers: how many tokens DWE added, how much room a prompt has, and about how big the whole prompt was. Under them a bar shows who took the room: each kind of DWE's text in its own colour, then the chat and SillyTavern's own text, then what was left free.
 
@@ -43,7 +43,7 @@ Each block says how many tokens it used and how many it may take, with a small m
 
 **As it was handed to SillyTavern.** The same text once more, joined up the way it went out, and where each part was put: with the narrator's card before the chat, or inside the chat so many messages from the end.
 
-**Buttons.** **Back to the chapter**, **Show all the text** (opens every row at once), **Copy all of it** (the whole record as plain text, for pasting somewhere), and **Change the shares** (to Settings).
+**Buttons.** **Back to the chapter**, **Show all the text** (opens every row at once), **Copy all of it** (the whole record as plain text, for pasting somewhere), and **Change the shares** (to Settings, straight to What the narrator is told, where the shares are).
 
 While the viewer is up and a new reply is asked for, it shows the new record at once. The last record is also kept in the browser, so it is still there after the page is reloaded.
 

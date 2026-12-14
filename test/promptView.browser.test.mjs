@@ -144,6 +144,7 @@ test('space limits: a share changed in Settings is in force at once, and switche
 
         await page.click(D);
         await page.click('#dwe-d .dwe-d-item:has-text("Settings")');
+        await page.click('.dwe-set-row[data-section="narrator"]');    // Settings is a list of sections: "Space in the prompt" is in "What the narrator is told"
         await page.waitForSelector('.dwe-limits');
         assert.match(await page.textContent('.dwe-limits .dwe-setting-status'), /^On\. .*Together they can take up to 55%, so at least 45% is always left for the chat itself\.$/);
         assert.match(await page.textContent('.dwe-limits .dwe-setting-about'), /A prompt here has room for 2,000 tokens/);
@@ -201,6 +202,7 @@ test('prompt viewer: the last prompt is still there after the page was loaded ag
         await page.waitForSelector('#dwe-d');
         await page.click(D);
         await page.click('#dwe-d .dwe-d-item:has-text("Settings")');
+        await page.click('.dwe-set-row[data-section="narrator"]');    // Settings is a list of sections: "Space in the prompt" is in "What the narrator is told"
         await page.waitForSelector('.dwe-limits');
         await page.click('.dwe-limits [data-action="go"]:has-text("Open the prompt viewer")');
         await page.waitForSelector('.dwe-pv .dwe-pv-top');

@@ -78,7 +78,10 @@ test('accent: the Settings screen shows the choices, each wearing its own colour
         { here: true, action: 'crimson', wears: 'crimson', pressed: 'true', name: 'Crimson' },
         { here: false, action: 'violet', wears: 'violet', pressed: 'false', name: 'Violet-blue' },
     ]);
-    assert.ok(html.indexOf('Accent colour') < html.indexOf('only there inside SillyTavern'), 'it comes first, and is there even without the other settings');
+    assert.match(html, /class="dwe-body dwe-settings" data-section="look">/, 'Look is the first section, the one shown beside the list when none was asked for');
+    assert.ok(!html.includes('only there inside SillyTavern'), 'it is there even without the other settings');
+    assert.match(renderSettings(makeSettings({ accent }).view(), parts, { route: { level: 'settings', section: 'look' } }), /data-section="look" data-chosen>[\s\S]*<h2 class="dwe-h2">Accent colour<\/h2>/);
+    assert.doesNotMatch(renderSettings(makeSettings({ accent }).view(), parts, { route: { level: 'settings', section: 'play' } }), /Accent colour/, 'and in no other section');
 
     assert.doesNotMatch(renderSettings({ replies: null, checking: false }, parts), /Accent colour/, 'no accent given: no section');
     assert.doesNotMatch(renderSettings(null, parts), /Accent colour/);

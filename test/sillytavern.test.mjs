@@ -49,7 +49,7 @@ const freePort = () => new Promise((resolve) => { const s = net.createServer(); 
 
 const PLUGIN_AT = path.join(ST_DIR, 'plugins', 'dooms-world-engine.mjs');
 const hadPlugin = Boolean(ST_DIR) && existsSync(PLUGIN_AT);
-const INSTALLED = ['index.js', 'manifest.json', 'style.css', 'theme.css', 'chapter.css', 'chapter-list.css', 'campaigns.css', 'worlds.css', 'lore.css', 'cast-view.css', 'dice.css', 'quests.css', 'character-list.css', 'world-file.css', 'items.css', 'prompt-view.css', 'versions.css', 'memory.css', 'openings.css', 'voice.css', 'side-pages.css', 'image-gen.css', 'src', 'server-plugin'];
+const INSTALLED = ['index.js', 'manifest.json', 'style.css', 'theme.css', 'chapter.css', 'chapter-list.css', 'campaigns.css', 'worlds.css', 'lore.css', 'cast-view.css', 'dice.css', 'quests.css', 'character-list.css', 'world-file.css', 'items.css', 'prompt-view.css', 'versions.css', 'memory.css', 'openings.css', 'voice.css', 'side-pages.css', 'image-gen.css', 'settings.css', 'src', 'server-plugin'];
 
 /** A throwaway home for SillyTavern: its config as SillyTavern makes it, server plugins switched off. */
 async function newHome() {
@@ -339,6 +339,7 @@ test('in a real SillyTavern: replies keep going when the page goes away', { skip
             await page.click('#dwe-d .dwe-d-button');    // the app was left on the chat: Settings is a line of the D button's menu
             await page.click('#dwe-d [data-do="settings"]');
             await page.waitForSelector('#dwe-root .dwe-tab-here:has-text("Settings")');
+            await page.click('#dwe-root .dwe-set-row[data-section="phone"]');    // Settings is a list of sections: this is in "Phone and controls", whose first status line it is
             await page.waitForFunction(() => /Working\. A reply now carries on/.test(document.querySelector('.dwe-setting-status')?.textContent || ''), null, { timeout: 15000 });
             await page.click('[data-action="keep-toggle"]');
             assert.match(await page.textContent('.dwe-setting-status'), /Switched off/);
@@ -418,6 +419,7 @@ test('in a real SillyTavern: the setup file takes Settings from "Not set up yet"
             await page.evaluate(() => document.getElementById('dwe-menu-open').click());
             await page.waitForSelector('#dwe-root');
             await page.click('#dwe-root .dwe-tab:has-text("Settings")');
+            await page.click('#dwe-root .dwe-set-row[data-section="phone"]');    // the section the phone-lock fix is in; its status line is the first on that page
         };
         const status = () => page.textContent('.dwe-setting-status');
 
@@ -552,6 +554,7 @@ test('in a real SillyTavern: the server part reads a line with the key SillyTave
         await page.evaluate(() => document.getElementById('dwe-menu-open').click());
         await page.waitForSelector('#dwe-root');
         await page.click('#dwe-root .dwe-tab:has-text("Settings")');
+        await page.click('#dwe-root .dwe-set-row[data-section="voice"]');
         await page.click('[data-action="voice-toggle"]');
         await page.waitForFunction(() => /can be played/.test(document.querySelector('[data-voice-made]')?.textContent || ''), null, { timeout: 15000 });
         const shown = await page.textContent('.dwe-voice-setting');

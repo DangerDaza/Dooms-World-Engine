@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 29
 changed: PR 44
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Cast View
 
@@ -45,7 +45,7 @@ Open a chapter and the Cast View is there with it.
 
 ![[cast-view-arriving-desktop.webp]]
 
-**Press the scene** and its sheet shows every fact being tracked, and under it the choices: whether the tracker is on, which facts of the scene it keeps, which details of each character it keeps, and a box to add a fact of your own, such as "Moon phase". The on and off switch is in [[Settings]] as well. See [[Scene tracker]].
+**Press the scene** and its sheet shows every fact being tracked, and under it the choices: whether the tracker is on, which facts of the scene it keeps, which details of each character it keeps, and a box to add a fact of your own, such as "Moon phase". The on and off switch is in [[Settings]] as well, under Playing a chapter. See [[Scene tracker]].
 
 ![[cast-view-scene-desktop.webp]]
 

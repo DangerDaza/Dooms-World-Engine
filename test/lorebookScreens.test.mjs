@@ -360,7 +360,7 @@ test('there is no import screen any more, and the move of the old library is sai
     assert.match(note, /<li>&quot;House rules&quot; was made here, and is in SillyTavern as &quot;House rules&quot;\.<\/li>/);
     assert.match(note, /<li>&quot;Lost original&quot; was a copy of a book SillyTavern no longer has, so it is in SillyTavern again as &quot;Lost original&quot;\.<\/li>/);
     assert.match(note, /<li>One book&#39;s file could not be read, and was left out\./);
-    assert.match(note, /The old files are kept as a backup until you remove them in Settings\.[\s\S]*data-action="lore-move-seen">Got it</);
+    assert.match(note, /The old files are kept as a backup until you remove them in Settings, under Your data\.[\s\S]*data-action="lore-move-seen">Got it</);
     assert.doesNotMatch(note, /lore-move-again/);
     assert.match(moveNote(moved({ report: report.slice(0, 1), books: 1 })), /of the 1 book it kept, It was an unchanged copy and now links to SillyTavern's own book\./);
     assert.match(moveNote(moved({ report: report.slice(0, 1), books: 1, done: false, unread: 1 })), /1 world could not be read, so its lorebook links are not moved yet\.[\s\S]*lore-move-again/);

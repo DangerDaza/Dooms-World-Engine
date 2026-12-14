@@ -248,6 +248,7 @@ test('lorebooks in a real SillyTavern: the old copies move once, the tab changes
 
         // 4. Settings removes the old copies when asked twice, and nothing of SillyTavern's goes with them
         await page.click(`${R}.dwe-tab:has-text("Settings")`);
+        await page.click(`${R}.dwe-set-row[data-section="data"]`);    // Settings is a list of sections: the old copies are in "Your data"
         await page.click(`${R}[data-action=lore-old-remove]`);
         await page.click(`${R}[data-action=lore-old-remove-yes]`);
         await page.waitForSelector(`${R}.dwe-setting-good:has-text("Removed. The old copies are gone.")`);

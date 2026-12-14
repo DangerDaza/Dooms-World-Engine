@@ -252,6 +252,7 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
             await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box');
             assert.equal((await layout(page)).under, true);
             await pick(page, 'Settings');
+            await page.click(`${R}.dwe-set-row[data-section="cast-chat"]`);    // Settings is a list of sections: this is in "Cast Chat"
             await page.waitForSelector(`${R}[data-action="own-screen"]`);
             assert.equal(await page.locator('input[name=opensIn]').count(), 0, 'no choice of how chats open any more');
             await page.keyboard.press('Escape');

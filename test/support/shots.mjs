@@ -338,6 +338,21 @@ async function serveImages(page) {
 const R = '#dwe-root ';
 const item = (text) => `${R}.dwe-item-open:has-text("${text}")`;
 const tab = (text) => `${R}.dwe-tab:has-text("${text}")`;
+const sectionRow = (id) => `${R}.dwe-set-row[data-section="${id}"]`;    // a section's row in Settings' list (src/settingsSections.js)
+
+/** Out of a section of Settings, to where the tabs are: on a narrow screen the crumb leads back to the list; on a wide one the tabs never left. */
+async function outOfSection(p) {
+    const crumb = p.locator(`${R}.dwe-head-row button.dwe-crumb:has-text("Settings")`);
+    if (await crumb.count() && await crumb.isVisible()) await crumb.click();
+}
+
+/** Opens a section of Settings, from another section or from any screen that shows the tabs. */
+async function toSection(p, id) {
+    await outOfSection(p);
+    if (!await p.locator(sectionRow(id)).isVisible()) await p.click(tab('Settings'));
+    await p.click(sectionRow(id));
+    await p.waitForSelector(`${R}.dwe-settings[data-chosen] .dwe-set-pane[data-pane="${id}"]`);
+}
 const row = (text) => `${R}.dwe-lore-row-open:has-text("${text}")`;    // a book or an entry in the Lorebooks tab
 
 /**
@@ -547,8 +562,15 @@ const SCREENS = [
     ['lorebook', async (p) => { await p.click(`${R}.dwe-btn[data-action="bulk-cancel"]`); await p.click(`${R}[data-action="lore-pick-cancel"]`); await p.click(row('Night City')); await p.waitForSelector(row('The Glen')); }],
     ['lore-attach', async (p) => { await p.click(`${R}[data-action="book-attach-open"]`); await p.waitForSelector(`${R}form[data-action="book-attach-save"]`); }, { full: true }],
     ['lore-entry', async (p) => { await p.click(`${R}[data-action="book-attach-cancel"]`); await p.click(row('Kessler overpass')); await p.waitForSelector(`${R}form[data-action="entry-save"]`); }, { full: true }],
-    ['settings', async (p) => { await p.click(tab('Settings')); await p.waitForSelector(`${R}.dwe-setting`); await p.waitForFunction(() => !/Checking/.test(document.querySelector('#dwe-root').textContent)); }, { full: true }],
+    // Settings: its list of sections (with the first section beside it on a wide screen), then a page for each section. Image generation's and Reading aloud's come further down, once each is set up.
+    ['settings', async (p) => { await p.click(tab('Settings')); await p.waitForSelector(`${R}.dwe-set-rail`); await p.waitForFunction(() => /phone-lock fix is not set up yet/.test(document.querySelector('#dwe-root .dwe-set-rail').textContent)); }, { full: true }],
+    ['settings-cast-chat', async (p) => { await toSection(p, 'cast-chat'); }, { full: true }],
+    ['settings-play', async (p) => { await toSection(p, 'play'); }, { full: true }],
+    ['settings-narrator', async (p) => { await toSection(p, 'narrator'); }, { full: true }],
+    ['settings-controls', async (p) => { await toSection(p, 'phone'); await p.waitForFunction(() => !/Checking/.test(document.querySelector('#dwe-root').textContent)); }, { full: true }],
+    ['settings-data', async (p) => { await toSection(p, 'data'); }, { full: true }],
     ['world-export', async (p) => {    // a world's file: what goes in
+        await outOfSection(p);
         await p.click(tab('Worlds'));
         const middle = `${R}.dwe-slide-here:has-text("Night City")`;
         if (!await p.locator(middle).count()) await p.click(item('Night City'));    // a sphere at the side comes to the middle first
@@ -608,14 +630,14 @@ const SCREENS = [
     }, { full: true }],
     ['character-memory-edit', async (p) => { await p.click(`${R}.dwe-mem-now [data-action="mem-edit"]`); await p.waitForSelector(`${R}form[data-action="mem-standing-save"]`); }, { full: true }],
     // Image generation (src/imageActions.js), after the rest of the Workshop's and Settings' pictures, which are taken with nothing set up for it.
-    ['settings-images', async (p) => {    // its block on the Settings screen, once ComfyUI and a workflow are chosen
+    ['settings-images', async (p) => {    // Settings' list once ComfyUI and a workflow are chosen: the row says how pictures stand
         await serveImages(p);
         await p.evaluate(() => { const all = SillyTavern.getContext().extensionSettings; all.doomsWorldEngine = { ...all.doomsWorldEngine, images: { source: 'comfy', comfy: { workflow: 'Portraits.json' }, portrait: { size: 'tall', style: 'portrait, head and shoulders, painterly, soft light', negative: 'text, watermark, extra fingers', loras: [{ name: 'painterly_style', strength: 0.6 }] } } }; });
         await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());
-        await p.click(tab('Settings')); await p.waitForSelector(`${R}.dwe-images-setting`);
-    }, { only: `${R}.dwe-images-setting` }],
-    ['images-page', async (p) => {    // the Image generation page, ComfyUI the source, after Test
-        await p.click(`${R}.dwe-images-setting [data-action="go"]`); await p.waitForSelector(`${R}.dwe-images`);
+        await p.click(tab('Settings')); await p.waitForSelector(`${sectionRow('images')} .dwe-set-status:has-text("Portraits.json")`);
+    }, { only: `${R}.dwe-set-rail` }],
+    ['images-page', async (p) => {    // Image generation's section, ComfyUI the source, after Test
+        await toSection(p, 'images');
         await p.waitForSelector(`${R}[data-image-choice="comfy.workflow"] option[value="Scenes.json"]`, { state: 'attached' });
         await p.click(`${R}[data-action="images-test"]`); await p.waitForSelector(`${R}.dwe-images-result`);
     }, { full: true }],
@@ -627,7 +649,7 @@ const SCREENS = [
     ['images-page-sillytavern', async (p) => { await p.check(`${R}[data-image-choice="source"][value="sillytavern"]`); await p.waitForSelector(`${R}.dwe-images-st`); }, { full: true }],    // the other source: SillyTavern's own Image Generation extension
     ['character-picture', async (p) => {    // a character's page: Generate picture beside the picture's own buttons, "Write it for me" and the LoRAs box
         await p.check(`${R}[data-image-choice="source"][value="comfy"]`); await p.waitForSelector(`${R}.dwe-images-comfy`);
-        await p.click(`${R}.dwe-crumb:has-text("Settings")`); await p.click(tab('Characters')); await p.click(item('Mara')); await p.waitForSelector(`${R}form[data-action="char-save"] [data-action="portrait-make"]`);
+        await outOfSection(p); await p.click(tab('Characters')); await p.click(item('Mara')); await p.waitForSelector(`${R}form[data-action="char-save"] [data-action="portrait-make"]`);
         await p.fill(`${R}form[data-action="char-save"] textarea[name="appearance"]`, 'Late thirties, lean, sharp cheekbones, dark red hair cut to the jaw, a long charcoal coat with the collar up, one silver ring.');
         await p.fill(`${R}form[data-action="char-save"] textarea[name="loras"]`, 'mara_face:0.8');
     }, { full: true }],
@@ -642,13 +664,14 @@ const SCREENS = [
         await serveVoices(p);
         await p.evaluate(() => { const all = SillyTavern.getContext().extensionSettings; all.doomsWorldEngine = { ...all.doomsWorldEngine, voice: { made: [{ source: 'designed', id: 'voice_example_mara', label: 'Mara, low and dry' }, { source: 'cloned', id: 'voice_example_fixer', label: 'The fixer' }] } }; });    // two voices as Copy from DES lists them
         await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());    // a character's page has no tabs of the app's own: the name in the top bar leads up
-        await p.click(tab('Settings')); await p.waitForSelector(`${R}.dwe-voice-setting`);
+        await toSection(p, 'voice'); await p.waitForSelector(`${R}.dwe-voice-setting`);
         await p.click(`${R}[data-action="voice-toggle"]`);
         await p.waitForSelector(`${R}.dwe-voice-status:has-text("Your account has 4 voices")`);
         await p.selectOption(`${R}select[data-action="voice-narrator"]`, 'stock:Charon');
         await p.waitForSelector(`${R}.dwe-voice-setting .dwe-setting-status:has-text("Cast Chat reads the story aloud")`);
     }, { only: `${R}.dwe-voice-setting` }],
     ['character-voice-on', async (p) => {    // a character's Voice tab with reading aloud on: the account's voices, the ones made in DES, Google's
+        await outOfSection(p);
         await p.click(tab('Characters')); await p.click(item('Mara')); await p.click(tab('Voice')); await p.waitForSelector(`${R}form[data-action="voice-save"]`);
         await p.waitForSelector(`${R}select[name="voice"] optgroup[label="ElevenLabs"]`, { state: 'attached' });
         await p.selectOption(`${R}select[name="voice"]`, 'elevenlabs:Qm7vexampleVoice0002');

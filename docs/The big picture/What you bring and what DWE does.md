@@ -120,7 +120,7 @@ All optional. All yours to supply.
 
 Only if you play on a phone and want a reply to carry on while the screen is locked, or want a voice read aloud that needs it (see 12).
 
-- **Once, on the computer SillyTavern runs on:** run one setup file, then close SillyTavern and start it again. [[Settings]] names the exact folder and the exact command. See [[Server plugin setup]].
+- **Once, on the computer SillyTavern runs on:** run one setup file, then close SillyTavern and start it again. [[Settings]], under Phone and controls, names the exact folder and the exact command. See [[Server plugin setup]].
 - **Why this one is yours:** SillyTavern, on purpose, only lets someone sitting at that computer add a server part. No page can do it for you, and DWE does not try.
 - **Without it** everything else works. A reply is simply lost if the phone locks while it is being written, as it always was in SillyTavern. See [[Replies when the phone locks]]. ElevenLabs voices and Google's standard voices on a Google key are still read aloud; voices through OpenRouter and the voices you made with Google in DES are not.
 - **If you set it up before reading aloud arrived,** run the setup file once more and start SillyTavern again, so the server part learns its second job. [[Settings]] says when that is needed.
@@ -166,7 +166,7 @@ Only if you want DWE to make a character's picture. DWE draws nothing itself: ev
 | **SillyTavern's Image Generation** | SillyTavern's own Image Generation extension, switched on and working with whatever service you use there. Its settings, and any key, stay in SillyTavern. |
 | **ComfyUI** | A ComfyUI that the SillyTavern computer can reach, and a workflow saved from ComfyUI with Export (API). For a character's LoRAs: the LoRA files in ComfyUI's loras folder. |
 
-- **Say which, once,** on the Image generation page of [[Settings]], and press **Test**. A workflow can be picked from the ones SillyTavern already keeps, or pasted in.
+- **Say which, once,** in the Image generation section of [[Settings]], and press **Test**. A workflow can be picked from the ones SillyTavern already keeps, or pasted in.
 - **No key is ever typed into DWE** for pictures. A service that needs one gets it from SillyTavern.
 - **LoRAs are yours to make or find.** DWE keeps a list of names for each character and puts them into the workflow; the files are yours.
 - **Without it** there is no Generate picture that works, and nothing else changes. Pictures you add by hand work as they always did.
