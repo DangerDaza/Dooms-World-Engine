@@ -143,7 +143,7 @@ function itemHtml(view, holder, stack, ui) {
  * @param {(holder: string) => string} [nameOf]  a holder's name, for the recent changes
  */
 export function itemsPanelHtml(view, ui = {}, nameOf = () => '') {
-    if (!view) return '<div class="dwe-items"><p class="dwe-items-hint">Items are switched off. Switch them on in Settings, under Items.</p></div>';
+    if (!view) return '<div class="dwe-items"><p class="dwe-items-hint">Items are switched off. Switch them on in Settings, under Playing a chapter.</p></div>';
     const holder = view.holders.find(h => h.key === ui.holder);
     if (ui.mode === 'item' && holder) {
         const stack = holder.stacks.find(s => s.id === ui.id);
@@ -173,7 +173,7 @@ export function readItemForm(data) {
 export function refusalText(refused, holder) {
     switch (refused) {
         case 'name': return 'Give the item a name.';
-        case 'full': return `${holder && !holder.stash ? `${holder.name}'s pack` : holder ? 'The party stash' : 'It'} is full. Remove something first, or give packs more boxes in Settings, under Items.`;
+        case 'full': return `${holder && !holder.stash ? `${holder.name}'s pack` : holder ? 'The party stash' : 'It'} is full. Remove something first, or give packs more boxes in Settings, under Playing a chapter.`;
         case 'missing': return 'That item is no longer there.';
         case 'closed': return 'This chapter is no longer open, so nothing was changed.';
         default: return 'The change could not be saved. Check the connection to SillyTavern and try again.';

@@ -112,12 +112,11 @@ test('image generation in a real SillyTavern', { skip, timeout: 600000 }, async 
     const user = path.join(st.dataRoot, 'default-user');
     const library = async () => JSON.parse(await readFile(path.join(user, 'user', 'files', 'dwe-characters.json'), 'utf8'));
     const kept = () => page.evaluate(() => SillyTavern.getContext().extensionSettings.doomsWorldEngine.images || null);
-    const titled = (title) => page.waitForFunction((want) => { const el = document.querySelector('#dwe-root .dwe-title'); return !!el && el.textContent.trim() === want; }, title);
-    const toImages = async () => {
+    const toImages = async () => {    // Settings is a list of sections: the D button's "Settings", then the row of "Image generation"
         await page.click('#dwe-d .dwe-d-button');
         await page.click('.dwe-d-menu [data-do="settings"]');
-        await page.click(`${R}.dwe-images-setting [data-action=go]`);
-        await titled('Image generation');
+        await page.click(`${R}.dwe-set-row[data-section="images"]`);
+        await page.waitForSelector(`${R}.dwe-settings[data-chosen] .dwe-set-pane[data-pane="images"]`);
     };
     const toMara = async () => {
         await page.click('#dwe-d .dwe-d-button');

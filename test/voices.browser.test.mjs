@@ -74,7 +74,7 @@ async function until(fn, ms = 5000) {
 const ON = { on: true, narrator: { source: 'stock', id: 'Kore', note: 'calm' } };
 const idle = (page) => page.waitForFunction(() => document.body.dataset.generating !== 'true' && !document.querySelector('.dwe-ch-send').hidden && !document.querySelector('.dwe-ch-busy'));
 const quiet = (page) => page.waitForFunction(() => !document.querySelector('.dwe-voice-busy') && !document.querySelector('.dwe-voice-now'));
-const toSettings = async (page) => { await page.click('#dwe-d .dwe-d-button'); await page.click('.dwe-d-menu [data-do="settings"]'); await page.waitForSelector('.dwe-voice-setting'); };
+const toSettings = async (page) => { await page.click('#dwe-d .dwe-d-button'); await page.click('.dwe-d-menu [data-do="settings"]'); await page.click('.dwe-set-row[data-section="voice"]'); await page.waitForSelector('.dwe-voice-setting'); };    // Settings is a list of sections: this is "Reading aloud"
 const saidTo = (st) => st.asked.map(a => (a.service === 'elevenlabs' ? `elevenlabs/${a.voiceId}: ${a.request.text}` : `google/${a.voice}: ${a.text}`));
 const say = async (page, text, reply) => {
     await page.evaluate((r) => { replies.push(r); }, reply);

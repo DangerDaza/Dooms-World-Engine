@@ -133,8 +133,8 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | LoRAs come back, for each character. | "yes to bringing back LoRAs for this character in the Workshop". This reverses 10 Dec 2026, when LoRAs were left out of the Workshop. | [[Image generation]], [[Workshop]], [[Copy from DES]] |
 | No mood pictures generated for now; a generator for the whole set later. | "No mood picture generation for now", and in Dazia's own words: "In the future I want to add feature that will go through and generate a character's expressions but that's going to take a bit". Room is left for it on the Image generation page. | [[Image generation]], [[Coming next]] |
 | Two sources and no others. | "no image sources beyond SillyTavern's Image Generation and ComfyUI". | [[Image generation]], [[How a picture is made]] |
-| Redo the Settings menu, in sections. | "We need to redo the settings menu and make it actually useful and have sections". Asked whether that meant World Engine's: "Yes that's world engine". The layout was to be shown before building. | [[Settings]], [[Coming next]] |
-| Build the Settings layout that was shown. | Shown eight sections, each a line that says how things stand (Look, Cast Chat, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data): "Just go ahead and build it I doubt it will be the last version". | [[Coming next]] |
+| Redo the Settings menu, in sections. | "We need to redo the settings menu and make it actually useful and have sections". Asked whether that meant World Engine's: "Yes that's world engine". The layout was to be shown before building. | [[Settings]] |
+| Build the Settings layout that was shown. | Shown eight sections, each a line that says how things stand (Look, Cast Chat, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data): "Just go ahead and build it I doubt it will be the last version". Built as shown (PR 47), and expected to change again. | [[Settings]] |
 
 ## Related
 

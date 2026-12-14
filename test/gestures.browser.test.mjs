@@ -296,7 +296,7 @@ test('gestures: a scroll, a swipe on the message box, a drawer or the D button b
         assert.equal(await slide(page, '.dwe-atlas'), 'open');
         await page.click('#dwe-d .dwe-d-button');
         await page.click('#dwe-d .dwe-d-item[data-do="settings"]');
-        await page.waitForSelector('.dwe-setting-knock');
+        await page.waitForSelector('.dwe-set-rail');    // Settings: its list of sections
         await t.drag(60, 300, 300, 300);
         await settled(page);
         assert.equal(await count(page, '.dwe-side[data-slide]'), 0, 'no page on any screen but a chapter');
@@ -414,6 +414,7 @@ test('gestures: the triple tap works over SillyTavern\'s own screen, and with th
     try {
         await page.click('#dwe-d .dwe-d-button');
         await page.click('#dwe-d .dwe-d-item[data-do="settings"]');
+        await page.click('#dwe-root .dwe-set-row[data-section="phone"]');    // Settings is a list of sections: the D button is in "Phone and controls"
         await page.click('#dwe-root [data-action="d-toggle"]');
         await page.click('#dwe-root .dwe-close');
         await page.waitForFunction(() => !document.body.classList.contains('dwe-open'));
@@ -454,7 +455,7 @@ test('gestures: the triple tap works over SillyTavern\'s own screen, and with th
 test('gestures: Settings switches the triple tap and the swipes off and on, each by itself', { skip }, async () => {
     const t = await open();
     const { page } = t;
-    const toSettings = async () => { await page.click('#dwe-d .dwe-d-button'); await page.click('#dwe-d .dwe-d-item[data-do="settings"]'); await page.waitForSelector('.dwe-setting-knock'); };
+    const toSettings = async () => { await page.click('#dwe-d .dwe-d-button'); await page.click('#dwe-d .dwe-d-item[data-do="settings"]'); await page.click('.dwe-set-row[data-section="phone"]'); await page.waitForSelector('.dwe-setting-knock'); };    // Settings is a list of sections: the gestures are in "Phone and controls"
     const toChapter = async () => { await page.click('#dwe-d .dwe-d-button'); await page.click('#dwe-d .dwe-d-item[data-do="back"]'); await page.waitForSelector('.dwe-chapter .dwe-cv'); };
     const kept = () => page.evaluate(() => settings.doomsWorldEngine.gestures);
     try {

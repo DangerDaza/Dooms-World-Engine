@@ -13,6 +13,8 @@ import { chapterFrame, partsOf, messageHtml, optionsHtml } from '../src/chapterS
 import { makeCast } from '../src/cast.js';
 import { menuFor, backAfter, LEADS_TO } from '../src/dButton.js';
 import { renderSettings } from '../src/settingsScreens.js';
+
+const IN_CAST_CHAT = { route: { level: 'settings', section: 'cast-chat' } };    // the section of Settings these are in (src/settingsSections.js)
 import { makeSettings } from '../src/settings.js';
 import { makeSillyTavern } from '../src/sillytavern.js';
 
@@ -425,7 +427,7 @@ test('Settings: no choice of how chats open any more; it says where they open, a
     let asked = 0;
     const settings = makeSettings({ ownScreen: () => { asked++; } });
 
-    const html = renderSettings(settings.view(), parts);
+    const html = renderSettings(settings.view(), parts, IN_CAST_CHAT);
     assert.match(html, /<h2 class="dwe-h2">SillyTavern's own chat screen<\/h2>/);
     assert.match(html, /Every chat opens in Cast Chat/);
     assert.match(html, /the last chat you used opens by itself/);
@@ -441,6 +443,6 @@ test('Settings: no choice of how chats open any more; it says where they open, a
     assert.equal(settings.click('opens-in-all', () => { drawn++; }), false, 'the old choice is no longer taken');
 
     const without = makeSettings({});
-    assert.ok(!renderSettings(without.view(), parts).includes('own-screen'), 'not shown outside SillyTavern');
+    assert.ok(!renderSettings(without.view(), parts, IN_CAST_CHAT).includes('own-screen'), 'not shown outside SillyTavern');
     assert.equal(without.click('own-screen', () => {}), false);
 });

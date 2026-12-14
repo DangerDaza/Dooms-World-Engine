@@ -111,17 +111,26 @@ const R = '#dwe-root ';
 const count = (page, sel) => page.locator(sel).count();
 const kept = (page) => page.evaluate(() => settings.doomsWorldEngine.images || null);
 const library = (page) => page.evaluate(() => JSON.parse(files['dwe-characters.json']));
-const titled = (page, title) => page.waitForFunction((want) => { const t = document.querySelector('#dwe-root .dwe-title'); return !!t && t.textContent.trim() === want; }, title);
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const choice = (name) => `${R}[data-image-choice="${name}"]`;
 /** Marks an element, so a later look can tell whether it is the same one or one drawn in its place. */
 const mark = (page, sel) => page.evaluate((s) => { document.querySelector(s).dweSame = true; }, sel);
 const same = (page, sel) => page.evaluate((s) => { const el = document.querySelector(s); return !!el && el.dweSame === true; }, sel);
 
+/** Image generation's section of Settings is up, as the page that was asked for. */
+const onImages = (page) => page.waitForSelector(`${R}.dwe-settings[data-chosen] .dwe-set-pane[data-pane="images"]`);
+/** Settings' list of sections is up, with no section asked for. */
+const onList = (page) => page.waitForSelector(`${R}.dwe-settings:not([data-chosen])`);
+/** Out of a section, to where the tabs are: on a narrow screen the crumb leads back to the list; on a wide one the tabs never left. */
+async function leaveSection(page) {
+    const crumb = page.locator(`${R}.dwe-head-row button.dwe-crumb:has-text("Settings")`);
+    if (await crumb.isVisible()) { await crumb.click(); await onList(page); }
+}
+
 async function toImagesPage(page) {
     await page.click(`${R}.dwe-tab:has-text("Settings")`);
-    await page.click(`${R}.dwe-images-setting [data-action=go]`);
-    await titled(page, 'Image generation');
+    await page.click(`${R}.dwe-set-row[data-section="images"]`);
+    await onImages(page);
 }
 
 async function toMara(page) {
@@ -134,12 +143,15 @@ test('the Image generation page: found from Settings, tested, a workflow pasted,
     const t = await open();
     const { page } = t;
     try {
-        // Settings says how pictures stand, and leads to the page
+        // Settings' list says how pictures stand, and its row leads to the section
         await page.click(`${R}.dwe-tab:has-text("Settings")`);
-        assert.match(await page.textContent(`${R}.dwe-images-setting .dwe-setting-status`), /Pictures come from ComfyUI at http:\/\/127\.0\.0\.1:8188, with the workflow "Moss\.json"\./);
-        await page.click(`${R}.dwe-images-setting [data-action=go]`);
-        await titled(page, 'Image generation');
-        assert.deepEqual(await page.locator(`${R}.dwe-crumb`).allTextContents(), ['Settings', 'Image generation']);
+        assert.equal(await page.textContent(`${R}.dwe-set-row[data-section="images"] .dwe-set-status`), 'ComfyUI, workflow "Moss.json"');
+        await page.click(`${R}.dwe-set-row[data-section="images"]`);
+        await onImages(page);
+        assert.equal(await page.textContent(`${R}.dwe-set-title`), 'Image generation');
+        assert.match(await page.textContent(`${R}[data-image-part=status]`), /Pictures come from ComfyUI at http:\/\/127\.0\.0\.1:8188, with the workflow "Moss\.json"\./);
+        assert.equal(await page.isVisible(`${R}.dwe-head-row .dwe-tabs`), true, 'on a wide screen the tabs stay');
+        assert.equal(await page.isVisible(`${R}.dwe-head-row .dwe-crumbs`), false, 'and the crumbs are a narrow screen\'s');
 
         // SillyTavern's workflows are asked for by themselves, and the chosen one is picked
         await page.waitForFunction(() => document.querySelectorAll('#dwe-root [data-image-choice="comfy.workflow"] option').length === 2);
@@ -241,9 +253,11 @@ test('the Image generation page: found from Settings, tested, a workflow pasted,
         assert.deepEqual([now.source, now.comfy.url, now.comfy.workflow, now.portrait.size, now.portrait.style], ['sillytavern', 'http://10.0.0.5:8188', 'Moss.json', 'tall', 'oil painting, soft light']);
         assert.ok(!JSON.stringify(now).toLowerCase().includes('key'), 'no key is kept with the choices');
 
-        // The way back is the Settings crumb
-        await page.click(`${R}button.dwe-crumb:has-text("Settings")`);
-        await titled(page, 'Settings');
+        // On a wide screen the list stays beside the section: its row is lit, and any other section is one press away
+        assert.equal(await page.getAttribute(`${R}.dwe-set-here`, 'data-section'), 'images');
+        await page.click(`${R}.dwe-set-row[data-section="look"]`);
+        await page.waitForSelector(`${R}.dwe-settings[data-chosen] .dwe-set-pane[data-pane="look"]`);
+        assert.equal(await count(page, choice('source')), 0, 'the section\'s boxes went with it');
         assert.deepEqual(t.errors, []);
     } finally {
         await t.close();
@@ -340,7 +354,7 @@ test('a character\'s page: a picture is drawn from the sheet as typed, shown fir
         await page.waitForSelector(`${R}.dwe-image-from`);
         assert.match(await page.textContent(`${R}.dwe-image-from`), /Mood pictures are added by hand for now/);
         await page.click(`${R}.dwe-image-from [data-action=go]`);
-        await titled(page, 'Image generation');
+        await onImages(page);
         assert.deepEqual(t.errors, []);
     } finally {
         await t.close();
@@ -358,8 +372,7 @@ test('with SillyTavern\'s Image Generation as the source the picture is asked of
         await page.waitForSelector(`${R}.dwe-images-result.dwe-setting-good`);
         assert.match(await page.textContent(`${R}.dwe-images-result`), /Its own model, sampler and prompt settings apply; the size is the one chosen here\./);
 
-        await page.click(`${R}button.dwe-crumb:has-text("Settings")`);
-        await titled(page, 'Settings');
+        await leaveSection(page);
         await toMara(page);
         assert.match(await page.textContent(`${R}.dwe-image-from`), /Pictures: SillyTavern's Image Generation \(NovelAI Diffusion\)\./);
         await page.click(`${R}[data-action=portrait-make]`);
@@ -391,7 +404,7 @@ test('before anything is set up, Generate picture says what is missing and leads
         assert.match(await page.textContent(`${R}.dwe-image-below .dwe-error`), /switched off or not loaded\. Pictures are set up on the Image generation page in Settings\./);
         assert.equal(await count(page, `${R}.dwe-image-from .dwe-btn-main`), 1);
         await page.click(`${R}.dwe-image-from [data-action=go]`);
-        await titled(page, 'Image generation');
+        await onImages(page);
         assert.equal(await page.isChecked(`${R}[data-image-choice=source][value=sillytavern]`), true);
         assert.deepEqual(t.errors, []);
     } finally {
@@ -415,8 +428,15 @@ test('on a phone the page and a character\'s new picture fit the screen', { skip
         assert.ok(await sideways(page) <= 0);
         assert.ok(await page.evaluate(() => document.querySelector('#dwe-root .dwe-images-preview img').getBoundingClientRect().width <= window.innerWidth), 'the test picture is no wider than the screen');
 
-        await page.click(`${R}button.dwe-crumb:has-text("Settings")`);
-        await titled(page, 'Settings');
+        // On a phone the section is a page of its own: no list beside it, and the crumb in the top bar leads back to the list
+        assert.equal(await page.isVisible(`${R}.dwe-set-rail`), false);
+        assert.equal(await page.isVisible(`${R}.dwe-head-row .dwe-tabs`), false);
+        assert.deepEqual(await page.locator(`${R}.dwe-head-row .dwe-crumb`).allTextContents(), ['Settings', 'Image generation']);
+        await page.click(`${R}.dwe-head-row button.dwe-crumb:has-text("Settings")`);
+        await onList(page);
+        assert.equal(await page.isVisible(`${R}.dwe-set-rail`), true);
+        assert.equal(await page.isVisible(`${R}.dwe-set-pane`), false, 'the list alone');
+        assert.ok(await sideways(page) <= 0, 'the list of sections does not scroll sideways');
         await toMara(page);
         await page.click(`${R}[data-action=portrait-make]`);
         await page.waitForSelector(`${R}.dwe-image-made img`);

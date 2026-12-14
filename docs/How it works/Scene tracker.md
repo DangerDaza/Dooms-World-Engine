@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 29
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Scene tracker
 
@@ -31,7 +31,7 @@ You never see it. It is cut out of the words before the reply is drawn, and held
 
 - **About the scene:** time, date, weather and place to start with. Untick any. Add your own, such as "Moon phase", or "Moon phase: new, waxing, full or waning" to say what to put there.
 - **About each character in it:** mood, what they are doing, what they are wearing, and one private thought to start with. Untick any, or add your own.
-- **Off.** Nothing is asked of the narrator, and the Cast View reads the chat instead. This switch is in [[Settings]] too.
+- **Off.** Nothing is asked of the narrator, and the Cast View reads the chat instead. This switch is in [[Settings]] too, under Playing a chapter.
 
 **It is forgiving.** Models do not follow a layout exactly, so every line that can be read is read, and a line that cannot is passed over without spoiling the rest:
 

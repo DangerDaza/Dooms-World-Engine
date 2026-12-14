@@ -33,7 +33,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Finished chapter** | A chapter that can only be read. | [[Finished chapters]] |
 | **History** | What has happened in a story, a sentence each, kept in always-on lorebook entries for each chapter. | [[Canon memory]] |
 | **In the scene** | Said of a character the narrator is voicing right now. For now: named in the last few messages. | [[Who is in the scene]] |
-| **Image generation** | DWE making a picture: a character's portrait for now. Set up on one page of Settings. | [[Image generation]] |
+| **Image generation** | DWE making a picture: a character's portrait for now. Set up in one section of Settings. | [[Image generation]] |
 | **Intro** | One way a story can begin: the narrator's first message, kept in a campaign's list. Also called a Scene Zero intro. It stands in place of a character card's intros. | [[Scene Zero intros]] |
 | **Items** | What the characters you play carry. DES called it the inventory. | [[Items]] |
 | **Kind** | What sort of place a world is: planet, city, realm, land or station. | [[World spheres]] |

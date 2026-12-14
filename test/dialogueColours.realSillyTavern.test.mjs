@@ -104,6 +104,7 @@ async function startChapter(page) {
 async function pickInSettings(page, way) {
     await page.click('#dwe-d .dwe-d-button');
     await page.click('#dwe-d .dwe-d-item[data-do="settings"]');
+    await page.click(`${R}.dwe-set-row[data-section="cast-chat"]`);    // Settings is a list of sections: this is in "Cast Chat"
     await page.waitForSelector(`${R}.dwe-setting:has-text("Who is speaking")`);
     await page.check(`${R}input[data-action=setting-marking][value=${way}]`);
     await page.waitForFunction((w) => (SillyTavern.getContext().extensionSettings.doomsWorldEngine || {}).marking === w, way);
@@ -200,6 +201,7 @@ test('who is speaking, three ways: the narrator is told the colours with every r
             // and the same choice shows in Settings
             await page.click('#dwe-d .dwe-d-button');
             await page.click('#dwe-d .dwe-d-item[data-do="settings"]');
+            await page.click(`${R}.dwe-set-row[data-section="cast-chat"]`);
             await page.waitForSelector(`${R}.dwe-setting:has-text("Who is speaking")`);
             assert.equal(await page.isChecked(`${R}input[data-action=setting-marking][value=names]`), true);
         });

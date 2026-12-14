@@ -130,6 +130,7 @@ test('personalities in a real SillyTavern: what the model is sent', { skip, time
         await page.click('.dwe-ch-back');
         await page.click(`${R}.dwe-brand`);
         await page.click(`${R}.dwe-tab:has-text("Settings")`);
+        await page.click(`${R}.dwe-set-row[data-section="narrator"]`);    // Settings is a list of sections: Personalities is in "What the narrator is told"
         await page.click(`${R}[data-action=personality-toggle]`);
         await page.waitForSelector(`${R}.dwe-setting:has-text("Switched off. Personalities and quotes stay")`);
         await page.click(`${R}.dwe-tab:has-text("Worlds")`);

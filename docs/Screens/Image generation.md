@@ -3,19 +3,20 @@ tags:
   - dwe/screen
 status: partly built
 since: PR 46
+changed: PR 47
 updated: 2026-12-14
 ---
 # Image generation
 
-DWE can make pictures. For now that is a character's portrait, made on their page in the Workshop. Where every picture comes from, and how it is made, is set on one page of [[Settings]], and every place a picture is changed leads to that page.
+DWE can make pictures. For now that is a character's portrait, made on their page in the Workshop. Where every picture comes from, and how it is made, is set in one section of [[Settings]], and every place a picture is changed leads to that section.
 
 ![[image-generation-desktop.webp]]
 
 ## What it does
 
-### The Image generation page
+### The Image generation section
 
-Reached from the **Image generation** block in [[Settings]], and from the line under a character's picture in the [[Workshop]]. It has four parts.
+One of the eight sections of [[Settings]]. Its row in the list says in a few words where pictures come from now, or what is missing. It is reached from that row, and from the line under a character's picture in the [[Workshop]]. It has four parts.
 
 **Where pictures come from.** One line says how things stand, and there are two choices:
 
@@ -46,7 +47,7 @@ With SillyTavern's Image Generation chosen, that part says instead where those t
 
 ![[image-generation-test-picture-desktop.webp]]
 
-**Still to come** says what is not built yet: scene pictures in Cast Chat, portraits that keep themselves up to date, and a generator for a character's whole set of mood pictures. Each gets its choices on this page when it is.
+**Still to come** says what is not built yet: scene pictures in Cast Chat, portraits that keep themselves up to date, and a generator for a character's whole set of mood pictures. Each gets its choices in this section when it is.
 
 Every box is saved as soon as you leave it. There is no Save button.
 
@@ -59,7 +60,7 @@ On a character's Identity tab:
 - **The new picture is shown first.** Under it: **Use this picture**, **Try again** and **Discard**. The picture the character already has stays until you press Use this picture.
 - **Write it for me,** under the Appearance box. The model writes how the character looks, from their description, as a line a picture can be drawn from. What is in the box already is kept to. **Put back what I had** undoes it.
 - **LoRAs for pictures of them.** A box on the character's sheet, saved with it. A LoRA is a small file on the ComfyUI computer that holds a face or a style, and it is what keeps a character looking the same from one picture to the next.
-- **A line that says where pictures come from,** with a button to the Image generation page. When nothing is set up yet, the line says what is missing and the button says **Set up image generation**.
+- **A line that says where pictures come from,** with a button to the Image generation section. When nothing is set up yet, the line says what is missing and the button says **Set up image generation**.
 
 ![[image-generation-workshop-desktop.webp]]
 
@@ -69,7 +70,7 @@ On a phone:
 
 A character's LoRAs and their picture are part of their [[Campaign versions|version for a campaign]], so the same character can look different in another campaign and be drawn differently there.
 
-The **Expressions** tab has one new line: mood pictures are added by hand for now, a generator for the whole set is planned, and a button leads to the Image generation page.
+The **Expressions** tab has one new line: mood pictures are added by hand for now, a generator for the whole set is planned, and a button leads to the Image generation section.
 
 One picture is made at a time, whoever asked for it.
 
@@ -85,7 +86,7 @@ One picture is made at a time, whoever asked for it.
 > [!quote] Dazia, 14 Dec 2026
 > "Start image gen"
 
-The ask, as it reached the build: bring DES's image generation into DWE, give it a page of its own in Settings, and lead there from every place a picture is changed.
+The ask, as it reached the build: bring DES's image generation into DWE, give it a page of its own in Settings, and lead there from every place a picture is changed. It was first built as a page of its own. The same day Dazia asked for Settings to be redone in sections with Image generation as one, so it is a section now, and every button still leads to it.
 
 Asked four things before it was built (which part first, whether LoRAs come back, whether mood pictures are generated, and whether other services are wanted), Dazia answered "1 and 2" and then approved this summary with "Send it":
 
@@ -103,19 +104,19 @@ The short version. The longer one is on [[How a picture is made]].
 - **One set of choices** decides where every picture comes from. It is kept with DWE's settings. See [[Settings keys]].
 - **DWE keeps no key.** A service that needs one gets it from SillyTavern, on the SillyTavern computer.
 - **SillyTavern does the asking.** With its own extension, DWE asks the way SillyTavern's own picture command does, quietly, so nothing is posted to a chat. With ComfyUI, SillyTavern's server passes the request on, so it works the same through a tunnel and from a phone.
-- **A portrait's prompt** is the page's style words followed by the character's Appearance. The LoRAs are the character's own first, then the ones for every portrait.
+- **A portrait's prompt** is the section's style words followed by the character's Appearance. The LoRAs are the character's own first, then the ones for every portrait.
 - **A picture that is made is held in the page** until you use it, discard it or make another. Only Use this picture writes a file: the character's portrait, saved the same way as a picture you picked yourself.
 - **[[Copy from DES]]** brings DES's image settings and each character's LoRAs.
 
 ## Rules to keep
 
-- **One page.** Where pictures come from is set here and nowhere else. A place that makes or changes a picture gets a line that leads here, not a second set of choices.
+- **One place.** Where pictures come from is set here and nowhere else. A place that makes or changes a picture gets a line that leads here, not a second set of choices.
 - **Two sources, and no others,** until Dazia says so.
 - **A key is never kept by DWE.** Not in the settings, a world's file or an export.
 - **Nothing is drawn unasked.** Every picture costs time on the player's own machine or money on their own account, so a picture is only made when a button is pressed.
 - **A new picture is shown first.** It replaces nothing until Use this picture is pressed.
 - **Nothing here redraws the screen while you type.** When something arrives by itself (a test's answer, a finished picture) only its own part of the page is put in. And a box being left never replaces a button: the press that left the box would be lost. That happened to the Test button while this was being built.
-- **A new kind of picture** (a scene, a mood) gets its choices on this page, as a part like Portraits.
+- **A new kind of picture** (a scene, a mood) gets its choices in this section, as a part like Portraits.
 - **Written fresh.** DES's image generation was read for what it does. None of its code is here.
 
 ## Waiting on Dazia
@@ -131,7 +132,7 @@ Choices Claude made that Dazia has not confirmed:
 - **A pasted workflow is refused when SillyTavern already has one of that name.** SillyTavern itself would write over it without a word.
 - **One picture at a time.**
 - **The test picture is a made-up traveller,** and is never kept.
-- **The page is a page of Settings, with a block on the Settings screen that leads to it.** The Settings menu is being redone into sections, with Image generation as one. See [[Coming next]].
+- **Image generation is a section of Settings,** the fifth of the eight. Dazia asked for the sections and for Image generation to be one of them; where it stands in the list is Claude's choice. See [[Settings]].
 
 ## Known gaps
 
@@ -147,7 +148,7 @@ Choices Claude made that Dazia has not confirmed:
 
 ## Where it lives
 
-`src/imageGen.js` (the choices, a LoRA, what is asked for one picture), `src/comfyGraph.js` (a ComfyUI workflow made ready for one picture), `src/imageSources.js` (asking either source for a picture), `src/imageWriter.js` (Write it for me), `src/imageScreens.js` (the page, the block in Settings, and what the Workshop shows), `src/imageActions.js` (what the buttons and boxes do), `src/imagePage.js` (putting one part of the page in again), `image-gen.css`, `src/sillytavern.js` (the way to SillyTavern's extension), `src/library.js` (a character's LoRAs), `src/workshop.js` (saving the picture and the LoRAs).
+`src/imageGen.js` (the choices, a LoRA, what is asked for one picture), `src/comfyGraph.js` (a ComfyUI workflow made ready for one picture), `src/imageSources.js` (asking either source for a picture), `src/imageWriter.js` (Write it for me), `src/imageScreens.js` (what the section holds, and what the Workshop shows), `src/imageActions.js` (what the buttons and boxes do), `src/imagePage.js` (putting one part of the section in again), `image-gen.css`, `src/sillytavern.js` (the way to SillyTavern's extension), `src/library.js` (a character's LoRAs), `src/workshop.js` (saving the picture and the LoRAs).
 
 ## Related
 

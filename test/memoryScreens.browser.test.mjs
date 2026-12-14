@@ -16,6 +16,7 @@ test('memory: Settings shows the pace and how the last update went, and "Update 
         // before any chapter is open
         await page.click('#dwe-menu-open');
         await page.click('.dwe-tab:has-text("Settings")');
+        await page.click('.dwe-set-row[data-section="narrator"]');    // Settings is a list of sections: Memory is in "What the narrator is told"
         assert.match(await page.textContent('.dwe-mem-setting [role=status]'), /^On\. It works while a chapter is open/);
         assert.deepEqual([await page.inputValue('.dwe-mem-setting input[name=every]'), await page.inputValue('.dwe-mem-setting input[name=read]')], ['10', '20'], 'every 10 messages, reading the last 20, unless changed');
         assert.equal(await count(page, '.dwe-mem-setting [data-action=mem-run]'), 0);
@@ -34,6 +35,7 @@ test('memory: Settings shows the pace and how the last update went, and "Update 
         await page.click('.dwe-ch-back');
         await page.click('.dwe-brand');
         await page.click('.dwe-tab:has-text("Settings")');
+        await page.click('.dwe-set-row[data-section="narrator"]');
         assert.match(await page.textContent('.dwe-mem-setting [role=status]'), /^On\. The next update comes after 2 more messages\./);
         await page.evaluate((a) => { answers.push(JSON.stringify(a)); }, ANSWER);
         await page.click('.dwe-mem-setting [data-action=mem-run]');

@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 44
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Phone gestures
 
@@ -44,7 +44,7 @@ The row of faces above the message box stays as it was. The page is the same Cas
 - The page follows the finger. Let go less than a third of the way across and it falls back. A short quick flick is enough to carry it through.
 - One page at a time. From the Cast View to the Atlas is two swipes: back to the chat, then on.
 - The swipes are for a chapter, on a screen under 1000 pixels wide. A wide screen already has the Cast View beside the chat. A finished chapter has both pages. An ordinary chat has neither. See [[Ordinary chats in Cast Chat]].
-- [[Settings]] has a switch for the triple tap and a switch for the swipes. Both are on to start with.
+- [[Settings]], under Phone and controls, has a switch for the triple tap and a switch for the swipes. Both are on to start with.
 
 ## Why it's there
 

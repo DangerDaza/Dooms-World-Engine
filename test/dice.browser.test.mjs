@@ -337,6 +337,7 @@ test('dice: on a phone the picker fits, and its button is never under the fold',
         await page.waitForSelector('.dwe-item-open');
         await page.tap('.dwe-crumb:has-text("Worlds")');
         await page.tap('.dwe-tab:has-text("Settings")');
+        await page.tap('.dwe-set-row[data-section="play"]');    // Settings is a list of sections: Dice is in "Playing a chapter"
         await page.waitForSelector('.dwe-dice-setting');
         const off = await page.evaluate(() => [...document.querySelectorAll('.dwe-dice-setting [data-action]')].filter(b => { const r = b.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; }).map(b => b.dataset.action));
         assert.deepEqual(off, [], 'no button of the Dice settings is cut off');
@@ -360,6 +361,7 @@ test('dice: Settings switches them, and a finished chapter still shows its rolls
         await page.waitForSelector('.dwe-item-open');
         await page.click('.dwe-crumb:has-text("Worlds")');
         await page.click('.dwe-tab:has-text("Settings")');
+        await page.click('.dwe-set-row[data-section="play"]');
         await page.waitForSelector('.dwe-dice-setting');
         await page.click('[data-action="dice-more-hard"]');
         await page.click('[data-action="dice-more-hard"]');

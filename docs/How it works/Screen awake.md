@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 4
-updated: 2026-12-12
+updated: 2026-12-14
 ---
 # Screen awake
 
@@ -13,7 +13,7 @@ Keeps the screen on while a reply is being written.
 
 While SillyTavern is writing a reply, DWE asks the browser to keep the screen awake, so the phone does not lock itself halfway through. When the reply ends, the screen is free to sleep again.
 
-Locking the phone by hand still works. There is a switch in [[Settings]].
+Locking the phone by hand still works. There is a switch in [[Settings]], under Phone and controls.
 
 ## Why it's there
 

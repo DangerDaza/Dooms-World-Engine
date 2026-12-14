@@ -9,6 +9,8 @@ import * as L from '../src/library.js';
 import { renderPersonality, personalitySetting } from '../src/personalityScreens.js';
 import { renderScreen } from '../src/screens.js';
 import { renderSettings } from '../src/settingsScreens.js';
+
+const IN_NARRATOR = { route: { level: 'settings', section: 'narrator' } };    // the section of Settings these are in (src/settingsSections.js)
 import { makeSettings } from '../src/settings.js';
 import { makeWorkshop } from '../src/workshop.js';
 import { makeLibraryStore, makeMemoryDisk } from '../src/store.js';
@@ -304,8 +306,8 @@ test('Settings: a section that says how personalities stand, with its switch and
     assert.ok(!off.includes('personality-more'));
 
     const parts = { tabs: () => '', header: () => '' };
-    assert.match(renderSettings({ replies: null, personality: { on: true, quotes: 5, least: 1, most: 12 } }, parts), /Personalities/);
-    assert.ok(!renderSettings({ replies: null }, parts).includes('Personalities'));
+    assert.match(renderSettings({ replies: null, personality: { on: true, quotes: 5, least: 1, most: 12 } }, parts, IN_NARRATOR), /Personalities/);
+    assert.ok(!renderSettings({ replies: null }, parts, IN_NARRATOR).includes('Personalities'));
 });
 
 test('the Settings buttons change the choices', () => {

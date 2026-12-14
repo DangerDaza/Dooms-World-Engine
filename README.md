@@ -50,8 +50,8 @@ Dooms World Engine decides how you find and enter a chat.
   the character stays themselves. The characters being played in the
   chapter are left out. A character with more quotes than go out at once
   (five to start with) takes turns through them. The tab shows exactly
-  what the narrator is told. **Settings > Personalities** switches it off
-  or changes how many quotes go out. Example lines from before (and from
+  what the narrator is told. **Settings > What the narrator is told**
+  switches it off or changes how many quotes go out. Example lines from before (and from
   DES) are the character's first quotes.
 - Campaign versions: a character can have a version for each campaign,
   as in DES. A strip above the character's tabs shows **Base** and each
@@ -78,7 +78,7 @@ Dooms World Engine decides how you find and enter a chat.
   of a chapter lists what the last updates noted, where each line can be
   fixed or deleted; a character's **Memory** tab shows everything they
   carry and takes facts and relationships of your own. **Settings >
-  Memory** switches it off or changes the pace. The newest reply is not
+  What the narrator is told** switches it off or changes the pace. The newest reply is not
   read until you have answered it, so a reply you swipe away leaves
   nothing behind. Each update is one extra request to your AI.
 - Step 2c: the chapter view and **Cast Chat**. A chapter is played in Dooms
@@ -152,7 +152,7 @@ Dooms World Engine decides how you find and enter a chat.
   moved to SillyTavern once, by themselves, the first time it starts after
   the update: the tab says what happened to each, no book of SillyTavern's
   is written over, and the old copies stay as a backup until **Settings >
-  Old lorebook copies** removes them.
+  Your data** removes them.
 - Quests: a story keeps its quests, so they carry from one chapter to the
   next. They are on the story's screen and, while a chapter is played,
   behind the pennant button in its header. One open quest can be the main
@@ -168,11 +168,17 @@ Dooms World Engine decides how you find and enter a chat.
   below installed, a reply carries on being written on the SillyTavern
   computer when the page goes away, and is waiting when you come back.
   Settings (the last tab) shows whether it is working.
+- Settings: a list of eight sections, each with one line that says how it
+  stands now, so the whole of it can be read at a glance: Look, Cast Chat,
+  Playing a chapter, What the narrator is told, Image generation, Reading
+  aloud, Phone and controls, Your data. On a wide screen the list stays
+  beside the section that is open; on a phone the list is the screen and
+  each section is a page of its own.
 - The look: a dark theme of its own on every screen, phone and desktop,
   that no longer changes with SillyTavern's theme (only the text size
   follows SillyTavern's setting). Every colour is a variable in
   `theme.css`, so further themes can be added later as one block each.
-  **Settings > Accent colour** swaps the colour of the main buttons and
+  **Settings > Look** swaps the colour of the main buttons and
   highlights between gold, crimson and violet-blue.
 - The D button: a small D at the edge of the screen, over SillyTavern's own
   screen and over Dooms World Engine. Tap it to open Dooms World Engine
@@ -225,7 +231,7 @@ Dooms World Engine decides how you find and enter a chat.
   itself is thrown away and rolled for real. Rolls are kept in the
   message they belong to, so they are still there in other versions of a
   reply, in a copy of the chat and in a finished chapter. **Settings >
-  Dice** has the switches and the numbers. Not here yet: casting, talents
+  Playing a chapter** has the switches and the numbers. Not here yet: casting, talents
   and tiers, and setting a result by hand.
 - A world as one file: **Export** on the Worlds screen saves the world in
   the middle as one file on your device (its name ends in `.dweworld`):
@@ -249,7 +255,7 @@ Dooms World Engine decides how you find and enter a chat.
   each kind may take
   a set share of the room in a prompt, so what it adds never crowds out
   the chat itself. The shares start at 10, 8, 7, 10, 10, 7 and 3 percent,
-  55 in all; **Settings > Space in the prompt** changes them
+  55 in all; **Settings > What the narrator is told** changes them
   or switches the limits off. When a kind is over its share, what matters
   least is left out of that one prompt: the character named longest ago,
   the lorebook entry lowest in its order, the broadest description. A
@@ -277,7 +283,7 @@ Dooms World Engine decides how you find and enter a chat.
   voices made in DES are asked through the server part below, so it needs
   its setup run (again, if it was set up before this arrived).
 - Image generation: Dooms World Engine can make a character's portrait.
-  **Settings > Image generation** opens a page of its own that says where
+  **Settings > Image generation** is the one place that says where
   pictures come from: SillyTavern's own Image Generation extension
   (whatever service that is set to), or your own ComfyUI with a workflow
   kept in SillyTavern (pick one or paste one, exported from ComfyUI as
@@ -288,7 +294,7 @@ Dooms World Engine decides how you find and enter a chat.
   for me** fills the Appearance box, and **LoRAs for pictures of them**
   keeps a face the same from one picture to the next (ComfyUI only; a
   campaign's version has its own). Every place a picture is changed leads
-  to the one page. No key is kept by Dooms World Engine. Copy from DES
+  to that one section. No key is kept by Dooms World Engine. Copy from DES
   brings DES's image settings and LoRAs. Scene pictures and a generator
   for a character's mood pictures come later.
 

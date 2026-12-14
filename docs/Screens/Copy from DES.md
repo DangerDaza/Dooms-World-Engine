@@ -14,7 +14,7 @@ One screen that copies what you have in Doom's Enhancement Suite into Dooms Worl
 
 ## What it does
 
-**Copy from DES** is a button on the [[Worlds screen]], beside "Import a world", and on the [[Workshop]]'s list. It opens one screen. The screen looks at what DES holds and what is already here, and says what a copy would do. Nothing is written until you press the button at the bottom.
+**Copy from DES** is a button on the [[Worlds screen]], beside "Import a world", on the [[Workshop]]'s list, and in [[Settings]] under Your data. It opens one screen. The screen looks at what DES holds and what is already here, and says what a copy would do. Nothing is written until you press the button at the bottom.
 
 **It is a copy.** DES's settings, chats, lorebooks and pictures are only read. Nothing you already have in DWE is written over either. It can be run as often as you like: whatever is already here is skipped, so nothing comes twice.
 
@@ -101,7 +101,7 @@ Choices Claude made that Dazia has not confirmed:
 - **What the canon ledger says about a Workshop character goes to that character's memory,** and scene recaps become the story's history.
 - **Settings are ticked the first time only,** and the tracker setting is not copied.
 - **A DES campaign that has only character versions or lorebooks,** and no world, becomes a new world of its own unless you pick somewhere else.
-- **The button is on both the Worlds screen and the Workshop's list.**
+- **The button is on the Worlds screen, on the Workshop's list, and in Settings under Your data.**
 - **The voices made in DES are listed whether or not the settings box is ticked,** and reading aloud's settings come only when DES had voices switched on.
 - **Image generation's settings come with the settings box,** and a character already here gets DES's LoRAs only when they have none.
 

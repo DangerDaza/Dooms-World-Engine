@@ -20,6 +20,7 @@ import { makeDesCopyActions } from './desCopyActions.js';
 import { renderScreen } from './screens.js';
 import { keepScroll } from './lorePage.js';
 import { CHAT_LEVEL, castable, chatRecord } from './plainChat.js';
+import { sectionOf } from './settingsSections.js';
 
 const NO_LIBRARY = Object.freeze({ characters: Object.freeze([]) });    // an ordinary chat is still shown when the characters can't be read
 const OPENING_CHAT = '<main class="dwe-body"><p class="dwe-empty" role="status">Opening the chat…</p></main>';
@@ -132,7 +133,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         const top = root();
         if (top) { top.scrollTop = 0; top.classList.remove('dwe-opening'); }    // a chapter still being opened no longer holds the screen: this press overtook it
         if (route.level === 'worlds') { world = null; draw(); return; }
-        if (route.level === 'settings') { draw(); if (settings) settings.entered(draw); return; }
+        if (route.level === 'settings') { draw(); if (settings) settings.entered(() => { if (route.level === 'settings') draw(); }, sectionOf(route)); return; }    // a section's page asks only after its own, and an answer that comes once Settings was left draws nothing (src/settings.js)
         if (lore.owns(route.level)) {
             const ready = lore.entered(route);
             draw();

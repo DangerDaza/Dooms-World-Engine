@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 26
 changed: PR 43
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Dice
 
@@ -41,7 +41,7 @@ With advantage two dice are thrown and the higher counts. With disadvantage, the
 
 **The numbers, to start with.** Being practised adds 2. Easy is 10, Medium 15, Hard 20, Very hard 25, Nearly impossible 30. A 20 on the die always passes and a 1 always fails.
 
-**In [[Settings]], under Dice:**
+**In [[Settings]], under Playing a chapter, in Dice:**
 
 - **Switch off** the dice altogether. Rolls already in a chapter still show.
 - **The narrator calls for rolls:** off leaves only your own rolls.

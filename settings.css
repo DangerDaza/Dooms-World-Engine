@@ -1,0 +1,64 @@
+/*
+ * Dooms World Engine: the Settings screen. A list of sections, and the
+ * page of one of them. (src/settingsScreens.js draws both in one go;
+ * src/settingsSections.js keeps the list.)
+ *
+ * On a wide screen the list stands beside the section's page and is the
+ * way between sections, so the top bar keeps its tabs. Under 900px there
+ * is room for one of the two: the list alone when the route names no
+ * section, the section alone when it does (`data-chosen` on the main),
+ * and the top bar shows a breadcrumb back to the list in the tabs' place.
+ *
+ * What a section holds (its `dwe-setting` blocks) is drawn by style.css
+ * and each part's own sheet, as before. Like the other sheets, no colour
+ * is named here, and every rule starts with this screen's own classes.
+ */
+
+/* A list beside a page wants more room than one column, where the screen has it. The D button keeps its margin. */
+#dwe-root:has(> .dwe-settings) { --dwe-page: clamp(860px, 100vw - 180px, 1120px); }
+
+.dwe-settings { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 22px; align-items: start; }
+
+/* ── The list of sections ───────────────────────────────────────────────── */
+.dwe-settings .dwe-set-rail { position: sticky; top: 72px; display: grid; gap: 6px; align-content: start; max-height: calc(100vh - 88px); overflow-y: auto; }    /* it stays while a long section scrolls; 72px clears the top bar */
+.dwe-settings .dwe-set-row { display: grid; gap: 2px; width: 100%; min-height: 56px; margin: 0; padding: 11px 14px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); color: var(--dwe-text); cursor: pointer; font: inherit; text-align: left; }
+.dwe-settings .dwe-set-row:focus-visible { outline: 2px solid var(--dwe-accent); outline-offset: 2px; }
+.dwe-settings .dwe-set-row.dwe-set-here { background: var(--dwe-raised); border-color: var(--dwe-accent); box-shadow: inset 3px 0 0 var(--dwe-accent); }
+.dwe-settings .dwe-set-name { font-weight: 600; line-height: 1.3; }
+.dwe-settings .dwe-set-status { color: var(--dwe-muted); font-size: 0.86em; line-height: 1.35; overflow-wrap: anywhere; }
+
+/* ── One section's page ─────────────────────────────────────────────────── */
+.dwe-settings .dwe-set-pane { min-width: 0; }
+.dwe-settings .dwe-set-title { margin: 0 0 4px; color: var(--dwe-text); font-family: inherit; font-size: 1.25em; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.dwe-settings .dwe-set-about { margin: 0 0 14px; color: var(--dwe-muted); line-height: 1.5; }
+
+/* ── The top bar: tabs on a wide screen, the crumb back to the list on a narrow one ── */
+.dwe-head-row > .dwe-tabs + .dwe-crumbs { display: none; }
+
+@media (hover: hover) {
+    .dwe-settings .dwe-set-row:hover { background: var(--dwe-raised); border-color: var(--dwe-line-strong); }
+    .dwe-settings .dwe-set-row.dwe-set-here:hover { border-color: var(--dwe-accent); }
+}
+
+@media (max-width: 899px) {
+    .dwe-settings { display: block; }
+    .dwe-settings .dwe-set-rail { position: static; max-height: none; overflow: visible; }
+    .dwe-settings:not([data-chosen]) .dwe-set-pane { display: none; }    /* the list alone */
+    .dwe-settings[data-chosen] .dwe-set-rail { display: none; }          /* the section alone */
+    .dwe-settings:not([data-chosen]) .dwe-set-row.dwe-set-here { background: var(--dwe-surface); border-color: var(--dwe-line); box-shadow: none; }    /* nothing is open yet, so no row is marked */
+    .dwe-settings .dwe-set-row { position: relative; padding-right: 38px; }
+    .dwe-settings .dwe-set-row::after { content: "\203A"; position: absolute; top: 50%; right: 14px; transform: translateY(-50%); color: var(--dwe-faint); font-size: 1.35em; line-height: 1; }    /* each row leads to a page */
+    .dwe-settings[data-chosen] .dwe-set-title { font-size: 1.55em; line-height: 1.2; letter-spacing: -0.015em; }    /* it is the screen's title here */
+    .dwe-head-row > .dwe-tabs:has(+ .dwe-crumbs) { display: none; }
+    .dwe-head-row > .dwe-tabs + .dwe-crumbs { display: flex; padding-left: 12px; border-left: 1px solid var(--dwe-line); }
+    .dwe-head:has(.dwe-tabs + .dwe-crumbs) > .dwe-title { display: none; }    /* the section's own name, at the top of its page, is the title */
+}
+
+@media (max-width: 700px) {
+    .dwe-head-row > .dwe-brand:has(+ .dwe-tabs + .dwe-crumbs) { display: none; }    /* the crumbs need the room, and they lead back up as well */
+    .dwe-head-row > .dwe-tabs + .dwe-crumbs { padding-left: 0; border-left: 0; font-size: 0.93em; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .dwe-settings .dwe-set-row { transition: background-color 0.12s, border-color 0.12s; }
+}

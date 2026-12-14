@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 23
 changed: PR 40
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Export and import a world
 
@@ -35,7 +35,7 @@ If something could not be read (a chat that was deleted in SillyTavern, a pictur
 
 ### Import
 
-Under the row of spheres on the [[Worlds screen]] is **Import a world**.
+Under the row of spheres on the [[Worlds screen]] is **Import a world**. [[Settings]], under Your data, has the same button.
 
 Pick a file. The screen reads it and shows what it holds **before anything is brought in**: the world's name, when the file was made, how many campaigns, stories, chapters, chats, characters, pictures and lorebooks.
 

@@ -81,6 +81,7 @@ test('memory: an answer that can\'t be used changes nothing and says so once; sw
         await page.click('.dwe-ch-back');
         await page.click('.dwe-brand');
         await page.click('.dwe-tab:has-text("Settings")');
+        await page.click('.dwe-set-row[data-section="narrator"]');    // Settings is a list of sections: Memory is in "What the narrator is told"
         await page.click('.dwe-mem-setting [data-action=mem-toggle]');
         assert.equal(await page.evaluate(() => settings.doomsWorldEngine.memory.on), false);
         await page.click('.dwe-tab:has-text("Worlds")');

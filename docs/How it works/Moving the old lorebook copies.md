@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 40
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Moving the old lorebook copies
 
@@ -25,7 +25,7 @@ A name SillyTavern could not keep as a file is made safe first. A Canon book cal
 
 **The report.** A note at the top of the [[Lorebooks tab]] says how many books there were, how many now link to SillyTavern's own, how many were written out, and what became of each one. **Got it** puts the note away.
 
-**The old files stay as a backup.** Nothing reads them any more. [[Settings]] has a section, "Old lorebook copies", with a button that removes them. It asks first, and it never touches a book of SillyTavern's.
+**The old files stay as a backup.** Nothing reads them any more. [[Settings]], under Your data, has "Old lorebook copies", with a button that removes them. It asks first, and it never touches a book of SillyTavern's.
 
 ## Why it's there
 

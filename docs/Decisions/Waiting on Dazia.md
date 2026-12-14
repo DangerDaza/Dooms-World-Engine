@@ -47,7 +47,7 @@ Told in the plan, not answered. See [[Export and import a world]] and [[World fi
 - **"Keep mine" is the choice already made** when a character or a lorebook in the file differs from yours.
 - **Only a chat's author's note comes along** from its settings in SillyTavern.
 - **One text file whose name ends in `.dweworld`,** not a zip.
-- **Where the buttons are:** Export in the panel under a world's sphere, "Import a world" under the row. Neither is in Settings.
+- **Where the buttons are:** Export in the panel under a world's sphere, "Import a world" under the row. Settings, under Your data, has a second "Import a world" button and a line that says where Export is.
 
 ## Chapters
 
@@ -298,6 +298,14 @@ See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].
 
 ## Settings, theme and replies
 
+- **The Settings menu in eight sections is built on "Just go ahead and build it I doubt it will be the last version"** (14 Dec 2026). The picture Dazia saw showed the eight names and a line under each. Everything else about it is Claude's choice. See [[Settings]].
+- **Which setting sits in which section:** who is speaking, rows or cards and SillyTavern's own screen under Cast Chat; the scene tracker, items and dice under Playing a chapter; personalities, memory and the space limits under What the narrator is told; the phone-lock fix, screen awake, the D button and the gestures under Phone and controls.
+- **Opening Settings on a wide screen shows the first section, Look, beside the list.** It does not remember the section used last.
+- **Under 900 wide the list and a section are separate pages,** with a line at the top that leads back to the list.
+- **The words of the line under each section's name.**
+- **Rows or cards can be chosen in Settings too.** It was only in a chapter's ⋯ options.
+- **Your data holds links to Copy from DES and Import a world,** and the old lorebook copies. The buttons on the Worlds screen and in the Workshop stay where they were.
+- **The prompt viewer has no row of its own in Settings.** Its button stays at the end of Space in the prompt.
 - **Gold is the default accent.** That was a recommendation. Which stays the default, and whether all three accents stay, is Dazia's to say after trying them. See [[Theme and accent]].
 - **Lists drawn as cards, and DWE's own tick boxes and radio buttons.**
 - **Replies that keep going cover every SillyTavern chat,** not only DWE chapters, with a switch to turn it off. Chosen because the question was not answered. See [[Replies when the phone locks]].

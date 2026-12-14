@@ -15,6 +15,8 @@ import { REGISTRY, buildPrompts } from '../src/prompts.js';
 import { itemsButtonHtml, itemsPanelHtml, itemsSetting, readItemForm, refusalText } from '../src/itemScreens.js';
 import { renderSettings } from '../src/settingsScreens.js';
 
+const IN_PLAY = { route: { level: 'settings', section: 'play' } };    // the section of Settings these are in (src/settingsSections.js)
+
 const CAMPAIGN = 'c_campaign01';
 const JACK = 'char_jack000001';
 const ELI = 'char_eli0000001';
@@ -336,7 +338,7 @@ test('settings: a section that says how items stand and offers the sizes', () =>
     assert.match(off, /role="status">Switched off\./);
     assert.match(off, /data-action="items-toggle">Switch on</);
     assert.equal(off.includes('items-narrator'), false, 'the rest is put away while it is off');
-    const page = renderSettings({ replies: null, items: view }, { tabs: () => '', header: () => '' });
+    const page = renderSettings({ replies: null, items: view }, { tabs: () => '', header: () => '' }, IN_PLAY);
     assert.match(page, /dwe-items-setting/);
-    assert.equal(renderSettings({ replies: null }, { tabs: () => '', header: () => '' }).includes('dwe-items-setting'), false);
+    assert.equal(renderSettings({ replies: null }, { tabs: () => '', header: () => '' }, IN_PLAY).includes('dwe-items-setting'), false);
 });

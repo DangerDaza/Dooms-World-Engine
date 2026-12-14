@@ -56,6 +56,8 @@ test('the D button in a real SillyTavern', { skip, timeout: 600000 }, async (t) 
             assert.equal(await page.textContent('#dwe-root .dwe-title'), 'Settings');
             assert.equal(await onTop(page), true, 'it is over the app');
             assert.equal(await page.isVisible('#sheld'), false);
+            await page.click('#dwe-root .dwe-set-row[data-section="phone"]');    // the D button's own settings are in Phone and controls
+            await page.waitForSelector('#dwe-root [data-action="d-toggle"]');
             await page.waitForFunction(() => !document.querySelector('#dwe-root [data-action="keep-check"][disabled]'));
             await shot(page, 'settings-desktop');
 

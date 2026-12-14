@@ -600,7 +600,7 @@ export function moveNote(moved) {
         <p><strong>Your lorebooks are SillyTavern's own now.</strong> Dooms World Engine no longer keeps copies: of the ${count(moved.books, 'book')} it kept, ${parts} Everything that was attached is still attached.</p>
         ${moved.unread ? `<p class="dwe-error" role="alert">${count(moved.unread, 'world')} could not be read, so ${moved.unread === 1 ? 'its' : 'their'} lorebook links are not moved yet. They are tried again the next time Dooms World Engine starts.</p>` : ''}
         ${moved.report.length ? `<details class="dwe-more"><summary>What happened to each book</summary><div><ul class="dwe-plain">${moved.report.map(r => `<li>${esc(movedLine(r))}</li>`).join('')}</ul></div></details>` : ''}
-        <p class="dwe-item-meta">The old files are kept as a backup until you remove them in Settings.</p>
+        <p class="dwe-item-meta">The old files are kept as a backup until you remove them in Settings, under Your data.</p>
         <div class="dwe-actions"><button type="button" class="dwe-btn dwe-btn-main" data-action="lore-move-seen">Got it</button>${moved.unread ? again : ''}</div>
     </div>`;
 }

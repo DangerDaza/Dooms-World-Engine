@@ -236,6 +236,9 @@ const LOOK_CHOICES = [
 const choicesHtml = (name, action, choices, chosen) => choices.map(([value, label, about]) => `<label class="dwe-check dwe-opening"><input type="radio" name="${name}" value="${value}" data-action="${action}"${chosen === value ? ' checked' : ''}>
         <span><strong>${label}</strong><span class="dwe-item-meta">${esc(about)}</span></span></label>`).join('');
 
+/** The choice of rows or cards as radio buttons, for Settings (src/settingsScreens.js); a chapter's options draw the same list. */
+export const lookChoicesHtml = (action, chosen) => choicesHtml('look', action, LOOK_CHOICES, normalizeLook(chosen));
+
 /**
  * The chapter's options: how Cast Chat looks, and how replies mark who is speaking.
  * @param {string} marking  'names', 'colours' or 'both' (src/speech.js)

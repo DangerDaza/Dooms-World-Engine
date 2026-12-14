@@ -15,6 +15,8 @@ import { atlasPageHtml } from '../src/atlasScreens.js';
 import { makeAtlasPage } from '../src/atlasPage.js';
 import { gesturesSetting } from '../src/gestureScreens.js';
 import { renderSettings } from '../src/settingsScreens.js';
+
+const IN_PHONE = { route: { level: 'settings', section: 'phone' } };    // the section of Settings these are in (src/settingsSections.js)
 import { makeSettings } from '../src/settings.js';
 import { normalizeFields } from '../src/sceneTracker.js';
 
@@ -665,8 +667,8 @@ test('Settings: the triple tap and the swipes each have a section and a switch',
     assert.ok(!off.includes('dwe-setting-good'));
 
     const parts = { tabs: () => '', header: () => '' };
-    assert.ok(!renderSettings({ replies: null }, parts).includes('dwe-setting-knock'), 'not drawn when Settings is not handed the gestures');
-    const screen = renderSettings({ replies: null, gestures: { knock: true, swipes: false } }, parts);
+    assert.ok(!renderSettings({ replies: null }, parts, IN_PHONE).includes('dwe-setting-knock'), 'not drawn when Settings is not handed the gestures');
+    const screen = renderSettings({ replies: null, gestures: { knock: true, swipes: false } }, parts, IN_PHONE);
     assert.match(screen, /dwe-setting-knock/);
     assert.match(screen, /data-action="gesture-swipes">Switch on</);
 

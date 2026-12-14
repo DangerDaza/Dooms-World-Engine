@@ -88,7 +88,8 @@ test('the D button: from SillyTavern\'s screen it opens the app, or goes straigh
         assert.equal(await page.isVisible('#sheld'), false, 'SillyTavern is hidden underneath');
         assert.equal(await page.isVisible(D), true, 'the button stays up over the app');
         assert.equal(await page.evaluate(() => document.getElementById('dwe-d').inert), false, 'and can be used');
-        assert.match(await page.textContent('#dwe-root'), /The D button/);
+        await page.click('#dwe-root .dwe-set-row[data-section="phone"]');    // Settings is a list of sections: the D button's own switch is in "Phone and controls"
+        assert.match(await page.textContent('#dwe-root .dwe-set-pane'), /The D button/);
 
         // it came from SillyTavern, so there is nowhere in the app to go back to
         await page.click(D);
@@ -278,6 +279,7 @@ test('the D button: dragged to where it is wanted it stays there, and Settings s
         // switched off in Settings: gone from both screens, and the setting is saved
         await page.click(D);
         await pick(page, 'Settings');
+        await page.click('#dwe-root .dwe-set-row[data-section="phone"]');
         await page.waitForSelector('#dwe-root [data-action="d-toggle"]');
         assert.match(await page.textContent('#dwe-root'), /The D button\s*On\. A small D floats at the edge of the screen/);
 
@@ -301,6 +303,7 @@ test('the D button: dragged to where it is wanted it stays there, and Settings s
         // the wand menu and the Settings tab are still the way in; switched on, it is back where it was
         await page.click('#dwe-menu-open');
         await page.click('#dwe-root .dwe-tab:has-text("Settings")');
+        await page.click('#dwe-root .dwe-set-row[data-section="phone"]');
         await page.click('#dwe-root [data-action="d-toggle"]');
         assert.equal(await page.isVisible(D), true);
         assert.deepEqual(await page.evaluate(() => settings.doomsWorldEngine.dButton), { hidden: false });

@@ -1,11 +1,26 @@
 /**
  * The Settings screen. Pure: data in, markup out.
  *
+ * Settings is a list of sections, each with a page of its own
+ * (src/settingsSections.js keeps the list and what each row says). One
+ * piece of markup serves both: `<main class="dwe-settings">` holds the list
+ * (`dwe-set-rail`) and one section's page (`dwe-set-pane`), and settings.css
+ * shows what fits. On a wide screen both stand side by side, so the list is
+ * the way between sections. On a narrow one the route decides: the list
+ * alone for `{ level: 'settings' }`, the section alone for
+ * `{ level: 'settings', section }` (`data-chosen` on the main), with a
+ * breadcrumb in the top bar as the way back to the list.
+ *
+ * A setting is a block here (or in its own part's screens file), drawn
+ * only when Settings was handed that part, and `paneOf` says which section
+ * it sits in. A block's first `dwe-setting-status` line says how it stands.
+ *
  * view: { replies: { keep: { on, state }, awake: { on, supported } } | null, checking,
  *         setup: { place, command, canCopy, copied } | null }
  * and view.accent: { chosen, choices: [{ id, name }] }, when there is an accent to choose
  * and view.dButton: { on, side }, when there is a D button
  * and view.marking: { chosen }, how the narrator marks who is speaking: 'names', 'colours' or 'both' (src/speech.js)
+ * and view.look: { chosen }, how Cast Chat sets a line out: 'rows' or 'cards' (src/chapterScreens.js)
  * and view.ownScreen: true, when SillyTavern's own chat screen can be asked for (src/opensIn.js)
  * and view.personality: { on, quotes, least, most }, when personalities can be sent (src/personalityScreens.js draws it)
  * and view.tracker: { on, fields }, when the scene tracker can be kept (src/castViewScreens.js draws it)
@@ -14,7 +29,7 @@
  * and view.limits, when there are space limits to set (src/promptLimitScreens.js)
  * and view.voice, when things can be read aloud (src/voiceScreens.js draws it)
  * and view.gestures: { knock, swipes }, when there are touch gestures to switch (src/gestureScreens.js draws them)
- * and view.images, when pictures can be made (src/imageScreens.js draws its block here, and its own page)
+ * and view.images, when pictures can be made (src/imageScreens.js draws the whole of that section)
  * and view.oldBooks: { done, backup, books, at, asking, busy, removed, failed }, the lorebooks kept here before they were SillyTavern's (src/lorebookMove.js)
  */
 
@@ -28,8 +43,11 @@ import { diceBlock } from './diceScreens.js';
 import { limitsBlock } from './promptLimitScreens.js';
 import { voicesSetting } from './voiceScreens.js';
 import { gesturesSetting } from './gestureScreens.js';
-import { imagesSetting } from './imageScreens.js';
-import { markingChoicesHtml } from './chapterScreens.js';
+import { imagesPane } from './imageScreens.js';
+import { markingChoicesHtml, lookChoicesHtml } from './chapterScreens.js';
+import { DES_COPY_LEVEL } from './desCopyScreens.js';
+import { IMPORT_LEVEL } from './worldFileScreens.js';
+import { FIRST_SECTION, sectionById, sectionOf, sectionList, sectionRoute } from './settingsSections.js';
 
 const toggle = (action, on) => `<button type="button" class="dwe-btn" data-action="${action}">${on ? 'Switch off' : 'Switch on'}</button>`;
 
@@ -138,6 +156,18 @@ function markingBlock({ chosen }) {
     </section>`;
 }
 
+/**
+ * How Cast Chat sets each line out: rows or cards (src/chapterScreens.js). One choice for every chat, and the same
+ * one a chapter's options offer; there it changes the chat on the spot, here it is what the next chat opened wears.
+ */
+function lookBlock({ chosen }) {
+    return `<section class="dwe-setting">
+        <h2 class="dwe-h2">Rows or cards</h2>
+        <p class="dwe-setting-about">How Cast Chat sets out each line, in every chat. Only the look differs: nothing about the story or what the narrator is told changes. A chapter's options have the same choice.</p>
+        <div class="dwe-checks dwe-openings" role="radiogroup" aria-label="How Cast Chat looks">${lookChoicesHtml('setting-look', chosen)}</div>
+    </section>`;
+}
+
 /** The accent colour. Each choice wears its own accent (data-dwe-accent; theme.css), so it shows the colour it would give. */
 function accentBlock({ chosen, choices }) {
     const buttons = choices.map((c) => {
@@ -196,24 +226,87 @@ export function oldBooksBlock(old, now = Date.now()) {
     </section>`;
 }
 
-export function renderSettings(view, { tabs, header }, { memory = null, now = Date.now() } = {}) {
-    const replies = view && view.replies;
-    const dButton = view && view.dButton;
-    const body = (replies
-        ? keepBlock(replies.keep, Boolean(view.checking), view.setup || null) + awakeBlock(replies.awake)
-        : '<p class="dwe-empty">These settings are only there inside SillyTavern.</p>')
-        + (view && view.marking ? markingBlock(view.marking) : '')    // first of what plays inside a chapter: every reply depends on it
-        + (view && view.personality ? personalitySetting(view.personality) : '')
-        + (view && view.tracker ? trackerSetting(view.tracker) : '')
-        + (view && view.items ? itemsSetting(view.items) : '')
-        + (view && view.dice ? diceBlock(view.dice) : '')    // with the other things that play inside a chapter
-        + (view && view.images ? imagesSetting(view.images) : '')    // its page is its own (route `settings`, section `images`); this says how it stands and leads there
-        + (view && view.voice ? voicesSetting(view.voice) : '')
-        + (dButton ? dButtonBlock(dButton) : '')
-        + (view && view.gestures ? gesturesSetting(view.gestures) : '');    // beside the D button: the triple tap opens its menu
-    const look = view && view.accent ? accentBlock(view.accent) : '';
-    const own = view && view.ownScreen ? ownScreenBlock() : '';
-    const limits = view && view.limits ? limitsBlock(view.limits) : '';
-    const oldBooks = view && view.oldBooks ? oldBooksBlock(view.oldBooks, now) : '';
-    return `${header('Settings', '', tabs('settings'))}<main class="dwe-body">${look}${own}${body}${limits}${memoryBlock(memory, now)}${oldBooks}</main>`;
+const to = (route) => esc(JSON.stringify(route));
+
+/** Copy from DES (src/desCopyScreens.js) has a screen of its own; this says what it is and leads there. */
+function desCopyBlock() {
+    return `<section class="dwe-setting">
+        <h2 class="dwe-h2">Copy from DES</h2>
+        <p class="dwe-setting-about">Brings what you made in Doom's Enhancement Suite over: characters, campaigns, stories with their chats, items, quests, canon and the settings that have a match here. It shows what it would bring before it brings anything. DES is only read, nothing here is written over, and nothing is brought twice, so it can be run again whenever DES has something new.</p>
+        <div class="dwe-actions"><button type="button" class="dwe-btn" data-action="go" data-route="${to({ level: DES_COPY_LEVEL })}">Open Copy from DES</button></div>
+    </section>`;
+}
+
+/** A world as one file (src/worldFileScreens.js): bringing one in starts here; saving one starts at the world itself. */
+function worldFileBlock() {
+    return `<section class="dwe-setting">
+        <h2 class="dwe-h2">A world as one file</h2>
+        <p class="dwe-setting-about">A world can be saved as one file, with its characters, pictures, lorebooks and chapter chats, to keep as a backup or to bring into another SillyTavern. Bringing a file in shows what it would do first, and writes over nothing unless you choose so.</p>
+        <p class="dwe-setting-about">To save a world, press Export under its sphere on the Worlds screen.</p>
+        <div class="dwe-actions"><button type="button" class="dwe-btn" data-action="go" data-route="${to({ level: IMPORT_LEVEL })}">Import a world</button><button type="button" class="dwe-btn" data-action="go" data-route="${to({ level: 'worlds' })}">Go to Worlds</button></div>
+    </section>`;
+}
+
+const ONLY_INSIDE = '<p class="dwe-empty">These settings are only there inside SillyTavern.</p>';
+
+/**
+ * What one section holds: its blocks, top to bottom. A block is there only when Settings was handed its part, so
+ * a section with none says so in a line. This is the one place that says which section a setting is in.
+ */
+function paneOf(id, view, { memory, now }) {
+    const v = view || {};
+    const blocks = (...list) => list.join('') || ONLY_INSIDE;
+    switch (id) {
+        case 'look': return blocks(v.accent ? accentBlock(v.accent) : '');
+        case 'cast-chat': return blocks(
+            v.marking ? markingBlock(v.marking) : '',    // first: every reply depends on it
+            v.look ? lookBlock(v.look) : '',
+            v.ownScreen ? ownScreenBlock() : '',
+        );
+        case 'play': return blocks(
+            v.tracker ? trackerSetting(v.tracker) : '',
+            v.items ? itemsSetting(v.items) : '',
+            v.dice ? diceBlock(v.dice) : '',
+        );
+        case 'narrator': return blocks(
+            v.personality ? personalitySetting(v.personality) : '',
+            memoryBlock(memory, now),
+            v.limits ? limitsBlock(v.limits) : '',    // its last button leads to the prompt viewer
+        );
+        case 'images': return imagesPane(v.images || null);
+        case 'voice': return blocks(v.voice ? voicesSetting(v.voice) : '');
+        case 'phone': return (v.replies ? keepBlock(v.replies.keep, Boolean(v.checking), v.setup || null) + awakeBlock(v.replies.awake) : ONLY_INSIDE)
+            + (v.dButton ? dButtonBlock(v.dButton) : '')
+            + (v.gestures ? gesturesSetting(v.gestures) : '');    // beside the D button: the triple tap opens its menu
+        case 'data': return desCopyBlock() + worldFileBlock() + (v.oldBooks ? oldBooksBlock(v.oldBooks, now) : '');
+        default: return '';
+    }
+}
+
+/** A section's row in the list: its name, and how it stands in a few words. Pressing it opens the section's page. */
+function row(s, here, chosen) {
+    return `<button type="button" class="dwe-set-row${here ? ' dwe-set-here' : ''}" data-action="go" data-route="${to(s.route)}" data-section="${s.id}"${here && chosen ? ' aria-current="page"' : ''}><span class="dwe-set-name">${esc(s.name)}</span>${s.status ? `<span class="dwe-set-status">${esc(s.status)}</span>` : ''}</button>`;
+}
+
+/**
+ * The Settings screen for `route`: the list of sections and one section's page.
+ * With no section in the route the first one's page is drawn too (a wide screen shows it beside the list; a narrow
+ * one shows the list alone), and nothing is marked as chosen.
+ * @param {object|null} view  src/settings.js `view()`
+ * @param {{ tabs: Function, header: Function, crumbs?: Function }} parts  from src/screens.js
+ * @param {{ route?: object|null, memory?: object|null, now?: number }} [more]
+ */
+export function renderSettings(view, { tabs, header, crumbs = null }, { route = null, memory = null, now = Date.now() } = {}) {
+    const chosen = sectionOf(route);
+    const id = chosen || FIRST_SECTION;
+    const here = sectionById(id);
+    // The tabs stay on a wide screen, where the list is beside the section. A narrow one shows the crumbs in their place (settings.css).
+    const nav = tabs('settings') + (chosen && crumbs ? crumbs([{ label: 'Settings', to: sectionRoute('') }, { label: here.name }]) : '');
+    const rail = `<nav class="dwe-set-rail" aria-label="The sections of Settings">${sectionList(view, memory).map(s => row(s, s.id === id, !!chosen)).join('')}</nav>`;
+    const pane = `<div class="dwe-set-pane${id === 'images' ? ' dwe-images' : ''}" data-pane="${id}">
+        <h2 class="dwe-set-title">${esc(here.name)}</h2>
+        <p class="dwe-set-about">${esc(here.about)}</p>
+        ${paneOf(id, view, { memory, now })}
+    </div>`;
+    return `${header('Settings', '', nav)}<main class="dwe-body dwe-settings" data-section="${id}"${chosen ? ' data-chosen' : ''}>${rail}${pane}</main>`;
 }
