@@ -47,6 +47,8 @@ import { makeQuestActions } from './src/questActions.js';
 import { makeVoiceServices } from './src/voiceServices.js';
 import { makePageSound } from './src/voiceSound.js';
 import { makeVoices, normalizeVoicePrefs } from './src/voicePlay.js';
+import { makeImageSources } from './src/imageSources.js';
+import { makeImages } from './src/imageActions.js';
 import { makeVoiceTool } from './src/voiceTool.js';
 import { makeGestures } from './src/gestures.js';
 import { makeSidePages } from './src/sidePages.js';
@@ -252,7 +254,7 @@ function makeDesSource(st) {
  * setting the parts DES has a counterpart for. A part is laid over what
  * is here, so a choice DES has no word for stays as it is.
  */
-function desCopyPrefs({ play, look, voices }) {
+function desCopyPrefs({ play, look, voices, images }) {
     const mark = settingsPart('desCopy');
     const itemPrefs = settingsPart('items');
     const dicePrefs = settingsPart('dice');
@@ -285,6 +287,7 @@ function desCopyPrefs({ play, look, voices }) {
                 if (voices) voices.check().catch(() => {});
                 done.push('voice');
             }
+            if (values.images && images) { images.apply(values.images); done.push('images'); }    // where pictures come from and how portraits are made; never a key (DES kept none for pictures)
             if (done.length && play.current()) { try { await play.refresh(); } catch (err) { console.warn('[Dooms World Engine] the open chapter was not told of the copied settings', err); } }
             return done;
         },
@@ -375,6 +378,14 @@ jQuery(() => {
         desKey: () => { const des = findDes(ctx().extensionSettings, SETTINGS_KEY); const v = des && des.settings.voices; return v && typeof v.googleApiKey === 'string' ? v.googleApiKey.trim() : ''; },
     });
     voices.start();
+    // Image generation (src/imageActions.js): pictures come from SillyTavern's own Image Generation extension or from ComfyUI through SillyTavern's
+    // server. Whatever key a service needs is SillyTavern's; none is seen or kept here.
+    const images = makeImages({
+        prefs: settingsPart('images'),
+        sources: makeImageSources({ fetchFn: (url, init) => fetch(url, init), headers: () => st.headers(), sd: st.images }),
+        ask: (request) => st.ask(request),
+        root: () => shell.root(),
+    });
     const chapter = makeChapterView({ st, play, look: lookHome(), tools: [makeAtlasPage({ pages: sidePages }), castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice }), memoryTool, makeVoiceTool({ voices, say })] });    // the Atlas first, so Escape puts its page away before anything under it
     let replies = null;
     let setup = null;
@@ -422,11 +433,11 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreMove: lorebookMove, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, voices, lorebookMove, gestures, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices,
+        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, voices, lorebookMove, gestures, images, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices, images,
         worldFiles: { disk, st, page: fileSaver() }, ownScreen,
         // Scene Zero intros: "Write one for me" asks the model outside the chat, and a SillyTavern card's greetings can be copied in (only read).
         intros: { ask: (request) => st.ask(request), marking: () => markingHome().get(), cards: { list: () => st.cards(), read: (avatar) => st.readCard(avatar) } },
-        desCopy: { items: itemStore, disk, st, prefs: desCopyPrefs({ play, look: lookHome(), voices }) },
+        desCopy: { items: itemStore, disk, st, prefs: desCopyPrefs({ play, look: lookHome(), voices, images }) },
     });
     // After the app's own listener: the chat SillyTavern has just opened comes up in Cast Chat, and is remembered as the last one used.
     play.onChange((current, ref) => {

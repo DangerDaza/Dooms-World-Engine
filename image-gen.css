@@ -1,0 +1,35 @@
+/* Image generation: its page in Settings, and what it adds to a character's page in the Workshop
+   ("Generate picture", the new picture, "Write it for me", the LoRAs box). Every rule starts with a
+   class of its own (dwe-images…, dwe-image-…, dwe-look-…), and every colour is one of the theme's. */
+
+/* The page. A section's parts are set apart by the section itself, so a part put in again by itself keeps its place. */
+.dwe-images .dwe-setting { display: grid; gap: 12px; }
+.dwe-images .dwe-setting > p, .dwe-images .dwe-setting > .dwe-h2 { margin: 0; }
+.dwe-images-test, .dwe-images-workflow, .dwe-images-paste, .dwe-images-sample { display: grid; gap: 8px; min-width: 0; }
+.dwe-images-tested > p, .dwe-images-workflow > p, .dwe-images-sample > p { margin: 0; }
+.dwe-images-tested:empty { display: none; }
+.dwe-images-result { line-height: 1.5; }
+.dwe-images-result.dwe-images-bad { color: var(--dwe-danger); }
+.dwe-images .dwe-field-row > .dwe-field { flex: 1 1 120px; }
+.dwe-images .dwe-field-row > .dwe-images-wait, .dwe-images .dwe-field-row > .dwe-images-size { flex: 0 1 300px; }
+.dwe-images-paste-form { display: grid; gap: 12px; min-width: 0; padding: 12px; border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-images-paste-form > p { margin: 0; }
+.dwe-images-paste-form .dwe-textarea { font-family: var(--dwe-font-mono); font-size: 0.86em; }
+.dwe-images-preview { display: grid; gap: 6px; justify-items: start; margin: 0; }
+.dwe-images-preview > img { display: block; max-width: min(100%, 360px); max-height: 480px; border: 1px solid var(--dwe-line-strong); border-radius: var(--dwe-radius); background: var(--dwe-raised); }
+
+/* The Workshop. What a picture being made adds sits under the picture and its buttons, the width of the block. */
+.dwe-image-below { flex: 1 1 100%; display: grid; gap: 10px; min-width: 0; }
+.dwe-image-below > p { margin: 0; }
+.dwe-image-made { display: grid; gap: 8px; justify-items: start; margin: 0; padding: 12px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-image-made > img { display: block; max-width: min(100%, 320px); max-height: 440px; border: 1px solid var(--dwe-line-strong); border-radius: var(--dwe-radius); background: var(--dwe-raised); }
+.dwe-image-from { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.dwe-image-setup.dwe-btn { min-height: 30px; padding: 3px 10px; }
+.dwe-image-loras.dwe-textarea { min-height: 62px; font-family: var(--dwe-font-mono); font-size: 0.9em; }
+
+/* "Write it for me" under the Appearance box. */
+.dwe-look-write { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
+.dwe-look-write .dwe-btn[hidden] { display: none; }
+.dwe-look-write .dwe-btn:disabled { opacity: 0.6; cursor: default; }
+.dwe-look-says { flex: 1 1 22em; min-width: 0; }    /* on a phone the words go under the button, the width of the box */
+.dwe-look-write .dwe-look-bad { color: var(--dwe-danger); }

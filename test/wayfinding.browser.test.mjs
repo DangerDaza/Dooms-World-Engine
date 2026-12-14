@@ -103,6 +103,7 @@ const SCREENS = [
     ['a lorebook', { level: 'lorebook', bookId: ids.cityBook }, 'Lorebooks'],
     ['a lorebook entry', { level: 'lore-entry', bookId: ids.cityBook, entryId: ids.glen }, 'Lorebooks'],
     ['Settings', { level: 'settings' }, 'Settings'],
+    ['Image generation, a page of Settings', { level: 'settings', section: 'images' }, 'Image generation'],
     ['Make this chat a chapter', { level: 'adopt-chat' }, 'Make this chat a chapter'],
     ['Export a world', { level: 'world-export', ...W }, 'Export Night City'],
     ['Import a world', { level: 'world-import' }, 'Import a world'],

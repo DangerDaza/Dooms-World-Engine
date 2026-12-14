@@ -10,7 +10,7 @@
  *      | { level: 'campaign', worldId, campaignId }
  *      | { level: 'story', worldId, campaignId, storyId }                (its chapter list: src/chapterListScreens.js)
  *      | the Characters routes (src/characterListScreens.js, src/characterScreens.js) and the Lorebooks routes (src/lorebookScreens.js)
- *      | { level: 'settings' }
+ *      | { level: 'settings' }, and { level: 'settings', section: 'images' } for the Image generation page (src/imageScreens.js)
  *      | { level: 'prompt' }                      (the prompt viewer: src/promptViewScreens.js)
  *      | { level: 'world-export', worldId } and { level: 'world-import' }   (src/worldFileScreens.js)
  * ui:    { adding: boolean, renaming: id|'', confirming: id|'', error: '' }
@@ -33,6 +33,7 @@ import { renderPromptView, PROMPT_LEVEL } from './promptViewScreens.js';
 import { renderQuests } from './questScreens.js';
 import { renderIntros, renderNewStory, renderStoryIntro, introFormOpen } from './openingScreens.js';
 import { renderWorldFile, WORLD_FILE_LEVELS } from './worldFileScreens.js';
+import { renderImageSettings, isImagesRoute } from './imageScreens.js';
 
 export { esc };
 
@@ -153,6 +154,7 @@ export function renderScreen(route, { worlds = [], world = null, library = null,
     const u = { adding: false, renaming: '', confirming: '', error: '', ...ui };
     if (route.level === 'worlds') return renderWorlds(worlds, u, { tabs, header }, { focus, now });
     if (LORE_LEVELS.includes(route.level)) return renderLoreScreen(route, lore, u, { tabs, header, errorLine, crumbs: crumbList });
+    if (isImagesRoute(route)) return renderImageSettings(settings ? settings.images || null : null, { header, crumbs: crumbList });    // a section of Settings with a page of its own
     if (route.level === 'settings') return renderSettings(settings, { tabs, header }, { memory, now });
     if (route.level === ADOPT_LEVEL) return renderAdopt(adopt, { header, errorLine });
     if (route.level === PROMPT_LEVEL) return renderPromptView(prompt, { header, crumbs: crumbList });
@@ -160,7 +162,7 @@ export function renderScreen(route, { worlds = [], world = null, library = null,
     if (route.level === DES_COPY_LEVEL) return renderDesCopy(desCopy, u, { header, errorLine, crumbs: crumbList });
     if (['characters', 'character', 'stats'].includes(route.level)) {
         if (!library) return `${header('Characters', '', tabs('characters'))}<main class="dwe-body">${u.error ? errorLine(u) : '<p class="dwe-empty">Loading…</p>'}</main>`;
-        const parts = { tabs, header, errorLine, crumbs: crumbList, lore, versions, sending: settings ? settings.personality : null, voices: settings ? settings.voice || null : null, memory, now };    // versions: the campaigns a character's version can be for (src/versionActions.js)
+        const parts = { tabs, header, errorLine, crumbs: crumbList, lore, versions, sending: settings ? settings.personality : null, voices: settings ? settings.voice || null : null, images: settings ? settings.images || null : null, memory, now };    // versions: the campaigns a character's version can be for (src/versionActions.js)
         if (route.level === 'characters') return renderCharacterList(library, u, parts, roster);
         if (route.level === 'stats') return renderStatList(library, route, u, parts);
         return renderCharacterPage(library, route, u, parts);

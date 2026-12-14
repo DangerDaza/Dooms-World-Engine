@@ -50,8 +50,9 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {() => void} [deps.ownScreen]  puts the app away for SillyTavern's own screen, and keeps that screen up (src/opensIn.js `hold`)
  * @param {object} [deps.intros]      what the Scene Zero intros need of SillyTavern: { ask, marking, cards } (src/openingActions.js)
  * @param {object} [deps.voices]      reading aloud (src/voicePlay.js): the voices a character's Voice tab offers
+ * @param {object} [deps.images]      image generation (src/imageActions.js): "Generate picture" and "Write it for me" on a character's sheet
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreMove = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, quests = null, prompts = null, copy = null, worldFiles = null, desCopy = null, ownScreen = null, intros = null, voices = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreMove = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, quests = null, prompts = null, copy = null, worldFiles = null, desCopy = null, ownScreen = null, intros = null, voices = null, images = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -221,7 +222,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         change,
         go: (next) => go(next),
         route: () => route,
-    }, { characters, readPicture: readPortrait, campaigns: { known: () => versions.view().places }, accountVoices: () => (voices ? voices.refs() : []), gone: (id) => { if (memories) memories.remove(id).catch(err => log.warn('[Dooms World Engine] a deleted character\'s memory was not removed', err)); }, now, log });
+    }, { characters, readPicture: readPortrait, campaigns: { known: () => versions.view().places }, accountVoices: () => (voices ? voices.refs() : []), images, gone: (id) => { if (memories) memories.remove(id).catch(err => log.warn('[Dooms World Engine] a deleted character\'s memory was not removed', err)); }, now, log });
 
     const versions = makeVersionActions({
         library: () => library,

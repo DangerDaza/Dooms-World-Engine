@@ -17,6 +17,7 @@ import { attributesFromRows, clampScore, CLASSIC_SIX } from './stats.js';
 import { characterIn, updateIn, stagedOn, unusedFiles } from './versions.js';
 import { narrowRoster, fillRosterPart } from './characterListPage.js';
 import { SHOWS, isWhere, whereChoice } from './characterListScreens.js';
+import { lorasFromText } from './imageGen.js';
 
 const COLOR = /^#[0-9a-f]{6}$/i;
 const SCREENS = ['characters', 'character', 'stats'];    // the Characters screens; the first is the list
@@ -29,8 +30,9 @@ const inside = (route) => !!route && SCREENS.includes(route.level);
  * @param {(file: Blob) => Promise<{type: string, base64: string}>} deps.readPicture
  * @param {object} [deps.campaigns]  every campaign a version can be for (src/versionActions.js): { known(): places }
  * @param {() => object[]} [deps.accountVoices]  the voices of the person's ElevenLabs account, as a character keeps one (src/voicePlay.js `refs`)
+ * @param {object|null} [deps.images]  src/imageActions.js: "Generate picture" and "Write it for me" on a character's sheet
  */
-export function makeWorkshop(host, { characters, readPicture, campaigns = null, accountVoices = () => [], gone = () => {}, now = () => Date.now(), log = console }) {
+export function makeWorkshop(host, { characters, readPicture, campaigns = null, accountVoices = () => [], images = null, gone = () => {}, now = () => Date.now(), log = console }) {
     const FRESH = Object.freeze({ find: '', where: '', show: 'all', scroll: 0 });
     let roster = { ...FRESH };    // the list: what its find box holds, which world or campaign and which characters it shows, and how far down it was when a character was opened from it
 
@@ -77,6 +79,7 @@ export function makeWorkshop(host, { characters, readPicture, campaigns = null, 
                 aliases: aliasesFromText(text('aliases')),
                 description: text('description'),
                 appearance: text('appearance'),
+                ...(data.get('loras') != null ? { loras: lorasFromText(text('loras')) } : {}),    // the LoRAs a picture of them is made with, as typed: one to a line
                 color: colour('color', 'colorNone'),
                 bubble: { fill: data.get('bubbleFill') != null, fillColor: colour('bubbleFillColor', 'bubbleFillAuto'), inkColor: colour('bubbleInkColor', 'bubbleInkAuto') },
             }));
@@ -84,19 +87,32 @@ export function makeWorkshop(host, { characters, readPicture, campaigns = null, 
         if (ok) host.setUi({ saved: true });
     }
 
-    async function setPortrait(id, file) {
-        const v = staged(id);
+    /**
+     * A picture becomes the character's, on version `v`: read, kept under a new name, and the one it replaces removed
+     * when nothing else uses it. `saved()` is called once it is theirs, before the page is drawn again. Answers whether it worked.
+     */
+    async function keepPortrait(id, v, file, saved = () => {}) {
         const old = (find(id, v) || {}).portrait || '';
-        host.setUi({ busyPortrait: true });
         const ok = await host.change(async () => {
             const pic = await picture(file);
             const name = portraitFileName(id, pic.type, now());
             if (!name) throw new Error('Unsupported picture type');
             await characters.savePortrait(name, pic.base64);
             await save(put(id, v, { portrait: name }));
+            saved();
         });
         if (ok && old) removeFiles([old]);
+        return ok;
     }
+
+    async function setPortrait(id, file) {
+        const v = staged(id);
+        host.setUi({ busyPortrait: true });
+        await keepPortrait(id, v, file);
+    }
+
+    /** What image generation is lent for a character's page (src/imageActions.js `portrait`): which version is up, the character as it has them, and keeping a picture it made. */
+    const lent = { root: () => (host.root ? host.root() : null), route: () => host.route(), staged, find, keep: keepPortrait };
 
     async function clearPortrait(id) {
         const v = staged(id);
@@ -301,7 +317,7 @@ export function makeWorkshop(host, { characters, readPicture, campaigns = null, 
                 case 'quote-remove': changeQuoteBoxes(id, btn, (quotes) => ({ quotes: quotes.filter((_, i) => i !== Number(btn.dataset.index)), focus: null })); return true;
                 case 'statdefs-classic': saveStatList(CLASSIC_SIX.map(a => ({ id: '', ...a }))); return true;
                 case 'roster-clear': roster = { ...FRESH }; host.draw(); return true;
-                default: return false;
+                default: return !!images && images.portrait(action, btn, lent);
             }
         },
 

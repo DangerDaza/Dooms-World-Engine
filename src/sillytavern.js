@@ -372,6 +372,42 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
             }
         },
 
+        // ─── Pictures (src/imageSources.js) ─────────────────────────────────
+
+        /**
+         * SillyTavern's own Image Generation extension, asked the way its
+         * /sd command asks it. `ready()` says whether it is switched on
+         * (its command is there), `service()` which service it is set to,
+         * by SillyTavern's own word for it. `make` has it draw one picture
+         * and answers where SillyTavern kept it ('' when none was made):
+         * quietly, so nothing is posted to a chat, outside any character's
+         * gallery, with the prompt sent as written (the model is not asked
+         * to add to it and no box comes up to edit it). `stop` is anything
+         * that sends an 'abort' event; the size is given back to
+         * SillyTavern's own setting once the picture is made.
+         */
+        images: {
+            ready() {
+                const parser = ctx().SlashCommandParser;
+                return Boolean(parser && parser.commands && parser.commands.imagine && typeof parser.commands.imagine.callback === 'function');
+            },
+            service() {
+                const sd = (ctx().extensionSettings || {}).sd;
+                return sd && typeof sd.source === 'string' ? sd.source : '';
+            },
+            async make(prompt, { negative = '', width = 0, height = 0, stop = null } = {}) {
+                const parser = ctx().SlashCommandParser;
+                const command = parser && parser.commands ? parser.commands.imagine : null;
+                if (!command || typeof command.callback !== 'function') throw new Error('SillyTavern\'s Image Generation extension is not loaded');
+                const args = { quiet: 'true', gallery: 'false', extend: 'false', edit: 'false' };
+                if (negative) args.negative = negative;
+                if (width > 0 && height > 0) { args.width = String(width); args.height = String(height); }
+                if (stop) args._abortController = stop;
+                const address = await command.callback(args, String(prompt));
+                return typeof address === 'string' ? address : '';
+            },
+        },
+
         /** Something kept with the open chat, in its own file, under `key` (undefined when there is none). */
         meta: (key) => (ctx().chatMetadata || {})[key],
 
