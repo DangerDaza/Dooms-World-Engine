@@ -3,14 +3,17 @@ tags:
   - dwe/screen
 status: on main
 since: PR 4
-changed: PR 45
+changed: PR 46
 updated: 2026-12-14
 ---
 # Settings
 
-The last tab. Fifteen sections.
+The last tab. Sixteen sections.
 
 ![[settings-desktop.webp]]
+
+> [!info] This screen is about to change
+> Dazia, 14 Dec 2026: "We need to redo the settings menu and make it actually useful and have sections". Shown a layout with eight sections, each a line that says how things stand (Look, Cast Chat, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data), Dazia said: "Just go ahead and build it I doubt it will be the last version". It is being built. Every setting stays and only moves. See [[Coming next]].
 
 The picture stops partway down: the screen has grown longer than one picture holds. The rest of Space in the prompt, and Memory, are below what it shows.
 
@@ -47,6 +50,8 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 
 ![[reading-aloud-settings-desktop.webp]]
 
+**Image generation.** One line says where pictures come from now, or what is missing, and one button, **Image generation settings**, opens a page of its own. That page is where it is all set: SillyTavern's Image Generation or your own ComfyUI, a Test, and how portraits are made. It is the one section with a page of its own, because the same page is reached from every place a picture is changed. See [[Image generation]].
+
 **The D button.** Switch it off or on, and **Move it to the left/right edge**. See [[D button]].
 
 **Triple tap.** On: three quick taps on one spot of a touch screen open the D button's menu. **Switch off** and tapping does nothing; the D button opens its menu as before. See [[Phone gestures]].
@@ -65,6 +70,7 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 - Shown three accents, Dazia said: "Add an option for all 3 I won't know till I look at it." So all three are here to try.
 - Settings gets its own section for anything new that needs a switch.
 - Reading aloud is switched on here, and not by itself, because every line read is paid for on the player's own account with a voice service.
+- Image generation has a page of its own because Dazia asked for one place where pictures are set up, with every place a picture is changed leading to it (14 Dec 2026).
 - The shares were approved by Dazia on 12 Dec 2026, as "a set share of the context for each kind of injected info, so memory never crowds out the chat itself."
 
 ## How it works
@@ -73,7 +79,7 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 
 ## Rules to keep
 
-- A new setting gets a section here.
+- A new setting gets a section here. One that is reached from other screens too can have a page of its own, as image generation has; its section then says how things stand and leads there.
 - The real-SillyTavern tests read the first status line on this screen as the phone-lock status. A section placed above it must not use the same status style.
 
 ## Waiting on Dazia
@@ -83,6 +89,7 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 - The starting shares for the space in the prompt, and that the limits are on from the start. See [[Space limits]].
 - Reading aloud is off until it is switched on here, and new replies are then read by themselves. See [[Reading aloud]].
 - The triple tap and the swipes are both on from the start, each with its own switch. See [[Phone gestures]].
+- Image generation is a block here that leads to its own page. See [[Image generation]].
 
 ## Known gaps
 
@@ -90,7 +97,7 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 
 ## Where it lives
 
-`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/chapterScreens.js` and `src/speech.js` (the Who is speaking section's three choices), `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/castViewScreens.js` and `src/castKeeper.js` (the Scene tracker section), `src/itemsPlay.js` and `src/itemScreens.js` (the Items section), `src/dicePlay.js` and `src/diceScreens.js` (the Dice section), `src/dButton.js`, `src/promptLimits.js` and `src/promptLimitScreens.js` (the Space in the prompt section), `src/memoryScreens.js` and `src/memoryActions.js` (the Memory section), `src/voiceScreens.js` and `src/voicePlay.js` (the Reading aloud section).
+`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/chapterScreens.js` and `src/speech.js` (the Who is speaking section's three choices), `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/castViewScreens.js` and `src/castKeeper.js` (the Scene tracker section), `src/itemsPlay.js` and `src/itemScreens.js` (the Items section), `src/dicePlay.js` and `src/diceScreens.js` (the Dice section), `src/dButton.js`, `src/promptLimits.js` and `src/promptLimitScreens.js` (the Space in the prompt section), `src/memoryScreens.js` and `src/memoryActions.js` (the Memory section), `src/voiceScreens.js` and `src/voicePlay.js` (the Reading aloud section), `src/imageScreens.js` and `src/imageActions.js` (the Image generation section and its page).
 
 ## Related
 
@@ -105,3 +112,4 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 - [[Prompt viewer]]
 - [[Canon memory]]
 - [[Reading aloud]]
+- [[Image generation]]

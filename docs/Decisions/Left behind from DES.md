@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Left behind from DES
 
@@ -30,7 +30,7 @@ For why DWE was started again at all, see [[Why it was rebuilt]].
 | Chat drawn after the reply finished. | Drawn while it streams. See [[Chapter view]]. |
 | Replies lost when the phone locked. | Kept going on the server. See [[Replies when the phone locks]]. |
 
-**From the Workshop** (Dazia, 10 Dec 2026): knives and LoRAs are not brought over. Neither are the "played on these cards" list and the linked persona, which DWE has no use for: a chapter says who plays it.
+**From the Workshop** (Dazia, 10 Dec 2026): knives are not brought over. LoRAs were left behind the same day and came back on 14 Dec 2026, with [[Image generation]]. Still left behind are the "played on these cards" list and the linked persona, which DWE has no use for: a chapter says who plays it.
 
 **From the chat's look:** DES's five other chat setups and its size and spacing sliders. Only the main look came over, as rows or cards. This one was Claude's choice and is on [[Waiting on Dazia]].
 
@@ -55,6 +55,7 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 | Relationships | Being overhauled. The first part is on main: memory tracks how characters stand with each other, on the [[Memory tab]]. The old text is kept on imported characters and stands in until memory or you write something newer. |
 | The scene opening generator | Built, written fresh: **Write one for me** under every box an intro is typed in. See [[Scene Zero intros]]. |
 | Reading aloud | Back, written fresh, with ElevenLabs added: see [[Reading aloud]]. Each character in their own voice whenever they speak, a Narrator for the rest. The voices made with Google in DES play here. Designing or cloning a voice inside DWE is not rebuilt yet, and DES's one delivery note for every voice was not brought. On main. |
+| Image generation | Back, written fresh, for portraits: see [[Image generation]]. The same two sources (SillyTavern's Image Generation, or ComfyUI with your own workflow), LoRAs for each character, and one page in Settings. Scene pictures, portraits drawn by themselves, and pictures of places and maps are not rebuilt yet. On main. |
 | Example lines on a character | Now quotes on the [[Personality tab]], and sent to the narrator. On main. |
 | The map, places and clocks of a world | No home in DWE yet. [[Copy from DES]] saves them untouched in a holding file, to fill from later. |
 | World news and hooks | No home in DWE yet. Saved in the same holding file. |
@@ -62,7 +63,7 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 
 ## What can be brought across today
 
-- **Everything DES holds, in one step:** [[Copy from DES]] brings the Workshop's characters with their pictures, moods, voice, stats and campaign versions; the voices you made with Google in DES, and how you had reading aloud set; campaigns, stories and scenes as campaigns, stories and chapters, with every chat copied; the lorebooks DES used; and what each story carried (items, quests, the canon ledger). It shows what would come before it writes anything.
+- **Everything DES holds, in one step:** [[Copy from DES]] brings the Workshop's characters with their pictures, moods, voice, stats, LoRAs and campaign versions; how image generation was set; the voices you made with Google in DES, and how you had reading aloud set; campaigns, stories and scenes as campaigns, stories and chapters, with every chat copied; the lorebooks DES used; and what each story carried (items, quests, the canon ledger). It shows what would come before it writes anything.
 - **Lorebooks:** nothing to bring. Every lorebook SillyTavern has, DES's Lore Library books among them, is on the [[Lorebooks tab]] as it is.
 - **One chat:** [[Make this chat a chapter]] copies the chat that is open into a chapter.
 

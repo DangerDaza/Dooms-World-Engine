@@ -154,6 +154,22 @@ Told to Dazia in the plan on 13 Dec 2026. Four questions were answered (see the 
 - **A warning, not a switch,** when SillyTavern's own TTS is also set to read new messages: DWE says so in Settings and changes nothing of SillyTavern's.
 - **Copy from DES lists the voices made in DES whether or not the settings box is ticked,** and never replaces a Narrator's voice already picked here.
 
+## Image generation
+
+Told to Dazia in the plan on 14 Dec 2026. Four questions were answered (see the [[Decision log]]); these were not asked or not settled. See [[Image generation]] and [[How a picture is made]].
+
+- **A new picture is shown first,** with Use this picture, Try again and Discard. DES replaced the portrait at once and had Restore Previous.
+- **Write it for me under the Appearance box.** DES had the model write a separate Portrait prompt line; here the Appearance box is that line.
+- **A character's LoRAs belong to a version,** like their picture, so a campaign's version can have its own.
+- **The Shape set in DWE applies to both sources.** With SillyTavern's Image Generation, DWE asks for its own size, not the one set in that extension.
+- **A picture SillyTavern's Image Generation made for DWE is fetched, and SillyTavern's own copy removed.**
+- **ComfyUI starts at 25 steps, CFG 7, euler, normal, and 180 seconds before a picture is given up.** What DES had comes with Copy from DES.
+- **A pasted workflow is refused when SillyTavern already has one of that name.**
+- **One picture at a time,** and a picture being drawn is lost if the tab is closed: the server part does not keep it going.
+- **The test picture is a made-up traveller,** and is never kept.
+- **Copy from DES brings image generation's settings with the settings box,** and gives a character already here DES's LoRAs only when they have none.
+- **Nothing is drawn by itself.** DES could redraw a portrait when a character's state changed, or with every reply. That is planned as its own step, with scene pictures.
+
 ## Workshop
 
 - **Whether the tab should be renamed from "Characters" to "Workshop".** Asked, not answered. See [[Workshop]].

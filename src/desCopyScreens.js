@@ -40,6 +40,7 @@ function charactersBlock(c) {
         c.versions ? `${esc(plural(c.versions, 'campaign version'))} will be added, each for the campaign its DES campaign goes to below.` : '',
         c.waiting > c.versions ? `${esc(plural(c.waiting - c.versions, 'campaign version'))} will wait, because ${c.waiting - c.versions === 1 ? 'its' : 'their'} campaign is being left in DES or the character already has a version there.` : '',
         c.colours ? `${esc(plural(c.colours, 'of those here has', 'of those here have'))} no dialogue colour yet and will get the one from the chat that is open.` : '',
+        c.loras ? `${esc(plural(c.loras, 'of those here has', 'of those here have'))} no LoRAs yet and will get the ones DES kept for ${c.loras === 1 ? 'them' : 'each'}.` : '',
     ])}`;
 }
 
@@ -150,11 +151,12 @@ function running(state) {
 function done(state) {
     const r = state.result;
     const ch = r.characters;
-    const nothing = !(r.worlds + r.campaigns + r.stories + r.chapters + r.attached + r.items + r.quests + r.canon + r.facts + r.history + r.settings.length + r.marked + (r.voices || 0)) && !(ch && (ch.added + ch.versions + ch.pictures + ch.expressions + ch.colours));
+    const nothing = !(r.worlds + r.campaigns + r.stories + r.chapters + r.attached + r.items + r.quests + r.canon + r.facts + r.history + r.settings.length + r.marked + (r.voices || 0)) && !(ch && (ch.added + ch.versions + ch.pictures + ch.expressions + ch.colours + (ch.loras || 0)));
     return `<p class="dwe-import-progress" role="status">${nothing ? 'Done. Everything from DES was already here.' : 'Done. DES is as it was, and this is here now:'}</p>
         ${list([
         ch && ch.added + ch.versions ? `${esc(words([ch.added ? plural(ch.added, 'character') : '', ch.versions ? plural(ch.versions, 'campaign version') : '']))}, with ${esc(plural(ch.pictures, 'portrait'))} and ${esc(plural(ch.expressions, 'mood picture'))}` : (ch && ch.pictures + ch.expressions ? `${esc(plural(ch.pictures + ch.expressions, 'picture'))} that were still owed` : ''),
         ch && ch.colours ? `${esc(plural(ch.colours, 'dialogue colour'))} filled in` : '',
+        ch && ch.loras ? `LoRAs filled in for ${esc(plural(ch.loras, 'character'))}` : '',
         r.worlds + r.campaigns ? esc(words([r.worlds ? plural(r.worlds, 'new world') : '', r.campaigns ? plural(r.campaigns, 'new campaign') : ''])) : '',
         r.chapters ? `${esc(plural(r.chapters, 'chapter'))}${r.stories ? ` in ${esc(plural(r.stories, 'new story', 'new stories'))}` : ''}, each chat a new file of its own` : '',
         r.marked ? `${esc(plural(r.marked, 'chapter'))} you already had ${r.marked === 1 ? 'is' : 'are'} now known as ${r.marked === 1 ? 'its' : 'their'} DES scene, so ${r.marked === 1 ? 'it is' : 'they are'} never copied twice` : '',
@@ -187,7 +189,7 @@ export function renderDesCopy(state, ui, { header, errorLine, crumbs }) {
         <main class="dwe-body">${errorLine(ui || {})}${body}
         ${s.status === 'ready' || s.status === 'failed' || s.status === 'none' ? `<h2 class="dwe-h2">What comes across</h2>
         ${list([
-        'Workshop characters: name, aliases, pronouns, description, appearance, colours, voice and stats, the portrait and every mood picture, and each campaign\'s own version of them. Example lines become quotes on the Personality tab.',
+        'Workshop characters: name, aliases, pronouns, description, appearance, LoRAs, colours, voice and stats, the portrait and every mood picture, and each campaign\'s own version of them. Example lines become quotes on the Personality tab.',
         'Campaigns, stories and scenes, as campaigns, stories and chapters, with every chat copied into a new file.',
         'The lorebooks DES uses, attached where DES had them. They are SillyTavern\'s own books, so they are attached, not copied.',
         'What each story carried: the pack and the shared pouch as Items, its quests, and its canon ledger and scene records in the story\'s Canon lorebook.',

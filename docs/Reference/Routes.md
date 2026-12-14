@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Routes
 
@@ -18,6 +18,14 @@ This page lists every route. For how they are used, see [[How screens are built]
 | `characters` | The Workshop's list of characters. | [[Workshop]] |
 | `lorebooks` | The Lorebooks tab, with no book picked. | [[Lorebooks tab]] |
 | `settings` | Settings. | [[Settings]] |
+
+## A page of Settings
+
+| Route | Also names | Screen | Page |
+| --- | --- | --- | --- |
+| `settings` | `section`: `images` | The Image generation page. Reached from its block on the Settings screen, and from the line under a character's picture and on the Expressions tab in the Workshop. Its crumb leads back to Settings. | [[Image generation]] |
+
+A section of Settings that other screens lead to gets a page this way: the same route with the section's name. Without a name it is the Settings screen itself.
 
 ## Inside a world
 

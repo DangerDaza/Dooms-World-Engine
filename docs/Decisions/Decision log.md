@@ -29,7 +29,7 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Openings. | You can enter your own, and the opening generator is to be kept. Both built: the generator is **Write one for me** (PR 38). | [[Starting a chapter]], [[Scene Zero intros]] |
 | A proper character library first. | Not SillyTavern's personas. | [[Character library]], [[Workshop]] |
 | DWE's own chapter view. | Chats show in DWE's own full-screen view, drawn live, not SillyTavern's chat screen. | [[Chapter view]] |
-| The Workshop, and what comes over from DES. | Basics, expressions, voice, relationships, stats. Not knives, not LoRAs. A one-time import that can be run again and never writes back. Relationships to be fully overhauled later. | [[Workshop]], [[Copy from DES]] |
+| The Workshop, and what comes over from DES. | Basics, expressions, voice, relationships, stats. Not knives, not LoRAs. A one-time import that can be run again and never writes back. Relationships to be fully overhauled later. (LoRAs came back on 14 Dec 2026, with image generation: see below.) | [[Workshop]], [[Copy from DES]] |
 | Two names. | DES's bubble chat is **Cast Chat**. DES's present characters panel is the **Cast View**. | [[Glossary]] |
 | The one exception to fresh code. | "The presentation of the bubble chat was solely mine in DES you can copy that part over. like the styling" | [[Cast Chat]] |
 | Work in parallel. | Split the build into several threads at once. | [[How the work is done]] |
@@ -123,6 +123,18 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | The narrator must be told to colour dialogue, as DES does. | "Does dwe tell the ai to do dialogue colors like des?" and then "It needs to have it if it doesn't". It had it only as the second choice of a switch that started on names. | [[Speaker marks]] |
 | One toggle with three choices: the narrator names each speaker, the narrator colours each speaker's lines with their Workshop colour, or both. | Shown the plan, Dazia said: "I want it to be a toggle so one toggle is an instruction for the AI to name each speaker in the other toggle is for the AI to color each speaker dialogue based on their color in the workshop and then a third that is both" | [[Speaker marks]], [[Settings]], [[Chapter view]] |
+
+## 14 Dec 2026: image generation, and the Settings menu
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| Bring DES's image generation into DWE. | "Start image gen". As it reached the build: its own page in Settings, and every place a picture is changed leads to that one page. | [[Image generation]], [[Settings]] |
+| The Workshop first, scene pictures next. | Asked which part comes first, Dazia answered "1 and 2", and approved it put back as: "Yes to Workshop first with scene pictures next". Said "Send it". | [[Image generation]], [[Coming next]] |
+| LoRAs come back, for each character. | "yes to bringing back LoRAs for this character in the Workshop". This reverses 10 Dec 2026, when LoRAs were left out of the Workshop. | [[Image generation]], [[Workshop]], [[Copy from DES]] |
+| No mood pictures generated for now; a generator for the whole set later. | "No mood picture generation for now", and in Dazia's own words: "In the future I want to add feature that will go through and generate a character's expressions but that's going to take a bit". Room is left for it on the Image generation page. | [[Image generation]], [[Coming next]] |
+| Two sources and no others. | "no image sources beyond SillyTavern's Image Generation and ComfyUI". | [[Image generation]], [[How a picture is made]] |
+| Redo the Settings menu, in sections. | "We need to redo the settings menu and make it actually useful and have sections". Asked whether that meant World Engine's: "Yes that's world engine". The layout was to be shown before building. | [[Settings]], [[Coming next]] |
+| Build the Settings layout that was shown. | Shown eight sections, each a line that says how things stand (Look, Cast Chat, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data): "Just go ahead and build it I doubt it will be the last version". | [[Coming next]] |
 
 ## Related
 

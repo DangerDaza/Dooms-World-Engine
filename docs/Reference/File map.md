@@ -64,7 +64,7 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 
 | File | What it holds | Page |
 | --- | --- | --- |
-| `src/desWorlds.js` | Reads what DES saved besides characters: its worlds, campaigns, stories and scenes, what each story carried (items, quests, the canon ledger), the voices made with Google there, and the settings that have a match here. Plain, and only ever reads. | [[Copy from DES]] |
+| `src/desWorlds.js` | Reads what DES saved besides characters: its worlds, campaigns, stories and scenes, what each story carried (items, quests, the canon ledger), the voices made with Google there, and the settings that have a match here, image generation's among them. Plain, and only ever reads. | [[Copy from DES]] |
 | `src/desChat.js` | Cleans a copy of a DES chat: takes out the tracker blocks and tags DES had the narrator write, and everything DES kept on the messages. Plain. | [[Copy from DES]] |
 | `src/desCopyPlan.js` | The preview: where each DES campaign and story would go, which chapters are new and which are already here, and the counts. Does nothing itself. Plain. | [[Copy from DES]] |
 | `src/desCopyRun.js` | Looks at DES and at what is here, and does the copy in an order that can be stopped and run again. | [[Copy from DES]] |
@@ -171,7 +171,7 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 
 | File | What it holds | Page |
 | --- | --- | --- |
-| `src/library.js` | The character library: sheet, other names, colours, mood pictures, voice, stats, and each character's versions for campaigns. Plain. | [[Character library]] |
+| `src/library.js` | The character library: sheet, other names, colours, mood pictures, voice, stats, the LoRAs pictures of them are made with, and each character's versions for campaigns. Plain. | [[Character library]] |
 | `src/personality.js` | A character's personality and quotes: how they are kept, which quotes go out this time, and the two choices in Settings. Plain. | [[Personality tab]] |
 | `src/personalityScreens.js` | The Personality tab's markup, and the Personalities section of Settings. Plain. | [[Personality tab]] |
 | `src/stats.js` | The stat list and a character's sheet of scores. Plain. | [[Stats]] |
@@ -179,10 +179,10 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `src/characterListScreens.js` | The Workshop's front screen: every character as a picture tile, the find box, the choice of a world or campaign, and the choice of who is shown. Plain. | [[Workshop]] |
 | `src/characterListPage.js` | The only Characters file that touches the page: hides the tiles the find box leaves out, and puts in the choice of a world or campaign once they are read, both without a redraw. | [[Workshop]] |
 | `character-list.css` | The picture tiles' sheet. | [[Workshop]] |
-| `src/characterScreens.js` | The other Characters screens' markup: a character's tabs and the stat list. Plain. | [[Workshop]] |
+| `src/characterScreens.js` | The other Characters screens' markup: a character's tabs (with the picture block that Generate picture is part of) and the stat list. Plain. | [[Workshop]] |
 | `src/workshop.js` | What the Characters screens' buttons do, and what is typed and chosen on the front screen while a character is looked at. | [[Workshop]] |
 | `src/images.js` | Turns a picked picture into a portrait of a sensible size. | [[Workshop]] |
-| `src/desImport.js`, `src/desImportRun.js` | The characters' part of the copy from DES: reading DES's Workshop characters and their campaign versions, adding them, and copying their pictures. Never writes DES. | [[Copy from DES]] |
+| `src/desImport.js`, `src/desImportRun.js` | The characters' part of the copy from DES: reading DES's Workshop characters, their LoRAs and their campaign versions, adding them, and copying their pictures. Never writes DES. | [[Copy from DES]] |
 | `src/versions.js` | A character's versions, one for a campaign: the character or the whole library as a campaign has them, making, changing and removing a version, and who belongs to which campaign and world. Plain. | [[Campaign versions]] |
 | `src/versionScreens.js` | The strip of tiles above a character's tabs: Base, each campaign's version, and the form that makes one. Plain. | [[Campaign versions]] |
 | `src/versionActions.js` | What the strip's buttons do, and the list of campaigns a version can be for, read from every world's file. | [[Campaign versions]] |
@@ -203,6 +203,21 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `voice.css` | Reading aloud's sheet: the buttons, the line being read, the Settings section and the Voice tab. | [[Reading aloud]] |
 
 A character's own voice is `src/voices.js`, under Characters above. The voice route on the server is in `server-plugin/dooms-world-engine.mjs`, under Replies when the phone locks below.
+
+## Image generation
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/imageGen.js` | The choices kept in the settings (where pictures come from, the ComfyUI connection, how each kind of picture is made), a LoRA and a list of them as typed, what is asked for one picture, what DES's image settings become here, and how the source stands in words. Plain. | [[How a picture is made]] |
+| `src/comfyGraph.js` | A ComfyUI workflow made ready for one picture: the words it asks to have filled in, filling them, putting a loader in for each LoRA, and the picture out of the answer. Plain. | [[How a picture is made]] |
+| `src/imageSources.js` | Asking for a picture: SillyTavern's Image Generation extension, or ComfyUI through SillyTavern's server. Also the Test, SillyTavern's list of workflows, and keeping a pasted one. Handed the way to fetch, so it runs against a stand-in. | [[How a picture is made]] |
+| `src/imageWriter.js` | Write it for me: what the model is asked for how a character looks, and what is kept of its answer. Plain. | [[Image generation]] |
+| `src/imageScreens.js` | Image generation's markup: its page in Settings, its block on the Settings screen, and what a character's page gains (Generate picture and the new picture, Write it for me, the LoRAs box, the line on the Expressions tab). Plain. | [[Image generation]] |
+| `src/imageActions.js` | What those buttons and boxes do: a box saved as it is left, the Test, the test picture, pasting a workflow, and a portrait drawn, shown, used or discarded. Holds the one picture being made. | [[Image generation]] |
+| `src/imagePage.js` | The only image file that touches the page: puts one named part in again without a redraw, keeps the seconds counting, and holds what is typed across the one redraw there is. | [[Image generation]] |
+| `image-gen.css` | Image generation's sheet: the page, the new picture on a character's page, and the rows under the Appearance box. | [[Image generation]] |
+
+The way to SillyTavern's own Image Generation extension is `images` in `src/sillytavern.js`. A character's LoRAs are kept by `src/library.js`, under Characters above.
 
 ## Memory
 

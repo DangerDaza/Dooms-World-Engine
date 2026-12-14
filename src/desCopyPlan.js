@@ -185,7 +185,7 @@ export function planCopy({ des, found = null, worlds = [], library = null, stBoo
     let characters = null;
     if (found && found.characters.length) {
         const p = planImport(lib, found, { links, places });
-        characters = { total: p.total, fresh: p.fresh.length, pending: p.pending.length, colours: p.colours.length, versions: p.versions.length, already: p.already, players: p.players, npcs: p.npcs, waiting: p.campaigns.reduce((n, c) => n + c.waiting, 0) };
+        characters = { total: p.total, fresh: p.fresh.length, pending: p.pending.length, colours: p.colours.length, loras: p.loras.length, versions: p.versions.length, already: p.already, players: p.players, npcs: p.npcs, waiting: p.campaigns.reduce((n, c) => n + c.waiting, 0) };
         for (const c of p.campaigns) if (campaignOf.has(c.id)) campaignOf.get(c.id).waiting = c.waiting;
     }
 
@@ -288,6 +288,7 @@ export function planCopy({ des, found = null, worlds = [], library = null, stBoo
     if (values.dice) parts.push('Dice');
     if (values.look) parts.push('how Cast Chat looks');
     if (values.voice) parts.push('Reading aloud');
+    if (values.images) parts.push('Image generation');
     const copiedAt = (settings && settings.copiedAt) || 0;
     const tick = choices && typeof choices.settings === 'boolean' ? choices.settings : !copiedAt;
     const prefs = { parts, values, copiedAt, on: parts.length > 0 && tick };
@@ -316,9 +317,10 @@ export function planCopy({ des, found = null, worlds = [], library = null, stBoo
         characters: characters ? characters.fresh + characters.pending : 0,
         versions: characters ? characters.versions : 0,
         colours: characters ? characters.colours : 0,
+        loras: characters ? characters.loras : 0,
         voices: made.fresh.length,
     };
-    const anything = counts.campaigns + counts.chapters + counts.states + counts.attach + counts.characters + counts.versions + counts.colours + counts.voices > 0 || prefs.on || kept.due;
+    const anything = counts.campaigns + counts.chapters + counts.states + counts.attach + counts.characters + counts.versions + counts.colours + counts.loras + counts.voices > 0 || prefs.on || kept.due;
     return { campaigns, stories, characters, links, lore, settings: prefs, kept, voices: made, counts, anything };
 }
 

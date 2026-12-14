@@ -33,7 +33,7 @@ const SAVE_EVERY = 5;
  * @param {(progress: {done: number, total: number, name: string}) => void} [deps.onProgress]
  * @param {object} [deps.links]    which campaign each DES campaign's versions go to (src/desImport.js planImport)
  * @param {object[]} [deps.places] every campaign there is (src/versions.js placesIn)
- * @returns {Promise<{library: object, added: number, versions: number, colours: number, pictures: number, expressions: number, missed: string[]}>}
+ * @returns {Promise<{library: object, added: number, versions: number, colours: number, loras: number, pictures: number, expressions: number, missed: string[]}>}
  */
 export async function runDesImport({ found, characters, loadPicture, listSprites, onProgress = () => {}, links = {}, places = [], now = () => Date.now(), random = Math.random, log = console }) {
     const first = importInto(await characters.load(), found, { now: now(), random, links, places });
@@ -41,7 +41,7 @@ export async function runDesImport({ found, characters, loadPicture, listSprites
     const byKey = new Map(found.characters.map(c => [c.key, c]));
     const owed = (c) => c.imported.pending || c.versions.some(v => v.imported && v.imported.pending);
     const todo = library.characters.filter(c => c.imported && c.imported.from === 'des' && owed(c));
-    const summary = { added: first.added.length, versions: first.plan.versions.length, colours: first.plan.colours.length, pictures: 0, expressions: 0, missed: [] };
+    const summary = { added: first.added.length, versions: first.plan.versions.length, colours: first.plan.colours.length, loras: first.plan.loras.length, pictures: 0, expressions: 0, missed: [] };
     let stamp = now();
     let sinceSave = 0;
 

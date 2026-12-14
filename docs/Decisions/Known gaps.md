@@ -105,6 +105,19 @@ See [[Reading aloud]] and [[Voices]].
 - **The list of voices made in DES is kept with the settings,** so it is not in a world's file. A character's own voice travels with the character.
 - **Sound with the screen locked depends on the phone's browser.** DWE asks for it the way a music page does; how long a browser allows it is the browser's to say.
 
+## Image generation
+
+See [[Image generation]] and [[How a picture is made]].
+
+- **Portraits only.** Scene pictures, portraits that keep themselves up to date, mood pictures, and pictures of places and maps are not built. See [[Coming next]].
+- **LoRAs only go in through ComfyUI.** With SillyTavern's Image Generation they are kept and not used; the note under the picture says how many were left out.
+- **A LoRA is put on the model only,** and only where the workflow's model can be followed back to a loader.
+- **Closing the tab while a picture is drawn loses it.** The server part keeps replies going, not pictures.
+- **No progress bar,** only a count of the seconds.
+- **Model, CLIP and VAE are typed,** not picked from a list of what ComfyUI has.
+- **With SillyTavern's Image Generation, that extension's own prompt prefix still applies** on top of DWE's style words.
+- **The image settings and the workflow are not in a world's file.** A character's LoRAs are, with the character.
+
 ## Characters and their versions
 
 See [[Campaign versions]].
@@ -173,6 +186,7 @@ See [[Canon memory]], [[Memory panel]] and [[Memory tab]].
 - **A DES campaign's versions come over only once you say which campaign here it is.** One left unpicked is skipped, and can be brought on a later run. See [[Copy from DES]].
 - **Maps, places, clocks, a world's cast and world news come over only into a holding file.** Nothing shows them yet. A scene's place, cast, in-story dates and notes are in that file too, and not on the chapter.
 - **Scene and place pictures are not copied.**
+- **When and whether DES drew portraits by itself is not copied.** DWE draws a picture only when asked. See [[Image generation]].
 - **A chapter deleted here comes back on the next copy,** since nothing says it was removed on purpose. A whole story deleted and copied again brings its items a second time.
 - **A scene whose chat DES no longer has** comes in as a finished chapter with its title and record only.
 

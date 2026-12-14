@@ -273,7 +273,7 @@ export async function runDesCopy(deps, choices = {}, { onProgress = () => {}, no
         });
         done = base + plan.counts.characters;
         library = r.library;
-        result.characters = { added: r.added, versions: r.versions, colours: r.colours, pictures: r.pictures, expressions: r.expressions, missed: r.missed };
+        result.characters = { added: r.added, versions: r.versions, colours: r.colours, loras: r.loras || 0, pictures: r.pictures, expressions: r.expressions, missed: r.missed };
         // A character goes with the book DES had for them: the one it linked, or (as DES did by itself) the one named exactly like them.
         const byName = new Map([...stNames].map(n => [lower(n), n]));
         let next = library;

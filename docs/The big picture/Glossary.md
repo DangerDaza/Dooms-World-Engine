@@ -33,11 +33,13 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Finished chapter** | A chapter that can only be read. | [[Finished chapters]] |
 | **History** | What has happened in a story, a sentence each, kept in always-on lorebook entries for each chapter. | [[Canon memory]] |
 | **In the scene** | Said of a character the narrator is voicing right now. For now: named in the last few messages. | [[Who is in the scene]] |
+| **Image generation** | DWE making a picture: a character's portrait for now. Set up on one page of Settings. | [[Image generation]] |
 | **Intro** | One way a story can begin: the narrator's first message, kept in a campaign's list. Also called a Scene Zero intro. It stands in place of a character card's intros. | [[Scene Zero intros]] |
 | **Items** | What the characters you play carry. DES called it the inventory. | [[Items]] |
 | **Kind** | What sort of place a world is: planet, city, realm, land or station. | [[World spheres]] |
 | **Layer** | Where a lorebook is attached: world, campaign, story or character. | [[Lorebook layers]] |
 | **Library** | One of the three stores: worlds, characters, lorebooks. | [[Three libraries side by side]] |
+| **LoRA** | A small file on the ComfyUI computer that holds a face or a style. A character's own LoRAs keep them looking the same from one picture to the next. | [[Image generation]] |
 | **Lorebook** | A book of entries. SillyTavern calls it World Info, and the books are SillyTavern's own: DWE links them by name and keeps no copies. | [[Lorebooks tab]] |
 | **Not found** | The tag on a link to a lorebook that SillyTavern no longer has under that name. | [[Lorebooks tab]] |
 | **Main quest** | The one open quest a story is chiefly about. Listed first. | [[Quests]] |
@@ -81,6 +83,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Version** | A character as one campaign has them: their own picture, description, personality and voice there. Not the versions of a reply, which are SillyTavern's swipes. | [[Campaign versions]] |
 | **Voice** | The sound a character is read aloud in: one of your ElevenLabs voices, one of Google's thirty standard voices, or a voice you designed or cloned with Google in DES. Picked on a character's Voice tab. | [[Voices]] |
 | **Voice service** | The outside service that turns a line into sound, on your own account with it: ElevenLabs, Google or OpenRouter. | [[Reading aloud]] |
+| **Workflow** | ComfyUI's recipe for a picture: which model, which steps, in what order. DWE fills one in for each picture. It is kept with SillyTavern's own workflows. | [[How a picture is made]] |
 | **Workshop** | The Characters tab: the character library and its screens. | [[Workshop]] |
 | **World** | A place that holds campaigns. | [[World, Campaign, Story, Chapter]] |
 | **World file** | A whole world saved as one file, with its characters and lorebooks. Its name ends in `.dweworld`. | [[World file]] |

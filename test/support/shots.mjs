@@ -298,6 +298,43 @@ async function serveVoices(page) {
     await page.route('**/api/plugins/dooms-world-engine/status', (route) => json(route, { ok: true, voices: 1 }, { 'X-Dwe': '1' }));
 }
 
+/** A ComfyUI workflow as it is exported for the API, for the made-up store of workflows the image pictures show. */
+const SHOT_WORKFLOW = JSON.stringify({
+    3: { class_type: 'KSampler', inputs: { seed: '%seed%', steps: '%steps%', cfg: '%scale%', sampler_name: '%sampler%', scheduler: '%scheduler%', denoise: 1, model: ['4', 0], positive: ['6', 0], negative: ['7', 0], latent_image: ['5', 0] } },
+    4: { class_type: 'CheckpointLoaderSimple', inputs: { ckpt_name: 'example.safetensors' } },
+    5: { class_type: 'EmptyLatentImage', inputs: { width: '%width%', height: '%height%', batch_size: 1 } },
+    6: { class_type: 'CLIPTextEncode', inputs: { text: '%prompt%', clip: ['4', 1] } },
+    7: { class_type: 'CLIPTextEncode', inputs: { text: '%negative_prompt%', clip: ['4', 1] } },
+    8: { class_type: 'VAEDecode', inputs: { samples: ['3', 0], vae: ['4', 2] } },
+    9: { class_type: 'SaveImage', inputs: { filename_prefix: 'SillyTavern', images: ['8', 0] } },
+});
+
+/**
+ * SillyTavern's side of image generation, answered for its pictures
+ * (src/imageSources.js): ComfyUI behind SillyTavern's own routes, two
+ * workflows kept, and every picture asked for answered with one of the
+ * stand-in portraits, drawn by the page as a real PNG so the browser can
+ * read it. No picture is asked of anything real. Put in place just
+ * before those pictures, like the voices'.
+ */
+async function serveImages(page) {
+    const png = await page.evaluate(async (svg) => {
+        const img = new Image();
+        img.src = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = 432; canvas.height = 768;
+        const g = canvas.getContext('2d');
+        g.drawImage(img, -84, 0, 600, 768);    // the bust fills a tall picture
+        return canvas.toDataURL('image/png').split(',')[1];
+    }, bust({ color: '#b04a8c', hair: '#d8d2c4', skin: '#e2b49a' }, 'amusement'));
+    const json = (route, body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    await page.route('**/api/sd/comfy/workflows', (route) => json(route, ['Portraits.json', 'Scenes.json']));
+    await page.route('**/api/sd/comfy/workflow', (route) => json(route, SHOT_WORKFLOW));
+    await page.route('**/api/sd/comfy/ping', (route) => route.fulfill({ status: 200, body: '' }));
+    await page.route('**/api/sd/comfy/generate', (route) => json(route, { format: 'png', data: png }));
+}
+
 const R = '#dwe-root ';
 const item = (text) => `${R}.dwe-item-open:has-text("${text}")`;
 const tab = (text) => `${R}.dwe-tab:has-text("${text}")`;
@@ -570,6 +607,36 @@ const SCREENS = [
         await p.click(tab('Characters')); await p.click(item('Mara')); await p.click(tab('Memory')); await p.waitForSelector(`${R}.dwe-mem-part`);
     }, { full: true }],
     ['character-memory-edit', async (p) => { await p.click(`${R}.dwe-mem-now [data-action="mem-edit"]`); await p.waitForSelector(`${R}form[data-action="mem-standing-save"]`); }, { full: true }],
+    // Image generation (src/imageActions.js), after the rest of the Workshop's and Settings' pictures, which are taken with nothing set up for it.
+    ['settings-images', async (p) => {    // its block on the Settings screen, once ComfyUI and a workflow are chosen
+        await serveImages(p);
+        await p.evaluate(() => { const all = SillyTavern.getContext().extensionSettings; all.doomsWorldEngine = { ...all.doomsWorldEngine, images: { source: 'comfy', comfy: { workflow: 'Portraits.json' }, portrait: { size: 'tall', style: 'portrait, head and shoulders, painterly, soft light', negative: 'text, watermark, extra fingers', loras: [{ name: 'painterly_style', strength: 0.6 }] } } }; });
+        await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());
+        await p.click(tab('Settings')); await p.waitForSelector(`${R}.dwe-images-setting`);
+    }, { only: `${R}.dwe-images-setting` }],
+    ['images-page', async (p) => {    // the Image generation page, ComfyUI the source, after Test
+        await p.click(`${R}.dwe-images-setting [data-action="go"]`); await p.waitForSelector(`${R}.dwe-images`);
+        await p.waitForSelector(`${R}[data-image-choice="comfy.workflow"] option[value="Scenes.json"]`, { state: 'attached' });
+        await p.click(`${R}[data-action="images-test"]`); await p.waitForSelector(`${R}.dwe-images-result`);
+    }, { full: true }],
+    ['images-page-paste', async (p) => { await p.click(`${R}[data-action="images-paste-open"]`); await p.waitForSelector(`${R}.dwe-images-paste-form`); }, { only: `${R}.dwe-images-comfy` }],
+    ['images-page-sample', async (p) => {    // a test picture, drawn and shown
+        await p.click(`${R}[data-action="images-paste-cancel"]`);
+        await p.click(`${R}[data-action="images-sample"]`); await p.waitForSelector(`${R}.dwe-images-preview img`);
+    }, { only: `${R}.dwe-images-kind` }],
+    ['images-page-sillytavern', async (p) => { await p.check(`${R}[data-image-choice="source"][value="sillytavern"]`); await p.waitForSelector(`${R}.dwe-images-st`); }, { full: true }],    // the other source: SillyTavern's own Image Generation extension
+    ['character-picture', async (p) => {    // a character's page: Generate picture beside the picture's own buttons, "Write it for me" and the LoRAs box
+        await p.check(`${R}[data-image-choice="source"][value="comfy"]`); await p.waitForSelector(`${R}.dwe-images-comfy`);
+        await p.click(`${R}.dwe-crumb:has-text("Settings")`); await p.click(tab('Characters')); await p.click(item('Mara')); await p.waitForSelector(`${R}form[data-action="char-save"] [data-action="portrait-make"]`);
+        await p.fill(`${R}form[data-action="char-save"] textarea[name="appearance"]`, 'Late thirties, lean, sharp cheekbones, dark red hair cut to the jaw, a long charcoal coat with the collar up, one silver ring.');
+        await p.fill(`${R}form[data-action="char-save"] textarea[name="loras"]`, 'mara_face:0.8');
+    }, { full: true }],
+    ['character-picture-new', async (p) => {    // the new picture, shown first: use it, try again, or discard it
+        await p.click(`${R}[data-action="portrait-make"]`); await p.waitForSelector(`${R}.dwe-image-made img`);
+    }, { full: true }],
+    ['character-picture-used', async (p) => {    // used: it is theirs, and what was typed in the sheet is still there
+        await p.click(`${R}[data-action="portrait-keep"]`); await p.waitForFunction(() => !document.querySelector('#dwe-root .dwe-image-made') && /^blob:|dwe-portrait/.test((document.querySelector('#dwe-root form.dwe-sheet img.dwe-portrait') || {}).src || ''));
+    }, { full: true }],
     // Reading aloud, after everything else, because it is switched on for these and SillyTavern's voice routes are answered (src/voicePlay.js).
     ['settings-voice', async (p) => {    // the Reading aloud section of Settings: every service connected, a Narrator picked
         await serveVoices(p);

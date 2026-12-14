@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Saved files
 
@@ -35,6 +35,7 @@ DWE asks SillyTavern to keep these, the way it keeps its own.
 | **The stage card** | SillyTavern's characters, as `dooms-world-engine-stage.png` | A plain narrator card that every chapter's chat hangs from. See [[Stage card]]. |
 | **A chapter's chat** | The stage card's chats, named with the chapter's title and id | The messages, in SillyTavern's own chat format. Its header carries one line of DWE's saying which chapter it is, and one more for memory: how far it has read, and the last eight updates to look over. See [[Playing a chapter]] and [[Memory panel]]. |
 
+| **A ComfyUI workflow you pasted** | SillyTavern's own store of ComfyUI workflows, where its Image Generation extension keeps its own | The workflow as ComfyUI exported it, under the name you gave it. DWE keeps only that name. One that SillyTavern already has under the name is never written over. See [[Image generation]]. |
 | **A voice service's key** | SillyTavern's own store of API keys, on the SillyTavern computer, in the slot SillyTavern itself uses for ElevenLabs, for Google and for OpenRouter | The key you typed in Settings under Reading aloud, or the Google key DES kept when you pressed the button for it. DWE hands it over and keeps no copy. It is taken away in SillyTavern's own key manager. See [[Voices]]. |
 
 A chapter's messages are in SillyTavern's chat file and nowhere else. The world's file holds the chapter's record (title, who plays, whether it is finished, and who you brought into or hid from the [[Cast View]]) and the chat's name, never the messages. What the [[Scene tracker]] says is inside the messages themselves, and is not kept anywhere else.

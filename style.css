@@ -16,6 +16,7 @@
 @import url("openings.css");        /* Scene Zero intros: a campaign's list, a new story, a story's own */
 @import url("voice.css");           /* reading aloud: the speakers in Cast Chat, the line being read, its Settings */
 @import url("side-pages.css");      /* the pages a swipe brings in over a chapter's chat: their shell, and the Atlas until it is built */
+@import url("image-gen.css");       /* image generation: its page in Settings, and Generate picture in the Workshop */
 
 /* Dooms World Engine. Every class starts with dwe-. No colour is named in
    this file: each one is a --dwe-… variable from theme.css. The size of the

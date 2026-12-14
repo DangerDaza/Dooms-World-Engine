@@ -11,6 +11,7 @@ import { normalizeVoice } from './voices.js';
 import { normalizeAttributes, normalizeSheet, pruneSheet } from './stats.js';
 import { bookIds } from './model.js';
 import { normalizePersonality, quotesOfRecord } from './personality.js';
+import { normalizeLoras } from './imageGen.js';
 
 export const KINDS = Object.freeze(['player', 'npc']);
 export const LIBRARY_FILE = 'dwe-characters.json';
@@ -23,7 +24,7 @@ export const MAX_ALIASES = 12;
  * (src/versions.js). Every other field is the same in every version. A
  * field named here is per version; one left out is shared.
  */
-export const VERSIONED = Object.freeze(['portrait', 'expressions', 'description', 'appearance', 'personality', 'quotes', 'voice']);
+export const VERSIONED = Object.freeze(['portrait', 'expressions', 'description', 'appearance', 'loras', 'personality', 'quotes', 'voice']);
 export const MAX_VERSIONS = 40;
 
 /**
@@ -182,6 +183,7 @@ export function normalizeCharacter(raw) {
         pronouns: text(raw.pronouns, 40),
         description: longText(raw.description, MAX_DESCRIPTION),    // who they are: what the AI is told
         appearance: longText(raw.appearance, MAX_APPEARANCE),      // how they look, for pictures of them
+        loras: normalizeLoras(raw.loras),                           // the LoRAs a picture of them is made with: [{ name, strength }] (src/imageGen.js)
         personality: normalizePersonality(raw.personality),         // how they are, in short: told to the narrator while they are in the scene
         quotes: quotesOfRecord(raw),                                // things they would say (an older record's example lines, `dialogue`, are read as these)
         color: COLOR.test(raw.color || '') ? raw.color.toLowerCase() : '',

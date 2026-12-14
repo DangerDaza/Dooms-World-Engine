@@ -1,7 +1,7 @@
 ---
 tags:
   - dwe/home
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Dooms World Engine
 
@@ -66,9 +66,10 @@ What you see and press, in the order you meet them.
 | [[Personality tab]] | How a character is and how they talk, kept in front of the narrator. |
 | [[Campaign versions]] | A character's own version for a campaign, and how a character belongs to one. |
 | [[Memory tab]] | What a character remembers and where they stand with others, a part for each campaign. |
-| [[Copy from DES]] | Copies what you have in DES over, with a preview first: characters, campaigns, stories and their chats, lorebooks, items, quests, the voices you made and settings. |
+| [[Image generation]] | DWE makes a character's portrait, from SillyTavern's Image Generation or your own ComfyUI. One page of Settings says where pictures come from, and every place a picture is changed leads there. |
+| [[Copy from DES]] | Copies what you have in DES over, with a preview first: characters with their LoRAs, campaigns, stories and their chats, lorebooks, items, quests, the voices you made and settings. |
 | [[Lorebooks tab]] | Every lorebook SillyTavern has on one screen, in folders by where it is attached. They are SillyTavern's own books; nothing is copied. |
-| [[Settings]] | Accent colour, how chats open, replies when the phone locks, screen awake, personalities, the scene tracker, items, dice, reading aloud, the D button, the triple tap and the swipes, space in the prompt, memory. |
+| [[Settings]] | Accent colour, how chats open, replies when the phone locks, screen awake, personalities, the scene tracker, items, dice, reading aloud, image generation, the D button, the triple tap and the swipes, space in the prompt, memory. |
 
 ## How it works
 
@@ -77,6 +78,7 @@ Under the hood, for when you want to know why something behaves the way it does.
 - Saving: [[Storage]], [[Ids, not names]], [[Worlds model]], [[Character library]], [[Stats]], [[Voices]], [[Lorebook library]], [[Moving the old lorebook copies]], [[World file]]
 - Playing: [[Stage card]], [[Playing a chapter]], [[Prompt registry]], [[Space limits]], [[Who is in the scene]], [[Scene tracker]], [[Canon memory]], [[Speaker marks]], [[Carrying a reply on]], [[Lorebook layers]], [[How lore reaches a reply]], [[Parts inside a chapter]], [[How a roll is kept]]
 - Inside SillyTavern: [[SillyTavern bridge]], [[Full-screen shell]], [[How screens are built]]
+- Pictures: [[How a picture is made]]
 - The phone: [[Replies when the phone locks]], [[Server plugin]], [[Server plugin setup]], [[Reply pickup]], [[Screen awake]]
 - The look: [[Theme and accent]], [[World spheres]], [[Campaign symbols]]
 - Checking the work: [[Tests]], [[Picture tool]]

@@ -109,13 +109,13 @@ test('with nothing here yet, a DES world becomes a world and each campaign in us
         ['The Eld', 'd:camp_eld', 'new', 'The Eld › The Eld', ['Before the scenes:new', 'The Long Dark:new']],
         ['Bloodwine - Narrator', 'd:camp_bw', 'new', 'Bloodwine › Bloodwine', ['Before the scenes:new', 'The Belt Parcel:new:open']],
     ]);
-    assert.deepEqual(plan.characters, { total: 3, fresh: 3, pending: 0, colours: 0, versions: 1, already: 0, players: 1, npcs: 2, waiting: 1 });
+    assert.deepEqual(plan.characters, { total: 3, fresh: 3, pending: 0, colours: 0, loras: 0, versions: 1, already: 0, players: 1, npcs: 2, waiting: 1 });
     assert.deepEqual(plan.lore.wanted.slice().sort(), ['BW Houses', 'BW Lore', 'Eld Lore', 'House Rules', 'Mara Book', 'Old Tam', 'Scenes Continuity BW'], 'the books DES uses for what is being copied; "Unrelated" is not one');
     assert.deepEqual([plan.lore.here, plan.lore.missing, plan.lore.attach], [7, [], 0], 'all of them are in SillyTavern, which is where they stay');
     assert.deepEqual(plan.settings.parts, ['Items', 'Dice', 'how Cast Chat looks']);
     assert.equal(plan.settings.on, true);
     assert.deepEqual(plan.kept, { worlds: 1, maps: 1, news: 1, savedAt: 0, due: true });
-    assert.deepEqual(plan.counts, { campaigns: 2, worlds: 2, stories: 2, chapters: 4, chaptersHere: 0, states: 2, attach: 0, characters: 3, versions: 1, colours: 0, voices: 0 });
+    assert.deepEqual(plan.counts, { campaigns: 2, worlds: 2, stories: 2, chapters: 4, chaptersHere: 0, states: 2, attach: 0, characters: 3, versions: 1, colours: 0, loras: 0, voices: 0 });
     assert.equal(plan.anything, true);
     assert.deepEqual(choicesOf(plan), { campaigns: { camp_eld: 'new:p:hask', camp_bw: 'new:n', camp_nc: '' }, stories: { hask: 'd:camp_eld', 'hask~2': 'd:camp_bw' }, settings: true });
 });
@@ -227,7 +227,7 @@ test('a copy brings everything in, changes nothing of DES\'s, and a second run f
 
     // Again: nothing is brought twice.
     const plan = planFor(await lookAtDes(s.deps, s.opt));
-    assert.deepEqual(plan.counts, { campaigns: 0, worlds: 0, stories: 0, chapters: 0, chaptersHere: 4, states: 0, attach: 0, characters: 0, versions: 0, colours: 0, voices: 0 });
+    assert.deepEqual(plan.counts, { campaigns: 0, worlds: 0, stories: 0, chapters: 0, chaptersHere: 4, states: 0, attach: 0, characters: 0, versions: 0, colours: 0, loras: 0, voices: 0 });
     assert.equal(plan.settings.on, false, 'settings are ticked to start with only until they have been copied once');
     assert.equal(plan.anything, false);
     assert.deepEqual(plan.stories.map(x => x.chapters.map(c => c.what)), [['here', 'here'], ['here', 'here']]);

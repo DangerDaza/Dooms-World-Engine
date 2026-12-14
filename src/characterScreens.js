@@ -15,6 +15,7 @@ import { characterIn, stagedOn } from './versions.js';
 import { renderVersionStrip, versionName } from './versionScreens.js';
 import { renderPersonality } from './personalityScreens.js';
 import { renderCharacterMemory } from './memoryScreens.js';
+import { portraitMaker, lookRow, lorasField, moodNote } from './imageScreens.js';
 
 export const fileUrl = (file) => (file ? `/user/files/${encodeURIComponent(file)}` : '');
 export const portraitUrl = fileUrl;
@@ -53,7 +54,27 @@ function importedBlock(c) {
         ${rows.length ? `<ul class="dwe-plain">${rows.join('')}</ul><p class="dwe-item-meta">Kept as they were. The new relationships will pick these up; the lorebook is attached on this character's Lorebooks tab.</p>` : ''}</section>`;
 }
 
-function sheetTab(c, ui) {
+/**
+ * A character's picture and the buttons that change it: add or change it from a file, remove it, or have one made
+ * ("Generate picture": src/imageScreens.js `portraitMaker`, when `images` is there). `v` is the version on the
+ * screen. It is one named part of the page, so src/imageActions.js can put it in again by itself while a picture is
+ * made, without the sheet around it being drawn again.
+ */
+export function portraitBlock(c, ui, images = null, v = '') {
+    const maker = portraitMaker(c, v, images);
+    return `<div class="dwe-portrait-block" data-image-part="portrait">
+                ${portrait(c)}
+                <div class="dwe-portrait-tools">
+                    <label class="dwe-btn dwe-file">${c.portrait ? 'Change picture' : 'Add picture'}<input type="file" accept="image/*" data-action="char-portrait" data-id="${esc(c.id)}" hidden></label>
+                    ${maker.button}
+                    ${c.portrait ? `<button type="button" class="dwe-btn" data-action="char-portrait-remove" data-id="${esc(c.id)}">Remove picture</button>` : ''}
+                    ${ui.busyPortrait ? '<span class="dwe-item-meta">Saving picture…</span>' : ''}
+                </div>
+                ${maker.below}
+            </div>`;
+}
+
+function sheetTab(c, ui, images = null, v = '') {
     const kindOptions = KINDS.map(k => `<option value="${k}"${c.kind === k ? ' selected' : ''}>${KIND_LABEL[k]}</option>`).join('');
     const tools = ui.confirming === c.id
         ? `<span class="dwe-confirm">Delete "${esc(c.name || 'this character')}" and their pictures from the library?</span>
@@ -61,14 +82,7 @@ function sheetTab(c, ui) {
            <button type="button" class="dwe-btn" data-action="delete-no">Keep</button>`
         : `<button type="button" class="dwe-btn" data-action="delete-ask" data-id="${esc(c.id)}">Delete character</button>`;
     return `<form class="dwe-sheet" data-action="char-save" data-id="${esc(c.id)}">
-            <div class="dwe-portrait-block">
-                ${portrait(c)}
-                <div class="dwe-portrait-tools">
-                    <label class="dwe-btn dwe-file">${c.portrait ? 'Change picture' : 'Add picture'}<input type="file" accept="image/*" data-action="char-portrait" data-id="${esc(c.id)}" hidden></label>
-                    ${c.portrait ? `<button type="button" class="dwe-btn" data-action="char-portrait-remove" data-id="${esc(c.id)}">Remove picture</button>` : ''}
-                    ${ui.busyPortrait ? '<span class="dwe-item-meta">Saving picture…</span>' : ''}
-                </div>
-            </div>
+            ${portraitBlock(c, ui, images, v)}
             <label class="dwe-field"><span>Name</span><input class="dwe-input" name="name" maxlength="80" value="${esc(c.name)}" required></label>
             <div class="dwe-field-row">
                 <label class="dwe-field"><span>Kind</span><select class="dwe-input" name="kind">${kindOptions}</select></label>
@@ -77,6 +91,8 @@ function sheetTab(c, ui) {
             <label class="dwe-field"><span>Also known as</span><input class="dwe-input" name="aliases" maxlength="400" value="${esc(c.aliases.join(', '))}" placeholder="Other names, with commas between them"></label>
             <label class="dwe-field"><span>Description: who they are. The AI is told this.</span><textarea class="dwe-input dwe-textarea" name="description" maxlength="8000" rows="8" placeholder="Who they are, what they want, how they carry themselves.">${esc(c.description)}</textarea></label>
             <label class="dwe-field"><span>Appearance: how they look, for pictures of them</span><textarea class="dwe-input dwe-textarea dwe-textarea-short" name="appearance" maxlength="2000" rows="4" placeholder="Build, face, hair, what they wear.">${esc(c.appearance)}</textarea></label>
+            ${lookRow(c, images)}
+            ${lorasField(c, images)}
             <fieldset class="dwe-fieldset"><legend>Colours</legend>
                 ${colourField('Dialogue colour', 'color', c.color, '#c9a227', 'colorNone', 'No colour of their own')}
                 <label class="dwe-check"><input type="checkbox" name="bubbleFill"${on(c.bubble.fill)}> Fill their lines in Cast Chat with colour</label>
@@ -91,7 +107,7 @@ function sheetTab(c, ui) {
         </form>${importedBlock(c)}`;
 }
 
-function expressionsTab(c, ui) {
+function expressionsTab(c, ui, images = null) {
     const labels = expressionLabelsOf(c);
     const cells = [...labels.filter(l => c.expressions[l]), ...labels.filter(l => !c.expressions[l])].map(label => {
         const file = c.expressions[label];
@@ -111,6 +127,7 @@ function expressionsTab(c, ui) {
             <span class="dwe-item-meta">Name each file after its mood (joy.png, anger.webp) and each goes to its place.</span>
             ${ui.busyPortrait ? '<span class="dwe-item-meta" role="status">Saving pictures…</span>' : ''}
         </div>
+        ${moodNote(images)}
         <ul class="dwe-expr-grid">${cells}</ul>
         <form class="dwe-add-form" data-action="expr-custom" data-id="${esc(c.id)}">
             <input class="dwe-input" name="label" maxlength="32" placeholder="Another mood, such as smug" required>
@@ -149,7 +166,7 @@ function statsTab(c, library, ui) {
  * character as that version has them, so a tab draws from the `c` it is
  * given and needs to know nothing about versions.
  */
-export function renderCharacterPage(library, route, ui, { crumbs, header, errorLine, lore = null, versions = null, sending = null, voices = null, memory = null, now = Date.now() }) {
+export function renderCharacterPage(library, route, ui, { crumbs, header, errorLine, lore = null, versions = null, sending = null, voices = null, images = null, memory = null, now = Date.now() }) {
     const whole = findCharacter(library, route.characterId);
     if (!whole) return `${header('Character', '', crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: 'Character' }]))}<main class="dwe-body"><p class="dwe-error">That character is no longer in the library.</p></main>`;
     const staged = stagedOn(route, whole);
@@ -159,9 +176,9 @@ export function renderCharacterPage(library, route, ui, { crumbs, header, errorL
         ? `<span class="dwe-tab dwe-tab-here" aria-current="page">${label}</span>`
         : `<button type="button" class="dwe-tab" data-action="go" data-route="${routeAttr({ level: 'character', characterId: c.id, tab: id, ...(staged ? { version: staged } : {}) })}">${label}</button>`)).join('')}</nav>`;
     const strip = renderVersionStrip(whole, staged, versions, ui, { fileUrl, tab: tab === 'sheet' ? '' : tab });
-    const body = tab === 'expressions' ? expressionsTab(c, ui) : tab === 'voice' ? voiceTab(c, library, ui, voices) : tab === 'stats' ? statsTab(c, library, ui)
+    const body = tab === 'expressions' ? expressionsTab(c, ui, images) : tab === 'voice' ? voiceTab(c, library, ui, voices) : tab === 'stats' ? statsTab(c, library, ui)
         : tab === 'lorebooks' ? renderCharacterBooks(c, lore, ui) : tab === 'personality' ? renderPersonality(c, ui, { sending })
-            : tab === 'memory' ? renderCharacterMemory(c, library, memory, now) : sheetTab(c, ui);
+            : tab === 'memory' ? renderCharacterMemory(c, library, memory, now) : sheetTab(c, ui, images, staged);
     return `${header(c.name || 'Unnamed', staged ? `${KIND_LABEL[c.kind]} · ${versionName(staged, versions)} version` : KIND_LABEL[c.kind], crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: c.name || 'Unnamed' }]))}
     <main class="dwe-body">${strip}${nav}${errorLine(ui)}${body}</main>`;
 }

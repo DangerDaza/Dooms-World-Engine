@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Limits
 
@@ -57,6 +57,7 @@ See [[Quests]].
 | Mood pictures | 60, from a list of 28 named moods plus your own |
 | A portrait's longer side | 1,024 pixels (a bigger picture is made smaller) |
 | A note on a voice | 300 characters |
+| LoRAs of their own | 12, each a name of up to 160 characters and a strength from -4 to 4 |
 | Google's standard voices to pick from | 30 |
 
 See [[Character library]], [[Campaign versions]] and [[Voices]].
@@ -78,6 +79,22 @@ See [[Character library]], [[Campaign versions]] and [[Voices]].
 | Through the server part: requests at once for one person | 6 |
 
 See [[Reading aloud]], [[Voices]] and [[Server plugin]].
+
+## Image generation
+
+| What | Limit |
+| --- | --- |
+| A portrait's shape | Square (1024 by 1024), tall (864 by 1536) or wide (1536 by 864) |
+| Style words, and words kept out | 600 characters each |
+| LoRAs for every portrait | 12 |
+| Pictures being made at once | 1 |
+| ComfyUI is waited for | 180 seconds to start with; from 20 to 900 |
+| Steps | 25 to start with; from 1 to 150 |
+| CFG | 7 to start with; from 0 to 30 |
+| A pasted workflow's name | 80 characters |
+| What "Write it for me" may write | About 260 tokens, cut to what the Appearance box holds |
+
+See [[Image generation]] and [[How a picture is made]].
 
 ## What the narrator is told about the cast
 

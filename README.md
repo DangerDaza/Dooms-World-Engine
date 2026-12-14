@@ -35,7 +35,7 @@ Dooms World Engine decides how you find and enter a chat.
 - **Copy from DES** (on the Worlds screen and the Workshop's list) copies
   what Doom's Enhancement Suite holds into Dooms World Engine, and shows
   what would come before anything is written: Workshop characters with
-  their pictures and campaign versions, campaigns, stories and scenes as
+  their pictures, LoRAs and campaign versions, campaigns, stories and scenes as
   stories and chapters with each chat copied into a new file, items,
   quests, the canon ledger, the voices made with Google, and the settings
   that match. The lorebooks DES
@@ -57,7 +57,7 @@ Dooms World Engine decides how you find and enter a chat.
   as in DES. A strip above the character's tabs shows **Base** and each
   version; **Version for a campaign** copies Base (or another version) for a
   campaign, and from then on that version has its own picture, mood
-  pictures, description, appearance, personality, quotes and voice. Name,
+  pictures, description, appearance, LoRAs, personality, quotes and voice. Name,
   aliases, pronouns, colours and stats stay the same everywhere. A
   chapter uses the version for its campaign, or Base when there is none.
   Having a version is what puts a character in a campaign and its world;
@@ -276,6 +276,21 @@ Dooms World Engine decides how you find and enter a chat.
   Engine's settings, a world's file or an export. OpenRouter and the
   voices made in DES are asked through the server part below, so it needs
   its setup run (again, if it was set up before this arrived).
+- Image generation: Dooms World Engine can make a character's portrait.
+  **Settings > Image generation** opens a page of its own that says where
+  pictures come from: SillyTavern's own Image Generation extension
+  (whatever service that is set to), or your own ComfyUI with a workflow
+  kept in SillyTavern (pick one or paste one, exported from ComfyUI as
+  API), with a **Test** and a test picture, and a portrait's shape, style
+  words and kept-out words. On a character's Identity sheet, **Generate
+  picture** draws them from their Appearance box and shows the picture
+  first (**Use this picture**, **Try again**, **Discard**), **Write it
+  for me** fills the Appearance box, and **LoRAs for pictures of them**
+  keeps a face the same from one picture to the next (ComfyUI only; a
+  campaign's version has its own). Every place a picture is changed leads
+  to the one page. No key is kept by Dooms World Engine. Copy from DES
+  brings DES's image settings and LoRAs. Scene pictures and a generator
+  for a character's mood pictures come later.
 
 ## Install
 

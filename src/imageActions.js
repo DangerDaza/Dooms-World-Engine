@@ -1,0 +1,351 @@
+/**
+ * Image generation: what its buttons and boxes do.
+ *
+ *   - The Image generation page of Settings (src/imageScreens.js): each
+ *     box is a choice saved as soon as it is left (`change`), Test looks
+ *     at the source without making a picture, "Draw a test picture" makes
+ *     one and only shows it, and "Paste a workflow" keeps one in
+ *     SillyTavern's own workflow store. src/settings.js hands these on.
+ *   - A character's page in the Workshop (`portrait`, which
+ *     src/workshop.js hands on with a small bag of its own): "Generate
+ *     picture" draws from the Appearance and LoRAs boxes as they stand,
+ *     saved or not; the new picture is shown first and becomes the
+ *     character's only when "Use this picture" is pressed; "Write it for
+ *     me" has the model write the Appearance box.
+ *
+ * One picture is made at a time, whoever asked. A picture that is done
+ * is kept here, in memory, until it is used, discarded or replaced, so
+ * leaving the page while it is drawn loses nothing; closing SillyTavern's
+ * tab does (a picture is not carried on by the server part).
+ *
+ * Nothing here redraws a screen when something arrives by itself: only
+ * the part of the page it belongs to is put in again (src/imagePage.js).
+ */
+
+import { normalizeImagePrefs, withChoice, layOver, lorasFromText, lorasToText, portraitRequest, sampleRequest, problemOf } from './imageGen.js';
+import { lookRequest, readLook } from './imageWriter.js';
+import { statusPart, testPart, testedPart, workflowPart, pastePart, samplePart } from './imageScreens.js';
+import { portraitBlock } from './characterScreens.js';
+import { imagePage } from './imagePage.js';
+import { plural } from './words.js';
+
+const PARTS = { status: statusPart, test: testPart, tested: testedPart, workflow: workflowPart, paste: pastePart, sample: samplePart };
+const SHUT = Object.freeze({ open: false, name: '', text: '', error: '', busy: false });
+const pageUrls = { make: (blob) => URL.createObjectURL(blob), drop: (url) => URL.revokeObjectURL(url) };
+const pageClock = { every: (fn, ms) => setInterval(fn, ms), stop: (t) => clearInterval(t) };
+
+/** What became of the LoRAs a picture asked for, in a sentence; '' when it asked for none. */
+export function loraNote(loras, prefs) {
+    const { wanted = 0, placed = 0 } = loras || {};
+    if (!wanted) return '';
+    if (normalizeImagePrefs(prefs).source !== 'comfy') return `${plural(wanted, 'LoRA')} ${wanted === 1 ? 'was' : 'were'} left out: LoRAs are only used when pictures come from ComfyUI.`;
+    if (placed >= wanted) return `${plural(placed, 'LoRA')} went into it.`;
+    return `The workflow has no model loader a LoRA can follow, so ${plural(wanted - placed, 'LoRA')} ${wanted - placed === 1 ? 'was' : 'were'} left out.`;
+}
+
+/** A choice as its box shows it once kept. */
+function shownAs(prefs, name) {
+    const [part, field] = String(name).split('.');
+    if (field === 'loras') return lorasToText(prefs[part].loras);
+    const value = field ? prefs[part][field] : prefs[part];
+    return String(value ?? '');
+}
+
+/**
+ * @param {object} deps
+ * @param {{ get(): any, set(v: any): void }} deps.prefs  `images` in the settings
+ * @param {object|null} deps.sources   src/imageSources.js, or null outside SillyTavern (nothing is shown then)
+ * @param {((request: object) => Promise<string>)|null} [deps.ask]  asks the model outside the chat (`st.ask`), for "Write it for me"
+ * @param {() => Element|null} [deps.root]  the app's root element, for the parts put in again
+ * @param {object} [deps.page]   src/imagePage.js
+ * @param {{ make(blob: Blob): string, drop(url: string): void }} [deps.urls]  an address for a picture held in memory
+ */
+export function makeImages({ prefs, sources = null, ask = null, root = () => null, page = imagePage, urls = pageUrls, clock = pageClock, now = () => Date.now(), log = console }) {
+    let workflows = null;      // the names SillyTavern keeps, once asked
+    let listing = false;
+    let listFailed = false;
+    let test = null;           // { busy, ok, words }
+    let paste = SHUT;
+    let sample = { url: '', error: '', note: '' };
+    let job = null;            // the picture being made: { kind, id, v, since, handle }
+    let made = null;           // a portrait made and not yet used: { id, v, blob, url, note, saving }
+    let flaw = null;           // what went wrong with a portrait: { id, v, words }
+    let ticking = null;
+    let writing = false;
+    let shop = null;           // the Workshop's bag, as last handed over
+
+    const get = () => normalizeImagePrefs(prefs.get());
+    const set = (next) => prefs.set(normalizeImagePrefs(next));
+    const facts = () => (sources ? sources.facts() : { sdReady: false, sdService: '' });
+
+    const view = () => (sources ? {
+        prefs: get(), facts: facts(), canWrite: !!ask,
+        workflows, listing, listFailed, test, paste, sample,
+        job: job ? { kind: job.kind, id: job.id, v: job.v, since: job.since } : null,
+        made: made ? { id: made.id, v: made.v, url: made.url, note: made.note, saving: made.saving } : null,
+        flaw,
+        now: now(),
+    } : null);
+
+    const wordsOf = (err, what = 'The picture could not be made') => {
+        if (err && err.said) return err.message;
+        log.warn(`[Dooms World Engine] ${what}`, err);
+        return `${what}. Check the connection to SillyTavern and try again.`;
+    };
+
+    /** Puts parts of the Image generation page in again, where it is up. */
+    function show(...names) {
+        const el = root();
+        const v = view();
+        if (!el || !v) return;
+        for (const name of names) page.swap(el, name, PARTS[name](v));
+    }
+
+    /** Puts the picture block of the character on the screen in again, where a character's sheet is up. */
+    function showPortrait() {
+        if (!shop) return;
+        const r = shop.route() || {};
+        if (r.level !== 'character') return;
+        const v = shop.staged(r.characterId);
+        const c = shop.find(r.characterId, v);
+        if (c) page.swap(shop.root(), 'portrait', portraitBlock(c, {}, view(), v));
+    }
+
+    const refresh = () => { show('sample'); showPortrait(); };
+
+    // ─── One picture at a time ─────────────────────────────────────────────
+
+    /** Starts on a picture and answers { result } or { error } once it is over, never throwing. */
+    function begin(kind, request, { id = '', v = '' } = {}) {
+        const handle = sources.start(get(), request);
+        const mine = { kind, id, v, since: now(), handle };
+        job = mine;
+        ticking = clock.every(() => page.clock(root(), Math.max(0, Math.round((now() - mine.since) / 1000))), 1000);
+        const over = (out) => {
+            if (job === mine) { job = null; clock.stop(ticking); ticking = null; }
+            return out;
+        };
+        return handle.done.then(result => over({ result }), error => over({ error }));
+    }
+
+    function stop() {
+        if (job) job.handle.stop();
+    }
+
+    async function drawSample() {
+        if (job || !sources) return;
+        sample = { ...sample, error: '' };
+        const used = get();
+        const out = begin('sample', sampleRequest(used));
+        refresh();
+        const { result, error } = await out;
+        if (error) sample = { ...sample, error: error.stopped ? '' : wordsOf(error) };
+        else {
+            if (sample.url) urls.drop(sample.url);
+            sample = { url: urls.make(result.picture), error: '', note: loraNote(result.loras, used) };
+        }
+        refresh();
+    }
+
+    function dropMade() {
+        if (made) urls.drop(made.url);
+        made = null;
+    }
+
+    /** "Generate picture" (and "Try again"): draws from the sheet as it stands on the page, saved or not. */
+    async function makePortrait(btn) {
+        if (job || !sources) return;
+        const id = btn.dataset.id || '';
+        const v = shop.staged(id);
+        const c = shop.find(id, v);
+        if (!c) return;
+        const sheet = page.sheetOf(btn);
+        const used = get();
+        const request = portraitRequest(used, { appearance: sheet ? sheet.appearance : c.appearance, loras: sheet ? lorasFromText(sheet.loras) : c.loras });
+        const problem = request.problem || problemOf(used, facts());
+        if (problem) {
+            flaw = { id, v, words: request.problem ? problem : `${problem} Pictures are set up on the Image generation page in Settings.` };
+            showPortrait();
+            return;
+        }
+        flaw = null;
+        const out = begin('portrait', request, { id, v });
+        refresh();
+        const { result, error } = await out;
+        if (error) {
+            if (!error.stopped) flaw = { id, v, words: wordsOf(error) };
+        } else {
+            dropMade();
+            made = { id, v, blob: result.picture, url: urls.make(result.picture), note: loraNote(result.loras, used), saving: false };
+        }
+        refresh();
+    }
+
+    /** "Use this picture": the new picture becomes the character's, on the version it was made for. What is typed in the sheet stays. */
+    async function keepPortrait(btn) {
+        const id = btn.dataset.id || '';
+        const mine = made;
+        if (!mine || mine.saving || mine.id !== id || mine.v !== shop.staged(id)) return;
+        made = { ...mine, saving: true };
+        flaw = null;
+        showPortrait();
+        const was = page.typed(shop.root());
+        const ok = await shop.keep(id, mine.v, mine.blob, () => { if (made && made.blob === mine.blob) dropMade(); });
+        page.putTyped(shop.root(), was);
+        if (!ok && made && made.blob === mine.blob) { made = { ...made, saving: false }; showPortrait(); }
+    }
+
+    function discardPortrait(btn) {
+        const id = btn.dataset.id || '';
+        if (!made || made.saving || made.id !== id) return;
+        dropMade();
+        flaw = null;
+        showPortrait();
+    }
+
+    /** "Write it for me": the model writes the Appearance box, from the sheet as it stands. Nothing is saved. */
+    async function writeLook(btn) {
+        const spot = page.spotOf(btn);
+        if (!spot || writing) return;
+        if (!ask) { page.say(spot, 'Writing one needs SillyTavern, connected to a model.', true); return; }
+        const id = btn.dataset.id || '';
+        const c = shop.find(id, shop.staged(id)) || {};
+        const sheet = page.sheetOf(btn) || {};
+        writing = true;
+        page.setWriting(spot, true);
+        let written = '';
+        let failed = false;
+        try {
+            written = readLook(await ask(lookRequest({
+                name: sheet.name ?? c.name,
+                pronouns: sheet.pronouns ?? c.pronouns,
+                description: sheet.description ?? c.description,
+                notes: page.textOf(spot),
+            })));
+        } catch (err) {
+            failed = true;
+            log.warn('[Dooms World Engine] writing a character\'s look failed', err);
+        }
+        writing = false;
+        if (!page.isThere(spot)) return;
+        page.setWriting(spot, false);
+        if (failed) page.say(spot, 'The model could not be asked. Check that SillyTavern is connected to one, then try again. Nothing in the box was changed.', true);
+        else if (!written) page.say(spot, 'The model wrote nothing. Try again. Nothing in the box was changed.', true);
+        else page.put(spot, written);
+    }
+
+    // ─── The Image generation page ─────────────────────────────────────────
+
+    async function list() {
+        if (listing || !sources) return;
+        listing = true;
+        listFailed = false;
+        show('workflow');
+        try { workflows = await sources.workflows(); } catch (err) { listFailed = true; log.warn('[Dooms World Engine] SillyTavern\'s ComfyUI workflows could not be listed', err); }
+        listing = false;
+        show('workflow');
+    }
+
+    async function runTest() {
+        if (!sources || (test && test.busy)) return;
+        test = { busy: true, ok: false, words: '' };
+        show('test');
+        let found;
+        try { found = await sources.test(get()); } catch (err) { found = { ok: false, words: wordsOf(err, 'The test could not be run'), workflows: null }; }
+        test = { busy: false, ok: !!found.ok, words: found.words };
+        if (found.workflows) { workflows = found.workflows; listFailed = false; }
+        show('test', 'workflow', 'status');
+    }
+
+    async function keepPasted(form) {
+        if (!sources || paste.busy) return;
+        const typed = page.pasteOf(form);
+        paste = { open: true, name: typed.name, text: typed.text, error: '', busy: true };
+        show('paste');
+        try {
+            const kept = await sources.saveWorkflow(typed.name, typed.text);
+            try { workflows = await sources.workflows(); } catch { workflows = [...new Set([...(workflows || []), kept])]; }
+            listFailed = false;
+            set(withChoice(get(), 'comfy.workflow', kept));
+            paste = SHUT;
+            test = null;
+        } catch (err) {
+            paste = { open: true, name: typed.name, text: typed.text, error: wordsOf(err, 'The workflow could not be kept'), busy: false };
+        }
+        show('paste', 'workflow', 'status', 'tested');
+    }
+
+    return {
+        view,
+        /** The choices as they stand, for anything that makes a picture later (scene pictures, when they are built). */
+        prefs: get,
+
+        /** Called when Settings is opened: what the page shows may be stale. */
+        entered() {
+            test = null;
+            paste = SHUT;
+            if (sources && get().source === 'comfy') list();
+        },
+
+        /** Something typed or picked in a box of the Image generation page. Answers whether it was one of its boxes. */
+        change(input, draw) {
+            const name = input && input.dataset ? input.dataset.imageChoice : '';
+            if (!name) return false;
+            const next = withChoice(get(), name, String(input.value ?? ''));
+            set(next);
+            test = null;    // what a test found may no longer hold
+            if (name === 'source') {
+                draw();     // the choice decides which sections the page has
+                if (next.source === 'comfy' && !workflows) list();
+            } else {
+                page.setBox(input, shownAs(next, name));
+                // Never a part that holds a button: a box is often left by pressing one, and a button put in again under the press loses it.
+                show('status', 'tested', ...(name === 'comfy.workflow' ? ['workflow'] : []));
+            }
+            return true;
+        },
+
+        /** A button of the Image generation page. Answers whether it was one. */
+        click(action) {
+            switch (action) {
+                case 'images-test': runTest(); return true;
+                case 'images-sample': drawSample(); return true;
+                case 'images-stop': stop(); return true;
+                case 'images-paste-open': paste = { ...SHUT, open: true }; show('paste'); return true;
+                case 'images-paste-cancel': paste = SHUT; show('paste'); return true;
+                default: return false;
+            }
+        },
+
+        /** A form of the Image generation page was sent. Answers whether it was one. */
+        submit(action, form) {
+            if (action !== 'images-paste-save') return false;
+            keepPasted(form);
+            return true;
+        },
+
+        /**
+         * A button on a character's page in the Workshop. `bag` is what src/workshop.js lends:
+         * { root(), route(), staged(id), find(id, v), keep(id, v, picture, saved) }. Answers whether the button was one of these.
+         */
+        portrait(action, btn, bag) {
+            if (!['portrait-make', 'portrait-keep', 'portrait-discard', 'portrait-stop', 'look-write', 'look-undo'].includes(action)) return false;
+            shop = bag;
+            switch (action) {
+                case 'portrait-make': makePortrait(btn); break;
+                case 'portrait-keep': keepPortrait(btn); break;
+                case 'portrait-discard': discardPortrait(btn); break;
+                case 'portrait-stop': stop(); break;
+                case 'look-write': writeLook(btn); break;
+                default: { const spot = page.spotOf(btn); if (spot) page.swapBack(spot); }
+            }
+            return true;
+        },
+
+        /** "Copy from DES": DES's image settings laid over the choices here (src/imageGen.js `prefsFromDes`). */
+        apply(part) {
+            set(layOver(get(), part));
+            workflows = null;
+        },
+    };
+}

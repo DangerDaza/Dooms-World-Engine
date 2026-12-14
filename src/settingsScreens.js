@@ -14,6 +14,7 @@
  * and view.limits, when there are space limits to set (src/promptLimitScreens.js)
  * and view.voice, when things can be read aloud (src/voiceScreens.js draws it)
  * and view.gestures: { knock, swipes }, when there are touch gestures to switch (src/gestureScreens.js draws them)
+ * and view.images, when pictures can be made (src/imageScreens.js draws its block here, and its own page)
  * and view.oldBooks: { done, backup, books, at, asking, busy, removed, failed }, the lorebooks kept here before they were SillyTavern's (src/lorebookMove.js)
  */
 
@@ -27,6 +28,7 @@ import { diceBlock } from './diceScreens.js';
 import { limitsBlock } from './promptLimitScreens.js';
 import { voicesSetting } from './voiceScreens.js';
 import { gesturesSetting } from './gestureScreens.js';
+import { imagesSetting } from './imageScreens.js';
 import { markingChoicesHtml } from './chapterScreens.js';
 
 const toggle = (action, on) => `<button type="button" class="dwe-btn" data-action="${action}">${on ? 'Switch off' : 'Switch on'}</button>`;
@@ -205,6 +207,7 @@ export function renderSettings(view, { tabs, header }, { memory = null, now = Da
         + (view && view.tracker ? trackerSetting(view.tracker) : '')
         + (view && view.items ? itemsSetting(view.items) : '')
         + (view && view.dice ? diceBlock(view.dice) : '')    // with the other things that play inside a chapter
+        + (view && view.images ? imagesSetting(view.images) : '')    // its page is its own (route `settings`, section `images`); this says how it stands and leads there
         + (view && view.voice ? voicesSetting(view.voice) : '')
         + (dButton ? dButtonBlock(dButton) : '')
         + (view && view.gestures ? gesturesSetting(view.gestures) : '');    // beside the D button: the triple tap opens its menu
