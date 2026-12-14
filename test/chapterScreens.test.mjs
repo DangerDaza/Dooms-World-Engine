@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { partsOf, messageHtml, footHtml, versionsOf, kindOf, shownText, thoughtsOf, ownLook, editHtml, sendingHtml, optionsHtml, chapterFrame, LOOKS, normalizeLook } from '../src/chapterScreens.js';
+import { partsOf, messageHtml, footHtml, versionsOf, kindOf, shownText, thoughtsOf, ownLook, editHtml, sendingHtml, optionsHtml, markingChoicesHtml, chapterFrame, LOOKS, normalizeLook } from '../src/chapterScreens.js';
 import { makeCast } from '../src/cast.js';
 import { normalizeLibrary } from '../src/library.js';
 
@@ -99,6 +99,11 @@ test('the edit box holds the text as written; the message being sent and the opt
     const options = optionsHtml('colours');
     assert.match(options, /value="names" data-action="chapter-marking">/);
     assert.match(options, /value="colours" data-action="chapter-marking" checked>/);
+    assert.match(options, /value="both" data-action="chapter-marking">\s*<span><strong>Both<\/strong>/, 'the third way: by name and by colour at once');
+    assert.equal((options.match(/data-action="chapter-marking"/g) || []).length, 3);
+    assert.match(optionsHtml('both'), /value="both" data-action="chapter-marking" checked>/);
+    assert.match(optionsHtml(''), /value="both" data-action="chapter-marking" checked>/, 'nothing chosen yet: both, where it starts');
+    assert.match(markingChoicesHtml('setting-marking', 'names'), /value="names" data-action="setting-marking" checked>/, 'the same three choices are handed to Settings, under its own action');
     assert.match(options, /How Cast Chat looks/);
     assert.match(options, /value="rows" data-action="chapter-look" checked>/, 'rows unless told otherwise');
     assert.match(optionsHtml('names', 'cards'), /value="cards" data-action="chapter-look" checked>/);

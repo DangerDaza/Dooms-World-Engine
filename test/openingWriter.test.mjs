@@ -51,7 +51,7 @@ test('the model is told the world, the campaign, who plays, who the notes name, 
     assert.match(r.system, /Never write their words or thoughts/);
     assert.match(r.system, /write \{user\}, exactly so, braces included/);
     assert.doesNotMatch(r.system, /names together/, 'one player: nothing about several');
-    assert.match(r.system, /<say name="Mara" mood="amusement">/, 'the intro is marked the way replies are');
+    assert.match(r.system, /<font color=#5f9ea0 name="Mara" mood="amusement">/, 'the intro is marked the way replies are: by name and colour both, where nothing was chosen');
 
     assert.match(r.prompt, /^World: Night City\nRain, neon, and debts/);
     assert.match(r.prompt, /\n\nCampaign: Escrow\nA deal gone sideways\./);
@@ -102,6 +102,12 @@ test('speech is marked the way the person chose for replies', () => {
     assert.match(r.system, /Mark who is speaking with colour\./);
     assert.match(r.system, /- Mara: #5f9ea0/, 'someone the notes name keeps their colour');
     assert.doesNotMatch(r.system, /<say /);
+    const names = writerRequest({ world: w, campaign: campaignOf(w, cid), library: LIBRARY, playerIds: ['char_jack0001'], notes: 'Mara waits.', marking: 'names' });
+    assert.match(names.system, /<say name="Mara" mood="amusement">/);
+    assert.doesNotMatch(names.system, /font|colour/);
+    const both = writerRequest({ world: w, campaign: campaignOf(w, cid), library: LIBRARY, playerIds: ['char_jack0001'], notes: 'Mara waits.', marking: 'both' });
+    assert.match(both.system, /Mark who is speaking, by name and by colour\./);
+    assert.match(both.system, /These colours are taken:\n- Jack: #[0-9a-f]{6}\n- Mara: #5f9ea0$/, 'with both, the colours of who plays and of whoever the notes name');
 });
 
 test('long notes and descriptions are held to a size, and only so many characters are brought in', () => {

@@ -5,6 +5,7 @@
  *         setup: { place, command, canCopy, copied } | null }
  * and view.accent: { chosen, choices: [{ id, name }] }, when there is an accent to choose
  * and view.dButton: { on, side }, when there is a D button
+ * and view.marking: { chosen }, how the narrator marks who is speaking: 'names', 'colours' or 'both' (src/speech.js)
  * and view.ownScreen: true, when SillyTavern's own chat screen can be asked for (src/opensIn.js)
  * and view.personality: { on, quotes, least, most }, when personalities can be sent (src/personalityScreens.js draws it)
  * and view.tracker: { on, fields }, when the scene tracker can be kept (src/castViewScreens.js draws it)
@@ -26,6 +27,7 @@ import { diceBlock } from './diceScreens.js';
 import { limitsBlock } from './promptLimitScreens.js';
 import { voicesSetting } from './voiceScreens.js';
 import { gesturesSetting } from './gestureScreens.js';
+import { markingChoicesHtml } from './chapterScreens.js';
 
 const toggle = (action, on) => `<button type="button" class="dwe-btn" data-action="${action}">${on ? 'Switch off' : 'Switch on'}</button>`;
 
@@ -122,6 +124,18 @@ function dButtonBlock({ on, side }) {
     </section>`;
 }
 
+/**
+ * How the narrator marks who is speaking (src/speech.js): by name, by colour, or both. One choice for the whole
+ * app, and the same one a chapter's options offer. Picking one is a change in a box, not a button (settings.js `change`).
+ */
+function markingBlock({ chosen }) {
+    return `<section class="dwe-setting">
+        <h2 class="dwe-h2">Who is speaking</h2>
+        <p class="dwe-setting-about">How the narrator is asked to mark each line a character says, so Cast Chat can give the line to its speaker and colour it. Used from the next reply on. Messages already written keep their marks and still show, whichever is picked. A chapter's options have the same choice.</p>
+        <div class="dwe-checks dwe-openings" role="radiogroup" aria-label="How replies mark who is speaking">${markingChoicesHtml('setting-marking', chosen)}</div>
+    </section>`;
+}
+
 /** The accent colour. Each choice wears its own accent (data-dwe-accent; theme.css), so it shows the colour it would give. */
 function accentBlock({ chosen, choices }) {
     const buttons = choices.map((c) => {
@@ -186,6 +200,7 @@ export function renderSettings(view, { tabs, header }, { memory = null, now = Da
     const body = (replies
         ? keepBlock(replies.keep, Boolean(view.checking), view.setup || null) + awakeBlock(replies.awake)
         : '<p class="dwe-empty">These settings are only there inside SillyTavern.</p>')
+        + (view && view.marking ? markingBlock(view.marking) : '')    // first of what plays inside a chapter: every reply depends on it
         + (view && view.personality ? personalitySetting(view.personality) : '')
         + (view && view.tracker ? trackerSetting(view.tracker) : '')
         + (view && view.items ? itemsSetting(view.items) : '')

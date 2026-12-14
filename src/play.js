@@ -7,8 +7,9 @@ import { addChapter, setChapter, findCampaign, findStory, locateChapter, playedC
 import { addOpening, fillNames } from './openings.js';
 import { findCharacter } from './library.js';
 import { chatFileName, chapterRef } from './chapters.js';
-import { normalizeMarking } from './speech.js';
-import { makePresence } from './cast.js';
+import { normalizeMarking, marksColours, DEFAULT_MARKING } from './speech.js';
+import { makePresence, makeCast } from './cast.js';
+import { makeStrangerColours } from './speakerColours.js';
 import { libraryIn } from './versions.js';
 import { sceneOf, makeSceneScanner } from './scene.js';
 import { normalizeSending } from './personality.js';
@@ -30,17 +31,21 @@ export const PLAYED_EVERY = 2 * 60 * 1000;
  * @param {object} deps.st          src/sillytavern.js
  * @param {{ get(): string, set(name: string): void }} deps.nameBefore  the user's own name, kept while a chapter has it
  * @param {{ show(ref): void, hide(): void }} [deps.backButton]
- * @param {{ get(): string, set(v: string): void }} [deps.marking]  how replies mark who is speaking: 'names' or 'colours' (src/speech.js)
+ * @param {{ get(): string, set(v: string): void }} [deps.marking]  how replies mark who is speaking: 'names', 'colours' or 'both' (src/speech.js)
  * @param {{ get(): object }} [deps.personality]  whether personalities are sent, and how many quotes (src/personality.js)
  */
-export function makePlay({ store, characters, st, nameBefore, backButton = { show() {}, hide() {} }, marking = { get: () => 'names', set() {} }, personality = { get: () => null }, now = () => Date.now(), log = console }) {
+export function makePlay({ store, characters, st, nameBefore, backButton = { show() {}, hide() {} }, marking = { get: () => DEFAULT_MARKING, set() {} }, personality = { get: () => null }, now = () => Date.now(), log = console }) {
     /**
      * The chapter in play, for the open chat, or null:
-     * { world, campaign, story, chapter, players, library, marking, present, scene, turn, personality }.
+     * { world, campaign, story, chapter, players, library, marking, present, strangers, scene, turn, personality }.
      * `library` and `players` are the characters as the chapter's campaign
      * has them: its own version of each where it has one, Base otherwise.
      * `present` (the library characters the chapter's text has named) is only
-     * worked out when speakers are marked by colour, which is all it is for.
+     * worked out when the narrator colours speakers' lines (by colour, or by
+     * name and colour both), which is all it is for. `strangers` is the
+     * colours the narrator has given speakers the Workshop doesn't know
+     * (src/speakerColours.js), read from the chat when lines carry a name and
+     * a colour both, so the narrator can be told them again.
      * `scene` is who is in the scene now (src/scene.js): what is told about a
      * character while they are around goes by it. `turn` counts the player's
      * messages so far.
@@ -49,6 +54,7 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
     const listeners = [];
     const parts = [];    // what other parts of the app add to the chapter in play (addPart)
     const presence = makePresence();
+    const strangerColours = makeStrangerColours();
     const sceneScanner = makeSceneScanner();
     /** Who is in the scene. The chat's names until something that keeps a list of its own takes this over (`sceneFrom`: Cast View does). */
     let sceneFor = (play, messages) => sceneOf(play.library, { players: play.players, messages, scan: sceneScanner(play.library) });
@@ -60,7 +66,7 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
         if (!where) return null;
         const library = libraryIn(await characters.load(), where.campaign.id);    // everyone as this chapter's campaign has them (src/versions.js)
         const players = where.chapter.players.map(id => findCharacter(library, id)).filter(Boolean);
-        return { world, ...where, players, library, marking: normalizeMarking(marking.get()), present: [], scene: [], turn: 0, personality: normalizeSending(personality.get()) };
+        return { world, ...where, players, library, marking: normalizeMarking(marking.get()), present: [], strangers: [], scene: [], turn: 0, personality: normalizeSending(personality.get()) };
     }
 
     /**
@@ -73,6 +79,7 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
         if (!play || play.chapter.status !== 'open') return null;
         play.present = presentIn(play);
         const messages = storyFor(type);
+        play.strangers = strangersIn(play, messages);
         play.scene = sceneFor(play, messages);
         play.turn = messages.reduce((n, m) => n + (m && m.is_user ? 1 : 0), 0);
         for (const part of parts) {    // after `scene`, so a part can fetch what it holds on who is here
@@ -100,10 +107,16 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
         }).catch(err => log.warn('[Dooms World Engine] last played not saved', err));
     }
 
-    /** The library characters a chapter's descriptions and chat have named. Only worked out when speakers are marked by colour. */
+    /** The library characters a chapter's descriptions and chat have named. Only worked out when the narrator colours speakers' lines. */
     function presentIn(play) {
-        if (!play || play.marking !== 'colours') return [];
+        if (!play || !marksColours(play.marking)) return [];
         return presence(play.library, [play.world.about, play.campaign.about, play.story.about], st.chat ? st.chat.messages() : []);
+    }
+
+    /** The colours the narrator has given speakers the Workshop doesn't know, in the messages a reply will be written from. Only with names and colours both: a colour alone has no name to list it under. */
+    function strangersIn(play, messages) {
+        if (!play || play.marking !== 'both') return [];
+        return strangerColours(messages, makeCast(play.library, play.players, play.present).find);
     }
 
     async function usePlayerName(players) {

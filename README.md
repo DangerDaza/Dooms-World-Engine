@@ -89,8 +89,9 @@ Dooms World Engine decides how you find and enter a chat.
   (rows with the speaker's colour down the edge, or cards; the chapter's ⋯
   menu swaps them). Send, stop, regenerate, versions, continue, edit and
   delete all go through SillyTavern. The narrator marks who is speaking by
-  name (and mood, which picks the mood picture) or, DES-style, by colour;
-  the ⋯ menu swaps between those two as well. SillyTavern's own chat
+  name (and mood, which picks the mood picture), DES-style by the
+  speaker's Workshop colour, or by both at once, which is where it starts;
+  Settings and the ⋯ menu swap between the three. SillyTavern's own chat
   screen is the last line of the D button's menu, and a "Chapter" button
   there comes back.
 - **Cast View** and the scene tracker: beside the chat (a column on a wide

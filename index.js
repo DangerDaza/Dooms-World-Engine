@@ -14,6 +14,7 @@ import { makeShell } from './src/shell.js';
 import { makeApp } from './src/app.js';
 import { makeSillyTavern } from './src/sillytavern.js';
 import { makePlay } from './src/play.js';
+import { normalizeMarking } from './src/speech.js';
 import { makeChapterView } from './src/chapterView.js';
 import { makeCastKeeper } from './src/castKeeper.js';
 import { trimScenes } from './src/sceneTracker.js';
@@ -77,10 +78,10 @@ function nameBeforeHome() {
     };
 }
 
-/** How replies mark who is speaking ('names' or 'colours'; src/speech.js), one choice for the whole app. */
+/** How replies mark who is speaking ('names', 'colours' or 'both'; src/speech.js), one choice for the whole app. Nothing saved yet is the start: both. */
 function markingHome() {
     return {
-        get() { return (ctx().extensionSettings[SETTINGS_KEY] || {}).marking || 'names'; },
+        get() { return normalizeMarking((ctx().extensionSettings[SETTINGS_KEY] || {}).marking); },
         set(marking) {
             const c = ctx();
             c.extensionSettings[SETTINGS_KEY] = { ...(c.extensionSettings[SETTINGS_KEY] || {}), marking };
@@ -422,7 +423,7 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
         lorebooks, loreMove: lorebookMove, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, personality, items, dice, voices, lorebookMove, gestures, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices,
+        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, marking: { view: () => ({ chosen: markingHome().get() }), set: (way) => { play.setMarking(way).catch(err => console.warn('[Dooms World Engine] the new way of marking who is speaking was not taken up', err)); } }, personality, items, dice, voices, lorebookMove, gestures, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices,
         worldFiles: { disk, st, page: fileSaver() }, ownScreen,
         // Scene Zero intros: "Write one for me" asks the model outside the chat, and a SillyTavern card's greetings can be copied in (only read).
         intros: { ask: (request) => st.ask(request), marking: () => markingHome().get(), cards: { list: () => st.cards(), read: (avatar) => st.readCard(avatar) } },

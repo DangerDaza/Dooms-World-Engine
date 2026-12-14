@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Pull requests
 
@@ -56,6 +56,7 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | 42 | 13 Dec 2026 | One of Dazia's answers written into the vault: SillyTavern's top bar shows above Cast Chat only, as it was built. | [[Decision log]], [[How chats open]] |
 | 43 | 13 Dec 2026 | A reply that is carried on keeps its marks. Dazia: "It seems that character chat colors are missing". A reply the dice had carried on after a roll came back with every speaker mark, roll and note gone, so Cast Chat drew it all grey: SillyTavern's Continue writes its prompt copy of the reply back as the reply, and a Regex script marked "only the prompt" had taken the tags out of that copy. The reply being carried on now goes out as the chat holds it. | [[Carrying a reply on]], [[Dice]], [[Cast Chat]], [[What you bring and what DWE does]] |
 | 44 | 13 Dec 2026 | Phone gestures. In a chapter on a phone, a swipe from the left brings the Cast View in as the whole screen, with a large card for each character and what the tracker last said of them; a swipe from the right brings in the Atlas's page, which says the Atlas is not built yet. Three quick taps on any touch screen open the D button's menu, even while the D is switched off. A swipe may start anywhere on the chat (Dazia: "Build it, swipe from anywhere"). Settings has a switch for each. | [[Phone gestures]], [[Cast View]], [[D button]], [[Settings]] |
+| 45 | 14 Dec 2026 | Who is speaking, three ways. Dazia: "I want it to be a toggle so one toggle is an instruction for the AI to name each speaker in the other toggle is for the AI to color each speaker dialogue based on their color in the workshop and then a third that is both". The narrator can be asked to name each speaker, to colour each speaker's lines with their Workshop colour as DES does, or both in one tag, and DWE starts on both. A Workshop character is always drawn in their Workshop colour; someone the Workshop doesn't know keeps the colour the narrator gave them. The narrator is told the taken colours with every reply, and the rule again in one line near the end of the chat. The toggle is in Settings as well as in a chapter's options. | [[Speaker marks]], [[Cast Chat]], [[Chapter view]], [[Settings]], [[Prompt registry]] |
 
 The numbers are in the order the pull requests were opened, which is not always the order they merged: 15 merged a few minutes after 16, 21 after 22, 26 after 30, 17 after 26, and 27 after 17, which it is built on.
 

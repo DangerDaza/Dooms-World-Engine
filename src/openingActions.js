@@ -22,6 +22,7 @@ import { writerRequest, readWritten } from './openingWriter.js';
 import { greetingsOf } from './openingCards.js';
 import { libraryIn } from './versions.js';
 import { openingPage } from './openingPage.js';
+import { DEFAULT_MARKING } from './speech.js';
 
 /**
  * @param {object} host            from src/app.js
@@ -40,12 +41,12 @@ import { openingPage } from './openingPage.js';
  * @param {(form: HTMLFormElement) => { get(name: string): unknown, getAll(name: string): unknown[] }} [deps.readForm]
  * @param {(request: { system: string, prompt: string, maxTokens: number }) => Promise<string>} [deps.ask]
  *        asks the model outside the chat (src/sillytavern.js, `ask`); without it nothing can be written
- * @param {() => string} [deps.marking]   how replies mark who is speaking: 'names' or 'colours'
+ * @param {() => string} [deps.marking]   how replies mark who is speaking: 'names', 'colours' or 'both'
  * @param {{ list(): { avatar: string, name: string }[], read(avatar: string): Promise<object|null> }} [deps.cards]
  *        SillyTavern's own character cards, only read (src/sillytavern.js, `cards` and `readCard`)
  * @param {object} [deps.page]     src/openingPage.js, the one part of this that touches the page
  */
-export function makeOpeningActions(host, { store, readForm = (form) => new FormData(form), now = () => Date.now(), ask = null, marking = () => 'names', cards = null, page = openingPage, log = console }) {
+export function makeOpeningActions(host, { store, readForm = (form) => new FormData(form), now = () => Date.now(), ask = null, marking = () => DEFAULT_MARKING, cards = null, page = openingPage, log = console }) {
     const field = (data, name) => String(data.get(name) ?? '');
     const oneLine = (v) => v.replace(/\s+/g, ' ').trim();
 

@@ -3,12 +3,12 @@ tags:
   - dwe/screen
 status: on main
 since: PR 4
-changed: PR 44
-updated: 2026-12-13
+changed: PR 45
+updated: 2026-12-14
 ---
 # Settings
 
-The last tab. Fourteen sections.
+The last tab. Fifteen sections.
 
 ![[settings-desktop.webp]]
 
@@ -32,6 +32,8 @@ The picture stops partway down: the screen has grown longer than one picture hol
 With **Check again** and **Switch off / Switch on**. See [[Replies when the phone locks]] and [[Server plugin setup]].
 
 **Screen awake.** On: the screen stays awake while a reply is being written, so the phone does not lock itself halfway. Locking it by hand still works. If the browser does not allow it here, the section says why. See [[Screen awake]].
+
+**Who is speaking.** How the narrator is asked to mark each line a character says, so Cast Chat can give the line to its speaker and colour it. Three choices: **By name** (the narrator names the speaker and their mood, and Cast Chat colours the line itself), **By colour** (the narrator colours the line with the speaker's Workshop colour, as in DES) and **Both**, which is where it starts. Used from the next reply on; messages already written still show, whichever is picked. A chapter's ⋯ options have the same toggle. See [[Speaker marks]].
 
 **Personalities.** On: while a character is in the scene, the narrator is told their personality and some of their quotes with each reply. **Switch off** stops that; what you wrote stays on your characters. **Fewer quotes** and **More quotes** set how many go out each time, from 1 to 12, starting at 5. See [[Personality tab]].
 
@@ -88,7 +90,7 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 
 ## Where it lives
 
-`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/castViewScreens.js` and `src/castKeeper.js` (the Scene tracker section), `src/itemsPlay.js` and `src/itemScreens.js` (the Items section), `src/dicePlay.js` and `src/diceScreens.js` (the Dice section), `src/dButton.js`, `src/promptLimits.js` and `src/promptLimitScreens.js` (the Space in the prompt section), `src/memoryScreens.js` and `src/memoryActions.js` (the Memory section), `src/voiceScreens.js` and `src/voicePlay.js` (the Reading aloud section).
+`src/settingsScreens.js` (the markup), `src/settings.js` (what the buttons do), `src/accent.js`, `src/replies.js`, `src/setupHelp.js`, `src/chapterScreens.js` and `src/speech.js` (the Who is speaking section's three choices), `src/personality.js` and `src/personalityScreens.js` (the Personalities section), `src/castViewScreens.js` and `src/castKeeper.js` (the Scene tracker section), `src/itemsPlay.js` and `src/itemScreens.js` (the Items section), `src/dicePlay.js` and `src/diceScreens.js` (the Dice section), `src/dButton.js`, `src/promptLimits.js` and `src/promptLimitScreens.js` (the Space in the prompt section), `src/memoryScreens.js` and `src/memoryActions.js` (the Memory section), `src/voiceScreens.js` and `src/voicePlay.js` (the Reading aloud section).
 
 ## Related
 
@@ -96,6 +98,7 @@ Each section asks its own part of DWE for what to show and tells it what was pre
 - [[Theme and accent]]
 - [[Personality tab]]
 - [[Scene tracker]]
+- [[Speaker marks]]
 - [[Items]]
 - [[Dice]]
 - [[Space limits]]

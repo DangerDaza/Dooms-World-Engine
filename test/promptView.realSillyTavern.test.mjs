@@ -137,7 +137,7 @@ test('space limits and the prompt viewer in a real SillyTavern: what the model i
         let asked = await send(page, model, 'I shrug. "Traffic."');
         let text = model.textOf(asked);
         assert.match(text, /You are the narrator of an ongoing roleplay/, 'the narrator\'s task is always sent');
-        assert.match(text, /inside a say tag that names the speaker/, 'and so are the speaking rules');
+        assert.match(text, /in a font tag that gives the speaker's colour, their name and their mood/, 'and so are the speaking rules');
         assert.ok(text.includes('World: Night City') && text.includes('Campaign: Escrow') && text.includes('Story: The long run'), 'every name of the setting is there');
         assert.ok(text.includes(STORY_ABOUT), 'the story\'s description outlasts the world\'s');
         assert.ok(text.includes('Night City fact 1 is that'), 'the world\'s description starts');

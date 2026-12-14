@@ -9,6 +9,7 @@
  * @param {object|null} [deps.accent] src/accent.js: the accent colour and its choices
  * @param {object|null} [deps.dButton]  src/dButton.js: the D button, to switch it on and off and move it across
  * @param {(() => void)|null} [deps.ownScreen]  puts the app away for SillyTavern's own chat screen, and keeps that screen up (src/opensIn.js `hold`)
+ * @param {{ view(): { chosen: string }, set(marking: string): void }|null} [deps.marking]  how the narrator marks who is speaking: 'names', 'colours' or 'both' (src/speech.js)
  * @param {object|null} [deps.personality]  src/personality.js: whether personalities are sent, and how many quotes
  * @param {{ view(): { on: boolean, fields: object }, setOn(on: boolean): void }|null} [deps.tracker]  the scene tracker (src/castKeeper.js): whether the narrator keeps it
  * @param {object|null} [deps.items]  src/itemsPlay.js: whether items are tracked, and how
@@ -18,7 +19,7 @@
  * @param {object|null} [deps.lorebookMove]  src/lorebookMove.js: the lorebooks kept here before they were SillyTavern's, to have the old files removed
  * @param {{ view(): { knock: boolean, swipes: boolean }, set(which: string, on: boolean): void }|null} [deps.gestures]  src/gestures.js: the triple tap and the sideways swipes
  */
-export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, ownScreen = null, personality = null, tracker = null, items = null, dice = null, limits = null, voices = null, lorebookMove = null, gestures = null }) {
+export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, ownScreen = null, marking = null, personality = null, tracker = null, items = null, dice = null, limits = null, voices = null, lorebookMove = null, gestures = null }) {
     let checking = false;
     let oldBooks = { asking: false, busy: false, removed: null, failed: false };    // the old lorebook files: asked about, being removed, how many went
 
@@ -44,7 +45,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
     }
 
     return {
-        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(ownScreen ? { ownScreen: true } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}), ...(limits ? { limits: limits.view() } : {}), ...(voices ? { voice: voices.view() } : {}), ...(gestures ? { gestures: gestures.view() } : {}), ...(lorebookMove ? { oldBooks: { ...lorebookMove.view(), ...oldBooks } } : {}) }),
+        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(ownScreen ? { ownScreen: true } : {}), ...(marking ? { marking: marking.view() } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}), ...(limits ? { limits: limits.view() } : {}), ...(voices ? { voice: voices.view() } : {}), ...(gestures ? { gestures: gestures.view() } : {}), ...(lorebookMove ? { oldBooks: { ...lorebookMove.view(), ...oldBooks } } : {}) }),
 
         /** Called when the Settings screen is opened: what it shows may be stale. */
         entered(draw) {
@@ -56,6 +57,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
 
         /** Something typed or picked in a box. Answers whether it was one of this screen's. */
         change(input, draw) {
+            if (marking && input.dataset.action === 'setting-marking') { if (input.checked) { marking.set(input.value); draw(); } return true; }
             if (limits && limits.change(input)) { draw(); return true; }
             if (voices && voices.change(input)) { draw(); return true; }
             return false;

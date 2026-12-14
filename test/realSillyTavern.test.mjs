@@ -104,7 +104,7 @@ test('in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
             const asked = model.textOf(model.state.requests.at(-1));
             assert.match(asked, /You are the narrator of an ongoing roleplay/);
             assert.match(asked, /World: Night City/);
-            assert.match(asked, /inside a say tag that names the speaker and gives their mood/);
+            assert.match(asked, /in a font tag that gives the speaker's colour, their name and their mood/);
             assert.match(asked, /I shake the rain off my jacket\. "Traffic\. What did I miss\?"/);
         });
 

@@ -12,6 +12,11 @@
  * whose colour it is. Two present characters with one colour, or a colour
  * nobody has, and the line stays nameless rather than guessed.
  *
+ * A speaker marked by name and by colour both is found by the name, and a
+ * character the Workshop knows keeps their own colour whatever colour the
+ * line was written in: the Workshop is where a colour is chosen. The
+ * colour as written is used for someone the Workshop doesn't know.
+ *
  * A speaker the library doesn't know still gets a line of their own, with
  * a steady colour worked out from the name. Until worlds have their own cast, the
  * whole library is searched.
@@ -161,7 +166,7 @@ export function makeCast(library, players = [], present = []) {
         const marked = HEX.test(color) ? color.toLowerCase() : '';
         const c = said ? find(said) : findByColor(marked);
         const shown = (c && c.name) || said;
-        const tint = marked || (c ? colorOf(c) : spareColor(shown || 'someone'));
+        const tint = c ? colorOf(c) : (marked || spareColor(shown || 'someone'));    // a known character's own colour; the colour as written for anyone else
         const bubble = (c && c.bubble) || {};
         const fill = bubble.fill ? (bubble.fillColor || tint) : '';
         const label = expressionLabel(mood);

@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 3
 changed: PR 35
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Chapter view
 
@@ -35,7 +35,7 @@ DWE's own place where a chapter is played. It stands where SillyTavern's chat ar
 ![[chapter-options-desktop.webp]]
 
 - **How Cast Chat looks:** Rows or Cards. See [[Cast Chat]].
-- **How replies mark who is speaking:** by name, or by colour as in DES. Used from the next reply on. See [[Speaker marks]].
+- **How replies mark who is speaking:** by name, by colour, or both. Used from the next reply on. The same toggle is in [[Settings]]. See [[Speaker marks]].
 - **Prompt viewer:** opens the [[Prompt viewer]], which shows what DWE added to the last prompt and what it left out.
 
 The two choices are for the whole app, not one chapter.
