@@ -3,8 +3,8 @@ tags:
   - dwe/how-it-works
 status: on main
 since: step 2b
-changed: PR 40
-updated: 2026-12-13
+changed: PR 46
+updated: 2026-12-14
 ---
 # SillyTavern bridge
 
@@ -30,6 +30,7 @@ Everything DWE asks of SillyTavern goes through one object. The rest of the code
 | List a character's mood pictures | [[Copy from DES]] |
 | A card's name and description, and a chat on any card, only read | [[Copy from DES]] |
 | The list of your characters, and one character's first message and alternate greetings, only read | [[Scene Zero intros]] |
+| Say whether your Image Generation extension is loaded and which service it is set to, and have it make one picture quietly | [[Image generation]], [[How a picture is made]] |
 | Read and write a file in the user files | [[Storage]] |
 
 `index.js` is the entry point. It is the only file that reaches for SillyTavern directly: it builds every part, hands each one what it needs, and wires them together.
@@ -49,6 +50,7 @@ DES reached into SillyTavern from everywhere, which made it impossible to test a
 - Editing a message does what SillyTavern's own edit does: changes the text, tells SillyTavern's other parts it changed, and saves the chat.
 - Deleting uses SillyTavern's own delete when its screen holds the message. For an older one that its screen has not drawn, the message is taken out of the list, the chat is saved, and SillyTavern reads the chat again so its screen matches.
 - Where a SillyTavern feature is missing (an older version), the bridge says so and the feature that needed it explains itself on screen.
+- A few parts ask SillyTavern's server directly, with SillyTavern's own request headers handed to them: the voice services, and ComfyUI for pictures (SillyTavern's own ComfyUI routes and its store of workflows). Each is handed the way to fetch, so it still runs in a test.
 
 ## Rules to keep
 

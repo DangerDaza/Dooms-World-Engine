@@ -3,7 +3,8 @@ tags:
   - dwe/screen
 status: on main
 since: PR 17
-updated: 2026-12-12
+changed: PR 46
+updated: 2026-12-14
 ---
 # Campaign versions
 
@@ -21,7 +22,7 @@ A character can be a different person in each campaign. The Workshop keeps a **B
 
 ![[campaign-versions-new-desktop.webp]]
 
-**What a version has of its own:** picture, mood pictures, description, appearance, personality, quotes and voice. It starts as a copy and is its own from then on. A later change to Base does not reach it. Mood pictures being a version's own is Dazia's choice. DES shared one set between all of a character's versions, and asked which it should be here, Dazia said "One set per version" (12 Dec 2026).
+**What a version has of its own:** picture, mood pictures, description, appearance, LoRAs, personality, quotes and voice. It starts as a copy and is its own from then on. A later change to Base does not reach it. Mood pictures being a version's own is Dazia's choice. DES shared one set between all of a character's versions, and asked which it should be here, Dazia said "One set per version" (12 Dec 2026).
 
 **What is the same in every version:** name, kind, also known as, pronouns, colours, stats and lorebooks. Change one of these on any tile and it changes for all of them.
 

@@ -150,6 +150,16 @@ This page is the list of what has only been tried in the workshop. When somethin
 - A book with entries tied to SillyTavern characters, groups, timing or chance, handed to a real reply.
 - Renaming and deleting one of your real books from the tab. A test does both inside a real SillyTavern with made-up books, and a book that was switched on in SillyTavern's own list stayed on under its new name.
 
+**[[Image generation]]**
+
+- A real ComfyUI. A pretend one stood in on the test computer: it answered, took the workflow and handed back a picture. What a real one does with the filled-in workflow, with real LoRA files, and how long a first picture takes, is untried.
+- Your own workflow and your own LoRAs.
+- Any real service behind SillyTavern's Image Generation extension. In the tests that extension was pointed at the pretend ComfyUI.
+- ComfyUI reached from a phone through the tunnel, where the phone asks SillyTavern and SillyTavern asks ComfyUI.
+- Stop, and a picture given up for taking too long, against a real ComfyUI.
+- **Write it for me** with a real model: whether it keeps to one line of things that can be seen.
+- DES's real image settings and LoRAs coming over with Copy from DES.
+
 **[[Copy from DES]], [[Make this chat a chapter]]**
 
 - A copy run from the screen against a real DES: real worlds, stories and long chats, and a large library. It has only met a made-up DES, in a test browser and in a real SillyTavern started for the tests. A copy was made by hand once, outside the screen, with DWE's own import code.

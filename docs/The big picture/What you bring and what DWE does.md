@@ -6,7 +6,7 @@ aliases:
   - What a player needs
   - Expectations
   - Requirements
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # What you bring and what DWE does
 
@@ -39,6 +39,7 @@ It has three parts:
 | 10 | A way to reach SillyTavern from outside your home | Only if you play away from that computer |
 | 11 | DES | No. Only to copy characters over from it |
 | 12 | An account with a voice service, and its key | No. Only to have the story read aloud |
+| 13 | Something that draws pictures: SillyTavern's Image Generation set up, or your own ComfyUI | No. Only to have DWE make a character's picture |
 
 That is all of it. If something that is not on this list turns out to be needed, that is a fault in DWE or in this page, not in you.
 
@@ -111,7 +112,7 @@ What DWE does with a book once it is attached is in part two.
 
 All optional. All yours to supply.
 
-- **Pictures.** DWE draws worlds and campaign symbols itself, and makes no pictures of people. A character's portrait and mood pictures are yours to add. Any size will do: DWE makes a large portrait smaller. See [[Workshop]].
+- **Pictures.** DWE draws worlds and campaign symbols itself. A character's portrait and mood pictures are yours to add. Any size will do: DWE makes a large portrait smaller. See [[Workshop]]. A portrait can also be drawn for you, once you have brought something that draws (13).
 - **Other characters.** The narrator can voice anyone. The ones you add to the Workshop get a face and colours in [[Cast Chat]], and a [[Personality tab|personality and quotes]] that keep them in voice.
 - **Stats.** If you want the dice to tell characters apart, give them scores on their Stats tab. Without them everyone rolls from the same starting score. See [[Stats]].
 
@@ -154,6 +155,24 @@ Only if you want the story read to you. DWE has no voices of its own: every line
 
 See [[Reading aloud]].
 
+### 13. Something that draws pictures, for image generation
+
+Only if you want DWE to make a character's picture. DWE draws nothing itself: every picture is made by a service you set up, and what it costs in money or in your own computer's time is yours.
+
+- **One of these two:**
+
+| Pictures from | What you set up |
+| --- | --- |
+| **SillyTavern's Image Generation** | SillyTavern's own Image Generation extension, switched on and working with whatever service you use there. Its settings, and any key, stay in SillyTavern. |
+| **ComfyUI** | A ComfyUI that the SillyTavern computer can reach, and a workflow saved from ComfyUI with Export (API). For a character's LoRAs: the LoRA files in ComfyUI's loras folder. |
+
+- **Say which, once,** on the Image generation page of [[Settings]], and press **Test**. A workflow can be picked from the ones SillyTavern already keeps, or pasted in.
+- **No key is ever typed into DWE** for pictures. A service that needs one gets it from SillyTavern.
+- **LoRAs are yours to make or find.** DWE keeps a list of names for each character and puts them into the workflow; the files are yours.
+- **Without it** there is no Generate picture that works, and nothing else changes. Pictures you add by hand work as they always did.
+
+See [[Image generation]].
+
 ### SillyTavern settings DWE leans on
 
 DWE changes none of these. They are yours, and this is what each one does to DWE.
@@ -170,6 +189,8 @@ DWE changes none of these. They are yours, and this is what each one does to DWE
 | **Text size** | DWE follows it. Nothing else of SillyTavern's theme changes DWE. | As you like. |
 | **Server plugins** (in `config.yaml`) | Needed for replies to survive a locked phone, and for the voices that go through the server part. | The setup file switches it on for you. |
 | **API keys** (SillyTavern keeps them) | The keys for reading aloud are kept there, in the same places SillyTavern's own screens use. Removing one is done in SillyTavern. | Nothing. DWE saves a key there when you type one in its Settings. |
+| **SillyTavern's Image Generation extension** | When pictures are set to come from it, DWE asks it for each picture, and its service, model, sampler, steps and prompt prefix apply. The size is DWE's. Nothing is posted to a chat. | Set it up there as you would for SillyTavern itself. |
+| **SillyTavern's ComfyUI workflows** (kept by its Image Generation extension) | DWE's ComfyUI source picks its workflow from these, and a workflow pasted in DWE is kept there too. | Nothing. A workflow made for SillyTavern works in DWE unchanged. |
 | **SillyTavern's own TTS extension**, "Auto Generation" | With it on and DWE's reading aloud on, every reply is read twice, once by each. DWE's Settings warns when it sees this. | Switch SillyTavern's off while DWE reads. |
 
 ### Looking after your own things
@@ -212,9 +233,11 @@ It keeps all of that within its share of the prompt, so the chat is never crowde
 
 **It saves everything, as you go.** In its own files, one for each world. Every file is checked and tidied when it is read. Nothing of DWE's own is kept by name, so renaming a world or a character breaks nothing. Lorebooks are the one exception: they are SillyTavern's books and SillyTavern knows a book by its name, so rename a book on the [[Lorebooks tab]] and everything follows, but rename it in SillyTavern's own editor and you point its links at the new name yourself, in one step. See [[Storage]] and [[Ids, not names]].
 
-**It brings things in and out.** Everything you had in DES in one step (characters with their voices, campaigns, stories with their chats, items, quests, the voices you made with Google, and the lorebooks DES used attached where DES had them), the chat you have open as a new chapter, and a whole world as one file. Each of these only reads where it copies from. See [[Copy from DES]], [[Make this chat a chapter]] and [[Export and import a world]].
+**It brings things in and out.** Everything you had in DES in one step (characters with their voices and LoRAs, campaigns, stories with their chats, items, quests, the voices you made with Google, and the lorebooks DES used attached where DES had them), the chat you have open as a new chapter, and a whole world as one file. Each of these only reads where it copies from. See [[Copy from DES]], [[Make this chat a chapter]] and [[Export and import a world]].
 
 **It reads the story to you,** once you have brought a voice service and switched it on. Each character's lines in their own voice and the narration in the Narrator's, a new reply by itself when it is finished (or while it is still being written, if you choose), the line being read lit in the chat, and a stop button always in reach. It never reads a dice box, a hidden note or anything that was not sent to the model, and it stops by itself after a number of lines you choose, so a forgotten tab does not run up a bill. See [[Reading aloud]].
+
+**It draws a character's portrait,** once you have brought something that draws and pressed Generate picture. It builds the request from the character's Appearance and your style words, puts the character's LoRAs into your ComfyUI workflow, shows you the picture before anything is replaced, and saves the one you choose as their portrait. It can also write the Appearance for you. It never draws unasked. See [[Image generation]].
 
 **It looks after a phone.** Every screen is laid out for a phone as well as a desk. The screen is kept awake while a reply is written, where the browser allows it. With the server part set up, a reply carries on when the phone locks and is picked up when you come back. See [[Replies when the phone locks]].
 
@@ -232,6 +255,8 @@ These are not meant to be your job, and DWE does not cover them yet.
 | **A check when DWE first opens** | DWE does not look your SillyTavern over and tell you what on this page is missing. It tells you about each thing only when it matters: no model when you send, an old SillyTavern on the Lorebooks screens, the server part and a missing voice key in Settings. |
 | **Setting up the server part, and restarting SillyTavern** | By hand, on that computer. SillyTavern is built so that this cannot be done from a page. It has to be run once more when the server part gains a job, as it did with reading aloud. |
 | **Making a voice** | A voice is picked from the ones your account already has. Designing or cloning one inside DWE is not built; it is done at the voice service, or was done in DES. |
+| **Making a LoRA, or a workflow** | DWE uses the ones you have. Training a LoRA and building a ComfyUI workflow are done in the tools made for it. |
+| **Mood pictures, scene pictures, and pictures of places** | Only a portrait can be drawn so far. Mood pictures are added by hand. See [[Coming next]]. |
 | **Taking a voice key away** | DWE saves a key and never removes one. Removing it is done in SillyTavern's own key manager. |
 | **Your persona reaching a chapter** | Its description may still be sent, and a locked persona may override the name. |
 | **Lorebooks switched on in SillyTavern** | Still apply in a chapter. DWE never touches that list, so it cannot switch them off for you. |

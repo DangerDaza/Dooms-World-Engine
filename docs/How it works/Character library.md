@@ -3,8 +3,8 @@ tags:
   - dwe/how-it-works
 status: on main
 since: step 2a
-changed: PR 31
-updated: 2026-12-12
+changed: PR 46
+updated: 2026-12-14
 ---
 # Character library
 
@@ -19,7 +19,8 @@ The data behind the [[Workshop]]: every character, in one file.
 | description | Who they are. For a player character, the AI is told this. |
 | personality | How they are, in short. Told to the narrator while they are in the scene. See [[Personality tab]]. |
 | quotes | Things they would say, up to 40. An older file's example lines (`dialogue`) are read as these. |
-| appearance | How they look, for pictures of them. |
+| appearance | How they look, for pictures of them. A generated portrait is drawn from it. See [[Image generation]]. |
+| loras | The LoRAs a picture of them is made with: a name and a strength each, up to 12. They keep a face the same from one picture to the next. |
 | color | Their dialogue colour in [[Cast Chat]]. |
 | bubble | Whether their lines are filled, and with which fill and ink colour. (The old word is still the field's name. See [[Glossary]].) |
 | portrait | The file name of their picture. |
@@ -28,7 +29,7 @@ The data behind the [[Workshop]]: every character, in one file.
 | stats | Their sheet. See [[Stats]]. |
 | lorebooks | Their own books. See [[Lorebook layers]]. |
 | imported | What came with a character brought over from DES, kept as it was. |
-| versions | Their versions for campaigns, one for a campaign at most. Each names its campaign and world, and has its own description, personality, quotes, appearance, portrait, mood pictures and voice. See [[Campaign versions]]. |
+| versions | Their versions for campaigns, one for a campaign at most. Each names its campaign and world, and has its own description, personality, quotes, appearance, LoRAs, portrait, mood pictures and voice. See [[Campaign versions]]. |
 
 The fields above are the character's **Base**. Everything not listed under `versions` (name, kind, aliases, pronouns, colours, stats, lorebooks) is the same in every version.
 
@@ -56,7 +57,7 @@ The library also holds the **stat list**, once, for every character.
 
 ## Known gaps
 
-- A player character's name, pronouns and description reach the narrator, and any character's personality and quotes do while they are in the scene. An NPC's description, and anyone's appearance, are stored and not yet used.
+- A player character's name, pronouns and description reach the narrator, and any character's personality and quotes do while they are in the scene. An NPC's description is stored and not yet used. Anyone's appearance is used for pictures of them, and is not told to the narrator.
 - The relationship text under `imported` is only a stand-in now. Relationships are kept by memory and edited on the [[Memory tab]].
 
 ## Where it lives
@@ -71,3 +72,4 @@ The library also holds the **stat list**, once, for every character.
 - [[Who is in the scene]]
 - [[Personality tab]]
 - [[Memory tab]]
+- [[How a picture is made]]
