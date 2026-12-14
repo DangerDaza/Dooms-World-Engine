@@ -22,6 +22,7 @@ All in one flat folder, all starting `dwe-`. This is everything DWE owns. Copy t
 | `dwe-des-kept.json` | The whole of DWE | What [[Copy from DES]] found in DES that has no home here yet, untouched: maps, places, clocks, a world's cast, world news, and DES's own records of its worlds, stories and scenes. Written again on every copy. Nothing reads it yet. |
 | `dwe-portrait-<charId>-<n>.<ext>` | Character, or one of their versions | A character's picture. Two versions share a file until one of them changes its own. |
 | `dwe-expr-<charId>-<label>-<n>.<ext>` | Mood | A character's picture for one mood. Shared between versions the same way. |
+| `dwe-scene-<chapterId>-<a number>.webp` | Scene picture | A picture of the story, drawn in that chapter. The reply it stands under names the file in a hidden tag at its end. Removed by Remove picture and when it is drawn again; a reply that is deleted leaves its file behind. Not in a world's file yet. See [[Scene pictures]]. |
 
 Names use only letters, digits, `_`, `-` and `.`, because SillyTavern refuses anything else. A new picture gets a new name and the old file is removed, so a browser never shows a stale one.
 

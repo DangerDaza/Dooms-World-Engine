@@ -147,6 +147,9 @@ const CHAT = [
     { name: 'Narrator', is_user: false, swipe_id: 1, swipes: ['…', '…'], mes: `The guard's scanner hums over your ribs and stops at the knife in your boot. He takes it, presses a brass tag into your palm, and waves you through.\n\nInside, the air is warm and smells of solder. A woman in a grey coat sits with her back to the wall, a case on the table in front of her.\n\n${say('Sable', 'neutral', 'You have something of mine, courier. And I have something of yours.')}\n\n<items>Jack -1 flick knife; Jack +1 brass tag (for the knife, from the guard at the door)</items>\n\n<scene>\nTime: 9:55 PM\nDate: Tuesday, the ninth day of rain\nWeather: Heavy rain, cold\nPlace: The back room, Kessler Street\nCast:\n- Sable | Mood: composed | Doing: sitting with her back to the wall | Wearing: grey coat, gloves | Thinks: He is shorter than his reputation.\n- Mara | Mood: watchful | Doing: standing by the door | Thinks: Don't say anything stupid, Jack.\n- Rook | Mood: alert | Doing: watching Jack's hands\n</scene>` },    // the hidden scene block Cast View reads: the guard stayed at the door
 ];
 
+/** What the "model" answers when it is asked to describe the scene for a picture (src/scenePics.js). */
+const SCENE_CAPTION = 'A woman in a long red coat stands under a concrete overpass at night in heavy rain, beside a lean man in a grey jacket. A lit doorway glows amber behind them, neon reflected in the puddles at their feet.';
+
 /** What the "model" answers the memory pass asked for in the pictures (src/memoryPass.js says what an answer holds). */
 const MEMORY_ANSWER = {
     history: ['Jack arrived late to the meet under the Kessler overpass.', 'The guard scanned Jack and found the port behind his ear.', 'Sable, the buyer, told Jack she has something of his.'],
@@ -335,6 +338,62 @@ async function serveImages(page) {
     await page.route('**/api/sd/comfy/generate', (route) => json(route, { format: 'png', data: png }));
 }
 
+/** A stand-in scene picture: the meeting under the overpass, drawn plainly and wide. Drawn here so the pictures need no files. */
+function sceneArt() {
+    let seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const towers = Array.from({ length: 14 }, (_, i) => { const w = 70 + rnd() * 90; const h = 180 + rnd() * 330; return `<rect x="${i * 112 - 20 + rnd() * 30}" y="${610 - h}" width="${w}" height="${h}" fill="#161b2b"/>`; }).join('');
+    const lights = Array.from({ length: 170 }, () => `<rect x="${rnd() * 1536}" y="${130 + rnd() * 440}" width="5" height="8" fill="${rnd() > 0.7 ? '#e8b85a' : '#6f89c9'}" opacity="${0.25 + rnd() * 0.5}"/>`).join('');
+    const rain = Array.from({ length: 260 }, () => { const x = rnd() * 1600; const y = rnd() * 864; const l = 26 + rnd() * 40; return `<path d="M${x} ${y} l-${l * 0.22} ${l}" stroke="#aebde0" stroke-width="1.4" opacity="${0.12 + rnd() * 0.25}"/>`; }).join('');
+    const person = (x, coat, hair, tall) => `<g transform="translate(${x} ${708 - tall})"><path d="M-46 ${tall} Q-52 ${tall * 0.34} -22 ${tall * 0.26} L22 ${tall * 0.26} Q52 ${tall * 0.34} 46 ${tall} Z" fill="${coat}"/><ellipse cx="0" cy="${tall * 0.15}" rx="24" ry="29" fill="#d9ad92"/><path d="M-26 ${tall * 0.15} Q-30 ${tall * 0.15 - 40} 0 ${tall * 0.15 - 38} Q30 ${tall * 0.15 - 40} 26 ${tall * 0.15} Q20 ${tall * 0.15 - 22} 0 ${tall * 0.15 - 24} Q-20 ${tall * 0.15 - 22} -26 ${tall * 0.15} Z" fill="${hair}"/></g>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 864">
+        <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2138"/><stop offset="0.62" stop-color="#3a2a4c"/><stop offset="1" stop-color="#0c0e15"/></linearGradient>
+            <radialGradient id="door" cx="0.5" cy="0.6" r="0.6"><stop offset="0" stop-color="#f3c36a" stop-opacity="0.95"/><stop offset="1" stop-color="#f3c36a" stop-opacity="0"/></radialGradient>
+            <linearGradient id="wet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1f2c"/><stop offset="1" stop-color="#090a10"/></linearGradient>
+        </defs>
+        <rect width="1536" height="864" fill="url(#sky)"/>${towers}${lights}
+        <path d="M0 120 L1536 40 L1536 190 L0 300 Z" fill="#0a0c12"/><rect x="250" y="250" width="74" height="470" fill="#0d1018"/><rect x="1190" y="170" width="86" height="550" fill="#0d1018"/>
+        <rect x="0" y="700" width="1536" height="164" fill="url(#wet)"/>
+        <rect x="640" y="380" width="150" height="330" fill="#191410"/><rect x="655" y="395" width="120" height="315" fill="#e9b659" opacity="0.85"/><ellipse cx="715" cy="590" rx="420" ry="300" fill="url(#door)"/>
+        <rect x="930" y="330" width="190" height="46" rx="6" fill="none" stroke="#e0508c" stroke-width="6"/><rect x="950" y="345" width="150" height="16" fill="#e0508c" opacity="0.7"/>
+        ${person(560, '#b0303c', '#8c2a2a', 330)}${person(880, '#5d6470', '#b9a27a', 300)}
+        <ellipse cx="700" cy="790" rx="260" ry="26" fill="#e9b659" opacity="0.28"/><ellipse cx="1030" cy="800" rx="150" ry="14" fill="#e0508c" opacity="0.3"/><ellipse cx="330" cy="820" rx="210" ry="16" fill="#6f89c9" opacity="0.18"/>
+        ${rain}
+    </svg>`;
+}
+
+/**
+ * Scene pictures' side of the page, for their pictures (src/scenePicsRun.js): a picture asked for in the wide
+ * shape is answered with the stand-in scene (a tall one still gets serveImages' portrait), held back while
+ * `sceneGate.hold` is set so the line that says one is being drawn can be taken; and a picture's file is
+ * served back to the chat from what the stand-in page kept (a real SillyTavern serves its own).
+ */
+const sceneGate = { hold: null, release() { const go = this.go; this.hold = null; this.go = null; if (go) go(); }, shut() { this.hold = new Promise((r) => { this.go = r; }); } };
+async function serveScenes(page) {
+    const png = await page.evaluate(async (svg) => {
+        const img = new Image();
+        img.src = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = 1536; canvas.height = 864;
+        canvas.getContext('2d').drawImage(img, 0, 0, 1536, 864);
+        return canvas.toDataURL('image/png').split(',')[1];
+    }, sceneArt());
+    await page.route('**/api/sd/comfy/generate', async (route) => {
+        let wide = false;
+        try { const graph = JSON.parse(JSON.parse(route.request().postData()).prompt).prompt; wide = Object.values(graph).some(n => n.class_type === 'EmptyLatentImage' && Number(n.inputs.width) > Number(n.inputs.height)); } catch { /* not a workflow of ours */ }
+        if (!wide) return route.fallback();
+        if (sceneGate.hold) await sceneGate.hold;
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ format: 'png', data: png }) });
+    });
+    await page.route('**/user/files/dwe-scene-*', async (route) => {
+        const name = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop());
+        const data = await page.evaluate((n) => (window.pictures && window.pictures[n]) || null, name);
+        return data ? route.fulfill({ status: 200, contentType: 'image/webp', body: Buffer.from(data, 'base64') }) : route.fallback();
+    });
+}
+
 const R = '#dwe-root ';
 const item = (text) => `${R}.dwe-item-open:has-text("${text}")`;
 const tab = (text) => `${R}.dwe-tab:has-text("${text}")`;
@@ -353,6 +412,8 @@ async function toSection(p, id) {
     await p.click(sectionRow(id));
     await p.waitForSelector(`${R}.dwe-settings[data-chosen] .dwe-set-pane[data-pane="${id}"]`);
 }
+/** Where the newest reply is in SillyTavern's chat: the message a scene picture is asked for on. */
+const newestReply = (p) => p.evaluate(() => { const chat = SillyTavern.getContext().chat; for (let i = chat.length - 1; i >= 0; i--) if (!chat[i].is_user && !chat[i].is_system) return i; return -1; });
 const row = (text) => `${R}.dwe-lore-row-open:has-text("${text}")`;    // a book or an entry in the Lorebooks tab
 
 /**
@@ -646,6 +707,14 @@ const SCREENS = [
         await p.click(`${R}[data-action="images-paste-cancel"]`);
         await p.click(`${R}[data-action="images-sample"]`); await p.waitForSelector(`${R}.dwe-images-preview img`);
     }, { only: `${R}.dwe-images-kind` }],
+    ['images-page-scenes', async (p) => {    // the Scene pictures part, switched on: how often, what is read, and how every scene picture looks
+        await p.check(`${R}[data-image-choice="scene.on"]`);
+        await p.fill(`${R}[data-image-choice="scene.style"]`, 'digital illustration, cinematic light, wide shot, rain');
+        await p.fill(`${R}[data-image-choice="scene.negative"]`, 'text, watermark, extra fingers');
+        await p.fill(`${R}[data-image-choice="scene.loras"]`, 'moss_style:0.6');
+        await p.locator(`${R}[data-image-choice="scene.loras"]`).blur();
+        await p.waitForFunction(() => { const s = (SillyTavern.getContext().extensionSettings.doomsWorldEngine.images || {}).scene || {}; return s.on === true && (s.loras || []).length === 1; });
+    }, { only: `${R}.dwe-images-scene` }],
     ['images-page-sillytavern', async (p) => { await p.check(`${R}[data-image-choice="source"][value="sillytavern"]`); await p.waitForSelector(`${R}.dwe-images-st`); }, { full: true }],    // the other source: SillyTavern's own Image Generation extension
     ['character-picture', async (p) => {    // a character's page: Generate picture beside the picture's own buttons, "Write it for me" and the LoRAs box
         await p.check(`${R}[data-image-choice="source"][value="comfy"]`); await p.waitForSelector(`${R}.dwe-images-comfy`);
@@ -659,9 +728,40 @@ const SCREENS = [
     ['character-picture-used', async (p) => {    // used: it is theirs, and what was typed in the sheet is still there
         await p.click(`${R}[data-action="portrait-keep"]`); await p.waitForFunction(() => !document.querySelector('#dwe-root .dwe-image-made') && /^blob:|dwe-portrait/.test((document.querySelector('#dwe-root form.dwe-sheet img.dwe-portrait') || {}).src || ''));
     }, { full: true }],
+    // Scene pictures (src/scenePicsRun.js), in the chapter that is open, once image generation is set up.
+    ['chapter-scenepic-ask', async (p) => {    // a reply's ⋯: "Picture this scene" after Edit and Delete
+        await serveScenes(p);
+        await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());
+        await p.waitForSelector(`${R}.dwe-slide-here`);
+        if (!await p.locator(`${R}.dwe-slide-here:has-text("Night City")`).count()) { await p.click(item('Night City')); await p.waitForSelector(`${R}.dwe-slide-here:has-text("Night City")`); }
+        await p.click(`${R}.dwe-worlds-tools [data-action="go"]`); await p.click(item('Escrow')); await p.click(item('Jack')); await p.click(item('The deal'));
+        await p.waitForSelector(`${R}.dwe-chapter .dwe-msg`, { timeout: 30000 });
+        await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; });
+        await p.click(`${R}.dwe-msg[data-i="${await newestReply(p)}"] [data-action="chapter-tools"]`); await p.waitForSelector(`${R}[data-action="scenepic-make"]`);
+    }],
+    ['chapter-scenepic-making', async (p, w) => {    // asked for: the line over the message box says what is happening, with Stop
+        sceneGate.shut();
+        await w.answerAside(p, SCENE_CAPTION);
+        await p.click(`${R}[data-action="scenepic-make"]`);
+        await p.waitForSelector(`${R}.dwe-scenepic-bar:has-text("Drawing the scene")`, { timeout: 30000 });
+    }],
+    ['chapter-scenepic', async (p) => {    // drawn: the picture stands under the reply it was drawn after
+        sceneGate.release();
+        await p.waitForFunction(() => [...document.querySelectorAll('#dwe-root .dwe-scenepic-img')].some(img => img.complete && img.naturalWidth > 0), null, { timeout: 30000 });
+        await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; });
+    }],
+    ['chapter-scenepic-remove', async (p) => {    // the same ⋯ now offers "Draw picture again" and "Remove picture", which asks first
+        if (await p.locator(`${R}.dwe-scenepic-bar [data-action="scenepic-dismiss"]`).count()) await p.click(`${R}.dwe-scenepic-bar [data-action="scenepic-dismiss"]`);
+        if (!await p.locator(`${R}[data-action="scenepic-remove-ask"]`).count()) await p.click(`${R}.dwe-msg[data-i="${await newestReply(p)}"] [data-action="chapter-tools"]`);    // the reply's ⋯ stays open across the picture arriving
+        await p.waitForSelector(`${R}[data-action="scenepic-remove-ask"]`);
+        await p.click(`${R}[data-action="scenepic-remove-ask"]`); await p.waitForSelector(`${R}[data-action="scenepic-remove-yes"]`);
+        await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; });
+    }],
     // Reading aloud, after everything else, because it is switched on for these and SillyTavern's voice routes are answered (src/voicePlay.js).
     ['settings-voice', async (p) => {    // the Reading aloud section of Settings: every service connected, a Narrator picked
         await serveVoices(p);
+        if (await p.locator(`${R}[data-action="scenepic-remove-no"]`).count()) await p.click(`${R}[data-action="scenepic-remove-no"]`);    // the scene pictures' question, from the picture before
+        if (await p.locator(`${R}.dwe-ch-back`).count()) await p.click(`${R}.dwe-ch-back`);    // and out of that chapter
         await p.evaluate(() => { const all = SillyTavern.getContext().extensionSettings; all.doomsWorldEngine = { ...all.doomsWorldEngine, voice: { made: [{ source: 'designed', id: 'voice_example_mara', label: 'Mara, low and dry' }, { source: 'cloned', id: 'voice_example_fixer', label: 'The fixer' }] } }; });    // two voices as Copy from DES lists them
         await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());    // a character's page has no tabs of the app's own: the name in the top bar leads up
         await toSection(p, 'voice'); await p.waitForSelector(`${R}.dwe-voice-setting`);

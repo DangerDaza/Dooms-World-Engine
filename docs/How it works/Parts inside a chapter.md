@@ -3,15 +3,15 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 16
-changed: PR 44
-updated: 2026-12-13
+changed: PR 48
+updated: 2026-12-14
 ---
 # Parts inside a chapter
 
 The three places where a part of DWE that plays inside a chapter joins in. Built for the inventory, the quests, the dice and the Cast View, which are all being written at once.
 
 > [!info] Who uses it
-> This is groundwork: it adds no button, no panel and no tag of its own. Seven parts are built on it so far: [[Quests]], [[Items]], [[Dice]], the [[Cast View]], whose hidden scene block is a note tag, whose list rides on the chapter in play, and whose button sits in the chapter's header, memory: the [[Memory panel]] is a tool, and what characters remember is added to the chapter in play (see [[Canon memory]]), [[Reading aloud]], which is a tool with a button in the header and one on each message, and the Atlas's page, a tool with no button at all: a swipe from the right brings it in (see [[Phone gestures]]).
+> This is groundwork: it adds no button, no panel and no tag of its own. Eight parts are built on it so far: [[Quests]], [[Items]], [[Dice]], the [[Cast View]], whose hidden scene block is a note tag, whose list rides on the chapter in play, and whose button sits in the chapter's header, memory: the [[Memory panel]] is a tool, and what characters remember is added to the chapter in play (see [[Canon memory]]), [[Reading aloud]], which is a tool with a button in the header and one on each message, the Atlas's page, a tool with no button at all: a swipe from the right brings it in (see [[Phone gestures]]), and [[Scene pictures]], whose picture is a note tag in the reply it was drawn after and whose buttons sit behind a reply's ⋯.
 
 ## What it does
 
@@ -45,6 +45,7 @@ This follows the [[Ground rules]]: small files, one pair per section, and the sh
 - A part may listen to the open chat, but only for whole events: a reply finished, a message changed, a chat opened. Only the chapter view hears a reply word by word.
 - **A tool** is a small object handed to the chapter view. Every member is optional: its header button, what to do when the view arrives or leaves, what to do with a click or a form of its own, what Escape should undo, and a chance to add to what you send.
 - A tool can also put **a button on each message**, among that message's own buttons. The chapter view draws it and asks the tool what it should say; the tool asks for another look when that changes. Added for [[Reading aloud]], whose speaker on a message turns into Stop while that message is read.
+- A tool can also add **buttons behind a message's ⋯**, after Edit and Delete, for something done to that one message now and then. The chapter view asks the tool only for the message whose ⋯ is open. Added for [[Scene pictures]]: Picture this scene, or Draw picture again and Remove picture.
 - A tool that needs to know the chat changed (a reply finished, a message was edited or swiped) is **told** by the chapter view. The view has one watcher on the chat and passes the news to every tool, never for each streamed word. Added with the quests.
 - Clicks and forms whose name starts with `chapter-` belong to the chapter view. Anything else is offered to each tool in turn until one says it was theirs.
 - The app's main file needs no line for a new tool.

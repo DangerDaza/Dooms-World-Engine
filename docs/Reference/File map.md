@@ -208,14 +208,19 @@ A character's own voice is `src/voices.js`, under Characters above. The voice ro
 
 | File | What it holds | Page |
 | --- | --- | --- |
-| `src/imageGen.js` | The choices kept in the settings (where pictures come from, the ComfyUI connection, how each kind of picture is made), a LoRA and a list of them as typed, what is asked for one picture, what DES's image settings become here, and how the source stands in words. Plain. | [[How a picture is made]] |
+| `src/imageGen.js` | The choices kept in the settings (where pictures come from, the ComfyUI connection, how each kind of picture is made, scene pictures' switch and numbers), a LoRA and a list of them as typed, what is asked for one picture (a portrait or a scene), what DES's image settings become here, and how the source stands in words. Plain. | [[How a picture is made]] |
 | `src/comfyGraph.js` | A ComfyUI workflow made ready for one picture: the words it asks to have filled in, filling them, putting a loader in for each LoRA, and the picture out of the answer. Plain. | [[How a picture is made]] |
 | `src/imageSources.js` | Asking for a picture: SillyTavern's Image Generation extension, or ComfyUI through SillyTavern's server. Also the Test, SillyTavern's list of workflows, and keeping a pasted one. Handed the way to fetch, so it runs against a stand-in. | [[How a picture is made]] |
 | `src/imageWriter.js` | Write it for me: what the model is asked for how a character looks, and what is kept of its answer. Plain. | [[Image generation]] |
 | `src/imageScreens.js` | Image generation's markup: what its section of Settings holds, and what a character's page gains (Generate picture and the new picture, Write it for me, the LoRAs box, the line on the Expressions tab). Plain. | [[Image generation]] |
 | `src/imageActions.js` | What those buttons and boxes do: a box saved as it is left, the Test, the test picture, pasting a workflow, and a portrait drawn, shown, used or discarded. Holds the one picture being made. | [[Image generation]] |
 | `src/imagePage.js` | The only image file that touches the page: puts one named part in again without a redraw, keeps the seconds counting, and holds what is typed across the one redraw there is. | [[Image generation]] |
-| `image-gen.css` | Image generation's sheet: its section of Settings, the new picture on a character's page, and the rows under the Appearance box. | [[Image generation]] |
+| `image-gen.css` | Image generation's sheet: its section of Settings, the new picture on a character's page, the rows under the Appearance box, and a scene picture in Cast Chat with the line over the message box. | [[Image generation]] |
+| `src/scenePicMarks.js` | A scene picture's tag in a reply and its file's name: reading and writing the tag, putting it on a reply, swapping it and taking it out, taking every picture out of what a prompt is built from, and its row in Cast Chat. Plain. | [[Scene pictures]] |
+| `src/scenePics.js` | Scene pictures, the plain half: when one is due (counted from the chat), who is in the picture and their LoRAs, the story as lines, and what the model is asked for a description. Plain. | [[Scene pictures]] |
+| `src/scenePicsRun.js` | The run of a scene picture: waits a moment after a reply, asks the model to describe the scene, asks for the picture, keeps the file and puts its tag on the reply. Also by hand, Draw again, Remove and Stop. Handed everything it uses. | [[How a picture is made]] |
+| `src/scenePicScreens.js` | Scene pictures' markup: the buttons behind a reply's ⋯, and the line over the message box. Plain. | [[Scene pictures]] |
+| `src/scenePicsTool.js` | The chapter tool for scene pictures, and the only scene picture file that touches the page. | [[Scene pictures]] |
 
 The way to SillyTavern's own Image Generation extension is `images` in `src/sillytavern.js`. A character's LoRAs are kept by `src/library.js`, under Characters above.
 

@@ -93,8 +93,16 @@ See [[Reading aloud]], [[Voices]] and [[Server plugin]].
 | CFG | 7 to start with; from 0 to 30 |
 | A pasted workflow's name | 80 characters |
 | What "Write it for me" may write | About 260 tokens, cut to what the Appearance box holds |
+| A scene picture by itself | Every 5 replies to start with; from 1 to 50 |
+| Messages a scene's description is written from | 12 to start with; from 2 to 40 |
+| What the model is shown for a description | 2,400 characters of a message (its end, when it is longer) and 24,000 in all; 8 people at most |
+| What the model may write for a description | About 500 tokens; 1,800 characters are kept |
+| "Asked of every description" | 1,000 characters |
+| A scene picture's longer side, as kept | 1,536 pixels (a bigger picture is made smaller) |
+| A scene picture by itself starts | 2.5 seconds after the reply is finished |
+| Failures in a row before pictures stop being tried by themselves | 2 |
 
-See [[Image generation]] and [[How a picture is made]].
+See [[Image generation]], [[Scene pictures]] and [[How a picture is made]].
 
 ## What the narrator is told about the cast
 

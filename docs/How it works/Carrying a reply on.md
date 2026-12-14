@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 43
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Carrying a reply on
 
@@ -63,6 +63,7 @@ There is now a last step at that moment, after everything else of DWE's: for a C
 
 - **A reply that already lost its marks stays as it is.** The marks are not in the chat file any more. Swipe or regenerate that reply.
 - **Not tried in your own SillyTavern or with a real model.** It was reproduced and fixed inside a real SillyTavern started for the tests, with a pretend model and the same Regex script. See [[Not tried for real yet]].
+- **A reply that has a scene picture is sent with the picture's hidden tag in it,** that once, because it is sent exactly as written. The picture stays where it was drawn and the new words follow it. See [[Scene pictures]].
 - **Only SillyTavern 1.19.1 was read.** A later SillyTavern that carries a reply on some other way may not need this, or may need it changed.
 
 ## Where it lives

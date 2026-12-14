@@ -3,7 +3,8 @@
  *
  *   - Image generation's section of Settings (`imagesPane`, route
  *     `IMAGES_ROUTE`): where pictures come from, ComfyUI's connection, and
- *     how each kind of picture is made. The one place any of it is set.
+ *     how each kind of picture is made (portraits, and scene pictures in
+ *     Cast Chat: `sceneSection`). The one place any of it is set.
  *     The frame round it (the list of sections, the section's name) is
  *     src/settingsScreens.js, which marks the section's page `dwe-images`.
  *   - what the Workshop adds to a character's page: "Generate picture"
@@ -23,14 +24,14 @@
  *     test: { busy, ok, words }|null,
  *     paste: { open, name, text, error, busy },
  *     sample: { url, error, note },
- *     job: { kind: 'sample'|'portrait', id, v, since }|null,
+ *     job: { kind: 'sample'|'portrait'|'scene', id, v, since }|null,
  *     made: { id, v, url, note, saving }|null,
  *     flaw: { id, v, words, setup }|null,
  *     now }
  */
 
 import { esc } from './html.js';
-import { SOURCES, SIZES, MAX_STYLE, lorasToText, sourceWords, sourceShort, problemOf } from './imageGen.js';
+import { SOURCES, SIZES, MAX_STYLE, MAX_GUIDE, SCENE_EVERY, SCENE_READ, lorasToText, sourceWords, sourceShort, problemOf } from './imageGen.js';
 
 /** Image generation's section of Settings (src/settingsSections.js lists the sections; this one's id is `images`). */
 export const IMAGES_ROUTE = Object.freeze({ level: 'settings', section: 'images' });
@@ -38,7 +39,7 @@ export const isImagesRoute = (route) => !!route && route.level === 'settings' &&
 
 const TO_PAGE = esc(JSON.stringify(IMAGES_ROUTE));
 /** A button that leads to the section, worded by whoever places it. */
-const pageButton = (words, main = false) => `<button type="button" class="dwe-btn${main ? ' dwe-btn-main' : ''} dwe-image-setup" data-action="go" data-route="${TO_PAGE}">${esc(words)}</button>`;
+export const pageButton = (words, main = false) => `<button type="button" class="dwe-btn${main ? ' dwe-btn-main' : ''} dwe-image-setup" data-action="go" data-route="${TO_PAGE}">${esc(words)}</button>`;
 
 const SOURCE_ABOUT = {
     sillytavern: 'Whatever service SillyTavern\'s own Image Generation extension is set to. The simplest to set up, and nothing more is needed here. It takes no LoRAs from Dooms World Engine.',
@@ -123,7 +124,7 @@ export function samplePart(view) {
     const tools = mine
         ? `<button type="button" class="dwe-btn" disabled>Drawing…</button><button type="button" class="dwe-btn" data-action="images-stop">Stop</button><span class="dwe-item-meta" role="status">Drawing a made-up traveller. ${clock(job, view.now)} seconds so far.</span>`
         : job
-            ? '<button type="button" class="dwe-btn" disabled>Draw a test picture</button><span class="dwe-item-meta">A picture is being made in the Workshop. One at a time.</span>'
+            ? `<button type="button" class="dwe-btn" disabled>Draw a test picture</button><span class="dwe-item-meta">${job.kind === 'scene' ? 'A picture of a scene is being made' : 'A picture is being made in the Workshop'}. One at a time.</span>`
             : `<button type="button" class="dwe-btn" data-action="images-sample">${s.url ? 'Draw another' : 'Draw a test picture'}</button><span class="dwe-item-meta">Draws a made-up traveller with these choices, to see how portraits come out.</span>`;
     const picture = s.url && !mine
         ? `<figure class="dwe-images-preview"><img src="${esc(s.url)}" alt="The test picture"><figcaption class="dwe-item-meta">Only a test: it is not kept anywhere.${s.note ? ` ${esc(s.note)}` : ''}</figcaption></figure>`
@@ -201,9 +202,39 @@ function portraitSection(view) {
     </section>`;
 }
 
+/**
+ * Scene pictures: a picture of the story as it stands, kept under the reply it was drawn after (src/scenePicsRun.js).
+ * Its switch is a tick box and its numbers are boxes like the rest of the section's, each kept when it is left.
+ */
+function sceneSection(view) {
+    const p = view.prefs.scene;
+    const sizes = SIZES.map(s => `<option value="${s.id}"${p.size === s.id ? ' selected' : ''}>${esc(s.name)} (${s.width} × ${s.height})</option>`).join('');
+    const comfy = view.prefs.source === 'comfy';
+    const loraNote = comfy
+        ? 'A character\'s own LoRAs are set on their page in the Workshop. Several faces in one picture can blend into each other: untick the box above if they do.'
+        : 'LoRAs are only put into a picture when pictures come from ComfyUI. With SillyTavern\'s Image Generation these are kept, but not used.';
+    return `<section class="dwe-setting dwe-images-kind dwe-images-scene">
+        <h2 class="dwe-h2">Scene pictures</h2>
+        <p class="dwe-setting-about">A picture of the story as it stands, in Cast Chat under the reply it was drawn after. The model first describes the moment from the latest messages and how the characters in the scene look, and that description is drawn. Nothing of a picture is sent to the narrator.</p>
+        <label class="dwe-check"><input type="checkbox" ${choice('scene.on')}${p.on ? ' checked' : ''}><span><strong>Draw scene pictures by themselves</strong><span class="dwe-item-meta">Off, a picture is only drawn when you ask: a reply's ⋯ in a chapter, then "Picture this scene". On, one is also drawn after every so many replies, while the chapter is on the screen.</span></span></label>
+        <div class="dwe-field-row">
+            <label class="dwe-field dwe-images-count"><span>A picture every this many replies</span><input class="dwe-input" type="number" inputmode="numeric" min="${SCENE_EVERY.min}" max="${SCENE_EVERY.max}" ${choice('scene.every')} value="${esc(p.every)}"></label>
+            <label class="dwe-field dwe-images-count"><span>Messages the description is written from</span><input class="dwe-input" type="number" inputmode="numeric" min="${SCENE_READ.min}" max="${SCENE_READ.max}" ${choice('scene.read')} value="${esc(p.read)}"></label>
+            <label class="dwe-field dwe-images-size"><span>Shape</span><select class="dwe-input" ${choice('scene.size')}>${sizes}</select></label>
+        </div>
+        <label class="dwe-field"><span>Style words, put in front of every scene picture</span><textarea class="dwe-input dwe-textarea dwe-textarea-short" rows="3" maxlength="${MAX_STYLE}" ${choice('scene.style')} placeholder="Such as: digital illustration, cinematic light, wide shot">${esc(p.style)}</textarea></label>
+        <label class="dwe-field"><span>Kept out of every scene picture</span><textarea class="dwe-input dwe-textarea dwe-textarea-short" rows="3" maxlength="${MAX_STYLE}" ${choice('scene.negative')} placeholder="Such as: text, watermark, extra fingers">${esc(p.negative)}</textarea></label>
+        <label class="dwe-field"><span>Asked of every description</span><textarea class="dwe-input dwe-textarea dwe-textarea-short" rows="3" maxlength="${MAX_GUIDE}" ${choice('scene.guide')} placeholder="Optional. Such as: write it as short tags with commas between, or: always say what the weather is">${esc(p.guide)}</textarea></label>
+        <p class="dwe-item-meta">The model is told to describe one moment in 60 to 140 plain words and never to use a name, since an image generator knows nobody by name. What is written here is added to that and wins where the two differ.</p>
+        <label class="dwe-check"><input type="checkbox" ${choice('scene.cast')}${p.cast ? ' checked' : ''}><span><strong>Use the LoRAs of the characters in the scene</strong><span class="dwe-item-meta">Each character's own LoRAs go into a picture they are in, the players' first.</span></span></label>
+        <label class="dwe-field"><span>LoRAs for every scene picture</span><textarea class="dwe-input dwe-textarea dwe-textarea-short" rows="3" maxlength="2000" spellcheck="false" autocapitalize="off" ${choice('scene.loras')} placeholder="One to a line: the LoRA's name, a colon, and how strongly. Such as moss_style:0.6">${esc(lorasToText(p.loras))}</textarea></label>
+        <p class="dwe-item-meta">${esc(loraNote)}</p>
+    </section>`;
+}
+
 const LATER = `<section class="dwe-setting dwe-images-later">
         <h2 class="dwe-h2">Still to come</h2>
-        <p class="dwe-setting-about">Scene pictures in Cast Chat, portraits that keep themselves up to date, and a generator for a character's whole set of mood pictures are not built yet. Each gets its choices here when it is.</p>
+        <p class="dwe-setting-about">Portraits that keep themselves up to date and a generator for a character's whole set of mood pictures are not built yet. Each gets its choices here when it is.</p>
     </section>`;
 
 /**
@@ -215,6 +246,7 @@ export function imagesPane(view) {
     return `${sourceSection(view)}
         ${view.prefs.source === 'comfy' ? comfySection(view) : sillyTavernSection()}
         ${portraitSection(view)}
+        ${sceneSection(view)}
         ${LATER}`;
 }
 

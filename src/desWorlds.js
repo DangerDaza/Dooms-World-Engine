@@ -271,9 +271,12 @@ const kebab = (id) => String(id).replace(/[A-Z]/g, c => `-${c.toLowerCase()}`);
  * either: `madeInDes`.
  *
  * `images` is image generation, when DES had an Image Generation page
- * (`prefsFromDes`): the source, the ComfyUI connection and how portraits
- * are made. When and whether DES drew portraits by itself has no match
- * here yet and is not brought.
+ * or scene pictures (`prefsFromDes`): the source, the ComfyUI connection,
+ * how portraits are made, and the scene pictures' choices (how often, how
+ * many messages are read, shape, style words). Whether DES drew scene
+ * pictures by itself is not brought: that switch is the person's here.
+ * When and whether DES drew portraits by itself has no match here yet and
+ * is not brought.
  */
 export function settingsFromDes(des, { packSizes = [16], stashSizes = [8], speeds = [1], caps = [300] } = {}) {
     const d = isObj(des) ? des : {};
@@ -322,7 +325,7 @@ export function settingsFromDes(des, { packSizes = [16], stashSizes = [8], speed
             ...(n ? { narrator: { source: typeof n.source === 'string' && n.source ? n.source : 'stock', id: n.id, label: isObj(registry[n.id]) ? str(registry[n.id].label) : '' } } : {}),
         };
     }
-    const images = prefsFromDes(d.imageGen);    // where pictures come from and how portraits are made (src/imageGen.js); DES kept no key for pictures
+    const images = prefsFromDes(d.imageGen, d.scenePictures);    // where pictures come from and how portraits and scene pictures are made (src/imageGen.js); DES kept no key for pictures
     if (images) out.images = images;
     return out;
 }

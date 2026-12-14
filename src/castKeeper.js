@@ -127,6 +127,15 @@ export function makeCastKeeper({ store, characters, st, play, prefs = { get: () 
         },
 
         /**
+         * The same as of a point in the chat: `messages` is the chat up to and including a reply, and the list is
+         * who was here, and where, once that reply was written. For a picture of that moment (src/scenePicsRun.js).
+         */
+        listAt(messages) {
+            const current = play.current();
+            return current ? listOf(current, { messages }) : null;
+        },
+
+        /**
          * A finished chapter's cast, read from its messages: its players,
          * then everyone it had, with nobody "earlier".
          * @param {object} record     as src/play.js `read` gives it (`current`)

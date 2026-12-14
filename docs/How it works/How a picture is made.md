@@ -3,6 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 46
+changed: PR 48
 updated: 2026-12-14
 ---
 # How a picture is made
@@ -11,9 +12,18 @@ What goes on underneath when DWE makes a picture: who is asked, what they are se
 
 ## What it does
 
-A request for a picture is always the same small thing: the words to draw from, the words to keep out, a width and a height, and a list of LoRAs. Whatever asks for a picture (a character's page today, scene pictures later) makes one of these and hands it to one place, which asks whichever source is chosen and answers with the picture.
+A request for a picture is always the same small thing: the words to draw from, the words to keep out, a width and a height, and a list of LoRAs. Whatever asks for a picture (a character's page, or a scene picture in a chapter) makes one of these and hands it to one place, which asks whichever source is chosen and answers with the picture.
 
 **For a portrait** the words are the style words from the Image generation page and then the character's Appearance, joined into one line. Line breaks become commas, and the double braces SillyTavern reads as a macro are taken out, so nothing a person or a model wrote is read as anything but words on the way. The LoRAs are the character's own first, then the ones every portrait gets; a LoRA named in both is used once, as the character has it.
+
+**For a scene picture** there is a step before that, because a story is not something an image generator can draw from. The model is asked, outside the chat, to describe the one moment the story is at as a single still picture. It is sent:
+
+- how each character in the scene looks, from their Appearance in the Workshop, the players first, and what the scene tracker says each has on and is doing right now (never their thoughts, which can't be seen);
+- the scene's own facts: the time, the weather, the place;
+- the latest messages as plain lines, with every hidden tag taken out;
+- and whatever you wrote under "Asked of every description".
+
+It is told to say only what can be seen, to leave out anyone who is only spoken of, to write one paragraph of 60 to 140 words, and never to write a name. Its answer, made one line, goes behind the scene's style words exactly as an Appearance goes behind a portrait's. The LoRAs are those of everyone in the scene, the players' first, then the ones every scene picture gets. From there a scene picture is asked for like any other.
 
 **The two sources:**
 
@@ -40,6 +50,16 @@ A request for a picture is always the same small thing: the words to draw from, 
 
 **The picture** comes back to the page and is held there, in memory, with an address only this page can use. A test picture is only ever shown. A portrait becomes the character's when **Use this picture** is pressed: it is then shrunk and saved exactly as a picture file you picked would be, under a new file name, and the picture it replaces is removed once no version of the character uses it. See [[Character library]].
 
+**A scene picture is kept on its reply.** It is made smaller when it is larger than 1,536 pixels on its longer side, saved in SillyTavern's user files as `dwe-scene-<the chapter's id>-<a number>.webp`, and a small tag naming that file, with the picture's width and height, is written at the end of the reply it was drawn after. [[Cast Chat]] draws the picture where the tag stands, and keeps room for it before the file has arrived, so the chat does not jump. The tag is one of the hidden notes a reply can carry, like a roll or an items note. See [[Parts inside a chapter]].
+
+Three things follow from keeping it there and nowhere else:
+
+- **It goes where the reply goes:** into a finished chapter, a copy of the chat, another device.
+- **When the next one is due is read from the chat:** the replies since the last one that carries a picture, in the version shown or any other version of it. There is no counter to go stale.
+- **It must be kept away from the narrator.** Just before SillyTavern builds a prompt, every picture's tag is taken out of the copies of the messages it builds from. The chat itself is not touched.
+
+Before a picture lands, the run looks again: the reply must still be there, still be the version that was shown, and the chapter must still be the one open. If not, the picture's file is removed and nothing is written. If the reply is being written on at that moment (carried on after a roll, say), the picture waits until it is finished.
+
 **Write it for me** asks the model outside the chat, the way a memory update is asked, so nothing is added to any chat and the server part keeps the request going. It is sent the character's name, pronouns and description, and whatever is in the Appearance box already, and is asked for one line that a picture can be drawn from.
 
 ## Why it's there
@@ -50,14 +70,18 @@ Using the workflows SillyTavern already keeps means a workflow made for SillyTav
 
 The LoRAs are put in by DWE, and not written into the workflow by hand, because they change with the character. One workflow serves everyone, and each character brings their own face. Dazia, building this in DES: "We need to do something about character consistancy".
 
-One request shape for every kind of picture is what "leave room for" the later kinds means in practice: scene pictures and a generator for mood pictures will each make the same small request, and get their own part on the one page.
+One request shape for every kind of picture is what "leave room for" the later kinds means in practice. Scene pictures were the first to use it: they make the same small request and have their own part on the one page. A generator for mood pictures will do the same.
+
+A scene picture is described by the model first because of what DES found: a story's last messages are full of names, speech and things that happened earlier, and an image generator handed those draws none of it well. A description of one moment, in looks and not names, is what it can draw.
 
 ## How it works
 
 - `src/imageGen.js` holds the choices and builds the request. It knows nothing of SillyTavern or the page.
 - `src/comfyGraph.js` reads a workflow, fills it and puts the LoRAs in. It is plain too, so every step is tested without a ComfyUI.
 - `src/imageSources.js` does the asking. It is handed SillyTavern's own way of fetching and a small object for SillyTavern's extension, so it runs in tests against a stand-in.
-- `src/imageActions.js` holds the one picture being made and the one waiting to be used, and decides what each button does.
+- `src/imageActions.js` holds the one picture being made and the one waiting to be used, and decides what each button does. Scene pictures ask through the same gate, so a portrait and a scene are never drawn at once.
+- `src/scenePics.js` works out when a scene picture is due, who is in it and what the model is asked. `src/scenePicMarks.js` is the tag and the file's name. Both are plain.
+- `src/scenePicsRun.js` is the run: it waits a moment after a reply, asks for the description, asks for the picture, keeps the file and writes the tag. It is handed everything it uses, so every step is tested without a browser.
 - `src/imagePage.js` is the only one of them that touches the page, and it only ever swaps a named part.
 - SillyTavern's routes and its workflow files are used as they are, as a format. None of SillyTavern's code is here. See [[SillyTavern bridge]].
 
@@ -69,6 +93,8 @@ One request shape for every kind of picture is what "leave room for" the later k
 - **Nothing is sent with a blank in it.** A workflow word that could not be filled stops the picture with a reason. A blank model name would only fail inside ComfyUI with an error nobody can read.
 - **A person's words stay words.** A prompt is made one line and its macro braces taken out before it goes anywhere.
 - **A workflow is never written over.** SillyTavern's own route would do it without asking, so a name it already has is refused first.
+- **A scene picture's tag never reaches a prompt,** and nothing about a picture is kept anywhere but the tag and the file.
+- **A reply's own words are never changed** by a picture: the tag is added at the end, swapped in place or taken out.
 - **A new kind of picture** is a word in the list of kinds and a part on the page, with its own shape, style words and LoRAs. Not a second set of settings.
 - **In tests no picture is ever asked of a real service.** ComfyUI is a stand-in on the same computer, and SillyTavern's extension is pointed at it.
 
@@ -79,14 +105,17 @@ One request shape for every kind of picture is what "leave room for" the later k
 - **Stop reaches ComfyUI only when SillyTavern notices the request was dropped.** SillyTavern then tells ComfyUI to stop drawing. Through a tunnel that may come late, and ComfyUI may finish a picture nobody is waiting for.
 - **With SillyTavern's Image Generation, that extension's own prompt prefix and its own style still apply,** on top of DWE's style words.
 - **A picture is not kept going by the server part.** See [[Server plugin]].
+- **A scene picture's description is not kept.** Once the picture is drawn, what the model wrote for it is gone.
+- **A reply carried on after it got its picture** is sent to the narrator with the picture's tag in it, that once. See [[Carrying a reply on]] and [[Scene pictures]].
 
 ## Where it lives
 
-`src/imageGen.js`, `src/comfyGraph.js`, `src/imageSources.js`, `src/imageWriter.js`, `src/imageActions.js`, `src/imagePage.js`, `src/imageScreens.js`, `image-gen.css`, and `images` in `src/sillytavern.js`.
+`src/imageGen.js`, `src/comfyGraph.js`, `src/imageSources.js`, `src/imageWriter.js`, `src/imageActions.js`, `src/imagePage.js`, `src/imageScreens.js`, `image-gen.css`, and `images` in `src/sillytavern.js`. For scene pictures: `src/scenePics.js`, `src/scenePicMarks.js`, `src/scenePicsRun.js`, `src/scenePicScreens.js`, `src/scenePicsTool.js`.
 
 ## Related
 
 - [[Image generation]]
+- [[Scene pictures]]
 - [[SillyTavern bridge]]
 - [[Character library]]
 - [[Campaign versions]]

@@ -39,7 +39,7 @@ It has three parts:
 | 10 | A way to reach SillyTavern from outside your home | Only if you play away from that computer |
 | 11 | DES | No. Only to copy characters over from it |
 | 12 | An account with a voice service, and its key | No. Only to have the story read aloud |
-| 13 | Something that draws pictures: SillyTavern's Image Generation set up, or your own ComfyUI | No. Only to have DWE make a character's picture |
+| 13 | Something that draws pictures: SillyTavern's Image Generation set up, or your own ComfyUI | No. Only to have DWE make a character's picture or a picture of the scene |
 
 That is all of it. If something that is not on this list turns out to be needed, that is a fault in DWE or in this page, not in you.
 
@@ -157,7 +157,7 @@ See [[Reading aloud]].
 
 ### 13. Something that draws pictures, for image generation
 
-Only if you want DWE to make a character's picture. DWE draws nothing itself: every picture is made by a service you set up, and what it costs in money or in your own computer's time is yours.
+Only if you want DWE to make a character's picture, or pictures of the scene as you play. DWE draws nothing itself: every picture is made by a service you set up, and what it costs in money or in your own computer's time is yours.
 
 - **One of these two:**
 
@@ -169,9 +169,10 @@ Only if you want DWE to make a character's picture. DWE draws nothing itself: ev
 - **Say which, once,** in the Image generation section of [[Settings]], and press **Test**. A workflow can be picked from the ones SillyTavern already keeps, or pasted in.
 - **No key is ever typed into DWE** for pictures. A service that needs one gets it from SillyTavern.
 - **LoRAs are yours to make or find.** DWE keeps a list of names for each character and puts them into the workflow; the files are yours.
-- **Without it** there is no Generate picture that works, and nothing else changes. Pictures you add by hand work as they always did.
+- **Scene pictures also use your model.** Before a scene is drawn, the model you play with is asked once, outside the chat, to describe the moment. That is one more request to it for each picture. Drawn by themselves they are off until you switch them on.
+- **Without it** there is no Generate picture or Picture this scene that works, and nothing else changes. Pictures you add by hand work as they always did.
 
-See [[Image generation]].
+See [[Image generation]] and [[Scene pictures]].
 
 ### SillyTavern settings DWE leans on
 

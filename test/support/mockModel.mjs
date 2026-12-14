@@ -22,6 +22,10 @@ export async function makeMockModel({ delayMs = 10, chunk = 4 } = {}) {
         memoryReplies: [],      // what to answer the next memory pass
         memoryFallback: '{}',   // nothing to note
         memoryRequests: [],
+        // So does a scene picture (src/scenePics.js), which first asks the model to describe the scene. Kept apart the same way.
+        sceneReplies: [],       // what to answer the next request for a scene's description
+        sceneFallback: 'A lamp-lit loading dock at night in heavy rain, two people standing under its roof.',
+        sceneRequests: [],
         delayMs,
         chunk,
         open: 0,                // replies being streamed right now
@@ -33,11 +37,15 @@ export async function makeMockModel({ delayMs = 10, chunk = 4 } = {}) {
         if (req.method === 'GET' && req.url.endsWith('/models')) { json(res, { object: 'list', data: [{ id: 'mock', object: 'model' }] }); return; }
         if (req.method === 'POST' && req.url.endsWith('/chat/completions')) {
             const asked = JSON.parse(await body(req) || '{}');
-            const memory = (asked.messages || []).some(m => typeof m.content === 'string' && m.content.startsWith('You keep the records of an ongoing roleplay story'));
-            if (memory) state.memoryRequests.push(asked); else state.requests.push(asked);
+            const begins = (words) => (asked.messages || []).some(m => typeof m.content === 'string' && m.content.startsWith(words));
+            const memory = begins('You keep the records of an ongoing roleplay story');
+            const scene = !memory && begins('You write the description an image generator draws one picture from');
+            if (memory) state.memoryRequests.push(asked); else if (scene) state.sceneRequests.push(asked); else state.requests.push(asked);
             const text = memory
                 ? (state.memoryReplies.length ? state.memoryReplies.shift() : state.memoryFallback)
-                : (state.replies.length ? state.replies.shift() : state.fallback);
+                : scene
+                    ? (state.sceneReplies.length ? state.sceneReplies.shift() : state.sceneFallback)
+                    : (state.replies.length ? state.replies.shift() : state.fallback);
             if (!asked.stream) { json(res, { choices: [{ index: 0, message: { role: 'assistant', content: text }, finish_reason: 'stop' }] }); return; }
             res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
             let closed = false;

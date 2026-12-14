@@ -1,6 +1,6 @@
-/* Image generation: its page in Settings, and what it adds to a character's page in the Workshop
-   ("Generate picture", the new picture, "Write it for me", the LoRAs box). Every rule starts with a
-   class of its own (dwe-images…, dwe-image-…, dwe-look-…), and every colour is one of the theme's. */
+/* Image generation: its page in Settings, what it adds to a character's page in the Workshop ("Generate picture",
+   the new picture, "Write it for me", the LoRAs box), and scene pictures in Cast Chat. Every rule starts with a class
+   of its own (dwe-images…, dwe-image-…, dwe-look-…, dwe-scenepic…), and every colour is one of the theme's. */
 
 /* The page. A section's parts are set apart by the section itself, so a part put in again by itself keeps its place. */
 .dwe-images .dwe-setting { display: grid; gap: 12px; }
@@ -33,3 +33,30 @@
 .dwe-look-write .dwe-btn:disabled { opacity: 0.6; cursor: default; }
 .dwe-look-says { flex: 1 1 22em; min-width: 0; }    /* on a phone the words go under the button, the width of the box */
 .dwe-look-write .dwe-look-bad { color: var(--dwe-danger); }
+
+/* Scene pictures in Cast Chat (src/scenePicMarks.js draws one where its tag stands in a reply). The picture keeps
+   its shape from the size written on it, so the chat does not jump when the file arrives. Nothing here moves or fades. */
+.dwe-chapter .dwe-row.dwe-tagnote-pic { padding-top: 8px; padding-bottom: 8px; }
+.dwe-chapter .dwe-tagnote-pic .dwe-row-text { font-size: 1em; }
+.dwe-scenepic { --dwe-pic-w: 16; --dwe-pic-h: 9; display: block; width: min(100%, 720px, calc(76vh * var(--dwe-pic-w) / var(--dwe-pic-h)), calc(var(--dwe-pic-w) * 1px)); aspect-ratio: var(--dwe-pic-w) / var(--dwe-pic-h); color: inherit; text-decoration: none; cursor: zoom-in; }
+.dwe-scenepic-img { display: block; box-sizing: border-box; width: 100%; height: 100%; object-fit: cover; border: 1px solid var(--dwe-line-strong); border-radius: var(--dwe-radius); background: var(--dwe-raised); }
+/* A picture whose tag carries no size takes the room its file turns out to need. */
+.dwe-scenepic.dwe-scenepic-free { width: fit-content; max-width: min(100%, 720px); aspect-ratio: auto; }
+.dwe-scenepic-free .dwe-scenepic-img { width: auto; height: auto; max-width: 100%; max-height: 76vh; }
+.dwe-scenepic-gone { display: none; }
+.dwe-scenepic[data-gone] { width: auto; max-width: 720px; aspect-ratio: auto; cursor: default; pointer-events: none; }
+.dwe-scenepic[data-gone] .dwe-scenepic-img { display: none; }
+.dwe-scenepic[data-gone] .dwe-scenepic-gone { display: block; padding: 10px 12px; border: 1px dashed var(--dwe-line-strong); border-radius: var(--dwe-radius); color: var(--dwe-muted); font-size: 0.85em; }
+
+/* The line over the message box: a picture being made, one that went wrong, the question before one is removed. */
+.dwe-chapter .dwe-scenepic-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; width: 100%; max-width: 844px; margin: 0 auto; padding: 8px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
+.dwe-chapter .dwe-scenepic-bar[hidden] { display: none; }
+.dwe-scenepic-says { flex: 1 1 16em; min-width: 0; color: var(--dwe-muted); font-size: 0.9em; line-height: 1.45; }
+.dwe-scenepic-says.dwe-scenepic-bad, .dwe-scenepic-says.dwe-confirm { color: var(--dwe-danger); }
+.dwe-scenepic-bar .dwe-btn { min-height: 32px; padding: 3px 12px; }
+.dwe-scenepic-tool:disabled { opacity: 0.55; cursor: default; }
+
+/* Settings: the two numbers of the Scene pictures part stand beside its shape. */
+.dwe-images .dwe-field-row > .dwe-images-count { flex: 1 1 200px; }
+.dwe-images .dwe-images-scene .dwe-check { display: flex; margin: 4px 0 8px; }
+.dwe-images .dwe-images-scene .dwe-check strong, .dwe-images .dwe-images-scene .dwe-check .dwe-item-meta { display: block; }    /* a switch's name, and under it what it does */

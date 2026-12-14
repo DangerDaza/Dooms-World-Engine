@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: step 2 (the Workshop)
-changed: PR 46
+changed: PR 48
 updated: 2026-12-14
 ---
 # Copy from DES
@@ -76,6 +76,7 @@ Before this there was only **Import from DES**, which brought characters, and wo
 - **Settings** are laid over yours: a setting DES has no word for stays as it is. A part DES had switched off is left alone, so a copy never switches anything off here. Reading aloud comes only when DES had its voices switched on, and a Narrator's voice already picked here is never replaced.
 - **LoRAs** come with a character. A character brought on an earlier run, before LoRAs came over, gets the ones DES kept only where they have none here, so LoRAs you typed here are never replaced. DES kept a player's LoRAs in the same list as everyone else's, under the player's name; those go to the player character and make no second character.
 - **Image generation's settings** are laid over yours like the rest: a box DES left empty never empties one here. DES's image settings hold no key, and none is read.
+- **Scene pictures' choices** come the same way, when DES had any: how often, how many messages are read, the shape, the style words, the words kept out and what is asked of every description. **DES's switch is not copied.** Scene pictures stay off here until you switch them on, so a copy never starts anything drawing by itself.
 - **The voices you made** are a step of their own, not under the settings tick: a voice already listed here is not listed twice, and a second run brings only ones made since.
 - **Relationships** are not copied into memory. The text DES kept rides along with each character and stands in until memory or you write something newer. See [[Memory tab]].
 - **Characters** are brought by the same code as before. See [[Character library]] for what `imported` holds.
@@ -104,6 +105,7 @@ Choices Claude made that Dazia has not confirmed:
 - **The button is on the Worlds screen, on the Workshop's list, and in Settings under Your data.**
 - **The voices made in DES are listed whether or not the settings box is ticked,** and reading aloud's settings come only when DES had voices switched on.
 - **Image generation's settings come with the settings box,** and a character already here gets DES's LoRAs only when they have none.
+- **DES's scene picture choices are copied but not its switch.**
 
 ## Known gaps
 

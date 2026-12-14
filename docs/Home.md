@@ -67,6 +67,7 @@ What you see and press, in the order you meet them.
 | [[Campaign versions]] | A character's own version for a campaign, and how a character belongs to one. |
 | [[Memory tab]] | What a character remembers and where they stand with others, a part for each campaign. |
 | [[Image generation]] | DWE makes a character's portrait, from SillyTavern's Image Generation or your own ComfyUI. One section of Settings says where pictures come from, and every place a picture is changed leads there. |
+| [[Scene pictures]] | A picture of the story as it stands, under the reply it was drawn after: asked for on any reply, or drawn by itself every so many replies. |
 | [[Copy from DES]] | Copies what you have in DES over, with a preview first: characters with their LoRAs, campaigns, stories and their chats, lorebooks, items, quests, the voices you made and settings. |
 | [[Lorebooks tab]] | Every lorebook SillyTavern has on one screen, in folders by where it is attached. They are SillyTavern's own books; nothing is copied. |
 | [[Settings]] | A list of eight sections, each saying in a line how it stands: Look, Cast Chat, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data. Every switch and choice DWE has is in one of them. |
