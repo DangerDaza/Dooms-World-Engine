@@ -385,10 +385,18 @@ jQuery(() => {
     voices.start();
     // Image generation (src/imageActions.js): pictures come from SillyTavern's own Image Generation extension or from ComfyUI through SillyTavern's
     // server. Whatever key a service needs is SillyTavern's; none is seen or kept here.
+    const desSource = makeDesSource(st);
     const images = makeImages({
         prefs: settingsPart('images'),
         sources: makeImageSources({ fetchFn: (url, init) => fetch(url, init), headers: () => st.headers(), sd: st.images }),
         ask: (request) => st.ask(request),
+        // "Copy DES's image settings": DES's settings and characters are only read; the LoRAs it keeps go to characters who are here with none.
+        des: desSource,
+        characters,
+        libraryChanged: (library) => {
+            if (app) app.setLibrary(library);
+            if (play.current()) play.refresh().catch(err => console.warn('[Dooms World Engine] the open chapter was not told of the characters\' LoRAs', err));
+        },
         root: () => shell.root(),
     });
     // Scene pictures (src/scenePicsRun.js): a picture of the story as it stands, kept as a tag on the reply it was drawn after. It goes through
@@ -450,7 +458,7 @@ jQuery(() => {
     // Touch gestures (src/gestures.js): three quick taps open the D button's menu, a sideways swipe in a chapter brings a side page in.
     const gestures = makeGestures({ doc: document, win: window, prefs: settingsPart('gestures'), on: { knock: (point) => dButton.knock(point), swipe: (dir, target) => sidePages.swipe(dir, target) } });
     app = makeApp({
-        store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: makeDesSource(st),
+        store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: desSource,
         lorebooks, loreMove: lorebookMove, loreFeeds: () => st.takesLoreEntries(),
         settings: makeSettings({ replies, setup, accent, dButton, ownScreen, look: { view: () => ({ chosen: lookHome().get() }), set: (look) => lookHome().set(look === 'cards' ? 'cards' : 'rows') }, marking: { view: () => ({ chosen: markingHome().get() }), set: (way) => { play.setMarking(way).catch(err => console.warn('[Dooms World Engine] the new way of marking who is speaking was not taken up', err)); } }, personality, items, dice, voices, lorebookMove, gestures, images, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices, images,
         worldFiles: { disk, st, page: fileSaver() }, ownScreen,

@@ -100,7 +100,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
             if (personality && (action === 'personality-fewer' || action === 'personality-more')) { personality.nudge(action === 'personality-more' ? 1 : -1); draw(); return true; }
             if (items && action.startsWith('items-') && items.setting(action)) { draw(); return true; }
             if (dice && dice.act(action)) { draw(); return true; }
-            if (images && images.click(action)) return true;    // each of its buttons puts its own part of the page in again
+            if (images && images.click(action, draw)) return true;    // each of its buttons puts its own part of the page in again; the one that brings DES's image settings draws the section, since every box may have changed
             // "Hear it" on a character's Voice tab is the voices' too, and must not draw the tab again: what was picked there is not saved yet.
             if (voices && action === 'voice-hear') return voices.click(action, btn);
             if (voices && voices.click(action, btn, draw)) { draw(); return true; }

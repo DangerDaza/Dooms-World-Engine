@@ -332,6 +332,39 @@ function lorasOwed(c, d) {
     return (d.versions || []).some(v => (v.loras || []).length && c.versions.some(x => fromDes(x, v.campaign) && !x.loras.length));
 }
 
+/** The characters read from DES who are here already with no LoRAs where DES has some (`lorasOwed`). */
+export function owedLoras(library, found) {
+    const here = new Map(library.characters.filter(c => c.imported && c.imported.from === 'des').map(c => [c.imported.key, c]));
+    return found.characters.filter(d => here.has(d.key) && lorasOwed(here.get(d.key), d));
+}
+
+/** A character brought before with DES's LoRAs where they have none: their own, and each version's that came from a DES campaign. Ones set here stay. */
+function withOwedLoras(c, d) {
+    const versions = c.versions.map((x) => {
+        const theirs = x.loras.length ? null : (d.versions || []).find(v => fromDes(x, v.campaign) && (v.loras || []).length);
+        return theirs ? { ...x, loras: theirs.loras } : x;
+    });
+    return { ...c, loras: !c.loras.length && (d.loras || []).length ? d.loras : c.loras, versions };
+}
+
+/**
+ * The library with DES's LoRAs filled in on the characters brought before
+ * who have none, and nothing else done: no character is added, and LoRAs
+ * set here are never changed. For the button in Image generation's
+ * section that brings DES's image settings (src/imageActions.js); a whole
+ * copy fills them the same way (`importInto`). `filled` is how many
+ * characters gained some.
+ */
+export function fillLoras(library, found) {
+    const owed = new Map(owedLoras(library, found).map(d => [d.key, d]));
+    if (!owed.size) return { library, filled: 0 };
+    const characters = library.characters.map((c) => {
+        const d = c.imported && c.imported.from === 'des' ? owed.get(c.imported.key) : null;
+        return d ? (normalizeCharacter(withOwedLoras(c, d)) || c) : c;
+    });
+    return { library: { ...library, characters }, filled: owed.size };
+}
+
 /**
  * Which of the characters read from DES are new to the library, which are
  * here but still owed their pictures, which are here without a dialogue
@@ -354,7 +387,7 @@ export function planImport(library, found, { links = {}, places = [] } = {}) {
     const owed = (c) => c.imported.pending || c.versions.some(v => v.imported && v.imported.pending);
     const pending = found.characters.filter(c => here.has(c.key) && owed(here.get(c.key)));
     const colours = found.characters.filter(c => here.has(c.key) && !here.get(c.key).color && COLOR.test(c.color));
-    const loras = found.characters.filter(c => here.has(c.key) && lorasOwed(here.get(c.key), c));
+    const loras = owedLoras(library, found);
 
     const versions = [];
     const waiting = new Map();
@@ -483,11 +516,8 @@ export function importInto(library, found, { now = Date.now(), random = Math.ran
         const more = key && source.has(key) ? versionsFor(key, c) : [];
         if (!d && !l && !more.length) return c;
         const bubble = d && !c.bubble.fill && !c.bubble.fillColor && !c.bubble.inkColor ? d.bubble : c.bubble;
-        const had = l ? c.versions.map((x) => {
-            const theirs = x.loras.length ? null : (l.versions || []).find(v => fromDes(x, v.campaign) && (v.loras || []).length);
-            return theirs ? { ...x, loras: theirs.loras } : x;
-        }) : c.versions;
-        return normalizeCharacter({ ...c, color: d ? d.color : c.color, bubble, loras: l && !c.loras.length ? l.loras : c.loras, versions: [...had, ...more] }) || c;
+        const filled = l ? withOwedLoras(c, l) : c;
+        return normalizeCharacter({ ...c, color: d ? d.color : c.color, bubble, loras: filled.loras, versions: [...filled.versions, ...more] }) || c;
     });
     return { library: { ...library, attributes, characters: [...characters, ...added] }, added, plan };
 }

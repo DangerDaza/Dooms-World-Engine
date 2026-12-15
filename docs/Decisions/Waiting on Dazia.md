@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 # Waiting on Dazia
 
@@ -169,6 +169,18 @@ Told to Dazia in the plan on 14 Dec 2026. Four questions were answered (see the 
 - **The test picture is a made-up traveller,** and is never kept.
 - **Copy from DES brings image generation's settings with the settings box,** and gives a character already here DES's LoRAs only when they have none.
 - **No portrait is drawn by itself.** DES could redraw a portrait when a character's state changed, or with every reply. That is planned as its own step.
+
+The button "Copy DES's image settings" (15 Dec 2026) was asked for in two lines. How it behaves is Claude's choice:
+
+- **It shows what DES keeps first, and brings it on "Use these here".** Looking changes nothing.
+- **It sits under Test, in "Where pictures come from",** and is only there when DES has been used in this SillyTavern.
+- **The same press gives DES's LoRAs to characters already here who have none.** LoRAs set here are never changed, and characters not brought yet still come with Copy from DES.
+- **The model, text encoder and VAE that DES's workflow names go into the Model, CLIP and VAE boxes here,** because DES keeps those boxes empty and "all the model info" is inside the workflow. Only into a box that is empty here: a name typed here is never replaced.
+- **Test runs by itself once the settings are brought.**
+- **Portraits use DES's workflow too afterwards,** because DES had one workflow for every picture and so does DWE.
+- **DES's switches are not brought:** scene pictures by themselves stays as set here, and nothing here draws portraits by itself yet. DES's choices for pictures of places are not brought either.
+- **A workflow with no place for the prompt is refused** with a line that says so.
+- **A workflow's words are filled inside a longer line too,** as DES does, but only the words DWE fills. Anything else between percent signs is left as the workflow has it.
 
 ## Scene pictures
 

@@ -295,8 +295,13 @@ Dooms World Engine decides how you find and enter a chat.
   keeps a face the same from one picture to the next (ComfyUI only; a
   campaign's version has its own). Every place a picture is changed leads
   to that one section. No key is kept by Dooms World Engine. Copy from DES
-  brings DES's image settings and LoRAs. A generator for a character's
-  mood pictures comes later.
+  brings DES's image settings and LoRAs, and **Copy DES's image settings**
+  in that section brings just those: it shows what DES keeps for pictures
+  first (the ComfyUI address, the workflow, the numbers, style words and
+  LoRAs, and the model, text encoder and VAE its workflow names), then
+  **Use these here** sets them and runs the Test. The section says which
+  model a workflow names for itself, and which it asks the Model, CLIP and
+  VAE boxes for. A generator for a character's mood pictures comes later.
 - Scene pictures: a picture of the story as it stands, in Cast Chat under
   the reply it was drawn after. Under any reply, **⋯** then **Picture this
   scene** draws one of the story as it stood at that reply; with **Draw

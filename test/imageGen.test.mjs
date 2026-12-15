@@ -9,7 +9,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as G from '../src/imageGen.js';
 import * as C from '../src/comfyGraph.js';
-import { makeImageSources, workflowFileName } from '../src/imageSources.js';
+import { makeImageSources, workflowFileName, seenAs } from '../src/imageSources.js';
+import * as D from '../src/imagesFromDes.js';
 
 // ─── The choices ────────────────────────────────────────────────────────────
 
@@ -456,7 +457,10 @@ test('Test looks at the source without making a picture', async () => {
 
     let h = home();
     r = await h.sources.test(COMFY);
-    assert.deepEqual(r, { ok: true, words: 'ComfyUI answered at http://127.0.0.1:8188, and the workflow "Moss.json" is ready.', workflows: ['Moss.json'] });
+    assert.equal(r.ok, true);
+    assert.equal(r.words, 'ComfyUI answered at http://127.0.0.1:8188, and the workflow "Moss.json" is ready. %model% is filled from the Model box.');
+    assert.deepEqual(r.workflows, ['Moss.json']);
+    assert.deepEqual([r.seen.name, r.seen.kind, r.seen.asks.includes('model')], ['Moss.json', 'api', true], 'what it read of the workflow is handed back, so the page can say what it needs');
     assert.equal(h.asked.filter(a => a.url === '/api/sd/comfy/generate').length, 0);
     assert.deepEqual(h.asked.find(a => a.url === '/api/sd/comfy/ping').body, { url: 'http://127.0.0.1:8188' });
 
@@ -498,4 +502,237 @@ test('a pasted workflow is kept in SillyTavern\'s store, and only one that can b
     assert.equal(workflowFileName('Moss.JSON'), 'Moss.json');
     assert.equal(workflowFileName('  ///  '), '');
     assert.equal(workflowFileName('...'), '');
+});
+
+// ─── A workflow made for DES ────────────────────────────────────────────────
+
+/**
+ * A workflow as one made for DES is written: it names its own model, text encoder and VAE, carries a LoRA of its own,
+ * has the prompt inside a longer piece of text, and a file name with words of ComfyUI's own between percent signs.
+ */
+const DES_WORKFLOW = JSON.stringify({
+    1: { class_type: 'UNETLoader', inputs: { unet_name: 'moss_image.safetensors', weight_dtype: 'default' } },
+    2: { class_type: 'CLIPLoader', inputs: { clip_name: 'big_text_encoder.safetensors', type: 'flux2' } },
+    3: { class_type: 'VAELoader', inputs: { vae_name: 'small-vae.safetensors' } },
+    4: { class_type: 'LoraLoaderModelOnly', inputs: { lora_name: 'moss_style.safetensors', strength_model: 0.6, model: ['1', 0] } },
+    5: { class_type: 'CLIPTextEncode', inputs: { text: 'Anime illustration, %prompt%, clean "line" art', clip: ['2', 0] } },
+    6: { class_type: 'CLIPTextEncode', inputs: { text: 'blurry, %negative_prompt%', clip: ['2', 0] } },
+    7: { class_type: 'EmptyLatentImage', inputs: { width: '%width%', height: '%height%', batch_size: 1 } },
+    8: { class_type: 'KSampler', inputs: { seed: '%seed%', steps: '%steps%', cfg: '%scale%', sampler_name: '%sampler%', scheduler: '%scheduler%', denoise: 1, model: ['4', 0], positive: ['5', 0], negative: ['6', 0], latent_image: ['7', 0] } },
+    9: { class_type: 'VAEDecode', inputs: { samples: ['8', 0], vae: ['3', 0] } },
+    10: { class_type: 'SaveImage', inputs: { filename_prefix: 'DES/%year%-%month%/scene_%seed%', images: ['9', 0] } },
+});
+
+test('a word to fill inside a longer piece of text is filled too, as DES fills it, and ComfyUI\'s own words are left alone', () => {
+    assert.deepEqual(C.placeholdersIn(DES_WORKFLOW), ['prompt', 'negative_prompt', 'width', 'height', 'seed', 'steps', 'scale', 'sampler', 'scheduler'], '%year% and %month% are ComfyUI\'s, not ours to fill');
+    const comfy = G.normalizeImagePrefs({}).comfy;
+    assert.deepEqual(C.leftOpen(DES_WORKFLOW, C.valuesFor({}, comfy)), [], 'nothing is asked for that the page has no value for: it names its own model');
+
+    const request = { prompt: 'a "quoted" look\\ with a %seed% and a\nline break', negative: 'text', width: 1536, height: 864 };
+    const graph = JSON.parse(C.fillWorkflow(DES_WORKFLOW, C.valuesFor(request, comfy, { seed: 7 })));
+    assert.equal(graph[5].inputs.text, `Anime illustration, ${request.prompt}, clean "line" art`, 'the prompt goes in as words, to the letter, and is filled once');
+    assert.equal(graph[6].inputs.text, 'blurry, text');
+    assert.equal(graph[8].inputs.seed, 7, 'a word alone between quotes still gives a number');
+    assert.deepEqual([graph[7].inputs.width, graph[7].inputs.height], [1536, 864]);
+    assert.equal(graph[10].inputs.filename_prefix, 'DES/%year%-%month%/scene_7', 'ComfyUI\'s own words stay for ComfyUI; ours inside the same text is filled');
+    assert.equal(graph[1].inputs.unet_name, 'moss_image.safetensors');
+
+    // One of ours inside a longer text with no value for it is still asked for by name, never sent as it stands
+    const folder = DES_WORKFLOW.replace('"moss_image.safetensors"', '"flux/%model%"');
+    assert.deepEqual(C.leftOpen(folder, C.valuesFor({}, comfy)), ['model']);
+    assert.equal(JSON.parse(C.fillWorkflow(folder, C.valuesFor({}, { ...comfy, model: 'moss.safetensors' })))[1].inputs.unet_name, 'flux/moss.safetensors');
+    // A percent sign that is only a percent sign
+    assert.deepEqual(C.placeholdersIn('{"1":{"class_type":"X","inputs":{"text":"50% grey, 20% blue, 100%"}}}'), []);
+});
+
+test('the model files a workflow names for itself are read from its loaders', () => {
+    assert.deepEqual(C.namedIn(DES_WORKFLOW), { model: ['moss_image.safetensors'], clip: ['big_text_encoder.safetensors'], vae: ['small-vae.safetensors'], loras: ['moss_style.safetensors'] });
+    assert.deepEqual(C.namedIn(WORKFLOW), { model: [], clip: [], vae: [], loras: [] }, 'a name still to be filled in is not one it names');
+    const two = JSON.stringify({
+        1: { class_type: 'CheckpointLoaderSimple', inputs: { ckpt_name: 'dream.safetensors' } },
+        2: { class_type: 'DualCLIPLoader', inputs: { clip_name1: 'clip_l.safetensors', clip_name2: 't5.safetensors' } },
+        3: { class_type: 'UpscaleModelLoader', inputs: { model_name: '4x.pth' } },
+        4: { class_type: 'SomethingElse', inputs: { ckpt_name: 'not a loader' } },
+        5: { class_type: 'CheckpointLoaderSimple', inputs: { ckpt_name: 'dream.safetensors' } },
+    });
+    assert.deepEqual(C.namedIn(two), { model: ['dream.safetensors'], clip: ['clip_l.safetensors', 't5.safetensors'], vae: [], loras: [] }, 'each once, and only what a loader loads as the model, the text encoder or the VAE');
+    for (const bad of ['', 'not json', '[1]', 'null', JSON.stringify({ nodes: [], links: [] })]) assert.deepEqual(C.namedIn(bad), { model: [], clip: [], vae: [], loras: [] });
+});
+
+test('how a workflow stands with its model files is said in words', () => {
+    const comfy = G.normalizeImagePrefs({}).comfy;
+    const own = seenAs('DES Scene Moss.json', DES_WORKFLOW);
+    assert.deepEqual([own.name, own.kind], ['DES Scene Moss.json', 'api']);
+    assert.equal(G.modelWords(own, comfy), 'This workflow names its own model (moss_image.safetensors), text encoder (big_text_encoder.safetensors) and VAE (small-vae.safetensors), so the Model, CLIP and VAE boxes can stay empty. It loads a LoRA of its own too (moss_style.safetensors).');
+
+    const asks = seenAs('Moss.json', WORKFLOW);
+    assert.equal(G.modelWords(asks, comfy), 'It asks for %model%, and the Model box is empty: no picture can be made until it holds the file\'s name as ComfyUI lists it.');
+    assert.equal(G.modelWords(asks, { ...comfy, model: 'dream.safetensors' }), '%model% is filled from the Model box.');
+
+    const mixed = seenAs('Mixed.json', DES_WORKFLOW.replace('"small-vae.safetensors"', '"%vae%"').replace('"big_text_encoder.safetensors"', '"%clip%"'));
+    assert.equal(G.modelWords(mixed, { ...comfy, vae: 'v.safetensors' }), 'This workflow names its own model (moss_image.safetensors). %vae% is filled from the VAE box. It asks for %clip%, and the CLIP box is empty: no picture can be made until it holds the file\'s name as ComfyUI lists it. It loads a LoRA of its own too (moss_style.safetensors).');
+
+    const bare = seenAs('Bare.json', JSON.stringify({ 1: { class_type: 'MyOwnLoader', inputs: { path: 'x' } }, 2: { class_type: 'CLIPTextEncode', inputs: { text: '%prompt%' } } }));
+    assert.equal(G.modelWords(bare, comfy), 'This workflow asks for no model by name, so the Model, CLIP and VAE boxes can stay empty.');
+    // Once a box holds a name, "can stay empty" would read oddly: the workflow is said to take nothing from the boxes
+    assert.equal(G.modelWords(own, { ...comfy, clip: 'big_text_encoder.safetensors' }), 'This workflow names its own model (moss_image.safetensors), text encoder (big_text_encoder.safetensors) and VAE (small-vae.safetensors), so it takes nothing from the Model, CLIP and VAE boxes. It loads a LoRA of its own too (moss_style.safetensors).');
+    assert.equal(G.modelWords(bare, { ...comfy, model: 'dream.safetensors' }), 'This workflow asks for no model by name, so it takes nothing from the Model, CLIP and VAE boxes.');
+    assert.equal(G.modelWords(null, comfy), '');
+    assert.equal(G.modelWords(seenAs('Editor.json', JSON.stringify({ nodes: [], links: [] })), comfy), '', 'one that can\'t be run says nothing here: the Test says why');
+});
+
+test('a workflow made for DES draws here as it did there, and one with nowhere for the prompt is never run', async () => {
+    const prefs = G.normalizeImagePrefs({ source: 'comfy', comfy: { url: 'http://127.0.0.1:8189', workflow: 'DES Scene Moss.json', steps: 8, cfg: 1, sampler: 'er_sde', scheduler: 'simple' }, scene: { style: 'moss style' } });
+    let h = home({ workflows: { 'DES Scene Moss.json': DES_WORKFLOW } });
+
+    const t = await h.sources.test(prefs);
+    assert.equal(t.ok, true, 'no "%model%: fill in the matching box" for a workflow that names its own');
+    assert.match(t.words, /^ComfyUI answered at http:\/\/127\.0\.0\.1:8189, and the workflow "DES Scene Moss\.json" is ready\. This workflow names its own model \(moss_image\.safetensors\), text encoder \(big_text_encoder\.safetensors\) and VAE \(small-vae\.safetensors\), so the Model, CLIP and VAE boxes can stay empty\./);
+    assert.deepEqual(t.seen.named.model, ['moss_image.safetensors']);
+
+    const look = await h.sources.look('DES Scene Moss.json');
+    assert.deepEqual([look.kind, look.named.vae, look.asks.includes('prompt')], ['api', ['small-vae.safetensors'], true]);
+    assert.equal(h.asked.filter(a => a.url === '/api/sd/comfy/ping').length, 1, 'a look asks nothing of ComfyUI');
+    assert.match((await failure(h.sources.look('Gone.json'))).message, /has no ComfyUI workflow called "Gone\.json"/);
+
+    const request = G.sceneRequest(prefs, { caption: 'two people at a harbour in the rain', loras: [{ name: 'mara_face', strength: 0.8 }] });
+    const { loras } = await h.sources.start(prefs, request).done;
+    const graph = JSON.parse(h.asked.find(a => a.url === '/api/sd/comfy/generate').body.prompt).prompt;
+    assert.equal(graph[5].inputs.text, 'Anime illustration, moss style, two people at a harbour in the rain, clean "line" art');
+    assert.ok(!JSON.stringify(graph).includes('%prompt%') && !JSON.stringify(graph).includes('%negative_prompt%'));
+    assert.deepEqual([graph[8].inputs.steps, graph[8].inputs.cfg, graph[8].inputs.sampler_name, graph[8].inputs.scheduler], [8, 1, 'er_sde', 'simple']);
+    assert.deepEqual(loras, { wanted: 1, placed: 1 });
+    assert.deepEqual(graph.dwe_lora_1.inputs.model, ['1', 0], 'the character\'s LoRA goes in after the model\'s loader');
+    assert.deepEqual(graph[4].inputs.model, ['dwe_lora_1', 0], 'and the workflow\'s own LoRA stays, after it');
+
+    // Nowhere for the prompt: the Test says so, and no picture is asked for
+    const blind = DES_WORKFLOW.replace('Anime illustration, %prompt%, clean \\"line\\" art', 'always the same picture');
+    assert.ok(!C.placeholdersIn(blind).includes('prompt'));
+    h = home({ workflows: { 'DES Scene Moss.json': blind } });
+    const bad = await h.sources.test(prefs);
+    assert.equal(bad.ok, false);
+    assert.match(bad.words, /"DES Scene Moss\.json" has no %prompt% in it, so what is to be drawn would reach nothing/);
+    const err = await failure(h.sources.start(prefs, request).done);
+    assert.equal(err.said, true);
+    assert.match(err.message, /has no %prompt% in it/);
+    assert.equal(h.asked.filter(a => a.url === '/api/sd/comfy/generate').length, 0);
+});
+
+// ─── "Copy DES's image settings": what the button shows ─────────────────────
+
+/** DES's settings as its Long Shot build keeps them, with a ComfyUI setup whose workflow names its own model. */
+const desKept = () => ({
+    userCharacters: {}, characterInjection: {},
+    imageGen: {
+        v: 1, source: 'comfy',
+        comfy: { url: 'http://127.0.0.1:8189', workflow: 'DES Scene Moss.json', steps: 8, cfg: 1, sampler: 'er_sde', scheduler: 'simple', model: '', clip: '', vae: '', timeoutSec: 300 },
+        portraits: { mode: 'only_missing', size: 'portrait', preamble: 'moss style, portrait', negative: 'text, watermark', notify: true, loras: [{ name: 'moss_style', strength: 0.6 }] },
+        places: { size: 'landscape', preamble: 'wide establishing shot', negative: '', auto: true },
+    },
+    scenePictures: { enabled: true, every: 4, window: 14, size: 'landscape', preamble: 'cinematic, moss style', negative: 'text', guide: 'Short tags.' },
+});
+
+test('what DES keeps for pictures is listed line by line against what is here', () => {
+    const des = desKept();
+    const part = D.desImages(des);
+    assert.equal(part.comfy.workflow, 'DES Scene Moss.json');
+    assert.equal(D.desImages(null), null);
+    assert.equal(D.desImages({ userCharacters: {} }), null, 'a DES that keeps no image settings has nothing to bring');
+
+    const fresh = G.normalizeImagePrefs({});
+    const lines = D.linesOf(part, fresh);
+    const of = (id) => lines.find(l => l.id === id);
+    assert.deepEqual(lines.map(l => l.id), ['source', 'comfy.url', 'comfy.workflow', 'comfy.steps', 'comfy.cfg', 'comfy.sampler', 'comfy.scheduler', 'comfy.timeout', 'portrait.size', 'portrait.style', 'portrait.negative', 'portrait.loras', 'scene.every', 'scene.read', 'scene.size', 'scene.style', 'scene.negative', 'scene.guide'],
+        'a line for each thing DES has a word for, and none for the model, CLIP and VAE boxes it leaves empty');
+    assert.deepEqual(of('source'), { id: 'source', group: 'Where pictures come from', label: 'Pictures come from', theirs: 'ComfyUI, with my own workflow', mine: 'SillyTavern\'s Image Generation', same: false });
+    assert.deepEqual([of('comfy.url').theirs, of('comfy.url').mine], ['http://127.0.0.1:8189', 'http://127.0.0.1:8188']);
+    assert.deepEqual([of('comfy.workflow').theirs, of('comfy.workflow').mine], ['DES Scene Moss', ''], 'a workflow is named without its ending, and an empty box is an empty word');
+    assert.deepEqual([of('comfy.steps').theirs, of('comfy.cfg').theirs, of('comfy.timeout').theirs], ['8', '1', '300']);
+    assert.deepEqual([of('portrait.size').theirs, of('portrait.size').mine], ['Tall (864 × 1536)', 'Square (1024 × 1024)']);
+    assert.equal(of('portrait.loras').theirs, 'moss_style:0.6');
+    assert.deepEqual([of('scene.size').theirs, of('scene.size').same], ['Wide (1536 × 864)', true], 'what is already the same here says so');
+    assert.deepEqual([of('scene.every').theirs, of('scene.read').theirs, of('scene.guide').theirs], ['4', '14', 'Short tags.']);
+    assert.ok(lines.every(l => ['Where pictures come from', 'How ComfyUI draws', 'Portraits', 'Scene pictures'].includes(l.group)));
+
+    // Once brought, every line is the same, and bringing again would change nothing
+    const after = G.layOver(fresh, part);
+    assert.ok(D.linesOf(part, after).every(l => l.same));
+    assert.equal(after.scene.on, false, 'DES\'s switch is never brought');
+    // A number out of our range is shown as it would stand here
+    des.imageGen.comfy.steps = 999;
+    assert.equal(D.linesOf(D.desImages(des), fresh).find(l => l.id === 'comfy.steps').theirs, '150');
+    // A model DES does name is a line like any other
+    des.imageGen.comfy.model = 'dream.safetensors';
+    assert.deepEqual(D.linesOf(D.desImages(des), fresh).find(l => l.id === 'comfy.model'), { id: 'comfy.model', group: 'How ComfyUI draws', label: 'Model', theirs: 'dream.safetensors', mine: '', same: false });
+    assert.deepEqual(D.linesOf(null, fresh), []);
+});
+
+test('the model files DES\'s workflow names go in the boxes that are empty here, and never over a name typed here', () => {
+    const des = desKept();
+    const part = D.desImages(des);
+    const seen = seenAs('DES Scene Moss.json', DES_WORKFLOW);
+    const fresh = G.normalizeImagePrefs({});
+    assert.deepEqual([part.comfy.model, part.comfy.clip, part.comfy.vae], [undefined, undefined, undefined], 'DES keeps no name for them: its workflow loads the files itself');
+
+    // Listed where the Model, CLIP and VAE boxes are, and marked as read out of the workflow
+    const lines = D.linesOf(part, fresh, seen);
+    assert.deepEqual(lines.map(l => l.id).slice(3, 11), ['comfy.steps', 'comfy.cfg', 'comfy.sampler', 'comfy.scheduler', 'comfy.model', 'comfy.clip', 'comfy.vae', 'comfy.timeout']);
+    assert.deepEqual(lines.filter(l => l.from === 'workflow'), [
+        { id: 'comfy.model', group: 'How ComfyUI draws', label: 'Model', theirs: 'moss_image.safetensors', mine: '', same: false, from: 'workflow' },
+        { id: 'comfy.clip', group: 'How ComfyUI draws', label: 'CLIP', theirs: 'big_text_encoder.safetensors', mine: '', same: false, from: 'workflow' },
+        { id: 'comfy.vae', group: 'How ComfyUI draws', label: 'VAE', theirs: 'small-vae.safetensors', mine: '', same: false, from: 'workflow' },
+    ]);
+    assert.equal(D.linesOf(part, fresh).length, lines.length - 3, 'not looked at, the workflow gives no lines');
+
+    // Brought with the rest, and the part itself is not changed
+    const whole = D.withModels(part, fresh, seen);
+    assert.deepEqual([whole.comfy.model, whole.comfy.clip, whole.comfy.vae, whole.comfy.workflow], ['moss_image.safetensors', 'big_text_encoder.safetensors', 'small-vae.safetensors', 'DES Scene Moss.json']);
+    assert.equal(part.comfy.model, undefined);
+    const after = G.layOver(fresh, whole);
+    assert.deepEqual([after.comfy.model, after.comfy.clip, after.comfy.vae], ['moss_image.safetensors', 'big_text_encoder.safetensors', 'small-vae.safetensors']);
+    assert.ok(D.linesOf(part, after, seen).every(l => l.same), 'once brought, every line is the same');
+    assert.equal(D.withModels(part, after, seen), part, 'and there is nothing more to add');
+
+    // A box that holds a name here is never changed by a workflow's, and has no line: it stays as it is
+    const typed = G.normalizeImagePrefs({ comfy: { model: 'mine.safetensors' } });
+    assert.deepEqual(D.linesOf(part, typed, seen).filter(l => l.from === 'workflow').map(l => l.id), ['comfy.clip', 'comfy.vae']);
+    assert.deepEqual(G.layOver(typed, D.withModels(part, typed, seen)).comfy.model, 'mine.safetensors');
+
+    // A name DES does keep wins over the workflow's, as any word of DES's does
+    des.imageGen.comfy.model = 'dream.safetensors';
+    const named = D.desImages(des);
+    assert.deepEqual(D.linesOf(named, typed, seen).find(l => l.id === 'comfy.model'), { id: 'comfy.model', group: 'How ComfyUI draws', label: 'Model', theirs: 'dream.safetensors', mine: 'mine.safetensors', same: false });
+    assert.equal(G.layOver(typed, D.withModels(named, typed, seen)).comfy.model, 'dream.safetensors');
+
+    // A workflow that asks for its model names none, and one that can't be run or was not looked at gives nothing
+    assert.equal(D.withModels(part, fresh, seenAs('Portraits.json', WORKFLOW)), part);
+    assert.equal(D.withModels(part, fresh, seenAs('Editor.json', JSON.stringify({ nodes: [], links: [] }))), part);
+    assert.equal(D.withModels(part, fresh, null), part);
+    assert.equal(D.withModels(null, fresh, seen), null);
+});
+
+test('what the button leaves in DES is said, and how DES\'s workflow stands with its models', () => {
+    const des = desKept();
+    assert.deepEqual(D.notBrought(des), [
+        'DES draws scene pictures by itself. Here that switch stays as you set it: nothing starts drawing by itself because of a copy.',
+        'DES redraws portraits by itself (only where one is missing). Portraits that keep themselves up to date are not built here yet.',
+        'DES\'s choices for pictures of places stay in DES: places are not built here yet.',
+    ]);
+    assert.deepEqual(D.notBrought({ imageGen: { v: 1, portraits: { mode: 'off' }, places: { size: 'square', preamble: '', negative: '', auto: false } }, scenePictures: { enabled: false } }), []);
+    assert.deepEqual(D.notBrought(null), []);
+    assert.deepEqual(D.notBrought(null, { models: true }), ['DES leaves its Model, CLIP and VAE boxes empty, because its workflow loads those files itself. Their names are read from that workflow and put in the boxes here, so a workflow that asks for one finds it.']);
+
+    const part = D.desImages(des);
+    const comfy = G.layOver({}, part).comfy;
+    assert.match(D.workflowLine(part, { seen: seenAs('DES Scene Moss.json', DES_WORKFLOW), comfy }), /^This workflow names its own model \(moss_image\.safetensors\), text encoder .* so the Model, CLIP and VAE boxes can stay empty\./);
+    assert.match(D.workflowLine(part, { seen: seenAs('DES Scene Moss.json', WORKFLOW), comfy }), /It asks for %model%, and the Model box is empty/);
+    assert.equal(D.workflowLine(part, { problem: 'SillyTavern keeps no workflow called that.', comfy }), 'SillyTavern keeps no workflow called that.');
+    assert.match(D.workflowLine(part, { seen: seenAs('DES Scene Moss.json', JSON.stringify({ nodes: [], links: [] })), comfy }), /"DES Scene Moss" is not one that can be run/);
+    assert.match(D.workflowLine(part, { seen: seenAs('DES Scene Moss.json', DES_WORKFLOW.replace('%prompt%', 'nothing')), comfy }), /has no %prompt% in it/);
+    assert.equal(D.workflowLine(part, { comfy }), '', 'not looked at, nothing is said of it');
+    assert.equal(D.workflowLine({ comfy: {} }, { seen: seenAs('x', DES_WORKFLOW), comfy }), '', 'DES names no workflow: nothing to say');
+
+    assert.equal(D.broughtWords({ changed: 12, loras: 3 }), '12 choices here were changed to what DES keeps. 3 characters who had no LoRAs here got the ones DES keeps for each.');
+    assert.equal(D.broughtWords({ changed: 1, loras: 1 }), '1 choice here was changed to what DES keeps. 1 character who had no LoRAs here got the ones DES keeps for them.');
+    assert.equal(D.broughtWords({ changed: 0, loras: 0 }), 'Every choice here already was what DES keeps.');
 });

@@ -20,8 +20,8 @@
  * came of the person pressing Stop carries `stopped: true`.
  */
 
-import { normalizeImagePrefs, problemOf, sourceWords } from './imageGen.js';
-import { valuesFor, leftOpen, fillWorkflow, kindOfWorkflow, withLoras, comfyBody, pictureOf } from './comfyGraph.js';
+import { normalizeImagePrefs, problemOf, sourceWords, modelWords } from './imageGen.js';
+import { valuesFor, leftOpen, fillWorkflow, kindOfWorkflow, placeholdersIn, namedIn, withLoras, comfyBody, pictureOf } from './comfyGraph.js';
 
 const TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
 const NAMED_HERE = ['model', 'clip', 'vae'];    // what the Image generation page has a box for
@@ -44,6 +44,11 @@ function openWords(names) {
     if (other.length) parts.push(`It asks for ${other.map(n => `%${n}%`).join(', ')}, which Dooms World Engine has no value for: put the value itself into the workflow.`);
     return parts.join(' ');
 }
+
+/** A workflow's text as the page needs to know it: what kind of thing it is, the names it asks for, and the model files it names for itself. */
+export const seenAs = (name, kept) => ({ name, kind: kindOfWorkflow(kept), asks: placeholdersIn(kept), named: namedIn(kept) });
+
+const NO_PROMPT = 'has no %prompt% in it, so what is to be drawn would reach nothing and every picture would come out the same. Put %prompt% where the workflow\'s own prompt text is, in ComfyUI or in the file';
 
 function blobOf({ format, base64 }) {
     const bytes = Uint8Array.from(atob(base64), ch => ch.charCodeAt(0));
@@ -100,6 +105,14 @@ export function makeImageSources({ fetchFn, headers, sd, timers = { set: (fn, ms
         return name;
     }
 
+    /**
+     * One workflow looked at, without ComfyUI being asked anything: { name, kind, asks, named } (`seenAs`).
+     * Throws, in words for the person, for a name SillyTavern has no workflow of.
+     */
+    async function look(name) {
+        return seenAs(name, await workflow(name));
+    }
+
     /** Is ComfyUI answering at this address? */
     async function ping(url) {
         try { await comfy('ping', { url }); return true; } catch (err) { if (err && err.said) throw err; return false; }
@@ -107,7 +120,8 @@ export function makeImageSources({ fetchFn, headers, sd, timers = { set: (fn, ms
 
     /**
      * Looks at the source as it is set, without making a picture:
-     * { ok, words, workflows } (`workflows` is SillyTavern's list when ComfyUI is the source, or null).
+     * { ok, words, workflows, seen } (`workflows` is SillyTavern's list when ComfyUI is the source, or null;
+     * `seen` is the chosen workflow as `look` answers it, when it was read).
      */
     async function test(rawPrefs) {
         const prefs = normalizeImagePrefs(rawPrefs);
@@ -124,15 +138,18 @@ export function makeImageSources({ fetchFn, headers, sd, timers = { set: (fn, ms
         if (!prefs.comfy.workflow) return { ok: false, words: `ComfyUI answered at ${prefs.comfy.url}. Now choose a workflow${list.length ? '' : ', or paste one in below'}.`, workflows: list };
         if (!list.includes(prefs.comfy.workflow)) return { ok: false, words: `ComfyUI answered, but SillyTavern has no workflow called "${prefs.comfy.workflow}" any more. Choose another.`, workflows: list };
         const kept = await workflow(prefs.comfy.workflow);
-        if (kindOfWorkflow(kept) !== 'api') return { ok: false, words: `ComfyUI answered, but the workflow "${prefs.comfy.workflow}" is not one that can be run: it has to be exported from ComfyUI as API.`, workflows: list };
+        const seen = seenAs(prefs.comfy.workflow, kept);
+        if (seen.kind !== 'api') return { ok: false, words: `ComfyUI answered, but the workflow "${prefs.comfy.workflow}" is not one that can be run: it has to be exported from ComfyUI as API.`, workflows: list, seen };
+        if (!seen.asks.includes('prompt')) return { ok: false, words: `ComfyUI answered, but the workflow "${prefs.comfy.workflow}" ${NO_PROMPT}.`, workflows: list, seen };
         const open = leftOpen(kept, valuesFor({}, prefs.comfy));
-        if (open.length) return { ok: false, words: `ComfyUI answered, but the workflow "${prefs.comfy.workflow}" is not ready. ${openWords(open)}`, workflows: list };
-        return { ok: true, words: `ComfyUI answered at ${prefs.comfy.url}, and the workflow "${prefs.comfy.workflow}" is ready.`, workflows: list };
+        if (open.length) return { ok: false, words: `ComfyUI answered, but the workflow "${prefs.comfy.workflow}" is not ready. ${openWords(open)}`, workflows: list, seen };
+        return { ok: true, words: `ComfyUI answered at ${prefs.comfy.url}, and the workflow "${prefs.comfy.workflow}" is ready. ${modelWords(seen, prefs.comfy)}`.trim(), workflows: list, seen };
     }
 
     async function drawWithComfy(prefs, request, signal) {
         const kept = await workflow(prefs.comfy.workflow);
         if (kindOfWorkflow(kept) !== 'api') throw said(`The workflow "${prefs.comfy.workflow}" is not one that can be run: it has to be exported from ComfyUI as API. Choose or paste another on the Image generation page.`);
+        if (!placeholdersIn(kept).includes('prompt')) throw said(`The workflow "${prefs.comfy.workflow}" ${NO_PROMPT}.`);
         const values = valuesFor(request, prefs.comfy, { random });
         const open = leftOpen(kept, values);
         if (open.length) throw said(`The workflow "${prefs.comfy.workflow}" is not ready. ${openWords(open)}`);
@@ -212,6 +229,7 @@ export function makeImageSources({ fetchFn, headers, sd, timers = { set: (fn, ms
         /** How SillyTavern's own extension stands: { sdReady, sdService }. */
         facts: () => ({ sdReady: sd.ready(), sdService: sd.service() }),
         workflows,
+        look,
         saveWorkflow,
         test,
         start,

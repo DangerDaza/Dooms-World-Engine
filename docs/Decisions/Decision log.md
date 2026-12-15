@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 # Decision log
 
@@ -136,6 +136,13 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Redo the Settings menu, in sections. | "We need to redo the settings menu and make it actually useful and have sections". Asked whether that meant World Engine's: "Yes that's world engine". The layout was to be shown before building. | [[Settings]] |
 | Scene pictures, built as Dazia described them in DES. | Built on "Yes to Workshop first with scene pictures next" (above), and on Dazia's description of them in DES: "every 5 turns or so an AI comes in and reads the last 10-15 messages and makes a picture of it, with my current pipeline and my LoRAs". So: every 5 replies, 12 messages read, the same two sources, the characters' LoRAs in. Off until switched on. Where a picture shows was asked the same day and is not answered yet; it is built in the chat, under its reply (PR 48). | [[Scene pictures]], [[Image generation]] |
 | Build the Settings layout that was shown. | Shown eight sections, each a line that says how things stand (Look, Cast Chat, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data): "Just go ahead and build it I doubt it will be the last version". Built as shown (PR 47), and expected to change again. | [[Settings]] |
+
+## 15 Dec 2026: DES's image settings, with one button
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| A button in Image generation's section that brings DES's image settings. | "make a button for the image gen in settings to pull over DES's image gen settings". Built as "Copy DES's image settings", under Test (PR 49). That it shows what DES keeps before bringing it is Claude's choice. | [[Image generation]], [[Copy from DES]] |
+| The model and the whole setup come with it. | "including all the model info and set ups". So: the address, the workflow, the steps, CFG, sampler and scheduler, the Model, CLIP and VAE, and every style word and LoRA. DES keeps its own Model, CLIP and VAE boxes empty because its workflow loads those files itself, so their names are read out of the workflow and put in the empty boxes here. A workflow that names its own model is said to on the page, with the names, and DES's workflows are filled the way DES fills them. | [[Image generation]], [[How a picture is made]] |
 
 ## Related
 

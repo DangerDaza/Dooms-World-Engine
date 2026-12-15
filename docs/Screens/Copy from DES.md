@@ -3,8 +3,8 @@ tags:
   - dwe/screen
 status: on main
 since: step 2 (the Workshop)
-changed: PR 48
-updated: 2026-12-14
+changed: PR 49
+updated: 2026-12-15
 ---
 # Copy from DES
 
@@ -105,6 +105,7 @@ Choices Claude made that Dazia has not confirmed:
 - **The button is on the Worlds screen, on the Workshop's list, and in Settings under Your data.**
 - **The voices made in DES are listed whether or not the settings box is ticked,** and reading aloud's settings come only when DES had voices switched on.
 - **Image generation's settings come with the settings box,** and a character already here gets DES's LoRAs only when they have none.
+- **DES's image settings can also be brought alone,** with the "Copy DES's image settings" button in the Image generation section of Settings (Dazia asked for it on 15 Dec 2026). It reads them the same way this screen does, shows them first, and brings nothing else. See [[Image generation]].
 - **DES's scene picture choices are copied but not its switch.**
 
 ## Known gaps

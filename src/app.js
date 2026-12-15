@@ -722,5 +722,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         redraw: draw,
         /** The world the screens hold, saved anew by another part of the app (src/questActions.js): the screens take the new copy. */
         setWorld(next) { if (world && next && world.id === next.id) world = next; },
+        /** The character library, saved anew by another part of the app (src/imageActions.js, the LoRAs DES keeps): the screens take the new copy, where they hold one. */
+        setLibrary(next) { if (library && next) library = next; },
     };
 }

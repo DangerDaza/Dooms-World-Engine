@@ -21,10 +21,10 @@ import { makeWorkshop } from '../src/workshop.js';
 import { makeSettings } from '../src/settings.js';
 import { makeImages, loraNote } from '../src/imageActions.js';
 import { lookRequest, readLook, LOOK_TOKENS } from '../src/imageWriter.js';
-import { imagesPane, portraitMaker, lookRow, lorasField, moodNote, statusPart, testPart, testedPart, workflowPart, pastePart, samplePart, IMAGES_ROUTE, isImagesRoute } from '../src/imageScreens.js';
+import { imagesPane, portraitMaker, lookRow, lorasField, moodNote, statusPart, testPart, testedPart, workflowPart, pastePart, samplePart, needsPart, desPart, IMAGES_ROUTE, isImagesRoute } from '../src/imageScreens.js';
 import { renderScreen } from '../src/screens.js';
 import { renderSettings } from '../src/settingsScreens.js';
-import { readDes, planImport, importInto } from '../src/desImport.js';
+import { readDes, planImport, importInto, owedLoras, fillLoras } from '../src/desImport.js';
 import { settingsFromDes } from '../src/desWorlds.js';
 
 let seed = 11;
@@ -57,6 +57,13 @@ function fakeSources({ ready = true, service = 'comfy' } = {}) {
         saved: [],
         facts: () => ({ sdReady: x.ready, sdService: x.service }),
         async workflows() { if (x.listFails) throw new Error('down'); return [...x.list]; },
+        looks: {},          // what a look at a workflow finds, by name; one not named here names its own model
+        looked: [],
+        async look(name) {
+            x.looked.push(name);
+            if (!x.list.includes(name)) throw Object.assign(new Error(`SillyTavern has no ComfyUI workflow called "${name}" any more.`), { said: true });
+            return { name, kind: 'api', asks: ['prompt', 'seed'], named: { model: ['moss.safetensors'], clip: [], vae: [], loras: [] }, ...(x.looks[name] || {}) };
+        },
         async saveWorkflow(name, text) {
             if (x.saveRefusal) throw Object.assign(new Error(x.saveRefusal), { said: true });
             const file = `${name}.json`;
@@ -120,14 +127,15 @@ function fakeClock() {
     return c;
 }
 
-function images({ start = {}, sources = fakeSources(), ask = null, time = { now: 1000 } } = {}) {
+function images({ start = {}, sources = fakeSources(), ask = null, time = { now: 1000 }, des = null, characters = null } = {}) {
     const prefs = prefsBox(start);
     const page = fakePage();
     const urls = fakeUrls();
     const clock = fakeClock();
     const root = { the: 'root' };
-    const im = makeImages({ prefs, sources, ask, root: () => root, page, urls, clock, now: () => time.now, log: quiet });
-    return { im, prefs, sources, page, urls, clock, time, root };
+    const told = [];    // each library the rest of the app was told had been saved
+    const im = makeImages({ prefs, sources, ask, des, characters, libraryChanged: (lib) => told.push(lib), root: () => root, page, urls, clock, now: () => time.now, log: quiet });
+    return { im, prefs, sources, page, urls, clock, time, root, told };
 }
 
 const COMFY = { source: 'comfy', comfy: { workflow: 'Moss.json' } };
@@ -392,7 +400,7 @@ test('a box of the page is a choice kept as soon as it is left, with no redraw',
     assert.equal(x.prefs.now().comfy.url, 'http://10.0.0.5:8188');
     assert.equal(url.value, 'http://10.0.0.5:8188');
     assert.equal(draws, 0, 'a box left by pressing a button must not take the button with it');
-    assert.deepEqual(x.page.names(), ['status', 'tested']);
+    assert.deepEqual(x.page.names(), ['status', 'tested', 'needs']);
     assert.match(x.page.last('status'), /ComfyUI at http:\/\/10\.0\.0\.5:8188/);
     assert.ok(x.page.swapped.every(([, html]) => !html.includes('<button')), 'no button is put in again when a box is left: the press that left it would be lost');
 
@@ -410,7 +418,11 @@ test('a box of the page is a choice kept as soon as it is left, with no redraw',
 
     x.page.swapped.length = 0;
     x.im.change({ dataset: { imageChoice: 'comfy.workflow' }, value: 'Other.json' }, draw);
-    assert.deepEqual(x.page.names(), ['status', 'tested', 'workflow'], 'the workflow\'s own part too');
+    assert.deepEqual(x.page.names(), ['status', 'tested', 'needs', 'workflow', 'needs'], 'the workflow\'s own part too, and what the new one needs is looked for');
+    assert.ok(x.page.swapped.every(([, html]) => !html.includes('<button')));
+    await settle();
+    assert.deepEqual(x.sources.looked, ['Other.json']);
+    assert.equal(x.im.view().seen, null, 'a workflow SillyTavern does not have says nothing: the Test does');
     x.im.change({ dataset: { imageChoice: 'portrait.size' }, value: 'wide' }, draw);
     assert.equal(x.prefs.now().portrait.size, 'wide');
     assert.equal(draws, 0);
@@ -1021,4 +1033,328 @@ test('DES\'s image settings come as a part to lay over the choices here: only wh
     assert.equal(G.prefsFromDes(null), null);
     assert.deepEqual(G.prefsFromDes({ v: 1, source: 'something-else', portraits: { size: 'huge' } }), { comfy: {}, portrait: {} }, 'a source or a size that is not one of ours is left as it is here');
     assert.deepEqual(G.prefsFromDes({ v: 1, portraits: { size: 'landscape' } }).portrait, { size: 'wide' });
+});
+
+// ─── "Copy DES's image settings" ───────────────────────────────────────────
+
+/** DES's settings as its Long Shot build keeps them: characters with LoRAs, and a ComfyUI setup whose workflow names its own model. */
+const desWithImages = () => ({
+    ...desWithLoras(),
+    imageGen: {
+        v: 1, source: 'comfy', apiKey: 'sk-should-never-travel',
+        comfy: { url: 'http://127.0.0.1:8189', workflow: 'DES Scene Moss.json', steps: 8, cfg: 1, sampler: 'er_sde', scheduler: 'simple', model: '', clip: '', vae: '', timeoutSec: 300 },
+        portraits: { mode: 'only_missing', size: 'portrait', preamble: 'moss style, portrait', negative: '', notify: true, loras: [{ name: 'moss_style', strength: 0.6 }] },
+        places: { size: 'landscape', preamble: 'wide establishing shot', negative: '', auto: false },
+    },
+    scenePictures: { enabled: true, every: 4, window: 14, size: 'landscape', preamble: 'cinematic', negative: '', guide: '' },
+});
+
+/** DES in this SillyTavern, only ever read: what src/imageActions.js is handed as `des`. */
+const desSource = (box) => ({ settings: () => box.raw, read: () => (box.raw ? readDes(box.raw) : null) });
+
+/** A library whose characters were brought from DES before LoRAs came along: everyone is there, nobody has any. */
+async function libraryBeforeLoras() {
+    const first = importInto(L.emptyLibrary(), readDes(desWithLoras()), { now: 5, random: rnd, links: { camp_wine: WINE }, places: [{ world: ELD, worldName: 'The Eld', campaign: WINE, campaignName: 'Bloodwine', icon: '' }] });
+    const bare = { ...first.library, characters: first.library.characters.map(c => ({ ...c, loras: [], versions: c.versions.map(v => ({ ...v, loras: [] })) })) };
+    const characters = makeLibraryStore(makeMemoryDisk());
+    await characters.save(bare);
+    return characters;
+}
+
+const MOSS_SEEN = { asks: ['prompt', 'seed'], named: { model: ['moss_image.safetensors'], clip: ['big_text_encoder.safetensors'], vae: ['small-vae.safetensors'], loras: [] } };
+
+test('the LoRAs DES keeps go to characters who are here with none, and nothing else is done', () => {
+    const des = desWithLoras();
+    const places = [{ world: ELD, worldName: 'The Eld', campaign: WINE, campaignName: 'Bloodwine', icon: '' }];
+    const first = importInto(L.emptyLibrary(), readDes(des), { now: 5, random: rnd, links: { camp_wine: WINE }, places }).library;
+    assert.deepEqual(owedLoras(first, readDes(des)), []);
+    const same = fillLoras(first, readDes(des));
+    assert.equal(same.filled, 0);
+    assert.equal(same.library, first, 'with nothing owed the library comes back as it was');
+
+    const bare = { ...first, characters: first.characters.map(c => ({ ...c, loras: [], versions: c.versions.map(v => ({ ...v, loras: [] })) })) };
+    assert.deepEqual(owedLoras(bare, readDes(des)).map(d => d.key).sort(), ['npc:loner', 'npc:roxy', 'user:eli', 'user:jack']);
+    const filled = fillLoras(bare, readDes(des));
+    assert.equal(filled.filled, 4);
+    assert.equal(filled.library.characters.length, bare.characters.length, 'nobody is added');
+    const roxy = filled.library.characters.find(c => c.name === 'Roxy');
+    assert.deepEqual([roxy.loras, V.versionOf(roxy, WINE).loras], [[{ name: 'roxy_face', strength: 0.8 }], [{ name: 'roxy_vampire', strength: 0.7 }]]);
+    assert.deepEqual(filled.library.characters.find(c => c.name === 'Jack').loras.map(l => l.name), ['jack_face', 'moss_style']);
+    assert.deepEqual({ ...roxy, loras: [], versions: [] }, { ...bare.characters.find(c => c.name === 'Roxy'), loras: [], versions: [] }, 'nothing but the LoRAs is touched');
+
+    // Set here: never changed, on the character or on a version
+    const mine = { ...first, characters: first.characters.map(c => (c.name === 'Roxy' ? { ...c, loras: [{ name: 'mine', strength: 1 }], versions: c.versions.map(v => ({ ...v, loras: [] })) } : c)) };
+    const half = fillLoras(mine, readDes(des));
+    assert.equal(half.filled, 1);
+    const kept = half.library.characters.find(c => c.name === 'Roxy');
+    assert.deepEqual([kept.loras, V.versionOf(kept, WINE).loras], [[{ name: 'mine', strength: 1 }], [{ name: 'roxy_vampire', strength: 0.7 }]]);
+
+    // Someone made here, of the same name as one in DES, was never brought from it and is left alone
+    const made = L.addCharacter(L.emptyLibrary(), { name: 'Roxy', kind: 'npc' }, 1, rnd).library;
+    assert.equal(fillLoras(made, readDes(des)).filled, 0);
+});
+
+test('the button\'s part of the page says how it stands, and is not there without DES', () => {
+    assert.equal(desPart(viewOf()), '<div class="dwe-images-des" data-image-part="des"></div>', 'DES was never used here: nothing is shown');
+    assert.equal(imagesPane(viewOf()).split('data-image-part="des"').length, 2, 'its place is in the section all the same, once');
+
+    const idle = desPart(viewOf({ des: { state: 'idle' } }));
+    assert.match(idle, /<button type="button" class="dwe-btn" data-action="images-des-look">Copy DES&#39;s image settings<\/button>|data-action="images-des-look">Copy DES's image settings<\/button>/);
+    assert.match(idle, /DES is only read, and it keeps no key for pictures\./);
+    assert.ok(!idle.includes('dwe-images-des-panel'));
+    assert.match(desPart(viewOf({ des: { state: 'looking' } })), /data-action="images-des-look" disabled>Looking at DES…/);
+    const none = desPart(viewOf({ des: { state: 'none', words: 'DES keeps no image settings in this SillyTavern yet.' } }));
+    assert.match(none, /<p class="dwe-images-result" role="status">DES keeps no image settings/);
+    assert.match(none, /data-action="images-des-look">/, 'the button can be pressed again');
+
+    const lines = [
+        { id: 'comfy.workflow', group: 'Where pictures come from', label: 'Workflow', theirs: 'DES <Scene> Moss', mine: '', same: false },
+        { id: 'comfy.steps', group: 'How ComfyUI draws', label: 'Steps', theirs: '8', mine: '25', same: false },
+        { id: 'scene.size', group: 'Scene pictures', label: 'Shape', theirs: 'Wide (1536 × 864)', mine: 'Wide (1536 × 864)', same: true },
+    ];
+    const shown = desPart(viewOf({ des: { state: 'shown', lines, workflow: 'This workflow names its own model (moss.safetensors).', loras: 3, notes: ['DES draws scene pictures by itself.'] } }));
+    assert.match(shown, /<h3 class="dwe-images-des-head">What DES keeps for pictures<\/h3>/);
+    assert.match(shown, /2 choices differ from what is set here, and are marked\./);
+    assert.match(shown, /<h4 class="dwe-images-des-group">Where pictures come from<\/h4><dl class="dwe-images-des-list"><div class="dwe-images-des-line dwe-images-des-new" data-des-line="comfy\.workflow"><dt>Workflow<\/dt><dd><strong>DES &lt;Scene&gt; Moss<\/strong> <span class="dwe-item-meta">here now: empty<\/span><\/dd><\/div><\/dl>/);
+    assert.match(shown, /data-des-line="comfy\.steps"><dt>Steps<\/dt><dd><strong>8<\/strong> <span class="dwe-item-meta">here now: 25<\/span>/);
+    assert.match(shown, /<div class="dwe-images-des-line" data-des-line="scene\.size">.*the same here/);
+    assert.match(shown, /<p class="dwe-images-des-workflow">This workflow names its own model \(moss\.safetensors\)\.<\/p>/);
+    assert.match(shown, /3 characters here have no LoRAs where DES keeps some for each: each gets DES&#39;s\. LoRAs set here are never changed\.|each gets DES's\. LoRAs set here are never changed\./);
+    assert.match(shown, /<li>DES draws scene pictures by itself\.<\/li>/);
+    assert.match(shown, /data-action="images-des-use">Use these here<\/button><button type="button" class="dwe-btn" data-action="images-des-leave">Leave mine as they are<\/button>/);
+    assert.match(shown, /data-action="images-des-look" disabled>/, 'while its list is open the button waits');
+    assert.match(desPart(viewOf({ des: { state: 'shown', lines, loras: 1, notes: [] } })), /1 character here has no LoRAs where DES keeps some for them: they get DES/);
+
+    const bringing = desPart(viewOf({ des: { state: 'bringing', lines, loras: 0, notes: [] } }));
+    assert.match(bringing, /disabled>Bringing them…<\/button>/);
+    assert.ok(!bringing.includes('images-des-use') && !bringing.includes('images-des-leave'));
+
+    // Nothing would change: it says so, and there is nothing to use
+    const allSame = desPart(viewOf({ des: { state: 'shown', lines: lines.map(l => ({ ...l, mine: l.theirs, same: true })), loras: 0, notes: [] } }));
+    assert.match(allSame, /Everything DES keeps for pictures is already set here\./);
+    assert.ok(!allSame.includes('images-des-use'));
+    assert.match(allSame, /data-action="images-des-leave">Close<\/button>/);
+    // Only LoRAs are owed: that is still something to bring
+    assert.match(desPart(viewOf({ des: { state: 'shown', lines: lines.map(l => ({ ...l, same: true })), loras: 2, notes: [] } })), /Every choice below is already set here\.[\s\S]*images-des-use/);
+
+    const done = desPart(viewOf({ des: { state: 'done', words: '12 choices here were changed to what DES keeps.' } }));
+    assert.match(done, /<p class="dwe-images-result dwe-setting-good" role="status">12 choices here were changed/);
+    assert.match(desPart(viewOf({ des: { state: 'failed', words: 'Nothing was changed.' } })), /dwe-images-result dwe-images-bad/);
+});
+
+test('the section says what the chosen workflow needs of the Model, CLIP and VAE boxes', async () => {
+    assert.equal(needsPart(viewOf({ prefs: COMFY })), '<p class="dwe-images-needs" role="status" data-image-part="needs"></p>', 'nothing to say until the workflow has been looked at');
+    assert.equal(imagesPane(viewOf({ prefs: COMFY })).split('data-image-part="needs"').length, 2);
+    assert.ok(!imagesPane(viewOf()).includes('data-image-part="needs"'), 'only with the ComfyUI boxes');
+    const seen = { name: 'Moss.json', kind: 'api', ...MOSS_SEEN };
+    assert.match(needsPart(viewOf({ prefs: COMFY, seen })), /class="dwe-images-needs dwe-setting-good"[^>]*>This workflow names its own model \(moss_image\.safetensors\), text encoder \(big_text_encoder\.safetensors\) and VAE \(small-vae\.safetensors\), so the Model, CLIP and VAE boxes can stay empty\.<\/p>/);
+    assert.match(needsPart(viewOf({ prefs: COMFY, seen: { ...seen, asks: ['prompt', 'model'], named: {} } })), /class="dwe-images-needs dwe-images-bad"[^>]*>It asks for %model%, and the Model box is empty/);
+    assert.equal(needsPart(viewOf({ prefs: COMFY, seen: { ...seen, name: 'Another.json' } })), needsPart(viewOf({ prefs: COMFY })), 'what was seen of another workflow says nothing of this one');
+
+    // Opening the section looks at the workflow that is chosen
+    const x = images({ start: COMFY });
+    x.sources.looks['Moss.json'] = MOSS_SEEN;
+    x.im.entered();
+    await settle();
+    assert.deepEqual(x.sources.looked, ['Moss.json']);
+    assert.equal(x.im.view().seen.name, 'Moss.json');
+    assert.match(x.page.last('needs'), /names its own model \(moss_image\.safetensors\)/);
+
+    // One that asks for a model: the line says which box, and follows the box as it is filled in, with no second look
+    x.sources.looks['Moss.json'] = { asks: ['prompt', 'model'], named: { model: [], clip: [], vae: [], loras: [] } };
+    x.im.entered();
+    await settle();
+    assert.match(x.page.last('needs'), /dwe-images-bad[^>]*>It asks for %model%, and the Model box is empty/);
+    x.im.change({ dataset: { imageChoice: 'comfy.model' }, value: 'dream.safetensors' }, () => {});
+    assert.match(x.page.last('needs'), /dwe-setting-good[^>]*>%model% is filled from the Model box\./);
+    assert.equal(x.sources.looked.length, 2);
+
+    // The Test read the workflow too: what it saw is what the line says
+    x.sources.found = { ok: true, words: 'Ready.', workflows: ['Moss.json'], seen: { name: 'Moss.json', kind: 'api', asks: ['prompt'], named: { model: ['from_the_test.safetensors'], clip: [], vae: [], loras: [] } } };
+    x.im.click('images-test');
+    await settle();
+    assert.match(x.page.last('needs'), /names its own model \(from_the_test\.safetensors\)/);
+
+    // Another workflow chosen: looked at in its turn; and none chosen says nothing
+    x.sources.list.push('Other.json');
+    x.im.change({ dataset: { imageChoice: 'comfy.workflow' }, value: 'Other.json' }, () => {});
+    assert.equal(x.im.view().seen, null);
+    await settle();
+    assert.equal(x.im.view().seen.name, 'Other.json');
+    x.im.change({ dataset: { imageChoice: 'comfy.workflow' }, value: '' }, () => {});
+    await settle();
+    assert.equal(x.im.view().seen, null);
+
+    // With SillyTavern's extension as the source no workflow is looked at
+    const st = images();
+    st.im.entered();
+    await settle();
+    assert.deepEqual(st.sources.looked, []);
+});
+
+test('"Copy DES\'s image settings" shows what DES keeps, and brings it only when asked', async () => {
+    assert.equal(images().im.view().des, null, 'with no way to DES there is no button');
+    assert.equal(images({ des: desSource({ raw: null }) }).im.view().des, null, 'nor where DES was never used');
+
+    const box = { raw: desWithImages() };
+    const characters = await libraryBeforeLoras();
+    const sources = fakeSources();
+    sources.list = ['Moss.json', 'DES Scene Moss.json'];
+    sources.looks['DES Scene Moss.json'] = MOSS_SEEN;
+    sources.found = { ok: true, words: 'ComfyUI answered, and the workflow is ready.', workflows: [...sources.list] };
+    const x = images({ start: { comfy: { model: 'mine.safetensors' }, portrait: { negative: 'kept out here' }, scene: { on: false, every: 9 } }, sources, des: desSource(box), characters });
+    let draws = 0;
+    const draw = () => { draws++; };
+    const before = x.prefs.now();
+    assert.deepEqual(x.im.view().des, { state: 'idle' });
+
+    // The button: DES is read and shown, and nothing is changed
+    assert.equal(x.im.click('images-des-look', draw), true);
+    assert.match(x.page.last('des'), /disabled>Looking at DES…/);
+    x.im.click('images-des-look', draw);    // pressed twice: one look
+    await settle();
+    const shown = x.im.view().des;
+    assert.equal(shown.state, 'shown');
+    assert.deepEqual(shown.lines.filter(l => !l.same).map(l => l.id), ['source', 'comfy.url', 'comfy.workflow', 'comfy.steps', 'comfy.cfg', 'comfy.sampler', 'comfy.scheduler', 'comfy.clip', 'comfy.vae', 'comfy.timeout', 'portrait.size', 'portrait.style', 'portrait.loras', 'scene.every', 'scene.read', 'scene.style']);
+    assert.ok(!shown.lines.some(l => ['comfy.model', 'portrait.negative'].includes(l.id)), 'what DES leaves empty is not on the list, nor is the Model box, which holds a name of its own here');
+    // DES's own CLIP and VAE boxes are empty, because its workflow loads those files: their names are read out of the workflow
+    assert.deepEqual(shown.lines.filter(l => l.from === 'workflow'), [
+        { id: 'comfy.clip', group: 'How ComfyUI draws', label: 'CLIP', theirs: 'big_text_encoder.safetensors', mine: '', same: false, from: 'workflow' },
+        { id: 'comfy.vae', group: 'How ComfyUI draws', label: 'VAE', theirs: 'small-vae.safetensors', mine: '', same: false, from: 'workflow' },
+    ]);
+    assert.equal(shown.workflow, 'This workflow names its own model (moss_image.safetensors), text encoder (big_text_encoder.safetensors) and VAE (small-vae.safetensors), so it takes nothing from the Model, CLIP and VAE boxes.');
+    assert.equal(shown.loras, 4);
+    assert.deepEqual(shown.notes.map(n => n.slice(0, 32)), ['DES leaves its Model, CLIP and V', 'DES draws scene pictures by itse', 'DES redraws portraits by itself ', 'DES\'s choices for pictures of pl']);
+    assert.match(x.page.last('des'), /data-des-line="comfy\.clip"><dt>CLIP<\/dt><dd><strong>big_text_encoder\.safetensors<\/strong> <span class="dwe-item-meta">named in DES's workflow,<\/span> <span class="dwe-item-meta">here now: empty<\/span>/);
+    assert.deepEqual(sources.looked, ['DES Scene Moss.json'], 'the workflow DES uses is looked at before anything is brought');
+    assert.deepEqual(x.prefs.now(), before, 'looking changes nothing');
+    assert.ok((await characters.load()).characters.every(c => !c.loras.length));
+    assert.equal(draws, 0);
+    assert.match(x.page.last('des'), /What DES keeps for pictures[\s\S]*data-action="images-des-use">Use these here/);
+
+    // "Leave mine as they are": the list goes, and nothing was changed
+    assert.equal(x.im.click('images-des-leave', draw), true);
+    assert.deepEqual(x.im.view().des, { state: 'idle' });
+    assert.deepEqual(x.prefs.now(), before);
+    x.im.click('images-des-use', draw);    // nothing is shown: nothing to use
+    await settle();
+    assert.deepEqual(x.prefs.now(), before);
+
+    // "Use these here": DES's choices are laid over the ones here, the section is drawn once, the LoRAs filled in, the source tested
+    x.im.click('images-des-look', draw);
+    await settle();
+    x.im.click('images-des-use', draw);
+    assert.equal(draws, 1, 'the boxes are drawn again at once, by the press itself');
+    assert.equal(x.im.view().des.state, 'bringing');
+    x.im.click('images-des-use', draw);     // pressed twice: brought once
+    x.im.click('images-des-leave', draw);   // and it can't be shut halfway
+    await settle();
+    const now = x.prefs.now();
+    assert.deepEqual([now.source, now.comfy.url, now.comfy.workflow, now.comfy.steps, now.comfy.cfg, now.comfy.sampler, now.comfy.scheduler, now.comfy.timeout], ['comfy', 'http://127.0.0.1:8189', 'DES Scene Moss.json', 8, 1, 'er_sde', 'simple', 300]);
+    assert.deepEqual([now.portrait.size, now.portrait.style, now.portrait.loras, now.scene.every, now.scene.read, now.scene.style], ['tall', 'moss style, portrait', [{ name: 'moss_style', strength: 0.6 }], 4, 14, 'cinematic']);
+    assert.deepEqual([now.comfy.model, now.portrait.negative], ['mine.safetensors', 'kept out here'], 'a box DES leaves empty never empties one here, and a name typed here is never replaced by one out of a workflow');
+    assert.deepEqual([now.comfy.clip, now.comfy.vae], ['big_text_encoder.safetensors', 'small-vae.safetensors'], 'the empty boxes hold the files DES\'s workflow names, for a workflow that asks for them');
+    assert.equal(now.scene.on, false, 'DES drew scene pictures by itself; here that switch is only ever the person\'s');
+    assert.ok(!JSON.stringify(now).includes('never-travel'), 'no key comes over');
+    assert.equal(draws, 1);
+    const lib = await characters.load();
+    assert.deepEqual(lib.characters.find(c => c.name === 'Roxy').loras, [{ name: 'roxy_face', strength: 0.8 }]);
+    assert.deepEqual(lib.characters.find(c => c.name === 'Jack').loras.map(l => l.name), ['jack_face', 'moss_style']);
+    assert.equal(x.told.length, 1, 'the rest of the app is told the library was saved, once');
+    assert.deepEqual(x.told[0].characters.map(c => c.id), lib.characters.map(c => c.id));
+    assert.deepEqual(x.im.view().des, { state: 'done', words: '16 choices here were changed to what DES keeps. 4 characters who had no LoRAs here got the ones DES keeps for each.' });
+    assert.match(x.page.last('des'), /dwe-setting-good" role="status">16 choices here were changed/);
+    assert.deepEqual(x.im.view().test, { busy: false, ok: true, words: 'ComfyUI answered, and the workflow is ready.' }, 'the source is tested at once, so the page says whether what was brought can draw');
+    assert.deepEqual(box.raw, desWithImages(), 'DES was only read');
+
+    // Pressed again: everything is the same now, nobody is owed LoRAs, and there is nothing to use
+    x.im.click('images-des-look', draw);
+    await settle();
+    const again = x.im.view().des;
+    assert.ok(again.lines.every(l => l.same));
+    assert.deepEqual(again.lines.filter(l => l.from === 'workflow').map(l => l.id), ['comfy.clip', 'comfy.vae']);
+    assert.ok(!again.notes.some(n => /^DES leaves its Model/.test(n)), 'with nothing left to fill, nothing is said of filling');
+    assert.equal(again.loras, 0);
+    assert.match(x.page.last('des'), /Everything DES keeps for pictures is already set here\./);
+    assert.ok(!x.page.last('des').includes('images-des-use'));
+
+    // Leaving Settings and coming back shuts the list
+    x.im.entered();
+    assert.deepEqual(x.im.view().des, { state: 'idle' });
+    assert.equal(draws, 1);
+});
+
+test('"Copy DES\'s image settings" says so when DES keeps none, when its workflow is gone, and when the LoRAs can\'t be saved', async () => {
+    // A DES from before it made pictures
+    const old = images({ des: desSource({ raw: desWithLoras() }) });
+    old.im.click('images-des-look');
+    await settle();
+    assert.deepEqual(old.im.view().des, { state: 'none', words: 'DES keeps no image settings in this SillyTavern yet. Open its Image Generation page there once, and it will.' });
+    assert.deepEqual(old.prefs.now(), G.normalizeImagePrefs({}));
+
+    // SillyTavern no longer has the workflow DES names: said before anything is brought, and never looked at
+    const sources = fakeSources();
+    const gone = images({ sources, des: desSource({ raw: desWithImages() }) });
+    gone.im.click('images-des-look');
+    await settle();
+    assert.equal(gone.im.view().des.workflow, 'SillyTavern keeps no workflow called "DES Scene Moss", though DES names it. The name is brought as it is, and no picture can be made until that workflow is pasted in again or another is chosen.');
+    assert.deepEqual(sources.looked, []);
+    assert.equal(gone.im.view().des.loras, 0, 'with no library to look in, nobody is counted');
+
+    // SillyTavern's list can't be had: the settings are still shown, with nothing said of the workflow
+    const down = fakeSources();
+    down.listFails = true;
+    const blind = images({ sources: down, des: desSource({ raw: desWithImages() }) });
+    blind.im.click('images-des-look');
+    await settle();
+    assert.deepEqual([blind.im.view().des.state, blind.im.view().des.workflow], ['shown', '']);
+
+    // The library can't be saved: the settings are brought all the same, and the words say what was not
+    const store = await libraryBeforeLoras();
+    const characters = { load: () => store.load(), save: async () => { throw new Error('disk full'); } };
+    const src = fakeSources();
+    src.list.push('DES Scene Moss.json');
+    const x = images({ sources: src, des: desSource({ raw: desWithImages() }), characters });
+    x.im.click('images-des-look');
+    await settle();
+    x.im.click('images-des-use', () => {});
+    await settle();
+    assert.equal(x.prefs.now().comfy.workflow, 'DES Scene Moss.json');
+    assert.equal(x.im.view().des.state, 'done');
+    assert.match(x.im.view().des.words, /The characters' LoRAs could not be filled in, because the character library could not be saved: press the button again to try once more\.$/);
+    assert.deepEqual(x.told, []);
+
+    // DES's image settings gone between the look and the press: nothing is changed
+    const box = { raw: desWithImages() };
+    const y = images({ sources: src, des: desSource(box) });
+    y.im.click('images-des-look');
+    await settle();
+    box.raw = desWithLoras();
+    let draws = 0;
+    y.im.click('images-des-use', () => { draws++; });
+    await settle();
+    assert.deepEqual([y.im.view().des.state, draws], ['failed', 0]);
+    assert.deepEqual(y.prefs.now(), G.normalizeImagePrefs({}));
+});
+
+test('Settings hands the button that brings DES\'s image settings its draw, and no other button of the section one', async () => {
+    const sources = fakeSources();
+    sources.list.push('DES Scene Moss.json');
+    const x = images({ sources, des: desSource({ raw: desWithImages() }) });
+    const settings = makeSettings({ images: x.im });
+    let draws = 0;
+    const draw = () => { draws++; };
+    assert.deepEqual(settings.view().images.des, { state: 'idle' });
+    assert.equal(settings.click('images-des-look', draw, {}), true);
+    await settle();
+    assert.equal(draws, 0);
+    assert.equal(settings.click('images-des-use', draw, {}), true);
+    await settle();
+    assert.equal(draws, 1);
+    assert.equal(x.prefs.now().source, 'comfy');
+    const pane = renderScreen(IMAGES_ROUTE, { settings: settings.view() });
+    assert.match(pane, /data-action="images-des-look">/, 'the button is on the section\'s page');
+    assert.match(pane, /dwe-setting-good" role="status">\d+ choices here were changed to what DES keeps\./);
+    assert.equal(settings.click('images-des-leave', draw, {}), true);
+    assert.equal(draws, 1);
 });

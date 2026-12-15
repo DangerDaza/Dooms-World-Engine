@@ -15,6 +15,31 @@
 .dwe-images-paste-form { display: grid; gap: 12px; min-width: 0; padding: 12px; border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
 .dwe-images-paste-form > p { margin: 0; }
 .dwe-images-paste-form .dwe-textarea { font-family: var(--dwe-font-mono); font-size: 0.86em; }
+/* What the chosen workflow needs of the Model, CLIP and VAE boxes: a line under them, gone while there is nothing to say. */
+.dwe-images .dwe-images-needs { margin: 0; color: var(--dwe-muted); font-size: 0.88em; line-height: 1.5; overflow-wrap: anywhere; }
+.dwe-images .dwe-images-needs:empty { display: none; }
+.dwe-images .dwe-images-needs.dwe-images-bad { color: var(--dwe-danger); }
+
+/* "Copy DES's image settings": the button, then what DES keeps, a line for each choice against what is here. */
+.dwe-images-des { display: grid; gap: 8px; min-width: 0; }
+.dwe-images-des:empty { display: none; }
+.dwe-images-des > p { margin: 0; }
+.dwe-images-des .dwe-btn:disabled { opacity: 0.6; cursor: default; }
+.dwe-images-des-panel { display: grid; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); }
+.dwe-images-des-panel > p, .dwe-images-des-panel > ul { margin: 0; line-height: 1.5; }
+.dwe-images-des-head { margin: 0; color: var(--dwe-text); font-family: inherit; font-size: 1em; font-weight: 600; }
+.dwe-images-des-group { margin: 4px 0 -4px; color: var(--dwe-muted); font-family: inherit; font-size: 0.78em; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.dwe-images-des-list { display: grid; gap: 2px; margin: 0; }
+.dwe-images-des-line { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 2px 12px; padding: 4px 8px; border-left: 2px solid transparent; border-radius: 2px; }
+.dwe-images-des-line.dwe-images-des-new { border-left-color: var(--dwe-accent); background: var(--dwe-accent-soft); }
+.dwe-images-des-line > dt { color: var(--dwe-muted); }
+.dwe-images-des-line > dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.dwe-images-des-line > dd > strong { font-weight: 600; }
+.dwe-images-des-notes { padding-left: 1.2em; }
+@media (max-width: 600px) {
+    .dwe-images-des-line { grid-template-columns: minmax(0, 1fr); }
+}
+
 .dwe-images-preview { display: grid; gap: 6px; justify-items: start; margin: 0; }
 .dwe-images-preview > img { display: block; max-width: min(100%, 360px); max-height: 480px; border: 1px solid var(--dwe-line-strong); border-radius: var(--dwe-radius); background: var(--dwe-raised); }
 
