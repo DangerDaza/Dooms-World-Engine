@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 # Not tried for real yet
 
@@ -159,6 +159,7 @@ This page is the list of what has only been tried in the workshop. When somethin
 - Stop, and a picture given up for taking too long, against a real ComfyUI.
 - **Write it for me** with a real model: whether it keeps to one line of things that can be seen.
 - DES's real image settings and LoRAs coming over with Copy from DES.
+- **Copy DES's image settings** on your own DES. A made-up DES stood in, kept under the folder name yours is reported to use, with a workflow that names its own model, text encoder and VAE and writes style words round the prompt, as yours is reported to. Whether your real workflow draws the same picture here as in DES, at your ComfyUI's address, is untried.
 
 **[[Scene pictures]]**
 

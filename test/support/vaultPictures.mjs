@@ -113,6 +113,8 @@ export const FROM_SHOTS = Object.freeze({
     'image-generation-desktop': 'images-page-desktop',
     'image-generation-sillytavern-desktop': 'images-page-sillytavern-desktop',
     'image-generation-test-picture-desktop': 'images-page-sample-desktop',
+    'image-generation-des-desktop': 'images-des-desktop',
+    'image-generation-des-brought-desktop': 'images-des-brought-desktop',
     'image-generation-workshop-desktop': 'character-picture-new-desktop',
     'image-generation-workshop-phone': 'character-picture-new-phone',
     'scene-picture-desktop': 'chapter-scenepic-desktop',

@@ -344,6 +344,41 @@ export function problemOf(prefs, facts = {}) {
     return facts.sdReady ? '' : 'SillyTavern\'s Image Generation extension is switched off or not loaded.';
 }
 
+/** The three boxes of the ComfyUI part that only some workflows need, by the word a workflow asks for each with. */
+export const MODEL_BOXES = Object.freeze([
+    Object.freeze({ id: 'model', box: 'Model', names: 'model' }),
+    Object.freeze({ id: 'clip', box: 'CLIP', names: 'text encoder' }),
+    Object.freeze({ id: 'vae', box: 'VAE', names: 'VAE' }),
+]);
+
+const listed = (parts) => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts.join(''));
+
+/**
+ * How a workflow stands with its model files, in words for the person:
+ * which it names for itself, which it asks for with a word between
+ * percent signs, and whether the box that fills each one is filled in.
+ * `seen` is what src/imageSources.js `look` found ({ kind, asks, named });
+ * '' for a workflow not looked at, or one that can't be run.
+ */
+export function modelWords(seen, comfy = {}) {
+    if (!isObj(seen) || seen.kind !== 'api') return '';
+    const named = isObj(seen.named) ? seen.named : {};
+    const asks = Array.isArray(seen.asks) ? seen.asks : [];
+    const own = MODEL_BOXES.filter(b => (named[b.id] || []).length).map(b => `${b.names} (${named[b.id].join(', ')})`);
+    const wanted = MODEL_BOXES.filter(b => asks.includes(b.id));
+    const empty = wanted.filter(b => !word(comfy[b.id], 200, ''));
+    const filled = wanted.filter(b => !empty.includes(b));
+    const loras = (named.loras || []).length ? ` It loads ${named.loras.length === 1 ? 'a LoRA' : 'LoRAs'} of its own too (${named.loras.join(', ')}).` : '';
+    // With nothing asked for, the three boxes are not read: said as "can stay empty" while they are, and as "takes nothing from" once one holds a name.
+    const unread = MODEL_BOXES.some(b => word(comfy[b.id], 200, '')) ? 'so it takes nothing from the Model, CLIP and VAE boxes.' : 'so the Model, CLIP and VAE boxes can stay empty.';
+    const parts = [];
+    if (own.length) parts.push(`This workflow names its own ${listed(own)}${wanted.length ? '.' : `, ${unread}`}`);
+    else if (!wanted.length) parts.push(`This workflow asks for no model by name, ${unread}`);
+    if (filled.length) parts.push(`${listed(filled.map(b => `%${b.id}%`))} ${filled.length === 1 ? 'is' : 'are'} filled from the ${listed(filled.map(b => b.box))} ${filled.length === 1 ? 'box' : 'boxes'}.`);
+    if (empty.length) parts.push(`It asks for ${listed(empty.map(b => `%${b.id}%`))}, and the ${listed(empty.map(b => b.box))} ${empty.length === 1 ? 'box is' : 'boxes are'} empty: no picture can be made until ${empty.length === 1 ? 'it holds' : 'each holds'} the file's name as ComfyUI lists it.`);
+    return `${parts.join(' ')}${loras}`;
+}
+
 /** One line on where pictures come from now, for Settings and for the places a picture is changed. */
 export function sourceWords(prefs, facts = {}) {
     const p = normalizeImagePrefs(prefs);

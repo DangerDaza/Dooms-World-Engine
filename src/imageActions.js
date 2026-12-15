@@ -4,8 +4,10 @@
  *   - The Image generation page of Settings (src/imageScreens.js): each
  *     box is a choice saved as soon as it is left (`change`), Test looks
  *     at the source without making a picture, "Draw a test picture" makes
- *     one and only shows it, and "Paste a workflow" keeps one in
- *     SillyTavern's own workflow store. src/settings.js hands these on.
+ *     one and only shows it, "Paste a workflow" keeps one in
+ *     SillyTavern's own workflow store, and "Copy DES's image settings"
+ *     shows what Doom's Enhancement Suite keeps for pictures and then
+ *     brings it (src/imagesFromDes.js). src/settings.js hands these on.
  *   - A character's page in the Workshop (`portrait`, which
  *     src/workshop.js hands on with a small bag of its own): "Generate
  *     picture" draws from the Appearance and LoRAs boxes as they stand,
@@ -24,12 +26,14 @@
 
 import { normalizeImagePrefs, withChoice, layOver, lorasFromText, lorasToText, portraitRequest, sampleRequest, problemOf } from './imageGen.js';
 import { lookRequest, readLook } from './imageWriter.js';
-import { statusPart, testPart, testedPart, workflowPart, pastePart, samplePart } from './imageScreens.js';
+import { desImages, linesOf, withModels, notBrought, workflowLine, broughtWords } from './imagesFromDes.js';
+import { owedLoras, fillLoras } from './desImport.js';
+import { statusPart, testPart, testedPart, workflowPart, pastePart, samplePart, needsPart, desPart } from './imageScreens.js';
 import { portraitBlock } from './characterScreens.js';
 import { imagePage } from './imagePage.js';
 import { plural } from './words.js';
 
-const PARTS = { status: statusPart, test: testPart, tested: testedPart, workflow: workflowPart, paste: pastePart, sample: samplePart };
+const PARTS = { status: statusPart, test: testPart, tested: testedPart, workflow: workflowPart, paste: pastePart, sample: samplePart, needs: needsPart, des: desPart };
 const SHUT = Object.freeze({ open: false, name: '', text: '', error: '', busy: false });
 const pageUrls = { make: (blob) => URL.createObjectURL(blob), drop: (url) => URL.revokeObjectURL(url) };
 const pageClock = { every: (fn, ms) => setInterval(fn, ms), stop: (t) => clearInterval(t) };
@@ -56,15 +60,20 @@ function shownAs(prefs, name) {
  * @param {{ get(): any, set(v: any): void }} deps.prefs  `images` in the settings
  * @param {object|null} deps.sources   src/imageSources.js, or null outside SillyTavern (nothing is shown then)
  * @param {((request: object) => Promise<string>)|null} [deps.ask]  asks the model outside the chat (`st.ask`), for "Write it for me"
+ * @param {{ settings(): object|null, read(): object|null }|null} [deps.des]  what Doom's Enhancement Suite keeps in this SillyTavern, only ever read: its settings as they are, and its characters (src/desImport.js `readDes`)
+ * @param {{ load(): Promise<object>, save(library: object): Promise<object> }|null} [deps.characters]  the library store, for the LoRAs DES keeps for characters who are here with none
+ * @param {(library: object) => void} [deps.libraryChanged]  told the library as saved, so nothing holds an older copy
  * @param {() => Element|null} [deps.root]  the app's root element, for the parts put in again
  * @param {object} [deps.page]   src/imagePage.js
  * @param {{ make(blob: Blob): string, drop(url: string): void }} [deps.urls]  an address for a picture held in memory
  */
-export function makeImages({ prefs, sources = null, ask = null, root = () => null, page = imagePage, urls = pageUrls, clock = pageClock, now = () => Date.now(), log = console }) {
+export function makeImages({ prefs, sources = null, ask = null, des = null, characters = null, libraryChanged = () => {}, root = () => null, page = imagePage, urls = pageUrls, clock = pageClock, now = () => Date.now(), log = console }) {
     let workflows = null;      // the names SillyTavern keeps, once asked
     let listing = false;
     let listFailed = false;
     let test = null;           // { busy, ok, words }
+    let seen = null;           // the chosen workflow as last looked at: { name, kind, asks, named }
+    let fromDes = null;        // how "Copy DES's image settings" stands: { state, … } (src/imageScreens.js `desPart`)
     let paste = SHUT;
     let sample = { url: '', error: '', note: '' };
     let job = null;            // the picture being made: { kind, id, v, since, handle }
@@ -80,7 +89,8 @@ export function makeImages({ prefs, sources = null, ask = null, root = () => nul
 
     const view = () => (sources ? {
         prefs: get(), facts: facts(), canWrite: !!ask,
-        workflows, listing, listFailed, test, paste, sample,
+        workflows, listing, listFailed, test, paste, sample, seen,
+        des: des && des.settings() ? (fromDes || { state: 'idle' }) : null,
         job: job ? { kind: job.kind, id: job.id, v: job.v, since: job.since } : null,
         made: made ? { id: made.id, v: made.v, url: made.url, note: made.note, saving: made.saving } : null,
         flaw,
@@ -254,7 +264,102 @@ export function makeImages({ prefs, sources = null, ask = null, root = () => nul
         try { found = await sources.test(get()); } catch (err) { found = { ok: false, words: wordsOf(err, 'The test could not be run'), workflows: null }; }
         test = { busy: false, ok: !!found.ok, words: found.words };
         if (found.workflows) { workflows = found.workflows; listFailed = false; }
-        show('test', 'workflow', 'status');
+        if (found.seen && found.seen.name === get().comfy.workflow) seen = found.seen;
+        show('test', 'workflow', 'status', 'needs');
+    }
+
+    /**
+     * Looks at the workflow that is chosen, so the page can say what it needs of the Model, CLIP and VAE boxes
+     * (which model files it names for itself, which it asks for). One that can't be read says nothing: the Test does.
+     */
+    async function lookAtWorkflow() {
+        const chosen = () => (get().source === 'comfy' ? get().comfy.workflow : '');
+        const name = chosen();
+        if (!sources || !name) { seen = null; show('needs'); return; }
+        if (seen && seen.name === name) { show('needs'); return; }
+        seen = null;
+        show('needs');
+        let found = null;
+        try { found = await sources.look(name); } catch (err) { if (!(err && err.said)) log.warn('[Dooms World Engine] the chosen ComfyUI workflow could not be looked at', err); }
+        if (chosen() !== name) return;    // another was chosen meanwhile
+        seen = found;
+        show('needs');
+    }
+
+    // ─── "Copy DES's image settings" ───────────────────────────────────────
+
+    const desBusy = () => !!fromDes && ['looking', 'bringing'].includes(fromDes.state);
+    /** DES's image settings as they are kept now: { raw, part }, each null when there is none. */
+    const desNow = () => { const raw = des ? des.settings() : null; return { raw, part: raw ? desImages(raw) : null }; };
+
+    /** The button: reads what DES keeps for pictures and shows it against what is here. Nothing is changed. */
+    async function lookAtDes() {
+        if (!des || desBusy()) return;
+        const { raw, part } = desNow();
+        if (!part) {
+            fromDes = { state: 'none', words: raw ? 'DES keeps no image settings in this SillyTavern yet. Open its Image Generation page there once, and it will.' : 'Doom\'s Enhancement Suite\'s settings were not found in this SillyTavern.' };
+            show('des');
+            return;
+        }
+        const mine = fromDes = { state: 'looking' };
+        show('des');
+        const after = layOver(get(), part);
+        // The workflow DES uses is one of SillyTavern's own: it is looked at, so what it needs can be said before anything is brought.
+        let theirs = null;
+        let problem = '';
+        if (sources && part.comfy && part.comfy.workflow) {
+            const name = after.comfy.workflow;
+            try {
+                if ((await sources.workflows()).includes(name)) theirs = await sources.look(name);
+                else problem = `SillyTavern keeps no workflow called "${name.replace(/\.json$/i, '')}", though DES names it. The name is brought as it is, and no picture can be made until that workflow is pasted in again or another is chosen.`;
+            } catch (err) { log.warn('[Dooms World Engine] the workflow DES uses could not be looked at', err); }
+        }
+        let loras = 0;
+        try {
+            const found = characters && des.read ? des.read() : null;
+            if (found) loras = owedLoras(await characters.load(), found).length;
+        } catch (err) { log.warn('[Dooms World Engine] the LoRAs DES keeps for characters could not be counted', err); }
+        if (fromDes !== mine) return;
+        const lines = linesOf(part, get(), theirs);
+        const whole = layOver(get(), withModels(part, get(), theirs));    // as it would stand here, the names DES's workflow gives the empty boxes included
+        fromDes = { state: 'shown', lines, seen: theirs, workflow: workflowLine(part, { seen: theirs, problem, comfy: whole.comfy }), loras, notes: notBrought(raw, { models: lines.some(l => l.from === 'workflow' && !l.same) }) };
+        show('des');
+    }
+
+    /** DES's LoRAs for the characters who are here with none. Answers how many gained some; nobody else is touched. */
+    async function bringLoras() {
+        const found = characters && des && des.read ? des.read() : null;
+        if (!found) return 0;
+        const { library, filled } = fillLoras(await characters.load(), found);
+        if (!filled) return 0;
+        libraryChanged(await characters.save(library));
+        return filled;
+    }
+
+    /**
+     * "Use these here": DES's image settings as it keeps them at this moment are laid over the choices here, the LoRAs
+     * filled in, and the source tested at once, so the page says whether what was brought can draw. DES is only read.
+     */
+    async function useDes(draw) {
+        if (!fromDes || fromDes.state !== 'shown') return;
+        const { part } = desNow();
+        if (!part) { fromDes = { state: 'failed', words: 'DES\'s image settings are no longer there to bring. Nothing was changed.' }; show('des'); return; }
+        // The names read out of DES's workflow go with it only while that is still the workflow DES names
+        const seenThen = fromDes.seen && fromDes.seen.name === layOver(get(), part).comfy.workflow ? fromDes.seen : null;
+        const changed = linesOf(part, get(), seenThen).filter(l => !l.same).length;
+        set(layOver(get(), withModels(part, get(), seenThen)));
+        test = null;
+        seen = null;
+        workflows = null;
+        const mine = fromDes = { ...fromDes, state: 'bringing' };
+        draw();    // the boxes hold what was brought
+        let loras = 0;
+        let missed = false;
+        try { loras = await bringLoras(); } catch (err) { missed = true; log.warn('[Dooms World Engine] the LoRAs DES keeps for characters were not filled in', err); }
+        if (fromDes !== mine) return;
+        fromDes = { state: 'done', words: `${broughtWords({ changed, loras })}${missed ? ' The characters\' LoRAs could not be filled in, because the character library could not be saved: press the button again to try once more.' : ''}` };
+        show('des');
+        runTest();
     }
 
     async function keepPasted(form) {
@@ -269,6 +374,7 @@ export function makeImages({ prefs, sources = null, ask = null, root = () => nul
             set(withChoice(get(), 'comfy.workflow', kept));
             paste = SHUT;
             test = null;
+            lookAtWorkflow();
         } catch (err) {
             paste = { open: true, name: typed.name, text: typed.text, error: wordsOf(err, 'The workflow could not be kept'), busy: false };
         }
@@ -303,7 +409,9 @@ export function makeImages({ prefs, sources = null, ask = null, root = () => nul
         entered() {
             test = null;
             paste = SHUT;
-            if (sources && get().source === 'comfy') list();
+            seen = null;
+            if (!desBusy()) fromDes = null;
+            if (sources && get().source === 'comfy') { list(); lookAtWorkflow(); }
         },
 
         /** Something typed or picked in a box of the Image generation page. Answers whether it was one of its boxes. */
@@ -317,17 +425,22 @@ export function makeImages({ prefs, sources = null, ask = null, root = () => nul
             if (name === 'source') {
                 draw();     // the choice decides which sections the page has
                 if (next.source === 'comfy' && !workflows) list();
+                if (next.source === 'comfy') lookAtWorkflow();
             } else {
                 if (!ticked) page.setBox(input, shownAs(next, name));
                 // Never a part that holds a button: a box is often left by pressing one, and a button put in again under the press loses it.
-                show('status', 'tested', ...(name === 'comfy.workflow' ? ['workflow'] : []));
+                show('status', 'tested', 'needs', ...(name === 'comfy.workflow' ? ['workflow'] : []));
+                if (name === 'comfy.workflow') lookAtWorkflow();
             }
             return true;
         },
 
         /** A button of the Image generation page. Answers whether it was one. */
-        click(action) {
+        click(action, draw = () => {}) {
             switch (action) {
+                case 'images-des-look': lookAtDes(); return true;
+                case 'images-des-use': useDes(draw); return true;
+                case 'images-des-leave': if (!desBusy()) { fromDes = null; show('des'); } return true;
                 case 'images-test': runTest(); return true;
                 case 'images-sample': drawSample(); return true;
                 case 'images-stop': stop(); return true;
@@ -366,6 +479,7 @@ export function makeImages({ prefs, sources = null, ask = null, root = () => nul
         apply(part) {
             set(layOver(get(), part));
             workflows = null;
+            seen = null;
         },
     };
 }

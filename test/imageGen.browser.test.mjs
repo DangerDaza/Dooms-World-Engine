@@ -39,7 +39,7 @@ const WORKFLOW = JSON.stringify({
  * to be had: ComfyUI behind SillyTavern's routes (`window.comfy`), and, with `sd`, SillyTavern's own extension
  * (`window.sd`). `images` is what the settings start with.
  */
-async function open({ phone = false, images = { source: 'comfy', comfy: { workflow: 'Moss.json' } }, sd = false } = {}) {
+async function open({ phone = false, images = { source: 'comfy', comfy: { workflow: 'Moss.json' } }, sd = false, des = null } = {}) {
     const server = await serveStandIn();
     const browser = await chromium.launch();
     const page = await browser.newPage(phone ? { viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true } : { viewport: { width: 1100, height: 900 } });
@@ -48,16 +48,19 @@ async function open({ phone = false, images = { source: 'comfy', comfy: { workfl
     await page.goto(server.url);
     await page.waitForSelector('#dwe-menu-open');
     if (phone) await page.evaluate(() => document.body.classList.add('phone'));
-    await page.evaluate(({ ids, images, sd, WORKFLOW }) => {
+    await page.evaluate(({ ids, images, sd, des, WORKFLOW }) => {
         const now = 1;
         files['dwe-characters.json'] = JSON.stringify({
             version: 1,
             characters: [
                 { id: ids.mara, name: 'Mara', kind: 'npc', pronouns: 'she/her', description: 'A fixer with a long memory.', appearance: 'Red coat, grey eyes.', loras: [{ name: 'mira_face', strength: 0.8 }], color: '#e0707c', created: now, updated: now },
                 { id: ids.jack, name: 'Jack', kind: 'player', description: 'A courier who owes everyone.', color: '#7fb4ff', created: now, updated: now },
+                ...(des ? des.characters : []),
             ],
         });
         settings.doomsWorldEngine = { worlds: [], images };
+        // Doom's Enhancement Suite in the same SillyTavern, under whatever name its folder has
+        if (des) settings[des.key] = des.settings;
 
         // A small real picture, so the browser can read it as one
         const canvas = document.createElement('canvas');
@@ -68,7 +71,7 @@ async function open({ phone = false, images = { source: 'comfy', comfy: { workfl
         const bytes = () => Uint8Array.from(atob(png), c => c.charCodeAt(0));
 
         // ComfyUI, as SillyTavern's server stands in front of it
-        window.comfy = { workflows: { 'Moss.json': WORKFLOW }, up: true, asked: [], saved: [], hold: null, refuse: '' };
+        window.comfy = { workflows: { 'Moss.json': WORKFLOW, ...(des ? des.workflows : {}) }, up: true, asked: [], saved: [], hold: null, refuse: '' };
         // SillyTavern's Image Generation extension, as its /sd command
         window.sd = { asked: [], deleted: [], hold: null };
         if (sd) {
@@ -101,7 +104,7 @@ async function open({ phone = false, images = { source: 'comfy', comfy: { workfl
             return before(url, opt);
         };
         window.holdPictures = (who) => { who.hold = new Promise((r) => { who.release = () => { who.hold = null; r(); }; }); };
-    }, { ids, images, sd, WORKFLOW });
+    }, { ids, images, sd, des, WORKFLOW });
     await page.click('#dwe-menu-open');
     const close = async () => { await browser.close(); server.close(); };
     return { page, errors, close };
@@ -447,4 +450,169 @@ test('on a phone the page and a character\'s new picture fit the screen', { skip
     } finally {
         await t.close();
     }
+});
+
+// ─── "Copy DES's image settings" ───────────────────────────────────────────
+
+/**
+ * A workflow as one made for DES is written: it names its own model, text encoder and VAE, and has the prompt inside a
+ * longer piece of text.
+ */
+const DES_WORKFLOW = JSON.stringify({
+    1: { class_type: 'UNETLoader', inputs: { unet_name: 'moss_image.safetensors', weight_dtype: 'default' } },
+    2: { class_type: 'CLIPLoader', inputs: { clip_name: 'big_text_encoder.safetensors', type: 'flux2' } },
+    3: { class_type: 'VAELoader', inputs: { vae_name: 'small-vae.safetensors' } },
+    5: { class_type: 'CLIPTextEncode', inputs: { text: 'Anime illustration, %prompt%, clean line art', clip: ['2', 0] } },
+    6: { class_type: 'CLIPTextEncode', inputs: { text: '%negative_prompt%', clip: ['2', 0] } },
+    7: { class_type: 'EmptyLatentImage', inputs: { width: '%width%', height: '%height%', batch_size: 1 } },
+    8: { class_type: 'KSampler', inputs: { seed: '%seed%', steps: '%steps%', cfg: '%scale%', sampler_name: '%sampler%', scheduler: '%scheduler%', denoise: 1, model: ['1', 0], positive: ['5', 0], negative: ['6', 0], latent_image: ['7', 0] } },
+    9: { class_type: 'VAEDecode', inputs: { samples: ['8', 0], vae: ['3', 0] } },
+    10: { class_type: 'SaveImage', inputs: { filename_prefix: 'DES/%year%/scene', images: ['9', 0] } },
+});
+
+const roxy = 'char_roxy0001';
+
+/** DES as its Long Shot build keeps it, in a folder of another name: its image settings, and LoRAs for Roxy, who was brought here before LoRAs came along. */
+const DES = {
+    key: 'colored-dialogues',
+    settings: {
+        userCharacters: {},
+        characterInjection: { Roxy: { description: 'Roxy.' } },
+        characterLoras: { Roxy: 'roxy_face:0.8' },
+        knownCharacters: { Roxy: {} },
+        characterColors: {},
+        imageGen: {
+            v: 1, source: 'comfy',
+            comfy: { url: 'http://127.0.0.1:8189', workflow: 'DES Scene Moss.json', steps: 8, cfg: 1, sampler: 'er_sde', scheduler: 'simple', model: '', clip: '', vae: '', timeoutSec: 300 },
+            portraits: { mode: 'off', size: 'portrait', preamble: 'moss style, portrait', negative: '', notify: true, loras: [{ name: 'moss_style', strength: 0.6 }] },
+            places: { size: 'square', preamble: '', negative: '', auto: false },
+        },
+        scenePictures: { enabled: true, every: 4, window: 14, size: 'landscape', preamble: 'cinematic', negative: '', guide: '' },
+    },
+    workflows: { 'DES Scene Moss.json': DES_WORKFLOW },
+    characters: [{ id: roxy, name: 'Roxy', kind: 'npc', description: 'Roxy.', color: '#d070c0', imported: { from: 'des', key: 'npc:roxy', name: 'Roxy', pending: false, at: 1 }, created: 1, updated: 1 }],
+};
+
+const DES_PART = `${R}[data-image-part=des]`;
+
+test('"Copy DES\'s image settings": shown first, brought on "Use these here", tested, and a picture drawn with DES\'s own workflow', { skip }, async () => {
+    const t = await open({ images: {}, des: DES });
+    const { page } = t;
+    try {
+        // The Workshop first, so the app holds the library: a copy of it must not be left stale by what the button saves
+        await page.click(`${R}.dwe-tab:has-text("Characters")`);
+        await page.waitForSelector(`${R}.dwe-item-open:has-text("Roxy")`);
+        await toImagesPage(page);
+        assert.equal(await count(page, choice('comfy.url')), 0, 'SillyTavern\'s extension is the source to begin with');
+        assert.equal(await page.textContent(`${DES_PART} [data-action=images-des-look]`), 'Copy DES\'s image settings');
+
+        // Something typed in a box DES leaves empty, and the button pressed straight from it: the box is kept, and the press is not lost
+        await page.fill(choice('portrait.negative'), 'my own words');
+        await page.click(`${DES_PART} [data-action=images-des-look]`);
+        await page.waitForSelector(`${DES_PART} .dwe-images-des-panel [data-action=images-des-use]`);
+        assert.equal((await kept(page)).portrait.negative, 'my own words');
+        assert.equal(await count(page, `${DES_PART} [data-des-line]`), 18);
+        assert.equal(await count(page, `${DES_PART} .dwe-images-des-new`), 17, 'only the shape of scene pictures is the same here already');
+        assert.match(await page.textContent(`${DES_PART} [data-des-line="comfy.workflow"]`), /Workflow\s*DES Scene Moss\s*here now: empty/);
+        assert.match(await page.textContent(`${DES_PART} [data-des-line="comfy.url"]`), /http:\/\/127\.0\.0\.1:8189\s*here now: http:\/\/127\.0\.0\.1:8188/);
+        assert.match(await page.textContent(`${DES_PART} [data-des-line="scene.size"]`), /the same here/);
+        // DES's own Model, CLIP and VAE boxes are empty: the names are read out of its workflow, and said to be
+        assert.match(await page.textContent(`${DES_PART} [data-des-line="comfy.model"]`), /Model\s*moss_image\.safetensors\s*named in DES's workflow,\s*here now: empty/);
+        assert.match(await page.textContent(`${DES_PART} [data-des-line="comfy.clip"]`), /CLIP\s*big_text_encoder\.safetensors\s*named in DES's workflow,\s*here now: empty/);
+        assert.match(await page.textContent(`${DES_PART} [data-des-line="comfy.vae"]`), /VAE\s*small-vae\.safetensors\s*named in DES's workflow,\s*here now: empty/);
+        assert.match(await page.textContent(`${DES_PART} .dwe-images-des-workflow`), /This workflow names its own model \(moss_image\.safetensors\), text encoder \(big_text_encoder\.safetensors\) and VAE \(small-vae\.safetensors\), so it takes nothing from the Model, CLIP and VAE boxes\./);
+        assert.match(await page.textContent(`${DES_PART} .dwe-images-des-notes`), /DES leaves its Model, CLIP and VAE boxes empty, because its workflow loads those files itself\./);
+        assert.match(await page.textContent(`${DES_PART} .dwe-images-des-loras`), /1 character here has no LoRAs where DES keeps some/);
+        assert.match(await page.textContent(`${DES_PART} .dwe-images-des-notes`), /DES draws scene pictures by itself\. Here that switch stays as you set it/);
+        assert.deepEqual([(await kept(page)).source, (await kept(page)).comfy.workflow], ['sillytavern', ''], 'looking changes nothing');
+        assert.deepEqual((await library(page)).characters.find(c => c.id === roxy).loras || [], []);
+        assert.equal(await page.isDisabled(`${DES_PART} [data-action=images-des-look]`), true);
+
+        // "Leave mine as they are", then the button again
+        await page.click(`${DES_PART} [data-action=images-des-leave]`);
+        await page.waitForFunction(() => !document.querySelector('#dwe-root .dwe-images-des-panel'));
+        assert.equal((await kept(page)).source, 'sillytavern');
+        await page.click(`${DES_PART} [data-action=images-des-look]`);
+        await page.waitForSelector(`${DES_PART} [data-action=images-des-use]`);
+
+        // "Use these here": the section is drawn with DES's choices in its boxes, the source is tested, and the page says it can draw
+        await page.click(`${DES_PART} [data-action=images-des-use]`);
+        await page.waitForSelector(`${DES_PART} .dwe-images-result.dwe-setting-good`);
+        assert.equal(await page.textContent(`${DES_PART} .dwe-images-result`), '17 choices here were changed to what DES keeps. 1 character who had no LoRAs here got the ones DES keeps for them.');
+        assert.equal(await page.inputValue(choice('comfy.url')), 'http://127.0.0.1:8189');
+        await page.waitForFunction(() => document.querySelectorAll('#dwe-root [data-image-choice="comfy.workflow"] option').length === 3);
+        assert.equal(await page.inputValue(choice('comfy.workflow')), 'DES Scene Moss.json');
+        assert.deepEqual([await page.inputValue(choice('comfy.steps')), await page.inputValue(choice('comfy.cfg')), await page.inputValue(choice('comfy.sampler')), await page.inputValue(choice('comfy.scheduler')), await page.inputValue(choice('comfy.timeout'))], ['8', '1', 'er_sde', 'simple', '300']);
+        assert.deepEqual([await page.inputValue(choice('comfy.model')), await page.inputValue(choice('comfy.clip')), await page.inputValue(choice('comfy.vae'))], ['moss_image.safetensors', 'big_text_encoder.safetensors', 'small-vae.safetensors'], 'all the model info: the files DES\'s workflow names, for a workflow that asks for them');
+        assert.deepEqual([await page.inputValue(choice('portrait.size')), await page.inputValue(choice('portrait.style')), await page.inputValue(choice('portrait.loras')), await page.inputValue(choice('portrait.negative'))], ['tall', 'moss style, portrait', 'moss_style:0.6', 'my own words']);
+        assert.deepEqual([await page.inputValue(choice('scene.every')), await page.inputValue(choice('scene.read')), await page.inputValue(choice('scene.style'))], ['4', '14', 'cinematic']);
+        assert.equal(await page.isChecked(choice('scene.on')), false, 'DES drew scene pictures by itself; here that is still off');
+        await page.waitForSelector(`${R}[data-image-part=tested] .dwe-images-result`);
+        const tested = await page.textContent(`${R}[data-image-part=tested] .dwe-images-result`);
+        assert.match(tested, /ComfyUI answered at http:\/\/127\.0\.0\.1:8189, and the workflow "DES Scene Moss\.json" is ready\. This workflow names its own model \(moss_image\.safetensors\)/);
+        assert.ok(!/%model%/.test(tested), 'no "%model%: fill in the matching box" is left');
+        assert.equal(await count(page, `${R}[data-image-part=tested] .dwe-images-bad`), 0);
+        assert.match(await page.textContent(`${R}[data-image-part=needs]`), /names its own model \(moss_image\.safetensors\), text encoder \(big_text_encoder\.safetensors\) and VAE \(small-vae\.safetensors\), so it takes nothing from the Model, CLIP and VAE boxes/);
+        assert.match(await page.textContent(`${R}[data-image-part=status]`), /Pictures come from ComfyUI at http:\/\/127\.0\.0\.1:8189, with the workflow "DES Scene Moss\.json"\./);
+        const now = await kept(page);
+        assert.deepEqual([now.source, now.comfy.workflow, now.scene.on], ['comfy', 'DES Scene Moss.json', false]);
+        assert.deepEqual((await library(page)).characters.find(c => c.id === roxy).loras, [{ name: 'roxy_face', strength: 0.8 }]);
+        assert.deepEqual((await library(page)).characters.find(c => c.id === ids.mara).loras, [{ name: 'mira_face', strength: 0.8 }], 'LoRAs set here are as they were');
+        assert.deepEqual(await page.evaluate((key) => JSON.stringify(settings[key]), DES.key), JSON.stringify(DES.settings), 'DES was only read');
+
+        // A test picture: DES's workflow is filled the way DES fills it, at DES's address
+        await page.click(`${R}[data-action=images-sample]`);
+        await page.waitForSelector(`${R}.dwe-images-preview img`);
+        const asked = await page.evaluate(() => comfy.asked[0]);
+        assert.equal(asked.url, 'http://127.0.0.1:8189');
+        assert.match(asked.graph[5].inputs.text, /^Anime illustration, moss style, portrait, a weathered traveller .*, clean line art$/);
+        assert.deepEqual([asked.graph[8].inputs.steps, asked.graph[8].inputs.cfg, asked.graph[8].inputs.sampler_name, asked.graph[7].inputs.width, asked.graph[7].inputs.height], [8, 1, 'er_sde', 864, 1536]);
+        assert.equal(asked.graph[10].inputs.filename_prefix, 'DES/%year%/scene', 'ComfyUI\'s own words are left for ComfyUI');
+        assert.deepEqual(asked.graph.dwe_lora_1.inputs, { model: ['1', 0], lora_name: 'moss_style.safetensors', strength_model: 0.6 });
+        assert.ok(!JSON.stringify(asked.graph).includes('%prompt%'));
+
+        // Pressed again: nothing is left to bring
+        await page.click(`${DES_PART} [data-action=images-des-look]`);
+        await page.waitForSelector(`${DES_PART} .dwe-images-des-panel`);
+        assert.match(await page.textContent(`${DES_PART} .dwe-images-des-panel`), /Everything DES keeps for pictures is already set here\./);
+        assert.equal(await count(page, `${DES_PART} [data-action=images-des-use]`), 0);
+        await page.click(`${DES_PART} [data-action=images-des-leave]`);
+
+        // The Workshop holds the library as it was saved: Roxy's LoRAs are in her box, and saving her sheet keeps them
+        await page.click(`${R}.dwe-tab:has-text("Characters")`);
+        await page.click(`${R}.dwe-item-open:has-text("Roxy")`);
+        await page.waitForSelector(`${R}form.dwe-sheet [name=loras]`);
+        assert.equal(await page.inputValue(`${R}form.dwe-sheet [name=loras]`), 'roxy_face:0.8');
+        await page.fill(`${R}form.dwe-sheet [name=description]`, 'Roxy, a little older.');
+        await page.click(`${R}form.dwe-sheet button[type=submit]`);
+        await page.waitForFunction((id) => JSON.parse(files['dwe-characters.json']).characters.find(c => c.id === id).description === 'Roxy, a little older.', roxy);
+        assert.deepEqual((await library(page)).characters.find(c => c.id === roxy).loras, [{ name: 'roxy_face', strength: 0.8 }]);
+        assert.deepEqual(t.errors, []);
+    } finally { await t.close(); }
+});
+
+test('on a phone what DES keeps is listed within the screen, and without DES there is no button', { skip }, async () => {
+    const t = await open({ phone: true, images: {}, des: DES });
+    const { page } = t;
+    try {
+        await toImagesPage(page);
+        await page.click(`${DES_PART} [data-action=images-des-look]`);
+        await page.waitForSelector(`${DES_PART} [data-action=images-des-use]`);
+        assert.ok(await sideways(page) <= 0, 'nothing runs off the side');
+        const wide = await page.evaluate(() => { const panel = document.querySelector('#dwe-root .dwe-images-des-panel').getBoundingClientRect(); return [...document.querySelectorAll('#dwe-root [data-des-line]')].every(el => { const r = el.getBoundingClientRect(); return r.left >= panel.left && r.right <= panel.right + 0.5; }); });
+        assert.equal(wide, true, 'every line is inside its panel');
+        await page.click(`${DES_PART} [data-action=images-des-use]`);
+        await page.waitForSelector(`${R}[data-image-part=tested] .dwe-images-result`);
+        assert.equal(await page.inputValue(choice('comfy.workflow')), 'DES Scene Moss.json');
+        assert.ok(await sideways(page) <= 0);
+        assert.deepEqual(t.errors, []);
+    } finally { await t.close(); }
+
+    const bare = await open({ images: {} });
+    try {
+        await toImagesPage(bare.page);
+        assert.equal(await count(bare.page, `${DES_PART}`), 1);
+        assert.equal(await count(bare.page, `${DES_PART} button`), 0, 'DES was never used in this SillyTavern: nothing is offered');
+        assert.deepEqual(bare.errors, []);
+    } finally { await bare.close(); }
 });

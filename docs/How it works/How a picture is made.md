@@ -3,8 +3,8 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 46
-changed: PR 48
-updated: 2026-12-14
+changed: PR 49
+updated: 2026-12-15
 ---
 # How a picture is made
 
@@ -41,12 +41,16 @@ It is told to say only what can be seen, to leave out anyone who is only spoken 
 **With ComfyUI,** five things happen:
 
 1. The chosen workflow is read from SillyTavern's own store of ComfyUI workflows.
-2. The words in it between percent signs are filled in for this picture: the prompt, the words to keep out, a new seed, the width and height, the steps, the CFG, the sampler and the scheduler; and the model, CLIP and VAE when the page names them. A number stays a number.
-3. A workflow that asks for something that could not be filled is not sent. You are told which word it was, and what to do.
+2. The words in it between percent signs are filled in for this picture: the prompt, the words to keep out, a new seed, the width and height, the steps, the CFG, the sampler and the scheduler; and the model, CLIP and VAE when the page names them. A number stays a number. A word is filled wherever it stands: alone, or inside a longer line, as in a workflow that writes its own style words round the prompt ("Anime illustration, %prompt%"). That is how DES fills its workflows, so a workflow made for DES draws the same here. A word between percent signs that DWE does not fill, such as ComfyUI's own date words in a file name, is left exactly as it is.
+3. A workflow that asks for something that could not be filled is not sent. You are told which word it was, and what to do. A workflow with no place for the prompt at all is not sent either: it would draw the same picture whatever was asked.
 4. A loader is added for each LoRA, one after the other, straight after the node that loads the model, and everything that took the model from that node takes it from the last loader. A LoRA the workflow already had stays where it was. A LoRA's file name gets ".safetensors" on the end unless it has an ending of its own.
 5. SillyTavern's server sends the workflow to ComfyUI, waits for it to finish and answers with the picture.
 
 **Test** does the first three steps and asks ComfyUI whether it is there, without making anything.
+
+**What a workflow needs** is read from the workflow itself. Its loading nodes are looked through for the model, the text encoder and the VAE they name, and the words it asks for are listed. From those the page says one of three things about the model: the workflow names its own, so it takes nothing from the Model, CLIP and VAE boxes and they can be empty; it asks for one and the box holds it; or it asks for one and the box is empty, so no picture can be made yet. The same line is under the three boxes, in Test's answer, and in the list the "Copy DES's image settings" button shows. Before this, a workflow that asked for a model was only found out when a picture was asked for, and the page stopped with the bare word.
+
+**"Copy DES's image settings"** reads what DES keeps for pictures and lays it over the choices here, the same way [[Copy from DES]] does with its settings box: a value DES has replaces the one here, and a box DES leaves empty changes nothing. What DES calls a portrait's "preamble" is the style words here; its sizes become shapes. DES is found by what its settings hold and not by the name of its folder, because it has been installed under more than one name. One thing is read from somewhere else. DES leaves its Model, CLIP and VAE boxes empty when its workflow loads those files itself, so the button reads the names out of the workflow's loading nodes and puts each in the box of the same kind here, where that box is empty. DES's own workflow never reads those boxes; they are there for a workflow that asks for a model. The button then gives DES's LoRAs to the characters already brought from DES who have none here, and hands the saved library back to the app, so the Workshop never holds an older copy. Last it runs Test.
 
 **The picture** comes back to the page and is held there, in memory, with an address only this page can use. A test picture is only ever shown. A portrait becomes the character's when **Use this picture** is pressed: it is then shrunk and saved exactly as a picture file you picked would be, under a new file name, and the picture it replaces is removed once no version of the character uses it. See [[Character library]].
 
@@ -77,7 +81,8 @@ A scene picture is described by the model first because of what DES found: a sto
 ## How it works
 
 - `src/imageGen.js` holds the choices and builds the request. It knows nothing of SillyTavern or the page.
-- `src/comfyGraph.js` reads a workflow, fills it and puts the LoRAs in. It is plain too, so every step is tested without a ComfyUI.
+- `src/comfyGraph.js` reads a workflow, fills it, says what it names for itself and puts the LoRAs in. It is plain too, so every step is tested without a ComfyUI.
+- `src/imagesFromDes.js` turns what DES keeps into the lines the button shows, each against what is set here. Plain as well. The reading of DES's settings is `prefsFromDes` in `src/imageGen.js`, shared with [[Copy from DES]], so the button and a whole copy can never bring different things.
 - `src/imageSources.js` does the asking. It is handed SillyTavern's own way of fetching and a small object for SillyTavern's extension, so it runs in tests against a stand-in.
 - `src/imageActions.js` holds the one picture being made and the one waiting to be used, and decides what each button does. Scene pictures ask through the same gate, so a portrait and a scene are never drawn at once.
 - `src/scenePics.js` works out when a scene picture is due, who is in it and what the model is asked. `src/scenePicMarks.js` is the tag and the file's name. Both are plain.
@@ -91,6 +96,9 @@ A scene picture is described by the model first because of what DES found: a sto
 - **One picture at a time.** A second ask while one is being made is refused with a line that says so.
 - **No key.** Nothing here reads, holds or sends a key. A service's key is SillyTavern's, added on SillyTavern's server.
 - **Nothing is sent with a blank in it.** A workflow word that could not be filled stops the picture with a reason. A blank model name would only fail inside ComfyUI with an error nobody can read.
+- **Only DWE's own words are filled.** A word between percent signs inside a longer line is filled only when it is one of the words DWE fills. Anything else there is the workflow's own and is not touched.
+- **What comes from DES comes one way.** The button and Copy from DES share one reader. Neither brings a key or switches anything on.
+- **A name read out of a workflow never replaces one typed here.** It fills an empty box, or it is left out.
 - **A person's words stay words.** A prompt is made one line and its macro braces taken out before it goes anywhere.
 - **A workflow is never written over.** SillyTavern's own route would do it without asking, so a name it already has is refused first.
 - **A scene picture's tag never reaches a prompt,** and nothing about a picture is kept anywhere but the tag and the file.
@@ -110,7 +118,7 @@ A scene picture is described by the model first because of what DES found: a sto
 
 ## Where it lives
 
-`src/imageGen.js`, `src/comfyGraph.js`, `src/imageSources.js`, `src/imageWriter.js`, `src/imageActions.js`, `src/imagePage.js`, `src/imageScreens.js`, `image-gen.css`, and `images` in `src/sillytavern.js`. For scene pictures: `src/scenePics.js`, `src/scenePicMarks.js`, `src/scenePicsRun.js`, `src/scenePicScreens.js`, `src/scenePicsTool.js`.
+`src/imageGen.js`, `src/comfyGraph.js`, `src/imageSources.js`, `src/imagesFromDes.js`, `src/imageWriter.js`, `src/imageActions.js`, `src/imagePage.js`, `src/imageScreens.js`, `image-gen.css`, and `images` in `src/sillytavern.js`. For scene pictures: `src/scenePics.js`, `src/scenePicMarks.js`, `src/scenePicsRun.js`, `src/scenePicScreens.js`, `src/scenePicsTool.js`.
 
 ## Related
 

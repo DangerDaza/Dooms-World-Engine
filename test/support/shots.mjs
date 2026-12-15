@@ -338,6 +338,43 @@ async function serveImages(page) {
     await page.route('**/api/sd/comfy/generate', (route) => json(route, { format: 'png', data: png }));
 }
 
+/** A workflow as DES's owner makes them: it loads a model, a text encoder and a VAE of its own, and writes its style words round the prompt. Every file's name is made up. */
+const DES_SHOT_WORKFLOW = JSON.stringify({
+    1: { class_type: 'UNETLoader', inputs: { unet_name: 'moss_image.safetensors', weight_dtype: 'default' } },
+    2: { class_type: 'CLIPLoader', inputs: { clip_name: 'big_text_encoder.safetensors', type: 'flux2' } },
+    3: { class_type: 'VAELoader', inputs: { vae_name: 'small-vae.safetensors' } },
+    5: { class_type: 'CLIPTextEncode', inputs: { text: 'Anime illustration, %prompt%, clean line art', clip: ['2', 0] } },
+    6: { class_type: 'CLIPTextEncode', inputs: { text: '%negative_prompt%', clip: ['2', 0] } },
+    7: { class_type: 'EmptyLatentImage', inputs: { width: '%width%', height: '%height%', batch_size: 1 } },
+    8: { class_type: 'KSampler', inputs: { seed: '%seed%', steps: '%steps%', cfg: '%scale%', sampler_name: '%sampler%', scheduler: '%scheduler%', denoise: 1, model: ['1', 0], positive: ['5', 0], negative: ['6', 0], latent_image: ['7', 0] } },
+    9: { class_type: 'VAEDecode', inputs: { samples: ['8', 0], vae: ['3', 0] } },
+    10: { class_type: 'SaveImage', inputs: { filename_prefix: 'DES/scene', images: ['9', 0] } },
+});
+
+/** What a made-up DES keeps for pictures, as its Long Shot build writes it: one workflow for everything, and the model left to the workflow. */
+const DES_SHOT_IMAGES = {
+    imageGen: {
+        v: 1, source: 'comfy',
+        comfy: { url: 'http://127.0.0.1:8189', workflow: 'DES Scene Moss.json', steps: 8, cfg: 1, sampler: 'er_sde', scheduler: 'simple', model: '', clip: '', vae: '', timeoutSec: 300 },
+        portraits: { mode: 'off', size: 'portrait', preamble: 'moss style, portrait, head and shoulders', negative: 'text, watermark', notify: true, loras: [{ name: 'moss_style', strength: 0.6 }] },
+        places: { size: 'square', preamble: '', negative: '', auto: false },
+    },
+    scenePictures: { enabled: true, every: 4, window: 14, size: 'landscape', preamble: 'moss style, cinematic light, wide shot', negative: 'text, watermark', guide: '' },
+};
+
+/**
+ * The made-up DES given its image settings, and its workflow put among the
+ * ones SillyTavern keeps, for the pictures of "Copy DES's image settings"
+ * (src/imagesFromDes.js). On top of serveImages' answers, which still
+ * answer every other workflow and every picture.
+ */
+async function serveDesImages(page) {
+    const json = (route, body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    await page.route('**/api/sd/comfy/workflows', (route) => json(route, ['DES Scene Moss.json', 'Portraits.json', 'Scenes.json']));
+    await page.route('**/api/sd/comfy/workflow', (route) => (/DES Scene Moss/.test(route.request().postData() || '') ? json(route, DES_SHOT_WORKFLOW) : route.fallback()));
+    await page.evaluate(({ key, images }) => { const all = SillyTavern.getContext().extensionSettings; all[key] = { ...all[key], ...images }; }, { key: DES_KEY, images: DES_SHOT_IMAGES });
+}
+
 /** A stand-in scene picture: the meeting under the overpass, drawn plainly and wide. Drawn here so the pictures need no files. */
 function sceneArt() {
     let seed = 7;
@@ -785,6 +822,22 @@ const SCREENS = [
         await p.waitForSelector(`${R}.dwe-chapter .dwe-voice-read`, { timeout: 30000 });
         await p.waitForSelector(`${R}.dwe-chapter .dwe-voice-button`);
     }],
+    // "Copy DES's image settings" (src/imagesFromDes.js), last of all, because it changes what image generation is set to.
+    ['images-des', async (p) => {    // what DES keeps for pictures, line by line against what is here, before anything is brought
+        await serveDesImages(p);
+        if (await p.locator(`${R}.dwe-ch-back`).count()) await p.click(`${R}.dwe-ch-back`);
+        await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());
+        await toSection(p, 'images');
+        await p.uncheck(`${R}[data-image-choice="scene.on"]`);    // switched on for an earlier picture: off again, so the next picture shows that a copy leaves it as it was
+        await p.waitForFunction(() => ((SillyTavern.getContext().extensionSettings.doomsWorldEngine.images || {}).scene || {}).on === false);
+        await p.click(`${R}[data-action="images-des-look"]`); await p.waitForSelector(`${R}.dwe-images-des-panel [data-action="images-des-use"]`);
+    }, { only: `${R}.dwe-images-source` }],
+    ['images-des-brought', async (p) => {    // "Use these here": DES's choices in the boxes, the source tested, and the line that says the workflow names its own model
+        await p.click(`${R}[data-action="images-des-use"]`);
+        await p.waitForSelector(`${R}[data-image-part="des"] .dwe-images-result.dwe-setting-good`);
+        await p.waitForSelector(`${R}[data-image-part="tested"] .dwe-images-result`);
+        await p.waitForFunction(() => /names its own model/.test((document.querySelector('#dwe-root [data-image-part="needs"]') || {}).textContent || ''));
+    }, { full: true }],
 ];
 
 /**

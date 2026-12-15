@@ -10,9 +10,18 @@
  * the value's JSON in place of the quotes and all, so a number stays a
  * number. That much is SillyTavern's file format; the code is ours.
  *
+ * One thing more is read, because DES read it and a workflow made for DES
+ * may be written so: a word between percent signs inside a longer piece
+ * of text ("oil painting, %prompt%"). There the value goes in as words,
+ * in place of the word alone. Only the names we fill count inside a
+ * longer text: anything else between percent signs there is left as it
+ * stands, since ComfyUI has such words of its own (a file name with
+ * %year% in it).
+ *
  *   placeholdersIn(text)     the names a workflow asks for
  *   valuesFor(request, …)    what we can fill, for one picture
  *   fillWorkflow(text, v)    the workflow with them filled in
+ *   namedIn(text)            the model files a workflow names for itself
  *   withLoras(graph, loras)  a LoRA loader per LoRA, put in after the model's loader
  *   comfyBody(url, graph)    what SillyTavern's server is sent
  *   pictureOf(answer)        the picture out of its answer
@@ -22,15 +31,22 @@
 export const FILLED = Object.freeze(['prompt', 'negative_prompt', 'seed', 'steps', 'scale', 'sampler', 'scheduler', 'width', 'height', 'denoise', 'clip_skip', 'model', 'clip', 'vae', 'user_avatar', 'char_avatar']);
 
 const PLACE = /"%([a-z0-9_]+)%"/gi;
+/** A word to fill wherever it stands: alone between quotes (the first group), or inside a longer text (the second). */
+const ANYWHERE = /"%([a-z0-9_]+)%"|%([a-z_][a-z0-9_]*)%/gi;
 const has = (values, name) => Object.hasOwn(values || {}, name) && values[name] !== undefined && values[name] !== null;
 const BLANK_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';    // one clear pixel, for a workflow that asks for an avatar we have none of
 export const MOST_SEED = 2147483647;
 
-/** The names a workflow's text asks to have filled in, each once, in the order met. */
+/**
+ * The names a workflow's text asks to have filled in, each once, in the
+ * order met: every word alone between quotes and percent signs, whatever
+ * it is, and inside a longer text the words we fill.
+ */
 export function placeholdersIn(workflow) {
     const names = [];
-    for (const m of String(workflow || '').matchAll(PLACE)) {
-        const name = m[1].toLowerCase();
+    for (const m of String(workflow || '').matchAll(ANYWHERE)) {
+        const name = (m[1] || m[2]).toLowerCase();
+        if (!m[1] && !FILLED.includes(name)) continue;
         if (!names.includes(name)) names.push(name);
     }
     return names;
@@ -67,9 +83,19 @@ export function valuesFor(request = {}, comfy = {}, { seed = null, random = Math
     return values;
 }
 
-/** The workflow's text with every name these values have filled in. A name they lack is left as it stands. */
+/**
+ * The workflow's text with every name these values have filled in, each
+ * once (a value is never read for names again). Alone between quotes a
+ * name gives way to the value's JSON; inside a longer text it gives way
+ * to the value as words, made safe for that text. A name they lack is
+ * left as it stands.
+ */
 export function fillWorkflow(workflow, values) {
-    return String(workflow || '').replace(PLACE, (all, name) => (has(values, name.toLowerCase()) ? JSON.stringify(values[name.toLowerCase()]) : all));
+    return String(workflow || '').replace(ANYWHERE, (all, alone, inside) => {
+        const name = (alone || inside).toLowerCase();
+        if (!has(values, name)) return all;
+        return alone ? JSON.stringify(values[name]) : JSON.stringify(String(values[name])).slice(1, -1);
+    });
 }
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -89,6 +115,38 @@ export function kindOfWorkflow(workflow) {
     if (!isObj(parsed)) return 'unreadable';
     if (Array.isArray(parsed.nodes) && 'links' in parsed) return 'editor';
     return Object.values(parsed).some(isNode) ? 'api' : 'unreadable';
+}
+
+const NOTHING_NAMED = () => ({ model: [], clip: [], vae: [], loras: [] });
+const NAMED_BY = Object.freeze([
+    ['model', /^(ckpt|unet)_name$/i],      // a whole checkpoint, or the model alone
+    ['clip', /^clip_name\d*$/i],           // the text encoder, or each of several
+    ['vae', /^vae_name$/i],
+    ['loras', /^lora_name$/i],
+]);
+
+/**
+ * The model files a workflow names for itself: { model, clip, vae, loras },
+ * each a list of file names as its loaders have them, in the order met.
+ * A workflow that names its own model needs no Model box filled in, and
+ * this is how the page can say so. A name still to be filled (a word
+ * between percent signs) is not one it names. Text that is not a workflow
+ * names nothing.
+ */
+export function namedIn(workflow) {
+    const out = NOTHING_NAMED();
+    let graph;
+    try { graph = JSON.parse(String(workflow || '')); } catch { return out; }
+    if (!isObj(graph)) return out;
+    for (const node of Object.values(graph)) {
+        if (!isNode(node) || !/load/i.test(node.class_type)) continue;
+        for (const [key, value] of Object.entries(node.inputs)) {
+            if (typeof value !== 'string' || !value.trim() || /%[a-z0-9_]+%/i.test(value)) continue;
+            const kind = NAMED_BY.find(([, shape]) => shape.test(key));
+            if (kind && !out[kind[0]].includes(value.trim())) out[kind[0]].push(value.trim());
+        }
+    }
+    return out;
 }
 
 /** Where a workflow's sampler gets its model: the loader's id and which of its outputs, or null when it can't be told. */

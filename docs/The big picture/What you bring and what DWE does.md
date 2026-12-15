@@ -6,7 +6,7 @@ aliases:
   - What a player needs
   - Expectations
   - Requirements
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 # What you bring and what DWE does
 
@@ -167,6 +167,7 @@ Only if you want DWE to make a character's picture, or pictures of the scene as 
 | **ComfyUI** | A ComfyUI that the SillyTavern computer can reach, and a workflow saved from ComfyUI with Export (API). For a character's LoRAs: the LoRA files in ComfyUI's loras folder. |
 
 - **Say which, once,** in the Image generation section of [[Settings]], and press **Test**. A workflow can be picked from the ones SillyTavern already keeps, or pasted in.
+- **If you already set pictures up in DES,** one button in that section brings it all over: where pictures come from, ComfyUI's address and workflow, the numbers, and your style words and LoRAs. It shows what DES keeps before it changes anything. Nothing is typed twice.
 - **No key is ever typed into DWE** for pictures. A service that needs one gets it from SillyTavern.
 - **LoRAs are yours to make or find.** DWE keeps a list of names for each character and puts them into the workflow; the files are yours.
 - **Scene pictures also use your model.** Before a scene is drawn, the model you play with is asked once, outside the chat, to describe the moment. That is one more request to it for each picture. Drawn by themselves they are off until you switch them on.

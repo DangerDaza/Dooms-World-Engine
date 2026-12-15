@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 # Known gaps
 
@@ -117,6 +117,10 @@ See [[Image generation]] and [[How a picture is made]].
 - **Model, CLIP and VAE are typed,** not picked from a list of what ComfyUI has.
 - **With SillyTavern's Image Generation, that extension's own prompt prefix still applies** on top of DWE's style words.
 - **The image settings and the workflow are not in a world's file.** A character's LoRAs are, with the character.
+- **One workflow draws every kind of picture.** DES worked the same way. After "Copy DES's image settings", portraits are drawn with DES's workflow too; a workflow for each kind of picture is not built.
+- **"Copy DES's image settings" brings a workflow by its name.** It is SillyTavern's file and is already there when DES and DWE share a SillyTavern. When it is not, the list says so and the workflow has to be pasted in.
+- **A model name the DES button reads out of DES's workflow is only a file's name.** A workflow that asks for a model through another kind of loader will be refused by ComfyUI.
+- **A workflow's model is read from its loading nodes.** A workflow that loads its model through an unusual node is said to "ask for no model by name", which is still true as far as a picture goes: nothing is left for DWE to fill.
 
 ## Scene pictures
 

@@ -21,6 +21,10 @@
  * view: what src/imageActions.js `view()` answers:
  *   { prefs, facts: { sdReady, sdService }, canWrite,
  *     workflows: string[]|null, listing, listFailed,
+ *     seen: { name, kind, asks, named }|null   the chosen workflow, once looked at,
+ *     des: null (DES was never used in this SillyTavern), or how the button that brings its image settings stands:
+ *       { state: 'idle'|'looking'|'none'|'shown'|'bringing'|'done'|'failed', words,
+ *         lines: [{ id, group, label, theirs, mine, same }], workflow, loras, notes: string[] },
  *     test: { busy, ok, words }|null,
  *     paste: { open, name, text, error, busy },
  *     sample: { url, error, note },
@@ -31,7 +35,8 @@
  */
 
 import { esc } from './html.js';
-import { SOURCES, SIZES, MAX_STYLE, MAX_GUIDE, SCENE_EVERY, SCENE_READ, lorasToText, sourceWords, sourceShort, problemOf } from './imageGen.js';
+import { SOURCES, SIZES, MAX_STYLE, MAX_GUIDE, SCENE_EVERY, SCENE_READ, lorasToText, sourceWords, sourceShort, problemOf, modelWords } from './imageGen.js';
+import { plural } from './words.js';
 
 /** Image generation's section of Settings (src/settingsSections.js lists the sections; this one's id is `images`). */
 export const IMAGES_ROUTE = Object.freeze({ level: 'settings', section: 'images' });
@@ -76,6 +81,75 @@ export function testPart(view) {
     return `<div class="dwe-images-test" data-image-part="test">
         <div class="dwe-actions"><button type="button" class="dwe-btn" data-action="images-test"${busy ? ' disabled' : ''}>${busy ? 'Testing…' : 'Test'}</button><span class="dwe-item-meta">Checks that it answers, without making a picture.</span></div>
         ${testedPart(view)}
+    </div>`;
+}
+
+/**
+ * What the chosen workflow needs of the Model, CLIP and VAE boxes: which model files it names for itself, which it asks
+ * for, and whether the box for each is filled in. Empty until the workflow has been looked at.
+ */
+export function needsPart(view) {
+    const seen = view.seen && view.seen.name === view.prefs.comfy.workflow ? view.seen : null;
+    const words = modelWords(seen, view.prefs.comfy);
+    const open = !!seen && seen.kind === 'api' && ['model', 'clip', 'vae'].some(n => (seen.asks || []).includes(n) && !view.prefs.comfy[n]);
+    return `<p class="dwe-images-needs${words && !open ? ' dwe-setting-good' : ''}${open ? ' dwe-images-bad' : ''}" role="status" data-image-part="needs">${esc(words)}</p>`;
+}
+
+const DES_ABOUT = 'Shows what Doom\'s Enhancement Suite keeps for pictures in this SillyTavern, then brings it here: the ComfyUI address, the workflow, how it draws, the model names, the style words and the LoRAs. DES is only read, and it keeps no key for pictures.';
+
+/** One line of what DES keeps: its name, DES's value, and what is here now when that differs. */
+function desLine(l) {
+    const theirs = l.theirs === '' ? '<span class="dwe-item-meta">empty</span>' : `<strong>${esc(l.theirs)}</strong>`;
+    const from = l.from === 'workflow' ? '<span class="dwe-item-meta">named in DES\'s workflow,</span> ' : '';
+    const mine = `${from}${l.same ? '<span class="dwe-item-meta">the same here</span>' : `<span class="dwe-item-meta">here now: ${l.mine === '' ? 'empty' : esc(l.mine)}</span>`}`;
+    return `<div class="dwe-images-des-line${l.same ? '' : ' dwe-images-des-new'}" data-des-line="${esc(l.id)}"><dt>${esc(l.label)}</dt><dd>${theirs} ${mine}</dd></div>`;
+}
+
+/**
+ * "Copy DES's image settings": the button, then what DES keeps line by line against what is here, with "Use these here"
+ * and "Leave mine as they are", then what was brought. Nothing where DES was never used in this SillyTavern. The part
+ * is only ever put in again by one of its own buttons, or when what one of them asked for arrives.
+ */
+export function desPart(view) {
+    const d = view.des;
+    if (!d) return '<div class="dwe-images-des" data-image-part="des"></div>';
+    const busy = d.state === 'looking' || d.state === 'bringing';
+    const button = `<div class="dwe-actions"><button type="button" class="dwe-btn" data-action="images-des-look"${busy || d.state === 'shown' ? ' disabled' : ''}>${d.state === 'looking' ? 'Looking at DES…' : 'Copy DES\'s image settings'}</button><span class="dwe-item-meta">${esc(DES_ABOUT)}</span></div>`;
+    const said = d.words && ['none', 'done', 'failed'].includes(d.state)
+        ? `<p class="dwe-images-result${d.state === 'done' ? ' dwe-setting-good' : d.state === 'failed' ? ' dwe-images-bad' : ''}" role="status">${esc(d.words)}</p>` : '';
+    let panel = '';
+    if (d.state === 'shown' || d.state === 'bringing') {
+        const lines = d.lines || [];
+        const differ = lines.filter(l => !l.same).length;
+        const groups = [];
+        for (const l of lines) {
+            let g = groups.find(x => x.name === l.group);
+            if (!g) { g = { name: l.group, lines: [] }; groups.push(g); }
+            g.lines.push(l);
+        }
+        const list = groups.map(g => `<h4 class="dwe-images-des-group">${esc(g.name)}</h4><dl class="dwe-images-des-list">${g.lines.map(desLine).join('')}</dl>`).join('');
+        const loras = d.loras > 0 ? `<p class="dwe-images-des-loras">${esc(plural(d.loras, 'character here has', 'characters here have'))} no LoRAs where DES keeps some for ${d.loras === 1 ? 'them' : 'each'}: ${d.loras === 1 ? 'they get' : 'each gets'} DES's. LoRAs set here are never changed.</p>` : '';
+        const notes = (d.notes || []).map(n => `<li>${esc(n)}</li>`).join('');
+        const nothing = !differ && !(d.loras > 0);
+        const tools = d.state === 'bringing'
+            ? '<button type="button" class="dwe-btn dwe-btn-main" disabled>Bringing them…</button>'
+            : nothing
+                ? '<button type="button" class="dwe-btn" data-action="images-des-leave">Close</button>'
+                : '<button type="button" class="dwe-btn dwe-btn-main" data-action="images-des-use">Use these here</button><button type="button" class="dwe-btn" data-action="images-des-leave">Leave mine as they are</button>';
+        panel = `<div class="dwe-images-des-panel">
+            <h3 class="dwe-images-des-head">What DES keeps for pictures</h3>
+            <p class="dwe-item-meta" role="status">${nothing ? 'Everything DES keeps for pictures is already set here.' : differ ? `${esc(plural(differ, 'choice differs', 'choices differ'))} from what is set here, and ${differ === 1 ? 'is' : 'are'} marked. A box DES leaves empty is not listed, and stays as it is here.` : 'Every choice below is already set here.'}</p>
+            ${list}
+            ${d.workflow ? `<p class="dwe-images-des-workflow">${esc(d.workflow)}</p>` : ''}
+            ${loras}
+            ${notes ? `<ul class="dwe-images-des-notes dwe-item-meta">${notes}</ul>` : ''}
+            <div class="dwe-actions">${tools}</div>
+        </div>`;
+    }
+    return `<div class="dwe-images-des" data-image-part="des">
+        ${button}
+        ${said}
+        ${panel}
     </div>`;
 }
 
@@ -148,6 +222,7 @@ function sourceSection(view) {
         ${statusPart(view)}
         <div class="dwe-checks dwe-openings" role="radiogroup" aria-label="Where pictures come from">${picks}</div>
         ${testPart(view)}
+        ${desPart(view)}
     </section>`;
 }
 
@@ -171,6 +246,7 @@ function comfySection(view) {
             ${box('CLIP', 'comfy.clip', c.clip, ' maxlength="200" autocapitalize="off" spellcheck="false" placeholder="Optional"')}
             ${box('VAE', 'comfy.vae', c.vae, ' maxlength="200" autocapitalize="off" spellcheck="false" placeholder="Optional"')}
         </div>
+        ${needsPart(view)}
         <p class="dwe-item-meta">A workflow marks what is filled in for each picture with a word between percent signs: <code>%prompt%</code>, <code>%negative_prompt%</code>, <code>%seed%</code>, <code>%width%</code>, <code>%height%</code>, <code>%steps%</code>, <code>%scale%</code>, <code>%sampler%</code> and <code>%scheduler%</code>. The Model, CLIP and VAE boxes are only for a workflow that asks for <code>%model%</code>, <code>%clip%</code> or <code>%vae%</code>: each takes the file's name as ComfyUI lists it. A workflow that names its own model needs none of the three.</p>
         <div class="dwe-field-row"><label class="dwe-field dwe-images-wait"><span>Give a picture up after this many seconds</span><input class="dwe-input" type="number" inputmode="numeric" min="20" max="900" ${choice('comfy.timeout')} value="${esc(c.timeout)}"></label></div>
     </section>`;

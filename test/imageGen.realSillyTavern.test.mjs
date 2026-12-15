@@ -9,7 +9,11 @@
  * with the character's Appearance and LoRAs, and that SillyTavern's own
  * Image Generation extension, asked the way its /sd command is, draws at
  * the size chosen here, posts nothing, and has its own copy of the
- * picture removed once we hold it.
+ * picture removed once we hold it. And that "Copy DES's image settings"
+ * finds Doom's Enhancement Suite's settings in SillyTavern's own settings
+ * file, under whatever name its folder has, reads the workflow DES uses
+ * through SillyTavern's own store, and leaves the page able to draw with
+ * it: a workflow written DES's way is filled the way DES fills it.
  *
  * Skipped unless a SillyTavern is at hand: set DWE_ST_DIR to an installed
  * copy (test/support/realSt.mjs says how to get one). DWE_SHOT_SCALE=2
@@ -19,7 +23,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import path from 'node:path';
-import { readFile, readdir } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { makeMockModel } from './support/mockModel.mjs';
 import { startSillyTavern, openSillyTavern, findChromium, wanted, ROOT } from './support/realSt.mjs';
 
@@ -44,6 +48,41 @@ const WORKFLOW = JSON.stringify({
     8: { class_type: 'VAEDecode', inputs: { samples: ['3', 0], vae: ['4', 2] } },
     9: { class_type: 'SaveImage', inputs: { filename_prefix: 'SillyTavern', images: ['8', 0] } },
 }, null, 2);
+
+/**
+ * A workflow as one made for DES is written: it names its own model, text encoder and VAE, has the prompt inside a
+ * longer piece of text, and a file name with a word of ComfyUI's own between percent signs.
+ */
+const DES_WORKFLOW = JSON.stringify({
+    1: { class_type: 'UNETLoader', inputs: { unet_name: 'moss_image.safetensors', weight_dtype: 'default' } },
+    2: { class_type: 'CLIPLoader', inputs: { clip_name: 'big_text_encoder.safetensors', type: 'flux2' } },
+    3: { class_type: 'VAELoader', inputs: { vae_name: 'small-vae.safetensors' } },
+    5: { class_type: 'CLIPTextEncode', inputs: { text: 'Anime illustration, %prompt%, clean line art', clip: ['2', 0] } },
+    6: { class_type: 'CLIPTextEncode', inputs: { text: '%negative_prompt%', clip: ['2', 0] } },
+    7: { class_type: 'EmptyLatentImage', inputs: { width: '%width%', height: '%height%', batch_size: 1 } },
+    8: { class_type: 'KSampler', inputs: { seed: '%seed%', steps: '%steps%', cfg: '%scale%', sampler_name: '%sampler%', scheduler: '%scheduler%', denoise: 1, model: ['1', 0], positive: ['5', 0], negative: ['6', 0], latent_image: ['7', 0] } },
+    9: { class_type: 'VAEDecode', inputs: { samples: ['8', 0], vae: ['3', 0] } },
+    10: { class_type: 'SaveImage', inputs: { filename_prefix: 'DES/%year%/scene', images: ['9', 0] } },
+}, null, 2);
+
+/** The name DES's folder has in this SillyTavern: its settings are kept under it, and found by what they hold. */
+const DES_KEY = 'colored-dialogues';
+
+/** What DES's Long Shot build keeps, as far as pictures go: a ComfyUI setup whose workflow names its own model, so the model boxes are empty. */
+const desSettings = (comfyUrl) => ({
+    userCharacters: {},
+    characterInjection: { Mara: { description: 'A fixer.' } },
+    characterLoras: { Mara: 'des_mara:0.5' },
+    knownCharacters: { Mara: {} },
+    characterColors: {},
+    imageGen: {
+        v: 1, source: 'comfy', apiKey: 'sk-should-never-travel',
+        comfy: { url: comfyUrl, workflow: 'DES Scene Moss.json', steps: 8, cfg: 1, sampler: 'er_sde', scheduler: 'simple', model: '', clip: '', vae: '', timeoutSec: 300 },
+        portraits: { mode: 'only_missing', size: 'square', preamble: 'moss style', negative: 'blurry', notify: true, loras: [{ name: 'moss_style', strength: 0.6 }] },
+        places: { size: 'landscape', preamble: 'wide establishing shot', negative: '', auto: true },
+    },
+    scenePictures: { enabled: true, every: 4, window: 14, size: 'landscape', preamble: 'cinematic', negative: '', guide: 'Short tags.' },
+});
 
 /**
  * ComfyUI as far as SillyTavern's server asks it: whether it is up, what
@@ -104,7 +143,12 @@ test('image generation in a real SillyTavern', { skip, timeout: 600000 }, async 
     // SillyTavern's own Image Generation extension, set to the stand-in ComfyUI with the workflow SillyTavern ships.
     const st = await startSillyTavern({ modelUrl: model.url, settings: (s) => {
         s.extension_settings = { ...s.extension_settings, sd: { ...(s.extension_settings || {}).sd, source: 'comfy', comfy_type: 'standard', comfy_url: comfy.url, comfy_workflow: 'Default_Comfy_Workflow.json', model: 'example.safetensors', sampler: 'euler', scheduler: 'normal', prompt_prefix: 'best quality', negative_prompt: 'lowres', steps: 12, scale: 5, width: 512, height: 512 } };
+        // Doom's Enhancement Suite was used in this SillyTavern: its settings are in the same file, under its folder's name.
+        s.extension_settings[DES_KEY] = desSettings(comfy.url);
     } });
+    // The workflow DES uses is one of SillyTavern's own, in its workflows folder.
+    await mkdir(path.join(st.dataRoot, 'default-user', 'user', 'workflows'), { recursive: true });
+    await writeFile(path.join(st.dataRoot, 'default-user', 'user', 'workflows', 'DES Scene Moss.json'), DES_WORKFLOW);
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: SCALE });
     const errors = [];
@@ -285,6 +329,60 @@ test('image generation in a real SillyTavern', { skip, timeout: 600000 }, async 
             assert.deepEqual(Object.keys(mine).sort(), ['comfy', 'portrait', 'scene', 'source']);
             assert.equal(mine.scene.on, false, 'scene pictures are off until they are switched on');
             assert.deepEqual([mine.source, mine.comfy.workflow, mine.portrait.size], ['comfy', 'DWE portraits.json', 'tall']);
+        });
+
+        await t.test('"Copy DES\'s image settings": DES is found under its folder\'s name, shown, brought, and its own workflow draws', async () => {
+            const des = () => page.evaluate((key) => JSON.stringify(SillyTavern.getContext().extensionSettings[key]), DES_KEY);
+            const wasDes = await des();
+            await toImages();
+            const part = `${R}[data-image-part=des]`;
+            await page.fill(choice('comfy.model'), 'mine.safetensors');
+            await page.click(`${part} [data-action=images-des-look]`);    // pressed straight from a box: the box is kept and the press is not lost
+            await page.waitForSelector(`${part} [data-action=images-des-use]`);
+            assert.equal((await kept()).comfy.model, 'mine.safetensors');
+            assert.match(await page.innerText(`${part} [data-des-line="comfy.workflow"]`), /DES Scene Moss\s+here now: DWE portraits/);
+            assert.match(await page.innerText(`${part} [data-des-line="comfy.steps"]`), /8\s+here now: 25/);
+            assert.match(await page.innerText(`${part} [data-des-line="comfy.url"]`), /the same here/);
+            assert.equal(await page.locator(`${part} [data-des-line="comfy.model"]`).count(), 0, 'the Model box holds a name typed here, which is not changed: it is not on the list');
+            assert.match(await page.innerText(`${part} [data-des-line="comfy.clip"]`), /big_text_encoder\.safetensors\s+named in DES's workflow,\s+here now: empty/, 'DES leaves its CLIP box empty: the name is read out of its workflow');
+            assert.match(await page.innerText(`${part} [data-des-line="comfy.vae"]`), /small-vae\.safetensors\s+named in DES's workflow,\s+here now: empty/);
+            assert.match(await page.innerText(`${part} .dwe-images-des-workflow`), /This workflow names its own model \(moss_image\.safetensors\), text encoder \(big_text_encoder\.safetensors\) and VAE \(small-vae\.safetensors\)/, 'read through SillyTavern\'s own workflow store');
+            assert.equal(await page.locator(`${part} .dwe-images-des-loras`).count(), 0, 'Mara was made here, not brought from DES: her LoRAs are hers');
+            assert.match(await page.innerText(`${part} .dwe-images-des-notes`), /DES draws scene pictures by itself[\s\S]*only where one is missing[\s\S]*pictures of places stay in DES/);
+            assert.equal((await kept()).comfy.workflow, 'DWE portraits.json', 'looking changes nothing');
+            await shot(page, 'des-shown');
+
+            await page.click(`${part} [data-action=images-des-use]`);
+            await page.waitForSelector(`${part} .dwe-images-result.dwe-setting-good`);
+            assert.match(await page.innerText(`${part} .dwe-images-result`), /^\d+ choices here were changed to what DES keeps\.$/);
+            await page.waitForSelector(`${R}[data-image-part=tested] .dwe-images-result`);
+            const tested = await page.innerText(`${R}[data-image-part=tested] .dwe-images-result`);
+            assert.match(tested, /ComfyUI answered at http:\/\/127\.0\.0\.1:\d+, and the workflow "DES Scene Moss\.json" is ready\. This workflow names its own model \(moss_image\.safetensors\)/);
+            assert.ok(!tested.includes('%model%'), 'no "%model%: fill in the matching box" is left');
+            const now = await kept();
+            assert.deepEqual([now.source, now.comfy.workflow, now.comfy.steps, now.comfy.cfg, now.comfy.sampler, now.comfy.scheduler, now.comfy.timeout], ['comfy', 'DES Scene Moss.json', 8, 1, 'er_sde', 'simple', 300]);
+            assert.deepEqual([now.comfy.model, now.portrait.size, now.portrait.style, now.portrait.negative, now.portrait.loras], ['mine.safetensors', 'square', 'moss style', 'blurry', [{ name: 'moss_style', strength: 0.6 }]], 'a box DES leaves empty stays as it is here');
+            assert.deepEqual([now.comfy.clip, now.comfy.vae], ['big_text_encoder.safetensors', 'small-vae.safetensors'], 'the empty boxes hold the files DES\'s workflow names');
+            assert.deepEqual([now.scene.on, now.scene.every, now.scene.read, now.scene.size, now.scene.style, now.scene.guide], [false, 4, 14, 'wide', 'cinematic', 'Short tags.'], 'DES\'s choices for scene pictures, but never its switch');
+            assert.equal(await page.inputValue(choice('comfy.workflow')), 'DES Scene Moss.json');
+            assert.equal(await des(), wasDes, 'DES\'s settings are as they were');
+            assert.deepEqual((await library()).characters[0].loras, [{ name: 'mara_face', strength: 0.8 }]);
+            assert.ok(!JSON.stringify(await page.evaluate(() => SillyTavern.getContext().extensionSettings.doomsWorldEngine)).includes('never-travel'), 'no key came over');
+            await shot(page, 'des-brought');
+
+            // A test picture: SillyTavern's server hands ComfyUI DES's workflow, filled the way DES fills it
+            const asked = comfy.prompts.length;
+            await page.click(`${R}[data-action=images-sample]`);
+            await page.waitForSelector(`${R}.dwe-images-preview img`, { timeout: 60000 });
+            assert.equal(comfy.prompts.length, asked + 1);
+            const graph = comfy.prompts.at(-1);
+            assert.match(graph[5].inputs.text, /^Anime illustration, moss style, a weathered traveller .*, clean line art$/);
+            assert.equal(graph[6].inputs.text, 'blurry');
+            assert.deepEqual([graph[8].inputs.steps, graph[8].inputs.cfg, graph[8].inputs.sampler_name, graph[8].inputs.scheduler, graph[7].inputs.width, graph[7].inputs.height], [8, 1, 'er_sde', 'simple', 1024, 1024]);
+            assert.deepEqual([graph[1].inputs.unet_name, graph[2].inputs.clip_name, graph[3].inputs.vae_name], ['moss_image.safetensors', 'big_text_encoder.safetensors', 'small-vae.safetensors'], 'the workflow\'s own model, text encoder and VAE');
+            assert.equal(graph[10].inputs.filename_prefix, 'DES/%year%/scene', 'ComfyUI\'s own word is left for ComfyUI');
+            assert.deepEqual(graph.dwe_lora_1.inputs, { model: ['1', 0], lora_name: 'moss_style.safetensors', strength_model: 0.6 }, 'the LoRA DES gives every portrait');
+            assert.ok(!JSON.stringify(graph).includes('%prompt%'));
         });
 
         assert.deepEqual(errors, []);
