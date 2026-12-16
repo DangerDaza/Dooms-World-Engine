@@ -40,7 +40,7 @@ const abortReason = (signal) => (signal.reason !== undefined ? signal.reason : n
 
 /** The plugin has no more of this reply to give. */
 class Lost extends Error {
-    constructor(reason) { super(`reply lost: ${reason}`); this.reason = reason; }
+    constructor(reason, detail = '') { super(`reply lost: ${reason}`); this.reason = reason; this.detail = detail; }
 }
 
 function defaultId() {
@@ -167,8 +167,11 @@ export function makeKeeper({
         }
     }
 
-    /** Follows one reply on the plugin, from its first byte to its last, through any number of lost connections. */
-    function follow(id, signal) {
+    /**
+     * Follows one reply on the plugin, from its first byte to its last, through any number of lost connections.
+     * `lost(reason, detail)` is told when the reply is lost after SillyTavern was handed its answer.
+     */
+    function follow(id, signal, lost = null) {
         let received = 0;           // bytes handed to SillyTavern so far
         let reader = null;          // the connection being read
         let cut = () => {};         // drops the request in flight
@@ -260,7 +263,7 @@ export function makeKeeper({
                     // The connection ended. Either the reply is finished, or the connection was lost on the way.
                     const info = await ask('', true);
                     if (info.state !== 'running' && info.size <= received) {
-                        if (info.state !== 'done') throw new Lost(info.state);
+                        if (info.state !== 'done') throw new Lost(info.state, typeof info.error === 'string' ? info.error : '');
                         close();
                         controller.close();
                         forget(id);
@@ -272,7 +275,9 @@ export function makeKeeper({
             } catch (err) {
                 if (over) return;
                 close();
-                // A lost reply looks to SillyTavern exactly like a lost connection does today.
+                // A lost reply looks to SillyTavern exactly like a lost connection does today. Why it was lost is
+                // told to whoever asked to hear, so the person can be told (src/replyAnswers.js).
+                if (err instanceof Lost && lost) { try { lost(err.reason, err.detail); } catch { /* the hearer's own trouble */ } }
                 controller.error(err instanceof Lost ? new TypeError('network error') : err);
             }
         }
@@ -301,8 +306,13 @@ export function makeKeeper({
         return { open, close, response };
     }
 
-    /** `fetch`, with SillyTavern's reply routes sent through the plugin. */
-    async function keptFetch(input, init) {
+    /**
+     * `fetch`, with SillyTavern's reply routes sent through the plugin.
+     * `heard.lost(reason, detail)`, when given, is told why a reply that was being kept going was lost:
+     * SillyTavern itself only ever sees a lost connection.
+     */
+    async function keptFetch(input, init, heard = null) {
+        const lost = heard && typeof heard.lost === 'function' ? heard.lost : null;
         const target = targetOf(input, init, origin);
         if (!target || !on()) return fetchFn(input, init);
         const signal = init.signal || null;
@@ -323,7 +333,7 @@ export function makeKeeper({
             if (!(await start(id, target, init, note))) return fetchFn(input, init);
         }
 
-        const reply = follow(id, signal);
+        const reply = follow(id, signal, lost);
         let head = null;
         try {
             head = await reply.open(0);
@@ -334,6 +344,7 @@ export function makeKeeper({
                 grumble('no-route');
                 return fetchFn(input, init);
             }
+            if (err instanceof Lost && lost) { try { lost(err.reason, err.detail); } catch { /* the hearer's own trouble */ } }
             throw err instanceof Lost ? new TypeError('Failed to fetch') : err;
         }
         return reply.response(head);

@@ -94,6 +94,17 @@ Dooms World Engine decides how you find and enter a chat.
   Settings and the ⋯ menu swap between the three. SillyTavern's own chat
   screen is the last line of the D button's menu, and a "Chapter" button
   there comes back.
+- When a reply fails: a note under the message says so and why, in plain
+  words (out of credit, too many requests, the key refused, the model not
+  found, the service down, a tunnel's error page, the connection lost, a
+  reply that broke off, an empty reply), with what the service or
+  SillyTavern said, and **Details** holds the error as it came. Its button
+  asks for the reply again without sending your message a second time:
+  **Send again**, or after part of a reply **Carry on from here** and
+  **Ask again**. A message that never left goes back in the box with the
+  reason over it. A reply you stopped yourself gets no note. Your own
+  newest message carries **Send again** whenever it has no reply, so one
+  can be asked for after a reload. Ordinary chats have it too.
 - **Cast View** and the scene tracker: beside the chat (a column on a wide
   screen, a row above the message box on a phone) is the scene as it
   stands: time, date, weather and place, and a card for everyone in it,

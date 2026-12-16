@@ -15,6 +15,7 @@
 import { makeKeeper } from './keptReplies.js';
 import { makePickup } from './pickup.js';
 import { makeAwake } from './awake.js';
+import { watchAnswers } from './replyAnswers.js';
 
 /** The person's two switches; both on unless switched off. */
 export const normalizePrefs = (raw) => ({ keep: !(raw && raw.keep === false), awake: !(raw && raw.awake === false) });
@@ -67,8 +68,9 @@ export function pageOf(win) {
  * @param {object} deps.page    pageOf(window)
  * @param {{ get(): object|undefined, set(value: object): void }} deps.prefs  where the two switches are kept
  * @param {(text: string) => void} [deps.say]  a short passing notice to the person
+ * @param {object} [deps.fails]  the watch that works out why a reply failed (src/replyFails.js): it is told what each reply's request was answered
  */
-export function makeReplies({ st, page, prefs, say = () => {}, log = console }) {
+export function makeReplies({ st, page, prefs, say = () => {}, log = console, fails = null }) {
     const read = () => normalizePrefs(prefs.get());
     let pickup = null;
 
@@ -93,7 +95,8 @@ export function makeReplies({ st, page, prefs, say = () => {}, log = console }) 
     });
     const awake = makeAwake({ wakeLock: page.wakeLock, visible: page.visible, on: () => read().awake, log });
 
-    page.setFetch(keeper.fetch);
+    // What answers a reply's request is noted on its way back to SillyTavern, for when the reply fails (src/replyAnswers.js).
+    page.setFetch(fails ? watchAnswers(keeper.fetch, { fails, origin: page.origin }) : keeper.fetch);
     // From when the request leaves, not from when the reply is first asked for: SillyTavern says a reply
     // has ended only once its request has left, and the screen must not be held awake for one that never did.
     st.onGeneration('afterData', (data, dryRun) => { if (!dryRun) awake.hold(); });

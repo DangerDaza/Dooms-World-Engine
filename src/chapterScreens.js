@@ -37,6 +37,7 @@ import { esc } from './html.js';
 import { displayName } from './model.js';
 import { blocksOf, speakerKey, withoutNotes, normalizeMarking, NOTE_TAGS } from './speech.js';
 import { ADOPT_LEVEL } from './adoptScreens.js';
+import { AGAIN_BUTTON } from './replyFailScreens.js';
 
 /** 'own' (the player wrote it), 'note' (never sent to the AI) or 'reply'. */
 export const kindOf = (m) => (m.is_user ? 'own' : m.is_system ? 'note' : 'reply');
@@ -161,8 +162,9 @@ export function thoughtsHtml(text) {
  * @param {boolean} [s.locked]   the chapter is finished and only read: a message has no buttons of the chapter's own
  * @param {string} [s.tools]     the buttons the tools of the chapter view put on this message (src/chapterView.js), already as markup
  * @param {string} [s.more]      the buttons the tools put behind this message's ⋯, after Edit and Delete, already as markup
+ * @param {boolean} [s.again]    the newest message is the player's and nothing answers it: it offers "Send again" (src/replyFailScreens.js)
  */
-export function footHtml({ i, kind, last = false, open = false, confirming = false, canSwipe = false, versions = null, locked = false, tools = '', more: toolMore = '' }) {
+export function footHtml({ i, kind, last = false, open = false, confirming = false, canSwipe = false, versions = null, locked = false, tools = '', more: toolMore = '', again = false }) {
     if (locked) return tools;
     const at = `data-i="${Number(i)}"`;
     if (confirming) {
@@ -172,7 +174,7 @@ export function footHtml({ i, kind, last = false, open = false, confirming = fal
     }
     const more = `${tools}<button type="button" class="dwe-tool dwe-tool-more" data-action="chapter-tools" ${at} aria-expanded="${open ? 'true' : 'false'}" aria-label="Edit or delete this message" title="Edit or delete this message">⋯</button>${open
         ? `<button type="button" class="dwe-tool" data-action="chapter-edit" ${at}>Edit</button><button type="button" class="dwe-tool" data-action="chapter-delete-ask" ${at}>Delete</button>${toolMore}` : ''}`;
-    if (!last || kind !== 'reply') return more;
+    if (!last || kind !== 'reply') return `${last && kind === 'own' && again ? AGAIN_BUTTON : ''}${more}`;
     const count = versions && versions.of > 0 ? `<span class="dwe-versions" aria-label="Version ${versions.at} of ${versions.of}">${versions.at}/${versions.of}</span>` : '';
     const swipes = canSwipe
         ? `<span class="dwe-swipes"><button type="button" class="dwe-tool" data-action="chapter-swipe" data-way="left" aria-label="Earlier version" title="Earlier version">‹</button>${count}<button type="button" class="dwe-tool" data-action="chapter-swipe" data-way="right" aria-label="Next version" title="Next version. After the last one, a new reply is written.">›</button></span>`
@@ -191,10 +193,10 @@ export function versionsOf(m) {
  * A whole message, as it first goes on the page.
  * @param {object} [state]  as for footHtml, plus `streaming`; `parts` when the caller has read the message already
  */
-export function messageHtml(m, i, cast, { streaming = false, last = false, open = false, confirming = false, canSwipe = false, locked = false, parts = null, teller = '', tools = '', more = '' } = {}) {
+export function messageHtml(m, i, cast, { streaming = false, last = false, open = false, confirming = false, canSwipe = false, locked = false, parts = null, teller = '', tools = '', more = '', again = false } = {}) {
     const kind = kindOf(m);
     const body = (parts || partsOf(m, cast, { streaming, teller })).map(p => p.html).join('');
-    const foot = `<div class="dwe-msg-foot">${footHtml({ i, kind, last, open, confirming, canSwipe, locked, versions: versionsOf(m), tools, more })}</div>`;
+    const foot = `<div class="dwe-msg-foot">${footHtml({ i, kind, last, open, confirming, canSwipe, locked, versions: versionsOf(m), tools, more, again })}</div>`;
     const at = `data-i="${Number(i)}"`;
     if (kind === 'own') {
         const look = ownLook(m, cast);
@@ -349,6 +351,7 @@ export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = fals
                     <button type="button" class="dwe-add dwe-ch-earlier" data-action="chapter-earlier" hidden>Show earlier messages</button>
                     <p class="dwe-empty dwe-ch-none" hidden>${none}</p>
                     <div class="dwe-ch-messages"></div>
+                    <div class="dwe-ch-failed"></div>
                     <div class="dwe-ch-sending"></div>
                     <div class="dwe-ch-waiting" hidden>${TYPING}</div>
                     ${reading ? '<p class="dwe-item-meta dwe-ch-shown" hidden></p><button type="button" class="dwe-add dwe-ch-later" data-action="chapter-later" hidden>Show more of this chapter</button>' : ''}

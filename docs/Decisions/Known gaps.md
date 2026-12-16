@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 # Known gaps
 
@@ -205,6 +205,17 @@ See [[Canon memory]], [[Memory panel]] and [[Memory tab]].
 - **When and whether DES drew portraits by itself is not copied.** DWE draws a picture only when asked. See [[Image generation]].
 - **A chapter deleted here comes back on the next copy,** since nothing says it was removed on purpose. A whole story deleted and copied again brings its items a second time.
 - **A scene whose chat DES no longer has** comes in as a finished chapter with its title and record only.
+
+## When a reply fails
+
+See [[When a reply fails]].
+
+- **A new version that fails part way leaves its broken version among the versions.** Try another version adds one after it.
+- **A model service that goes quiet in the middle of a reply without closing the connection** leaves SillyTavern waiting for ever. That is SillyTavern's own. Press Stop; a stopped reply gets no note.
+- **The plain-word reasons were worked out with a chat completion model.** Text completion, KoboldAI and NovelAI word their errors differently. They still get a note; more of them may read "answered with an error", with the words shown as they came.
+- **A reply asked for from SillyTavern's own screen gets no note.** Only one asked for in Cast Chat.
+- **The reason does not survive a reload.** The message still offers Send again.
+- **Group chats were not tried.**
 
 ## Replies when the phone locks
 

@@ -6,7 +6,7 @@ since: PR 3
 changed: PR 48
 aliases:
   - bubble chat
-updated: 2026-12-14
+updated: 2026-12-16
 ---
 # Cast Chat
 
@@ -94,6 +94,7 @@ This is the one exception to "fresh code only" (see [[Ground rules]]). What came
 ## Related
 
 - [[Chapter view]]
+- [[When a reply fails]]
 - [[Speaker marks]]
 - [[Carrying a reply on]]
 - [[Workshop]]

@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 3
 changed: PR 48
-updated: 2026-12-14
+updated: 2026-12-16
 ---
 # Chapter view
 
@@ -23,6 +23,8 @@ DWE's own place where a chapter is played. It stands where SillyTavern's chat ar
 **The message box:** "Write as Jack" (the player characters' names). **Send** sends it; while a reply is being written the button is **Stop**. Enter sends or makes a new line according to SillyTavern's own setting. Sending an empty message lets the narrator carry on. What you typed and did not send is kept for that chapter. The die button beside Send sets a roll to ride on your next message. See [[Dice]].
 
 **On the newest reply:** **‹ 1/2 ›** to move between versions (past the last one, a new version is asked for), **Regenerate** (throw this reply away and ask again) and **Continue** (ask the narrator to carry on from where it ends).
+
+**On your own newest message, while nothing answers it:** **Send again**, which asks for the reply without adding your message a second time. When a reply fails, a note under the newest message says why and offers the same. See [[When a reply fails]].
 
 **On any message:** **⋯** unfolds **Edit** and **Delete**. Delete asks first. On a reply it also unfolds **Picture this scene**, or **Draw picture again** and **Remove picture** when the reply has one. See [[Scene pictures]]. While a reply is being written, messages can't be changed. While reading aloud is switched on, each message also has a speaker that reads it. See [[Reading aloud]].
 
@@ -82,6 +84,7 @@ It was timed against SillyTavern's own chat screen on a 1,500-message chat and c
 ## Related
 
 - [[Cast Chat]]
+- [[When a reply fails]]
 - [[Finished chapters]]
 - [[Playing a chapter]]
 - [[Replies when the phone locks]]

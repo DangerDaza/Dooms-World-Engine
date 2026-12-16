@@ -77,6 +77,7 @@ import { makeCast, makePresence } from './cast.js';
 import { makeReadChat } from './readChat.js';
 import { tellerOf } from './plainChat.js';
 import { marksColours } from './speech.js';
+import { failNoteHtml, unsentText } from './replyFailScreens.js';
 
 export const PAGE = 30;      // messages drawn on entering, and more with each "Show earlier"
 export const MOST = 150;     // past this many drawn, the oldest are let go while the newest are being read
@@ -87,6 +88,7 @@ const RECAST_EVERY = 30;     // frames between looks at who a streaming reply ha
 const NOT_CONNECTED = 'SillyTavern isn\'t connected to a model, so nobody can reply. Connect under the plug icon in SillyTavern\'s bar at the top, then send again. Your message is still in the box.';
 const NOT_TAKEN = 'SillyTavern didn\'t take the message, so nothing was sent. It is back in the box. SillyTavern\'s own notice says why.';
 const BUSY = 'Wait for the reply to finish, or press Stop, before changing a message.';
+const NOT_CONNECTED_AGAIN = 'SillyTavern isn\'t connected to a model, so nobody can reply. Connect under the plug icon in SillyTavern\'s bar at the top, then try again.';
 
 /** What a button may still do while a finished chapter is read. */
 const READING_ACTIONS = ['chapter-options', 'chapter-later'];
@@ -129,6 +131,10 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
     let wasBusy = false;
     let sending = null;          // { text, from } while a sent message waits for SillyTavern to take it
     let stopWatching = null;
+    let stopFailures = null;     // ends hearing of a failed reply (st.chat.onFailure)
+    let failed = null;           // the last reply's failure, while its note is under the newest message (src/replyFails.js)
+    let failedHtml = '';         // that note as it was last put on the page
+    let offersAgain = false;     // nothing is being written and no note is up: the newest message, when it is the player's own, offers "Send again"
     let sizeWatch = null;
 
     const growsByHand = !(win.CSS && win.CSS.supports && win.CSS.supports('field-sizing', 'content'));
@@ -257,7 +263,7 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
         return html;
     }
 
-    const footState = (i, m, n) => ({ i, kind: kindOf(m), last: i === n - 1, open: ui.open === i, confirming: ui.confirming === i, canSwipe: chat.canSwipe(), versions: versionsOf(m), locked: !!reading, tools: toolFeet(i, kindOf(m)), more: ui.open === i && !reading ? toolMore(i, kindOf(m)) : '' });
+    const footState = (i, m, n) => ({ i, kind: kindOf(m), last: i === n - 1, open: ui.open === i, confirming: ui.confirming === i, canSwipe: chat.canSwipe(), versions: versionsOf(m), locked: !!reading, tools: toolFeet(i, kindOf(m)), more: ui.open === i && !reading ? toolMore(i, kindOf(m)) : '', again: offersAgain && i === n - 1 });
 
     /** A drawn message's record, with what was last put on the page for it. */
     function stamp(item, m, i, parts, streaming, foot) {
@@ -340,12 +346,24 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
     /** Whether the newest message is a reply still being written. */
     const writing = (list, busy) => busy && list.length > 0 && !list[list.length - 1].is_user;
 
+    /**
+     * How the last reply failed, when it did and the chat still stands as it
+     * left it (src/replyFails.js, through `st.chat.failure`). A finished
+     * chapter has no replies to fail.
+     */
+    const failureNow = () => (!reading && typeof chat.failure === 'function' ? chat.failure() : null);
+
     /** One pass over the drawn messages: add, drop and rewrite whatever differs from SillyTavern's list. */
     function reconcile() {
         recast();
         const list = chat.messages();
         const n = list.length;
         const busy = chat.busy();
+        // A reply that failed leaves a note under the newest message. A message that was never sent is told of over
+        // the message box instead (`send`), where its words are again.
+        const fail = busy || sending ? null : failureNow();
+        failed = fail && fail.kind !== 'unsent' ? fail : null;
+        offersAgain = !reading && !busy && !sending && !failed;
         if (first > n) first = Math.max(0, n - PAGE);
         if (sending && list.slice(sending.from).some(m => m.is_user)) el.sending.innerHTML = '';    // SillyTavern has the message now; it is drawn from the list
         const want = n - first;
@@ -364,6 +382,10 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
         el.earlier.hidden = first === 0;
         el.none.hidden = n > 0 || busy || !!sending;
         el.waiting.hidden = !(busy || sending) || live;
+        if (el.failed) {
+            const note = failed ? failNoteHtml(failed, { canSwipe: chat.canSwipe() }) : '';
+            if (note !== failedHtml) { el.failed.innerHTML = note; failedHtml = note; }    // only when it differs, so its Details stay open while they are read
+        }
         if (reading) {
             const more = chat.hasMore();
             el.later.hidden = !more;
@@ -472,7 +494,11 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
             return;
         }
         el.sending.innerHTML = '';
-        if (!taken) { setBox(text); showError(NOT_TAKEN); }
+        if (!taken) {
+            setBox(text);
+            const fail = failureNow();
+            showError(fail && fail.kind === 'unsent' ? unsentText(fail) : NOT_TAKEN);
+        }
         wake();
     }
 
@@ -485,8 +511,28 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
         if (toBottom) { stuck = true; el.latest.hidden = true; }
         const done = fn();
         wake();
-        try { await done; } catch (err) { log.error('[Dooms World Engine] the chapter view', err); showError('That didn\'t work. Nothing was changed; try again.'); }
+        try { await done; } catch (err) {
+            log.error('[Dooms World Engine] the chapter view', err);
+            if (!failureNow()) showError('That didn\'t work. Nothing was changed; try again.');    // a reply that failed says so itself, under the newest message
+        }
         wake();
+    }
+
+    /**
+     * Asks again for a reply that failed, or that the newest message never
+     * got. `how` is what the failed reply left to do (src/replyFailScreens.js
+     * `waysOf`). The player's message is in the chat already and is never
+     * added a second time: asking for a reply with nothing in the box is
+     * SillyTavern's own way of asking for one.
+     */
+    function retry(how) {
+        if (reading) return;
+        if (!chat.connected()) { showError(NOT_CONNECTED_AGAIN); return; }
+        const ask = how === 'continue' ? () => chat.continueReply()
+            : how === 'regenerate' ? () => chat.regenerate()
+                : how === 'swipe' ? () => chat.swipe('right')
+                    : () => chat.send('');
+        act(ask, { toBottom: true });
     }
 
     function showEarlier() {
@@ -547,6 +593,9 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
             case 'chapter-regenerate': act(() => chat.regenerate(), { toBottom: true }); break;
             case 'chapter-continue': act(() => chat.continueReply(), { toBottom: true }); break;
             case 'chapter-swipe': act(() => chat.swipe(btn.dataset.way === 'left' ? 'left' : 'right'), { toBottom: true }); break;
+            case 'chapter-again': retry('again'); break;
+            case 'chapter-retry': retry(btn.dataset.how || 'again'); break;
+            case 'chapter-fail-dismiss': if (typeof chat.forgetFailure === 'function') chat.forgetFailure(); redraw(); break;
             default: return false;
         }
         return true;
@@ -619,6 +668,7 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
         if (frame) win.cancelAnimationFrame(frame);
         frame = 0;
         if (stopWatching) stopWatching();
+        if (stopFailures) stopFailures();
         if (sizeWatch) sizeWatch.disconnect();
         if (win.visualViewport) { win.visualViewport.removeEventListener('resize', fit); win.visualViewport.removeEventListener('scroll', fit); }
         if (el && el.scroll) {    // the browser may still have a scroll to report for a list that is about to go
@@ -635,6 +685,9 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
         now = null;
         items = [];
         stopWatching = null;
+        stopFailures = null;
+        failed = null;
+        failedHtml = '';
         sizeWatch = null;
         chat = st.chat;
         reading = null;
@@ -669,7 +722,7 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
         root.innerHTML = chapterFrame(now, { draft: drafts.get(now.chapter.id) || '', look: normalizeLook(looks.get()), reading: !!reading, tools: heads });
         el = {
             frame: q('.dwe-chapter'), scroll: q('.dwe-ch-scroll'), list: q('.dwe-ch-list'), messages: q('.dwe-ch-messages'), earlier: q('.dwe-ch-earlier'), none: q('.dwe-ch-none'),
-            sending: q('.dwe-ch-sending'), waiting: q('.dwe-ch-waiting'), latest: q('.dwe-ch-latest'), error: q('.dwe-ch-error'),
+            sending: q('.dwe-ch-sending'), waiting: q('.dwe-ch-waiting'), failed: q('.dwe-ch-failed'), latest: q('.dwe-ch-latest'), error: q('.dwe-ch-error'),
             box: q('.dwe-ch-box'), send: q('.dwe-ch-send'), stop: q('.dwe-ch-stop'), options: q('.dwe-ch-options'), menu: q('.dwe-ch-menu'),
             later: q('.dwe-ch-later'), shown: q('.dwe-ch-shown'),
             drawer: q('.dwe-ch-drawer'), drawerTitle: q('.dwe-ch-drawer-title'), drawerBody: q('.dwe-ch-drawer-body'),
@@ -682,6 +735,8 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
         lastTop = 0;
         wasBusy = false;
         changed = false;
+        failed = null;
+        failedHtml = '';
         reconcile();
         follow();
         el.scroll.addEventListener('scroll', onScroll, { passive: true });
@@ -697,6 +752,9 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
             wake(whole);
             if (whole) eachTool((tool) => { if (tool.heard) tool.heard(what, ...details); });
         });
+        // A failed reply's note may have more to say a moment after the reply ended (what the request was answered is read late).
+        if (!reading && typeof chat.onFailure === 'function') stopFailures = chat.onFailure(() => wake());
+        if (el.failed) el.failed.addEventListener('toggle', follow, true);    // its Details, opened at the end of the chat, are brought into view (a toggle does not bubble: heard on its way down)
         if (win.ResizeObserver) { sizeWatch = new win.ResizeObserver(follow); sizeWatch.observe(el.scroll); }
         if (win.visualViewport) { win.visualViewport.addEventListener('resize', fit); win.visualViewport.addEventListener('scroll', fit); fit(); }
         if (chat.busy()) wake();

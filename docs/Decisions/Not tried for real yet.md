@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 # Not tried for real yet
 
@@ -46,6 +46,14 @@ This page is the list of what has only been tried in the workshop. When somethin
 - The iPhone keyboard: whether the message box stays above it and the chat stays in place.
 - A real model's stream, at its real pace, with its real habits about the [[Speaker marks]].
 - The three ways of marking who is speaking with a real model: how reliably it writes the one tag that Both asks for, whether it keeps to the colours it is told, and whether the one-line reminder near the end of the chat helps.
+
+**[[When a reply fails]]**
+
+- A real failure from your own model's service: a real rate limit, a real bad key, a real overload. The reasons were tried inside a real SillyTavern with a pretend model that fails on request.
+- Your tunnel's own error page, and the phone's connection really dropping while a reply is written.
+- A reply lost by the server part on a real setup.
+- Text completion, KoboldAI and NovelAI, whose errors are worded differently, and group chats.
+- The note and its buttons on a real phone.
 
 **[[How chats open]] and [[Ordinary chats in Cast Chat]]**
 

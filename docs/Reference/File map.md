@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 # File map
 
@@ -113,7 +113,11 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `src/chapterView.js` | The only file that touches the chapter view's page: keeps it in step with the chat while a reply streams. | [[Chapter view]] |
 | `src/chapterScreens.js` | The chapter view's markup: the header, the options, a message as rows or cards, the message box. Plain. | [[Cast Chat]] |
 | `chapter.css` | The chapter view's sheet, holding the look brought over from DES. | [[Cast Chat]] |
-| `src/stChat.js` | SillyTavern's open chat for the chapter view: its messages, its events, and send, stop, regenerate, swipe, continue, edit, delete, and putting a reply's text right before it is saved. | [[Chapter view]] |
+| `src/stChat.js` | SillyTavern's open chat for the chapter view: its messages, its events, and send, stop, regenerate, swipe, continue, edit, delete, and putting a reply's text right before it is saved. It also tells the failure watch when a reply is asked for and how it ended. | [[Chapter view]] |
+| `src/replyFails.js` | When a reply fails: what was learned about it while it was asked for, how it failed, and the plain words for why. Plain. | [[When a reply fails]] |
+| `src/replyAnswers.js` | Notes what a reply's request was answered, read from a copy so SillyTavern gets the answer untouched. Plain. | [[When a reply fails]] |
+| `src/stNotices.js` | Reads SillyTavern's error notices off the page while a reply is asked for. The one file of this part that touches the page. | [[When a reply fails]] |
+| `src/replyFailScreens.js` | The note under a failed reply, the ways to ask again, the line over the message box and the Send again button. Plain. | [[When a reply fails]] |
 | `src/readChat.js` | A finished chapter's messages, a page at a time, for reading only. Plain. | [[Finished chapters]] |
 | `src/speech.js` | Reads a message: who speaks each line, in what mood and in which colour, and the three ways a speaker can be marked. Plain. | [[Speaker marks]] |
 | `src/inline.js` | Bold, italics, quotes and the like inside a line, to safe markup. Plain. | [[Speaker marks]] |
@@ -277,7 +281,7 @@ The way to SillyTavern's own Image Generation extension is `images` in `src/sill
 | `server-plugin/dooms-world-engine.mjs` | The part that runs inside SillyTavern's server: keeps a reply going when the page goes away, and reads a line aloud through OpenRouter, or through Google for a voice made in DES, with the key SillyTavern keeps. | [[Server plugin]] |
 | `server-plugin/setup.mjs`, `server-plugin/setup-windows.bat` | The one-time setup, run on the SillyTavern computer. | [[Server plugin setup]] |
 | `src/setupHelp.js` | Works out where the setup file is, so Settings can name the folder and the command. Plain. | [[Server plugin setup]] |
-| `src/keptReplies.js` | The page's half: sends replies through the plugin and reconnects after a lost connection. Plain. | [[Replies when the phone locks]] |
+| `src/keptReplies.js` | The page's half: sends replies through the plugin and reconnects after a lost connection, and says why a reply it was keeping going was lost. Plain. | [[Replies when the phone locks]] |
 | `src/pickup.js` | Picks up a reply that outlived its page, when its chat is opened again. Plain. | [[Reply pickup]] |
 | `src/awake.js` | Keeps the screen awake while a reply is written. Plain. | [[Screen awake]] |
 | `src/replies.js` | Puts those three together and wires them to SillyTavern and the page. | [[Replies when the phone locks]] |
@@ -288,9 +292,9 @@ The tests themselves are the files in the `test` folder whose names end in `.tes
 
 | File | What it holds | Page |
 | --- | --- | --- |
-| `test/support/standIn.mjs` | A small stand-in for SillyTavern's page, with a working chat, for tests in a browser. | [[Tests]] |
+| `test/support/standIn.mjs` | A small stand-in for SillyTavern's page, with a working chat, for tests in a browser. A test can make a reply go wrong there the ways a real SillyTavern lets one. | [[Tests]] |
 | `test/support/realSt.mjs` | Starts a real SillyTavern for a test, with DWE installed and a throwaway data folder. | [[Tests]] |
-| `test/support/mockModel.mjs` | A stand-in for a model, for tests in a real SillyTavern. | [[Tests]] |
+| `test/support/mockModel.mjs` | A stand-in for a model, for tests in a real SillyTavern. It can refuse a reply, break one off or send an empty one when a test asks. | [[Tests]] |
 | `test/support/measure.mjs` | Not a test: times the chapter view against SillyTavern's own chat screen. | [[Tests]] |
 | `test/support/shots.mjs` | Not a test: saves a picture of every screen. | [[Picture tool]] |
 | `test/support/vaultPictures.mjs` | Not a test: retakes this vault's pictures. | [[Picture tool]] |

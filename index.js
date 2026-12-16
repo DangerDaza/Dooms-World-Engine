@@ -22,6 +22,8 @@ import { keepWritten } from './src/carriedOn.js';
 import { makeCastView } from './src/castView.js';
 import { findDes, readDes } from './src/desImport.js';
 import { makeReplies, pageOf } from './src/replies.js';
+import { makeFailWatch } from './src/replyFails.js';
+import { makeNoticeReader } from './src/stNotices.js';
 import { makeSettings } from './src/settings.js';
 import { makeDicePlay } from './src/dicePlay.js';
 import { makeDiceTray } from './src/diceTray.js';
@@ -316,7 +318,8 @@ jQuery(() => {
     const store = makeStore(disk, settingsHome());
     const characters = makeLibraryStore(disk);
     const shell = makeShell(document);
-    const st = makeSillyTavern(ctx);
+    const fails = makeFailWatch({ notices: makeNoticeReader({ doc: document, win: window }) });    // why a reply failed, for the note in Cast Chat (src/replyFails.js)
+    const st = makeSillyTavern(ctx, { fails });
     const lorebooks = makeLorebookStore(st.books);    // the lorebooks are SillyTavern's own; nothing of them is kept here
     // The lorebooks Dooms World Engine kept for itself before that are moved to SillyTavern once (src/lorebookMove.js).
     const lorebookMove = makeLorebookMove({ old: makeOldLorebooks(disk), lorebooks, store, characters, prefs: settingsPart('lorebookMove') });
@@ -420,7 +423,7 @@ jQuery(() => {
     try {
         const page = pageOf(window);
         copy = page.copy || null;
-        replies = makeReplies({ st, page, prefs: settingsPart('replies'), say });
+        replies = makeReplies({ st, page, prefs: settingsPart('replies'), say, fails });
         setup = makeSetupHelp({ fetchFn: page.fetch, headers: () => st.headers(), moduleUrl: import.meta.url, copy: page.copy });
     } catch (err) {
         // Without it replies are sent the way SillyTavern always sends them; the rest must still start.

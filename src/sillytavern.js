@@ -21,7 +21,7 @@ const ROLE_SYSTEM = 0;
  * @param {() => Promise<object>} [opt.loadGroups]  SillyTavern's scripts/group-chats.js, for opening a group's chat again at the start
  * @param {() => Promise<object>} [opt.loadWorldInfo]  SillyTavern's scripts/world-info.js, for removing a lorebook its own way
  */
-export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), loadGroups = () => import('/scripts/group-chats.js'), loadWorldInfo = () => import('/scripts/world-info.js'), fetchFn = (...a) => fetch(...a), log = console } = {}) {
+export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), loadGroups = () => import('/scripts/group-chats.js'), loadWorldInfo = () => import('/scripts/world-info.js'), fetchFn = (...a) => fetch(...a), log = console, fails = null } = {}) {
     let script = null;
     let worldInfo = null;
     /** SillyTavern's scripts/world-info.js, for the few things about its lorebooks the context does not offer (removing one, its own list of those switched on). {} when it can't be reached. */
@@ -75,7 +75,7 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
         ensureStage,
         setUserName,
         /** The open chat's messages and what a player does to them (src/stChat.js). */
-        chat: makeStChat(ctx, { log }),
+        chat: makeStChat(ctx, { log, fails }),    // `fails`: the watch that works out why a reply failed (src/replyFails.js)
         userName: () => ctx().name1,
 
         /**

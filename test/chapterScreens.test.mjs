@@ -91,6 +91,17 @@ test('a message\'s buttons: Edit and Delete behind ⋯, the rest only on the new
     assert.deepEqual([versionsOf({}), versionsOf({ swipes: ['a', 'b', 'c'], swipe_id: 3 }), versionsOf({ swipes: ['a', 'b', 'c'], swipe_id: 1 })], [{ at: 1, of: 1 }, { at: 3, of: 3 }, { at: 2, of: 3 }]);
 });
 
+test('"Send again" stands on the player\'s own newest message while nothing answers it, and nowhere else', () => {
+    const waiting = footHtml({ i: 3, kind: 'own', last: true, again: true });
+    assert.match(waiting, /^<button type="button" class="dwe-tool dwe-tool-again" data-action="chapter-again"[^>]*>Send again<\/button><button type="button" class="dwe-tool dwe-tool-more"/, 'first of the message\'s buttons, before ⋯');
+    assert.ok(!footHtml({ i: 3, kind: 'own', last: true }).includes('chapter-again'), 'not while a reply is being written or a failed reply\'s note offers it');
+    assert.ok(!footHtml({ i: 2, kind: 'own', again: true }).includes('chapter-again'), 'not on an older message');
+    assert.ok(!footHtml({ i: 3, kind: 'reply', last: true, again: true }).includes('chapter-again'), 'not on a reply: it has Regenerate and Continue');
+    assert.ok(!footHtml({ i: 3, kind: 'note', last: true, again: true }).includes('chapter-again'));
+    assert.ok(!footHtml({ i: 3, kind: 'own', last: true, again: true, locked: true }).includes('chapter-again'), 'never in a finished chapter');
+    assert.ok(messageHtml({ is_user: true, name: 'Jack', mes: 'I open the door.' }, 3, cast, { last: true, again: true }).includes('data-action="chapter-again"'));
+});
+
 test('the edit box holds the text as written; the message being sent and the options', () => {
     const edit = editHtml({ mes: '<say name="Mara">"x"</say> & more' }, 7);
     assert.match(edit, /<form class="dwe-ch-editform" data-action="chapter-edit-save" data-i="7">/);
@@ -124,6 +135,7 @@ test('the frame: where you are, the options, the message list and the message bo
     assert.match(html, /data-action="go" data-route="\{&quot;level&quot;:&quot;story&quot;,&quot;worldId&quot;:&quot;w_aaaa1111&quot;,&quot;campaignId&quot;:&quot;c_aaaa1111&quot;,&quot;storyId&quot;:&quot;s_aaaa1111&quot;\}" aria-label="Back to the story"/);
     assert.match(html, /placeholder="Write as Jack and Eli">half a &lt;thought&gt;<\/textarea>/);
     assert.match(html, /<form class="dwe-ch-compose" data-action="chapter-send">/);
+    assert.match(html, /<div class="dwe-ch-messages"><\/div>\s*<div class="dwe-ch-failed"><\/div>/, 'a failed reply\'s note has its place right under the messages');
     assert.match(html, /data-action="chapter-stop" hidden>Stop</);
     assert.match(html, /class="dwe-ch-options" hidden>/);
     assert.ok(!html.includes('data-action="close"'), 'Cast Chat stands where SillyTavern\'s chat was: it has no ✕ of its own');

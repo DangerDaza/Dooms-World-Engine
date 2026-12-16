@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 6
 changed: PR 35
-updated: 2026-12-13
+updated: 2026-12-16
 ---
 # Picture tool
 
@@ -20,7 +20,7 @@ node test/support/shots.mjs
 
 It can also show another accent, try one changed colour without editing the theme, put a "before" set beside an "after" set, add hundreds of made-up characters to see the [[Workshop]] as full as a real library, or take the pictures inside a real SillyTavern so SillyTavern's own styles are on the page too.
 
-**The vault's pictures** (`test/support/vaultPictures.mjs`). Runs the tool above, takes two more pictures it does not reach (the D button's menu, and the Make this chat a chapter screen), and saves each as a small picture in this vault's `Pictures` folder.
+**The vault's pictures** (`test/support/vaultPictures.mjs`). Runs the tool above, takes four more pictures it does not reach (the D button's menu, the Make this chat a chapter screen, and a reply that failed in Cast Chat at a desk and on a phone), and saves each as a small picture in this vault's `Pictures` folder.
 
 ```
 node test/support/vaultPictures.mjs
