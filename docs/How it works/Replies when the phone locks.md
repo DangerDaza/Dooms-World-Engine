@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 4
-updated: 2026-12-14
+updated: 2026-12-16
 ---
 # Replies when the phone locks
 
@@ -17,6 +17,7 @@ With a small server part installed, a reply carries on being written when the pa
 - **A finished reply waits up to 12 hours.** Waiting replies are kept in memory only. Nothing is written to disk, and restarting SillyTavern forgets them.
 - **The screen is kept awake** while a reply is being written, where the browser allows it, so the phone does not lock itself halfway. See [[Screen awake]].
 - **It covers every chat in that SillyTavern**, not only DWE's chapters, streamed or not.
+- **When a kept reply is lost after all,** Cast Chat says which way: the connection did not come back in five minutes, SillyTavern was restarted, the reply was cut off on SillyTavern's side, or it ran too long. SillyTavern itself only sees a lost connection. See [[When a reply fails]].
 - Both parts have a switch in [[Settings]], under Phone and controls. Without the server part, or switched off, SillyTavern sends replies exactly as it always has.
 
 ## Why it's there
@@ -82,5 +83,6 @@ Nothing changes in how the phone reaches SillyTavern (a tunnel, a private networ
 ## Related
 
 - [[Server plugin]]
+- [[When a reply fails]]
 - [[Server plugin setup]]
 - [[Settings]]

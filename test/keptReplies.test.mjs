@@ -7,6 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startStandIn, HEADERS, streamed } from './helpers/standInServer.mjs';
 import { makeKeeper, targetOf, KEPT } from '../src/keptReplies.js';
+import { makeFailWatch } from '../src/replyFails.js';
+import { watchAnswers } from '../src/replyAnswers.js';
 
 const CHAT = '/api/backends/chat-completions/generate';
 const WORDS = ['The ', 'rain ', 'had ', 'not ', 'stopped ', 'for ', 'three ', 'days, ', 'and ', 'the ', 'river ', 'was ', 'over ', 'the ', 'road.'];
@@ -229,6 +231,69 @@ test('a reply cut off inside SillyTavern ends as a lost connection; the model is
         await assert.rejects(res.text(), TypeError);
         assert.equal(st.calls.length, 1);
         assert.equal(keeper.state(), 'ready');
+    } finally { await st.close(); }
+});
+
+test('why a kept reply was lost is told to whoever asked to hear; SillyTavern still only sees a lost connection', async () => {
+    const st = await startStandIn();
+    try {
+        const { keeper } = keeperFor(st);
+        const lost = [];
+        const hear = { lost: (reason, detail) => lost.push([reason, detail]) };
+        // Cut off inside SillyTavern while it was written.
+        const cut = await keeper.fetch(CHAT, { method: 'POST', headers: { ...HEADERS }, body: JSON.stringify({ stream: true, words: WORDS, gap: 5, dieAfter: 3 }) }, hear);
+        await assert.rejects(cut.text(), TypeError);
+        assert.equal(lost.length, 1);
+        assert.equal(lost[0][0], 'failed');
+        assert.match(lost[0][1], /^cut/, 'the server part\'s own word for how it ended');
+        // The server part no longer has it, as after a restart of SillyTavern.
+        const gone = await keeper.fetch(CHAT, { method: 'POST', headers: { ...HEADERS }, body: JSON.stringify({ stream: true, words: WORDS, gap: 30 }) }, hear);
+        const reader = gone.body.getReader();
+        await reader.read();
+        const reply = (await kept(st)).find(r => r.state === 'running');
+        await fetch(`${st.url}${st.prefix}/replies/${reply.id}`, { method: 'DELETE', headers: HEADERS });
+        await assert.rejects(async () => { for (;;) { if ((await reader.read()).done) break; } }, TypeError);
+        assert.deepEqual(lost[1], ['gone', '']);
+        // A reply that arrives whole, and one the person stops, are not lost.
+        const whole = await keeper.fetch(CHAT, { method: 'POST', headers: { ...HEADERS }, body: JSON.stringify({ stream: true, words: WORDS, gap: 1 }) }, hear);
+        assert.equal(await whole.text(), streamed(WORDS));
+        const stop = new AbortController();
+        const stopped = await keeper.fetch(CHAT, { method: 'POST', headers: { ...HEADERS }, body: JSON.stringify({ stream: true, words: WORDS, gap: 30 }), signal: stop.signal }, hear);
+        const reading = stopped.body.getReader();
+        await reading.read();
+        stop.abort();
+        await assert.rejects(async () => { for (;;) { if ((await reading.read()).done) break; } });
+        assert.equal(lost.length, 2);
+    } finally { await st.close(); }
+});
+
+test('through the server part, a failed reply still says why: the service\'s refusal, and a reply lost on the way', async () => {
+    const st = await startStandIn();
+    try {
+        const { keeper } = keeperFor(st);
+        const fails = makeFailWatch();
+        const pageFetch = watchAnswers(keeper.fetch, { fails });
+        const chat = [{ mes: 'I open the door.', is_user: true }];
+        // Refused: SillyTavern's own answer comes back through the server part, status and words.
+        let mine = fails.begin('normal', chat);
+        fails.sent(mine);
+        const refused = await pageFetch(CHAT, { method: 'POST', headers: { ...HEADERS }, body: JSON.stringify({ stream: true, fail: 400 }) });
+        assert.deepEqual(await refused.json(), { error: { message: 'bad key' } }, 'SillyTavern reads the answer as it always did');
+        fails.end(mine, { error: new Error('Got response status 400'), messages: chat });
+        await until(() => fails.current(chat).said === 'bad key');
+        assert.equal(fails.current(chat).by, 'The answer');
+        assert.match(fails.current(chat).raw, /The request was answered: 400 Nope/);
+        // Lost: cut off inside SillyTavern. SillyTavern sees a lost connection; the note knows which kind.
+        mine = fails.begin('normal', chat);
+        fails.sent(mine);
+        const cut = await pageFetch(CHAT, { method: 'POST', headers: { ...HEADERS }, body: JSON.stringify({ stream: true, words: WORDS, gap: 5, dieAfter: 3 }) });
+        await assert.rejects(cut.text(), TypeError);
+        chat.push({ mes: 'The rain had', is_user: false });
+        fails.end(mine, { messages: chat });
+        const fail = fails.current(chat);
+        assert.equal(fail.head, 'The reply broke off part way.');
+        assert.match(fail.why, /cut off on SillyTavern's side/);
+        assert.match(fail.raw, /server part lost the reply: failed: cut/);
     } finally { await st.close(); }
 });
 

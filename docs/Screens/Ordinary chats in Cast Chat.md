@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 20
 changed: PR 35
-updated: 2026-12-12
+updated: 2026-12-16
 ---
 # Ordinary chats in Cast Chat
 
@@ -14,7 +14,7 @@ An ordinary SillyTavern chat, one that is not a chapter, shown in [[Cast Chat]] 
 
 ## What it does
 
-Any SillyTavern chat with a character or a group can be shown in Cast Chat and written in from there: send, stop, regenerate, swipe, continue, edit and delete all work as they do in a chapter.
+Any SillyTavern chat with a character or a group can be shown in Cast Chat and written in from there: send, stop, regenerate, swipe, continue, edit and delete all work as they do in a chapter. A reply that fails gets its note and **Send again** here too, since they add nothing to the chat. See [[When a reply fails]].
 
 **How it comes up:**
 

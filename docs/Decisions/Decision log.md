@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 # Decision log
 
@@ -143,6 +143,13 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | A button in Image generation's section that brings DES's image settings. | "make a button for the image gen in settings to pull over DES's image gen settings". Built as "Copy DES's image settings", under Test (PR 49). That it shows what DES keeps before bringing it is Claude's choice. | [[Image generation]], [[Copy from DES]] |
 | The model and the whole setup come with it. | "including all the model info and set ups". So: the address, the workflow, the steps, CFG, sampler and scheduler, the Model, CLIP and VAE, and every style word and LoRA. DES keeps its own Model, CLIP and VAE boxes empty because its workflow loads those files itself, so their names are read out of the workflow and put in the empty boxes here. A workflow that names its own model is said to on the page, with the names, and DES's workflows are filled the way DES fills them. | [[Image generation]], [[How a picture is made]] |
+
+## 16 Dec 2026: a failed message can be sent again, and says why
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| A way to send a failed message again, and the reason it failed. | "There's no way to send a failed message again and it also doesn't tell you why it failed". Asked whether this was about DWE: "for my fucking app for fucking dwe". | [[When a reply fails]] |
+| The reason comes from the API or SillyTavern, and is shown where the message failed. | Read back to Dazia as: "Add a way to resend a failed message in DWE's chat, and show why it failed, using the error from the API or SillyTavern, right where the message failed." Dazia: "Send it". Built as a note under the newest message in Cast Chat with **Send again** (PR 50). Everything else about it is Claude's choice: see [[Waiting on Dazia]]. | [[When a reply fails]], [[Cast Chat]] |
 
 ## Related
 

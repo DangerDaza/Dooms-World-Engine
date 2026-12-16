@@ -24,7 +24,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { serveStandIn, seedChapter, ROOT } from './standIn.mjs';
+import { serveStandIn, seedChapter, enterSeeded, ROOT } from './standIn.mjs';
 import { findChromium } from './realSt.mjs';
 
 export const OUT = path.join(ROOT, 'docs', 'Pictures');
@@ -142,8 +142,47 @@ const realAtHand = () => !!(process.env.DWE_ST_DIR || (process.env.DWE_ST_URL &&
 export const CROWDED = Object.freeze(['workshop-list-desktop', 'workshop-list-phone', 'workshop-find-desktop', 'workshop-where-desktop']);
 const CROWD = 60;
 
-/** The two taken here, over the stand-in page: the D button's menu, and the screen it leads to from an ordinary chat. */
-export const TAKEN_HERE = Object.freeze(['d-button-menu', 'make-chat-a-chapter-desktop']);
+/**
+ * The ones taken here, over the stand-in page: the D button's menu, the screen it leads to from an ordinary chat,
+ * and a reply that failed in Cast Chat (the note under the message, at a desk and on a phone with its Details open).
+ */
+export const TAKEN_HERE = Object.freeze(['d-button-menu', 'make-chat-a-chapter-desktop', 'reply-failed-desktop', 'reply-failed-phone']);
+
+/** A short chapter for the pictures of a reply that failed, and the answer that fails it: a service out of free requests. */
+const FAILED_CHAT = [
+    { name: 'Narrator', is_user: false, is_system: false, extra: {}, mes: 'Rain sheets off the overpass. The buyer\'s car idles at the far end, lights off.\n\n<say name="Mara" mood="wary">"He came alone. That is either very good or very bad."</say>' },
+    { name: 'Jack', is_user: true, is_system: false, extra: {}, mes: 'I keep the case under my coat and walk out to meet him.' },
+    { name: 'Narrator', is_user: false, is_system: false, extra: {}, mes: 'Gravel shifts under your boots. A window slides down a hand\'s width.\n\n<say name="Mara" mood="wary">"Slowly, Jack."</say>' },
+];
+const FAILED_ANSWER = { status: 429, statusText: 'Too Many Requests', body: JSON.stringify({ error: { message: 'Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day', code: 429 } }), title: 'Chat Completion API', text: 'Rate limit exceeded: free-models-per-day' };
+
+/** The pictures of a reply that failed: a fresh page each, a message sent, and the note that stands under it. [{ name, png, width }] */
+async function takeFailed(browser, names) {
+    const taken = [];
+    for (const name of names) {
+        const phone = name.endsWith('-phone');
+        const server = await serveStandIn();
+        const page = await browser.newPage(phone ? { viewport: { width: 390, height: 760 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true } : { viewport: { width: 1200, height: 700 }, deviceScaleFactor: 2 });
+        try {
+            await page.goto(server.url);
+            await page.waitForSelector('#dwe-menu-open');
+            if (phone) await page.evaluate(() => document.body.classList.add('phone'));
+            await seedChapter(page, { messages: FAILED_CHAT });
+            await page.evaluate((answer) => { settings.doomsWorldEngine = { ...settings.doomsWorldEngine, memory: { on: false } }; window.noticeMs = 50; failures.push(answer); }, FAILED_ANSWER);
+            await enterSeeded(page);
+            await page.fill('.dwe-ch-box', 'I hold the case up where he can see it, and wait.');
+            await page.click('.dwe-ch-send');
+            await page.waitForFunction(() => /The answer said/.test(document.querySelector('.dwe-fail-said')?.textContent || ''));
+            if (phone) { await page.click('.dwe-fail-details summary'); await page.waitForSelector('.dwe-fail-raw', { state: 'visible' }); }
+            await page.waitForTimeout(400);    // the app fades in, and SillyTavern's own notice goes: a picture taken at once comes out dim
+            taken.push({ name, png: await page.screenshot(), width: phone ? PHONE : 1200 });
+        } finally {
+            await page.close();
+            await server.close();
+        }
+    }
+    return taken;
+}
 
 const ORDINARY_CHAT = [
     { name: 'Seraphina', is_user: false, is_system: false, mes: 'The forest is quiet tonight.', extra: {}, send_date: 'December 1, 2026 9:00pm' },
@@ -254,7 +293,7 @@ async function main() {
             const run = spawnSync(process.execPath, [path.join(ROOT, 'test', 'support', 'shots.mjs'), '--st', '--out', path.join(temp, 'real'), ...only], { stdio: 'inherit' });
             if (run.status !== 0) throw new Error('shots.mjs --st did not finish');
         }
-        const here = await takeHere(browser, names.filter(n => TAKEN_HERE.includes(n)));
+        const here = [...await takeHere(browser, names.filter(n => TAKEN_HERE.includes(n) && !n.startsWith('reply-failed'))), ...await takeFailed(browser, names.filter(n => n.startsWith('reply-failed')))];
         await mkdir(OUT, { recursive: true });
         const page = await browser.newPage();
         for (const name of fromShots) {

@@ -6,7 +6,10 @@
  * events, same order, the same changes to its one list of messages).
  *
  * The test tells it what the "model" answers through window.replies, and
- * how fast through window.pace.
+ * how fast through window.pace. A reply can also be made to go wrong the
+ * ways a real SillyTavern 1.19 lets one, through window.failures (see
+ * `goesWrong` in the page): what it throws or answers, which notice it
+ * shows, and what it leaves in the chat are as they were found there.
  */
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -71,7 +74,23 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
   window.toasts = [];         // SillyTavern's passing notices, as they were asked for
   window.worldInfo = {};      // SillyTavern's own lorebooks, as its files hold them: { name: { entries: { uid: entry }, extensions } }. A test puts books here; what the app saves lands here
   window.worldInfoOn = [];    // the books switched on in SillyTavern's own list (its selected_world_info). Push to it, never put another list in its place
-  window.toastr = { info(text, title, opt) { toasts.push({ text, opt: opt || {} }); } };
+  window.failures = [];       // what goes wrong with the next reply, in place of an answer from window.replies: see goesWrong
+  window.errorNotices = [];   // SillyTavern's error notices, as they were asked for
+  window.noticeMs = 4000;     // how long an error notice stays on the page
+  window.toastr = {
+    info(text, title, opt) { toasts.push({ text, opt: opt || {} }); },
+    /** An error notice, on the page the way toastr puts one: built whole, then put in the holder, and gone after a while. */
+    error(text, title) {
+      errorNotices.push({ text, title: title || '' });
+      const el = document.createElement('div');
+      el.className = 'toast toast-error';
+      el.innerHTML = '<div class="toast-title"></div><div class="toast-message"></div>';
+      el.firstChild.textContent = title || '';
+      el.lastChild.textContent = text || '';
+      document.getElementById('toast-container').prepend(el);
+      setTimeout(() => el.remove(), noticeMs);
+    },
+  };
   const T = ${JSON.stringify(EVENTS)};
   const listeners = {};
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -127,6 +146,50 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
     if (stopped) await emit(T.GENERATION_STOPPED);
   }
 
+  /**
+   * A reply that goes wrong, each way as a real SillyTavern 1.19.1 was seen to do it. What goes wrong is one of:
+   *   { before: true }                  its own server does not answer: handled in generate, before anything is taken
+   *   { status, body, title?, text? }   the request is answered with an error before a word is written. A notice is
+   *                                     shown when title or text is given (SillyTavern shows none for an error page).
+   *                                     It throws "Got response status N"; a swipe goes back to the version before and throws nothing
+   *   { cut: n }                        the connection drops after n letters of the reply: no notice, nothing thrown, nothing answered
+   *   { midway: n, title?, text? }      an error arrives after n letters: a notice, and the reply counts as finished
+   *   { empty: true }                   the model answers nothing: an empty reply that counts as finished
+   */
+  async function goesWrong(type, wrong) {
+    let m = chat[chat.length - 1];
+    const done = async () => { busy(false); await emit(T.GENERATION_ENDED, chat.length); };
+    const fresh = (text) => { m = { name: 'Narrator', is_user: false, is_system: false, mes: text, extra: {}, swipe_id: 0, swipes: [text] }; chat.push(m); draw(); };
+    if (wrong.status) {
+      window.generateAnswer = { status: wrong.status, statusText: wrong.statusText || '', body: wrong.body || '', type: wrong.type || '' };
+      const res = await fetch('/api/backends/chat-completions/generate', { method: 'POST', headers: stctx.getRequestHeaders(), body: JSON.stringify({ stream: true }) });
+      await res.text().catch(() => '');
+      if (wrong.title || wrong.text) toastr.error(wrong.text || '', wrong.title || '');
+      if (type === 'swipe') {
+        m.swipe_id = Math.max(0, m.swipes.length - 1);
+        m.mes = m.swipes[m.swipe_id];
+        await emit(T.MESSAGE_SWIPED, chat.length - 1);
+        await done();
+        return undefined;
+      }
+      await done();
+      throw new Error('Got response status ' + res.status);
+    }
+    const whole = replies.length ? replies.shift() : 'Nothing stirs.';
+    const part = wrong.empty ? '' : whole.slice(0, wrong.cut != null ? wrong.cut : wrong.midway);
+    const start = wrong.empty ? '' : (part || '...');    // SillyTavern starts a reply with three dots, and they stay when nothing arrives
+    if (type === 'continue' && m && !m.is_user) m.mes += part;
+    else if (type === 'swipe') { m.mes = start; m.swipes[m.swipe_id] = start; }
+    else fresh(start);
+    if (wrong.midway != null && (wrong.title || wrong.text)) toastr.error(wrong.text || '', wrong.title || '');
+    const finished = wrong.cut == null;
+    if (finished || type === 'normal' || type === 'regenerate') await emit(T.MESSAGE_RECEIVED, chat.length - 1, type);
+    if (finished) await emit(T.CHARACTER_MESSAGE_RENDERED, chat.length - 1, type);
+    await stctx.saveChat();
+    await done();
+    return finished ? m.mes : undefined;
+  }
+
   async function generate(type) {
     log.push('generate ' + type);
     if (generating) return;
@@ -135,6 +198,13 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
     await emit(T.GENERATION_STARTED, type, {}, false);
     const box = document.getElementById('send_textarea');
     const text = box.value;
+    const wrong = failures.length ? failures.shift() : null;
+    if (wrong && wrong.before) {    // SillyTavern asks its own server first; with no answer nothing is taken and nothing is asked
+      busy(false);
+      await emit(T.GENERATION_ENDED, chat.length);
+      toastr.error(wrong.text || 'Verify that the server is running and accessible.', wrong.title || 'ST Server cannot be reached');
+      throw new Error('Server unreachable');
+    }
     if (type === 'normal' && text) {
       box.value = '';
       if (text.startsWith('/')) { log.push('slash ' + text); busy(false); await emit(T.GENERATION_ENDED, chat.length); return; }
@@ -153,6 +223,7 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
     const built = { prompt: request(await lore()) };
     sent.push(built.prompt);
     await emit(T.GENERATE_AFTER_DATA, built, false);
+    if (wrong) return goesWrong(type, wrong);
     let m = chat[chat.length - 1];
     if (type === 'continue' && m && !m.is_user) {
       await stream(m, m.mes);
@@ -172,6 +243,7 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
     await stctx.saveChat();
     busy(false);
     await emit(T.GENERATION_ENDED, chat.length);
+    return stopped ? undefined : m.mes;    // SillyTavern answers with the reply it finished, and with nothing for one that was stopped
   }
 
   window.stctx = {
@@ -300,6 +372,12 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
       if (name in files && name in pictures) return new Response(Uint8Array.from(atob(pictures[name]), c => c.charCodeAt(0)));
       if (name in files) return new Response(files[name]);
       return window.filesFromOutside ? realFetch(url, opt) : new Response('', { status: 404 });    // shots.mjs serves its stand-in pictures itself
+    }
+    if (u === '/api/backends/chat-completions/generate') {    // only a reply that goes wrong asks here: answered as the test said
+      const a = window.generateAnswer || { status: 200, body: '' };
+      window.generateAnswer = null;
+      const kind = a.type || ('{['.includes(String(a.body).trim().charAt(0)) && String(a.body).trim() ? 'application/json' : 'text/html');
+      return new Response(a.body, { status: a.status, statusText: a.statusText || '', headers: { 'Content-Type': kind } });
     }
     if (u === '/api/files/upload') {
       const b = JSON.parse(opt.body);

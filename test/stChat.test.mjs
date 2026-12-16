@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeStChat } from '../src/stChat.js';
+import { makeFailWatch } from '../src/replyFails.js';
 
 /** A SillyTavern context and page with just what src/stChat.js touches. */
-function setup({ drawn = [0, 1, 2] } = {}) {
+function setup({ drawn = [0, 1, 2], fails = null } = {}) {
     const calls = [];
     const listeners = {};
     const box = { value: '' };
@@ -35,7 +36,7 @@ function setup({ drawn = [0, 1, 2] } = {}) {
         takes: true,
         fails: false,
     };
-    const chat = makeStChat(() => ctx, { doc, log: { warn() {}, error() {} } });
+    const chat = makeStChat(() => ctx, { doc, log: { warn() {}, error() {} }, fails });
     return { chat, ctx, calls, box, body, listeners };
 }
 
@@ -71,7 +72,77 @@ test('send goes through SillyTavern\'s own message box, and says when SillyTaver
     assert.equal(t.box.value, '', 'and SillyTavern\'s box is not left holding it');
     t.ctx.takes = true;
     t.ctx.fails = true;
-    assert.equal(await t.chat.send('Taken, then the model failed'), true, 'SillyTavern has the message; its own notice says what went wrong');
+    assert.equal(await t.chat.send('Taken, then the model failed'), true, 'SillyTavern has the message; why the reply failed is kept for `failure()`');
+    assert.equal(t.chat.failure(), null, 'with no watch handed in, nothing is said of a failure');
+    t.chat.forgetFailure();
+    t.chat.onFailure(() => {})();
+});
+
+/** As `setup`, with the failure watch and the three events of SillyTavern's it is told by. `generate` does what `script` says. */
+function watched(script) {
+    const t = setup({ fails: makeFailWatch() });
+    Object.assign(t.ctx.eventTypes, { GENERATE_AFTER_DATA: 'generate_after_data', MESSAGE_RECEIVED: 'message_received', GENERATION_STOPPED: 'generation_stopped' });
+    const say = (name, ...a) => t.ctx.eventSource.emit(t.ctx.eventTypes[name], ...a);
+    t.ctx.generate = async (type) => { t.box.value = ''; return script(type, say, t.ctx.chat); };
+    t.ctx.swipe.to = async () => script('swipe', say, t.ctx.chat);
+    t.hearing = () => ['generate_after_data', 'message_received', 'generation_stopped'].map(e => (t.listeners[e] || []).length);
+    return t;
+}
+
+test('a reply that fails is told to the watch: SillyTavern\'s "ended" comes either way, so these are the only signs', async () => {
+    // Refused before a word: the player's message is in the chat, SillyTavern throws.
+    const t = watched(async (type, say, chat) => {
+        chat.push({ mes: 'I open the door.', is_user: true });
+        await say('GENERATE_AFTER_DATA', {}, false);
+        assert.deepEqual(t.hearing(), [1, 1, 1], 'listening while the reply is asked for');
+        throw new Error('Got response status 429');
+    });
+    const told = [];
+    t.chat.onFailure(() => told.push(1));
+    assert.equal(await t.chat.send('I open the door.'), true, 'the message was taken');
+    assert.deepEqual(t.hearing(), [0, 0, 0], 'and not a moment longer');
+    const fail = t.chat.failure();
+    assert.deepEqual([fail.kind, fail.type, fail.after, fail.head], ['failed', 'normal', 'own', 'No reply came.']);
+    assert.equal(told.length, 1);
+    t.chat.forgetFailure();
+    assert.equal(t.chat.failure(), null);
+});
+
+test('a reply that worked, one stopped on purpose, a dry run and a slash command leave no failure', async () => {
+    let t = watched(async (type, say, chat) => { await say('GENERATE_AFTER_DATA', {}, false); chat.push({ mes: 'The door opens.', is_user: false }); await say('MESSAGE_RECEIVED', chat.length - 1, type); return 'The door opens.'; });
+    await t.chat.send('I open the door.');
+    assert.equal(t.chat.failure(), null);
+    t = watched(async (type, say, chat) => { await say('GENERATE_AFTER_DATA', {}, false); chat.push({ mes: 'The', is_user: false }); await say('GENERATION_STOPPED'); return undefined; });
+    await t.chat.regenerate();
+    assert.equal(t.chat.failure(), null, 'stopped by the player, or by the dice at a roll');
+    t = watched(async (type, say) => { await say('GENERATE_AFTER_DATA', {}, true); return undefined; });
+    await t.chat.continueReply();
+    assert.equal(t.chat.failure(), null, 'a dry run only puts the prompt together: nothing was asked');
+    t = watched(async () => undefined);
+    await t.chat.send('/echo hi');
+    assert.equal(t.chat.failure(), null);
+});
+
+test('a reply that broke off with no error, a failed Regenerate, Continue and swipe, and a message never taken', async () => {
+    let t = watched(async (type, say, chat) => { await say('GENERATE_AFTER_DATA', {}, false); chat.push({ mes: 'The door cr', is_user: false }); await say('MESSAGE_RECEIVED', chat.length - 1, type); return undefined; });
+    await t.chat.send('');
+    assert.deepEqual([t.chat.failure().head, t.chat.failure().wrote], ['The reply broke off part way.', true]);
+    t = watched(async (type, say, chat) => { chat.pop(); await say('GENERATE_AFTER_DATA', {}, false); throw new Error('Got response status 500'); });
+    await assert.rejects(t.chat.regenerate(), /status 500/, 'what SillyTavern throws is thrown on');
+    assert.deepEqual([t.chat.failure().type, t.chat.failure().after], ['regenerate', 'own'], 'SillyTavern threw the old reply away first');
+    t = watched(async (type, say) => { await say('GENERATE_AFTER_DATA', {}, false); throw new Error('Got response status 500'); });
+    await assert.rejects(t.chat.continueReply());
+    assert.deepEqual([t.chat.failure().type, t.chat.failure().head], ['continue', 'The reply was not carried on.']);
+    t = watched(async (type, say) => { await say('GENERATE_AFTER_DATA', {}, false); return undefined; });
+    await t.chat.swipe('right');
+    assert.deepEqual([t.chat.failure().type, t.chat.failure().head], ['swipe', 'No new version was written.'], 'a swipe that failed throws nothing and answers nothing');
+    t = watched(async (type, say, chat) => { await say('GENERATE_AFTER_DATA', {}, false); await say('MESSAGE_RECEIVED', chat.length - 1, 'swipe'); return undefined; });
+    await t.chat.swipe('right');
+    assert.equal(t.chat.failure(), null, 'and one that worked answers nothing too: the reply handed over is the sign');
+    t = watched(async () => { throw new Error('Server unreachable'); });
+    t.ctx.generate = async () => { throw new Error('Server unreachable'); };    // the box is left as it was
+    assert.equal(await t.chat.send('Lost?'), false);
+    assert.deepEqual([t.chat.failure().kind, t.chat.failure().head], ['unsent', 'Your message was not sent.']);
 });
 
 test('stop, regenerate, continue and swipe are SillyTavern\'s own', async () => {

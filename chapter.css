@@ -203,6 +203,19 @@ body.dwe-under .dwe-ch-head { padding-top: 8px; }
 .dwe-msg-foot .dwe-confirm { margin-right: 6px; }
 .dwe-ch-busy .dwe-msg-foot { visibility: hidden; }    /* nothing can be changed while a reply is being written */
 
+/* A reply that failed (src/replyFailScreens.js): a note under the newest message that says what happened and why,
+   offers to ask again, and keeps everything as it came behind "Details". */
+.dwe-chapter .dwe-ch-failed:empty { display: none; }
+.dwe-chapter .dwe-fail { margin: 6px 16px 4px; padding: 10px 14px 12px; background: var(--dwe-danger-soft); border: 1px solid var(--dwe-danger-line); border-radius: var(--dwe-radius-small); color: var(--dwe-text); line-height: 1.45; }
+.dwe-chapter .dwe-fail p { margin: 0; }
+.dwe-chapter .dwe-fail-head { color: var(--dwe-danger); font-weight: 600; }
+.dwe-chapter .dwe-fail-said { margin-top: 6px; color: var(--dwe-muted); font-size: 0.92em; overflow-wrap: anywhere; }
+.dwe-chapter .dwe-fail-ways { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.dwe-chapter .dwe-fail-details { margin-top: 10px; color: var(--dwe-muted); font-size: 0.88em; }
+.dwe-chapter .dwe-fail-details summary { display: list-item; width: fit-content; padding: 4px 0; cursor: pointer; }
+.dwe-chapter .dwe-fail-raw { margin-top: 4px; padding: 8px 10px; max-height: 40dvh; overflow-y: auto; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius-small); white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--dwe-font-mono); font-size: 0.92em; user-select: text; -webkit-user-select: text; }
+.dwe-chapter .dwe-tool-again { color: var(--dwe-text); border: 1px solid var(--dwe-line-strong); margin-right: 4px; }
+
 /* Changing a message */
 .dwe-ch-editform { display: grid; gap: 8px; padding: 0 16px; }
 .dwe-chapter .dwe-ch-editbox { width: 100%; min-height: 140px; max-height: 60dvh; resize: vertical; line-height: 1.45; font-size: max(16px, 1em); field-sizing: content; }

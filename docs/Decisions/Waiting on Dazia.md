@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 # Waiting on Dazia
 
@@ -329,6 +329,19 @@ See [[Lorebooks tab]], [[Lorebook layers]] and [[How lore reaches a reply]].
 - **A copy that was changed in DWE is written out beside SillyTavern's book** as "… (from DWE)", and you choose which to keep. Nothing is merged for you. See [[Moving the old lorebook copies]].
 - **A world's file still carries its lorebooks' contents,** and a same-named book that differs stays yours unless you choose the file's. See [[World file]].
 - **A second Canon book of the same name gets a number** ("Canon - Jack (2)") when two stories share a name.
+
+## When a reply fails
+
+See [[When a reply fails]]. Dazia asked for a way to send a failed message again and for the reason it failed (16 Dec 2026). How it was built is Claude's choice throughout.
+
+- **"Failed" was read both ways:** a message SillyTavern never took, and a reply that errored or broke off part way. Both were built.
+- **A reply you stop yourself gets no note,** and neither does one the dice stop for a roll.
+- **The reason is not kept across a reload.** The message still offers Send again; the note is gone.
+- **Send again shows on any unanswered newest message of yours,** not only after a failure: also after a reload, after a reply was stopped before its first word, and after a reply was deleted.
+- **A reply that finished while an error was reported gets a softer note,** "This reply may be cut short", with the choice to carry on or ask again.
+- **The plain-word reasons and their wording.** They are worked out from the status and a few words of the error. The error as it came is always under Details.
+- **Nothing is asked again by itself.** An automatic retry was not built: a reply that fails for lack of credit would fail again and again.
+- **After a failed Continue or a failed new version, Regenerate is not offered in the note,** because it would throw away a whole reply or every earlier version.
 
 ## Settings, theme and replies
 
