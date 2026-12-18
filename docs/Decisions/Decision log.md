@@ -162,7 +162,7 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |
 | --- | --- | --- |
-| Cast Chat draws a reply's HTML the way SillyTavern does, through SillyTavern's own safety cleaner. | Shown a name plate printed as code: "I take it this is cast chats attempt at showing html?" Offered to draw it as SillyTavern does, with the same cleanup that strips scripts, Dazia said "Yes" (PR 52). HTML comments are hidden. | [[Cast Chat]] |
+| Cast Chat draws a reply's HTML the way SillyTavern does, through SillyTavern's own safety cleaner. | Shown a name plate printed as code: "I take it this is cast chats attempt at showing html?" Offered to draw it as SillyTavern does, with the same cleanup that strips scripts, Dazia said "Yes" (PR 53). HTML comments are hidden. | [[Cast Chat]] |
 
 ## Related
 
