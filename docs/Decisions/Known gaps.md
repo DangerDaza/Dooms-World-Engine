@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 # Known gaps
 
@@ -81,6 +81,7 @@ See [[Quests]].
 
 ## Cast Chat
 
+- **Small HTML inside a line** (`<sup>`, `<small>`, a link) still shows as text in Cast Chat. Blocks of HTML are drawn. See [[Cast Chat]].
 - **Two characters who share a first name** get no picture from the first name alone. See [[Cast Chat]].
 - **Marking by colour alone has no mood pictures,** and someone the Workshop does not know has no name there. Both has both. See [[Speaker marks]].
 - **A reply that lost its marks before 13 Dec 2026 stays grey.** A reply carried on while a Regex script was removing tags from the prompt was saved without them, and they cannot be put back from the chat file. Swipe or regenerate it. New replies keep theirs. See [[Carrying a reply on]].

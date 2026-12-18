@@ -32,6 +32,10 @@
  * A message may also carry note tags for other parts of the app (an items
  * line, a roll): they are listed here (NOTE_TAGS), found by
  * src/noteTags.js, and come out as blocks of their own, where they stood.
+ *
+ * A block of HTML the model wrote (a styled div, a table) is a block of
+ * its own too, drawn as HTML once SillyTavern's cleaner has been through
+ * it (src/richHtml.js), and HTML comments are taken out of the words.
  */
 
 import { esc } from './html.js';
@@ -42,6 +46,7 @@ import { itemsNoteHtml } from './itemMarks.js';
 import { QUEST_TAG } from './quests.js';
 import { questNoteHtml } from './questScreens.js';
 import { PIC_TAG, picNoteHtml } from './scenePicMarks.js';
+import { htmlPieces, withoutComments, cleanHtml, HALF_BLOCK } from './richHtml.js';
 
 export const SAY_TAG = 'say';
 export const SAY_NAME = 'name';
@@ -67,6 +72,8 @@ const OPENS_WITH_SAY = new RegExp(`^\\s*<${SAY_TAG}\\b`, 'i');
 const FENCE = /```(?:[^\n`]*\n)?([\s\S]*?)(?:\n?```|$)/g;
 /** The start of a tag whose end hasn't arrived yet, at the very end of the text. */
 const HALF_TAG = new RegExp(`<\\/?(?:(?:${SAY_TAG}|${KNOWN_TAGS})\\b[^<>\\n]{0,160}|[a-z]{0,6})$`, 'i');
+/** The start of an HTML comment at the very end of the text. */
+const HALF_COMMENT = /<!-?-?$/;
 const RULE = /^([-*_])(?:[ \t]*\1){2,}$/;
 const HAS_WORDS = /[\p{L}\p{N}]/u;
 const EMPTY_MARK = /<font\b[^<>]*>\s*$/i;    // a colour mark with nothing in it yet
@@ -216,21 +223,28 @@ function proseInto(out, chunk, speech) {
  * @param {boolean} [opt.speech]     read say tags (off for what the player wrote)
  * @param {boolean} [opt.own]        the text is the player's own: only note tags listed with `own` are read
  * @param {object} [opt.noteTags]    the note tags to read (NOTE_TAGS)
- * @returns {{ kind: 'narration' | 'speech' | 'code' | 'note', name: string, mood: string, color: string, html: string, note?: object }[]}
+ * @returns {{ kind: 'narration' | 'speech' | 'code' | 'html' | 'note', name: string, mood: string, color: string, html: string, note?: object }[]}
  *   A 'note' block is a note tag, where it stood: `note` is { tag, attrs, inner, raw, closed } and `html` is
  *   empty, because drawing it is its own part's work (src/chapterScreens.js asks NOTE_TAGS).
  */
 export function blocksOf(text, { streaming = false, speech = true, own = false, noteTags = NOTE_TAGS } = {}) {
     const notes = readerOf(noteTags);
     let src = String(text ?? '').replace(/\r\n?/g, '\n');
-    if (streaming) src = notes.held(src.replace(HALF_TAG, '').replace(EMPTY_MARK, ''));
+    if (streaming) src = notes.held(src.replace(HALF_COMMENT, '').replace(HALF_BLOCK, '').replace(HALF_TAG, '').replace(EMPTY_MARK, ''));
     const raw = [];
-    /** Words outside a code fence: the note tags come out where they stand, the rest is prose. */
+    /** Words between note tags: a block of HTML (src/richHtml.js) stands as it is, the rest is read for speakers. */
+    const words = (chunk) => {
+        for (const piece of htmlPieces(chunk)) {
+            if (piece.html) raw.push({ kind: 'html', name: '', mood: '', color: '', text: piece.html });
+            else proseInto(raw, piece.text, speech);
+        }
+    };
+    /** Words outside a code fence: comments go, the note tags come out where they stand, the rest is prose. */
     const prose = (chunk) => {
         if (!speech && !own) { proseInto(raw, chunk, speech); return; }    // a note that was never sent: nothing in it is read
-        for (const piece of notes.cut(chunk, { streaming, own })) {
+        for (const piece of notes.cut(withoutComments(chunk), { streaming, own })) {
             if (piece.note) raw.push({ kind: 'note', name: '', mood: '', color: '', text: '', note: piece.note });
-            else proseInto(raw, piece.text, speech);
+            else words(piece.text);
         }
     };
     let at = 0;
@@ -244,10 +258,11 @@ export function blocksOf(text, { streaming = false, speech = true, own = false, 
         if (b.kind === 'note') return { kind: 'note', name: '', mood: '', color: '', html: '', note: b.note };
         const open = streaming && i === raw.length - 1;
         const html = b.kind === 'code' ? `<pre class="dwe-code"><code>${esc(b.text)}</code></pre>`
+            : b.kind === 'html' ? cleanHtml(b.text)
             : b.kind === 'speech' ? inlineHtml(b.text, { open })
                 : narrationHtml(b.text, open);
         return { kind: b.kind, name: b.name, mood: b.mood, color: b.color, html };
-    });
+    }).filter(b => b.kind !== 'html' || b.html.trim());    // a block the cleaner left nothing of (a style block) leaves no row
 }
 
 /**

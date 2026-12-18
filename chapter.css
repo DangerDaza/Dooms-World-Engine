@@ -138,6 +138,9 @@ body.dwe-under .dwe-ch-head { padding-top: 8px; }
 .dwe-nar { border-left-color: color-mix(in srgb, var(--dwe-cc-accent) 20%, transparent); }
 .dwe-nar .dwe-row-name, .dwe-nar .dwe-row-text { color: var(--dwe-cc-narrator); font-style: var(--dwe-cc-narrator-style); }
 .dwe-nar-code .dwe-row-text { font-style: normal; }
+/* The model's own HTML (src/richHtml.js), as SillyTavern draws it: its own styles, kept inside its row (nothing fixed escapes it) and never wider than the chat. */
+.dwe-msg-body .dwe-rich { max-width: 100%; overflow-x: auto; contain: layout paint; font-style: normal; }
+.dwe-msg-body .dwe-rich :is(img, video, svg) { max-width: 100%; height: auto; }
 .dwe-own { background: transparent; border-left-color: var(--dwe-cc-accent); }
 .dwe-own .dwe-row-name { color: var(--dwe-cc-accent); }
 .dwe-own .dwe-msg-body { display: block; width: auto; }    /* a block, so the words run round the picture */

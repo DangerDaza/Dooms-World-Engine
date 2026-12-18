@@ -59,8 +59,15 @@ import { trimPics } from './src/scenePicMarks.js';
 import { makeGestures } from './src/gestures.js';
 import { makeSidePages } from './src/sidePages.js';
 import { makeAtlasPage } from './src/atlasPage.js';
+import { useCleaner, sillyTavernCleaner } from './src/richHtml.js';
 
 const ctx = () => SillyTavern.getContext();
+
+// The model's own HTML in Cast Chat goes through SillyTavern's own DOMPurify, as SillyTavern's chat does (src/richHtml.js).
+{
+    const purify = SillyTavern.libs?.DOMPurify || globalThis.DOMPurify;
+    if (purify && typeof purify.sanitize === 'function') useCleaner(sillyTavernCleaner(purify));
+}
 
 function settingsHome() {
     return {

@@ -3,10 +3,10 @@ tags:
   - dwe/screen
 status: on main
 since: PR 3
-changed: PR 48
+changed: PR 51
 aliases:
   - bubble chat
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 # Cast Chat
 
@@ -24,6 +24,8 @@ A reply is not shown as one block of text. It is split, top to bottom, into:
 The picture follows the **mood** the narrator gave the line: a line marked "amusement" shows that character's amusement picture, if they have one in the [[Workshop]]. Otherwise their portrait.
 
 A speaker the Workshop does not know still gets a line of their own, with a steady colour worked out from the name. A line whose speaker cannot be told shows as "Unknown" rather than guessed.
+
+**The model's own HTML** is drawn as HTML, the way SillyTavern draws it. When a reply holds a styled box (a name plate, a sign, a letter), a table or a picture, it shows as that, in a row of its own with no name over it, not as code. HTML comments (such as `<!-- GFX_START -->`) never show.
 
 **A scene picture** stands under the reply it was drawn after, as part of that reply. See [[Scene pictures]].
 
@@ -65,6 +67,7 @@ This is the one exception to "fresh code only" (see [[Ground rules]]). What came
 - A colour with no name is matched among the characters present in the chapter: its players and everyone its text has named.
 - A line that carries a name and a colour is its named speaker's. A Workshop character is drawn in their Workshop colour whatever colour the line was written in; someone the Workshop does not know is drawn in the colour they were written in.
 - While a reply streams, a half-written mark at the end is held back, so you never see broken tags.
+- **The model's HTML.** A block starts at one of a fixed list of elements (`div`, `table`, `img`, `details`, a heading and the like) and runs to the tag that closes it. It goes through SillyTavern's own DOMPurify with the settings SillyTavern cleans a message with, so a script, an `onclick` or anything else unsafe is gone before it is drawn, a class the model names gets `custom-` in front, and outside pictures are held back when SillyTavern is set to. Everything else in a reply (speaker marks, bold, the note tags for dice, items, quests and the scene) is read as before. While a reply streams, a block is drawn as far as it has been written.
 
 ## Rules to keep
 
@@ -72,6 +75,7 @@ This is the one exception to "fresh code only" (see [[Ground rules]]). What came
 - A character's own colours come from the Workshop, not from the theme.
 - No hover or transition styles on the rows. They made scrolling slower.
 - Before bringing over anything more from DES under the exception, check in DES's history that the lines are Dazia's.
+- The model's HTML reaches the page only through the cleaner `index.js` hands `src/richHtml.js`. Without one it is shown as text. A `<style>` block is always left out: in Cast Chat it would restyle the whole app.
 
 ## Waiting on Dazia
 
@@ -79,17 +83,20 @@ This is the one exception to "fresh code only" (see [[Ground rules]]). What came
 - Your own message shows your character's picture and name.
 - DES's five other setups (Grimoire, Ops Console, Lumen, Arcade, Inked) and its size and spacing sliders were not brought over.
 - DWE starts on Both (the narrator names each speaker and colours the line), and the toggle is one for the whole app.
+- A style block the model writes is left out, where SillyTavern keeps it for that one message. A `<p>` tag does not start a block of HTML, because models wrap narration in it.
 
 ## Known gaps
 
 - It depends on the model following the marking instructions.
 - Names are searched in the whole library, so two characters who share a first name get no picture from a first name alone.
 - By colour alone has no mood pictures.
+- Small HTML inside a line (such as `<sup>` or `<small>`) still shows as text. Only blocks are drawn.
+- A speaker's line written inside a block of HTML is drawn as part of the block, without the speaker's name and picture.
 - A reply with no marks at all is drawn as narration, in grey. A reply that lost its marks while it was carried on (before 13 Dec 2026) looks like that, and a swipe or regenerate mends it. See [[Carrying a reply on]].
 
 ## Where it lives
 
-`src/chapterScreens.js` (the markup of a row), `chapter.css` (both looks), `src/cast.js` (who a line belongs to and how it looks), `src/speech.js` and `src/inline.js` (reading the message), `theme.css` (the `--dwe-cc-…` variables).
+`src/chapterScreens.js` (the markup of a row), `chapter.css` (both looks), `src/cast.js` (who a line belongs to and how it looks), `src/speech.js` and `src/inline.js` (reading the message), `src/richHtml.js` (the model's own HTML), `theme.css` (the `--dwe-cc-…` variables).
 
 ## Related
 

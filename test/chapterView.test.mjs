@@ -112,7 +112,9 @@ test('chapter view: the chat as Cast Chat, drawn live while a reply streams', { 
         assert.equal(await page.evaluate(() => window.hacked), undefined);
         assert.equal(await page.evaluate(() => document.querySelectorAll('.dwe-ch-messages img[src="x"], .dwe-ch-messages script').length), 0);
         assert.deepEqual((await lines(page))[0].slice(0, 2), ['Bad', '"<script>window.hacked=2</script>"']);
-        assert.equal(await page.textContent('.dwe-ch-messages > .dwe-msg:last-child .dwe-nar .dwe-row-text'), 'Look: <img src=x onerror="window.hacked=1">');
+        assert.equal(await page.textContent('.dwe-ch-messages > .dwe-msg:last-child .dwe-nar .dwe-row-text'), 'Look:');
+        // a picture is a block of the model's HTML (src/richHtml.js): with no cleaner handed in, as here, it is shown as text
+        assert.equal(await page.textContent('.dwe-ch-messages > .dwe-msg:last-child .dwe-nar-html .dwe-row-text'), '<img src=x onerror="window.hacked=1">');
         await page.screenshot({ path: path.join(ROOT, 'test', 'out-chapter.png') });
         assert.deepEqual(t.errors, []);
     } finally {

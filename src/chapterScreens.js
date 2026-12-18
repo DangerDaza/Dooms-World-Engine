@@ -36,6 +36,7 @@
 import { esc } from './html.js';
 import { displayName } from './model.js';
 import { blocksOf, speakerKey, withoutNotes, normalizeMarking, NOTE_TAGS } from './speech.js';
+import { withoutComments } from './richHtml.js';
 import { ADOPT_LEVEL } from './adoptScreens.js';
 import { AGAIN_BUTTON } from './replyFailScreens.js';
 
@@ -99,7 +100,7 @@ export function partsOf(m, cast, { streaming = false, teller = '', noteTags = NO
         if (html) blocks.push({ ...b, html });
     }
     if (!blocks.length && streaming) return [{ key: 'typing', text: '', html: TYPING, kind: 'typing' }];
-    const words = kind === 'note' ? text : withoutNotes(text, { own, noteTags });
+    const words = kind === 'note' ? text : withoutComments(withoutNotes(text, { own, noteTags }));
     if (!blocks.length && words.trim()) blocks.push({ kind: 'narration', name: '', mood: '', color: '', html: esc(words.trim()) });    // nothing but "…" or a dash is still what was written
     let before = '';    // who spoke in the row just above, and with which picture; '' after narration
     return blocks.map(b => {
@@ -109,12 +110,13 @@ export function partsOf(m, cast, { streaming = false, teller = '', noteTags = NO
             if (own) return { key: `dwe-par ${cls}`, text: b.html, html: `<div class="dwe-par ${cls} dwe-txt">${b.html}</div>`, kind: 'note' };
             return { key: `dwe-row ${cls}`, text: b.html, html: `<div class="dwe-row ${cls}"><div class="dwe-row-main"><div class="dwe-row-text dwe-txt">${b.html}</div></div></div>`, kind: 'note' };
         }
-        if (own) return { key: 'dwe-par', text: b.html, html: `<div class="dwe-par dwe-txt">${b.html}</div>`, kind: b.kind === 'code' ? 'code' : 'own' };    // the player's paragraphs share one row (messageHtml)
+        const rich = b.kind === 'html';    // a block of the model's own HTML (src/richHtml.js), already cleaned
+        if (own) return { key: rich ? 'dwe-par dwe-rich' : 'dwe-par', text: b.html, html: `<div class="dwe-par${rich ? ' dwe-rich' : ''} dwe-txt">${b.html}</div>`, kind: b.kind === 'code' || rich ? b.kind : 'own' };    // the player's paragraphs share one row (messageHtml)
         if (b.kind !== 'speech' || kind !== 'reply') {
             before = '';
-            const bare = kind !== 'reply' || b.html.startsWith('<hr');    // a note isn't the narrator's, and a scene break needs no name over it
-            const cls = `dwe-row dwe-nar${b.kind === 'code' ? ' dwe-nar-code' : ''}${bare ? ' dwe-nar-bare' : ''} dwe-row-new`;
-            return { key: teller && !bare ? `${cls}|${teller}` : cls, text: b.html, html: `<div class="${cls}"><div class="dwe-row-main">${bare ? '' : headHtml(teller || NARRATOR)}<div class="dwe-row-text dwe-txt">${b.html}</div></div></div>`, kind: b.kind === 'code' ? 'code' : 'narration' };
+            const bare = kind !== 'reply' || rich || b.html.startsWith('<hr');    // a note isn't the narrator's, and a scene break or the model's own HTML needs no name over it
+            const cls = `dwe-row dwe-nar${b.kind === 'code' ? ' dwe-nar-code' : ''}${rich ? ' dwe-nar-html' : ''}${bare ? ' dwe-nar-bare' : ''} dwe-row-new`;
+            return { key: teller && !bare ? `${cls}|${teller}` : cls, text: b.html, html: `<div class="${cls}"><div class="dwe-row-main">${bare ? '' : headHtml(teller || NARRATOR)}<div class="dwe-row-text dwe-txt${rich ? ' dwe-rich' : ''}">${b.html}</div></div></div>`, kind: b.kind === 'code' || rich ? b.kind : 'narration' };
         }
         const look = cast.lookOf(b);
         const known = !!look.name;
