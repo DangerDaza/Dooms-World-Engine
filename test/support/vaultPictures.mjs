@@ -144,9 +144,13 @@ const CROWD = 60;
 
 /**
  * The ones taken here, over the stand-in page: the D button's menu, the screen it leads to from an ordinary chat,
- * and a reply that failed in Cast Chat (the note under the message, at a desk and on a phone with its Details open).
+ * a reply that failed in Cast Chat (the note under the message, at a desk and on a phone with its Details open),
+ * and a missing portrait drawn by itself (while it is drawn, once it is on the card, and the switch in Settings).
  */
-export const TAKEN_HERE = Object.freeze(['d-button-menu', 'make-chat-a-chapter-desktop', 'reply-failed-desktop', 'reply-failed-phone']);
+export const TAKEN_HERE = Object.freeze([
+    'd-button-menu', 'make-chat-a-chapter-desktop', 'reply-failed-desktop', 'reply-failed-phone',
+    'missing-portrait-drawing-desktop', 'missing-portrait-done-desktop', 'missing-portrait-done-phone', 'missing-portrait-settings-desktop',
+]);
 
 /** A short chapter for the pictures of a reply that failed, and the answer that fails it: a service out of free requests. */
 const FAILED_CHAT = [
@@ -176,6 +180,128 @@ async function takeFailed(browser, names) {
             if (phone) { await page.click('.dwe-fail-details summary'); await page.waitForSelector('.dwe-fail-raw', { state: 'visible' }); }
             await page.waitForTimeout(400);    // the app fades in, and SillyTavern's own notice goes: a picture taken at once comes out dim
             taken.push({ name, png: await page.screenshot(), width: phone ? PHONE : 1200 });
+        } finally {
+            await page.close();
+            await server.close();
+        }
+    }
+    return taken;
+}
+
+/** A short chapter for the pictures of a missing portrait: Odo is in the scene and has none, Jack has his. */
+const MILL_CHAT = [
+    { name: 'Jack', is_user: true, is_system: false, extra: {}, mes: 'I knock at the mill door, twice, and wait in the rain.' },
+    { name: 'Narrator', is_user: false, is_system: false, extra: {}, mes: 'Nothing for a while but the wheel turning in the race. Then a bolt draws back.' },
+];
+const MILL_REPLY = 'The door opens a hand\'s width. Flour hangs in the lamplight behind an old man in an apron.\n\n<say name="Odo" mood="wary">"Who\'s there at this hour? The road\'s no place for anyone tonight."</say>';
+const MILL_PEOPLE = [
+    { id: 'char_jack0001', name: 'Jack', kind: 'player', appearance: 'A lean man of thirty, sandy hair, a patched grey coat.', portrait: 'dwe-portrait-char_jack0001-1.png', color: '#7fb4ff', created: 1, updated: 1 },
+    { id: 'char_odoo0001', name: 'Odo', kind: 'npc', pronouns: 'he/him', description: 'The miller, old and kind.', loras: [{ name: 'odo_face', strength: 0.7 }], color: '#e0b070', created: 1, updated: 1 },
+];
+const MILL_WORKFLOW = JSON.stringify({
+    3: { class_type: 'KSampler', inputs: { seed: '%seed%', steps: '%steps%', cfg: '%scale%', sampler_name: '%sampler%', scheduler: '%scheduler%', denoise: 1, model: ['4', 0], positive: ['6', 0], negative: ['7', 0], latent_image: ['5', 0] } },
+    4: { class_type: 'CheckpointLoaderSimple', inputs: { ckpt_name: 'moss.safetensors' } },
+    5: { class_type: 'EmptyLatentImage', inputs: { width: '%width%', height: '%height%', batch_size: 1 } },
+    6: { class_type: 'CLIPTextEncode', inputs: { text: '%prompt%', clip: ['4', 1] } },
+    7: { class_type: 'CLIPTextEncode', inputs: { text: '%negative_prompt%', clip: ['4', 1] } },
+    8: { class_type: 'VAEDecode', inputs: { samples: ['3', 0], vae: ['4', 2] } },
+    9: { class_type: 'SaveImage', inputs: { filename_prefix: 'SillyTavern', images: ['8', 0] } },
+});
+
+/**
+ * The pictures of a portrait drawn by itself: the line over the message box while Odo is drawn, the picture on his
+ * card after, and the switch in Settings. ComfyUI is stood in for behind SillyTavern's routes, and "draws" a plain
+ * painted head; the model that writes his empty Appearance box is the page's own. [{ name, png, width }]
+ */
+async function takeMissing(browser, names) {
+    const taken = [];
+    const desk = names.filter(n => n.endsWith('-desktop'));
+    const phone = names.filter(n => n.endsWith('-phone'));
+    for (const wanted of [desk, phone]) {
+        if (!wanted.length) continue;
+        const onPhone = wanted === phone;
+        const server = await serveStandIn();
+        const page = await browser.newPage(onPhone ? { viewport: { width: 390, height: 760 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true } : { viewport: { width: 1200, height: 700 }, deviceScaleFactor: 2 });
+        try {
+            await page.route('**/user/files/dwe-portrait-*', async (route) => {
+                const name = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop());
+                const data = await page.evaluate((n) => (window.pictures && window.pictures[n]) || null, name);
+                if (!data) return route.fulfill({ status: 404, body: '' });
+                return route.fulfill({ status: 200, contentType: name.endsWith('.webp') ? 'image/webp' : 'image/png', body: Buffer.from(data, 'base64') });
+            });
+            await page.goto(server.url);
+            await page.waitForSelector('#dwe-menu-open');
+            if (onPhone) await page.evaluate(() => document.body.classList.add('phone'));
+            await seedChapter(page, { messages: MILL_CHAT, characters: MILL_PEOPLE });
+            await page.evaluate((workflow) => {
+                settings.doomsWorldEngine = { ...settings.doomsWorldEngine, memory: { on: false }, images: { source: 'comfy', comfy: { workflow: 'Moss.json' }, portrait: { auto: true, style: 'oil portrait, head and shoulders' } } };
+                /** A plain painted head: background, shoulders, face, hair or beard. */
+                const head = (ground, coat, skin, hair, beard) => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 256; canvas.height = 256;
+                    const g = canvas.getContext('2d');
+                    const bg = g.createRadialGradient(128, 90, 20, 128, 128, 200);
+                    bg.addColorStop(0, ground[0]); bg.addColorStop(1, ground[1]);
+                    g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
+                    g.fillStyle = coat; g.beginPath(); g.ellipse(128, 262, 112, 78, 0, 0, Math.PI * 2); g.fill();
+                    g.fillStyle = skin; g.beginPath(); g.ellipse(128, 118, 50, 62, 0, 0, Math.PI * 2); g.fill();
+                    g.fillStyle = hair; g.beginPath(); g.ellipse(128, 76, 54, 30, 0, Math.PI, Math.PI * 2); g.fill();
+                    if (beard) { g.fillStyle = beard; g.beginPath(); g.ellipse(128, 156, 44, 42, 0, 0, Math.PI); g.fill(); }
+                    return canvas.toDataURL('image/png').split(',')[1];
+                };
+                window.pictures = { 'dwe-portrait-char_jack0001-1.png': head(['#4a5a70', '#1c2230'], '#5a5f66', '#d9b08c', '#c8a060', '') };
+                const odo = head(['#7a6040', '#2a2018'], '#e8e2d0', '#e0b890', '#f2f0ea', '#f2f0ea');
+                window.comfy = { workflows: { 'Moss.json': workflow }, hold: null };
+                window.holdPictures = () => { comfy.hold = new Promise((r) => { comfy.release = () => { comfy.hold = null; r(); }; }); };
+                const before = window.fetch;
+                window.fetch = async (url, opt = {}) => {
+                    const u = String(url);
+                    const body = () => JSON.parse(opt.body || '{}');
+                    if (u === '/api/sd/comfy/workflows') return new Response(JSON.stringify(Object.keys(comfy.workflows)));
+                    if (u === '/api/sd/comfy/workflow') return new Response(JSON.stringify(comfy.workflows[body().file_name] || '{}'));
+                    if (u === '/api/sd/comfy/ping') return new Response('');
+                    if (u === '/api/sd/comfy/generate') {
+                        if (comfy.hold) await comfy.hold;
+                        return new Response(JSON.stringify({ format: 'png', data: odo }));
+                    }
+                    return before(url, opt);
+                };
+                stctx.generateRaw = async (request) => {
+                    await new Promise(r => setTimeout(r, 30));
+                    if (!/You describe how a character looks/.test(request.systemPrompt || '')) return '{}';
+                    return 'an old man with a white beard, broad shoulders, a flour-white apron';
+                };
+            }, MILL_WORKFLOW);
+            await enterSeeded(page);
+            await page.evaluate(() => holdPictures());
+            await page.evaluate((r) => { replies.push(r); }, MILL_REPLY);
+            await page.fill('.dwe-ch-box', 'I pull my hood back so he can see my face.');
+            await page.click('.dwe-ch-send');
+            await page.waitForFunction(() => /Drawing one/.test(document.querySelector('.dwe-autoportrait-bar')?.textContent || ''), null, { timeout: 15000 });
+            await page.waitForTimeout(2200);    // a count of seconds that reads like one
+            const shot = async (name) => { await page.waitForTimeout(400); taken.push({ name, png: await page.screenshot(), width: onPhone ? PHONE : 1200 }); };
+            if (wanted.includes('missing-portrait-drawing-desktop')) await shot('missing-portrait-drawing-desktop');
+            await page.evaluate(() => comfy.release());
+            await page.waitForFunction(() => /has a picture now/.test(document.querySelector('.dwe-autoportrait-bar')?.textContent || ''), null, { timeout: 15000 });
+            await page.waitForFunction(() => [...document.querySelectorAll('.dwe-cv-pic img, .dwe-cv-face img')].some(img => /char_odoo0001/.test(img.src) && img.complete && img.naturalWidth > 0), null, { timeout: 15000 }).catch(() => {});
+            for (const name of ['missing-portrait-done-desktop', 'missing-portrait-done-phone']) if (wanted.includes(name)) await shot(name);
+            if (wanted.includes('missing-portrait-settings-desktop')) {
+                await page.click('#dwe-d .dwe-d-button');
+                await page.click('.dwe-d-menu [data-do="settings"]');
+                await page.click('#dwe-root .dwe-set-row[data-section="images"]');
+                const part = page.locator('#dwe-root [data-image-choice="portrait.auto"]');
+                await part.waitFor();
+                await part.scrollIntoViewIfNeeded();
+                await page.waitForTimeout(400);
+                const box = await page.evaluate(() => {    // the Portraits part, from its heading down to the switch
+                    const input = document.querySelector('#dwe-root [data-image-choice="portrait.auto"]');
+                    const r = input.closest('.dwe-images-kind').getBoundingClientRect();
+                    const end = input.closest('label').getBoundingClientRect().bottom;
+                    return { x: r.left, y: r.top, width: r.width, height: end - r.top };
+                });
+                const clip = { x: Math.max(0, box.x - 16), y: Math.max(0, box.y - 16), width: box.width + 32, height: box.height + 40 };
+                taken.push({ name: 'missing-portrait-settings-desktop', png: await page.screenshot({ clip }), width: Math.round(clip.width) });
+            }
         } finally {
             await page.close();
             await server.close();
@@ -293,7 +419,12 @@ async function main() {
             const run = spawnSync(process.execPath, [path.join(ROOT, 'test', 'support', 'shots.mjs'), '--st', '--out', path.join(temp, 'real'), ...only], { stdio: 'inherit' });
             if (run.status !== 0) throw new Error('shots.mjs --st did not finish');
         }
-        const here = [...await takeHere(browser, names.filter(n => TAKEN_HERE.includes(n) && !n.startsWith('reply-failed'))), ...await takeFailed(browser, names.filter(n => n.startsWith('reply-failed')))];
+        const mine = (n) => n.startsWith('reply-failed') || n.startsWith('missing-portrait');
+        const here = [
+            ...await takeHere(browser, names.filter(n => TAKEN_HERE.includes(n) && !mine(n))),
+            ...await takeFailed(browser, names.filter(n => n.startsWith('reply-failed'))),
+            ...await takeMissing(browser, names.filter(n => n.startsWith('missing-portrait'))),
+        ];
         await mkdir(OUT, { recursive: true });
         const page = await browser.newPage();
         for (const name of fromShots) {

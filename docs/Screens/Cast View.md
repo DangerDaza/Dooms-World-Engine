@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 29
 changed: PR 44
-updated: 2026-12-14
+updated: 2026-12-18
 ---
 # Cast View
 
@@ -19,7 +19,7 @@ Open a chapter and the Cast View is there with it.
 **On a wide screen** it is a column to the left of the chat.
 
 - **The scene** at the top: time, date, weather and place, as the narrator last reported them. Press it for the scene's sheet.
-- **A card for everyone in the scene.** The characters you play come first, marked **You**. Then everyone else, in the order the story met them. A card shows the character's portrait, or their mood picture when the Workshop has one for the mood they are in.
+- **A card for everyone in the scene.** The characters you play come first, marked **You**. Then everyone else, in the order the story met them. A card shows the character's portrait, or their mood picture when the Workshop has one for the mood they are in. A Workshop character with no picture can have one drawn by themselves after the next reply: see [[Missing portraits]].
 - **Speaking** shows on the card of whoever is talking while a reply is being written. **Arriving** shows on someone you have just brought in.
 - **Earlier in this chapter** folds open to show everyone who was in the chapter and has since left.
 

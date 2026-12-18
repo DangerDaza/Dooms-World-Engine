@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-14
+updated: 2026-12-18
 ---
 # Coming next
 
@@ -23,7 +23,7 @@ Whatever comes next joins the chapter the same way the [[Quests]], the [[Items]]
 
 Decided or agreed in principle, with no work begun.
 
-- **Portraits that keep themselves up to date.** DES could redraw a portrait when it was missing, when a character's state changed, or with every reply. Next after [[Scene pictures]], which are on main.
+- **Portraits drawn again when a character's look changes.** DES could redraw a portrait when a character's state changed, or with every reply. A missing portrait is drawn by itself already: see [[Missing portraits]].
 - **An expression generator.** Dazia, 14 Dec 2026: "In the future I want to add feature that will go through and generate a character's expressions but that's going to take a bit". A character's whole set of mood pictures, drawn in one go. Room is left for it in the [[Image generation]] section of Settings and on the Expressions tab.
 - **Pictures of places and maps.** DES drew them for its Atlas. They wait for the Atlas, below.
 - **Casting, talents and NPC tiers for the dice.** DES's dice had them. They need fields in the Workshop first. Whether they come next is asked and not answered. See [[Dice]].

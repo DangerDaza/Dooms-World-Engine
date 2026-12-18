@@ -3,12 +3,12 @@ tags:
   - dwe/screen
 status: partly built
 since: PR 46
-changed: PR 49
-updated: 2026-12-15
+changed: PR 51
+updated: 2026-12-18
 ---
 # Image generation
 
-DWE can make pictures: a character's portrait, made on their page in the Workshop, and [[Scene pictures|pictures of the scene]] in a chapter. Where every picture comes from, and how it is made, is set in one section of [[Settings]], and every place a picture is changed leads to that section.
+DWE can make pictures: a character's portrait, made on their page in the Workshop or [[Missing portraits|drawn by itself]] for a character in a chapter who has none, and [[Scene pictures|pictures of the scene]] in a chapter. Where every picture comes from, and how it is made, is set in one section of [[Settings]], and every place a picture is changed leads to that section.
 
 ![[image-generation-desktop.webp]]
 
@@ -61,7 +61,7 @@ Under the list it says what DES's workflow needs: whether SillyTavern keeps a wo
 
 ![[image-generation-des-brought-desktop.webp]]
 
-Three things are never brought by the button: whether DES drew scene pictures by itself (that switch stays as you set it here), when DES drew portraits by itself (nothing here does that yet), and DES's choices for pictures of places (not built here yet). No key is brought either: DES keeps none for pictures.
+Three things are never brought by the button: whether DES drew scene pictures by itself, whether and when DES drew portraits by itself (both switches stay as you set them here), and DES's choices for pictures of places (not built here yet). No key is brought either: DES keeps none for pictures.
 
 Because DES used one workflow for every picture, and the workflow's name is one of the things brought, portraits and scene pictures are both drawn with DES's workflow afterwards, as they were in DES.
 
@@ -71,13 +71,14 @@ Because DES used one workflow for every picture, and the workflow's name is one 
 - **Style words, put in front of every portrait.** Such as "portrait, head and shoulders, oil painting, soft light".
 - **Kept out of every portrait.** Such as "text, watermark, extra fingers".
 - **LoRAs for every portrait.** One to a line: the LoRA's name, a colon, and how strongly. A style you want on every picture goes here. A character's own LoRAs are set on their page.
+- **Draw missing portraits by themselves.** Off to start with. On, after each reply in a chapter, a Workshop character in the scene with no picture gets one, players too. All of it is on [[Missing portraits]].
 - **Draw a test picture** draws a made-up traveller with these choices, so you can see how portraits come out before you make one of a real character. The test picture is only shown. It is not kept anywhere.
 
 ![[image-generation-test-picture-desktop.webp]]
 
 **Scene pictures.** Whether a picture of the story is drawn by itself every so many replies, how many messages the model reads to describe the scene, and the shape, style words and LoRAs of every scene picture. All of it is on [[Scene pictures]].
 
-**Still to come** says what is not built yet: portraits that keep themselves up to date, and a generator for a character's whole set of mood pictures. Each gets its choices in this section when it is.
+**Still to come** says what is not built yet: portraits drawn again when a character's look changes, and a generator for a character's whole set of mood pictures. Each gets its choices in this section when it is.
 
 Every box is saved as soon as you leave it. There is no Save button.
 
@@ -155,12 +156,12 @@ The short version. The longer one is on [[How a picture is made]].
 - **One place.** Where pictures come from is set here and nowhere else. A place that makes or changes a picture gets a line that leads here, not a second set of choices.
 - **Two sources, and no others,** until Dazia says so.
 - **A key is never kept by DWE.** Not in the settings, a world's file or an export.
-- **Nothing is drawn unasked.** Every picture costs time on the player's own machine or money on their own account, so a picture is only made when a button is pressed. The one exception is a switch the player turns on themselves: scene pictures drawn every so many replies, which are off to start with.
-- **A new picture is shown first.** It replaces nothing until Use this picture is pressed.
+- **Nothing is drawn unasked.** Every picture costs time on the player's own machine or money on their own account, so a picture is only made when a button is pressed. The exceptions are two switches the player turns on themselves, both off to start with: scene pictures drawn every so many replies, and [[Missing portraits|missing portraits]] drawn after a reply.
+- **A new picture is shown first.** It replaces nothing until Use this picture is pressed. A missing portrait drawn by itself replaces nothing either, since the character had none, so it is kept at once.
 - **Nothing here redraws the screen while you type.** When something arrives by itself (a test's answer, a finished picture) only its own part of the page is put in. And a box being left never replaces a button: the press that left the box would be lost. That happened to the Test button while this was being built.
 - **A new kind of picture** (a scene, a mood) gets its choices in this section, as a part like Portraits.
 - **The button shows before it brings.** Looking at DES changes nothing. Only "Use these here" does.
-- **The button never switches anything on, and never brings a key.** Scene pictures drawn by themselves stay off unless you switched them on here.
+- **The button never switches anything on, and never brings a key.** Scene pictures and missing portraits drawn by themselves stay off unless you switched them on here.
 - **LoRAs set here are never replaced.** A character gets DES's only where they have none.
 - **A name typed in the Model, CLIP or VAE box is never replaced by one read out of a workflow.**
 - **Written fresh.** DES's image generation was read for what it does. None of its code is here.
@@ -193,7 +194,7 @@ And for the button that copies DES's image settings, which Dazia asked for in a 
 ## Known gaps
 
 - **Not tried with a real ComfyUI or a real image service.** Both were stood in for on the test computer. See [[Not tried for real yet]].
-- **Portraits and scene pictures only.** Portraits that keep themselves up to date, mood pictures, and pictures of places and maps are not built. See [[Coming next]].
+- **Portraits and scene pictures only.** Portraits drawn again when a character's look changes, mood pictures, and pictures of places and maps are not built. See [[Coming next]].
 - **LoRAs only go in through ComfyUI.** With SillyTavern's Image Generation they are kept but not used, and the note under the picture says how many were left out.
 - **A LoRA goes on the model only.** A workflow whose model cannot be followed back to a loader gets none, and the note says so.
 - **Closing the tab while a picture is drawn loses it.** The server part does not keep a picture going the way it keeps a reply going.
@@ -209,12 +210,13 @@ And for the button that copies DES's image settings, which Dazia asked for in a 
 
 ## Where it lives
 
-`src/imageGen.js` (the choices, a LoRA, what is asked for one picture, what a workflow needs in words), `src/comfyGraph.js` (a ComfyUI workflow made ready for one picture, and what it names for itself), `src/imagesFromDes.js` (what DES keeps for pictures, line by line against what is here), `src/imageSources.js` (asking either source for a picture), `src/imageWriter.js` (Write it for me), `src/imageScreens.js` (what the section holds, and what the Workshop shows), `src/imageActions.js` (what the buttons and boxes do), `src/imagePage.js` (putting one part of the section in again), `image-gen.css`, `src/sillytavern.js` (the way to SillyTavern's extension), `src/library.js` (a character's LoRAs), `src/workshop.js` (saving the picture and the LoRAs), `src/desImport.js` (DES's LoRAs for characters already here). Scene pictures' own files are listed on [[Scene pictures]].
+`src/imageGen.js` (the choices, a LoRA, what is asked for one picture, what a workflow needs in words), `src/comfyGraph.js` (a ComfyUI workflow made ready for one picture, and what it names for itself), `src/imagesFromDes.js` (what DES keeps for pictures, line by line against what is here), `src/imageSources.js` (asking either source for a picture), `src/imageWriter.js` (Write it for me), `src/imageScreens.js` (what the section holds, and what the Workshop shows), `src/imageActions.js` (what the buttons and boxes do), `src/imagePage.js` (putting one part of the section in again), `image-gen.css`, `src/sillytavern.js` (the way to SillyTavern's extension), `src/library.js` (a character's LoRAs), `src/workshop.js` (saving the picture and the LoRAs), `src/desImport.js` (DES's LoRAs for characters already here). Scene pictures' own files are listed on [[Scene pictures]], and those of portraits drawn by themselves on [[Missing portraits]].
 
 ## Related
 
 - [[How a picture is made]]
 - [[Scene pictures]]
+- [[Missing portraits]]
 - [[Settings]]
 - [[Workshop]]
 - [[Campaign versions]]

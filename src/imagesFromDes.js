@@ -150,7 +150,8 @@ export function notBrought(des, { models = false } = {}) {
     if (isObj(d.scenePictures) && d.scenePictures.enabled === true) out.push('DES draws scene pictures by itself. Here that switch stays as you set it: nothing starts drawing by itself because of a copy.');
     const g = isObj(d.imageGen) ? d.imageGen : {};
     const mode = isObj(g.portraits) ? g.portraits.mode : '';
-    if (Object.hasOwn(MODES, mode)) out.push(`DES redraws portraits by itself (${MODES[mode]}). Portraits that keep themselves up to date are not built here yet.`);
+    if (mode === 'only_missing') out.push('DES draws a portrait by itself for a character with none. Here that switch (Portraits, "Draw missing portraits by themselves") stays as you set it: nothing starts drawing by itself because of a copy.');
+    else if (Object.hasOwn(MODES, mode)) out.push(`DES redraws portraits by itself (${MODES[mode]}). Here only a missing portrait is drawn by itself, and that switch (Portraits, "Draw missing portraits by themselves") stays as you set it: nothing starts drawing by itself because of a copy.`);
     const places = isObj(g.places) ? g.places : {};
     if (said(places.preamble) || said(places.negative) || places.auto === true) out.push('DES\'s choices for pictures of places stay in DES: places are not built here yet.');
     return out;
