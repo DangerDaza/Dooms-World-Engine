@@ -120,6 +120,7 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `src/replyFailScreens.js` | The note under a failed reply, the ways to ask again, the line over the message box and the Send again button. Plain. | [[When a reply fails]] |
 | `src/readChat.js` | A finished chapter's messages, a page at a time, for reading only. Plain. | [[Finished chapters]] |
 | `src/speech.js` | Reads a message: who speaks each line, in what mood and in which colour, and the three ways a speaker can be marked. Plain. | [[Speaker marks]] |
+| `src/richHtml.js` | The model's own HTML in a reply (a styled box, a table, a picture): found among the words, comments taken out, and put through SillyTavern's own safety cleaner before it is drawn. Plain. | [[Cast Chat]] |
 | `src/inline.js` | Bold, italics, quotes and the like inside a line, to safe markup. Plain. | [[Speaker marks]] |
 | `src/cast.js` | Who a spoken line belongs to, how it looks, and which characters a chapter's text has named. Plain. | [[Cast Chat]] |
 | `src/speakerColours.js` | The colours the narrator has given to speakers the Workshop does not know, read from the chat so the narrator can be told them again. Plain. | [[Speaker marks]] |

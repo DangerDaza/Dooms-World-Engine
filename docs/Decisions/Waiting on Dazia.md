@@ -131,6 +131,8 @@ See [[Cast Chat]] and [[Speaker marks]].
 - **DES's five other chat setups and its size and spacing sliders were not brought over.**
 - **A reply being carried on is sent to the model as it was written,** tags and all, for that one request, even when a Regex script of yours takes tags out of what is sent. It is the only way SillyTavern writes the reply back whole. See [[Carrying a reply on]].
 - **Ordinary chats are not protected the same way.** In a chat that is not a chapter, a Continue with such a script still strips the reply, as on SillyTavern's own screen.
+- **A style block the model writes is left out of Cast Chat,** where SillyTavern keeps it inside that one message. Here it could restyle the whole app. Told to Dazia with the plan on 18 Dec 2026.
+- **The model's HTML stands in a row of its own with no name over it,** and only blocks are drawn (a box, a table, a picture), not small tags inside a line.
 - **Should a chapter send every earlier reply as written?** A script that removes tags also hides DWE's own marks from the narrator in every earlier reply. DWE could set such scripts aside for chapters. Not done: it is your script.
 
 ## Reading aloud

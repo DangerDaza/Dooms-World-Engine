@@ -158,6 +158,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | A choice to draw a picture for characters who have none as they come into a chapter, as DES does. | "Why is the image gen not working in the cast chat? I can get it to generate a test pic but none of the characters are getting their auto pics made", then "There should be an option to generate pics for characters that don't have them as they enter chat" and "Des does tgis". Built as **Draw missing portraits by themselves**, a switch in the Portraits part of the Image generation section, off to start with (PR 51). | [[Missing portraits]], [[Image generation]] |
 | Workshop characters only. | Asked whether made-up characters the narrator invents, who are not in the Workshop, should get pictures too, Dazia chose "Workshop characters only". One added to the Workshop from Cast View gets a picture after the next reply. | [[Missing portraits]], [[Cast View]] |
 
+## 18 Dec 2026: the model's HTML drawn in Cast Chat
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| Cast Chat draws a reply's HTML the way SillyTavern does, through SillyTavern's own safety cleaner. | Shown a name plate printed as code: "I take it this is cast chats attempt at showing html?" Offered to draw it as SillyTavern does, with the same cleanup that strips scripts, Dazia said "Yes" (PR 53). HTML comments are hidden. | [[Cast Chat]] |
+
 ## Related
 
 - [[Waiting on Dazia]]
