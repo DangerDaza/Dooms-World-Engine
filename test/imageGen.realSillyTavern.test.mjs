@@ -348,7 +348,7 @@ test('image generation in a real SillyTavern', { skip, timeout: 600000 }, async 
             assert.match(await page.innerText(`${part} [data-des-line="comfy.vae"]`), /small-vae\.safetensors\s+named in DES's workflow,\s+here now: empty/);
             assert.match(await page.innerText(`${part} .dwe-images-des-workflow`), /This workflow names its own model \(moss_image\.safetensors\), text encoder \(big_text_encoder\.safetensors\) and VAE \(small-vae\.safetensors\)/, 'read through SillyTavern\'s own workflow store');
             assert.equal(await page.locator(`${part} .dwe-images-des-loras`).count(), 0, 'Mara was made here, not brought from DES: her LoRAs are hers');
-            assert.match(await page.innerText(`${part} .dwe-images-des-notes`), /DES draws scene pictures by itself[\s\S]*only where one is missing[\s\S]*pictures of places stay in DES/);
+            assert.match(await page.innerText(`${part} .dwe-images-des-notes`), /DES draws scene pictures by itself[\s\S]*DES draws a portrait by itself for a character with none[\s\S]*nothing starts drawing by itself because of a copy[\s\S]*pictures of places stay in DES/);
             assert.equal((await kept()).comfy.workflow, 'DWE portraits.json', 'looking changes nothing');
             await shot(page, 'des-shown');
 
