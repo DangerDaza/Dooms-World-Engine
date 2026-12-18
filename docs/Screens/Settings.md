@@ -87,6 +87,8 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 
 **Swipes in a chapter.** On: in a chapter on a phone, a swipe from left to right brings the Cast View in as the whole screen, and a swipe from right to left brings in the Atlas's page. **Switch off** and a sideways swipe does nothing. See [[Phone gestures]].
 
+**Back button.** On: on a phone, Back closes whatever is open, or goes up one screen, and on Worlds asks you to press Back again to leave. **Switch off** and Back leaves SillyTavern, as the browser does by itself. See [[Back button]].
+
 ### Your data
 
 **Copy from DES.** Says what the copy brings and that DES is only read, with **Open Copy from DES**. The screen itself is the same one the Worlds screen and the Workshop lead to. See [[Copy from DES]].

@@ -21,6 +21,7 @@ import { renderScreen } from './screens.js';
 import { keepScroll } from './lorePage.js';
 import { CHAT_LEVEL, castable, chatRecord } from './plainChat.js';
 import { sectionOf } from './settingsSections.js';
+import { upOf } from './phoneBack.js';
 
 const NO_LIBRARY = Object.freeze({ characters: Object.freeze([]) });    // an ordinary chat is still shown when the characters can't be read
 const OPENING_CHAT = '<main class="dwe-body"><p class="dwe-empty" role="status">Opening the chat…</p></main>';
@@ -687,6 +688,33 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         }
     }
 
+    /** A form or a question that Escape would put away is up on the screen. */
+    const formOpen = () => !!(ui.adding || ui.renaming || ui.confirming || ui.editingAbout || ui.starting || ui.campaignForm);
+
+    /**
+     * The phone's Back (src/phoneBack.js), with the app up: closes what is open, else goes up one level, as the
+     * screen's crumbs do. False at the top (Worlds), where there is nowhere further up.
+     */
+    function back() {
+        if (!shell.isOpen()) return false;
+        if (inCastChat()) {
+            if (chapter && chapter.back()) return true;
+        } else if (formOpen()) {
+            ui = { ...BLANK_UI };
+            draw();
+            return true;
+        }
+        const up = upOf(route);
+        if (!up) return false;
+        if (up === 'aside') { leaveAdopt(); return true; }
+        if (up === 'chat') {
+            if (inPlay() || chatOpen()) showCurrent(); else go({ level: 'worlds' });
+            return true;
+        }
+        go(up);
+        return true;
+    }
+
     function open() {
         const el = shell.show();
         if (!el.dataset.wired) {
@@ -715,6 +743,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             if (await showCurrent({ ordinary }) && !shell.isOpen()) open();
         },
         state: () => ({ route, ui, world, nameOf }),
+        back,
         /** The lorebooks, for a writer outside the screens (src/lorebookActions.js `outside`). */
         books: lore.outside,
         worldChanged,

@@ -1,7 +1,7 @@
 ---
 tags:
   - dwe/home
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 # Dooms World Engine
 
@@ -52,6 +52,7 @@ What you see and press, in the order you meet them.
 | [[Cast Chat]] | How the chat looks there: each speaker's lines with their picture and colours, drawn live. |
 | [[When a reply fails]] | A note under your message that says why no reply came, with the raw error behind it, and Send again, which never adds your message twice. |
 | [[Cast View]] | Beside the chat: the scene as it stands, and a card for everyone in it. |
+| [[Back button]] | On a phone, Back closes whatever is open, or goes up one screen, and asks before it leaves SillyTavern. |
 | [[Phone gestures]] | On a phone: swipe from the left for the Cast View as the whole screen, from the right for the Atlas's page, and tap three times for the D button's menu. |
 | [[Dice]] | Checks and saving throws in a chapter: a die button by the message box, and rolls the narrator calls for. |
 | [[Items]] | What the characters you play carry: a pack each and a shared stash, kept up to date by the narrator. |

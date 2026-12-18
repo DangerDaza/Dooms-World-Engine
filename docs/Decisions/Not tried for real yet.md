@@ -211,6 +211,11 @@ This page is the list of what has only been tried in the workshop. When somethin
 
 - The look inside your own SillyTavern with your theme and your other extensions' styles reaching in.
 
+**[[Back button]]**
+
+- Back on a real Android phone, and through your tunnel: closing what is open, going up a screen at a time, and the second Back at the top leaving.
+- An iPhone's swipe back from the edge, which goes through the same steps.
+
 **[[Settings]]**
 
 - The list of sections and each section's page on a real phone: whether the eight rows fit your screen, and whether the line at the top that leads back to the list is easy to reach with a thumb.

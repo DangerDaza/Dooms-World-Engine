@@ -158,6 +158,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | A choice to draw a picture for characters who have none as they come into a chapter, as DES does. | "Why is the image gen not working in the cast chat? I can get it to generate a test pic but none of the characters are getting their auto pics made", then "There should be an option to generate pics for characters that don't have them as they enter chat" and "Des does tgis". Built as **Draw missing portraits by themselves**, a switch in the Portraits part of the Image generation section, off to start with (PR 51). | [[Missing portraits]], [[Image generation]] |
 | Workshop characters only. | Asked whether made-up characters the narrator invents, who are not in the Workshop, should get pictures too, Dazia chose "Workshop characters only". One added to the Workshop from Cast View gets a picture after the next reply. | [[Missing portraits]], [[Cast View]] |
 
+## 18 Dec 2026: Back stays inside SillyTavern
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| The phone's Back no longer leaves SillyTavern. | Asked "It's there a way to stop silly tavern from closing when you hit the back button on Android?", and offered that DWE catch Back itself: close whatever panel or menu is open, otherwise go up one level (chapter to story, and so on up to Worlds), and at the top ask before leaving. Dazia: "Yes". Built with a switch in Settings, on to start (PR 52). The rest is Claude's choice: see [[Waiting on Dazia]]. | [[Back button]] |
+
 ## 18 Dec 2026: the model's HTML drawn in Cast Chat
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |

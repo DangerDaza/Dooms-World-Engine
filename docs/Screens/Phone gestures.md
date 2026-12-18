@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 44
-updated: 2026-12-14
+updated: 2026-12-18
 ---
 # Phone gestures
 
@@ -18,7 +18,7 @@ Three things a finger can do on a phone. A swipe from the left brings the Cast V
 - At the top is the scene: the time, the date, the weather and the place.
 - Under it, every character in the scene has a large card: their picture, their name, and what the tracker last said of them. That is their mood, what they are doing, what they are wearing and what they are thinking.
 - Scroll down through the cards. Tap one and its sheet opens, the same sheet a face in the row opens. **+ Bring in** is at the top.
-- To go back to the chat, swipe back to the left, press **✕**, or press Escape.
+- To go back to the chat, swipe back to the left, press **✕**, press the phone's Back, or press Escape.
 
 The row of faces above the message box stays as it was. The page is the same Cast View, with room to read it. See [[Cast View]].
 
@@ -44,7 +44,7 @@ The row of faces above the message box stays as it was. The page is the same Cas
 - The page follows the finger. Let go less than a third of the way across and it falls back. A short quick flick is enough to carry it through.
 - One page at a time. From the Cast View to the Atlas is two swipes: back to the chat, then on.
 - The swipes are for a chapter, on a screen under 1000 pixels wide. A wide screen already has the Cast View beside the chat. A finished chapter has both pages. An ordinary chat has neither. See [[Ordinary chats in Cast Chat]].
-- [[Settings]], under Phone and controls, has a switch for the triple tap and a switch for the swipes. Both are on to start with.
+- [[Settings]], under Phone and controls, has a switch for the triple tap and a switch for the swipes. Both are on to start with. Beside them is the switch for the [[Back button]].
 
 ## Why it's there
 
@@ -106,7 +106,6 @@ The Atlas page is there before the Atlas is, because Dazia wants the way to it a
 
 - **Not tried on a real phone.** Not on an iPhone, not on Android, not through the tunnel. In particular: how it sits beside each phone's own edge swipe. See [[Not tried for real yet]].
 - **A tap right after a fast flick can be swallowed.** For about half a second after a finger is lifted while still moving fast, the browser itself sends no click, the same way a tap stops a list that is still rolling. So ✕ pressed at once after a quick flick may need a second press. A slower swipe has no such pause.
-- **The phone's own Back does not close a page.** DWE does not handle the Back button at all yet, so Back leaves the page as it always did.
 - **The Atlas is only a page that says it is not built.**
 - **With DES's Long Shot build installed beside DWE,** three taps open both menus: DES has a triple tap of its own. Switch one of them off.
 - **The D button's tab sits over the right edge of the page,** as it does over the chat.
@@ -117,6 +116,7 @@ The Atlas page is there before the Atlas is, because Dazia wants the way to it a
 
 ## Related
 
+- [[Back button]]
 - [[Cast View]]
 - [[D button]]
 - [[Settings]]

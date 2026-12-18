@@ -38,7 +38,6 @@ Decided or agreed in principle, with no work begun.
 Mentioned, not decided.
 
 - A pop-out window for DWE.
-- The phone's own Back closing whatever is open (a side page, a sheet, the menu) and not leaving the page. See [[Phone gestures]].
 - A theme picker and further themes. The theme was built so they can be added. See [[Theme and accent]].
 - Your own picture on a campaign's card or inside a world's sphere.
 - A world's sphere shown small on its own screen.

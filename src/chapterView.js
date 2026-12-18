@@ -637,13 +637,23 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
         send();
     }
 
-    /** Escape here undoes the nearest thing: an edit, a question, the options, a reply being written. False: nothing to undo. */
-    function escape() {
+    /**
+     * The phone's Back (src/phoneBack.js) closes the nearest thing that is open here: a tool's page or sheet,
+     * the drawer, an edit, a question, the options. It never stops a reply. False: nothing was open.
+     */
+    function back() {
         if (!root) return false;
         if (someTool('escape')) return true;
         if (closeDrawer()) return true;
         if (ui.editing >= 0 || ui.confirming >= 0 || ui.open >= 0) { ui = blankUi(); redraw(); return true; }
         if (!el.options.hidden) { el.options.hidden = true; el.menu.setAttribute('aria-expanded', 'false'); return true; }
+        return false;
+    }
+
+    /** Escape here undoes the nearest thing: what Back closes, then a reply being written. False: nothing to undo. */
+    function escape() {
+        if (!root) return false;
+        if (back()) return true;
         if (chat.busy()) { chat.stop(); wake(); return true; }
         return !!el.box && root.ownerDocument.activeElement === el.box;    // Escape while writing never closes the app
     }
@@ -778,5 +788,6 @@ export function makeChapterView({ st, play, look = null, tools = [], win = globa
         submit,
         change,
         escape,
+        back,
     };
 }

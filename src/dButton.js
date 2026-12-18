@@ -385,6 +385,12 @@ export function makeDButton({ doc, win, prefs, place, host, now = () => Date.now
         },
         refresh,
         knock,
+        /** The phone's Back (src/phoneBack.js): puts the menu away when it is open. False: it was not. */
+        back() {
+            if (!menuOpen()) return false;
+            closeMenu();
+            return true;
+        },
         /** For the Settings screen. */
         view: () => ({ on: isShown(), side: spot.side }),
         setShown(shown) {

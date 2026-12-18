@@ -134,10 +134,10 @@ test('a swipe let go carries through when it went far enough or was flicked, and
 });
 
 test('both gestures are on until they are switched off', () => {
-    assert.deepEqual(normalizeGesturePrefs(undefined), { knock: true, swipes: true });
-    assert.deepEqual(normalizeGesturePrefs('no'), { knock: true, swipes: true });
-    assert.deepEqual(normalizeGesturePrefs({ knock: false }), { knock: false, swipes: true });
-    assert.deepEqual(normalizeGesturePrefs({ knock: 0, swipes: false, more: 1 }), { knock: true, swipes: false }, 'only a plain false switches one off');
+    assert.deepEqual(normalizeGesturePrefs(undefined), { knock: true, swipes: true, back: true });
+    assert.deepEqual(normalizeGesturePrefs('no'), { knock: true, swipes: true, back: true });
+    assert.deepEqual(normalizeGesturePrefs({ knock: false }), { knock: false, swipes: true, back: true });
+    assert.deepEqual(normalizeGesturePrefs({ knock: 0, swipes: false, more: 1 }), { knock: true, swipes: false, back: true }, 'only a plain false switches one off');
 });
 
 // ─── The listener, against a made-up page ────────────────────────────────────
@@ -229,13 +229,13 @@ test('the listener: three taps on one spot are a triple tap, and nothing pressed
     // switched off, and on again
     p.wait(2000);
     g.set('knock', false);
-    assert.deepEqual(p.kept(), { knock: false, swipes: true });
-    assert.deepEqual(g.view(), { knock: false, swipes: true });
+    assert.deepEqual(p.kept(), { knock: false, swipes: true, back: true });
+    assert.deepEqual(g.view(), { knock: false, swipes: true, back: true });
     for (let i = 0; i < 3; i++) p.finger.tap(chat, 200, 300);
     assert.equal(knocks.length, 1);
     g.set('knock', true);
     g.set('something', false);
-    assert.deepEqual(p.kept(), { knock: true, swipes: true }, 'only the two it knows');
+    assert.deepEqual(p.kept(), { knock: true, swipes: true, back: true }, 'only the three it knows');
     p.wait(2000);
     for (let i = 0; i < 3; i++) p.finger.tap(chat, 200, 300);
     assert.equal(knocks.length, 2);
@@ -344,7 +344,7 @@ test('the listener: a sideways swipe is offered to whoever wants it, followed, a
     p.finger.move(chat, 260, 300);
     p.finger.up(chat, 260, 300);
     assert.deepEqual(told, []);
-    assert.deepEqual(p.kept(), { knock: true, swipes: false });
+    assert.deepEqual(p.kept(), { knock: true, swipes: false, back: true });
 });
 
 test('the listener: whatever a gesture opens may fail without the page hearing of it', () => {
@@ -361,9 +361,9 @@ test('the listener: whatever a gesture opens may fail without the page hearing o
     p.finger.move(chat, 130, 300);
     p.finger.up(chat, 260, 300);
     assert.equal(said.length, 3, 'each is said once and nothing is thrown at the page');
-    assert.deepEqual(g.view(), { knock: true, swipes: true }, 'with no settings handed in, both are on');
+    assert.deepEqual(g.view(), { knock: true, swipes: true, back: true }, 'with no settings handed in, all are on');
     g.set('knock', false);
-    assert.deepEqual(g.view(), { knock: true, swipes: true }, 'and there is nowhere to keep a change');
+    assert.deepEqual(g.view(), { knock: true, swipes: true, back: true }, 'and there is nowhere to keep a change');
 });
 
 test('what a tap counts on and where a swipe starts, asked of an element', () => {
@@ -655,15 +655,17 @@ test('the Atlas as a chapter tool: it takes the right side, ✕ and Escape put i
     tool.unmount();
 });
 
-test('Settings: the triple tap and the swipes each have a section and a switch', () => {
+test('Settings: the triple tap, the swipes and the Back button each have a section and a switch', () => {
     const on = gesturesSetting({ knock: true, swipes: true });
     assert.match(on, /dwe-setting-knock[\s\S]*Triple tap[\s\S]*dwe-setting-good[\s\S]*data-action="gesture-knock">Switch off</);
     assert.match(on, /dwe-setting-swipes[\s\S]*Swipes in a chapter[\s\S]*dwe-setting-good[\s\S]*data-action="gesture-swipes">Switch off</);
     assert.match(on, /Cast View in from the left/);
     assert.match(on, /the Atlas in from the right/);
-    const off = gesturesSetting({ knock: false, swipes: false });
+    const off = gesturesSetting({ knock: false, swipes: false, back: false });
     assert.match(off, /data-action="gesture-knock">Switch on</);
     assert.match(off, /data-action="gesture-swipes">Switch on</);
+    assert.match(off, /data-action="gesture-back">Switch on</);
+    assert.match(on, /dwe-setting-back[\s\S]*Back button[\s\S]*dwe-setting-good[\s\S]*data-action="gesture-back">Switch off</);
     assert.ok(!off.includes('dwe-setting-good'));
 
     const parts = { tabs: () => '', header: () => '' };
@@ -673,17 +675,19 @@ test('Settings: the triple tap and the swipes each have a section and a switch',
     assert.match(screen, /data-action="gesture-swipes">Switch on</);
 
     // the buttons switch each on and off, and the screen is drawn again
-    let kept = { knock: true, swipes: true };
+    let kept = { knock: true, swipes: true, back: true };
     let draws = 0;
     const gestures = { view: () => kept, set: (which, isOn) => { kept = { ...kept, [which]: isOn }; } };
     const settings = makeSettings({ gestures });
-    assert.deepEqual(settings.view().gestures, { knock: true, swipes: true });
+    assert.deepEqual(settings.view().gestures, { knock: true, swipes: true, back: true });
     const press = (action) => settings.click(action, () => { draws += 1; });
     assert.equal(press('gesture-knock'), true);
-    assert.deepEqual(kept, { knock: false, swipes: true });
+    assert.deepEqual(kept, { knock: false, swipes: true, back: true });
     assert.equal(press('gesture-swipes'), true);
     assert.equal(press('gesture-knock'), true);
-    assert.deepEqual(kept, { knock: true, swipes: false });
-    assert.equal(draws, 3);
+    assert.deepEqual(kept, { knock: true, swipes: false, back: true });
+    assert.equal(press('gesture-back'), true);
+    assert.equal(kept.back, false);
+    assert.equal(draws, 4);
     assert.equal('gestures' in makeSettings({}).view(), false);
 });

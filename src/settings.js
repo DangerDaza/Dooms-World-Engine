@@ -17,7 +17,7 @@
  * @param {object|null} [deps.limits]  src/promptLimits.js: how much of the context each kind of added text may take
  * @param {object|null} [deps.voices]  src/voicePlay.js: reading aloud, its services and its choices
  * @param {object|null} [deps.lorebookMove]  src/lorebookMove.js: the lorebooks kept here before they were SillyTavern's, to have the old files removed
- * @param {{ view(): { knock: boolean, swipes: boolean }, set(which: string, on: boolean): void }|null} [deps.gestures]  src/gestures.js: the triple tap and the sideways swipes
+ * @param {{ view(): { knock: boolean, swipes: boolean, back: boolean }, set(which: string, on: boolean): void }|null} [deps.gestures]  src/gestures.js: the triple tap, the sideways swipes and the phone's Back (src/phoneBack.js)
  * @param {object|null} [deps.images]  src/imageActions.js: image generation, a section of Settings
  * @param {{ view(): { chosen: string }, set(look: string): void }|null} [deps.look]  how Cast Chat sets a line out: 'rows' or 'cards' (src/chapterScreens.js)
  */
@@ -95,6 +95,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
             if (action === 'd-side' && dButton) { dButton.setSide(dButton.view().side === 'left' ? 'right' : 'left'); draw(); return true; }
             if (gestures && action === 'gesture-knock') { gestures.set('knock', !gestures.view().knock); draw(); return true; }
             if (gestures && action === 'gesture-swipes') { gestures.set('swipes', !gestures.view().swipes); draw(); return true; }
+            if (gestures && action === 'gesture-back') { gestures.set('back', !gestures.view().back); draw(); return true; }
             if (personality && action === 'personality-toggle') { personality.setOn(!personality.view().on); draw(); return true; }
             if (tracker && action === 'tracker-toggle') { tracker.setOn(!tracker.view().on); draw(); return true; }
             if (personality && (action === 'personality-fewer' || action === 'personality-more')) { personality.nudge(action === 'personality-more' ? 1 : -1); draw(); return true; }

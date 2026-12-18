@@ -39,10 +39,10 @@ export const SWIPE = Object.freeze({
     speedOver: 100,   // the speed is that of the last stretch, this long
 });
 
-/** The setting: both gestures are on until switched off. */
+/** The setting: the gestures, and the phone's Back staying in the app (src/phoneBack.js), are on until switched off. */
 export function normalizeGesturePrefs(value) {
     const v = value && typeof value === 'object' ? value : {};
-    return { knock: v.knock !== false, swipes: v.swipes !== false };
+    return { knock: v.knock !== false, swipes: v.swipes !== false, back: v.back !== false };
 }
 
 const num = (n) => (typeof n === 'number' && Number.isFinite(n) ? n : 0);
@@ -291,9 +291,9 @@ export function makeGestures({ doc, win, prefs = null, on = {}, now = null, log 
         },
         /** For the Settings screen. */
         view: () => chosen(),
-        /** Switches one of the two on or off: 'knock' (the triple tap) or 'swipes'. */
+        /** Switches one on or off: 'knock' (the triple tap), 'swipes', or 'back' (the phone's Back, src/phoneBack.js). */
         set(which, isOn) {
-            if (!prefs || (which !== 'knock' && which !== 'swipes')) return;
+            if (!prefs || !['knock', 'swipes', 'back'].includes(which)) return;
             prefs.set({ ...chosen(), [which]: !!isOn });
             if (!isOn) { if (which === 'swipes') drop(); else knocks.reset(); }
         },
