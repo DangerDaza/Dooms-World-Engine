@@ -26,6 +26,11 @@ export async function makeMockModel({ delayMs = 10, chunk = 4 } = {}) {
         sceneReplies: [],       // what to answer the next request for a scene's description
         sceneFallback: 'A lamp-lit loading dock at night in heavy rain, two people standing under its roof.',
         sceneRequests: [],
+        // And a portrait drawn by itself for a character whose Appearance box is empty (src/autoPortraitsRun.js), which
+        // first asks the model to write it, as "Write it for me" does (src/imageWriter.js). Kept apart the same way.
+        lookReplies: [],
+        lookFallback: 'a person of middle years in plain travelling clothes',
+        lookRequests: [],
         // What goes wrong with the narrator's next reply, first in first out, in place of an answer:
         //   { status, body }            the request is refused: that status, with that body (an object is sent as JSON)
         //   { after: n, error: 'why' }  n characters of the reply arrive, then an error in the stream's own form, and it ends
@@ -45,8 +50,9 @@ export async function makeMockModel({ delayMs = 10, chunk = 4 } = {}) {
             const begins = (words) => (asked.messages || []).some(m => typeof m.content === 'string' && m.content.startsWith(words));
             const memory = begins('You keep the records of an ongoing roleplay story');
             const scene = !memory && begins('You write the description an image generator draws one picture from');
-            if (memory) state.memoryRequests.push(asked); else if (scene) state.sceneRequests.push(asked); else state.requests.push(asked);
-            const wrong = !memory && !scene && state.failures.length ? state.failures.shift() : null;
+            const look = !memory && !scene && begins('You describe how a character looks');
+            if (memory) state.memoryRequests.push(asked); else if (scene) state.sceneRequests.push(asked); else if (look) state.lookRequests.push(asked); else state.requests.push(asked);
+            const wrong = !memory && !scene && !look && state.failures.length ? state.failures.shift() : null;
             if (wrong && wrong.status) {
                 const page = typeof wrong.body === 'string';
                 res.writeHead(wrong.status, { 'Content-Type': page ? 'text/html' : 'application/json' });
@@ -57,6 +63,8 @@ export async function makeMockModel({ delayMs = 10, chunk = 4 } = {}) {
                 ? (state.memoryReplies.length ? state.memoryReplies.shift() : state.memoryFallback)
                 : scene
                     ? (state.sceneReplies.length ? state.sceneReplies.shift() : state.sceneFallback)
+                    : look
+                    ? (state.lookReplies.length ? state.lookReplies.shift() : state.lookFallback)
                     : wrong && wrong.empty ? '' : (state.replies.length ? state.replies.shift() : state.fallback);
             if (!asked.stream) { json(res, { choices: [{ index: 0, message: { role: 'assistant', content: text }, finish_reason: 'stop' }] }); return; }
             res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });

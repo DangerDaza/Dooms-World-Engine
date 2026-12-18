@@ -58,7 +58,7 @@ Every setting that was on the old, long screen is still here and still does the 
 
 ### Image generation
 
-Where pictures come from (SillyTavern's Image Generation or your own ComfyUI), a Test with a test picture, how portraits are made, and [[Scene pictures]]: whether one is drawn by itself every so many replies, and how they look. This is the one place pictures are set up: every place a picture is changed, such as a character's page in the Workshop, has a button that leads to this section. See [[Image generation]].
+Where pictures come from (SillyTavern's Image Generation or your own ComfyUI), a Test with a test picture, how portraits are made and whether a [[Missing portraits|missing portrait]] is drawn by itself, and [[Scene pictures]]: whether one is drawn by itself every so many replies, and how they look. This is the one place pictures are set up: every place a picture is changed, such as a character's page in the Workshop, has a button that leads to this section. See [[Image generation]].
 
 ### Reading aloud
 

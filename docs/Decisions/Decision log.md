@@ -151,11 +151,18 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | A way to send a failed message again, and the reason it failed. | "There's no way to send a failed message again and it also doesn't tell you why it failed". Asked whether this was about DWE: "for my fucking app for fucking dwe". | [[When a reply fails]] |
 | The reason comes from the API or SillyTavern, and is shown where the message failed. | Read back to Dazia as: "Add a way to resend a failed message in DWE's chat, and show why it failed, using the error from the API or SillyTavern, right where the message failed." Dazia: "Send it". Built as a note under the newest message in Cast Chat with **Send again** (PR 50). Everything else about it is Claude's choice: see [[Waiting on Dazia]]. | [[When a reply fails]], [[Cast Chat]] |
 
+## 18 Dec 2026: characters with no picture get one by themselves
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| A choice to draw a picture for characters who have none as they come into a chapter, as DES does. | "Why is the image gen not working in the cast chat? I can get it to generate a test pic but none of the characters are getting their auto pics made", then "There should be an option to generate pics for characters that don't have them as they enter chat" and "Des does tgis". Built as **Draw missing portraits by themselves**, a switch in the Portraits part of the Image generation section, off to start with (PR 51). | [[Missing portraits]], [[Image generation]] |
+| Workshop characters only. | Asked whether made-up characters the narrator invents, who are not in the Workshop, should get pictures too, Dazia chose "Workshop characters only". One added to the Workshop from Cast View gets a picture after the next reply. | [[Missing portraits]], [[Cast View]] |
+
 ## 18 Dec 2026: Back stays inside SillyTavern
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |
 | --- | --- | --- |
-| The phone's Back no longer leaves SillyTavern. | Asked "It's there a way to stop silly tavern from closing when you hit the back button on Android?", and offered that DWE catch Back itself: close whatever panel or menu is open, otherwise go up one level (chapter to story, and so on up to Worlds), and at the top ask before leaving. Dazia: "Yes". Built with a switch in Settings, on to start (PR 51). The rest is Claude's choice: see [[Waiting on Dazia]]. | [[Back button]] |
+| The phone's Back no longer leaves SillyTavern. | Asked "It's there a way to stop silly tavern from closing when you hit the back button on Android?", and offered that DWE catch Back itself: close whatever panel or menu is open, otherwise go up one level (chapter to story, and so on up to Worlds), and at the top ask before leaving. Dazia: "Yes". Built with a switch in Settings, on to start (PR 52). The rest is Claude's choice: see [[Waiting on Dazia]]. | [[Back button]] |
 
 ## Related
 
