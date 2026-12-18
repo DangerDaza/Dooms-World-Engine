@@ -374,7 +374,7 @@ test('scene pictures: their part of Settings, off until switched on, each box ke
         await page.click(box('negative'));
         assert.deepEqual(await kept(), { size: 'tall', style: 'oil painting, warm light', negative: '', loras: [{ name: 'moss_style', strength: 0.6 }], on: true, every: 1, read: 12, guide: 'Write it as short tags.', cast: false });
         assert.equal(await page.isChecked(box('on')), true, 'the tick boxes were not redrawn under the typing');
-        assert.equal(await page.evaluate(() => JSON.stringify(settings.doomsWorldEngine.images.portrait)), JSON.stringify({ size: 'square', style: '', negative: '', loras: [] }), 'a portrait\'s choices are untouched');
+        assert.equal(await page.evaluate(() => JSON.stringify(settings.doomsWorldEngine.images.portrait)), JSON.stringify({ size: 'square', style: '', negative: '', loras: [], auto: false }), 'a portrait\'s choices are untouched');
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
         assert.deepEqual(t.errors, []);
     } finally { await t.close(); }

@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 # File map
 
@@ -226,6 +226,10 @@ A character's own voice is `src/voices.js`, under Characters above. The voice ro
 | `src/scenePicsRun.js` | The run of a scene picture: waits a moment after a reply, asks the model to describe the scene, asks for the picture, keeps the file and puts its tag on the reply. Also by hand, Draw again, Remove and Stop. Handed everything it uses. | [[How a picture is made]] |
 | `src/scenePicScreens.js` | Scene pictures' markup: the buttons behind a reply's ⋯, and the line over the message box. Plain. | [[Scene pictures]] |
 | `src/scenePicsTool.js` | The chapter tool for scene pictures, and the only scene picture file that touches the page. | [[Scene pictures]] |
+| `src/autoPortraits.js` | Missing portraits, the plain half: who in the scene is owed a picture (Workshop characters with none, the cast most recently heard from first, then the players), and what the scene tracker says they are wearing, as a note for the model. Plain. | [[Missing portraits]] |
+| `src/autoPortraitsRun.js` | The run of a missing portrait: armed by a real reply, it waits its turn, has an empty Appearance written, asks for the picture, keeps the file, puts it on the character as the campaign has them, and hands the library back. Stop, and two failures in a row. Handed everything it uses. | [[How a picture is made]] |
+| `src/autoPortraitScreens.js` | The line over the message box while a missing portrait is written or drawn, and what it says after. Plain. | [[Missing portraits]] |
+| `src/autoPortraitsTool.js` | The chapter tool for missing portraits, and the only file of them that touches the page. | [[Missing portraits]] |
 
 The way to SillyTavern's own Image Generation extension is `images` in `src/sillytavern.js`. A character's LoRAs are kept by `src/library.js`, under Characters above.
 

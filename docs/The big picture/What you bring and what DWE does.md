@@ -6,7 +6,7 @@ aliases:
   - What a player needs
   - Expectations
   - Requirements
-updated: 2026-12-15
+updated: 2026-12-18
 ---
 # What you bring and what DWE does
 
@@ -171,9 +171,10 @@ Only if you want DWE to make a character's picture, or pictures of the scene as 
 - **No key is ever typed into DWE** for pictures. A service that needs one gets it from SillyTavern.
 - **LoRAs are yours to make or find.** DWE keeps a list of names for each character and puts them into the workflow; the files are yours.
 - **Scene pictures also use your model.** Before a scene is drawn, the model you play with is asked once, outside the chat, to describe the moment. That is one more request to it for each picture. Drawn by themselves they are off until you switch them on.
+- **So can a missing portrait.** With its switch on, a character in the scene with no picture gets one after a reply. When their Appearance box is empty, the model is asked once, outside the chat, to write it first. Off until you switch it on.
 - **Without it** there is no Generate picture or Picture this scene that works, and nothing else changes. Pictures you add by hand work as they always did.
 
-See [[Image generation]] and [[Scene pictures]].
+See [[Image generation]], [[Missing portraits]] and [[Scene pictures]].
 
 ### SillyTavern settings DWE leans on
 

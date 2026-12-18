@@ -18,7 +18,7 @@ test('the choices start whole, and anything malformed goes back to how it starts
     const start = G.normalizeImagePrefs(undefined);
     assert.equal(start.source, 'sillytavern');
     assert.deepEqual(start.comfy, { ...G.COMFY_START });
-    assert.deepEqual(start.portrait, { size: 'square', style: '', negative: '', loras: [] });
+    assert.deepEqual(start.portrait, { size: 'square', style: '', negative: '', loras: [], auto: false });
     const odd = G.normalizeImagePrefs({ source: 'dall-e', comfy: { url: 'http://10.0.0.5:8188///', steps: 'lots', cfg: '4.555', timeout: 5, workflow: 7 }, portrait: { size: 'huge', style: 5, loras: 'x' } });
     assert.equal(odd.source, 'sillytavern', 'only the two sources Dazia named');
     assert.equal(odd.comfy.url, 'http://10.0.0.5:8188');
@@ -26,7 +26,7 @@ test('the choices start whole, and anything malformed goes back to how it starts
     assert.equal(odd.comfy.cfg, 4.56);
     assert.equal(odd.comfy.timeout, 20);
     assert.equal(odd.comfy.workflow, '');
-    assert.deepEqual(odd.portrait, { size: 'square', style: '', negative: '', loras: [] });
+    assert.deepEqual(odd.portrait, { size: 'square', style: '', negative: '', loras: [], auto: false });
     assert.deepEqual(G.normalizeImagePrefs(G.normalizeImagePrefs(odd)), odd, 'reading it twice changes nothing');
     assert.deepEqual(G.SOURCES.map(s => s.id), ['sillytavern', 'comfy']);
     assert.deepEqual(G.KINDS, ['portrait', 'scene'], 'a set of mood pictures gets a kind here when it is built');
@@ -60,6 +60,22 @@ test('scene pictures: off until switched on, with a shape and choices of their o
     assert.deepEqual(p.scene, { size: 'tall', style: 'oil painting', negative: '', loras: [{ name: 'moss_style', strength: 0.6 }], on: true, every: 3, read: 15, guide: 'Write it as short tags.', cast: false });
     assert.deepEqual(p.portrait, G.normalizeImagePrefs(undefined).portrait, 'a portrait\'s choices are untouched');
     assert.deepEqual(G.withChoice(p, 'portrait.every', '9'), p, 'only a scene has those boxes');
+});
+
+test('portraits drawn by themselves: off until switched on, and never by a copy from DES', () => {
+    assert.equal(G.normalizeImagePrefs(undefined).portrait.auto, false);
+    assert.equal(G.normalizeImagePrefs({ portrait: { auto: 'yes' } }).portrait.auto, false, 'only ever switched on by a true');
+    let p = G.withChoice(G.normalizeImagePrefs(undefined), 'portrait.auto', 'yes');
+    assert.equal(p.portrait.auto, true);
+    assert.deepEqual(p.scene, G.normalizeImagePrefs(undefined).scene, 'scene pictures\' choices are untouched');
+    assert.equal(G.withChoice(p, 'portrait.auto', '').portrait.auto, false, 'a tick box that is not ticked');
+    p = G.withChoice(p, 'portrait.style', 'oil painting');
+    assert.equal(p.portrait.auto, true, 'another box of the part leaves the switch as it was');
+    // DES's own "Only missing" switch is not brought: here it is only ever turned by the person
+    const des = G.prefsFromDes({ v: 1, portraits: { mode: 'only_missing', preamble: 'Anime portrait, ' } });
+    assert.equal(des.portrait.auto, undefined);
+    assert.equal(G.layOver(G.normalizeImagePrefs(undefined), des).portrait.auto, false);
+    assert.equal(G.layOver(p, des).portrait.auto, true, 'nor switched off by one');
 });
 
 test('what is asked for one scene picture: the style words, the description, and the scene\'s LoRAs', () => {
@@ -715,9 +731,10 @@ test('what the button leaves in DES is said, and how DES\'s workflow stands with
     const des = desKept();
     assert.deepEqual(D.notBrought(des), [
         'DES draws scene pictures by itself. Here that switch stays as you set it: nothing starts drawing by itself because of a copy.',
-        'DES redraws portraits by itself (only where one is missing). Portraits that keep themselves up to date are not built here yet.',
+        'DES draws a portrait by itself for a character with none. Here that switch (Portraits, "Draw missing portraits by themselves") stays as you set it: nothing starts drawing by itself because of a copy.',
         'DES\'s choices for pictures of places stay in DES: places are not built here yet.',
     ]);
+    assert.deepEqual(D.notBrought({ imageGen: { v: 1, portraits: { mode: 'state_changed' } } }), ['DES redraws portraits by itself (when how they look changes). Here only a missing portrait is drawn by itself, and that switch (Portraits, "Draw missing portraits by themselves") stays as you set it: nothing starts drawing by itself because of a copy.']);
     assert.deepEqual(D.notBrought({ imageGen: { v: 1, portraits: { mode: 'off' }, places: { size: 'square', preamble: '', negative: '', auto: false } }, scenePictures: { enabled: false } }), []);
     assert.deepEqual(D.notBrought(null), []);
     assert.deepEqual(D.notBrought(null, { models: true }), ['DES leaves its Model, CLIP and VAE boxes empty, because its workflow loads those files itself. Their names are read from that workflow and put in the boxes here, so a workflow that asks for one finds it.']);

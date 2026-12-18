@@ -326,6 +326,16 @@ Dooms World Engine decides how you find and enter a chat.
   **Stop**. **Draw picture again** and **Remove picture** (which asks
   first) are behind the same ⋯. Nothing of a picture is sent to the
   narrator. Not in a world's file yet.
+- Missing portraits: with **Draw missing portraits by themselves**
+  switched on in **Settings > Image generation**, Portraits (it starts
+  off), a few seconds after each reply in a chapter every Workshop
+  character in the scene with no picture (players too) gets one, one at a
+  time, from their Appearance and LoRAs, kept as their picture at once (on
+  their version for that campaign when they have one). An empty Appearance
+  box is written by the model first and saved. A line over the message box
+  says who is being drawn, with **Stop**. A picture you set is never
+  replaced, and two failures in a row stop it until the chapter is opened
+  again.
 
 ## Install
 

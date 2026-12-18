@@ -74,14 +74,14 @@
 .dwe-scenepic[data-gone] .dwe-scenepic-gone { display: block; padding: 10px 12px; border: 1px dashed var(--dwe-line-strong); border-radius: var(--dwe-radius); color: var(--dwe-muted); font-size: 0.85em; }
 
 /* The line over the message box: a picture being made, one that went wrong, the question before one is removed. */
-.dwe-chapter .dwe-scenepic-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; width: 100%; max-width: 844px; margin: 0 auto; padding: 8px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
-.dwe-chapter .dwe-scenepic-bar[hidden] { display: none; }
-.dwe-scenepic-says { flex: 1 1 16em; min-width: 0; color: var(--dwe-muted); font-size: 0.9em; line-height: 1.45; }
-.dwe-scenepic-says.dwe-scenepic-bad, .dwe-scenepic-says.dwe-confirm { color: var(--dwe-danger); }
-.dwe-scenepic-bar .dwe-btn { min-height: 32px; padding: 3px 12px; }
+.dwe-chapter .dwe-scenepic-bar, .dwe-chapter .dwe-autoportrait-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; width: 100%; max-width: 844px; margin: 0 auto; padding: 8px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
+.dwe-chapter .dwe-scenepic-bar[hidden], .dwe-chapter .dwe-autoportrait-bar[hidden] { display: none; }
+.dwe-scenepic-says, .dwe-autoportrait-says { flex: 1 1 16em; min-width: 0; color: var(--dwe-muted); font-size: 0.9em; line-height: 1.45; }
+.dwe-scenepic-says.dwe-scenepic-bad, .dwe-scenepic-says.dwe-confirm, .dwe-autoportrait-says.dwe-autoportrait-bad { color: var(--dwe-danger); }
+.dwe-scenepic-bar .dwe-btn, .dwe-autoportrait-bar .dwe-btn { min-height: 32px; padding: 3px 12px; }
 .dwe-scenepic-tool:disabled { opacity: 0.55; cursor: default; }
 
 /* Settings: the two numbers of the Scene pictures part stand beside its shape. */
 .dwe-images .dwe-field-row > .dwe-images-count { flex: 1 1 200px; }
-.dwe-images .dwe-images-scene .dwe-check { display: flex; margin: 4px 0 8px; }
-.dwe-images .dwe-images-scene .dwe-check strong, .dwe-images .dwe-images-scene .dwe-check .dwe-item-meta { display: block; }    /* a switch's name, and under it what it does */
+.dwe-images .dwe-images-kind .dwe-check { display: flex; margin: 4px 0 8px; }
+.dwe-images .dwe-images-kind .dwe-check strong, .dwe-images .dwe-images-kind .dwe-check .dwe-item-meta { display: block; }    /* a switch's name, and under it what it does */

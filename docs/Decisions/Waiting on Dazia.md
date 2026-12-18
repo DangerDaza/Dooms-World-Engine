@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 # Waiting on Dazia
 
@@ -168,7 +168,7 @@ Told to Dazia in the plan on 14 Dec 2026. Four questions were answered (see the 
 - **One picture at a time,** and a picture being drawn is lost if the tab is closed: the server part does not keep it going.
 - **The test picture is a made-up traveller,** and is never kept.
 - **Copy from DES brings image generation's settings with the settings box,** and gives a character already here DES's LoRAs only when they have none.
-- **No portrait is drawn by itself.** DES could redraw a portrait when a character's state changed, or with every reply. That is planned as its own step.
+- **A portrait is drawn by itself only when a character has none** (see Missing portraits, below). DES could also redraw a portrait when a character's state changed, or with every reply. That is planned as its own step.
 
 The button "Copy DES's image settings" (15 Dec 2026) was asked for in two lines. How it behaves is Claude's choice:
 
@@ -178,7 +178,7 @@ The button "Copy DES's image settings" (15 Dec 2026) was asked for in two lines.
 - **The model, text encoder and VAE that DES's workflow names go into the Model, CLIP and VAE boxes here,** because DES keeps those boxes empty and "all the model info" is inside the workflow. Only into a box that is empty here: a name typed here is never replaced.
 - **Test runs by itself once the settings are brought.**
 - **Portraits use DES's workflow too afterwards,** because DES had one workflow for every picture and so does DWE.
-- **DES's switches are not brought:** scene pictures by themselves stays as set here, and nothing here draws portraits by itself yet. DES's choices for pictures of places are not brought either.
+- **DES's switches are not brought:** scene pictures and missing portraits drawn by themselves stay as set here. DES's choices for pictures of places are not brought either.
 - **A workflow with no place for the prompt is refused** with a line that says so.
 - **A workflow's words are filled inside a longer line too,** as DES does, but only the words DWE fills. Anything else between percent signs is left as the workflow has it.
 
@@ -203,6 +203,22 @@ Not asked, or not settled:
 - **A picture is kept as a WebP file, at most 1,536 pixels on its longer side.**
 - **The model is told to describe one moment in 60 to 140 words and never to write a name.** "Asked of every description" in Settings adds to that.
 - **Copy from DES brings DES's scene picture choices, never its switch.**
+
+## Missing portraits
+
+See [[Missing portraits]]. Built on Dazia's "There should be an option to generate pics for characters that don't have them as they enter chat" (18 Dec 2026). Dazia chose "Workshop characters only" on a card the same day.
+
+Not asked, or not settled:
+
+- **Off until switched on,** in the Portraits part of the Image generation section.
+- **Players get a picture too.** DES drew one only for the characters the narrator brought in.
+- **The picture is kept at once,** with no "Use this picture" step, as DES did.
+- **The Appearance the model writes for an empty box is saved into that box.**
+- **Only after a reply,** never on opening a chapter, and three seconds after it so a scene picture due after the same reply goes first.
+- **A failure ends the round,** a character whose picture failed or was stopped is not tried again until the chapter is opened again, and two failures in a row stop it until then.
+- **What the scene tracker says a character is wearing** is given to the model as a note when it writes an empty Appearance.
+- **Not in a finished chapter.**
+- **Copy from DES never brings DES's choice,** so a copy never starts pictures by itself.
 
 ## Workshop
 
