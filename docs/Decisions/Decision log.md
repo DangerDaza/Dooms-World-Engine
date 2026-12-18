@@ -164,6 +164,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | The phone's Back no longer leaves SillyTavern. | Asked "It's there a way to stop silly tavern from closing when you hit the back button on Android?", and offered that DWE catch Back itself: close whatever panel or menu is open, otherwise go up one level (chapter to story, and so on up to Worlds), and at the top ask before leaving. Dazia: "Yes". Built with a switch in Settings, on to start (PR 52). The rest is Claude's choice: see [[Waiting on Dazia]]. | [[Back button]] |
 
+## 18 Dec 2026: the model's HTML drawn in Cast Chat
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| Cast Chat draws a reply's HTML the way SillyTavern does, through SillyTavern's own safety cleaner. | Shown a name plate printed as code: "I take it this is cast chats attempt at showing html?" Offered to draw it as SillyTavern does, with the same cleanup that strips scripts, Dazia said "Yes" (PR 53). HTML comments are hidden. | [[Cast Chat]] |
+
 ## Related
 
 - [[Waiting on Dazia]]
