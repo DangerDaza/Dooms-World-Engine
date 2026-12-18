@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 # Waiting on Dazia
 
@@ -342,6 +342,16 @@ See [[When a reply fails]]. Dazia asked for a way to send a failed message again
 - **The plain-word reasons and their wording.** They are worked out from the status and a few words of the error. The error as it came is always under Details.
 - **Nothing is asked again by itself.** An automatic retry was not built: a reply that fails for lack of credit would fail again and again.
 - **After a failed Continue or a failed new version, Regenerate is not offered in the note,** because it would throw away a whole reply or every earlier version.
+
+## Back button
+
+See [[Back button]]. Dazia said "Yes" to Back closing what is open, going up one level, and asking at the top (18 Dec 2026). The rest is Claude's choice.
+
+- **At the top, a notice and a second Back** ("Press Back again to leave SillyTavern.") in place of a Yes / No question.
+- **The top tabs go up to Worlds** (Characters, Lorebooks, Settings), and so does an ordinary chat in Cast Chat.
+- **On SillyTavern's own screen** Back closes its drawer or popup, and otherwise asks before leaving. It does not bring DWE back up.
+- **On a touch screen only, on from the start,** with a switch in Settings.
+- **Eight Backs in a row** stay in the app without a tap between them.
 
 ## Settings, theme and replies
 

@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 # Decision log
 
@@ -150,6 +150,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | A way to send a failed message again, and the reason it failed. | "There's no way to send a failed message again and it also doesn't tell you why it failed". Asked whether this was about DWE: "for my fucking app for fucking dwe". | [[When a reply fails]] |
 | The reason comes from the API or SillyTavern, and is shown where the message failed. | Read back to Dazia as: "Add a way to resend a failed message in DWE's chat, and show why it failed, using the error from the API or SillyTavern, right where the message failed." Dazia: "Send it". Built as a note under the newest message in Cast Chat with **Send again** (PR 50). Everything else about it is Claude's choice: see [[Waiting on Dazia]]. | [[When a reply fails]], [[Cast Chat]] |
+
+## 18 Dec 2026: Back stays inside SillyTavern
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| The phone's Back no longer leaves SillyTavern. | Asked "It's there a way to stop silly tavern from closing when you hit the back button on Android?", and offered that DWE catch Back itself: close whatever panel or menu is open, otherwise go up one level (chapter to story, and so on up to Worlds), and at the top ask before leaving. Dazia: "Yes". Built with a switch in Settings, on to start (PR 51). The rest is Claude's choice: see [[Waiting on Dazia]]. | [[Back button]] |
 
 ## Related
 

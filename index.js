@@ -58,6 +58,7 @@ import { makeScenePicsTool } from './src/scenePicsTool.js';
 import { trimPics } from './src/scenePicMarks.js';
 import { makeGestures } from './src/gestures.js';
 import { makeSidePages } from './src/sidePages.js';
+import { makePhoneBack, sillyTavernBack } from './src/phoneBack.js';
 import { makeAtlasPage } from './src/atlasPage.js';
 
 const ctx = () => SillyTavern.getContext();
@@ -460,10 +461,21 @@ jQuery(() => {
     });
     // Touch gestures (src/gestures.js): three quick taps open the D button's menu, a sideways swipe in a chapter brings a side page in.
     const gestures = makeGestures({ doc: document, win: window, prefs: settingsPart('gestures'), on: { knock: (point) => dButton.knock(point), swipe: (dir, target) => sidePages.swipe(dir, target) } });
+    // The phone's Back (src/phoneBack.js): closes what is open (the D menu, SillyTavern's popup or drawer, then the app's own), else goes up a screen; at the top it asks once.
+    const touchScreen = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);    // a phone or tablet: a laptop with a touch screen still has a mouse first, and keeps the browser's own Back
+    const phoneBack = makePhoneBack({
+        win: window,
+        enabled: () => gestures.view().back && touchScreen(),
+        on: {
+            back: () => dButton.back() || sillyTavernBack(document, { drawers: !shell.isOpen() || shell.covers() === 'chat' }) || app.back(),
+            top: () => say('Press Back again to leave SillyTavern.'),
+        },
+    });
+    const gestureSwitches = { view: () => gestures.view(), set(which, on) { gestures.set(which, on); if (which === 'back' && !on) phoneBack.off(); } };
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: desSource,
         lorebooks, loreMove: lorebookMove, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, look: { view: () => ({ chosen: lookHome().get() }), set: (look) => lookHome().set(look === 'cards' ? 'cards' : 'rows') }, marking: { view: () => ({ chosen: markingHome().get() }), set: (way) => { play.setMarking(way).catch(err => console.warn('[Dooms World Engine] the new way of marking who is speaking was not taken up', err)); } }, personality, items, dice, voices, lorebookMove, gestures, images, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices, images,
+        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, look: { view: () => ({ chosen: lookHome().get() }), set: (look) => lookHome().set(look === 'cards' ? 'cards' : 'rows') }, marking: { view: () => ({ chosen: markingHome().get() }), set: (way) => { play.setMarking(way).catch(err => console.warn('[Dooms World Engine] the new way of marking who is speaking was not taken up', err)); } }, personality, items, dice, voices, lorebookMove, gestures: gestureSwitches, images, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices, images,
         worldFiles: { disk, st, page: fileSaver() }, ownScreen,
         // Scene Zero intros: "Write one for me" asks the model outside the chat, and a SillyTavern card's greetings can be copied in (only read).
         intros: { ask: (request) => st.ask(request), marking: () => markingHome().get(), cards: { list: () => st.cards(), read: (avatar) => st.readCard(avatar) } },
@@ -483,6 +495,7 @@ jQuery(() => {
     addMenuEntry(() => app.open());
     dButton.mount();
     gestures.start();
+    phoneBack.start();
     st.onChatChanged(() => play.sync());
     st.onGenerationStarted((type) => castKeeper.starting(type));    // before the prompts are built just below: Cast View must know when the newest reply is being written again
     st.onGenerationStarted((type, options, dryRun) => quests.beforeGeneration(type, options, dryRun));    // before play hears it: a cut the story moved past is ended before the prompts are built

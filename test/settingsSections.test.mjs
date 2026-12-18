@@ -134,7 +134,7 @@ test('a section\'s page: marked as chosen, its row lit, a crumb back to the list
         narrator: ['Personalities', 'Memory', 'Space in the prompt'],
         images: ['Where pictures come from', 'ComfyUI', 'Portraits', 'Scene pictures', 'Still to come'],
         voice: ['Reading aloud'],
-        phone: ['Replies when the phone locks', 'Screen awake', 'The D button', 'Triple tap', 'Swipes in a chapter'],
+        phone: ['Replies when the phone locks', 'Screen awake', 'The D button', 'Triple tap', 'Swipes in a chapter', 'Back button'],
         data: ['Copy from DES', 'A world as one file', 'Old lorebook copies'],
     };
     const headings = (page) => [...page.matchAll(/<h2 class="dwe-h2">([^<]+)<\/h2>/g)].map(m => m[1].replace(/&#39;/g, '\''));

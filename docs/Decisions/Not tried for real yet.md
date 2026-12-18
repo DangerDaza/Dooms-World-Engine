@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 # Not tried for real yet
 
@@ -202,6 +202,11 @@ This page is the list of what has only been tried in the workshop. When somethin
 **[[Theme and accent]]**
 
 - The look inside your own SillyTavern with your theme and your other extensions' styles reaching in.
+
+**[[Back button]]**
+
+- Back on a real Android phone, and through your tunnel: closing what is open, going up a screen at a time, and the second Back at the top leaving.
+- An iPhone's swipe back from the edge, which goes through the same steps.
 
 **[[Settings]]**
 

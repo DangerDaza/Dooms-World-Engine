@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 # File map
 
@@ -160,7 +160,8 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `side-pages.css` | The side pages' sheet: where a page stands, how it slides, the frame that keeps a page from the right from widening the screen, and the Atlas page's look. | [[Phone gestures]] |
 | `src/atlasScreens.js` | The Atlas's page as far as it is built: it names the world and says the Atlas is not built yet. Plain. | [[Phone gestures]] |
 | `src/atlasPage.js` | Puts the Atlas's page in a chapter, as a tool of the chapter view, and hands it to the side pages as the one from the right. | [[Phone gestures]] |
-| `src/gestureScreens.js` | The two Settings sections: the triple tap and the swipes. Plain. | [[Phone gestures]] |
+| `src/gestureScreens.js` | The three Settings sections: the triple tap, the swipes and the Back button. Plain. | [[Phone gestures]] |
+| `src/phoneBack.js` | The phone's Back button: where Back goes up to from each screen, the steps of DWE's own on the browser's history (added only right after a tap), and closing SillyTavern's popup or drawer. The first half is plain. | [[Back button]] |
 ## Dice
 
 | File | What it holds | Page |
