@@ -3,8 +3,8 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 46
-changed: PR 49
-updated: 2026-12-15
+changed: PR 51
+updated: 2026-12-18
 ---
 # How a picture is made
 
@@ -12,7 +12,7 @@ What goes on underneath when DWE makes a picture: who is asked, what they are se
 
 ## What it does
 
-A request for a picture is always the same small thing: the words to draw from, the words to keep out, a width and a height, and a list of LoRAs. Whatever asks for a picture (a character's page, or a scene picture in a chapter) makes one of these and hands it to one place, which asks whichever source is chosen and answers with the picture.
+A request for a picture is always the same small thing: the words to draw from, the words to keep out, a width and a height, and a list of LoRAs. Whatever asks for a picture (a character's page, a missing portrait in a chapter, or a scene picture) makes one of these and hands it to one place, which asks whichever source is chosen and answers with the picture.
 
 **For a portrait** the words are the style words from the Image generation page and then the character's Appearance, joined into one line. Line breaks become commas, and the double braces SillyTavern reads as a macro are taken out, so nothing a person or a model wrote is read as anything but words on the way. The LoRAs are the character's own first, then the ones every portrait gets; a LoRA named in both is used once, as the character has it.
 
@@ -64,6 +64,8 @@ Three things follow from keeping it there and nowhere else:
 
 Before a picture lands, the run looks again: the reply must still be there, still be the version that was shown, and the chapter must still be the one open. If not, the picture's file is removed and nothing is written. If the reply is being written on at that moment (carried on after a roll, say), the picture waits until it is finished.
 
+**A missing portrait** is a portrait like any other, asked for without a button. Once the switch is on, a few seconds after a reply in a chapter the run looks at who [[Cast View]] has in the scene, keeps those the Workshop knows who have no picture as the campaign being played has them, and draws them one at a time through the same gate. A character whose Appearance box is empty has it written first, by the same request as Write it for me (with what the scene tracker says they are wearing as a note), and what is written is drawn from and then put in their empty box. The picture is shrunk and saved exactly as Use this picture saves one, and put straight on the character: their version for the campaign being played when they have one, their Base when not. Just before it is put on, the library is read again, and a picture or an Appearance set meanwhile wins. Last, the saved library is handed back to the app once no reply is being written, so Cast View, Cast Chat and the Workshop show it and a later save can't take it away. See [[Missing portraits]].
+
 **Write it for me** asks the model outside the chat, the way a memory update is asked, so nothing is added to any chat and the server part keeps the request going. It is sent the character's name, pronouns and description, and whatever is in the Appearance box already, and is asked for one line that a picture can be drawn from.
 
 ## Why it's there
@@ -87,6 +89,7 @@ A scene picture is described by the model first because of what DES found: a sto
 - `src/imageActions.js` holds the one picture being made and the one waiting to be used, and decides what each button does. Scene pictures ask through the same gate, so a portrait and a scene are never drawn at once.
 - `src/scenePics.js` works out when a scene picture is due, who is in it and what the model is asked. `src/scenePicMarks.js` is the tag and the file's name. Both are plain.
 - `src/scenePicsRun.js` is the run: it waits a moment after a reply, asks for the description, asks for the picture, keeps the file and writes the tag. It is handed everything it uses, so every step is tested without a browser.
+- `src/autoPortraits.js` says who in the scene is owed a picture. Plain. `src/autoPortraitsRun.js` is the run of a missing portrait: it waits its turn, writes an empty Appearance, asks for the picture, keeps it and puts it on the character. It is handed everything it uses too.
 - `src/imagePage.js` is the only one of them that touches the page, and it only ever swaps a named part.
 - SillyTavern's routes and its workflow files are used as they are, as a format. None of SillyTavern's code is here. See [[SillyTavern bridge]].
 
@@ -118,12 +121,13 @@ A scene picture is described by the model first because of what DES found: a sto
 
 ## Where it lives
 
-`src/imageGen.js`, `src/comfyGraph.js`, `src/imageSources.js`, `src/imagesFromDes.js`, `src/imageWriter.js`, `src/imageActions.js`, `src/imagePage.js`, `src/imageScreens.js`, `image-gen.css`, and `images` in `src/sillytavern.js`. For scene pictures: `src/scenePics.js`, `src/scenePicMarks.js`, `src/scenePicsRun.js`, `src/scenePicScreens.js`, `src/scenePicsTool.js`.
+`src/imageGen.js`, `src/comfyGraph.js`, `src/imageSources.js`, `src/imagesFromDes.js`, `src/imageWriter.js`, `src/imageActions.js`, `src/imagePage.js`, `src/imageScreens.js`, `image-gen.css`, and `images` in `src/sillytavern.js`. For scene pictures: `src/scenePics.js`, `src/scenePicMarks.js`, `src/scenePicsRun.js`, `src/scenePicScreens.js`, `src/scenePicsTool.js`. For missing portraits: `src/autoPortraits.js`, `src/autoPortraitsRun.js`, `src/autoPortraitScreens.js`, `src/autoPortraitsTool.js`.
 
 ## Related
 
 - [[Image generation]]
 - [[Scene pictures]]
+- [[Missing portraits]]
 - [[SillyTavern bridge]]
 - [[Character library]]
 - [[Campaign versions]]

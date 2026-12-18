@@ -179,6 +179,13 @@ This page is the list of what has only been tried in the workshop. When somethin
 - A picture drawn while the dice carry a reply on, or while a memory update is due, with a real model.
 - DES's real scene picture choices coming over with Copy from DES.
 
+**[[Missing portraits]]**
+
+- A real model writing an empty Appearance box, and a real ComfyUI drawing it with your workflow and a character's own LoRAs. A pretend ComfyUI and a pretend model stood in, inside a real SillyTavern 1.19.1.
+- How long a scene full of characters with no picture takes to fill on your machine, one at a time, beside scene pictures and memory updates.
+- Missing portraits on a real phone, and through the tunnel.
+- Your own library, where many characters may have no picture yet.
+
 **[[Copy from DES]], [[Make this chat a chapter]]**
 
 - A copy run from the screen against a real DES: real worlds, stories and long chats, and a large library. It has only met a made-up DES, in a test browser and in a real SillyTavern started for the tests. A copy was made by hand once, outside the screen, with DWE's own import code.

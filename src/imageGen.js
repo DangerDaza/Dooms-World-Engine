@@ -17,6 +17,10 @@
  *     pictures are built; a generator for a character's whole set of mood
  *     pictures comes later and gets a kind here, not a second set of
  *     settings.
+ *   - what only portraits have, in `portrait` beside its shape: whether a
+ *     character in the scene with no picture gets one drawn by itself
+ *     (`auto`, off until switched on; Dazia, 18 Dec 2026). The run that
+ *     does it is src/autoPortraitsRun.js.
  *   - what only scene pictures have, in `scene` beside its shape: whether
  *     they are drawn by themselves (`on`, off until switched on), after
  *     how many replies (`every`), how many messages the description is
@@ -161,6 +165,12 @@ function normalizeKind(raw, start) {
     };
 }
 
+/** Portraits' choices: a kind's shape, and whether a missing one is drawn by itself. Off until switched on: nothing is drawn unasked. */
+function normalizePortrait(raw) {
+    const k = isObj(raw) ? raw : {};
+    return { ...normalizeKind(k, KIND_START.portrait), auto: k.auto === true };
+}
+
 /** Scene pictures' choices: a kind's shape, and what only they have. Off until switched on: nothing is drawn unasked. */
 function normalizeScene(raw) {
     const k = isObj(raw) ? raw : {};
@@ -180,7 +190,7 @@ export function normalizeImagePrefs(raw) {
     return {
         source: SOURCES.some(s => s.id === r.source) ? r.source : 'sillytavern',
         comfy: normalizeComfy(r.comfy),
-        portrait: normalizeKind(r.portrait, KIND_START.portrait),
+        portrait: normalizePortrait(r.portrait),
         scene: normalizeScene(r.scene),
     };
 }
@@ -199,6 +209,7 @@ export function withChoice(prefs, name, value) {
     if (part === 'comfy' && field in COMFY_START) return normalizeImagePrefs({ ...now, comfy: { ...now.comfy, [field]: value } });
     if (KINDS.includes(part) && ['size', 'style', 'negative'].includes(field)) return normalizeImagePrefs({ ...now, [part]: { ...now[part], [field]: value } });
     if (KINDS.includes(part) && field === 'loras') return normalizeImagePrefs({ ...now, [part]: { ...now[part], loras: lorasFromText(value) } });
+    if (part === 'portrait' && field === 'auto') return normalizeImagePrefs({ ...now, portrait: { ...now.portrait, auto: !!value && value !== 'false' } });
     if (part === 'scene' && ['on', 'cast'].includes(field)) return normalizeImagePrefs({ ...now, scene: { ...now.scene, [field]: !!value && value !== 'false' } });
     if (part === 'scene' && ['every', 'read', 'guide'].includes(field)) return normalizeImagePrefs({ ...now, scene: { ...now.scene, [field]: value } });
     return now;
@@ -241,9 +252,9 @@ function sceneFromDes(raw) {
  * neither (a DES from before it made pictures). DES's settings hold no
  * key, and none is read: whatever a service needs is SillyTavern's.
  *
- * Whether DES drew scene pictures by itself is not brought: here that
- * switch is only ever turned by the person, since every picture costs
- * time on their own computer or money at a service.
+ * Whether DES drew scene pictures or portraits by itself is not brought:
+ * here those switches are only ever turned by the person, since every
+ * picture costs time on their own computer or money at a service.
  */
 export function prefsFromDes(raw, scenes = null) {
     const has = isObj(raw) && Number(raw.v) >= 1;

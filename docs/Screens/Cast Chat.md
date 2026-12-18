@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 3
-changed: PR 51
+changed: PR 52
 aliases:
   - bubble chat
 updated: 2026-12-18

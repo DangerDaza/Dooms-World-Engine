@@ -269,6 +269,7 @@ function portraitSection(view) {
     return `<section class="dwe-setting dwe-images-kind">
         <h2 class="dwe-h2">Portraits</h2>
         <p class="dwe-setting-about">A character's picture, made on their page in the Workshop with "Generate picture", from what their Appearance box says.</p>
+        <label class="dwe-check"><input type="checkbox" ${choice('portrait.auto')}${p.auto ? ' checked' : ''}><span><strong>Draw missing portraits by themselves</strong><span class="dwe-item-meta">Off, a portrait is only drawn when you ask, in the Workshop. On, after each reply in a chapter, a Workshop character in the scene with no picture gets one, players too: drawn from their Appearance and LoRAs, one at a time, and kept as their picture (on their version for that campaign, when they have one). When their Appearance box is empty, the model writes it first. A picture you set is never replaced.</span></span></label>
         <div class="dwe-field-row"><label class="dwe-field dwe-images-size"><span>Shape</span><select class="dwe-input" ${choice('portrait.size')}>${sizes}</select></label></div>
         <label class="dwe-field"><span>Style words, put in front of every portrait</span><textarea class="dwe-input dwe-textarea dwe-textarea-short" rows="3" maxlength="${MAX_STYLE}" ${choice('portrait.style')} placeholder="Such as: portrait, head and shoulders, oil painting, soft light">${esc(p.style)}</textarea></label>
         <label class="dwe-field"><span>Kept out of every portrait</span><textarea class="dwe-input dwe-textarea dwe-textarea-short" rows="3" maxlength="${MAX_STYLE}" ${choice('portrait.negative')} placeholder="Such as: text, watermark, extra fingers">${esc(p.negative)}</textarea></label>
@@ -310,7 +311,7 @@ function sceneSection(view) {
 
 const LATER = `<section class="dwe-setting dwe-images-later">
         <h2 class="dwe-h2">Still to come</h2>
-        <p class="dwe-setting-about">Portraits that keep themselves up to date and a generator for a character's whole set of mood pictures are not built yet. Each gets its choices here when it is.</p>
+        <p class="dwe-setting-about">Portraits drawn again when a character's look changes, and a generator for a character's whole set of mood pictures, are not built yet. Each gets its choices here when it is.</p>
     </section>`;
 
 /**

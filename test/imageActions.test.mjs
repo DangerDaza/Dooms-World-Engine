@@ -1224,7 +1224,7 @@ test('"Copy DES\'s image settings" shows what DES keeps, and brings it only when
     ]);
     assert.equal(shown.workflow, 'This workflow names its own model (moss_image.safetensors), text encoder (big_text_encoder.safetensors) and VAE (small-vae.safetensors), so it takes nothing from the Model, CLIP and VAE boxes.');
     assert.equal(shown.loras, 4);
-    assert.deepEqual(shown.notes.map(n => n.slice(0, 32)), ['DES leaves its Model, CLIP and V', 'DES draws scene pictures by itse', 'DES redraws portraits by itself ', 'DES\'s choices for pictures of pl']);
+    assert.deepEqual(shown.notes.map(n => n.slice(0, 32)), ['DES leaves its Model, CLIP and V', 'DES draws scene pictures by itse', 'DES draws a portrait by itself f', 'DES\'s choices for pictures of pl']);
     assert.match(x.page.last('des'), /data-des-line="comfy\.clip"><dt>CLIP<\/dt><dd><strong>big_text_encoder\.safetensors<\/strong> <span class="dwe-item-meta">named in DES's workflow,<\/span> <span class="dwe-item-meta">here now: empty<\/span>/);
     assert.deepEqual(sources.looked, ['DES Scene Moss.json'], 'the workflow DES uses is looked at before anything is brought');
     assert.deepEqual(x.prefs.now(), before, 'looking changes nothing');

@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-14
+updated: 2026-12-18
 ---
 # Left behind from DES
 
@@ -55,7 +55,7 @@ DES had these. DWE will, or may; none is on main. Details on [[Coming next]].
 | Relationships | Being overhauled. The first part is on main: memory tracks how characters stand with each other, on the [[Memory tab]]. The old text is kept on imported characters and stands in until memory or you write something newer. |
 | The scene opening generator | Built, written fresh: **Write one for me** under every box an intro is typed in. See [[Scene Zero intros]]. |
 | Reading aloud | Back, written fresh, with ElevenLabs added: see [[Reading aloud]]. Each character in their own voice whenever they speak, a Narrator for the rest. The voices made with Google in DES play here. Designing or cloning a voice inside DWE is not rebuilt yet, and DES's one delivery note for every voice was not brought. On main. |
-| Image generation | Back, written fresh, for portraits: see [[Image generation]]. The same two sources (SillyTavern's Image Generation, or ComfyUI with your own workflow), LoRAs for each character, and one page in Settings. Scene pictures, portraits drawn by themselves, and pictures of places and maps are not rebuilt yet. On main. |
+| Image generation | Back, written fresh, for portraits: see [[Image generation]]. The same two sources (SillyTavern's Image Generation, or ComfyUI with your own workflow), LoRAs for each character, and one page in Settings. Scene pictures are back too ([[Scene pictures]]), and a missing portrait is drawn by itself once switched on ([[Missing portraits]]). Portraits drawn again when a look changes, and pictures of places and maps, are not rebuilt yet. On main. |
 | Example lines on a character | Now quotes on the [[Personality tab]], and sent to the narrator. On main. |
 | The map, places and clocks of a world | No home in DWE yet. [[Copy from DES]] saves them untouched in a holding file, to fill from later. |
 | World news and hooks | No home in DWE yet. Saved in the same holding file. |

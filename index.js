@@ -55,6 +55,8 @@ import { makeImages } from './src/imageActions.js';
 import { makeVoiceTool } from './src/voiceTool.js';
 import { makeScenePics, SCENE_SIDE } from './src/scenePicsRun.js';
 import { makeScenePicsTool } from './src/scenePicsTool.js';
+import { makeAutoPortraits } from './src/autoPortraitsRun.js';
+import { makeAutoPortraitsTool } from './src/autoPortraitsTool.js';
 import { trimPics } from './src/scenePicMarks.js';
 import { makeGestures } from './src/gestures.js';
 import { makeSidePages } from './src/sidePages.js';
@@ -423,7 +425,26 @@ jQuery(() => {
         others: () => memory.view().running,
         stoppedByPlayer: () => dice.stoppedByPlayer(),
     });
-    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [makeAtlasPage({ pages: sidePages }), castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice }), memoryTool, makeVoiceTool({ voices, say }), makeScenePicsTool({ pics: scenePics })] });    // the Atlas first, so Escape puts its page away before anything under it
+    // Portraits drawn by themselves (src/autoPortraitsRun.js): once switched on, a Workshop character in the scene with no picture gets one
+    // after a reply, through the same gate, after a scene picture or a memory pass. The library it saves is handed back like the DES button's.
+    const autoPortraits = makeAutoPortraits({
+        prefs: () => images.prefs(),
+        images,
+        ask: (request) => st.ask(request),
+        keeper: castKeeper,
+        play,
+        characters,
+        toPicture: (picture) => fileToPortrait(picture),
+        chat: st.chat,
+        others: () => memory.view().running || !!scenePics.view().job,
+        stoppedByPlayer: () => dice.stoppedByPlayer(),
+        landed: async (library) => {
+            if (app) app.setLibrary(library);
+            if (play.current()) await play.refresh();
+            chapter.renew();    // Cast View and Cast Chat take up the library with the new picture
+        },
+    });
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [makeAtlasPage({ pages: sidePages }), castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice }), memoryTool, makeVoiceTool({ voices, say }), makeScenePicsTool({ pics: scenePics }), makeAutoPortraitsTool({ portraits: autoPortraits })] });    // the Atlas first, so Escape puts its page away before anything under it
     let replies = null;
     let setup = null;
     let copy = null;
