@@ -2,7 +2,7 @@
 tags:
   - dwe/big-picture
 status: on main
-updated: 2026-12-14
+updated: 2026-12-19
 ---
 # Glossary
 
@@ -79,7 +79,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Symbol** | The drawing on a campaign's card. | [[Campaign symbols]] |
 | **Token** | The unit a model measures text in. A word is one or two. A prompt has room for so many. | [[Space limits]] |
 | **Tool** | A part of the app with a button in the chapter's header and a panel in its one drawer. | [[Parts inside a chapter]] |
-| **Triple tap** | Three quick taps on one spot of a touch screen. Opens the D button's menu. DES's Long Shot called its own the knock. | [[Phone gestures]] |
+| **Triple tap** | Three quick taps on one spot of a touch screen. In Cast Chat it slides everything but the chat away, and back; elsewhere it opens the D button's menu. DES's Long Shot called its own the knock. | [[Phone gestures]] |
 | **Version** | A character as one campaign has them: their own picture, description, personality and voice there. Not the versions of a reply, which are SillyTavern's swipes. | [[Campaign versions]] |
 | **Voice** | The sound a character is read aloud in: one of your ElevenLabs voices, one of Google's thirty standard voices, or a voice you designed or cloned with Google in DES. Picked on a character's Voice tab. | [[Voices]] |
 | **Voice service** | The outside service that turns a line into sound, on your own account with it: ElevenLabs, Google or OpenRouter. | [[Reading aloud]] |

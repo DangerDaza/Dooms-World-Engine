@@ -19,6 +19,7 @@
 @import url("side-pages.css");      /* the pages a swipe brings in over a chapter's chat: their shell, and the Atlas until it is built */
 @import url("image-gen.css");       /* image generation: its page in Settings, and Generate picture in the Workshop */
 @import url("settings.css");        /* Settings: the list of sections, and the page of one */
+@import url("clear-view.css");      /* Cast Chat with everything but the chat slid away (three taps) */
 
 /* Dooms World Engine. Every class starts with dwe-. No colour is named in
    this file: each one is a --dwe-… variable from theme.css. The size of the

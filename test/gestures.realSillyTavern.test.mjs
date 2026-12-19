@@ -172,12 +172,28 @@ test('touch gestures in a real SillyTavern, at a phone\'s size', { skip, timeout
         assert.equal(model.state.requests.length, asked, 'and nothing was asked of the model');
         assert.equal(await page.evaluate(() => SillyTavern.getContext().powerUserSettings.gestures), true, 'with SillyTavern\'s own gestures switched on');
 
-        // ── three quick taps: the D button's menu, over Cast Chat and over SillyTavern's own screen ──
+        // ── three quick taps in Cast Chat: SillyTavern's top bar, the chapter's bar, Cast View and the D button slide away ──
+        const chatTop = await page.evaluate(() => Math.round(document.querySelector('.dwe-ch-scroll').getBoundingClientRect().top));
         await finger.knock(150, 330);
+        await page.waitForFunction(() => document.body.classList.contains('dwe-clear'));
+        await page.waitForTimeout(450);
+        const gone = (sel) => page.evaluate((s) => { const el = document.querySelector(s); if (!el) return 'missing'; const c = getComputedStyle(el); return c.visibility === 'hidden' || c.display === 'none'; }, sel);
+        for (const sel of ['#top-bar', '#top-settings-holder', '#dwe-d', '.dwe-ch-head', '.dwe-cv']) assert.equal(await gone(sel), true, `${sel} has gone`);
+        assert.equal(await page.evaluate(() => Math.round(document.querySelector('.dwe-ch-scroll').getBoundingClientRect().top) || 0), 0, 'the chat has the top of the screen, SillyTavern\'s bar and all');
+        assert.equal(await page.isVisible('.dwe-ch-box'), true, 'the message box stays');
+        await shot(page, 'cleared');
+        await page.waitForTimeout(500);
+        await finger.knock(150, 330);
+        await page.waitForTimeout(450);
+        assert.equal(await page.evaluate(() => document.body.classList.contains('dwe-clear')), false);
+        assert.equal(await page.evaluate(() => Math.round(document.querySelector('.dwe-ch-scroll').getBoundingClientRect().top)), chatTop, 'three more bring everything back');
+        assert.equal(await onTop(page, 195, Math.round(bar / 2)), 'bar', 'SillyTavern\'s bar among it');
+        assert.equal(await menuUp(page), false);
+
+        // ── the D button's menu by its button, and three quick taps over SillyTavern's own screen open it ──
+        await page.tap('#dwe-d .dwe-d-button');
         assert.equal(await menuUp(page), true);
         assert.equal(await page.evaluate(() => [...document.querySelectorAll('#dwe-d .dwe-d-item')].pop().textContent), 'Show SillyTavern\'s own screen');
-        await shot(page, 'triple-tap-menu');
-        await page.waitForTimeout(1100);
         await page.tap('#dwe-d .dwe-d-item[data-do="own"]');
         await page.waitForFunction(() => !document.body.classList.contains('dwe-open'));
         assert.equal(await page.isVisible('#sheld'), true);

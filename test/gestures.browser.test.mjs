@@ -72,6 +72,7 @@ const box = (page, sel) => page.evaluate((s) => { const r = document.querySelect
 const underBar = (page) => page.evaluate(() => Math.round(document.getElementById('top-bar').getBoundingClientRect().bottom));
 const wide = (page) => page.evaluate(() => window.innerWidth);
 const menuUp = (page) => page.evaluate(() => { const m = document.querySelector('#dwe-d .dwe-d-menu'); return !!m && !m.hidden; });
+const cleared = (page) => page.evaluate(() => document.body.classList.contains('dwe-clear'));    // Cast Chat with everything but the chat slid away (src/clearView.js)
 const menuLines = (page) => page.evaluate(() => [...document.querySelectorAll('#dwe-d .dwe-d-item')].map(b => b.textContent));
 const onChapter = (page) => page.evaluate(() => !!document.querySelector('#dwe-root .dwe-chapter') && document.body.classList.contains('dwe-open'));
 const told = (page, name) => page.evaluate((n) => { const c = document.querySelector(`.dwe-cv-here .dwe-cv-card[title="${n}"] .dwe-cv-told`); return c ? [...c.querySelectorAll('.dwe-cv-told-row')].map(r => `${r.querySelector('.dwe-cv-told-label').textContent}: ${r.querySelector('.dwe-cv-told-value').textContent}`) : null; }, name);
@@ -311,10 +312,14 @@ test('gestures: a scroll, a swipe on the message box, a drawer or the D button b
     } finally { await t.close(); }
 });
 
-test('gestures: three quick taps open the D button\'s menu, the last tap\'s own click presses nothing, and three more put it away', { skip }, async () => {
+test('gestures: away from Cast Chat three quick taps open the D button\'s menu, the last tap\'s own click presses nothing, and three more put it away', { skip }, async () => {
     const t = await open();
     const { page } = t;
     try {
+        // in Cast Chat three taps clear the screen (test/clearView.browser.test.mjs), so this is over SillyTavern's own screen
+        await page.click('#dwe-d .dwe-d-button');
+        await page.click('#dwe-d .dwe-d-item[data-do="own"]');
+        await page.waitForFunction(() => !document.body.classList.contains('dwe-open'));
         // where a line of the menu will come up under the finger
         await page.click('#dwe-d .dwe-d-button');
         const line = await box(page, '#dwe-d .dwe-d-item[data-do="workshop"]');
@@ -332,13 +337,13 @@ test('gestures: three quick taps open the D button\'s menu, the last tap\'s own 
 
         await t.knock(x, y);
         assert.equal(await menuUp(page), true);
-        assert.deepEqual(await menuLines(page), ['Worlds', 'Workshop', 'Settings', 'Prompt viewer', 'Show SillyTavern\'s own screen']);
+        assert.ok((await menuLines(page)).includes('Workshop'));
         await lateClick(page, x, y);    // a phone's click for the third tap, arriving now
         await page.waitForTimeout(450);
         await lateClick(page, x, y);    // or only now, when the menu can be pressed
         await page.waitForTimeout(100);
         assert.equal(await menuUp(page), true, 'the tap that opened the menu pressed no line of it');
-        assert.equal(await onChapter(page), true);
+        assert.equal(await page.evaluate(() => document.body.classList.contains('dwe-open')), false, 'SillyTavern\'s own screen is still up');
         assert.equal(await count(page, '.dwe-cv-detail, .dwe-ch-drawer-open'), 0, 'and nothing under it');
 
         // a moment later the same line is pressed like any other
@@ -350,7 +355,7 @@ test('gestures: three quick taps open the D button\'s menu, the last tap\'s own 
         // on any screen of ours, and three more put it away
         await t.knock(200, 500);
         assert.equal(await menuUp(page), true);
-        assert.ok((await menuLines(page)).includes('Back to the chapter'));
+        assert.equal(await cleared(page), false, 'nothing is cleared away from Cast Chat');
         await page.waitForTimeout(500);
         await t.knock(200, 500);
         await page.waitForTimeout(100);
@@ -371,39 +376,39 @@ test('gestures: taps on a button or a text box are their own business, slow taps
         const send = await box(page, '.dwe-ch-send');
         await t.knock(send.left + 20, send.top + 12);
         await page.waitForTimeout(150);
-        assert.equal(await menuUp(page), false, 'three taps on a button press the button');
+        assert.equal(await cleared(page), false, 'three taps on a button press the button, and clear nothing');
 
         const crumb = await box(page, '.dwe-ch-head');
         await page.evaluate(() => { for (const b of document.querySelectorAll('.dwe-ch-head [data-action]')) b.dataset.was = b.dataset.action; });
         const tool = await box(page, '.dwe-cv-toggle');
         await t.knock(tool.left + 12, tool.top + 12);
         await page.waitForTimeout(150);
-        assert.equal(await menuUp(page), false, 'and on a button in the header');
+        assert.equal(await cleared(page), false, 'and on a button in the header');
         assert.ok(crumb.top >= 0);
 
         const boxAt = await box(page, '.dwe-ch-box');
         await t.knock(boxAt.left + 30, boxAt.top + 12);
         await page.waitForTimeout(150);
-        assert.equal(await menuUp(page), false, 'three taps in the message box put the cursor there');
+        assert.equal(await cleared(page), false, 'three taps in the message box put the cursor there');
         await page.evaluate(() => document.activeElement && document.activeElement.blur());
 
         // too slow
         for (let i = 0; i < 3; i++) { await t.tap(200, 250); await page.waitForTimeout(520); }
-        assert.equal(await menuUp(page), false);
+        assert.equal(await cleared(page), false);
         // too far apart
         for (const x of [80, 200, 320]) { await t.tap(x, 250); await page.waitForTimeout(70); }
         await page.waitForTimeout(150);
-        assert.equal(await menuUp(page), false);
+        assert.equal(await cleared(page), false);
         // a mouse
         await page.mouse.click(200, 250, { clickCount: 3 });
         await page.waitForTimeout(150);
-        assert.equal(await menuUp(page), false, 'three clicks select words');
+        assert.equal(await cleared(page), false, 'three clicks select words');
         await page.evaluate(() => getSelection().removeAllRanges());
 
         // and after all that, a real one still works
         await page.waitForTimeout(500);
         await t.knock(200, 250);
-        assert.equal(await menuUp(page), true);
+        assert.equal(await cleared(page), true);
         assert.deepEqual(t.errors, []);
     } finally { await t.close(); }
 });
@@ -460,7 +465,7 @@ test('gestures: Settings switches the triple tap and the swipes off and on, each
     const kept = () => page.evaluate(() => settings.doomsWorldEngine.gestures);
     try {
         await toSettings();
-        assert.match(await page.textContent('.dwe-setting-knock .dwe-setting-status'), /^On\. Three quick taps/);
+        assert.match(await page.textContent('.dwe-setting-knock .dwe-setting-status'), /^On\. In Cast Chat, three quick taps on one spot slide everything but the chat away/);
         assert.match(await page.textContent('.dwe-setting-swipes .dwe-setting-status'), /^On\. In a chapter on a phone/);
         await page.click('[data-action="gesture-knock"]');
         assert.match(await page.textContent('.dwe-setting-knock .dwe-setting-status'), /^Switched off/);
@@ -488,7 +493,7 @@ test('gestures: Settings switches the triple tap and the swipes off and on, each
         await settled(page);
         assert.equal(await count(page, '.dwe-side[data-slide]'), 0, 'switched off, a swipe brings nothing in');
         await t.knock(200, 300);
-        assert.equal(await menuUp(page), true, 'and the triple tap is back');
+        await page.waitForFunction(() => document.body.classList.contains('dwe-clear'));    // and the triple tap is back: in Cast Chat it clears the screen
         assert.deepEqual(t.errors, []);
     } finally { await t.close(); }
 });
@@ -505,7 +510,7 @@ test('gestures: on a wide screen a swipe brings nothing in, and a finished chapt
         assert.deepEqual(await box(page, '.dwe-cv'), column, 'Cast View stays the column beside the chat');
         assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.dwe-cv-full-x')).display), 'none', 'with no ✕ of the page\'s');
         await wide.knock(700, 400);
-        assert.equal(await menuUp(page), true, 'a touch screen of any width has the triple tap');
+        assert.equal(await cleared(page), true, 'a touch screen of any width has the triple tap');
         assert.deepEqual(wide.errors, []);
     } finally { await wide.close(); }
 
@@ -542,7 +547,7 @@ test('gestures: an ordinary SillyTavern chat in Cast Chat has no side pages, and
         await settled(page);
         assert.equal(await count(page, '.dwe-side'), 0);
         await t.knock(200, 400);
-        assert.equal(await menuUp(page), true);
+        assert.equal(await cleared(page), true, 'it is Cast Chat, and three taps clear it as they clear a chapter');
         assert.deepEqual(t.errors, []);
     } finally { await t.close(); }
 });

@@ -161,6 +161,8 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `side-pages.css` | The side pages' sheet: where a page stands, how it slides, the frame that keeps a page from the right from widening the screen, and the Atlas page's look. | [[Phone gestures]] |
 | `src/atlasScreens.js` | The Atlas's page as far as it is built: it names the world and says the Atlas is not built yet. Plain. | [[Phone gestures]] |
 | `src/atlasPage.js` | Puts the Atlas's page in a chapter, as a tool of the chapter view, and hands it to the side pages as the one from the right. | [[Phone gestures]] |
+| `src/clearView.js` | Three quick taps in Cast Chat: everything but the chat slides away, and three more, Back or Escape bring it back; anywhere else they open the D button's menu. Measures what slides, and marks the page. | [[Phone gestures]] |
+| `clear-view.css` | The cleared view's sheet: where each part goes and the slide that takes it there. | [[Phone gestures]] |
 | `src/gestureScreens.js` | The three Settings sections: the triple tap, the swipes and the Back button. Plain. | [[Phone gestures]] |
 | `src/phoneBack.js` | The phone's Back button: where Back goes up to from each screen, the steps of DWE's own on the browser's history (added only right after a tap), and closing SillyTavern's popup or drawer. The first half is plain. | [[Back button]] |
 ## Dice

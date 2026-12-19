@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 1
 changed: PR 44
-updated: 2026-12-13
+updated: 2026-12-19
 ---
 # Getting around
 
@@ -27,7 +27,7 @@ On a wide screen the top bar stays in place while the screen scrolls. On a phone
 
 **To the top from anywhere.** The [[D button]]'s menu has a **Worlds** line on every screen but Worlds itself.
 
-**On a phone, with a finger.** Three quick taps on one spot open the D button's menu from any screen. In a chapter, a swipe from the left brings the Cast View in as the whole screen and a swipe from the right brings in the Atlas's page; Escape, ✕ or the swipe back puts either away. See [[Phone gestures]].
+**On a phone, with a finger.** Three quick taps on one spot open the D button's menu from any screen but Cast Chat, where they slide everything but the chat away (three more bring it back). In a chapter, a swipe from the left brings the Cast View in as the whole screen and a swipe from the right brings in the Atlas's page; Escape, ✕ or the swipe back puts either away. See [[Phone gestures]].
 
 **The last button pressed wins.** If a screen is slow to arrive (a chat SillyTavern is still opening, a world's file still loading) and you press something else meanwhile, the slow screen never lands on top of the one you asked for last.
 

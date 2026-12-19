@@ -183,6 +183,14 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | The speaker's picture beside a line in Cast Chat is three times its size, in rows and cards. | "We need to triple the size of portraits in cast chat". 40 by 51 pixels became 120 by 153, on a phone too (PR 57). That a speaker carrying on uses the full width on a phone is Claude's choice: see [[Waiting on Dazia]]. | [[Cast Chat]] |
 
+## 19 Dec 2026: three taps leave only the chat
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| In Cast Chat the triple tap hides everything but the chat, and the next one shows it all again. | "Also let's change the triple tap to hide all UI elements minus the chat and then to show all UI elements. That includes the D button and the two bars at the top including the silly tavern bar". The rest is Claude's choice: see [[Waiting on Dazia]]. | [[Phone gestures]] |
+| The message box stays when the rest is hidden. | Asked on a card, "Keep the message box showing while everything else is hidden?", Dazia chose "Keep the message box". | [[Phone gestures]] |
+| It moves smoothly. | "I'd like there to be a nice animation between the transition instead of just like a glitchy appearing out of nowhere". Each part slides back into its edge as the chat grows. | [[Phone gestures]] |
+
 ## 19 Dec 2026: the story goes on after a roll
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |

@@ -64,7 +64,7 @@ export const FROM_SHOTS = Object.freeze({
     'cast-view-arriving-desktop': 'cast-view-arriving-desktop',
     'cast-view-full-phone': 'cast-view-full-phone',
     'atlas-page-phone': 'atlas-phone',
-    'triple-tap-menu-phone': 'triple-tap-menu-phone',
+    'cleared-phone': 'cleared-phone',
     'prompt-viewer-desktop': 'prompt-viewer-desktop',
     'prompt-viewer-phone': 'prompt-viewer-phone',
     'items-panel-desktop': 'chapter-items-desktop',

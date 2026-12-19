@@ -14,7 +14,7 @@ const toggle = (action, on) => `<button type="button" class="dwe-btn" data-actio
  */
 export function gesturesSetting({ knock, swipes, back = true }) {
     const tap = knock
-        ? 'On. Three quick taps on one spot of the screen open the D button\'s menu, here and over SillyTavern, even while the D button is switched off. Three more put it away. Taps on a button, a link or a text box don\'t count.'
+        ? 'On. In Cast Chat, three quick taps on one spot slide everything but the chat away: SillyTavern\'s top bar, the chapter\'s bar, Cast View and the D button. Three more, Back or Escape bring it all back. On every other screen, and over SillyTavern\'s own, three taps open the D button\'s menu, even while the D button is switched off. Taps on a button, a link or a text box don\'t count.'
         : 'Switched off. Tapping the screen three times does nothing. The D button opens its menu as before.';
     const swipe = swipes
         ? 'On. In a chapter on a phone, a swipe from left to right anywhere on the chat brings Cast View in from the left, filling the screen, to scroll through. A swipe from right to left brings the Atlas in from the right. Swipe back the other way, or press ✕, to go back to the chat.'
