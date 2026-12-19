@@ -112,8 +112,8 @@ body.dwe-under .dwe-ch-head { padding-top: 8px; }
 .dwe-chapter {
     --dwe-cc-narrator-style: italic;
     --dwe-cc-font: 0.92em;
-    --dwe-cc-pic-w: 40px;
-    --dwe-cc-pic-h: 51px;              /* a portrait: 1.28 times its width */
+    --dwe-cc-pic-w: 120px;             /* three times DES's 40px, at Dazia's word (19 Dec 2026) */
+    --dwe-cc-pic-h: 153px;             /* a portrait: 1.28 times its width */
     --dwe-cc-radius: 6px;
     --dwe-cc-gap: 12px;                /* between one speaker and the next */
 }
@@ -124,8 +124,11 @@ body.dwe-under .dwe-ch-head { padding-top: 8px; }
 .dwe-row-main::after { content: ""; display: block; clear: both; }    /* a short line still holds its picture */
 .dwe-row-pic { float: left; margin: 0 12px 4px 0; width: var(--dwe-cc-pic-w); height: var(--dwe-cc-pic-h); flex-shrink: 0; border-radius: var(--dwe-cc-radius); overflow: hidden; background: var(--dwe-cc-pic); display: flex; align-items: center; justify-content: center; }
 .dwe-row-pic img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; border-radius: var(--dwe-cc-radius); }
-.dwe-row-letter { font-size: 1.6em; color: var(--dwe-cc-letter); }
+.dwe-row-letter { font-size: 4.8em; color: var(--dwe-cc-letter); }
 .dwe-row-indent { width: var(--dwe-cc-pic-w); flex-shrink: 0; }
+/* On a phone a speaker carrying on is not held in line beside a picture that big: the words take the full width, as
+   a long first line already does once it is past the picture. */
+@media (max-width: 699px) { .dwe-row-indent { display: none; } }
 .dwe-row-head { display: flex; gap: 8px; }
 .dwe-row-name { color: var(--dwe-text); }
 .dwe-row-role { display: none; }

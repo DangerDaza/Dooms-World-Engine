@@ -326,7 +326,7 @@ test('Cast Chat: the look brought over from DES, as rows and as cards, swapped f
         // rows: the speaker's colour down the left edge, their words in it, the portrait floated beside them
         assert.equal(await page.locator('.dwe-chapter.dwe-look-rows').count(), 1, 'rows unless chosen otherwise');
         assert.deepEqual(await css(say, 'borderLeftWidth', 'borderLeftColor', 'paddingLeft', 'paddingRight', 'borderTopWidth', 'marginTop'), ['3px', 'rgb(224, 112, 124)', '16px', '16px', '1px', '12px']);
-        assert.deepEqual(await css(`${say} .dwe-row-pic`, 'float', 'width', 'height', 'borderTopLeftRadius', 'marginRight'), ['left', '40px', '51px', '6px', '12px']);
+        assert.deepEqual(await css(`${say} .dwe-row-pic`, 'float', 'width', 'height', 'borderTopLeftRadius', 'marginRight'), ['left', '120px', '153px', '6px', '12px']);
         assert.deepEqual(await css(`${say} .dwe-row-text`, 'color'), ['rgb(224, 112, 124)']);
         assert.deepEqual(await css(`${say} .dwe-row-name`, 'fontWeight'), ['600']);
         assert.deepEqual(await css(`${say} .dwe-row-role`, 'display'), ['none'], 'the Speaking tag is for cards');
