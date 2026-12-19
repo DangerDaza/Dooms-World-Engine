@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { partsOf, messageHtml, footHtml, versionsOf, kindOf, shownText, thoughtsOf, ownLook, editHtml, sendingHtml, optionsHtml, markingChoicesHtml, chapterFrame, LOOKS, normalizeLook } from '../src/chapterScreens.js';
+import { writeRoll } from '../src/dice.js';
+import { partsOf, messageHtml, toolCalls, footHtml, versionsOf, kindOf, shownText, thoughtsOf, ownLook, editHtml, sendingHtml, optionsHtml, markingChoicesHtml, chapterFrame, LOOKS, normalizeLook } from '../src/chapterScreens.js';
 import { makeCast } from '../src/cast.js';
 import { normalizeLibrary } from '../src/library.js';
 
@@ -141,4 +142,14 @@ test('the frame: where you are, the options, the message list and the message bo
     assert.match(html, /data-action="chapter-stop" hidden>Stop</);
     assert.match(html, /class="dwe-ch-options" hidden>/);
     assert.ok(!html.includes('data-action="close"'), 'Cast Chat stands where SillyTavern\'s chat was: it has no ✕ of its own');
+});
+
+test('the message SillyTavern keeps a dice tool call in shows the roll, and is not marked as kept from the AI', () => {
+    const tag = writeRoll('check', { who: 'Jack', stat: 'Dexterity', difficulty: 'Medium', d20: '14', mod: '3', prof: '2', total: '19', dc: '15', result: 'success' }, { sealed: true });
+    const m = { is_user: false, is_system: true, mes: tag, extra: { isSmallSys: true, tool_invocations: [{ name: 'dwe_roll' }] } };
+    assert.equal(toolCalls(m), true);
+    assert.equal(toolCalls({ is_system: true, mes: 'A note.' }), false);
+    const html = messageHtml(m, 2, cast);
+    assert.match(html, /dwe-roll/);
+    assert.doesNotMatch(html, /Not sent to the AI/);
 });

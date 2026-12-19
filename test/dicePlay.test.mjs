@@ -18,7 +18,7 @@ const library = normalizeLibrary({
 const [jack] = library.characters;
 
 /** A stand-in for SillyTavern's chat and the chapter in play, with the dice wired to them. */
-function setUp({ rules = {}, faces = [10], inPlay = true } = {}) {
+function setUp({ rules = {}, faces = [10], inPlay = true, tools = null } = {}) {
     const chat = [];
     // `verdict` is what src/play.js would write if it wrote the prompts this moment: the dice never write one themselves.
     const calls = { stop: 0, carriedOn: 0, told: 0, rewrites: [], get verdict() { const p = play.current(); return p ? buildPrompts({ world: {}, campaign: {}, story: {}, chapter: {}, ...p }).find(e => e.key === 'dwe-dice-verdict').text : ''; } };
@@ -37,6 +37,7 @@ function setUp({ rules = {}, faces = [10], inPlay = true } = {}) {
             continueReply() { calls.carriedOn += 1; return Promise.resolve(); },
             rewrite(i, text, opt) { chat[i].mes = text; calls.rewrites.push({ i, opt }); return Promise.resolve(true); },
         },
+        ...(tools ? { tools } : {}),
     };
     const play = {
         current: () => (current ? { ...current, ...Object.assign({}, ...parts.map(fn => fn(current))) } : null),
@@ -370,4 +371,94 @@ test('the Settings buttons change the rules, and only theirs', () => {
     assert.equal(setUp({ inPlay: false }).dice.view().stats, null);
     assert.equal(setUp({ inPlay: false }).dice.table(), null);
     assert.equal(setUp({ inPlay: false }).dice.rollOwn({}), null);
+});
+
+// ─── The dice tool (the way DES asks for a roll) ───────────────────────────
+
+/** SillyTavern's tool calling as far as the dice use it: whether it is live, and the tool handed to it. */
+const toolCalling = (live = true) => {
+    const t = { live: () => live, given: null, register(def) { t.given = def; return true; } };
+    return t;
+};
+/** What SillyTavern does with a tool call: asks the tool, then pushes the message that keeps the call and says so before showing it. */
+async function callTool(t, tools, args) {
+    const parameters = JSON.stringify(args);
+    const result = await tools.given.action(JSON.parse(parameters));
+    const invocations = [{ id: 'call_1', displayName: 'Dice roll', name: 'dwe_roll', parameters, result }];
+    t.chat.push({ is_user: false, is_system: true, mes: 'Tool calls: Dice roll', extra: { isSmallSys: true, tool_invocations: invocations } });
+    t.fire('TOOL_CALLS_PERFORMED', invocations);
+    return result;
+}
+
+test('the dice tool is handed to SillyTavern once, and is sent only while a chapter is in play and the connection can call tools', () => {
+    const tools = toolCalling(true);
+    const t = setUp({ tools });
+    assert.equal(tools.given.name, 'dwe_roll');
+    assert.deepEqual(tools.given.parameters.required, ['who', 'stat', 'why']);
+    assert.equal(tools.given.formatMessage(), '', 'SillyTavern\'s own words for the call are not shown');
+    assert.equal(tools.given.shouldRegister(), true);
+    assert.equal(t.play.current().dice.tool, true);
+    tools.live = () => false;
+    assert.equal(tools.given.shouldRegister(), false, 'no tool for a connection that cannot call one');
+    assert.equal(t.play.current().dice.tool, false);
+
+    const off = toolCalling(true);
+    setUp({ tools: off, rules: { on: false } });
+    assert.equal(off.given.shouldRegister(), false, 'dice off, no tool');
+    const notInPlay = toolCalling(true);
+    setUp({ tools: notInPlay, inPlay: false });
+    assert.equal(notInPlay.given.shouldRegister(), false, 'an ordinary chat gets no tool');
+    assert.doesNotThrow(() => setUp(), 'a SillyTavern with no tool calling still has its dice');
+});
+
+test('a tool call rolls on the sheet, answers the result to the model, and keeps the roll in the message that holds the call', async () => {
+    const tools = toolCalling(true);
+    const t = setUp({ tools, faces: [14] });
+    t.chat.push(sends('I slip past the guard.'));
+    t.chat.push(says('Jack keeps to the shadows by the wall.'));
+    const answer = await callTool(t, tools, { kind: 'check', who: 'Jack', stat: 'dexterity', skill: 'Stealth', difficulty: 'Medium', edge: 'none', why: 'the guard could turn' });
+    assert.match(answer, /final/);
+    assert.match(answer, /Jack, Dexterity \(Stealth\) check against DC 15/, 'the sheet\'s own names');
+    assert.match(answer, /carry the story on/);
+    const roll = readRoll(t.chat[2].mes);
+    assert.ok(roll && roll.rolled, 'the tool message holds a sealed roll');
+    assert.equal(roll.fields.d20, '14');
+    assert.equal(roll.fields.total, String(14 + 3 + 2), 'd20 + Dexterity 16 (+3) + practised in Stealth (+2)');
+    assert.equal(t.chat[1].mes, 'Jack keeps to the shadows by the wall.', 'the story\'s words are left alone');
+    assert.equal(t.calls.carriedOn, 0, 'SillyTavern asks for the rest of the story itself: the dice carry nothing on');
+    assert.equal(t.calls.verdict, '', 'the result went back as the tool\'s answer, so no verdict is written as well');
+});
+
+test('the same call twice before the player writes again gets the roll already made, never a second throw', async () => {
+    const tools = toolCalling(true);
+    const t = setUp({ tools, faces: [3, 19] });
+    t.chat.push(sends('I climb.'));
+    const args = { kind: 'check', who: 'Jack', stat: 'Dexterity', difficulty: 'Hard', why: 'wet stone' };
+    await callTool(t, tools, args);
+    const again = await callTool(t, tools, { ...args, stat: 'DEX', why: 'still wet' });
+    assert.match(again, /already made/);
+    assert.equal(readRoll(t.chat[1].mes).fields.d20, '3', 'the 3 stands');
+    assert.equal(readRoll(t.chat[2].mes).fields.d20, '3', 'and is written again for the second call');
+    t.chat.push(sends('I try once more.'));
+    await callTool(t, tools, args);
+    assert.equal(readRoll(t.chat[4].mes).fields.d20, '19', 'after the player writes, a new attempt is a new roll');
+});
+
+test('a stat not on the sheet is answered in words and nothing is rolled', async () => {
+    const tools = toolCalling(true);
+    const t = setUp({ tools });
+    const answer = await tools.given.action({ who: 'Jack', stat: 'Charisma', why: 'a lie' });
+    assert.match(answer, /Nothing was rolled/);
+    assert.match(answer, /Strength, Dexterity/);
+});
+
+test('the narrator is told to call the tool while it can, and to write the tag when it cannot', () => {
+    const tools = toolCalling(true);
+    const t = setUp({ tools });
+    const rulesNow = () => buildPrompts({ world: {}, campaign: {}, story: {}, chapter: {}, ...t.play.current() }).find(e => e.key === 'dwe-dice-rules').text;
+    assert.match(rulesNow(), /call the dwe_roll tool/);
+    assert.doesNotMatch(rulesNow(), /<check/);
+    tools.live = () => false;
+    assert.match(rulesNow(), /<check/);
+    assert.doesNotMatch(rulesNow(), /dwe_roll/);
 });

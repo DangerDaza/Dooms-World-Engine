@@ -35,11 +35,20 @@ The tag is a note tag, so it is never shown as text. Its box is drawn where it s
 
 This happens whether the chapter is showing in the [[Chapter view]] or on SillyTavern's own chat screen.
 
+**The dice tool, as DES asks for a roll.** When your connection in SillyTavern can call tools (a chat-completion connection with **Enable function calling** ticked in your preset, and a model that takes tools), the narrator is not asked to write a tag at all. It is given a tool, the dice roll, and told to call it the moment an attempt could fail (Dazia, 19 Dec 2026: "We need the rolling feature to be functionally the same as DES, tool call in the story when it demands it then continuing the story based on the roll"). Then:
+
+1. **The narrator calls the tool** in the middle of the story, naming who rolls, on what, and how hard. What it wrote before the call stays as a message of its own.
+2. **The dice roll it** on that character's Workshop sheet, and hand the result back to the model as the tool's answer, saying it is final.
+3. **The roll is kept** in the message SillyTavern keeps the call in, as the same sealed tag, so Cast Chat draws the roll's box there, between the words that led up to it and what follows.
+4. **SillyTavern asks the model again by itself,** with the result in front of it, and the story goes on in a new reply. The dice carry nothing on themselves, so **Carry on at once** and **Wait for me** don't apply here: SillyTavern always goes on after a tool call, as it did in DES.
+
+If the narrator calls the same roll twice before you write again (a repeated call, or another version of the reply), it is given the result the dice already gave, never a second throw. A stat that isn't on the sheet is answered in words and nothing is rolled. When your connection can't call tools, everything above this paragraph is how a roll goes, as before.
+
 **Your own roll** is picked first and rolled at the moment your message is sent. The tag is added at the end of that message. If SillyTavern does not take the message, the roll goes back to waiting, unrolled. A message that is only a slash command, or empty, takes no roll with it.
 
 **What the narrator is told.** Two entries in the [[Prompt registry]]:
 
-- **How to call for a roll:** the tag to write, the chapter's own stats and skills by name, the difficulty words, to judge the task and never the person attempting it, and how often to call. Placed with the character card.
+- **How to call for a roll:** the tool to call, or when the connection can't call tools the tag to write, the chapter's own stats and skills by name, the difficulty words, to judge the task and never the person attempting it, and how often to call. Placed with the character card.
 - **The rolls this reply must play out:** each roll in plain words, with how far it passed or failed by and what was at stake, and that the result is final. Placed at the very end of the chat, where it is read last.
 
 Both count as rules for the [[Space limits]], so neither is ever trimmed: a result cut short would leave the narrator to decide a roll the dice already made. Both show in the [[Prompt viewer]].
@@ -76,11 +85,13 @@ All of this is Claude's design, told to Dazia in the plan and not yet confirmed.
 - **The dice never write to the prompt themselves.** Everything told to the narrator is written in one place, and the dice are read at that moment. The dice only have to hear that a reply was started, and which kind, before that happens, so they are started before the part that writes.
 - **A note from another part may follow a call and is kept, in front of the call.** A reply that is carried on must end on its roll, never on closing notes. The dice start before the items, so the items read a reply with its roll already made.
 - **An empty carry-on is asked again once, never more.**
+- **The dice tool's roll is kept in the message SillyTavern keeps the call in,** as the same sealed tag, so it is in the chat like every other roll. The narrator is told it as the tool's answer, never as a verdict as well. A call repeated before you write again gets the roll already made.
 - **Nothing more is done per piece of a reply** than looking for a roll's tag, and how far a reply was looked through is not remembered.
 - The plain rules file knows nothing of SillyTavern or the page, so every rule can be tested on its own. See [[Tests]].
 
 ## Known gaps
 
+- Whether a real model calls the dice tool when it should has not been tried.
 - A model has to follow the instructions for calling. One that never writes the tag never rolls; one that ignores a result is not caught.
 - A reply picked up after the page went away has not been tried with a call in it. See [[Reply pickup]].
 - Setting a result by hand is written as a rule and has no button.
@@ -88,7 +99,7 @@ All of this is Claude's design, told to Dazia in the plan and not yet confirmed.
 
 ## Where it lives
 
-`src/dice.js` (the tag, the seal, rolling a call, which rolls are due, the narrator's words), `src/dicePlay.js` (stopping, rolling and carrying on), `src/diceTray.js` (your own roll, added as the message is sent), `src/stChat.js` (rewriting a reply's text before SillyTavern saves it), `src/prompts.js` (the two entries), `src/speech.js` and `src/noteTags.js` (the tag found in a message).
+`src/dice.js` (the tag, the seal, rolling a call, which rolls are due, the narrator's words), `src/dicePlay.js` (stopping, rolling and carrying on; the dice tool's roll), `src/diceTray.js` (your own roll, added as the message is sent), `src/stChat.js` (rewriting a reply's text before SillyTavern saves it), `src/prompts.js` (the two entries), `src/sillytavern.js` (handing the tool to SillyTavern), `src/speech.js` and `src/noteTags.js` (the tag found in a message).
 
 ## Related
 

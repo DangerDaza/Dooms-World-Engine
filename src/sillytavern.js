@@ -387,6 +387,25 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
          * that sends an 'abort' event; the size is given back to
          * SillyTavern's own setting once the picture is made.
          */
+        /**
+         * SillyTavern's tool calling: whether the connection in use can call
+         * a tool now (a chat-completion API, its "Enable function calling"
+         * on, a model that takes tools), and handing it one. SillyTavern
+         * asks a tool's `shouldRegister` before every request, so one that
+         * is registered once is sent only while it should be.
+         */
+        tools: {
+            live() {
+                try { const c = ctx(); return typeof c.isToolCallingSupported === 'function' && c.isToolCallingSupported() === true; } catch { return false; }
+            },
+            register(tool) {
+                const c = ctx();
+                if (typeof c.registerFunctionTool !== 'function') return false;
+                c.registerFunctionTool(tool);
+                return true;
+            },
+        },
+
         images: {
             ready() {
                 const parser = ctx().SlashCommandParser;

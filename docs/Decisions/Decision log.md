@@ -189,6 +189,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | A roll must never leave the chat stopped. | "We also need to make sure that chats are continuing after a roll is made. Currently the chat stops mid-action and rolls and then nothing happens". The reply carried on after a roll now ends on the roll itself, its closing notes moved in front of it, and an empty answer is asked for once more (PR 59). | [[How a roll is kept]] |
 
+## 19 Dec 2026: rolls asked for as DES does
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| The narrator asks for a roll through a tool call, and the story goes on from the result. | "We need the rolling feature to be functionally the same as DES, tool call in the story when it demands it then continuing the story based on the roll". Built fresh: a dice tool handed to SillyTavern's tool calling, used whenever the connection can call tools, with the tag kept for connections that can't (PR 62). | [[How a roll is kept]], [[Dice]] |
+
 ## 19 Dec 2026: DES's update button in DWE
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |

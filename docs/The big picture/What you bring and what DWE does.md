@@ -6,7 +6,7 @@ aliases:
   - What a player needs
   - Expectations
   - Requirements
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # What you bring and what DWE does
 
@@ -64,8 +64,10 @@ That is all of it. If something that is not on this list turns out to be needed,
 | The quest tag | Quests being pointed out to you. See [[Quests]]. | Add and end quests by hand. |
 | A call for a roll | Rolls the narrator asks for. See [[Dice]]. | Roll yourself with the die button. |
 
+- **Rolls the way DES asked for them** need **Enable function calling** ticked in your SillyTavern preset, on a chat-completion connection whose model takes tools. Then the narrator calls a dice tool and SillyTavern carries the story on from the result. Without it, the narrator writes a small tag for a roll instead, and the dice carry the reply on. See [[How a roll is kept]].
+
 - **Room in the prompt.** Apart from the narrator's own short rules, what DWE tells the narrator may take up to 55% of the room in a prompt to start with. The rest is always the chat. A model with a small context leaves less of both. Settings changes the shares. See [[Space limits]].
-- **How often the model is asked.** Once for each reply. Two things ask once more: each roll the narrator calls, when dice are set to carry on at once, and **Cut to it** on a quest. [[Canon memory]] adds a request of its own after every 10 messages to start with; Settings changes the pace, or switches it off.
+- **How often the model is asked.** Once for each reply. Two things ask once more: each roll the narrator calls (always, when it calls the dice tool; otherwise when dice are set to carry on at once), and **Cut to it** on a quest. [[Canon memory]] adds a request of its own after every 10 messages to start with; Settings changes the pace, or switches it off.
 
 When no model is connected, DWE says so the moment you send, and keeps your message in the box.
 

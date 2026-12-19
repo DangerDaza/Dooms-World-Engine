@@ -27,7 +27,7 @@
  * listeners in that order, waiting for each.
  */
 
-import { normalizeRules, settle, newCalls, readRolls, dueRolls, saysWords, rollCall, ownRoll, fairInt, difficultyTable, DIFFICULTIES, MIN_DC, MAX_DC, MAX_PROFICIENCY, OFTEN, SAVE, ROLL_TAGS } from './dice.js';
+import { normalizeRules, settle, newCalls, readRolls, writeRoll, dueRolls, saysWords, DICE_TOOL, toolDefinition, callOfTool, knowsStat, rolledSince, toolAnswer, rollCall, ownRoll, fairInt, difficultyTable, DIFFICULTIES, MIN_DC, MAX_DC, MAX_PROFICIENCY, OFTEN, SAVE, ROLL_TAGS } from './dice.js';
 import { makeCast } from './cast.js';
 import { makeNoteReader } from './noteTags.js';
 import { NOTE_TAGS } from './speech.js';
@@ -52,7 +52,9 @@ const ANY_ROLL = new RegExp(`<(?:${ROLL_TAGS.join('|')})\\b`, 'i');
  * its closing notes has not run past the call, and the notes stay.
  */
 const OTHER_NOTES = makeNoteReader(Object.fromEntries(Object.entries(NOTE_TAGS).filter(([name]) => !ROLL_TAGS.includes(name))));
-const HEARD = ['GENERATION_STARTED', 'STREAM_TOKEN_RECEIVED', 'GENERATION_STOPPED', 'MESSAGE_RECEIVED', 'GENERATION_ENDED', 'CHAT_CHANGED'];
+const HEARD = ['GENERATION_STARTED', 'STREAM_TOKEN_RECEIVED', 'GENERATION_STOPPED', 'MESSAGE_RECEIVED', 'GENERATION_ENDED', 'CHAT_CHANGED', 'TOOL_CALLS_PERFORMED'];
+/** How many rolls the tool may hand over before SillyTavern writes them into the chat: a call never answered is let go. */
+const MOST_WAITING = 8;
 
 /**
  * @param {object} deps
@@ -83,6 +85,64 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
     };
     const isReply = (m) => !!m && !m.is_user && !m.is_system;
 
+    // ─── The dice tool (the way DES asks for a roll) ────────────────────
+    // The tool's answer goes back to the model; the roll itself is written
+    // into the message SillyTavern keeps the tool's call in, as a sealed
+    // roll tag, so it is in the chat like every other roll and Cast Chat
+    // draws its box there. Between the two (a moment, while SillyTavern
+    // asks the tool and then saves the call) the tag waits here, under the
+    // arguments the model passed.
+    const waiting = new Map();
+    const argsKey = (args) => {
+        try { return JSON.stringify(typeof args === 'string' ? JSON.parse(args) : (args ?? {})); } catch { return String(args); }
+    };
+    /** Whether the narrator may roll through the tool now: a chapter in play, its calls allowed, and a connection that can call tools. */
+    const toolOn = () => {
+        const r = rules();
+        return !!(r.on && r.narrator && play.current() && st.tools && st.tools.live());
+    };
+
+    /** The tool was called: the roll is made (or the one already made is found) and answered in words. */
+    function toolAction(args) {
+        const current = play.current();
+        const r = rules();
+        if (!current || !r.on || !r.narrator) return 'Nothing was rolled: the dice are off. Decide nothing yourself; carry the story on without this outcome.';
+        const { kind, fields } = callOfTool(args);
+        const attributes = (current.library && current.library.attributes) || [];
+        if (!knowsStat(attributes, fields)) {
+            return `Nothing was rolled: "${fields.stat || fields.skill}" is not a stat on the sheet. Call the tool again with one of: ${attributes.map(a => a.name).join(', ')}.`;
+        }
+        const table = tableOf(current, r);
+        const asWritten = rollCall(kind, fields, table, () => 0);    // the call with the sheet's own names, to find one already made
+        const kept = rolledSince(st.chat.messages(), kind, asWritten);
+        const rolled = kept ? kept.fields : rollCall(kind, fields, table, int);
+        if (waiting.size >= MOST_WAITING) waiting.delete(waiting.keys().next().value);
+        waiting.set(argsKey(args), writeRoll(kind, rolled, { sealed: true }));
+        return toolAnswer(kind, rolled, { again: !!kept });
+    }
+
+    /**
+     * SillyTavern has the tool's calls and is about to show and save the
+     * message that keeps them: our rolls are written into its text. When
+     * every call in it is ours, the text is the rolls alone; another
+     * extension's calls keep SillyTavern's own words beside them.
+     */
+    function toolCallsMade(invocations) {
+        if (!Array.isArray(invocations)) return;
+        const tags = [];
+        for (const inv of invocations) {
+            if (!inv || inv.name !== DICE_TOOL) continue;
+            const key = argsKey(inv.parameters);
+            if (waiting.has(key)) { tags.push(waiting.get(key)); waiting.delete(key); }
+        }
+        if (!tags.length) return;
+        const list = st.chat.messages();
+        const m = list[list.length - 1];
+        if (!m || !m.is_system || !m.extra || m.extra.tool_invocations !== invocations) return;
+        const all = invocations.every(inv => inv && inv.name === DICE_TOOL);
+        m.mes = all ? tags.join('\n') : `${m.mes}\n${tags.join('\n')}`;
+    }
+
     /** The stats and sheets a roll in this chapter is made on. */
     function tableOf(current, r) {
         const cast = makeCast(current.library, current.players);
@@ -111,6 +171,7 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
                 get rules() { return rules(); },
                 get due() { return dueNow(); },
                 get continuing() { return about === 'continue'; },
+                get tool() { return toolOn(); },
             },
         };
     }
@@ -217,6 +278,7 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
             case 'GENERATION_STOPPED': if (!cutting) stopped = true; break;
             case 'MESSAGE_RECEIVED': received(details[0], details[1]); break;
             case 'GENERATION_ENDED': about = ''; replaced = -1; break;
+            case 'TOOL_CALLS_PERFORMED': toolCallsMade(details[0]); break;
             case 'CHAT_CHANGED': about = ''; replaced = -1; from = Infinity; row = 0; mine = false; carried = null; again = false; cutting = false; stopped = false; break;
             default: break;
         }
@@ -246,6 +308,11 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
             if (stopWatching) return;
             play.addPart(part);
             stopWatching = st.chat.watch(on, { only: HEARD });
+            if (st.tools) {
+                try {
+                    st.tools.register({ ...toolDefinition(), action: toolAction, formatMessage: () => '', shouldRegister: toolOn, stealth: false });
+                } catch (err) { log.warn('[Dooms World Engine] the dice tool could not be given to SillyTavern; rolls are asked for with a tag', err); }
+            }
         },
 
         rules,

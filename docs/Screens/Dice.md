@@ -34,6 +34,7 @@ With advantage two dice are thrown and the higher counts. With disadvantage, the
 - The reply is stopped right there. Nothing may be told past a roll that has not been made.
 - The roll is made at once, on that character's Workshop sheet.
 - The narrator then carries on by itself, in the same reply, with the result in front of it. So a reply reads: what led up to it, the roll, how it came out.
+- **As in DES, with a connection that can call tools** (Enable function calling ticked in your SillyTavern preset), the narrator asks for the roll through a tool instead. What it wrote before is one message, the roll's box sits under it, and SillyTavern has the narrator go on from the result in the next. See [[How a roll is kept]].
 - If the narrator's answer comes back with nothing in it, it is asked once more. See [[How a roll is kept]].
 - It can call on your characters, and on anyone else in the scene, who rolls on their own sheet. Someone the Workshop does not know rolls with nothing added, and the box says so.
 - **Resisting.** When something is done to a character who can resist it (a lie, a shove, a hand reaching for their mind), the one resisting rolls a saving throw. The number to reach comes from the other character: 8, plus the practised bonus, plus their bonus in the stat they are using.
@@ -90,7 +91,8 @@ The short version: a roll is written into the message it belongs to, and nothing
 
 - **Magic, talents and NPC tiers.** DES's dice also had casting, talents and tiers for NPCs. Asked: with the dice now, or after? Claude recommended "the core dice now, those next" and built that. They need fields in the Workshop first, and the copy from DES does not bring them. Not answered.
 - **The rules as they start:** the numbers above, natural 20 and 1 deciding, the narrator calling sparingly, and carrying on at once after its roll.
-- **Two things DES did were left out.** DES had the model ask for a roll through a separate tool call, and made one more call to have the AI rate the difficulty. Here the narrator names the difficulty in the call it writes, and no extra request is made for it.
+- **The dice tool is used by itself whenever the connection can call tools,** and the tag otherwise; there is no switch for it. The tool takes any stat's name and answers in words when it isn't on the sheet, since one tool serves every chapter. A call repeated before you write again gets the roll already made.
+- **One thing DES did is still left out:** one more call to have the AI rate the difficulty. Here the narrator names the difficulty in the call, and no extra request is made for it.
 - **Three times in a row** is how often a reply may carry on by itself before it waits for you.
 
 ## Known gaps
@@ -100,7 +102,7 @@ The short version: a roll is written into the message it belongs to, and nothing
 - A result cannot be set by hand. The rule for it is written; there is no button.
 - No casting, talents or tiers, and no rolls that mark a vital. See above.
 - A reply that was being written when the phone locked, and is picked up later, has not been tried with a roll in it. See [[Reply pickup]].
-- With **Carry on at once**, each roll the narrator calls asks the model one more time.
+- With **Carry on at once**, each roll the narrator calls asks the model one more time. So does each call of the dice tool, whatever that setting says.
 - A carry-on can come back with no words. Seen once, on 13 Dec 2026, when the narrator had ended its reply with a roll and its closing notes. The roll was hidden from the narrator by a Regex script then, which is fixed; whether it still happens needs play to tell.
 
 ## Where it lives

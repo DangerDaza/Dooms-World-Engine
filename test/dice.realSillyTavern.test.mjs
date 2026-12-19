@@ -226,6 +226,32 @@ test('dice in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
             assert.ok(last.indexOf('</scene>') < last.indexOf('<check '), last);
         });
 
+        await t.test('with function calling on, the narrator calls the dice tool mid-story and SillyTavern carries the story on from the result, as in DES', async () => {
+            await page.evaluate(() => window.jQuery('#openai_function_calling').prop('checked', true).trigger('input'));
+            assert.equal(await page.evaluate(() => SillyTavern.getContext().isToolCallingSupported()), true);
+            const call = { kind: 'check', who: 'Jack', stat: 'Dexterity', skill: 'Stealth', difficulty: 'Hard', edge: 'none', why: 'The dog wakes' };
+            model.state.replies.push({ text: 'Jack lowers himself from the fence, inches above the sleeping dog.', tool: { name: 'dwe_roll', arguments: call } }, 'The dog\'s ear twitches, but it sleeps on.');
+            await faces(page, 17);
+            const before = (await chatOf(page)).length;
+            const [first, second] = await asked(page, model, 2, () => send(page, 'I drop down into the yard.'));
+            const req = model.state.requests.at(-2);
+            assert.ok((req.tools || []).some(x => x.function && x.function.name === 'dwe_roll'), 'the tool was offered');
+            assert.match(first, /call the dwe_roll tool/, 'the narrator was told to call the tool');
+            assert.ok(!first.includes('Write one tag and end your reply right there'), 'and not to write a tag');
+            assert.match(second, /The game's own dice rolled it, and the result is final:\nJack, Dexterity \(Stealth\) check against DC 20 \(Hard\): d20 17, \+5, total 22\. SUCCESS by 2/, 'the result went back as the tool\'s answer');
+            assert.ok(!second.includes('[Dice. This roll'), 'no verdict of the other kind on top');
+            const chat = await chatOf(page);
+            assert.equal(chat.length, before + 4, 'the player\'s message, the words before the call, the call with its roll, and the story going on');
+            assert.equal(chat[before + 1].mes, 'Jack lowers himself from the fence, inches above the sleeping dog.');
+            const [roll] = readRolls(chat[before + 2].mes);
+            assert.deepEqual([roll.rolled, roll.fields.d20, roll.fields.total, roll.fields.result], [true, '17', '22', 'success'], chat[before + 2].mes);
+            assert.equal(chat[before + 3].mes, 'The dog\'s ear twitches, but it sleeps on.');
+            assert.deepEqual(await rollsOn(page, '.dwe-ch-messages > .dwe-msg-note:nth-last-child(2)'), [['Jack', 'd20 17 +5 = 22 vs DC 20 (Hard)', 'Passed']]);
+            assert.equal(await page.locator('.dwe-ch-messages > .dwe-msg-note:nth-last-child(2) .dwe-note-tag').count(), 0, 'not called kept from the AI');
+            assert.deepEqual(await savedChat(st.dataRoot), chat.map(m => m.mes), 'SillyTavern saved the roll with the call');
+            await page.evaluate(() => window.jQuery('#openai_function_calling').prop('checked', false).trigger('input'));
+        });
+
         await page.screenshot({ path: path.join(ROOT, 'test', 'out-dice-real-sillytavern.png') });
         assert.deepEqual(errors, []);
     } finally {
