@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 7
 changed: PR 44
-updated: 2026-12-14
+updated: 2026-12-19
 ---
 # D button
 
@@ -31,7 +31,7 @@ Tap it and a short menu opens. What it offers depends on where you are:
 
 A reply being written carries on while you go to the Workshop or Settings and back.
 
-**Three quick taps open the same menu.** On a phone or any touch screen, tap three times quickly on one spot, anywhere that is not a button, a link or a text box. The menu opens as if the D had been pressed. Three more taps put it away. It works while the D button is switched off too: the menu then comes up alone, where the button would be, and goes again when it closes. [[Settings]] has a switch for it. See [[Phone gestures]].
+**Three quick taps open the same menu, away from Cast Chat.** On a phone or any touch screen, tap three times quickly on one spot, anywhere that is not a button, a link or a text box. The menu opens as if the D had been pressed. In Cast Chat three taps instead slide everything but the chat away, the D button included, and three more bring it back. Three more taps put it away. It works while the D button is switched off too: the menu then comes up alone, where the button would be, and goes again when it closes. [[Settings]] has a switch for it. See [[Phone gestures]].
 
 **Where it sits.** It starts on the right edge, a fifth of the way down. Drag it up or down, or across to the other edge, and it stays there on that device. Settings can also move it to the other edge without a drag, and switch it off.
 

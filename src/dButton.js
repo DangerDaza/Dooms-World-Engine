@@ -385,6 +385,8 @@ export function makeDButton({ doc, win, prefs, place, host, now = () => Date.now
         },
         refresh,
         knock,
+        /** Whether three taps now belong to the menu: it is open, or the first of them just put it away (src/clearView.js asks). */
+        busy: () => !!wrap && (menuOpen() || now() - pressedAway < QUIET_MS),
         /** The phone's Back (src/phoneBack.js): puts the menu away when it is open. False: it was not. */
         back() {
             if (!menuOpen()) return false;

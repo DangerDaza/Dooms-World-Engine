@@ -555,15 +555,16 @@ const SCREENS = [
         await p.waitForSelector(`${R}.dwe-atlas[data-slide="open"]`);
         await p.waitForTimeout(300);
     }, { phone: true }],
-    ['triple-tap-menu', async (p) => {
+    ['cleared', async (p) => {
         const finger = await makeFinger(p);
         await finger.drag(70, 380, 330, 384);    // the Atlas goes back to the right
         await p.waitForFunction(() => !document.querySelector('#dwe-root .dwe-side[data-slide]'));
-        await finger.knock(140, 430);
-        await p.waitForSelector('#dwe-d .dwe-d-menu:not([hidden])');
+        await finger.knock(140, 430);    // three taps: everything but the chat slides away (src/clearView.js)
+        await p.waitForFunction(() => document.body.classList.contains('dwe-clear'));
+        await p.waitForTimeout(450);
     }, { phone: true }],
     ['chapter-items', async (p) => {
-        if (await p.locator('#dwe-d .dwe-d-menu:not([hidden])').count()) await p.keyboard.press('Escape');    // the D button's menu, up for the picture before this one
+        if (await p.evaluate(() => document.body.classList.contains('dwe-clear'))) { await p.keyboard.press('Escape'); await p.waitForTimeout(450); }    // the cleared view, up for the picture before this one
         await p.evaluate(() => { for (const el of document.querySelectorAll('.dwe-cv, .dwe-cv *')) if (el.scrollTop) el.scrollTop = 0; });    // Cast View back at its top: the pictures before this one scrolled it
         await p.click(`${R}.dwe-items-button`); await p.waitForSelector(`${R}.dwe-items[data-mode="list"]`);
     }],    // the Items panel, in the chapter's drawer

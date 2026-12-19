@@ -20,6 +20,8 @@ const KEEP_IDS = new Set(['toast-container', 'dwe-d']);    // SillyTavern's toas
 const CHAT_IDS = new Set(['sheld']);    // SillyTavern's chat area: its messages and its message box. Everything else of its is the top bar's.
 const OPEN = 'dwe-open';      // on the body while the view is up
 const UNDER = 'dwe-under';    // and this while it covers the chat area only, so the sheets can put it under SillyTavern's top bar
+const CLEAR = 'dwe-clear';    // Cast Chat with everything but the chat slid away (src/clearView.js): any change of cover brings it all back
+const SLIDING = 'dwe-clearing';    // and that slide under way
 
 export function makeShell(doc = document) {
     let root = null;
@@ -44,7 +46,7 @@ export function makeShell(doc = document) {
             el.inert = el.getAttribute(HIDDEN) === 'inert';
             el.removeAttribute(HIDDEN);
         }
-        doc.body.classList.remove(OPEN, UNDER);
+        doc.body.classList.remove(OPEN, UNDER, CLEAR, SLIDING);
     }
 
     function hideSillyTavern() {

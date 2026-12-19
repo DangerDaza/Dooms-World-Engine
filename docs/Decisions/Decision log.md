@@ -177,6 +177,14 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | A new story begins with all of the campaign's intros at once, as swipes of its first message. | "Also tell the code session to make all intros spawn in at first as just swipes of the first one like DES does it". Built as **All of them, as swipes**, picked to begin with when a campaign has two or more intros; SillyTavern goes round them without asking the model, and the story keeps the one showing when the first reply is asked for (PR 54). The rest is Claude's choice: see [[Waiting on Dazia]]. | [[Scene Zero intros]] |
 | One intro picked still brings the others, as swipes after it. | Asked on a card, "When you pick one intro, should the others still come as swipes?", with "No, only the one picked" (as PR 54 built it) and "Yes, picked one first", Dazia chose "Yes, picked one first". The chat opens on the one picked and the campaign's other intros follow it, on a story's first chapter (PR 55). | [[Scene Zero intros]] |
 
+## 19 Dec 2026: three taps leave only the chat
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| In Cast Chat the triple tap hides everything but the chat, and the next one shows it all again. | "Also let's change the triple tap to hide all UI elements minus the chat and then to show all UI elements. That includes the D button and the two bars at the top including the silly tavern bar". The rest is Claude's choice: see [[Waiting on Dazia]]. | [[Phone gestures]] |
+| The message box stays when the rest is hidden. | Asked on a card, "Keep the message box showing while everything else is hidden?", Dazia chose "Keep the message box". | [[Phone gestures]] |
+| It moves smoothly. | "I'd like there to be a nice animation between the transition instead of just like a glitchy appearing out of nowhere". Each part slides back into its edge as the chat grows. | [[Phone gestures]] |
+
 ## Related
 
 - [[Waiting on Dazia]]

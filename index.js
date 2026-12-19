@@ -59,6 +59,7 @@ import { makeAutoPortraits } from './src/autoPortraitsRun.js';
 import { makeAutoPortraitsTool } from './src/autoPortraitsTool.js';
 import { trimPics } from './src/scenePicMarks.js';
 import { makeGestures } from './src/gestures.js';
+import { makeClearView } from './src/clearView.js';
 import { makeSidePages } from './src/sidePages.js';
 import { makePhoneBack, sillyTavernBack } from './src/phoneBack.js';
 import { makeAtlasPage } from './src/atlasPage.js';
@@ -487,15 +488,17 @@ jQuery(() => {
         doc: document, win: window, prefs: settingsPart('dButton'), place: dPlaceHome(),
         host: { isOpen: () => shell.isOpen(), route: () => app.state().route, open: () => app.open(), go: (to) => app.go(to), own: ownScreen, chat: () => !!adoptable(openChat.now(), openChat.ref()), cast: showable, chapter: () => !!play.current() },
     });
-    // Touch gestures (src/gestures.js): three quick taps open the D button's menu, a sideways swipe in a chapter brings a side page in.
-    const gestures = makeGestures({ doc: document, win: window, prefs: settingsPart('gestures'), on: { knock: (point) => dButton.knock(point), swipe: (dir, target) => sidePages.swipe(dir, target) } });
+    // The cleared view (src/clearView.js): in Cast Chat three quick taps slide everything but the chat away, and three more bring it back; elsewhere they open the D button's menu.
+    const clearView = makeClearView({ doc: document, win: window, castChat: () => shell.isOpen() && shell.covers() === 'chat', menu: dButton });
+    // Touch gestures (src/gestures.js): three quick taps clear Cast Chat or open the D button's menu, a sideways swipe in a chapter brings a side page in.
+    const gestures = makeGestures({ doc: document, win: window, prefs: settingsPart('gestures'), on: { knock: (point) => clearView.knock(point), swipe: (dir, target) => sidePages.swipe(dir, target) } });
     // The phone's Back (src/phoneBack.js): closes what is open (the D menu, SillyTavern's popup or drawer, then the app's own), else goes up a screen; at the top it asks once.
     const touchScreen = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);    // a phone or tablet: a laptop with a touch screen still has a mouse first, and keeps the browser's own Back
     const phoneBack = makePhoneBack({
         win: window,
         enabled: () => gestures.view().back && touchScreen(),
         on: {
-            back: () => dButton.back() || sillyTavernBack(document, { drawers: !shell.isOpen() || shell.covers() === 'chat' }) || app.back(),
+            back: () => clearView.back() || dButton.back() || sillyTavernBack(document, { drawers: !shell.isOpen() || shell.covers() === 'chat' }) || app.back(),
             top: () => say('Press Back again to leave SillyTavern.'),
         },
     });
@@ -522,6 +525,7 @@ jQuery(() => {
     st.onGeneration('afterData', (request, dryRun) => { prompts.sent(request, dryRun); });
     addMenuEntry(() => app.open());
     dButton.mount();
+    clearView.start();
     gestures.start();
     phoneBack.start();
     st.onChatChanged(() => play.sync());

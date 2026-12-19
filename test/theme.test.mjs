@@ -19,16 +19,17 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (name) => readFile(path.join(ROOT, name), 'utf8');
 
 /** The sheets that draw the screens. A new sheet goes on this list. */
-const SHEETS = ['style.css', 'chapter.css', 'chapter-list.css', 'campaigns.css', 'worlds.css', 'lore.css', 'cast-view.css', 'dice.css', 'quests.css', 'character-list.css', 'world-file.css', 'items.css', 'prompt-view.css', 'versions.css', 'memory.css', 'openings.css', 'voice.css', 'side-pages.css', 'image-gen.css', 'settings.css'];
+const SHEETS = ['style.css', 'chapter.css', 'chapter-list.css', 'campaigns.css', 'worlds.css', 'lore.css', 'cast-view.css', 'dice.css', 'quests.css', 'character-list.css', 'world-file.css', 'items.css', 'prompt-view.css', 'versions.css', 'memory.css', 'openings.css', 'voice.css', 'side-pages.css', 'image-gen.css', 'settings.css', 'clear-view.css'];
 
 /**
  * Variables that are not the theme's to set: a character's own colours
  * (written on the element by the screens), how much of the screen the
  * phone keyboard covers (written by the chapter view), and SillyTavern's
  * text size, top bar height and chat width (the room a pinned side panel of
- * its has, beside Cast Chat).
+ * its has, beside Cast Chat), and the sizes the cleared view slides each part
+ * away by (measured and written by src/clearView.js).
  */
-const FROM_ELSEWHERE = new Set(['--dwe-char', '--dwe-fill', '--dwe-ink', '--dwe-keyboard', '--mainFontSize', '--topBarBlockSize', '--sheldWidth']);
+const FROM_ELSEWHERE = new Set(['--dwe-char', '--dwe-fill', '--dwe-ink', '--dwe-keyboard', '--dwe-clear-head', '--dwe-clear-cv-w', '--dwe-clear-cv-h', '--mainFontSize', '--topBarBlockSize', '--sheldWidth']);
 
 /** Every colour CSS knows by name. `transparent`, `currentColor` and `inherit` are not on it: they name no colour of their own. */
 const NAMED = new Set(`aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue

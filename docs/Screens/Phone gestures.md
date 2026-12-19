@@ -3,11 +3,11 @@ tags:
   - dwe/screen
 status: on main
 since: PR 44
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Phone gestures
 
-Three things a finger can do on a phone. A swipe from the left brings the Cast View in as the whole screen. A swipe from the right brings in the Atlas's page. Three quick taps open the D button's menu.
+Three things a finger can do on a phone. A swipe from the left brings the Cast View in as the whole screen. A swipe from the right brings in the Atlas's page. Three quick taps in Cast Chat slide away everything but the chat, and three more bring it back; on any other screen they open the D button's menu.
 
 ![[cast-view-full-phone.webp]]
 
@@ -26,9 +26,13 @@ The row of faces above the message box stays as it was. The page is the same Cas
 
 ![[atlas-page-phone.webp]]
 
-**Three quick taps: the D button's menu.** Tap three times, quickly, on one spot of the screen, and the [[D button]]'s menu opens, as if you had pressed the D. It works on every screen of DWE's and over SillyTavern's own screen, and it works while the D button is switched off: the menu then comes up alone, where the button would be. Three more taps put it away.
+**Three quick taps in Cast Chat: only the chat.** Tap three times, quickly, on one spot of the chat, and everything but the chat slides away: SillyTavern's top bar, the chapter's own bar (its name, the crumbs, the tool buttons and ⋯), the [[Cast View]] and the [[D button]]. The chat grows smoothly into the room they leave, over about a third of a second, so nothing pops in or out. The message box stays, so you can keep playing (Dazia's pick on a card). A tool's open drawer and the ⋯ options are shut as it goes.
 
-![[triple-tap-menu-phone.webp]]
+Three more taps bring it all back, sliding the same way. So do the phone's Back and Escape. Leaving Cast Chat for any other screen brings it back too, so you never come back to a chat with its bars missing. The same works in an ordinary chat in Cast Chat, and on a wide touch screen, where the Cast View column slides off to the left.
+
+![[cleared-phone.webp]]
+
+**Three quick taps anywhere else: the D button's menu.** On every other screen of DWE's, and over SillyTavern's own screen, three quick taps open the D button's menu, as if you had pressed the D. That works while the D button is switched off too: the menu then comes up alone, where the button would be. Three more taps put it away. With the chat cleared, the D menu is two steps away: three taps bring the D button back, and a press of it opens the menu. While the menu is open, three taps only put it away; they never clear the chat.
 
 **What does not count.**
 
@@ -56,7 +60,15 @@ Dazia asked for all three on 13 Dec 2026, by voice.
 > [!quote] Dazia, 13 Dec 2026
 > "And I want the three taps to open the d menu like project Longshot but yes that's good"
 
-Shown the plan, Dazia chose on a card: **"Build it, swipe from anywhere"**. The other choice was a swipe that only counts from the very edge of the screen.
+Six days later Dazia asked for the triple tap to do something else in the chat, and for it to move smoothly:
+
+> [!quote] Dazia, 19 Dec 2026
+> "Also let's change the triple tap to hide all UI elements minus the chat and then to show all UI elements. That includes the D button and the two bars at the top including the silly tavern bar"
+
+> [!quote] Dazia, 19 Dec 2026
+> "I'd like there to be a nice animation between the transition instead of just like a glitchy appearing out of nowhere"
+
+Shown the first plan, Dazia chose on a card: **"Build it, swipe from anywhere"**. The other choice was a swipe that only counts from the very edge of the screen.
 
 Why from anywhere: a phone keeps the edge of the screen for itself. On an iPhone a swipe in from the edge is the browser's own back and forward. On Android it is the system's Back. A page cannot switch either off. So a swipe that had to start at the edge would fight the phone every time.
 
@@ -70,6 +82,7 @@ The Atlas page is there before the Atlas is, because Dazia wants the way to it a
 - **It only listens.** It never holds a scroll up and never takes a touch away from the page.
 - **The triple tap's numbers are Long Shot's.** Each tap is a press shorter than 350 milliseconds that moved less than 12 pixels. Each comes no later than 450 milliseconds after the one before. All three land within 48 pixels of the first. DES's Long Shot was read for how its triple tap feels; the code here was written fresh. See [[Ground rules]].
 - **The last tap's late click.** A phone sends the click for a tap after the finger is up, sometimes most of a second later. By then the menu is open, and a line of it may be under the finger. So for the first 400 milliseconds the menu cannot be pressed at all, and for a second a click that lands where the taps did presses nothing. Long Shot learned this the hard way.
+- **The cleared view is one mark on the page** and nothing else: no setting, nothing saved. Whenever Cast Chat is left, the part that hides SillyTavern takes the mark off, so everything is back. Each part slides by its own size, measured at the moment of the taps, and the slide only runs for that moment, so opening a chapter never slides anything. A phone set to reduce motion gets no slide, only the change.
 - **The two pages** are moved by one small part that knows only "a page from the left, a page from the right". The Cast View hands it the left page. The Atlas hands it the right.
 - **The Cast View is not drawn twice.** The whole-screen page is the same panel as the row of faces, marked as a page and laid out by its sheet. The same cards are changed in place, and they keep step with a reply while it is written, as the row does.
 - **The Atlas's page** joins the chapter the way every part inside a chapter does, with no button in the header. See [[Parts inside a chapter]].
@@ -86,6 +99,8 @@ The Atlas page is there before the Atlas is, because Dazia wants the way to it a
 - **A side page is placed from the bottom of SillyTavern's top bar,** never from the top of the screen, and is never lifted over SillyTavern's drawers.
 - **Taps on anything that can be pressed never count** towards a triple tap. A new kind of pressable thing must be recognised as one.
 - **The menu takes no press right after a triple tap opens it.** Keep the two guards.
+- **The cleared view keeps nothing.** It is one mark on the page that leaving Cast Chat takes away; never make it a setting that could leave someone stuck with no bars after a reload.
+- **The slide runs only while it is asked for,** never on a reply being written and never when a chapter opens.
 - **Reading the tracker's lines onto a card uses the same source as the sheet,** so a card and its sheet can never disagree.
 - **The real Atlas goes inside the page that is there.** The page's frame, its head and its ✕ stay.
 - **Tests use a real finger:** touches sent through the browser itself, not made up in the page. That is how the doubled screen was found. See [[Tests]].
@@ -97,6 +112,8 @@ The Atlas page is there before the Atlas is, because Dazia wants the way to it a
 - **What a large card shows:** picture, name, and the lines the tracker keeps (mood, doing, wearing, thinks, and any of your own). No stats and no description: those are on the sheet a tap opens.
 - **The words on the Atlas's page.**
 - **Both gestures are on from the start,** each with its own switch.
+- **Three taps clear only Cast Chat.** On every other screen, and over SillyTavern's own, they still open the D menu, since there is no chat there to clear.
+- **Back and Escape bring the cleared parts back,** as well as three more taps.
 - **Three taps open the menu even while the D button is switched off.** The plan said so; it is worth saying again, since "off" then means "no button", not "no menu".
 - **Three more taps put the menu away.**
 - **No way to these two pages without a swipe.** There is no button for them, so a mouse cannot open them. The plan said a desk gets nothing new.
@@ -109,10 +126,12 @@ The Atlas page is there before the Atlas is, because Dazia wants the way to it a
 - **The Atlas is only a page that says it is not built.**
 - **With DES's Long Shot build installed beside DWE,** three taps open both menus: DES has a triple tap of its own. Switch one of them off.
 - **The D button's tab sits over the right edge of the page,** as it does over the chat.
+- **The cleared view's slide was not seen on a real phone.** It was checked in a real SillyTavern 1.19.1 at a phone's size, where its top bar slides away too.
+- **With the D button switched off, three taps in Cast Chat no longer open the D menu.** It is then reached from SillyTavern's own extensions menu, or by leaving Cast Chat.
 
 ## Where it lives
 
-`src/gestures.js` (what a tap, a triple tap and a swipe are, and the one listener), `src/sidePages.js` (the two pages and how they slide), `side-pages.css` (their sheet, and the Atlas page's look), `src/atlasScreens.js` and `src/atlasPage.js` (the Atlas's page: its markup, and the tool that puts it in a chapter), `src/gestureScreens.js` (the two Settings sections), `src/castView.js`, `src/castViewScreens.js` and `cast-view.css` (the Cast View as a whole-screen page), `src/dButton.js` (the menu opened by three taps), `index.js` (wires the listener to the menu and the pages), `test/support/touch.mjs` (the finger the tests use).
+`src/gestures.js` (what a tap, a triple tap and a swipe are, and the one listener), `src/sidePages.js` (the two pages and how they slide), `side-pages.css` (their sheet, and the Atlas page's look), `src/atlasScreens.js` and `src/atlasPage.js` (the Atlas's page: its markup, and the tool that puts it in a chapter), `src/gestureScreens.js` (the two Settings sections), `src/castView.js`, `src/castViewScreens.js` and `cast-view.css` (the Cast View as a whole-screen page), `src/clearView.js` and `clear-view.css` (three taps in Cast Chat: what they mean, and the slide), `src/dButton.js` (the menu opened by three taps), `index.js` (wires the listener to the menu and the pages), `test/support/touch.mjs` (the finger the tests use).
 
 ## Related
 

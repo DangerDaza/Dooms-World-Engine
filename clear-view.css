@@ -1,0 +1,47 @@
+/* The cleared view (src/clearView.js): in Cast Chat, three quick taps slide
+   everything but the chat away, and three more bring it back. The state is
+   the body's `dwe-clear`, which src/shell.js takes off whenever Cast Chat
+   is left; these rules answer to it only while Cast Chat is up
+   (body.dwe-under). Brought in by style.css. No colour is named here.
+
+   Each part goes back into the edge it stands by, by its own size, while
+   the chat grows into the room: SillyTavern's top bar and the chapter's
+   bar up, Cast View into its side (a column on a wide screen) or down (a
+   row on a narrow one), the D button into its edge. The sizes are measured
+   by src/clearView.js at the moment of clearing (--dwe-clear-head,
+   --dwe-clear-cv-w, --dwe-clear-cv-h). Nothing here is a :has() rule on
+   the chat's frame, and nothing changes while a reply is written: the
+   slide is three tenths of a second, once. */
+
+body.dwe-under.dwe-clear #dwe-root { --dwe-top: env(safe-area-inset-top, 0px); }    /* only the notch is kept clear: a side page starts there too */
+
+body.dwe-under.dwe-clear #top-bar,
+body.dwe-under.dwe-clear #top-settings-holder { translate: 0 -100%; opacity: 0; visibility: hidden; pointer-events: none; }
+
+body.dwe-under.dwe-clear #dwe-d { opacity: 0; visibility: hidden; pointer-events: none; }
+body.dwe-under.dwe-clear #dwe-d[data-side="right"] { translate: 140% 0; }
+body.dwe-under.dwe-clear #dwe-d[data-side="left"] { translate: -140% 0; }
+
+body.dwe-under.dwe-clear .dwe-ch-head { margin-top: calc(-1 * var(--dwe-clear-head, 0px)); opacity: 0; visibility: hidden; }
+body.dwe-under.dwe-clear .dwe-cv:not(.dwe-side) { margin-bottom: calc(-1 * var(--dwe-clear-cv-h, 0px)); opacity: 0; visibility: hidden; }
+@media (min-width: 1000px) {
+    body.dwe-under.dwe-clear .dwe-cv:not(.dwe-side) { margin-bottom: 0; margin-left: calc(-1 * var(--dwe-clear-cv-w, 0px)); }
+}
+
+/* The slide, only while `dwe-clearing` is on the body (src/clearView.js puts it there for the length of one slide), so
+   nothing slides when Cast Chat first comes up or is redrawn. Going, a part fades as it moves and is hidden once it is gone; coming back, it is there at once and fades in as it moves. */
+@media (prefers-reduced-motion: no-preference) {
+    body.dwe-under.dwe-clearing #dwe-root { transition: padding-top 0.3s ease; }
+    body.dwe-under.dwe-clearing .dwe-ch-main { overflow: hidden; }    /* Cast View's row slides down behind the message box, not over it */
+    body.dwe-under.dwe-clearing #top-bar,
+    body.dwe-under.dwe-clearing #top-settings-holder,
+    body.dwe-under.dwe-clearing #dwe-d { transition: translate 0.3s ease, opacity 0.3s ease, visibility 0s; }
+    body.dwe-under.dwe-clearing .dwe-ch-head { transition: margin-top 0.3s ease, opacity 0.24s ease, visibility 0s; }
+    body.dwe-under.dwe-clearing .dwe-cv:not(.dwe-side) { transition: margin 0.3s ease, opacity 0.24s ease, visibility 0s; }
+
+    body.dwe-under.dwe-clearing.dwe-clear #top-bar,
+    body.dwe-under.dwe-clearing.dwe-clear #top-settings-holder,
+    body.dwe-under.dwe-clearing.dwe-clear #dwe-d { transition: translate 0.3s ease, opacity 0.3s ease, visibility 0s 0.3s; }
+    body.dwe-under.dwe-clearing.dwe-clear .dwe-ch-head { transition: margin-top 0.3s ease, opacity 0.24s ease, visibility 0s 0.3s; }
+    body.dwe-under.dwe-clearing.dwe-clear .dwe-cv:not(.dwe-side) { transition: margin 0.3s ease, opacity 0.24s ease, visibility 0s 0.3s; }
+}
