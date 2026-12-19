@@ -84,10 +84,15 @@ From its second step, **Write one for me** and **Copy from a SillyTavern charact
 
 From **All of them, as swipes** (PR 54):
 
-- **Picking one intro gives only that one,** with no swipes. Asked on a card whether the others should still come after it; not answered.
 - **The story keeps the intro showing when the first reply is asked for,** and a story named after its first intro takes the new one's name.
 - **Offered on a story's first chapter only,** and "Only make the story" with all of them keeps no intro on the story.
 - **It opens on the first intro in the list.**
+
+From **One intro picked, the others after it** (PR 55; Dazia chose this on a card):
+
+- **Only on a story's first chapter.** A later chapter opens with the one picked alone.
+- **A story's own intro brings the others only when it came from the campaign's list.** One written just for the story, or **No intro**, opens alone.
+- **The others follow in the list's order,** and one with the same words as the picked one is left out.
 
 ## Quests
 

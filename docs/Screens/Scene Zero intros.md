@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 37
-changed: PR 54
+changed: PR 55
 updated: 2026-12-19
 ---
 # Scene Zero intros
@@ -27,7 +27,7 @@ A campaign keeps a list of ways a story can begin. You press **+ New story**, pi
 **Starting a story.** **+ New story** opens a form with three things to fill in:
 
 1. **Name.** Leave it empty and the story is named after the intro you pick.
-2. **How it begins.** **All of them, as swipes**, one of the campaign's intros, **Write one just for this story**, or **No intro**. When the campaign has two or more intros, **All of them, as swipes** is picked already. When it has one, that one is picked. When it has none, the box to write one is open. If you write one, tick **Also keep it in this campaign's intros** to add it to the list for later stories.
+2. **How it begins.** **All of them, as swipes**, one of the campaign's intros, **Write one just for this story**, or **No intro**. When the campaign has two or more intros, **All of them, as swipes** is picked already, and a line under the list says that picking one opens the story on it with the other intros after it as swipes. When it has one, that one is picked. When it has none, the box to write one is open. If you write one, tick **Also keep it in this campaign's intros** to add it to the list for later stories.
 3. **Who is playing.** One or more player characters from the [[Workshop]]. When there is only one, it is ticked already.
 
 Then:
@@ -46,6 +46,8 @@ On a phone the form is the same, one thing under another:
 - The story keeps a copy of that intro, the same as if you had picked it. Its screen says so under **Scene Zero**.
 - A story you left without a name was named after the first intro, so its name changes to the one showing.
 - The narrator is sent only the one showing. The others stay in the chat as versions of the first message, as SillyTavern keeps a card's greetings, and are never sent.
+
+**One intro picked.** When the campaign has two or more and you pick one yourself, the story opens on that one, and the campaign's other intros come after it as swipes, in the list's order. Everything else is the same as **All of them, as swipes**: swipe to look, and the one showing when you send your first message is the one the story keeps. A story you picked an intro for with **Only make the story** keeps that intro, and its first chapter opens on it with the others after it too. An intro written just for the story, or **No intro**, brings no swipes.
 
 **The player character's name.** Write `{{user}}` in an intro where the name goes. It is filled in when the story starts: "Jack", or "Jack and Eli" when two play. The intro in the list keeps `{{user}}`, so the same intro works for whoever plays next.
 
@@ -81,7 +83,7 @@ On a phone:
 - **Add to the campaign's intros** puts a copy in the campaign's list, when it is not there already.
 - **Take off** removes it from the story. It asks first.
 
-**Later chapters.** The form behind **+ Start chapter** offers the campaign's intros too, so any chapter can open with one. On a story's first chapter it offers **All of them, as swipes** as well. See [[Starting a chapter]].
+**Later chapters.** The form behind **+ Start chapter** offers the campaign's intros too, so any chapter can open with one. On a story's first chapter it offers **All of them, as swipes** as well, and one picked there brings the others after it as swipes. A later chapter opens with only the one picked. See [[Starting a chapter]].
 
 ## Why it's there
 
@@ -100,6 +102,8 @@ That is the form, in that order.
 
 That is **All of them, as swipes**, picked to begin with. Before it, you had to choose one intro before the story would start.
 
+Asked on a card whether picking one intro should still bring the others as swipes after it, Dazia chose "Yes, picked one first" (19 Dec 2026). That is **One intro picked**, above.
+
 In SillyTavern a character card carries its first message and alternate greetings. DWE has no card to hold them: every chapter is played on one hidden [[Stage card]]. The campaign's intros are where those scenarios live now.
 
 **Write one for me** is the opening generator. Dazia, 10 Dec 2026: users must be able to enter their own openings, and the scene opening generator is to be kept beside them. **Copy from a SillyTavern character** is there because these intros replace a card's: the ones already written on cards should not have to be pasted across one at a time. Both were announced as the second step of this part and came in PR 38.
@@ -110,6 +114,7 @@ In SillyTavern a character card carries its first message and alternate greeting
 - **A story keeps a copy.** When a story is made with an intro, the title and text are copied onto the story, with a note of which intro it came from. From then on the two are separate. Deleting or changing the campaign's intro leaves the story's alone.
 - **Start makes the story and its first chapter in one save.** If the chat cannot be written, nothing is saved, and the form stays up with what you typed.
 - **All of them, as swipes, is how SillyTavern writes a card's greetings.** The chat's first message holds every intro as one of its versions, the first one showing. While nothing has been sent in a chat, SillyTavern goes round the first message's versions instead of writing a new one, so swiping past the last one comes back to the first and nothing is asked of the model. Once you send a message, the first message is no longer the newest, so it has no swipe arrows any more, and the one showing is how the story began.
+- **One intro picked is the same, in another order.** The one picked is the first version of the first message and the campaign's others follow it. The story's own copy, when it was taken from the campaign's list, is first in the same way. An intro with the same words as the first is never a swipe of itself.
 - **The story learns which one was showing when a reply is asked for.** At that moment the first message of the story's first chapter is looked at, and when it is one of the campaign's intros (with the names filled in) and not the one the story already keeps, the story's copy is changed to it. If the story's name was the old intro's title, the name follows. This is saved in the background and never holds the reply up.
 - **The names are filled in as the chat is written,** not before. So the story's copy and the campaign's list always keep `{{user}}`.
 - **This replaced the saved openings a world used to keep.** Before, an opening could be saved "to reuse in this world", and there was no screen to rename or delete one. A world file from before is read with its saved openings handed to every campaign in that world, so none is lost and each is still offered wherever it was before.
@@ -165,10 +170,10 @@ From the second step (PR 38), also not confirmed:
 
 From **All of them, as swipes** (PR 54), also not confirmed:
 
-- **Picking one intro gives only that one.** Asked on a card whether the others should still come as swipes after it; not answered yet.
 - **The intro the story keeps is the one showing when the first reply is asked for.** Swiping the first message after that changes nothing on the story.
 - **A story named after its first intro takes the name of the one showing.** A name you gave it is kept.
-- **They are offered on a story's first chapter only,** on the form that starts a chapter.
+- **They are offered on a story's first chapter only,** on the form that starts a chapter. That goes for the others coming after one picked as well: a later chapter opens with the one picked alone.
+- **A story's own intro brings the others only when it was taken from the campaign's list.** One written just for the story opens alone.
 - **"Only make the story" with all of them keeps no intro on the story,** so its first chapter can offer them all again.
 - **The first intro in the campaign's list is the one it opens on.** The list can't be put in another order yet.
 

@@ -414,7 +414,8 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         };
         const back = { starting: true, draft };
         const campaign = findCampaign(world, route.campaignId);
-        const pick = chosen(campaign, findStory(campaign, route.storyId), draft);    // one of the campaign's intros, all of them, the story's own, or what was typed (src/openings.js)
+        const story = findStory(campaign, route.storyId);
+        const pick = chosen(campaign, story, draft, { swipes: !!story && !story.chapters.length });    // one of the campaign's intros, all of them, the story's own, or what was typed (src/openings.js); on a story's first chapter the other intros come as swipes
         if (pick.error) { ui = { ...BLANK_UI, ...back, error: pick.error }; draw(); return; }
         await launch(storyOf(route), {
             title: draft.title,

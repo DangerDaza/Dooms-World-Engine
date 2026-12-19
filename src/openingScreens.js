@@ -70,7 +70,7 @@ export const WRITE_ROW = `<div class="dwe-intro-write">
  * @param {object} [opt]
  * @param {object|null} [opt.story]       the story a chapter is started in
  * @param {boolean} [opt.offerStory]      offer that story's own intro
- * @param {boolean} [opt.all]             offer every intro at once, as swipes of the first message (a story's start)
+ * @param {boolean} [opt.all]             a story's start: offer every intro at once, as swipes of the first message, and say that one picked brings the others after it
  * @param {boolean} [opt.none]            offer "No intro" as a choice of its own
  * @param {string} [opt.own]              what writing one here is called
  * @param {string} [opt.placeholder]      what the box says while empty
@@ -97,8 +97,12 @@ export function introPick(campaign, d, { story = null, offerStory = false, all =
     const picked = choices.some(([value]) => value === d.openingId) ? d.openingId : '';
     const rows = choices.map(([value, label, about]) => `<label class="dwe-check dwe-opening"><input type="radio" name="openingId" value="${esc(value)}"${on(value === picked)}>
             <span><strong>${esc(label)}</strong>${about ? `<span class="dwe-item-meta">${esc(about)}</span>` : ''}</span></label>`).join('');
-    return `<div class="dwe-intro-pick"><div class="dwe-checks dwe-openings">${rows}</div>${box}</div>`;
+    const swipes = all && offersAll(campaign) ? `<p class="dwe-item-meta dwe-intro-swipes">${SWIPES_NOTE}</p>` : '';
+    return `<div class="dwe-intro-pick"><div class="dwe-checks dwe-openings">${rows}</div>${swipes}${box}</div>`;
 }
+
+/** Said under the intros where a story begins and there are several: one picked opens first, the rest follow it. */
+export const SWIPES_NOTE = 'Pick one and the story opens on it, with the other intros after it as swipes.';
 
 // ─── A campaign's intros ───────────────────────────────────────────────────
 

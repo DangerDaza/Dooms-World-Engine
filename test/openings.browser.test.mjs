@@ -285,6 +285,65 @@ test('intros: every intro at once, as swipes of the first message, and the story
     }
 });
 
+test('intros: one picked opens first, with the others after it as swipes, from the new story form and on a story\'s first chapter', { skip }, async () => {
+    const BAR = { id: 'op_bar0000001', title: 'The noodle bar', text: '{{user}} wakes on a bench in the back of Lucky Tan\'s.' };
+    const t = await open({ intros: [OLD, BAR] });
+    const { page } = t;
+    const filled = { old: 'The rain has not stopped in nine days.\n\nJack is late.', bar: 'Jack wakes on a bench in the back of Lucky Tan\'s.' };
+    try {
+        // Dazia, on a card, 19 Dec 2026: "Yes, picked one first"
+        await page.click('text=+ New story');
+        await page.waitForSelector(NEW);
+        assert.match(await page.textContent(`${NEW} .dwe-intro-swipes`), /Pick one and the story opens on it, with the other intros after it as swipes\./);
+        await page.check(`${NEW} input[name=openingId][value="${BAR.id}"]`);
+        await page.click(`${NEW} button[value=start]`);
+        await page.waitForSelector('.dwe-chapter');
+        assert.equal(await page.textContent('.dwe-versions'), '1/2');
+        let first = await page.evaluate(() => ({ m: stctx.chat[0], file: chats[Object.keys(chats)[0]][1] }));
+        assert.deepEqual(first.m.swipes, [filled.bar, filled.old], 'the one picked first, then the other');
+        assert.equal(first.m.swipe_id, 0);
+        assert.deepEqual(first.file.swipes, first.m.swipes);
+        let w = await world(page);
+        assert.deepEqual([w.campaigns[0].stories[0].name, w.campaigns[0].stories[0].opening.from], ['The noodle bar', BAR.id]);
+
+        // swiped to the other and played on: the story keeps that one, its name following
+        await page.click('[data-action="chapter-swipe"][data-way="right"]');
+        await page.waitForFunction(() => document.querySelector('.dwe-versions').textContent === '2/2');
+        assert.deepEqual(await page.evaluate(() => log.filter(l => l.startsWith('generate'))), [], 'no reply was asked for');
+        await page.evaluate(() => { replies.push('Mara looks up.'); });
+        await page.fill('.dwe-ch-box', 'I shake the rain off.');
+        await page.click('.dwe-ch-send');
+        await page.waitForSelector('.dwe-ch-messages:has-text("Mara looks up.")');
+        await page.waitForFunction(([file, id]) => JSON.parse(files[file]).campaigns[0].stories[0].opening.from === id, [`dwe-world-${ids.world}.json`, ids.old]);
+        w = await world(page);
+        assert.equal(w.campaigns[0].stories[0].name, 'Under the overpass');
+
+        // a story only made with one picked keeps it; its first chapter opens on it, with the other after it
+        await page.click('.dwe-ch-back');
+        await page.click('.dwe-crumb:has-text("Escrow")');
+        await page.click('text=+ New story');
+        await page.waitForSelector(NEW);
+        await page.fill(`${NEW} input[name=name]`, 'Later');
+        await page.check(`${NEW} input[name=openingId][value="${ids.old}"]`);
+        await page.click(`${NEW} button[value=only]`);
+        await page.waitForSelector('.dwe-item-open:has-text("Later")');
+        w = await world(page);
+        assert.equal(w.campaigns[0].stories[1].opening.from, ids.old);
+        await page.click('.dwe-item-open:has-text("Later")');
+        await page.click('text=+ Start chapter');
+        await page.waitForSelector('form[data-action=chapter-start]');
+        assert.equal(await page.isChecked('form[data-action=chapter-start] input[name=openingId][value=story]'), true);
+        assert.equal(await count(page, 'form[data-action=chapter-start] .dwe-intro-swipes'), 1);
+        await page.click('form[data-action=chapter-start] button[type=submit]');
+        await page.waitForSelector('.dwe-chapter');
+        first = await page.evaluate(() => stctx.chat[0]);
+        assert.deepEqual(first.swipes, [filled.old, filled.bar], 'the story\'s own first, then the campaign\'s other');
+        assert.deepEqual(t.errors, []);
+    } finally {
+        await t.close();
+    }
+});
+
 test('intros on a phone: the new story form fits the screen, and starting from it lands in Cast Chat', { skip }, async () => {
     const t = await open({ phone: true });
     const { page } = t;
