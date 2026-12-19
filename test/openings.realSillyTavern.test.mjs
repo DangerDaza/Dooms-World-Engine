@@ -9,7 +9,10 @@
  * outside the chat is what carries the request (and would put the person's
  * name in place of `{{user}}` if the request let it), and "Copy from a
  * SillyTavern character", read from a card SillyTavern itself made, which
- * is left byte for byte as it was. Skipped unless a SillyTavern is at hand: set
+ * is left byte for byte as it was. Last, a story begun with every intro
+ * at once: SillyTavern keeps them as swipes of the first message and goes
+ * round them without asking the model, and the story keeps the one that
+ * was showing when it was played on. Skipped unless a SillyTavern is at hand: set
  * DWE_ST_DIR to an installed copy (test/support/realSt.mjs says how to get
  * one). DWE_SHOT_SCALE=2 saves sharper pictures (test/out-intros-….png).
  */
@@ -256,6 +259,63 @@ test('Scene Zero intros in a real SillyTavern', { skip, timeout: 600000 }, async
             assert.ok((await readFile(file)).equals(bytes), 'the card is byte for byte as it was');
             assert.deepEqual((await readdir(path.join(user, 'chats'))).sort(), folders, 'and no chat folder was made or removed by reading it');
             assert.equal(await page.evaluate(() => { const c = SillyTavern.getContext(); return (c.characters[c.characterId] || {}).avatar; }), 'dooms-world-engine-stage.png', 'SillyTavern is still on the chapter\'s chat');
+        });
+
+        await t.test('every intro at once: swipes of the first message that SillyTavern goes round without asking the model, and the story keeps the one showing', async () => {
+            const RIGHT = '.dwe-ch-messages [data-action="chapter-swipe"][data-way="right"]';
+            const LEFT = '.dwe-ch-messages [data-action="chapter-swipe"][data-way="left"]';
+            const at = (n) => page.waitForFunction((v) => (document.querySelector('.dwe-versions') || {}).textContent === v, n, { timeout: 15000 });
+            await page.click(`${R}>> text=+ New story`);
+            await page.waitForSelector(`${NEW} input[name=name]:focus`);
+            assert.equal(await page.isChecked(`${NEW} input[name=openingId][value=all]`), true, 'picked to begin with, as the campaign has five');
+            assert.match(await page.textContent(`${NEW} .dwe-opening:has(input[value=all])`), /It opens on "The noodle bar"; swipe to the other 4\./);
+            await page.evaluate(() => { const r = document.getElementById('dwe-root'); r.scrollTop = document.querySelector('form[data-action=story-start]').offsetTop - 120; });
+            await shot(page, 'all-as-swipes');
+            await page.click(`${NEW} button[value=start]`);
+            await page.waitForSelector('.dwe-chapter .dwe-ch-box', { timeout: 30000 });
+            await idle(page);
+
+            // SillyTavern's own chat: one message with five versions, the first showing, the name in each
+            const own = await page.evaluate(() => { const c = SillyTavern.getContext(); const m = c.chat[0]; return { n: c.chat.length, id: m.swipe_id, swipes: m.swipes, mes: m.mes, tainted: !!c.chatMetadata.tainted }; });
+            assert.deepEqual([own.n, own.id, own.swipes.length, own.tainted], [1, 0, 5, false]);
+            assert.equal(own.mes, INTRO.replaceAll('{{user}}', 'Jack'));
+            assert.equal(own.swipes[1], WRITTEN.replaceAll('{{user}}', 'Jack'));
+            assert.equal(own.swipes[4], 'Jack finds Vex on the roof, counting drones.');
+            assert.equal(await page.textContent('.dwe-versions'), '1/5');
+
+            // round the versions: right to the next, left from the first to the last, right from the last back to the first
+            const asked = model.state.requests.length;
+            await page.click(RIGHT); await at('2/5');
+            assert.match(await page.textContent('.dwe-ch-messages'), /The storm has the docks to itself, and Jack is early for once\./);
+            await page.click(LEFT); await at('1/5');
+            await page.click(LEFT); await at('5/5');
+            assert.match(await page.textContent('.dwe-ch-messages'), /Jack finds Vex on the roof/);
+            await page.click(RIGHT); await at('1/5');
+            assert.match(await page.textContent('.dwe-ch-messages'), /Lucky Tan's/);
+            for (const n of ['2/5', '3/5', '4/5']) { await page.click(RIGHT); await at(n); }
+            assert.match(await page.textContent('.dwe-ch-messages'), /The broker's office is empty, and the safe is open\./);
+            assert.equal(model.state.requests.length, asked, 'the model was never asked');
+            assert.equal(await page.evaluate(() => SillyTavern.getContext().chat.length), 1);
+            assert.equal(await page.locator('.dwe-ch-failed:not(:empty)').count(), 0, 'and no failure is said');
+            await shot(page, 'swiped-intro');
+
+            // played on: the narrator is sent the one showing, and the story keeps it on SillyTavern's disk
+            model.state.replies.push(REPLY);
+            await page.fill('.dwe-ch-box', 'I check the safe.');
+            await page.click('.dwe-ch-send');
+            await until(() => model.state.requests.length > asked, 'the model to be asked');
+            await idle(page);
+            const sent = model.textOf(model.state.requests.at(-1));
+            assert.match(sent, /The broker's office is empty, and the safe is open\./);
+            assert.ok(!/Lucky Tan's|counting drones|The storm has the docks/.test(sent), 'none of the other versions is sent');
+            await until(async () => ((await onDisk()).stories.at(-1).opening || {}).title === 'Vex: greeting 2', 'the story to keep the intro that was showing');
+            const story = (await onDisk()).stories.at(-1);
+            assert.equal(story.opening.text, CARD.more[0]);
+            assert.equal(story.name, 'Vex: greeting 2', 'a story named after its intro takes the new one\'s name');
+            const chatFile = path.join(st.dataRoot, 'default-user', 'chats', 'dooms-world-engine-stage', `${story.chapters[0].chat}.jsonl`);
+            const lines = (await readFile(chatFile, 'utf8')).trim().split('\n').map(l => JSON.parse(l));
+            assert.equal(lines[1].swipes.length, 5, 'the other versions stay in the chat, as SillyTavern keeps them');
+            assert.equal(lines[1].mes, CARD.more[0]);
         });
 
         assert.deepEqual(errors, []);

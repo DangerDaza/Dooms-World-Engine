@@ -4,7 +4,7 @@
  */
 
 import { addChapter, setChapter, findCampaign, findStory, locateChapter, playedChapter } from './model.js';
-import { addOpening, fillNames } from './openings.js';
+import { addOpening, fillNames, settleOpening } from './openings.js';
 import { findCharacter } from './library.js';
 import { chatFileName, chapterRef } from './chapters.js';
 import { normalizeMarking, marksColours, DEFAULT_MARKING } from './speech.js';
@@ -105,6 +105,22 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
             const where = locateChapter(world, chapterId);
             return where && now() - where.chapter.playedAt >= PLAYED_EVERY ? playedChapter(world, chapterId, now()) : world;
         }).catch(err => log.warn('[Dooms World Engine] last played not saved', err));
+    }
+
+    /**
+     * A story begun with every intro as swipes keeps the one showing on its first chapter's first message once that
+     * chapter is played on (src/openings.js `settleOpening`). Looked at whenever a reply starts; only saved when it
+     * changes something, and not waited for.
+     */
+    function settleIntro() {
+        if (!current || typeof store.update !== 'function' || !st.chat) return;
+        const first = st.chat.messages()[0] || null;
+        const ids = { campaignId: current.campaign.id, storyId: current.story.id, chapterId: current.chapter.id };
+        const userName = joinNames(current.players.map(p => p.name));
+        if (settleOpening(current.world, ids, first, userName, now()) === current.world) return;
+        const seen = { mes: first.mes, swipes: first.swipes, is_user: first.is_user };    // as it was when the reply began
+        store.update(current.world.id, world => settleOpening(world, ids, seen, userName, now()))
+            .catch(err => log.warn('[Dooms World Engine] the intro this story began with was not saved', err));
     }
 
     /** The library characters a chapter's descriptions and chat have named. Only worked out when the narrator colours speakers' lines. */
@@ -224,19 +240,20 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
             if (!ref) { await st.applyPrompts(null); return; }
             try { current = await playOf(ref, typeof type === 'string' ? type : ''); } catch (err) { log.warn('[Dooms World Engine] chapter not re-read', err); }
             notePlayed();
+            settleIntro();
             await st.applyPrompts(current);
         },
 
         /**
          * Starts a chapter: records it and writes its chat with the opening
          * as the narrator's first message, `{{user}}` in it filled in with
-         * who plays. With `keepOpening`, the opening as it was written is
+         * who plays, and any `more` openings as swipes of that message. With `keepOpening`, the opening as it was written is
          * added to the campaign's intros (src/openings.js). `world` is saved
          * as it was handed over with the chapter in it, so a story that was
          * made for this chapter and not saved yet is saved in the same step.
          * Returns the saved world and the chapter.
          */
-        async start(world, campaignId, storyId, { title, playerIds, opening, keepOpening = false, openingTitle = '' }) {
+        async start(world, campaignId, storyId, { title, playerIds, opening, more = [], keepOpening = false, openingTitle = '' }) {
             const story = findStory(findCampaign(world, campaignId), storyId);
             if (!story) throw new Error('That story is no longer there');
             const library = await characters.load();
@@ -247,7 +264,7 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
             let next = setChapter(made.world, made.chapter.id, { chat: fileName }, now());
             if (keepOpening && String(opening || '').trim()) next = addOpening(next, campaignId, { title: openingTitle || title, text: opening }, now()).world;
             const userName = joinNames(players.map(p => p.name));
-            await st.createChat({ fileName, userName, opening: fillNames(opening, userName), ref: chapterRef(world.id, campaignId, storyId, made.chapter.id) });
+            await st.createChat({ fileName, userName, opening: fillNames(opening, userName), more: more.map(text => fillNames(text, userName)), ref: chapterRef(world.id, campaignId, storyId, made.chapter.id) });
             const saved = await store.save(next);
             return { world: saved, chapter: locateChapter(saved, made.chapter.id).chapter };
         },

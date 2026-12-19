@@ -467,11 +467,10 @@ const SCREENS = [
     ['world-campaign-delete', async (p) => { await p.click(`${R}[data-action="campaign-delete-ask"]`); await p.waitForSelector(`${R}[data-action="campaign-delete-yes"]`); }, { full: true }],
     ['world-campaign-new', async (p) => { await p.click(`${R}[data-action="campaign-delete-no"]`); await p.click(`${R}[data-action="campaign-cancel"]`); await p.click(`${R}[data-action="campaign-new"]`); await p.waitForSelector(`${R}form.dwe-cform`); }, { full: true }],
     ['campaign', async (p) => { await p.click(`${R}[data-action="campaign-cancel"]`); await p.click(item('Escrow')); await p.waitForSelector(`${R}.dwe-intros .dwe-intro-row`); }, { full: true }],    // its stories, and its Scene Zero intros
-    ['campaign-story-new', async (p) => {    // a new story: its name, the intro it begins with, who plays, and Start
+    ['campaign-story-new', async (p) => {    // a new story: its name, how it begins (every intro as swipes, as it opens), who plays, and Start
         await p.click(`${R}.dwe-add[data-action="story-new-open"]`);
         await p.waitForSelector(`${R}form[data-action="story-start"]`);
         await p.fill(`${R}form[data-action="story-start"] input[name="name"]`, 'The long way back');
-        await p.check(`${R}input[name="openingId"][value="${INTROS[1].id}"]`);
         await p.check(`${R}input[name="players"][value="${ids.jack}"]`);
     }, { full: true }],
     ['campaign-story-own', async (p) => {    // the same form with an intro written for this story alone

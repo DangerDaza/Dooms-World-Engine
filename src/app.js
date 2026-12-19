@@ -414,12 +414,13 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         };
         const back = { starting: true, draft };
         const campaign = findCampaign(world, route.campaignId);
-        const pick = chosen(campaign, findStory(campaign, route.storyId), draft);    // one of the campaign's intros, the story's own, or what was typed (src/openings.js)
+        const pick = chosen(campaign, findStory(campaign, route.storyId), draft);    // one of the campaign's intros, all of them, the story's own, or what was typed (src/openings.js)
         if (pick.error) { ui = { ...BLANK_UI, ...back, error: pick.error }; draw(); return; }
         await launch(storyOf(route), {
             title: draft.title,
             playerIds: draft.players,
             opening: pick.opening ? pick.opening.text : '',
+            more: (pick.rest || []).map(o => o.text),
             keepOpening: draft.openingId === PICK.own && draft.keepOpening,
         }, back);
     }
@@ -431,7 +432,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
      * first chapter: a start that fails leaves no story behind. `form` is
      * the screen's state while it starts, so the form stays up as typed.
      */
-    async function launch(from, { title = '', playerIds, opening, keepOpening = false, openingTitle = '', story = null }, form) {
+    async function launch(from, { title = '', playerIds, opening, more = [], keepOpening = false, openingTitle = '', story = null }, form) {
         if (busy) return;
         const stay = (error) => { ui = { ...BLANK_UI, ...form, error }; draw(); };
         if (!play) { stay(story ? 'A story can only be started inside SillyTavern.' : 'Chapters can only be started inside SillyTavern.'); return; }
@@ -451,7 +452,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
                 base = added.world;
                 at = { ...from, storyId: added.story.id };
             }
-            const r = await play.start(base, at.campaignId, at.storyId, { title, playerIds, opening, keepOpening, openingTitle });
+            const r = await play.start(base, at.campaignId, at.storyId, { title, playerIds, opening, more, keepOpening, openingTitle });
             its = r.world;
             made = r.chapter;
             await play.enter(its, made.id);

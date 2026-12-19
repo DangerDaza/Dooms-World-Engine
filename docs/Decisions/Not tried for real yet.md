@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Not tried for real yet
 
@@ -199,6 +199,7 @@ This page is the list of what has only been tried in the workshop. When somethin
 - **Write one for me** with a real model: whether it leaves the player's name open as asked, marks who speaks, keeps to a few paragraphs and stays out of the player character's head. Only a stand-in model has answered it so far.
 - **Copy from a SillyTavern character** on your own cards: long greetings, cards with many alternate greetings, and cards made by other tools.
 - A world of yours from before this change: its saved openings turning up in each campaign's intros.
+- **All of them, as swipes** on a phone: swiping through the intros with the arrows, and your own campaign's intros (such as The Eld's) as the versions of the first message.
 
 **[[Export and import a world]]**
 

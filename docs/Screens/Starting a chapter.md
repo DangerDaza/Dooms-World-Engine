@@ -4,7 +4,7 @@ tags:
 status: on main
 since: step 2b
 changed: PR 38
-updated: 2026-12-12
+updated: 2026-12-19
 ---
 # Starting a chapter
 
@@ -18,7 +18,7 @@ You fill in three things:
 
 1. **Chapter title.** Leave it empty and it is called "Chapter 4" by its place in the story.
 2. **Who is playing.** Tick one or more player characters from the [[Workshop]]. If there is only one, it is ticked already. With none in the library, the form sends you to the Characters tab to make one.
-3. **Opening.** How the chapter begins: the narrator's first message. Write a new one, press **Write one for me** under the box to have the model write it from your notes, or pick one of the campaign's [[Scene Zero intros]]. On the first chapter of a story that has an intro of its own, that intro is picked already. Tick **Also keep it in this campaign's intros** to keep what you wrote. Write `{{user}}` where the player character's name goes. An empty opening is fine: send the first message yourself, or send an empty one to let the narrator begin.
+3. **Opening.** How the chapter begins: the narrator's first message. Write a new one, press **Write one for me** under the box to have the model write it from your notes, or pick one of the campaign's [[Scene Zero intros]]. On the first chapter of a story that has an intro of its own, that intro is picked already. On the first chapter of a story with none, **All of them, as swipes** is offered too, and picked already when the campaign has two or more: the chapter opens on the first intro with the others as swipes of it, and the story keeps the one showing when you send your first message. Tick **Also keep it in this campaign's intros** to keep what you wrote. Write `{{user}}` where the player character's name goes. An empty opening is fine: send the first message yourself, or send an empty one to let the narrator begin.
 
 If the campaign already has an open chapter, a note says which one will be finished.
 

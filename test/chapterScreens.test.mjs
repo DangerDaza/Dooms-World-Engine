@@ -85,6 +85,8 @@ test('a message\'s buttons: Edit and Delete behind ⋯, the rest only on the new
     const newest = footHtml({ i: 5, kind: 'reply', last: true, canSwipe: true, versions: { at: 1, of: 3 } });
     assert.match(newest, /data-way="left".*1\/3.*data-way="right".*Regenerate.*Continue.*chapter-tools/);
     assert.ok(!/chapter-swipe/.test(footHtml({ i: 5, kind: 'reply', last: true, canSwipe: false })), 'no swipe buttons where SillyTavern can\'t swipe from outside');
+    assert.match(newest, /title="Next version\. After the last one, a new reply is written\."/);
+    assert.match(footHtml({ i: 0, kind: 'reply', last: true, canSwipe: true, versions: { at: 1, of: 2 } }), /title="Next version\. After the last one, back to the first\."/, 'the first message goes round its versions');
     const asking = footHtml({ i: 2, kind: 'reply', confirming: true });
     assert.match(asking, /Delete this message\?/);
     assert.match(asking, /data-action="chapter-delete-yes" data-i="2">Delete<.*data-action="chapter-delete-no">Keep</s);

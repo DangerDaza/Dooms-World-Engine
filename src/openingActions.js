@@ -35,7 +35,8 @@ import { DEFAULT_MARKING } from './speech.js';
  * @param {() => object|null} [host.library]    the characters, once read
  * @param {(campaignId: string, start: object, form: object) => Promise<void>} host.begin
  *        starts a new story's first chapter and opens it in Cast Chat: `start` is { story: { name, opening },
- *        playerIds, opening, keepOpening, openingTitle }, `form` the screen's state while it does (so the form stays as typed)
+ *        playerIds, opening, more, keepOpening, openingTitle }, `more` being the other intros' texts when every
+ *        intro was picked (they become swipes of the first message), `form` the screen's state while it does (so the form stays as typed)
  * @param {object} deps
  * @param {object} deps.store      worlds (src/store.js)
  * @param {(form: HTMLFormElement) => { get(name: string): unknown, getAll(name: string): unknown[] }} [deps.readForm]
@@ -108,10 +109,13 @@ export function makeOpeningActions(host, { store, readForm = (form) => new FormD
         const starting = how !== 'only';
         const pick = chosen(campaign, null, draft, { must: starting });
         if (pick.error) { host.showUi({ ...back, error: pick.error }); return; }
-        const story = { name: draft.name || (pick.opening ? pick.opening.title : ''), opening: pick.opening };
+        // Every intro, made without a chapter: nothing is showing yet, so the story keeps none, and its first
+        // chapter's form offers them all again.
+        const opening = pick.rest && !starting ? null : pick.opening;
+        const story = { name: draft.name || (opening ? opening.title : ''), opening };
         const keep = draft.keepOpening && draft.openingId === PICK.own && !!pick.opening && !inPool(campaign, pick.opening);
         if (starting) {
-            await host.begin(campaignId, { story, playerIds: draft.players, opening: pick.opening ? pick.opening.text : '', keepOpening: keep, openingTitle: story.name }, back);
+            await host.begin(campaignId, { story, playerIds: draft.players, opening: pick.opening ? pick.opening.text : '', more: (pick.rest || []).map(o => o.text), keepOpening: keep, openingTitle: story.name }, back);
             return;
         }
         const ok = await host.change(() => save((world) => {

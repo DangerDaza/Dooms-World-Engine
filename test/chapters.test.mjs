@@ -20,6 +20,15 @@ test('a chat knows its chapter through its metadata, and nothing else passes for
     assert.deepEqual(refOfMetadata(lines[0].chat_metadata), ref);
     assert.deepEqual([lines[1].name, lines[1].is_user, lines[1].mes], [STAGE_NAME, false, 'It rains.']);
     assert.equal(chatLines({ userName: 'Jack', opening: '', ref }).length, 1, 'no opening, no first message');
+    assert.ok(!('swipes' in lines[1]), 'one opening: a message with no swipes, as before');
+    // several openings: the others are swipes of the first message, as SillyTavern writes a card's greetings
+    const many = chatLines({ userName: 'Jack', opening: ' A. ', more: ['B.', '  ', 'C.'], ref, now: new Date(0) });
+    assert.equal(many.length, 2);
+    assert.equal(many[1].mes, 'A.');
+    assert.equal(many[1].swipe_id, 0);
+    assert.deepEqual(many[1].swipes, ['A.', 'B.', 'C.'], 'empty ones left out');
+    assert.equal(many[1].swipe_info.length, 3);
+    assert.equal(many[1].swipe_info[0].send_date, new Date(0).toISOString());
     assert.equal(refOfMetadata({}), null);
     assert.equal(refOfMetadata({ dwe: { ...ref, chapterId: 'x' } }), null);
     assert.equal(refOfMetadata(null), null);

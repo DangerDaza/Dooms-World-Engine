@@ -25,7 +25,7 @@
 
 import { esc } from './html.js';
 import { chapterName, displayName, openChapterOf, MAX_NAME, MAX_OPENING } from './model.js';
-import { PICK, inPool, openingTitle, poolFull } from './openings.js';
+import { PICK, inPool, openingTitle, poolFull, offersAll, firstPick } from './openings.js';
 
 /** How much of an intro a row or a choice shows. */
 export const INTRO_START = 180;
@@ -61,21 +61,27 @@ export const WRITE_ROW = `<div class="dwe-intro-write">
         </div>`;
 
 /**
- * The choice of an intro: the story's own (when `story` has one and `offerStory`), each of the campaign's, one
- * written here, and (with `none`) no intro. With nothing to choose from, only the box to write in.
+ * The choice of an intro: the story's own (when `story` has one and `offerStory`), all of the campaign's as swipes
+ * (with `all`, when it has two or more), each of the campaign's, one written here, and (with `none`) no intro.
+ * With nothing to choose from, only the box to write in.
  * The field names are the chapter start form's: `openingId`, `opening`, `keepOpening`.
  * @param {object} campaign
  * @param {object} d              the form so far: { openingId, opening, keepOpening }
  * @param {object} [opt]
  * @param {object|null} [opt.story]       the story a chapter is started in
  * @param {boolean} [opt.offerStory]      offer that story's own intro
+ * @param {boolean} [opt.all]             offer every intro at once, as swipes of the first message (a story's start)
  * @param {boolean} [opt.none]            offer "No intro" as a choice of its own
  * @param {string} [opt.own]              what writing one here is called
  * @param {string} [opt.placeholder]      what the box says while empty
  */
-export function introPick(campaign, d, { story = null, offerStory = false, none = false, own = 'Write a new one', placeholder = 'How it begins. The narrator\'s first message.' } = {}) {
+export function introPick(campaign, d, { story = null, offerStory = false, all = false, none = false, own = 'Write a new one', placeholder = 'How it begins. The narrator\'s first message.' } = {}) {
     const choices = [];
     if (offerStory && story && story.opening) choices.push([PICK.story, `This story's intro${story.opening.title ? `: ${story.opening.title}` : ''}`, startOf(story.opening.text)]);
+    if (all && offersAll(campaign)) {
+        const others = campaign.openings.length - 1;
+        choices.push([PICK.all, 'All of them, as swipes', `It opens on "${openingTitle(campaign.openings[0])}"; swipe to the other ${others === 1 ? 'one' : others}. The one showing when you play on is the one the story begins with.`]);
+    }
     for (const o of campaign ? campaign.openings : []) choices.push([o.id, openingTitle(o), startOf(o.text)]);
     const listed = choices.length > 0;
     const full = poolFull(campaign);
@@ -193,7 +199,7 @@ export const storyFormOpen = (ui = {}) => !!ui.storyForm;
 export function renderNewStory(world, campaign, library, ui = {}) {
     if (!storyFormOpen(ui)) return '<button type="button" class="dwe-add" data-action="story-new-open">+ New story</button>';
     const players = library ? library.characters.filter(c => c.kind === 'player') : [];
-    const d = { name: '', players: players.length === 1 ? [players[0].id] : [], openingId: '', opening: '', keepOpening: false, ...(ui.draft || {}) };
+    const d = { name: '', players: players.length === 1 ? [players[0].id] : [], openingId: firstPick(campaign), opening: '', keepOpening: false, ...(ui.draft || {}) };
     const opened = openChapterOf(campaign);
     const closes = opened && players.length
         ? `<p class="dwe-toc-note">Starting it finishes "${esc(chapterName(opened.chapter, opened.number))}" in the story "${esc(displayName(opened.story, 'Untitled story'))}", the chapter open now. It stays in its list to read.</p>`
@@ -207,7 +213,7 @@ export function renderNewStory(world, campaign, library, ui = {}) {
         ${errorLine(ui)}${closes}
         <label class="dwe-field"><span>Name</span><input class="dwe-input" name="name" maxlength="${MAX_NAME}" value="${esc(d.name)}" placeholder="Name of the new story" autofocus></label>
         <fieldset class="dwe-fieldset"><legend>How it begins</legend>
-            ${introPick(campaign, d, { none: true, own: 'Write one just for this story', placeholder: offered ? 'How this story begins. The narrator\'s first message.' : 'How this story begins: the narrator\'s first message. Leave it empty to start on an empty chat.' })}
+            ${introPick(campaign, d, { all: true, none: true, own: 'Write one just for this story', placeholder: offered ? 'How this story begins. The narrator\'s first message.' : 'How this story begins: the narrator\'s first message. Leave it empty to start on an empty chat.' })}
         </fieldset>
         <fieldset class="dwe-fieldset"><legend>Who is playing</legend>${who}</fieldset>
         <div class="dwe-actions">

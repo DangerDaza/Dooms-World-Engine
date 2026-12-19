@@ -29,7 +29,7 @@
 import { esc } from './html.js';
 import { chapterName, displayName, openChapterOf } from './model.js';
 import { introPick } from './openingScreens.js';
-import { PICK } from './openings.js';
+import { PICK, firstPick } from './openings.js';
 
 const DAY = 86400000;
 
@@ -121,8 +121,10 @@ function startForm(campaign, story, library, ui, opened, errorLine) {
         return `<div class="dwe-start"><p class="dwe-empty">A chapter needs at least one player character. Make one in the Characters tab and set its kind to "Player character".</p>
             <div class="dwe-actions"><button type="button" class="dwe-btn dwe-btn-main" data-action="go" data-route="${routeAttr({ level: 'characters' })}">Go to Characters</button><button type="button" class="dwe-btn" data-action="start-cancel">Cancel</button></div></div>`;
     }
-    const first = !story.chapters.length && !!story.opening;    // a story that has not begun opens with its own intro, unless another is picked
-    const d = { title: '', players: players.length === 1 ? [players[0].id] : [], openingId: first ? PICK.story : PICK.own, opening: '', keepOpening: false, ...(ui.draft || {}) };
+    const begins = !story.chapters.length;    // the story's first chapter: it can open with every intro as swipes, as a new story can
+    const first = begins && !!story.opening;    // a story that has not begun opens with its own intro, unless another is picked
+    const usual = first ? PICK.story : begins && firstPick(campaign) === PICK.all ? PICK.all : PICK.own;
+    const d = { title: '', players: players.length === 1 ? [players[0].id] : [], openingId: usual, opening: '', keepOpening: false, ...(ui.draft || {}) };
     const on = (yes) => (yes ? ' checked' : '');
     const pick = players.map(c => `<label class="dwe-check"><input type="checkbox" name="players" value="${esc(c.id)}"${on(d.players.includes(c.id))}> ${esc(c.name || 'Unnamed')}</label>`).join('');
     const closes = opened
@@ -132,7 +134,7 @@ function startForm(campaign, story, library, ui, opened, errorLine) {
         <label class="dwe-field"><span>Chapter title</span><input class="dwe-input" name="title" maxlength="80" placeholder="Chapter ${story.chapters.length + 1}" value="${esc(d.title)}" autofocus></label>
         <fieldset class="dwe-fieldset"><legend>Who is playing</legend><div class="dwe-checks">${pick}</div></fieldset>
         <fieldset class="dwe-fieldset"><legend>Opening</legend>
-            ${introPick(campaign, d, { story, offerStory: first, placeholder: 'How the chapter begins. The narrator\'s first message.' })}
+            ${introPick(campaign, d, { story, offerStory: first, all: begins, placeholder: 'How the chapter begins. The narrator\'s first message.' })}
         </fieldset>
         <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main"${ui.busy ? ' disabled' : ''}>Start chapter</button><button type="button" class="dwe-btn" data-action="start-cancel">Cancel</button>
         ${ui.busy ? '<span class="dwe-item-meta" role="status">Starting…</span>' : ''}</div>

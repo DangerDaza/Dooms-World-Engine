@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Waiting on Dazia
 
@@ -64,7 +64,7 @@ Told in the plan, not answered. See [[Scene Zero intros]].
 
 - **The word on screen is "intro".** Dazia said "scene zero intro"; main said "opening". Asked which, not answered.
 - **A world's older saved openings were handed to every campaign in that world.** That replaced the saved openings a world kept.
-- **Nothing is picked for you on the new story form.** While the campaign has intros, you choose one, write one, or choose "No intro" before it will start.
+- **What the new story form picks to begin with.** With two or more intros, **All of them, as swipes** (Dazia's ask, 19 Dec 2026); with one, that intro; with none, the box to write one.
 - **"Only make the story"** makes a story without playing it yet. Dazia described only the way straight into Cast Chat.
 - **A story with no name takes its intro's title.**
 - **`{{user}}` is the one placeholder,** and with two players it becomes both names.
@@ -81,6 +81,13 @@ From its second step, **Write one for me** and **Copy from a SillyTavern charact
 - **One player's name, written out by the model, is turned back into `{{user}}`.**
 - **A copied intro is named after its character** ("Vex: first message"), and the card's `{{char}}` becomes the character's name.
 - **A character's intros go into a campaign's list,** not straight into one story.
+
+From **All of them, as swipes** (PR 54):
+
+- **Picking one intro gives only that one,** with no swipes. Asked on a card whether the others should still come after it; not answered.
+- **The story keeps the intro showing when the first reply is asked for,** and a story named after its first intro takes the new one's name.
+- **Offered on a story's first chapter only,** and "Only make the story" with all of them keeps no intro on the story.
+- **It opens on the first intro in the list.**
 
 ## Quests
 
