@@ -102,7 +102,7 @@ test('a reply written a few letters at a time is stopped at its call, however lo
     assert.equal(u.calls.stop, 1);
 });
 
-test('a reply that ends on its call and an items note is left to end, keeps the note, and is carried on', async () => {
+test('a reply that ends on its call and an items note is left to end, keeps the note in front of the call, and is carried on', async () => {
     const t = setUp({ faces: [16] });
     t.fire('GENERATION_STARTED', 'normal', {}, false);
     const whole = 'Jack pockets the key and goes for the gate. <check who="Jack" stat="Dexterity"/>\n<items>Jack +1 iron key (opens the cellar)</items>';
@@ -113,7 +113,7 @@ test('a reply that ends on its call and an items note is left to end, keeps the 
     }
     assert.equal(t.calls.stop, 0, 'an items note after the call is not the story going on');
     t.fire('MESSAGE_RECEIVED', 0, 'normal');
-    assert.match(t.chat[0].mes, /seal="[^"]+"\/>\n<items>Jack \+1 iron key \(opens the cellar\)<\/items>$/, 'rolled, and the note still there for the items to read');
+    assert.match(t.chat[0].mes, /gate\.\n<items>Jack \+1 iron key \(opens the cellar\)<\/items> <check [^>]*seal="[^"]+"\/>$/, 'rolled, the note still there for the items to read, and the reply ending on the roll');
     await t.settled();
     assert.equal(t.calls.carriedOn, 1);
     t.fire('GENERATION_STARTED', 'continue', {}, false);
@@ -167,6 +167,57 @@ test('carrying on keeps the roll already made, and stops asking after a few in a
     t.fire('MESSAGE_RECEIVED', 2, 'normal');
     await t.settled();
     assert.equal(t.calls.carriedOn, MOST_IN_A_ROW + 1);
+});
+
+test('a reply carried on after its roll that comes back without a word is asked once more, and only once', async () => {
+    const t = setUp({ faces: [15] });
+    t.chat.push(says('Jack goes for the gate. <check who="Jack" stat="Dexterity"/>\n<scene>\nTime: night\n</scene>'));
+    t.fire('GENERATION_STARTED', 'normal', {}, false);
+    t.fire('MESSAGE_RECEIVED', 0, 'normal');
+    await t.settled();
+    assert.equal(t.calls.carriedOn, 1);
+    assert.ok(t.chat[0].mes.endsWith('/>'), 'the reply ends on the roll, its scene block in front of it');
+
+    // The model writes nothing, or only a closing note: asked once more.
+    t.fire('GENERATION_STARTED', 'continue', {}, false);
+    t.chat[0].mes += '\n<scene>\nTime: night\n</scene>';
+    t.fire('MESSAGE_RECEIVED', 0, 'continue');
+    t.fire('GENERATION_ENDED');
+    await t.settled();
+    assert.equal(t.calls.carriedOn, 2);
+    // … and nothing again: left for the player.
+    t.fire('GENERATION_STARTED', 'continue', {}, false);
+    t.fire('MESSAGE_RECEIVED', 0, 'continue');
+    t.fire('GENERATION_ENDED');
+    await t.settled();
+    assert.equal(t.calls.carriedOn, 2, 'never asked a third time for an empty answer');
+
+    // One that tells the story is not asked again.
+    const told = setUp({ faces: [15] });
+    told.chat.push(says('Go. <check who="Jack" stat="Dexterity"/>'));
+    told.fire('GENERATION_STARTED', 'normal', {}, false);
+    told.fire('MESSAGE_RECEIVED', 0, 'normal');
+    await told.settled();
+    told.fire('GENERATION_STARTED', 'continue', {}, false);
+    told.chat[0].mes += ' He slips through the gate.';
+    told.fire('MESSAGE_RECEIVED', 0, 'continue');
+    await told.settled();
+    assert.equal(told.calls.carriedOn, 1);
+
+    // Nor one the player stopped, nor a Continue the player asked for.
+    const halted = setUp({ faces: [15] });
+    halted.chat.push(says('Go. <check who="Jack" stat="Dexterity"/>'));
+    halted.fire('GENERATION_STARTED', 'normal', {}, false);
+    halted.fire('MESSAGE_RECEIVED', 0, 'normal');
+    await halted.settled();
+    halted.fire('GENERATION_STARTED', 'continue', {}, false);
+    halted.fire('GENERATION_STOPPED');
+    halted.fire('MESSAGE_RECEIVED', 0, 'continue');
+    await halted.settled();
+    halted.fire('GENERATION_STARTED', 'continue', {}, false);    // the player's own Continue
+    halted.fire('MESSAGE_RECEIVED', 0, 'continue');
+    await halted.settled();
+    assert.equal(halted.calls.carriedOn, 1);
 });
 
 test('when the player stops the reply, or the rules say wait, the roll is made but nothing is carried on', async () => {

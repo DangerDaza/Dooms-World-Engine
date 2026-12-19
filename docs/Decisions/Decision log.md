@@ -183,6 +183,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | The speaker's picture beside a line in Cast Chat is three times its size, in rows and cards. | "We need to triple the size of portraits in cast chat". 40 by 51 pixels became 120 by 153, on a phone too (PR 57). That a speaker carrying on uses the full width on a phone is Claude's choice: see [[Waiting on Dazia]]. | [[Cast Chat]] |
 
+## 19 Dec 2026: the story goes on after a roll
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| A roll must never leave the chat stopped. | "We also need to make sure that chats are continuing after a roll is made. Currently the chat stops mid-action and rolls and then nothing happens". The reply carried on after a roll now ends on the roll itself, its closing notes moved in front of it, and an empty answer is asked for once more (PR 59). | [[How a roll is kept]] |
+
 ## 19 Dec 2026: DES's update button in DWE
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |

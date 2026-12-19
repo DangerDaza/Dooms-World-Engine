@@ -208,6 +208,24 @@ test('dice in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
             assert.match(next, /- Jack, Strength check against DC 15 \(Medium\): d20 2, −1, total 1\. FAILURE by 14/);
         });
 
+        await t.test('a call followed by a scene block is carried on from the roll, and an empty answer is asked once more', async () => {
+            await page.evaluate(() => { const c = SillyTavern.getContext(); c.extensionSettings.doomsWorldEngine = { ...c.extensionSettings.doomsWorldEngine, dice: { carryOn: true } }; });
+            const scene = '<scene>\nTime: 9:40 PM\nPlace: the loading dock\n</scene>';
+            model.state.replies.push(`Jack tries the side door.\n\n<check who="Jack" stat="Dexterity" difficulty="medium" why="The lock is rusted"/>\n\n${scene}`, '', 'The door gives with a groan.');
+            await faces(page, 12);
+            const before = (await chatOf(page)).length;
+            const [, second, third] = await asked(page, model, 3, () => send(page, 'I try the side door.'));
+            for (const text of [second, third]) {
+                assert.ok(text.indexOf('</scene>') < text.indexOf('result="failure"'), 'the reply carried on ends on the roll, its scene block in front of it');
+                assert.match(text, /Carry on your reply from exactly where it stopped, right after the roll/);
+            }
+            const chat = await chatOf(page);
+            assert.equal(chat.length, before + 2);
+            const last = chat.at(-1).mes;
+            assert.ok(last.indexOf('seal="') < last.indexOf('The door gives with a groan.'), last);
+            assert.ok(last.indexOf('</scene>') < last.indexOf('<check '), last);
+        });
+
         await page.screenshot({ path: path.join(ROOT, 'test', 'out-dice-real-sillytavern.png') });
         assert.deepEqual(errors, []);
     } finally {

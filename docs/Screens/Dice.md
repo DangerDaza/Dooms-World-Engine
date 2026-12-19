@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 26
 changed: PR 43
-updated: 2026-12-14
+updated: 2026-12-19
 ---
 # Dice
 
@@ -34,6 +34,7 @@ With advantage two dice are thrown and the higher counts. With disadvantage, the
 - The reply is stopped right there. Nothing may be told past a roll that has not been made.
 - The roll is made at once, on that character's Workshop sheet.
 - The narrator then carries on by itself, in the same reply, with the result in front of it. So a reply reads: what led up to it, the roll, how it came out.
+- If the narrator's answer comes back with nothing in it, it is asked once more. See [[How a roll is kept]].
 - It can call on your characters, and on anyone else in the scene, who rolls on their own sheet. Someone the Workshop does not know rolls with nothing added, and the box says so.
 - **Resisting.** When something is done to a character who can resist it (a lie, a shove, a hand reaching for their mind), the one resisting rolls a saving throw. The number to reach comes from the other character: 8, plus the practised bonus, plus their bonus in the stat they are using.
 - A reply carries on by itself at most three times in a row. A roll called after that is still made, and then it waits for you.

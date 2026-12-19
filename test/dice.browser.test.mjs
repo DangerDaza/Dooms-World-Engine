@@ -422,7 +422,7 @@ test('dice and items in one reply: the items note at the call is kept and counte
         // The items note straight after the call did not stop the reply; the words after it did. The note is still there, the purse is not.
         assert.deepEqual(await logOf(page), ['generate normal', 'stop', 'generate continue']);
         const chat = await chatOf(page);
-        assert.match(chat[2], /seal="[^"]+"\/>\n<items>Jack \+1 iron key \(opens the cellar\)<\/items>\n\nThe hinge squeals\. Heads turn\.$/);
+        assert.match(chat[2], /gate\.\n<items>Jack \+1 iron key \(opens the cellar\)<\/items>\n\n<check [^>]*seal="[^"]+"\/>\n\nThe hinge squeals\. Heads turn\.$/, 'the note moved in front of the call, so the reply was carried on from the roll');
         assert.ok(!chat[2].includes('purse'));
         assert.match((await page.evaluate(() => told)).at(-1), /Jack, Dexterity \(Stealth\) check against DC 15 \(Medium\): d20 4, \+5, total 9\. FAILURE/, 'a roll with a note after it is still played out');
 

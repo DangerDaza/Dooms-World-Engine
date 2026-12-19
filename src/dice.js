@@ -194,6 +194,9 @@ function worded(text, notes = NO_NOTES) {
     return HAS_WORDS.test(words.replace(HALF_TAG, '').replace(/<[^<>]*>/g, ''));
 }
 
+/** Whether a piece of a reply says anything of the story: words, not only tags and the other parts' notes. */
+export const saysWords = (text, notes = NO_NOTES) => worded(text, notes);
+
 /**
  * The notes of other parts that stand straight after a call, before any
  * of the story's words. They stay when what was written past the call is
@@ -405,9 +408,15 @@ export function newCalls(text, { from = Infinity, notes = NO_NOTES } = {}) {
  * A reply with its new calls rolled: the text now ends at the last of
  * them (what the narrator wrote past its own call is dropped, since it
  * was written without knowing the result), and each call's tag says how
- * it came out. Notes of other parts of the app that stand straight after
- * the call are kept (`notes`, as for newCalls). Null when there was
- * nothing to roll.
+ * it came out. Notes of other parts of the app that stood straight after
+ * the call (`notes`, as for newCalls: the scene block, an items tag) are
+ * kept, but moved in front of the call, so the reply ends on the roll.
+ * A reply that ends on its closing notes reads as finished, and carried
+ * on from there a model writes nothing more (Dazia, 19 Dec 2026: "the
+ * chat stops mid-action and rolls and then nothing happens"). The notes'
+ * parts don't mind where in a reply a note stands, and when the reply is
+ * carried on, a scene block at its new end counts over this one. Null
+ * when there was nothing to roll.
  *
  * @param {string} text
  * @param {object} opt
@@ -421,12 +430,15 @@ export function settle(text, { from = Infinity, roll, notes = NO_NOTES }) {
     const found = newCalls(src, { from, notes });
     if (!found) return null;
     const rolled = found.calls.map(c => ({ kind: c.kind, fields: roll(c.kind, c.fields) }));
-    let out = src.slice(0, found.calls[0].start);
+    const head = src.slice(0, found.calls[0].start);
+    const kept = notesAfter(src.slice(found.end), notes).trim();
+    const story = head.trimEnd();
+    const gap = head.slice(story.length) || (kept && story ? '\n' : '');
+    let out = kept ? `${story}${story ? '\n' : ''}${kept}${gap || '\n'}` : head;
     found.calls.forEach((c, n) => {
         out += writeRoll(c.kind, rolled[n].fields, { sealed: true });
         if (n < found.calls.length - 1) out += src.slice(c.end, found.calls[n + 1].start);
     });
-    out += notesAfter(src.slice(found.end), notes);
     return { text: out, rolled, cut: found.tail };
 }
 
@@ -531,7 +543,7 @@ export function verdictText(rolls, { continuing = false } = {}) {
     return [
         `[Dice. ${one ? 'This roll was' : 'These rolls were'} made by the game's own dice and ${one ? 'is' : 'are'} final:`,
         ...rolls.map(r => `- ${verdictLine(r.kind, r.fields)}`),
-        `Narrate what ${one ? 'it says' : 'each one says'}, with ${one ? 'its' : 'the'} margin in mind. Do not roll for it again, undo it, soften it or let luck reverse it.${continuing ? ' Carry on your reply from exactly where it stopped, without repeating what is already written.' : ''}]`,
+        `Narrate what ${one ? 'it says' : 'each one says'}, with ${one ? 'its' : 'the'} margin in mind. Do not roll for it again, undo it, soften it or let luck reverse it.${continuing ? ' Carry on your reply from exactly where it stopped, right after the roll: narrate what happens because of it, without repeating anything already written, and end the reply as you usually do.' : ''}]`,
     ].join('\n');
 }
 
@@ -557,7 +569,7 @@ export function rulesText({ rules, attributes, players = [] }) {
     return [
         'Dice. Some outcomes are decided by a roll, not by you. When a character attempts something that could plausibly fail, and failing would matter to the story, call for a roll at that moment instead of deciding how it goes. Write one tag and end your reply right there:',
         `<${CHECK} who="Mara" stat="${example.name}"${exampleSkill} difficulty="hard" why="the lamps are lit"/>`,
-        'The dice are rolled outside the story and the result is added to the tag; you are then asked to narrate it. Never write a result or a number in a tag yourself, and never narrate past a call you have made. If you are asked elsewhere for a note at the end of a reply, it goes after the call; the story itself stops at the call.',
+        'The dice are rolled outside the story and the result is added to the tag; you are then asked to carry the same reply on from the roll and narrate what it says. Never write a result or a number in a tag yourself, and never narrate past a call that has not been rolled yet. If you are asked elsewhere for a note at the end of a reply, it goes after the call; the story itself stops at the call.',
         `- who: the one whose own attempt is uncertain${rules.others ? (names.length ? `: ${joined(names)}, or anyone else in the scene` : '') : (names.length ? `. Only ${joined(names)} may be called on` : '')}.`,
         `- stat: ${joined(stats)}.${skills.length ? ` skill, when one fits (leave it out otherwise): ${joined(skills)}.` : ''}`,
         `- difficulty: ${joined(DIFFICULTIES.map(d => d.label.toLowerCase()))}. Judge the task and the circumstances, never who attempts it: their ability is added by the dice. Medium is the usual call.`,

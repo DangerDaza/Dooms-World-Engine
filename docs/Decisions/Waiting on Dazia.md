@@ -300,6 +300,7 @@ See [[Dice]] and [[How a roll is kept]].
 - **Casting, talents and NPC tiers: with the dice, or after?** Asked on 12 Dec 2026, not answered. "The core dice now, those next" was recommended and is what was built.
 - **A roll is kept in its message,** as a small tag, with no list of rolls beside the chat.
 - **A roll the narrator calls stops its reply,** is made on the spot, and the reply carries on by itself. At most three times in a row.
+- **The notes after a call move in front of it** when it is rolled (the scene block, an items or quests note), so the reply carried on ends on the roll; and a carry-on that comes back empty is asked once more, never a third time. Chosen on 19 Dec 2026 to keep the story going after a roll.
 - **The rules as they start:** practised adds 2; Easy 10, Medium 15, Hard 20, Very hard 25, Nearly impossible 30; a natural 20 and 1 decide; the narrator calls sparingly, and for other characters too.
 - **Resisting another character:** the number to reach is 8, plus the practised bonus, plus their bonus.
 - **Two things DES did were left out:** the model asking for a roll through a separate tool call, and one more call to have the AI rate the difficulty.
