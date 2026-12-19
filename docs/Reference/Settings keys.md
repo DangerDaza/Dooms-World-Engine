@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Settings keys
 
@@ -21,6 +21,7 @@ All under one name, `doomsWorldEngine`, in SillyTavern's extension settings. Sil
 | `accent` | The accent colour. | `gold` (the start), `crimson` or `violet` | Settings, Look | [[Theme and accent]] |
 | `lastChat` | The last chat used, so it can be opened again when the page loads: `key` (which chat it was), and how to open it again: `ref` (the world, campaign, story and chapter, for a chapter), `card` (the character's file, for an ordinary chat) or `group` (the group's id, for a group chat). | Empty at the start | DWE itself, each time SillyTavern opens a chat that Cast Chat can show | [[How chats open]] |
 | `replies` | Two switches: `keep` (replies keep going when the page goes away) and `awake` (the screen stays on while a reply is written). | Both on at the start | Settings, Phone and controls | [[Replies when the phone locks]], [[Screen awake]] |
+| `authorNotes` | The Author's Note presets (`presets`: each with its `id`, `name`, `text`, and `always`, whether a new chapter starts with it in its note). | One preset, "Do not parrot the user." | Settings, What the narrator is told, and a chapter's Note button | [[Author's Note presets]] |
 | `personality` | Whether personalities and quotes are sent (`on`), and how many quotes go out each time (`quotes`). | On, and 5, at the start. From 1 to 12. | Settings, What the narrator is told | [[Personality tab]] |
 | `castView` | The scene tracker's choices: `from` (whether the narrator keeps the tracker), `scene` (the facts of the scene it is asked for) and `person` (the details of each character). | `tracker` at the start, or `chat` for off. The lists start as time, date, weather, place and mood, doing, wearing, thinks; your own are kept as you typed them. | The scene's sheet in the Cast View; the switch is in Settings too, under Playing a chapter | [[Scene tracker]] |
 | `items` | Whether items are tracked (`on`), whether the narrator may record changes (`narrator`), whether a short notice says what changed (`notices`), and how many boxes a pack and the stash have (`packSlots`, `stashSlots`). | All three on, 16 and 8, at the start. | Settings, Playing a chapter | [[Items]] |

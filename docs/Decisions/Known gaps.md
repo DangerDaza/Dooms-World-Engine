@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Known gaps
 
@@ -259,6 +259,14 @@ See [[Phone gestures]].
 - **No backup of everything at once.** A world is saved as one file with its characters and lorebooks ([[Export and import a world]]). Settings, and characters and lorebooks no world uses, are not in any world's file; those files can be copied by hand. See [[Saved files]].
 - **One stat list for everything.** A different list for each world is not possible.
 - **The lists of Google's standard voices and of the ElevenLabs and Google speech models are written into the code.** If a service changes them, the lists have to be updated by hand.
+
+## Author's Note presets
+
+See [[Author's Note presets]].
+
+- **Where the note goes and how often** can only be changed in SillyTavern's own Author's Note panel, which sits behind Cast Chat.
+- **The note isn't in the prompt viewer,** because SillyTavern sends it, not DWE.
+- **"Make this chat a chapter" and Copy from DES** don't add the Always presets to the chapters they make.
 
 ## Related
 

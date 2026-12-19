@@ -222,6 +222,11 @@ This page is the list of what has only been tried in the workshop. When somethin
 - The list of sections and each section's page on a real phone: whether the eight rows fit your screen, and whether the line at the top that leads back to the list is easy to reach with a thumb.
 - The list beside a long section on your own desk screen, inside your own SillyTavern.
 
+**[[Author's Note presets]]**
+
+- The note written from the panel, then a reply in Dazia's own SillyTavern, to see SillyTavern send it.
+- The panel on a real phone.
+
 ## What to do when something fails
 
 Say what you did, what you saw and on which device. A picture helps. The fault goes on [[Known gaps]] until it is fixed, and this page loses the line either way.

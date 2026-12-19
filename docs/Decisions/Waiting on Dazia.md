@@ -428,6 +428,16 @@ See [[What you bring and what DWE does]].
 - **Features being built share one page,** [[Coming next]], until they are on main.
 - **The vault is the `docs` folder itself,** and a `My notes` folder inside it is left alone by git. See [[How to use this vault]].
 
+## Author's Note presets
+
+See [[Author's Note presets]]. Built on Dazia's ask of 19 Dec 2026. Chosen by Claude and not yet confirmed:
+
+- **Presets marked Always go into every new chapter's note.** Asked on a card; built that way while waiting for the answer.
+- **Chapters only.** Ordinary chats in Cast Chat get no Note button, like every chapter tool.
+- **A preset goes in as a line at the end of the note,** and the note itself is the only record of which presets a chat uses.
+- **One preset to start with,** "Do not parrot the user.", in Dazia's own words.
+- **The Settings block sits in What the narrator is told.**
+
 ## Related
 
 - [[Decision log]]
