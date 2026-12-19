@@ -28,6 +28,7 @@ import { makeSettings } from './src/settings.js';
 import { makeDicePlay } from './src/dicePlay.js';
 import { makeDiceTray } from './src/diceTray.js';
 import { makeSetupHelp } from './src/setupHelp.js';
+import { makeExtensionUpdate } from './src/extensionUpdate.js';
 import { makeAccent } from './src/accent.js';
 import { makeDButton } from './src/dButton.js';
 import { adoptable } from './src/adoptChat.js';
@@ -450,11 +451,13 @@ jQuery(() => {
     let replies = null;
     let setup = null;
     let copy = null;
+    let update = null;
     try {
         const page = pageOf(window);
         copy = page.copy || null;
         replies = makeReplies({ st, page, prefs: settingsPart('replies'), say, fails });
         setup = makeSetupHelp({ fetchFn: page.fetch, headers: () => st.headers(), moduleUrl: import.meta.url, copy: page.copy });
+        update = makeExtensionUpdate({ fetchFn: page.fetch, headers: () => st.headers(), moduleUrl: import.meta.url, reload: () => window.location.reload() });    // Settings > Your data > Update, as DES has it
     } catch (err) {
         // Without it replies are sent the way SillyTavern always sends them; the rest must still start.
         console.error('[Dooms World Engine] replies that keep going could not be set up', err);
@@ -506,7 +509,7 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: desSource,
         lorebooks, loreMove: lorebookMove, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, accent, dButton, ownScreen, look: { view: () => ({ chosen: lookHome().get() }), set: (look) => lookHome().set(look === 'cards' ? 'cards' : 'rows') }, marking: { view: () => ({ chosen: markingHome().get() }), set: (way) => { play.setMarking(way).catch(err => console.warn('[Dooms World Engine] the new way of marking who is speaking was not taken up', err)); } }, personality, items, dice, voices, lorebookMove, gestures: gestureSwitches, images, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices, images,
+        settings: makeSettings({ replies, setup, update, accent, dButton, ownScreen, look: { view: () => ({ chosen: lookHome().get() }), set: (look) => lookHome().set(look === 'cards' ? 'cards' : 'rows') }, marking: { view: () => ({ chosen: markingHome().get() }), set: (way) => { play.setMarking(way).catch(err => console.warn('[Dooms World Engine] the new way of marking who is speaking was not taken up', err)); } }, personality, items, dice, voices, lorebookMove, gestures: gestureSwitches, images, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices, images,
         worldFiles: { disk, st, page: fileSaver() }, ownScreen,
         // Scene Zero intros: "Write one for me" asks the model outside the chat, and a SillyTavern card's greetings can be copied in (only read).
         intros: { ask: (request) => st.ask(request), marking: () => markingHome().get(), cards: { list: () => st.cards(), read: (avatar) => st.readCard(avatar) } },

@@ -191,6 +191,18 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | The message box stays when the rest is hidden. | Asked on a card, "Keep the message box showing while everything else is hidden?", Dazia chose "Keep the message box". | [[Phone gestures]] |
 | It moves smoothly. | "I'd like there to be a nice animation between the transition instead of just like a glitchy appearing out of nowhere". Each part slides back into its edge as the chat grows. | [[Phone gestures]] |
 
+## 19 Dec 2026: the story goes on after a roll
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| A roll must never leave the chat stopped. | "We also need to make sure that chats are continuing after a roll is made. Currently the chat stops mid-action and rolls and then nothing happens". The reply carried on after a roll now ends on the roll itself, its closing notes moved in front of it, and an empty answer is asked for once more (PR 59). | [[How a roll is kept]] |
+
+## 19 Dec 2026: DES's update button in DWE
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| Dooms World Engine gets DES's Update button and branch picker, brought over from DES. | "We need to add an update button with Branch selector literally copy it from Des". DES's history shows those lines were written by Claude sessions working for Dazia (April and May 2026), with one change by Dazia and none by anyone else, so they could come over under the rule that only Dazia's own work is brought from DES. The list is asked of SillyTavern first, since this repository is private (PR 60). Where it sits and the rest are Claude's choices: see [[Waiting on Dazia]]. | [[Update and branches]] |
+
 ## Related
 
 - [[Waiting on Dazia]]

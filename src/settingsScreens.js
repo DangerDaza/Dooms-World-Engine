@@ -30,6 +30,7 @@
  * and view.voice, when things can be read aloud (src/voiceScreens.js draws it)
  * and view.gestures: { knock, swipes }, when there are touch gestures to switch (src/gestureScreens.js draws them)
  * and view.images, when pictures can be made (src/imageScreens.js draws the whole of that section)
+ * and view.update, Update and the branch list (src/extensionUpdateScreens.js draws it)
  * and view.oldBooks: { done, backup, books, at, asking, busy, removed, failed }, the lorebooks kept here before they were SillyTavern's (src/lorebookMove.js)
  */
 
@@ -44,6 +45,7 @@ import { limitsBlock } from './promptLimitScreens.js';
 import { voicesSetting } from './voiceScreens.js';
 import { gesturesSetting } from './gestureScreens.js';
 import { imagesPane } from './imageScreens.js';
+import { updateBlock } from './extensionUpdateScreens.js';
 import { markingChoicesHtml, lookChoicesHtml } from './chapterScreens.js';
 import { DES_COPY_LEVEL } from './desCopyScreens.js';
 import { IMPORT_LEVEL } from './worldFileScreens.js';
@@ -278,7 +280,7 @@ function paneOf(id, view, { memory, now }) {
         case 'phone': return (v.replies ? keepBlock(v.replies.keep, Boolean(v.checking), v.setup || null) + awakeBlock(v.replies.awake) : ONLY_INSIDE)
             + (v.dButton ? dButtonBlock(v.dButton) : '')
             + (v.gestures ? gesturesSetting(v.gestures) : '');    // beside the D button: the triple tap opens its menu
-        case 'data': return desCopyBlock() + worldFileBlock() + (v.oldBooks ? oldBooksBlock(v.oldBooks, now) : '');
+        case 'data': return (v.update ? updateBlock(v.update) : '') + desCopyBlock() + worldFileBlock() + (v.oldBooks ? oldBooksBlock(v.oldBooks, now) : '');    // Update first: it is what is looked for here most
         default: return '';
     }
 }

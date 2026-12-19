@@ -300,6 +300,7 @@ See [[Dice]] and [[How a roll is kept]].
 - **Casting, talents and NPC tiers: with the dice, or after?** Asked on 12 Dec 2026, not answered. "The core dice now, those next" was recommended and is what was built.
 - **A roll is kept in its message,** as a small tag, with no list of rolls beside the chat.
 - **A roll the narrator calls stops its reply,** is made on the spot, and the reply carries on by itself. At most three times in a row.
+- **The notes after a call move in front of it** when it is rolled (the scene block, an items or quests note), so the reply carried on ends on the roll; and a carry-on that comes back empty is asked once more, never a third time. Chosen on 19 Dec 2026 to keep the story going after a roll.
 - **The rules as they start:** practised adds 2; Easy 10, Medium 15, Hard 20, Very hard 25, Nearly impossible 30; a natural 20 and 1 decide; the narrator calls sparingly, and for other characters too.
 - **Resisting another character:** the number to reach is 8, plus the practised bonus, plus their bonus.
 - **Two things DES did were left out:** the model asking for a roll through a separate tool call, and one more call to have the AI rate the difficulty.
@@ -408,6 +409,13 @@ See [[Back button]]. Dazia said "Yes" to Back closing what is open, going up one
 - **✕ and Escape on DWE's other screens lead back to the chat in Cast Chat,** not to SillyTavern's screen. See [[Getting around]].
 - **At the start, an ordinary chat comes back as its character's latest chat; a finished chapter or a deleted character opens nothing, and nothing is said about it.** See [[How chats open]].
 - **An ordinary chat is shown as it is:** usable from Cast Chat, not made a chapter, with nothing of DWE's sent to the model. Dazia left this to be decided; the result is not confirmed. See [[Ordinary chats in Cast Chat]].
+
+## Update and branches
+
+- **It sits first in Settings › Your data.** It could go in Phone and controls, or have a section of its own. See [[Update and branches]].
+- **Switch & Reload asks in the block itself,** not in a browser popup as DES does.
+- **A Reload the page button after an update.** DES only says to reload.
+- **The wording follows DWE's plain style,** not DES's word for word.
 
 ## What a player brings
 

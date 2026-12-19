@@ -146,19 +146,22 @@ test('a note another part keeps in a reply may follow a call: it is not narratio
     assert.equal(tail(`He takes the key and runs. ${call}\n<items>Jack +1 iron key\n\nHe makes it.`), true, 'a note never closed ends with its paragraph');
     assert.equal(D.newCalls(`He runs. ${call}\n${note}`, { from: 0 }).tail, true, 'to a reader that knows no notes, a note is words');
 
-    // When it is rolled: the notes straight after the call are kept, whatever comes after them goes.
+    // When it is rolled: the notes straight after the call are kept, moved in front of it so the reply ends on the roll, and whatever comes after them goes.
     const kept = D.settle(`He takes the key and runs. ${call}\n${note}`, { from: 0, notes, roll: roll(faces(9)) });
     assert.equal(kept.cut, false);
-    assert.ok(kept.text.endsWith(`/>\n${note}`), kept.text);
+    assert.ok(kept.text.startsWith(`He takes the key and runs.\n${note} <check `) && kept.text.endsWith('/>'), kept.text);
     const cut = D.settle(`He takes the key and runs. ${call}\n${note}\n\nHe makes it. <items>Jack +1 purse</items>`, { from: 0, notes, roll: roll(faces(9)) });
     assert.equal(cut.cut, true);
-    assert.ok(cut.text.endsWith(`/>\n${note}`), 'the note that stood at the call stays; the one that came with the dropped words goes with them');
+    assert.ok(cut.text.includes(note) && cut.text.endsWith('/>') && !cut.text.includes('purse'), 'the note that stood at the call stays; the one that came with the dropped words goes with them');
+    const scene = '<scene>\nTime: 9:40 PM\nPlace: the loading dock\n</scene>';
+    const block = D.settle(`Jack edges forward.\n\n${call}\n\n${scene}`, { from: 0, notes: makeNoteReader({ items: {}, scene: {} }), roll: roll(faces(9)) });
+    assert.ok(block.text.startsWith(`Jack edges forward.\n${scene}\n\n<check `) && block.text.endsWith('/>'), 'a scene block at the end moves in front of the call too: a reply carried on from a closing block reads as finished');
     const after = D.settle(`He runs. ${call} He makes it. ${note}`, { from: 0, notes, roll: roll(faces(9)) });
     assert.ok(after.text.endsWith('/>') && !after.text.includes('<items>'), 'a note that came after dropped words went with them');
     const open = D.settle(`He runs. ${call}\n<items>Jack +1 iron k`, { from: 0, notes, roll: roll(faces(9)) });
     assert.ok(open.text.endsWith('/>') && !open.text.includes('<items>'), 'a note that was never closed is nothing yet');
     const two = D.settle(`Both run. ${call} <check who="Mara Voss" stat="Dexterity"/>\n${note}\nThen`, { from: 0, notes, roll: roll(faces(9, 12)) });
-    assert.deepEqual([two.rolled.length, two.text.endsWith(`/>\n${note}`)], [2, true]);
+    assert.deepEqual([two.rolled.length, two.text.startsWith(`Both run.\n${note} <check `), two.text.endsWith('/>')], [2, true, true]);
 
     // And afterwards: a roll with only notes after it is still waiting to be played out.
     const says = (mes) => ({ is_user: false, mes });
@@ -236,7 +239,7 @@ test('the narrator is told each result in full, and that it is final', () => {
     assert.match(D.verdictLine(nat.kind, nat.fields), /d20 20 \(the higher of 3 and 20, advantage\), −1, total 19\. A NATURAL 20: it succeeds whatever the total, and better than hoped\./);
     const text = D.verdictText([fail, save], { continuing: true });
     assert.match(text, /^\[Dice\. These rolls were made by the game's own dice and are final:\n- Jack, .*\n- Ines Arden, .*\nNarrate what each one says/);
-    assert.match(text, /Carry on your reply from exactly where it stopped, without repeating what is already written\.\]$/);
+    assert.match(text, /Carry on your reply from exactly where it stopped, right after the roll: narrate what happens because of it, without repeating anything already written, and end the reply as you usually do\.\]$/);
     assert.match(D.verdictText([fail]), /^\[Dice\. This roll was made by the game's own dice and is final:/);
     assert.equal(D.verdictText([]), '');
 });

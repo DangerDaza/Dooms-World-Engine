@@ -19,9 +19,10 @@
  * @param {object|null} [deps.lorebookMove]  src/lorebookMove.js: the lorebooks kept here before they were SillyTavern's, to have the old files removed
  * @param {{ view(): { knock: boolean, swipes: boolean, back: boolean }, set(which: string, on: boolean): void }|null} [deps.gestures]  src/gestures.js: the triple tap, the sideways swipes and the phone's Back (src/phoneBack.js)
  * @param {object|null} [deps.images]  src/imageActions.js: image generation, a section of Settings
+ * @param {object|null} [deps.update]  src/extensionUpdate.js: updating Dooms World Engine, and switching its branch
  * @param {{ view(): { chosen: string }, set(look: string): void }|null} [deps.look]  how Cast Chat sets a line out: 'rows' or 'cards' (src/chapterScreens.js)
  */
-export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, ownScreen = null, marking = null, personality = null, tracker = null, items = null, dice = null, limits = null, voices = null, lorebookMove = null, gestures = null, images = null, look = null }) {
+export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, ownScreen = null, marking = null, personality = null, tracker = null, items = null, dice = null, limits = null, voices = null, lorebookMove = null, gestures = null, images = null, look = null, update = null }) {
     let checking = false;
     let shown = { draw: () => {}, section: '' };    // the page of Settings opened last: the list (''), or one section's
     /** Something asked after when Settings was opened has answered: drawn where it shows, which is the list and its own section's page. */
@@ -50,7 +51,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
     }
 
     return {
-        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(ownScreen ? { ownScreen: true } : {}), ...(marking ? { marking: marking.view() } : {}), ...(look ? { look: look.view() } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}), ...(limits ? { limits: limits.view() } : {}), ...(voices ? { voice: voices.view() } : {}), ...(gestures ? { gestures: gestures.view() } : {}), ...(images && images.view() ? { images: images.view() } : {}), ...(lorebookMove ? { oldBooks: { ...lorebookMove.view(), ...oldBooks } } : {}) }),
+        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(ownScreen ? { ownScreen: true } : {}), ...(marking ? { marking: marking.view() } : {}), ...(look ? { look: look.view() } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}), ...(limits ? { limits: limits.view() } : {}), ...(voices ? { voice: voices.view() } : {}), ...(gestures ? { gestures: gestures.view() } : {}), ...(images && images.view() ? { images: images.view() } : {}), ...(update ? { update: update.view() } : {}), ...(lorebookMove ? { oldBooks: { ...lorebookMove.view(), ...oldBooks } } : {}) }),
 
         /**
          * Called when the Settings screen is opened: what it shows may be stale.
@@ -68,11 +69,13 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
             }
             if (voices && here('voice')) voices.entered(() => arrived('voice'));
             if (images && here('images')) images.entered();
+            if (update && here('data')) update.look().then(() => arrived('data'), () => {});
             if (lorebookMove && here('data')) { oldBooks = { asking: false, busy: false, removed: null, failed: false }; lorebookMove.settled().then(() => arrived('data'), () => {}); }    // whether the old files are still there is known once it has looked
         },
 
         /** Something typed or picked in a box. Answers whether it was one of this screen's. */
         change(input, draw) {
+            if (update && input.dataset.action === 'update-branch') { update.pick(input.value); return true; }    // nothing to draw: the list already shows it
             if (marking && input.dataset.action === 'setting-marking') { if (input.checked) { marking.set(input.value); draw(); } return true; }
             if (look && input.dataset.action === 'setting-look') { if (input.checked) { look.set(input.value); draw(); } return true; }
             if (limits && limits.change(input)) { draw(); return true; }
@@ -105,6 +108,11 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
             // "Hear it" on a character's Voice tab is the voices' too, and must not draw the tab again: what was picked there is not saved yet.
             if (voices && action === 'voice-hear') return voices.click(action, btn);
             if (voices && voices.click(action, btn, draw)) { draw(); return true; }
+            if (update && action === 'update-pull') { update.update(draw); return true; }
+            if (update && action === 'update-switch') { update.ask(draw); return true; }
+            if (update && action === 'update-switch-yes') { update.switchTo(draw); return true; }
+            if (update && action === 'update-switch-no') { update.keep(draw); return true; }
+            if (update && action === 'update-reload') { update.reload(); return true; }
             if (lorebookMove && action === 'lore-old-remove') { oldBooks = { ...oldBooks, asking: true, removed: null, failed: false }; draw(); return true; }
             if (lorebookMove && action === 'lore-old-keep') { oldBooks = { ...oldBooks, asking: false }; draw(); return true; }
             if (lorebookMove && action === 'lore-old-remove-yes') { removeOldBooks(draw); return true; }
