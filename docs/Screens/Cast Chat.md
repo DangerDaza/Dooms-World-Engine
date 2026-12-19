@@ -3,10 +3,10 @@ tags:
   - dwe/screen
 status: on main
 since: PR 3
-changed: PR 53
+changed: PR 57
 aliases:
   - bubble chat
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Cast Chat
 
@@ -17,7 +17,7 @@ How a chapter's chat is drawn: narration under the narrator's name, and each spo
 A reply is not shown as one block of text. It is split, top to bottom, into:
 
 - **Narration:** paragraphs under "Narrator".
-- **Spoken lines:** each with the speaker's picture (or the first letter of their name), their name, and their dialogue colour. When the same speaker carries on, the picture and name are not repeated.
+- **Spoken lines:** each with the speaker's picture (or the first letter of their name), their name, and their dialogue colour. When the same speaker carries on, the picture and name are not repeated. The picture is 120 by 153 pixels, three times the size DES had it.
 - **What you wrote:** under your player character's picture and name.
 - **A roll:** a small box where it was made, in a reply or in your own message. See [[Dice]].
 
@@ -28,6 +28,8 @@ A speaker the Workshop does not know still gets a line of their own, with a stea
 **The model's own HTML** is drawn as HTML, the way SillyTavern draws it. When a reply holds a styled box (a name plate, a sign, a letter), a table or a picture, it shows as that, in a row of its own with no name over it, not as code. HTML comments (such as `<!-- GFX_START -->`) never show.
 
 **A scene picture** stands under the reply it was drawn after, as part of that reply. See [[Scene pictures]].
+
+**On a phone** the picture is just as big. Long words run beside it and then under it at full width, and a speaker carrying on uses the full width too, instead of being held in line beside the picture.
 
 **Two looks**, switched in the chapter's ⋯ options or in [[Settings]], under Cast Chat:
 
@@ -58,6 +60,11 @@ It is what DWE is for: a chat that reads like a scene with a cast, not a wall of
 > [!quote] Dazia, 10 Dec 2026
 > "The presentation of the bubble chat was solely mine in DES you can copy that part over. like the styling"
 
+One thing differs from DES on purpose: the picture beside a line is three times DES's size.
+
+> [!quote] Dazia, 19 Dec 2026
+> "We need to triple the size of portraits in cast chat"
+
 This is the one exception to "fresh code only" (see [[Ground rules]]). What came across is DES's Classic setup: the rows, the cards, the default sizes and colours, and the opposite-hue ink on filled lines. Before it was copied, DES's history was checked: every surviving line of that styling was Dazia's or a Claude session's working for them.
 
 ## How it works
@@ -82,6 +89,7 @@ This is the one exception to "fresh code only" (see [[Ground rules]]). What came
 - The faint hover highlight on rows was left out, because it made mouse scrolling slower than SillyTavern's own screen.
 - Your own message shows your character's picture and name.
 - DES's five other setups (Grimoire, Ops Console, Lumen, Arcade, Inked) and its size and spacing sliders were not brought over.
+- On a phone, a speaker carrying on is not held in line beside the picture: the words start at the left edge. On a wider screen they stay in line with the words above, as in DES.
 - DWE starts on Both (the narrator names each speaker and colours the line), and the toggle is one for the whole app.
 - A style block the model writes is left out, where SillyTavern keeps it for that one message. A `<p>` tag does not start a block of HTML, because models wrap narration in it.
 
