@@ -1,7 +1,7 @@
 ---
 tags:
   - dwe/home
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Dooms World Engine
 
@@ -73,6 +73,7 @@ What you see and press, in the order you meet them.
 | [[Scene pictures]] | A picture of the story as it stands, under the reply it was drawn after: asked for on any reply, or drawn by itself every so many replies. |
 | [[Copy from DES]] | Copies what you have in DES over, with a preview first: characters with their LoRAs, campaigns, stories and their chats, lorebooks, items, quests, the voices you made and settings. |
 | [[Lorebooks tab]] | Every lorebook SillyTavern has on one screen, in folders by where it is attached. They are SillyTavern's own books; nothing is copied. |
+| [[Update and branches]] | Update gets the newest Dooms World Engine, and Switch & Reload moves it to another branch, from Settings › Your data, as in DES. |
 | [[Settings]] | A list of eight sections, each saying in a line how it stands: Look, Cast Chat, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data. Every switch and choice DWE has is in one of them. |
 
 ## How it works
