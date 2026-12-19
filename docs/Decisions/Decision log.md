@@ -183,6 +183,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | A campaign's version of a character can have lorebooks of its own, used there in place of Base's. | Ottla's Miros version kept getting the other Ottla's book; asked whether a character can use its own lorebook in each campaign, Dazia said "that should already be a thing". Built on the version's Lorebooks tab (PR 56). | [[Campaign versions]], [[Lorebook layers]] |
 
+## 19 Dec 2026: bigger pictures in Cast Chat
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| The speaker's picture beside a line in Cast Chat is three times its size, in rows and cards. | "We need to triple the size of portraits in cast chat". 40 by 51 pixels became 120 by 153, on a phone too (PR 57). That a speaker carrying on uses the full width on a phone is Claude's choice: see [[Waiting on Dazia]]. | [[Cast Chat]] |
+
 ## Related
 
 - [[Waiting on Dazia]]
