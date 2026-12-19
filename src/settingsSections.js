@@ -28,7 +28,7 @@ export const SETTINGS_SECTIONS = Object.freeze([
     { id: 'images', name: 'Image generation', about: 'Where the pictures Dooms World Engine makes come from, and how they are made.' },
     { id: 'voice', name: 'Reading aloud', about: 'Cast Chat reading the story to you, and the voice services it reads with.' },
     { id: 'phone', name: 'Phone and controls', about: 'Replies that carry on when the phone locks, the D button, and touch gestures.' },
-    { id: 'data', name: 'Your data', about: 'Bringing things in from DES, a world as one file, and old files.' },
+    { id: 'data', name: 'Your data', about: 'Updating Dooms World Engine, bringing things in from DES, a world as one file, and old files.' },
 ].map(Object.freeze));
 
 /** The section shown beside the list on a wide screen when none was asked for. */
@@ -99,7 +99,7 @@ export function statusOf(id, view, memory = null) {
         case 'images': return v.images ? sourceShort(v.images.prefs, v.images.facts) : '';
         case 'voice': return v.voice ? voiceLine(v.voice) : '';
         case 'phone': return phoneLine(v.replies) || (v.dButton ? capital(onOff('the D button', v.dButton.on)) : '');
-        case 'data': return `Copy from DES, a world as a file${v.oldBooks && v.oldBooks.backup && (v.oldBooks.removed === null || v.oldBooks.removed === undefined) ? ', old lorebook copies' : ''}`;
+        case 'data': return `${v.update ? (v.update.current ? `On ${v.update.current}, ` : 'Update, ') : ''}Copy from DES, a world as a file${v.oldBooks && v.oldBooks.backup && (v.oldBooks.removed === null || v.oldBooks.removed === undefined) ? ', old lorebook copies' : ''}`;
         default: return '';
     }
 }

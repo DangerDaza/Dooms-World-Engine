@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # File map
 
@@ -274,6 +274,7 @@ The way to SillyTavern's own Image Generation extension is `images` in `src/sill
 | --- | --- | --- |
 | `src/settingsSections.js` | The eight sections of Settings: their names and order, which section a route means, and the short line each row says about how it stands. Plain. | [[Settings]] |
 | `src/settingsScreens.js`, `src/settings.js` | The Settings tab: the list of sections, a section's page and which setting sits in which section; and what its buttons do and what each section asks when it opens. | [[Settings]] |
+| `src/extensionUpdate.js`, `src/extensionUpdateScreens.js` | Update and the branch list in Settings › Your data: asking SillyTavern for the branch in use and the list, updating and switching through SillyTavern's own requests, and the block. Plain. | [[Update and branches]] |
 | `settings.css` | Settings' sheet: the list beside the open section on a wide screen, and the two as separate pages under 900 wide. | [[Settings]] |
 | `src/accent.js` | The accent colours and the saved choice. Plain. | [[Theme and accent]] |
 | `theme.css` | The theme: every colour, the fonts and the corner sizes, as named variables. | [[Theme and accent]] |

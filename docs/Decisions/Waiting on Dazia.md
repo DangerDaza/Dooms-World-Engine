@@ -404,6 +404,13 @@ See [[Back button]]. Dazia said "Yes" to Back closing what is open, going up one
 - **At the start, an ordinary chat comes back as its character's latest chat; a finished chapter or a deleted character opens nothing, and nothing is said about it.** See [[How chats open]].
 - **An ordinary chat is shown as it is:** usable from Cast Chat, not made a chapter, with nothing of DWE's sent to the model. Dazia left this to be decided; the result is not confirmed. See [[Ordinary chats in Cast Chat]].
 
+## Update and branches
+
+- **It sits first in Settings › Your data.** It could go in Phone and controls, or have a section of its own. See [[Update and branches]].
+- **Switch & Reload asks in the block itself,** not in a browser popup as DES does.
+- **A Reload the page button after an update.** DES only says to reload.
+- **The wording follows DWE's plain style,** not DES's word for word.
+
 ## What a player brings
 
 See [[What you bring and what DWE does]].
