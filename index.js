@@ -39,6 +39,8 @@ import { makePersonalitySending } from './src/personality.js';
 import { makeMemoryStore } from './src/memoryStore.js';
 import { makeMemory } from './src/memoryRun.js';
 import { makeMemoryTool } from './src/memoryTool.js';
+import { makeAuthorNotes } from './src/authorNotes.js';
+import { makeAuthorNoteTool } from './src/authorNoteTool.js';
 import { makePromptPipe } from './src/promptPipe.js';
 import { makeLoreSpace } from './src/loreSpace.js';
 import { makePromptLimits } from './src/promptLimits.js';
@@ -343,7 +345,8 @@ jQuery(() => {
         if (ref) app.go({ level: 'chapter', ...ref });
     });
     const personality = makePersonalitySending({ prefs: settingsPart('personality') });
-    const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome(), personality });
+    const authorNotes = makeAuthorNotes({ home: settingsPart('authorNotes') });    // Author's Note presets, kept for every chapter
+    const play = makePlay({ store, characters, st, nameBefore: nameBeforeHome(), backButton, marking: markingHome(), personality, authorNote: { forNew: () => (authorNotes.list().some(p => p.always) ? authorNotes.forNew(st.authorNote.defaultText()) : '') } });
     const dice = makeDicePlay({ st, play, prefs: settingsPart('dice') });
     dice.start();    // before the first chapter is read, so the dice are part of it; and before the items, which then read a reply with its roll made and what ran past it gone
     const castKeeper = makeCastKeeper({ store, characters, st, play, prefs: settingsPart('castView') });
@@ -446,7 +449,7 @@ jQuery(() => {
             chapter.renew();    // Cast View and Cast Chat take up the library with the new picture
         },
     });
-    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [makeAtlasPage({ pages: sidePages }), castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice }), memoryTool, makeVoiceTool({ voices, say }), makeScenePicsTool({ pics: scenePics }), makeAutoPortraitsTool({ portraits: autoPortraits })] });    // the Atlas first, so Escape puts its page away before anything under it
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [makeAtlasPage({ pages: sidePages }), castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice }), memoryTool, makeAuthorNoteTool({ notes: authorNotes, note: st.authorNote }), makeVoiceTool({ voices, say }), makeScenePicsTool({ pics: scenePics }), makeAutoPortraitsTool({ portraits: autoPortraits })] });    // the Atlas first, so Escape puts its page away before anything under it
     let replies = null;
     let setup = null;
     let copy = null;
@@ -506,7 +509,7 @@ jQuery(() => {
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: desSource,
         lorebooks, loreMove: lorebookMove, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ replies, setup, update, accent, dButton, ownScreen, look: { view: () => ({ chosen: lookHome().get() }), set: (look) => lookHome().set(look === 'cards' ? 'cards' : 'rows') }, marking: { view: () => ({ chosen: markingHome().get() }), set: (way) => { play.setMarking(way).catch(err => console.warn('[Dooms World Engine] the new way of marking who is speaking was not taken up', err)); } }, personality, items, dice, voices, lorebookMove, gestures: gestureSwitches, images, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices, images,
+        settings: makeSettings({ notes: authorNotes, replies, setup, update, accent, dButton, ownScreen, look: { view: () => ({ chosen: lookHome().get() }), set: (look) => lookHome().set(look === 'cards' ? 'cards' : 'rows') }, marking: { view: () => ({ chosen: markingHome().get() }), set: (way) => { play.setMarking(way).catch(err => console.warn('[Dooms World Engine] the new way of marking who is speaking was not taken up', err)); } }, personality, items, dice, voices, lorebookMove, gestures: gestureSwitches, images, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices, images,
         worldFiles: { disk, st, page: fileSaver() }, ownScreen,
         // Scene Zero intros: "Write one for me" asks the model outside the chat, and a SillyTavern card's greetings can be copied in (only read).
         intros: { ask: (request) => st.ask(request), marking: () => markingHome().get(), cards: { list: () => st.cards(), read: (avatar) => st.readCard(avatar) } },

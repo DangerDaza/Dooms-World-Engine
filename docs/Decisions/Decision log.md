@@ -195,6 +195,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | Dooms World Engine gets DES's Update button and branch picker, brought over from DES. | "We need to add an update button with Branch selector literally copy it from Des". DES's history shows those lines were written by Claude sessions working for Dazia (April and May 2026), with one change by Dazia and none by anyone else, so they could come over under the rule that only Dazia's own work is brought from DES. The list is asked of SillyTavern first, since this repository is private (PR 60). Where it sits and the rest are Claude's choices: see [[Waiting on Dazia]]. | [[Update and branches]] |
 
+## 19 Dec 2026: Author's Note presets
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| A quick way to edit a chat's Author's Note, and presets of lines kept for every chat. | "We need a way to quickly be able to edit author's notes and have a bunch of presets that you can build so like I always put do not parrot the user. I want to be able to save that and use it in other chats quickly" | [[Author's Note presets]] |
+
 ## Related
 
 - [[Waiting on Dazia]]
