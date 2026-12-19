@@ -1,0 +1,32 @@
+/* Author's Note presets: the Note panel in the chapter view (the chat's own
+   Author's Note, then the presets) and the block in Settings › What the
+   narrator is told. Every rule starts with .dwe-an, because this sheet is
+   brought in before style.css's own rules and loses ties. No colour is
+   named here: each one is a --dwe-… variable from theme.css. */
+
+.dwe-an { display: grid; gap: 16px; min-width: 0; }
+.dwe-an .dwe-an-part { display: grid; gap: 8px; min-width: 0; }
+.dwe-an .dwe-an-part + .dwe-an-part { padding-top: 14px; border-top: 1px solid var(--dwe-line); }
+.dwe-an .dwe-an-head { margin: 0; color: var(--dwe-accent); font-size: 0.8em; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; }
+.dwe-an .dwe-an-note { margin: 0; }
+.dwe-an .dwe-an-note .dwe-input { width: 100%; min-width: 0; min-height: 7.5em; resize: vertical; }
+.dwe-an .dwe-an-meta, .dwe-an .dwe-item-meta, .dwe-an .dwe-actions { margin: 0; }
+.dwe-an .dwe-empty { margin: 0; }
+
+/* The presets: one card each, its words then its buttons. */
+.dwe-an .dwe-an-presets { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.dwe-an .dwe-an-preset { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 10px; min-width: 0; margin: 0; padding: 8px 10px; background: var(--dwe-field); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius-small); }
+.dwe-an .dwe-an-on { border-color: var(--dwe-accent); }
+.dwe-an .dwe-an-words { flex: 1 1 200px; display: grid; gap: 2px; min-width: 0; }
+.dwe-an .dwe-an-name { color: var(--dwe-text); font-weight: 650; overflow-wrap: anywhere; }
+.dwe-an .dwe-an-text { color: var(--dwe-muted); font-size: 0.9em; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.dwe-an .dwe-an-tag { display: inline-block; margin-left: 4px; padding: 0 7px; border: 1px solid var(--dwe-line-strong); border-radius: 999px; color: var(--dwe-muted); font-size: 0.75em; font-weight: 500; line-height: 1.6; vertical-align: middle; }
+.dwe-an .dwe-an-tools { flex: 0 1 auto; display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.dwe-an .dwe-an-ask { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.dwe-an .dwe-an-ask > span { flex: 1 1 200px; color: var(--dwe-text); }
+.dwe-an .dwe-an-editing { display: block; }
+.dwe-an .dwe-an-form { display: grid; gap: 8px; min-width: 0; margin: 0; }
+.dwe-an .dwe-an-form .dwe-field { margin: 0; }
+.dwe-an .dwe-an-form .dwe-input { width: 100%; min-width: 0; }
+.dwe-an .dwe-an-form .dwe-error { margin: 0; }
+.dwe-an .dwe-add { justify-self: start; margin: 0; }

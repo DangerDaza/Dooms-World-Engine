@@ -253,6 +253,15 @@ The way to SillyTavern's own Image Generation extension is `images` in `src/sill
 | `src/memoryTool.js` | The quill at the top of a chapter and the panel it opens. The only memory file that touches the page. | [[Memory panel]] |
 | `memory.css` | Memory's sheet: the panel, the tab and the Settings section. | [[Memory panel]] |
 
+## Author's Note presets
+
+| File | What it holds | Page |
+| --- | --- | --- |
+| `src/authorNotes.js` | What a preset is, putting one into a chat's Author's Note and taking it out, the note a new chapter starts with, and where SillyTavern sends a note, in words. Plain. | [[Author's Note presets]] |
+| `src/authorNoteScreens.js` | The Note panel in a chapter and the presets block in Settings, as markup. Plain. | [[Author's Note presets]] |
+| `src/authorNoteTool.js` | The Note button at the top of a chapter and its panel. The only file of them that touches the page. | [[Author's Note presets]] |
+| `author-notes.css` | Their sheet: the panel and the Settings block. | [[Author's Note presets]] |
+
 ## Lorebooks
 
 | File | What it holds | Page |

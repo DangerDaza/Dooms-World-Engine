@@ -37,6 +37,7 @@
 import { esc } from './html.js';
 import { plural, when } from './words.js';
 import { personalitySetting } from './personalityScreens.js';
+import { authorNotesSetting } from './authorNoteScreens.js';
 import { trackerSetting } from './castViewScreens.js';
 import { memoryBlock } from './memoryScreens.js';
 import { itemsSetting } from './itemScreens.js';
@@ -272,6 +273,7 @@ function paneOf(id, view, { memory, now }) {
         );
         case 'narrator': return blocks(
             v.personality ? personalitySetting(v.personality) : '',
+            v.notes ? authorNotesSetting(v.notes) : '',
             memoryBlock(memory, now),
             v.limits ? limitsBlock(v.limits) : '',    // its last button leads to the prompt viewer
         );

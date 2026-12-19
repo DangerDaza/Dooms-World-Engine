@@ -570,6 +570,13 @@ const SCREENS = [
     }],    // the Items panel, in the chapter's drawer
     ['chapter-item', async (p) => { await p.click(`${R}.dwe-items-box:has-text("Stims")`); await p.waitForSelector(`${R}.dwe-items[data-mode="item"]`); }],
     ['chapter-item-new', async (p) => { await p.click(`${R}[data-action="items-back"]`); await p.click(`${R}.dwe-items-box-add >> nth=0`); await p.waitForSelector(`${R}.dwe-items[data-mode="new"]`); await p.fill(`${R}.dwe-items-form [name="name"]`, 'Lockpicks'); }],
+    ['chapter-note', async (p) => {    // the Author's Note panel, with the starting preset put in
+        const shut = p.locator(`${R}.dwe-ch-drawer:not([hidden]) [data-action="chapter-drawer-close"]`);    // the Items drawer covers a phone's whole screen
+        if (await shut.count()) await shut.click();
+        await p.click(`${R}[data-action="an-panel"]`); await p.waitForSelector(`${R}.dwe-an [data-an-note]`);
+        await p.fill(`${R}[data-an-note]`, 'Keep the tone noir and the replies to three paragraphs.');
+        await p.click(`${R}[data-preset="an_startparrot"] [data-action="an-use"]`);
+    }],
     ['chapter-options', async (p) => {
         const shut = p.locator(`${R}.dwe-ch-drawer:not([hidden]) [data-action="chapter-drawer-close"]`);    // the drawer covers a phone's whole screen
         if (await shut.count()) await shut.click();

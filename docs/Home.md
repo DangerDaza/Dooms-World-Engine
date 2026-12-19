@@ -57,6 +57,7 @@ What you see and press, in the order you meet them.
 | [[Dice]] | Checks and saving throws in a chapter: a die button by the message box, and rolls the narrator calls for. |
 | [[Items]] | What the characters you play carry: a pack each and a shared stash, kept up to date by the narrator. |
 | [[Memory panel]] | The quill at the top of a chapter: what memory just noted, to fix or delete. |
+| [[Author's Note presets]] | The Note button at the top of a chapter: the chat's own Author's Note to edit, and saved lines like "Do not parrot the user." to put in with a tap. |
 | [[Reading aloud]] | Cast Chat reads the story to you: each character in their own voice, a Narrator for the rest, with voices from ElevenLabs, Google or OpenRouter. |
 | [[Finished chapters]] | A finished chapter opens to read, and nothing can change it. |
 | [[Quests]] | What a story's characters are working toward: on the story's screen and beside the chat, pointed out by the narrator, decided by you. |

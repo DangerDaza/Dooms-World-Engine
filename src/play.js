@@ -34,7 +34,7 @@ export const PLAYED_EVERY = 2 * 60 * 1000;
  * @param {{ get(): string, set(v: string): void }} [deps.marking]  how replies mark who is speaking: 'names', 'colours' or 'both' (src/speech.js)
  * @param {{ get(): object }} [deps.personality]  whether personalities are sent, and how many quotes (src/personality.js)
  */
-export function makePlay({ store, characters, st, nameBefore, backButton = { show() {}, hide() {} }, marking = { get: () => DEFAULT_MARKING, set() {} }, personality = { get: () => null }, now = () => Date.now(), log = console }) {
+export function makePlay({ store, characters, st, nameBefore, backButton = { show() {}, hide() {} }, marking = { get: () => DEFAULT_MARKING, set() {} }, personality = { get: () => null }, authorNote = { forNew: () => '' }, now = () => Date.now(), log = console }) {
     /**
      * The chapter in play, for the open chat, or null:
      * { world, campaign, story, chapter, players, library, marking, present, strangers, scene, turn, personality }.
@@ -264,7 +264,9 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
             let next = setChapter(made.world, made.chapter.id, { chat: fileName }, now());
             if (keepOpening && String(opening || '').trim()) next = addOpening(next, campaignId, { title: openingTitle || title, text: opening }, now()).world;
             const userName = joinNames(players.map(p => p.name));
-            await st.createChat({ fileName, userName, opening: fillNames(opening, userName), more: more.map(text => fillNames(text, userName)), ref: chapterRef(world.id, campaignId, storyId, made.chapter.id) });
+            // The Author's Note presets marked "always" (src/authorNotes.js) start in the new chat's own note.
+            const note = String(authorNote.forNew() || '');
+            await st.createChat({ fileName, userName, opening: fillNames(opening, userName), more: more.map(text => fillNames(text, userName)), ref: chapterRef(world.id, campaignId, storyId, made.chapter.id), metadata: note ? { note_prompt: note } : null });
             const saved = await store.save(next);
             return { world: saved, chapter: locateChapter(saved, made.chapter.id).chapter };
         },

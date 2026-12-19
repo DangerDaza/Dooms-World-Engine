@@ -24,7 +24,7 @@ export const SETTINGS_SECTIONS = Object.freeze([
     { id: 'look', name: 'Look', about: 'The colour Dooms World Engine wears.' },
     { id: 'cast-chat', name: 'Cast Chat', about: 'How a chat is set out, how the narrator marks who is speaking, and the way to SillyTavern\'s own chat screen.' },
     { id: 'play', name: 'Playing a chapter', about: 'The parts that play along inside a chapter: the scene tracker, items and dice.' },
-    { id: 'narrator', name: 'What the narrator is told', about: 'What goes out with each reply about your characters, what is remembered from the story, and how much room it may all take.' },
+    { id: 'narrator', name: 'What the narrator is told', about: 'What goes out with each reply about your characters, your Author’s Note presets, what is remembered from the story, and how much room it may all take.' },
     { id: 'images', name: 'Image generation', about: 'Where the pictures Dooms World Engine makes come from, and how they are made.' },
     { id: 'voice', name: 'Reading aloud', about: 'Cast Chat reading the story to you, and the voice services it reads with.' },
     { id: 'phone', name: 'Phone and controls', about: 'Replies that carry on when the phone locks, the D button, and touch gestures.' },

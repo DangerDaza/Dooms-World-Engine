@@ -5,6 +5,7 @@
  * The rest of the code gets this object and never touches SillyTavern.
  */
 
+import { noteWhere } from './authorNotes.js';
 import { STAGE_FILE, STAGE_AVATAR, STAGE_NAME, chatLines, refOfMetadata } from './chapters.js';
 import { buildPrompts, REGISTRY } from './prompts.js';
 import { makeStChat } from './stChat.js';
@@ -418,6 +419,33 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
             c.chatMetadata[key] = value;
             if (typeof c.saveMetadataDebounced === 'function') c.saveMetadataDebounced();
             else if (typeof c.saveMetadata === 'function') c.saveMetadata();
+        },
+
+        /**
+         * The open chat's Author's Note: SillyTavern's own, kept in the chat's metadata (`note_prompt`) and in its
+         * Author's Note panel's box, which is what it sends with each reply. Written both places, so the two never
+         * disagree. Where it goes and how often stay SillyTavern's (src/authorNotes.js).
+         */
+        authorNote: {
+            get: () => { const v = (ctx().chatMetadata || {}).note_prompt; return typeof v === 'string' ? v : ''; },
+            set(text) {
+                const c = ctx();
+                if (!c.chatMetadata) return;
+                c.chatMetadata.note_prompt = String(text);
+                // SillyTavern 1.19.1 sends what its own Author's Note box holds, not the metadata, so the box is where the
+                // note is put: as its own /note command does, the words and an input event, which its panel saves.
+                const box = typeof document !== 'undefined' ? document.getElementById('extension_floating_prompt') : null;
+                if (box) {
+                    box.value = c.chatMetadata.note_prompt;
+                    box.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+                if (typeof c.saveMetadataDebounced === 'function') c.saveMetadataDebounced();
+                else if (typeof c.saveMetadata === 'function') c.saveMetadata();
+            },
+            /** Where it goes, in words, from the chat's own numbers; '' when the chat holds none. */
+            where: () => noteWhere(ctx().chatMetadata || {}),
+            /** SillyTavern's own note for new chats (its Author's Note panel's "Default Author's Note"). */
+            defaultText: () => { const v = ctx().extensionSettings?.note?.default; return typeof v === 'string' ? v : ''; },
         },
 
         /** The mood pictures SillyTavern keeps under a character's name: [{ label, address }]. */

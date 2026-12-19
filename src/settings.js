@@ -20,9 +20,10 @@
  * @param {{ view(): { knock: boolean, swipes: boolean, back: boolean }, set(which: string, on: boolean): void }|null} [deps.gestures]  src/gestures.js: the triple tap, the sideways swipes and the phone's Back (src/phoneBack.js)
  * @param {object|null} [deps.images]  src/imageActions.js: image generation, a section of Settings
  * @param {object|null} [deps.update]  src/extensionUpdate.js: updating Dooms World Engine, and switching its branch
+ * @param {object|null} [deps.notes]  src/authorNotes.js makeAuthorNotes: the Author's Note presets
  * @param {{ view(): { chosen: string }, set(look: string): void }|null} [deps.look]  how Cast Chat sets a line out: 'rows' or 'cards' (src/chapterScreens.js)
  */
-export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, ownScreen = null, marking = null, personality = null, tracker = null, items = null, dice = null, limits = null, voices = null, lorebookMove = null, gestures = null, images = null, look = null, update = null }) {
+export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, ownScreen = null, marking = null, personality = null, tracker = null, items = null, dice = null, limits = null, voices = null, lorebookMove = null, gestures = null, images = null, look = null, update = null, notes = null, readForm = (form) => new FormData(form) }) {
     let checking = false;
     let shown = { draw: () => {}, section: '' };    // the page of Settings opened last: the list (''), or one section's
     /** Something asked after when Settings was opened has answered: drawn where it shows, which is the list and its own section's page. */
@@ -51,7 +52,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
     }
 
     return {
-        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(ownScreen ? { ownScreen: true } : {}), ...(marking ? { marking: marking.view() } : {}), ...(look ? { look: look.view() } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}), ...(limits ? { limits: limits.view() } : {}), ...(voices ? { voice: voices.view() } : {}), ...(gestures ? { gestures: gestures.view() } : {}), ...(images && images.view() ? { images: images.view() } : {}), ...(update ? { update: update.view() } : {}), ...(lorebookMove ? { oldBooks: { ...lorebookMove.view(), ...oldBooks } } : {}) }),
+        view: () => ({ replies: replies ? replies.view() : null, checking, setup: setup ? setup.view() : null, ...(accent ? { accent: accent.view() } : {}), ...(dButton ? { dButton: dButton.view() } : {}), ...(ownScreen ? { ownScreen: true } : {}), ...(marking ? { marking: marking.view() } : {}), ...(look ? { look: look.view() } : {}), ...(personality ? { personality: personality.view() } : {}), ...(tracker ? { tracker: tracker.view() } : {}), ...(items ? { items: items.settingsView() } : {}), ...(dice ? { dice: dice.view() } : {}), ...(limits ? { limits: limits.view() } : {}), ...(voices ? { voice: voices.view() } : {}), ...(gestures ? { gestures: gestures.view() } : {}), ...(images && images.view() ? { images: images.view() } : {}), ...(update ? { update: update.view() } : {}), ...(notes ? { notes: { presets: notes.list(), ui: notes.ui() } } : {}), ...(lorebookMove ? { oldBooks: { ...lorebookMove.view(), ...oldBooks } } : {}) }),
 
         /**
          * Called when the Settings screen is opened: what it shows may be stale.
@@ -61,6 +62,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
          * what is being typed there.
          */
         entered(draw, section = '') {
+            if (notes) notes.reset();
             shown = { draw, section };
             const here = (id) => !section || section === id;
             if (here('phone')) {
@@ -86,12 +88,14 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
 
         /** A form of this screen was sent. Answers whether it was one of this screen's. */
         submit(action, form, draw) {
+            if (notes && action === 'an-save') { const f = readForm(form); notes.submit((form.dataset && form.dataset.id) || 'new', (k) => f.get(k)); draw(); return true; }
             if (images && images.submit(action, form)) return true;
             return !!voices && voices.submit(action, form, draw);
         },
 
         click(action, draw, btn = null) {
             if (limits && limits.click(action, btn)) { draw(); return true; }
+            if (notes && action.startsWith('an-') && notes.act(action, (btn && btn.dataset && btn.dataset.id) || '')) { draw(); return true; }
             if (accent && action.startsWith('accent-') && accent.choose(action.slice('accent-'.length))) { draw(); return true; }
             if (ownScreen && action === 'own-screen') { ownScreen(); return true; }
             if (action === 'd-toggle' && dButton) { dButton.setShown(!dButton.view().on); draw(); return true; }
