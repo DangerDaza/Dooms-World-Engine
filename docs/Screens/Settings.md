@@ -3,8 +3,8 @@ tags:
   - dwe/screen
 status: on main
 since: PR 4
-changed: PR 48
-updated: 2026-12-18
+changed: PR 58
+updated: 2026-12-19
 ---
 # Settings
 
@@ -90,6 +90,8 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 **Back button.** On: on a phone, Back closes whatever is open, or goes up one screen, and on Worlds asks you to press Back again to leave. **Switch off** and Back leaves SillyTavern, as the browser does by itself. See [[Back button]].
 
 ### Your data
+
+**Update.** Says which branch Dooms World Engine is on, with **Update**, a **Branch** list and **Switch & Reload**, as DES has them. Switching asks first and reloads the page. See [[Update and branches]].
 
 **Copy from DES.** Says what the copy brings and that DES is only read, with **Open Copy from DES**. The screen itself is the same one the Worlds screen and the Workshop lead to. See [[Copy from DES]].
 

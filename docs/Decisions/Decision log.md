@@ -183,6 +183,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | The speaker's picture beside a line in Cast Chat is three times its size, in rows and cards. | "We need to triple the size of portraits in cast chat". 40 by 51 pixels became 120 by 153, on a phone too (PR 57). That a speaker carrying on uses the full width on a phone is Claude's choice: see [[Waiting on Dazia]]. | [[Cast Chat]] |
 
+## 19 Dec 2026: DES's update button in DWE
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| Dooms World Engine gets DES's Update button and branch picker, brought over from DES. | "We need to add an update button with Branch selector literally copy it from Des". DES's history shows those lines were written by Claude sessions working for Dazia (April and May 2026), with one change by Dazia and none by anyone else, so they could come over under the rule that only Dazia's own work is brought from DES. The list is asked of SillyTavern first, since this repository is private (PR 58). Where it sits and the rest are Claude's choices: see [[Waiting on Dazia]]. | [[Update and branches]] |
+
 ## Related
 
 - [[Waiting on Dazia]]
