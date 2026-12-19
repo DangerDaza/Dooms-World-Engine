@@ -514,7 +514,8 @@ jQuery(() => {
         const chat = openChat.now();
         opensIn.opened({ key: chat.key, chapter: current ? ref : null, ordinary: !!castable(chat, ref), card: chat.card, group: chat.groupId });
     });
-    const loreFeed = makeLoreFeed({ store, characters, lorebooks, st, ready: () => lorebookMove.settled() });
+    const inScene = () => { const now = play.current(); return now ? { chapterId: now.chapter.id, ids: (now.scene || []).map(c => c.id) } : null; };    // the scene's characters bring their own books too
+    const loreFeed = makeLoreFeed({ store, characters, lorebooks, st, ready: () => lorebookMove.settled(), inScene });
     const loreSpace = makeLoreSpace({ feed: loreFeed, limits, context: () => st.promptRoom(), count: (text) => prompts.count(text), report: (result) => prompts.lore(result) });
     st.onLoreEntriesLoaded((lists) => loreSpace.fill(lists));
     st.onLoreScanDone((args) => loreSpace.scanDone(args));    // lorebook entries over their share are taken back out of what SillyTavern picked

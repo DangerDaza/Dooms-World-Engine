@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 2
 changed: PR 40
-updated: 2026-12-13
+updated: 2026-12-19
 ---
 # How lore reaches a reply
 
@@ -38,7 +38,7 @@ DES did it differently: it switched books on and off in SillyTavern's own list a
 ## How it works
 
 - SillyTavern (1.13.2 and newer) announces the moment it has gathered entries and lets an extension add to them before it scans. DWE listens for that.
-- DWE works out the open chapter's books in layer order: world, campaign, story, then the players. See [[Lorebook layers]].
+- DWE works out the open chapter's books in layer order: world, campaign, story, the players, then the Workshop characters in the scene, each character as the chapter's campaign has them (a version's own books stand in for Base's). See [[Lorebook layers]].
 - Each book is read from SillyTavern at that moment, so a change made a second ago, here or in SillyTavern's own editor, is in the next reply.
 - A book that is also switched on in SillyTavern itself is already among what SillyTavern gathered. DWE sees its name there and leaves it out, so nothing is told twice.
 - A linked book that SillyTavern no longer has is simply not there. The [[Lorebooks tab]] shows that link as "Not found".

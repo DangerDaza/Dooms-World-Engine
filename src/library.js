@@ -149,7 +149,9 @@ function normalizeVersionImported(raw) {
 /**
  * A character's versions for campaigns: at most one for a campaign, each
  * with its own copy of the VERSIONED fields, read the way the character's
- * own are. `world` is the world that campaign is in.
+ * own are. `world` is the world that campaign is in. `lorebooks` is not
+ * a copy like the VERSIONED fields: null (the start) means the version
+ * uses Base's books, and a list means it uses those in their place.
  */
 function normalizeVersions(raw, id) {
     const out = [];
@@ -161,6 +163,7 @@ function normalizeVersions(raw, id) {
         seen.add(v.campaign);
         const version = { campaign: v.campaign, world: WORLD.test(v.world) ? v.world : '' };
         for (const field of VERSIONED) version[field] = read[field];
+        version.lorebooks = Array.isArray(v.lorebooks) ? bookIds(v.lorebooks) : null;    // the version's own books, used in that campaign in place of Base's; null: Base's
         out.push({ ...version, imported: normalizeVersionImported(v.imported), createdAt: time(v.createdAt), updatedAt: time(v.updatedAt) });
         if (out.length >= MAX_VERSIONS) break;
     }

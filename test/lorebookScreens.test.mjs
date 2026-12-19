@@ -416,10 +416,10 @@ test('a character has a Lorebooks tab for books of their own', () => {
     const html = page(lore({ index: [B.indexEntryOf(a)] }));
     assert.match(html, /dwe-tab-here" aria-current="page">Lorebooks/);
     assert.match(html, /data-action="char-books-save"/);
-    assert.match(html, /They go with Roxy into every chapter they play in, whatever the world or campaign\./);
+    assert.match(html, /They go with Roxy into every chapter they are in, whatever the world or campaign, unless a campaign's version of them has books of its own\./);
     assert.match(html, new RegExp(`name="books" value="${a.id}" checked`));
     assert.match(html, /In DES their lorebook was "Roxy Book"\.<\/p>/);
-    assert.match(html, /Until chapters have a cast/, 'an NPC is told its book needs attaching elsewhere for now');
+    assert.ok(!html.includes('Until chapters have a cast'), 'an NPC in the scene brings their books now, so no note says otherwise');
     assert.match(page(lore()), /name="books" value="Roxy Book" checked> <span>Roxy Book <span class="dwe-item-meta">Not found in SillyTavern\. Untick it to drop the link\./, 'a link to a book SillyTavern no longer has is shown, not silently dropped');
     assert.match(page(lore({ index: null })), /Loading lorebooks…/);
     const bare = updateCharacter(lib, id, { lorebooks: [] }, 3);

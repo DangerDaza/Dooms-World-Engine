@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 2, PR 11, PR 12
 changed: PR 40
-updated: 2026-12-13
+updated: 2026-12-19
 ---
 # Lorebooks tab
 
@@ -16,7 +16,7 @@ Every lorebook SillyTavern has, on one screen, sorted into folders by where it i
 
 The books here are **SillyTavern's own**. There is nothing to import and DWE keeps no copy: what you change here is changed in SillyTavern, and what you change in SillyTavern's World Info shows here.
 
-**Left: the books, in folders.** A folder for each world, with its campaigns inside it and their stories inside those; one for **Characters**; and **Not attached** at the bottom. A folder can be shut and opened. A book attached in two places is in both folders. Each book still carries its small tags for where it is attached. Above them: a find box, and All / Attached / Not attached. Under them: **+ Lorebook**, which makes a new book in SillyTavern, and **Select**.
+**Left: the books, in folders.** A folder for each world, with its campaigns inside it and their stories inside those; one for **Characters**; and **Not attached** at the bottom. A folder can be shut and opened. A book attached in two places is in both folders. Each book still carries its small tags for where it is attached; a book a campaign's version of a character has of its own is under **Characters** with a **Version** tag ("Version: Ottla, in Miros"), which opens that version's Lorebooks tab ([[Campaign versions]]). Above them: a find box, and All / Attached / Not attached. Under them: **+ Lorebook**, which makes a new book in SillyTavern, and **Select**.
 
 **Not attached** starts shut once anything is attached, so a long list of SillyTavern books you do not use here stays out of the way. It opens by itself when you make a new book, since a new book is not attached to anything yet, and while the book you have open is inside it. Finding something by name opens every folder.
 

@@ -115,18 +115,37 @@ export function renderLinks({ ids, above = [], lore, ui, what }) {
         <div class="dwe-actions"><button type="button" class="dwe-btn" data-action="links-open">Choose lorebooks</button></div></section>`;
 }
 
-/** The Lorebooks tab of a character's page. */
-export function renderCharacterBooks(c, lore, ui) {
+/**
+ * The Lorebooks tab of a character's page. `c` is the character as the
+ * version shown has them; on a campaign's version (`version`: { campaign,
+ * name, own, base }) the tab also says whether that version uses Base's
+ * books or its own in their place.
+ */
+export function renderCharacterBooks(c, lore, ui, version = null) {
     if (!lore || !lore.index) return `<section class="dwe-sheet"><p class="dwe-empty">${lore && lore.failed ? esc(NOT_LOADED) : 'Loading lorebooks…'}</p></section>`;
     const name = c.name || 'this character';
     const theirs = c.imported && c.imported.lorebook ? c.imported.lorebook : '';
     const des = theirs ? `<p class="dwe-item-meta">In DES their lorebook was "${esc(theirs)}".${(c.lorebooks || []).includes(theirs) ? '' : lore.index.some(b => b.id === theirs) ? ' It is in the list below; tick it to attach it.' : ' SillyTavern has no book of that name now.'}</p>` : '';
     if (!lore.index.length && !(c.lorebooks || []).length) return `<section class="dwe-sheet">${des}${emptyLibrary()}</section>`;
-    return `<form class="dwe-sheet" data-action="char-books-save" data-id="${esc(c.id)}">
-        <p class="dwe-sub">Books about ${esc(name)}. They go with ${esc(name)} into every chapter they play in, whatever the world or campaign.</p>
-        ${c.kind === 'npc' ? '<p class="dwe-item-meta">For now only player characters are in a chapter. Until chapters have a cast, attach an NPC\'s book to the world or campaign as well so it is used.</p>' : ''}
+    const saved = ui.saved ? '<span class="dwe-saved" role="status">Saved</span>' : '';
+    if (version) {
+        const where = esc(version.name || 'this campaign');
+        const baseList = version.base.length ? version.base.map(esc).join(', ') : 'none';
+        const pick = (value, label, about, chosen) => `<label class="dwe-check dwe-opening"><input type="radio" name="books-from" value="${value}"${chosen ? ' checked' : ''}> <span>${label} <span class="dwe-item-meta">${about}</span></span></label>`;
+        return `<form class="dwe-sheet" data-action="char-books-save" data-id="${esc(c.id)}" data-version="${esc(version.campaign)}">
+        <p class="dwe-sub">Books about ${esc(name)} in ${where}. They go with ${esc(name)} into every chapter of ${where} they are in.</p>
+        <fieldset class="dwe-fieldset"><legend>Which books this version uses</legend><div class="dwe-checks dwe-openings">
+            ${pick('base', 'The same as Base', `Base's books: ${baseList}.`, !version.own)}
+            ${pick('own', 'Its own, in place of Base\'s', `Only the books ticked below are used in ${where}; Base's stay out of it.`, version.own)}
+        </div></fieldset>
         ${des}${checks(lore, c.lorebooks || [])}
-        <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main">Save</button>${ui.saved ? '<span class="dwe-saved" role="status">Saved</span>' : ''}</div>
+        <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main">Save</button>${saved}</div>
+    </form>`;
+    }
+    return `<form class="dwe-sheet" data-action="char-books-save" data-id="${esc(c.id)}">
+        <p class="dwe-sub">Books about ${esc(name)}. They go with ${esc(name)} into every chapter they are in, whatever the world or campaign, unless a campaign's version of them has books of its own.</p>
+        ${des}${checks(lore, c.lorebooks || [])}
+        <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main">Save</button>${saved}</div>
     </form>`;
 }
 

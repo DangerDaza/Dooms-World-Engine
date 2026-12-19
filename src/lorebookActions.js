@@ -27,7 +27,8 @@
 import { updateBook, addEntry, updateEntry, removeEntry, findEntry, keysFromText, entryLabel, roughTokens, indexEntryOf, carryOn, entryIdOf, uidOfEntryId, ENTRY_SORTS } from './lorebooks.js';
 import { setLinked, placesOf, attachedTo, attachBook, attachBooks, detachBooks, repointBooks } from './lorebookLinks.js';
 import { limitedToCards } from './lorebookSillyTavern.js';
-import { updateCharacter } from './library.js';
+import { updateCharacter, findCharacter } from './library.js';
+import { versionOf, setVersionBooks } from './versions.js';
 import { LORE_LEVELS } from './lorebookScreens.js';
 import { bookRows, booksShown, leftFoot, entryRows, saveMark, sizeMark, entryName, footLine, count, SHOWS, LOOSE } from './loreLibraryScreens.js';
 import { makeLorePage } from './lorePage.js';
@@ -444,9 +445,18 @@ export function makeLorebookActions(host, { books, worlds, characters, feeds = n
         await host.change(async () => { host.setWorld(await worlds.save(setLinked(world, host.herePath(), ids, now()))); });
     }
 
+    /** A character's Lorebooks tab: Base's books, or a campaign version's (its own, or Base's again). */
     async function saveCharacterBooks(id, form) {
         const ids = ticked(form);
-        const ok = await host.change(async () => { host.setLibrary(await characters.save(updateCharacter(host.library(), id, { lorebooks: ids }, now()))); });
+        const version = form.dataset ? form.dataset.version || '' : '';
+        const own = readForm(form).get('books-from') !== 'base';
+        const ok = await host.change(async () => {
+            const library = host.library();
+            const next = version && versionOf(findCharacter(library, id), version)
+                ? setVersionBooks(library, id, version, own ? ids : null, now())
+                : updateCharacter(library, id, { lorebooks: ids }, now());
+            host.setLibrary(await characters.save(next));
+        });
         if (ok) host.setUi({ saved: true });
     }
 

@@ -279,7 +279,7 @@ test('lorebooks: SillyTavern\'s own books are listed with no import, what is typ
         await page.waitForSelector('form.dwe-sheet');
         await page.click('.dwe-subtabs .dwe-tab:has-text("Lorebooks")');
         await page.waitForSelector('form[data-action=char-books-save]');
-        assert.match(await page.textContent('form[data-action=char-books-save]'), /They go with Roxy into every chapter they play in, whatever the world or campaign\./);
+        assert.match(await page.textContent('form[data-action=char-books-save]'), /They go with Roxy into every chapter they are in, whatever the world or campaign, unless a campaign's version of them has books of its own\./);
         await page.check('label.dwe-check:has-text("Roxy Book") input');
         await page.click('form[data-action=char-books-save] >> text=Save');
         await page.waitForSelector('.dwe-saved');

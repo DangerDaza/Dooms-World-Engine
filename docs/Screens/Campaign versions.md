@@ -3,8 +3,8 @@ tags:
   - dwe/screen
 status: on main
 since: PR 17
-changed: PR 46
-updated: 2026-12-14
+changed: PR 56
+updated: 2026-12-19
 ---
 # Campaign versions
 
@@ -24,13 +24,15 @@ A character can be a different person in each campaign. The Workshop keeps a **B
 
 **What a version has of its own:** picture, mood pictures, description, appearance, LoRAs, personality, quotes and voice. It starts as a copy and is its own from then on. A later change to Base does not reach it. Mood pictures being a version's own is Dazia's choice. DES shared one set between all of a character's versions, and asked which it should be here, Dazia said "One set per version" (12 Dec 2026).
 
-**What is the same in every version:** name, kind, also known as, pronouns, colours, stats and lorebooks. Change one of these on any tile and it changes for all of them.
+**What is the same in every version:** name, kind, also known as, pronouns, colours and stats. Change one of these on any tile and it changes for all of them.
+
+**Lorebooks.** A new version uses Base's lorebooks. On the version's **Lorebooks** tab you can choose **Its own, in place of Base's** and tick the books for that campaign: from then on only those are used in that campaign, and Base's stay out of it. **The same as Base** goes back. This is for a character who is someone else in another campaign, like two different Ottlas: Ottla's Miros version gets "MR - Ottla", and the other Ottla's book never reaches Miros. Dazia said a character should be able to do this ("that should already be a thing", 19 Dec 2026).
 
 **Editing.** Every tab edits the version whose tile is lit. Moving to another tile keeps you on the same tab.
 
 **Removing a version.** **Remove this version**, under the tiles, asks first. That campaign goes back to Base. Base itself is never removed this way. Pictures only that version used are deleted. A picture that Base or another version still shows is kept.
 
-**While you play.** A chapter uses every character as its campaign has them: the campaign's own version where there is one, Base where there is not. That covers what the narrator is told about your player characters, the note on [[Who is in the scene]], the pictures and mood pictures in [[Cast Chat]], and the cards and sheets of the [[Cast View]]. There is nothing to switch on. It follows the chapter.
+**While you play.** A chapter uses every character as its campaign has them: the campaign's own version where there is one, Base where there is not. That covers what the narrator is told about your player characters, the lorebooks they bring, the note on [[Who is in the scene]], the pictures and mood pictures in [[Cast Chat]], and the cards and sheets of the [[Cast View]]. There is nothing to switch on. It follows the chapter.
 
 **Belonging.** A character with a version for a campaign belongs to that campaign and to its world. A character with only Base belongs to none, and can still be played anywhere.
 

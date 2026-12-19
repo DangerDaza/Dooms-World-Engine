@@ -11,7 +11,7 @@ import { findCharacter, expressionLabelsOf, KINDS } from './library.js';
 import { voiceTab } from './voiceScreens.js';
 import { scoreOf, modifier, formatModifier, MIN_SCORE, MAX_SCORE } from './stats.js';
 import { renderCharacterBooks } from './lorebookScreens.js';
-import { characterIn, stagedOn } from './versions.js';
+import { characterIn, stagedOn, ownBooks } from './versions.js';
 import { renderVersionStrip, versionName } from './versionScreens.js';
 import { renderPersonality } from './personalityScreens.js';
 import { renderCharacterMemory } from './memoryScreens.js';
@@ -177,7 +177,7 @@ export function renderCharacterPage(library, route, ui, { crumbs, header, errorL
         : `<button type="button" class="dwe-tab" data-action="go" data-route="${routeAttr({ level: 'character', characterId: c.id, tab: id, ...(staged ? { version: staged } : {}) })}">${label}</button>`)).join('')}</nav>`;
     const strip = renderVersionStrip(whole, staged, versions, ui, { fileUrl, tab: tab === 'sheet' ? '' : tab });
     const body = tab === 'expressions' ? expressionsTab(c, ui, images) : tab === 'voice' ? voiceTab(c, library, ui, voices) : tab === 'stats' ? statsTab(c, library, ui)
-        : tab === 'lorebooks' ? renderCharacterBooks(c, lore, ui) : tab === 'personality' ? renderPersonality(c, ui, { sending })
+        : tab === 'lorebooks' ? renderCharacterBooks(c, lore, ui, staged ? { campaign: staged, name: versionName(staged, versions), own: ownBooks(whole, staged), base: whole.lorebooks || [] } : null) : tab === 'personality' ? renderPersonality(c, ui, { sending })
             : tab === 'memory' ? renderCharacterMemory(c, library, memory, now) : sheetTab(c, ui, images, staged);
     return `${header(c.name || 'Unnamed', staged ? `${KIND_LABEL[c.kind]} · ${versionName(staged, versions)} version` : KIND_LABEL[c.kind], crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: c.name || 'Unnamed' }]))}
     <main class="dwe-body">${strip}${nav}${errorLine(ui)}${body}</main>`;

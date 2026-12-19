@@ -291,6 +291,8 @@ See [[Campaign versions]].
 - **A version is a whole copy.** A later change to Base does not reach it.
 - **The copy from DES asks where each DES campaign goes here,** and suggests a campaign you have only when exactly one has its name.
 - **A character keeps at most 40 versions.**
+- **A version with lorebooks of its own uses only those,** none of Base's (PR 56).
+- **The Workshop characters in the scene bring their lorebooks,** not only the players (PR 56).
 
 ## Dice
 

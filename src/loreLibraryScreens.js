@@ -58,7 +58,8 @@ const viewOf = (lore) => ({ ...VIEW, ...((lore && lore.view) || {}) });
 
 // ─── Where a book is attached ──────────────────────────────────────────────
 
-const KIND = Object.freeze({ world: 'World', campaign: 'Campaign', story: 'Story', character: 'Character' });
+const KIND = Object.freeze({ world: 'World', campaign: 'Campaign', story: 'Story', character: 'Character', version: 'Version' });
+const isPerson = (p) => p.kind === 'character' || p.kind === 'version';
 const placeTitle = (p) => `${KIND[p.kind]}: ${p.name}${p.inside ? `, in ${p.inside}` : ''}`;
 const tagText = (p) => `<span class="dwe-lore-tag-kind">${KIND[p.kind]}</span> ${esc(p.name)}`;
 
@@ -116,7 +117,7 @@ export function foldersOf(lore) {
     if (view.show !== 'unused') {
         const people = [];
         for (const p of lore.places) {
-            if (p.kind === 'character') { people.push(...p.books); continue; }
+            if (isPerson(p)) { people.push(...p.books); continue; }
             const depth = p.kind === 'world' ? 0 : p.kind === 'campaign' ? 1 : 2;
             folders.push({ key: p.key, kind: p.kind, name: p.name, depth, parent: depth === 0 ? '' : p.key.slice(0, p.key.lastIndexOf('/')), rows: rowsOf(p.books) });
         }
@@ -358,8 +359,8 @@ function bulkPanel(lore, ui) {
         if (!held.length) return wrap(`<p class="dwe-lore-none">${n === 1 ? 'This lorebook is not' : 'None of these lorebooks is'} attached to anything, so there is nothing to detach.</p>${missed}<div class="dwe-actions">${cancel}</div>`);
         const row = (p) => tick(p, `${KIND[p.kind]}${p.inside ? `, in ${p.inside}` : ''}: has ${some(has(p))}`);
         return form(`<p class="dwe-item-meta">Tick what ${n === 1 ? 'this lorebook' : 'these lorebooks'} should come off. Only what has ${n === 1 ? 'it' : 'at least one of them'} is listed. ${n === 1 ? 'The lorebook itself stays' : 'The lorebooks themselves stay'} in SillyTavern.</p>
-            ${group('Worlds, campaigns and stories', held.filter(p => p.kind !== 'character').map(row))}
-            ${group('Characters', held.filter(p => p.kind === 'character').map(row))}`,
+            ${group('Worlds, campaigns and stories', held.filter(p => !isPerson(p)).map(row))}
+            ${group('Characters', held.filter(isPerson).map(row))}`,
         `<button type="submit" class="dwe-btn dwe-btn-main">Detach</button>`);
     }
 
