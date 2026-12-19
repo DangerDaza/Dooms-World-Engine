@@ -193,7 +193,7 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |
 | --- | --- | --- |
-| The narrator asks for a roll through a tool call, and the story goes on from the result. | "We need the rolling feature to be functionally the same as DES, tool call in the story when it demands it then continuing the story based on the roll". Built fresh: a dice tool handed to SillyTavern's tool calling, used whenever the connection can call tools, with the tag kept for connections that can't (PR 62). | [[How a roll is kept]], [[Dice]] |
+| The narrator asks for a roll through a tool call, and the story goes on from the result. | "We need the rolling feature to be functionally the same as DES, tool call in the story when it demands it then continuing the story based on the roll". Built fresh: a dice tool handed to SillyTavern's tool calling, used whenever the connection can call tools, with the tag kept for connections that can't (PR 63). | [[How a roll is kept]], [[Dice]] |
 
 ## 19 Dec 2026: DES's update button in DWE
 
