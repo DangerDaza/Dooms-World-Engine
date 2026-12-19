@@ -187,7 +187,7 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |
 | --- | --- | --- |
-| Dooms World Engine gets DES's Update button and branch picker, brought over from DES. | "We need to add an update button with Branch selector literally copy it from Des". DES's history shows those lines were written by Claude sessions working for Dazia (April and May 2026), with one change by Dazia and none by anyone else, so they could come over under the rule that only Dazia's own work is brought from DES. The list is asked of SillyTavern first, since this repository is private (PR 58). Where it sits and the rest are Claude's choices: see [[Waiting on Dazia]]. | [[Update and branches]] |
+| Dooms World Engine gets DES's Update button and branch picker, brought over from DES. | "We need to add an update button with Branch selector literally copy it from Des". DES's history shows those lines were written by Claude sessions working for Dazia (April and May 2026), with one change by Dazia and none by anyone else, so they could come over under the rule that only Dazia's own work is brought from DES. The list is asked of SillyTavern first, since this repository is private (PR 60). Where it sits and the rest are Claude's choices: see [[Waiting on Dazia]]. | [[Update and branches]] |
 
 ## Related
 
