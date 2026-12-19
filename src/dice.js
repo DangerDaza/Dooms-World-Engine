@@ -619,3 +619,130 @@ export function sheetBonus(character, attribute, { skillId = '', save = false, r
     const practised = save ? sheet.saves.includes(attribute.id) : !!skillId && sheet.skills.includes(skillId);
     return { mod: modifier(scoreOf(sheet, attribute.id)), prof: practised ? rules.proficiency : 0 };
 }
+
+// ─── The dice tool ──────────────────────────────────────────────────────────
+//
+// The way DES has the narrator ask for a roll (Dazia, 19 Dec 2026: "We need
+// the rolling feature to be functionally the same as DES, tool call in the
+// story when it demands it then continuing the story based on the roll"):
+// a function tool, through SillyTavern's own tool calling. The model calls
+// it in the middle of the story, the roll is made on the roller's sheet and
+// handed back as the tool's result, and SillyTavern asks the model again by
+// itself, so the story goes on in a new reply with the result in front of
+// it. Used whenever the connection can call tools; the roll tag above is
+// what is asked for when it can't.
+
+/** The tool's name, as the model sees it. */
+export const DICE_TOOL = 'dwe_roll';
+
+const one = (v, max = 80) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+/**
+ * The tool as SillyTavern's tool calling takes it, without what it does
+ * (src/dicePlay.js adds that). The stats are not a fixed list here, since
+ * the tool is registered once and the chapter in play names them: the
+ * rules sent with every reply list them, and a stat that is not on the
+ * sheet is answered in words.
+ */
+export function toolDefinition() {
+    const difficulties = DIFFICULTIES.map(d => d.label);
+    return {
+        name: DICE_TOOL,
+        displayName: 'Dice roll',
+        description: 'Rolls a d20 check or saving throw for a character, on their own sheet, against a difficulty you set or against another character. Call it at the moment an attempt in the story could plausibly fail and failing would matter; the result comes back to you, is final, and you then carry the story on from it. Never roll or decide such an outcome yourself.',
+        parameters: {
+            type: 'object',
+            properties: {
+                kind: { type: 'string', enum: [CHECK, SAVE], description: 'check: a character\'s own uncertain attempt (the usual). save: a character resists something done to them.' },
+                who: { type: 'string', description: 'Who rolls: the character attempting it, or for a save the one resisting, by name as they appear in the scene.' },
+                stat: { type: 'string', description: 'The stat the roll is made with, by name, from the list the rules give.' },
+                skill: { type: 'string', description: 'For a check, the skill that fits, by name from the rules\' list; empty when none does. Never for a save.' },
+                difficulty: { type: 'string', enum: difficulties, description: 'How hard the task is, judged from the task and the circumstances, never from who attempts it. For a save the world imposes (poison, a fall, a fright) too.' },
+                edge: { type: 'string', enum: ['none', ...EDGES], description: 'advantage or disadvantage only when the circumstances plainly help or hinder; none otherwise.' },
+                against: { type: 'string', description: 'For a save a character imposes: that character\'s name. Their stat then sets the difficulty.' },
+                with: { type: 'string', description: 'For a save a character imposes: the stat of theirs that sets the difficulty.' },
+                why: { type: 'string', description: 'A few words on what could go wrong.' },
+            },
+            required: ['who', 'stat', 'why'],
+        },
+    };
+}
+
+/**
+ * What the model passed the tool, as a roll's kind and the fields of a
+ * call (the same fields a roll tag carries). Anything else is ignored.
+ */
+export function callOfTool(args) {
+    const a = args && typeof args === 'object' ? args : {};
+    const kind = keyOf(a.kind) === SAVE ? SAVE : CHECK;
+    const edge = edgeOf(a.edge);
+    const fields = { who: one(a.who, 60), stat: one(a.stat, 60), why: one(a.why, 200) };
+    if (kind === CHECK) Object.assign(fields, { skill: one(a.skill, 60), difficulty: one(a.difficulty, 30), edge });
+    else Object.assign(fields, { against: one(a.against, 60), with: one(a.with, 60), difficulty: one(a.difficulty, 30) });
+    return { kind, fields };
+}
+
+/** Whether a call names a stat (or a skill) the chapter's sheet has. */
+export function knowsStat(attributes, fields) {
+    const written = statAndSkill(fields);
+    return !!(findStat(attributes, written.stat) || findSkill(attributes, written.skill || written.stat));
+}
+
+/** What makes two calls the same roll: who, what kind, on what, against what, with what edge. */
+function sameKey(kind, f) {
+    const k = (v) => keyOf(v || '');
+    return [kind, k(f.who), k(f.stat), k(f.skill), k(f.against), k(f.with), k(f.against ? '' : f.difficulty), k(f.edge)].join('|');
+}
+
+/**
+ * A roll already made for the same call since the player last wrote, or
+ * null: the model asking the tool twice for one moment (a repeated call,
+ * a new version of the reply) gets the result the dice gave, never a
+ * second throw. Read from the chat, where every roll is kept.
+ * @param {object[]} messages  SillyTavern's chat
+ * @param {string} kind
+ * @param {object} fields  the call as the dice would write it (rollCall's fields, so names are the sheet's)
+ */
+export function rolledSince(messages, kind, fields) {
+    const list = Array.isArray(messages) ? messages : [];
+    const key = sameKey(kind, fields);
+    for (let i = list.length - 1; i >= 0; i--) {
+        const m = list[i];
+        if (!m) continue;
+        if (m.is_user) break;
+        const found = readRolls(m.mes).filter(r => r.rolled && r.kind === kind && sameKey(r.kind, r.fields) === key);
+        if (found.length) return { kind, fields: found[found.length - 1].fields };
+    }
+    return null;
+}
+
+/** The tool's answer: the roll in words, final, and what to do with it. */
+export function toolAnswer(kind, fields, { again = false } = {}) {
+    return [
+        `${again ? 'This roll was already made; the dice do not roll it twice. ' : ''}The game's own dice rolled it, and the result is final:`,
+        verdictLine(kind, fields),
+        'Now carry the story on from this moment, narrating what the result means, with its margin in mind. Do not roll for it again, undo it, soften it or let luck reverse it.',
+    ].join('\n');
+}
+
+/**
+ * What the narrator is told about calling for rolls when it has the tool.
+ * '' when it may not, or there are no stats to roll on.
+ */
+export function toolRulesText({ rules, attributes, players = [] }) {
+    if (!rules || !rules.on || !rules.narrator || !attributes || !attributes.length) return '';
+    const stats = attributes.map(a => a.name);
+    const skills = attributes.flatMap(a => a.skills.map(s => s.name));
+    const names = players.map(p => p.name).filter(Boolean);
+    return [
+        `Dice. Some outcomes are decided by a roll, not by you. When a character attempts something that could plausibly fail, and failing would matter to the story, call the ${DICE_TOOL} tool at that moment instead of deciding how it goes. The game rolls on the character's own sheet and gives you the result, which is final; then carry the story on from it, narrating what it means. Never invent a roll or a result without the tool.`,
+        `- who: the one whose own attempt is uncertain${rules.others ? (names.length ? `: ${joined(names)}, or anyone else in the scene` : '') : (names.length ? `. Only ${joined(names)} may be called on` : '')}.`,
+        `- stat: ${joined(stats)}.${skills.length ? ` skill, when one fits: ${joined(skills)}.` : ''}`,
+        `- difficulty: ${joined(DIFFICULTIES.map(d => d.label.toLowerCase()))}. Judge the task and the circumstances, never who attempts it: their ability is added by the dice. Medium is the usual call.`,
+        '- When something is done to a character who can resist it, call it with kind "save": the one resisting rolls, with "against" and "with" naming whose stat sets the difficulty, or a difficulty when the danger is the world\'s.',
+        'A tool call does not change how a reply ends: after the result, write the story on, and end the reply as you are asked to.',
+        rules.often === 'freely'
+            ? 'Call for a roll whenever an attempt could plausibly fail. Routine actions simply succeed.'
+            : 'Most replies need no roll. Call for one only when the stakes are real; routine actions simply succeed.',
+    ].join('\n');
+}

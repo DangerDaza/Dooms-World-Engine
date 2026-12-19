@@ -29,7 +29,7 @@ import { gather, makePlan } from './promptPlan.js';
 import { castPieces, ABOUT_GROUP } from './castPrompt.js';
 import { arrivingNames } from './castHere.js';
 import { sceneRule } from './sceneTracker.js';
-import { rulesText, verdictText } from './dice.js';
+import { rulesText, toolRulesText, verdictText } from './dice.js';
 import { playersPastPieces } from './memoryPrompt.js';
 import { itemRulesText, itemsCarriedText } from './itemPrompt.js';
 import { questsPrompt, questRulesPrompt, cutPrompt } from './quests.js';
@@ -294,7 +294,7 @@ export const REGISTRY = Object.freeze([
         where: 'prompt',
         depth: 0,
         section: 'rules',
-        build: ({ dice, players }) => (dice ? rulesText({ ...dice, players }) : ''),
+        build: ({ dice, players }) => (dice ? (dice.tool ? toolRulesText({ ...dice, players }) : rulesText({ ...dice, players })) : ''),    // the tool when the connection can call one, as DES asks; the tag otherwise
     },
     {
         // What this one reply must tell, so it is a rule: cut short or left out, the narrator would decide a roll the dice already made.

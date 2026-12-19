@@ -59,14 +59,18 @@ export async function makeMockModel({ delayMs = 10, chunk = 4 } = {}) {
                 res.end(page ? wrong.body : JSON.stringify(wrong.body || {}));
                 return;
             }
-            const text = memory
+            const answer = memory
                 ? (state.memoryReplies.length ? state.memoryReplies.shift() : state.memoryFallback)
                 : scene
                     ? (state.sceneReplies.length ? state.sceneReplies.shift() : state.sceneFallback)
                     : look
                     ? (state.lookReplies.length ? state.lookReplies.shift() : state.lookFallback)
                     : wrong && wrong.empty ? '' : (state.replies.length ? state.replies.shift() : state.fallback);
-            if (!asked.stream) { json(res, { choices: [{ index: 0, message: { role: 'assistant', content: text }, finish_reason: 'stop' }] }); return; }
+            // A reply may be a tool call: { text, tool: { name, arguments } } (the words before it, then the call).
+            const tool = answer && typeof answer === 'object' ? answer.tool : null;
+            const text = answer && typeof answer === 'object' ? String(answer.text || '') : answer;
+            const call = tool ? { id: `call_${state.requests.length}`, type: 'function', function: { name: tool.name, arguments: typeof tool.arguments === 'string' ? tool.arguments : JSON.stringify(tool.arguments || {}) } } : null;
+            if (!asked.stream) { json(res, { choices: [{ index: 0, message: { role: 'assistant', content: text, ...(call ? { tool_calls: [call] } : {}) }, finish_reason: call ? 'tool_calls' : 'stop' }] }); return; }
             res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
             let closed = false;
             res.on('close', () => { closed = true; });
@@ -78,6 +82,7 @@ export async function makeMockModel({ delayMs = 10, chunk = 4 } = {}) {
             }
             state.open--;
             if (!closed && wrong && wrong.after != null) { res.write(`data: ${JSON.stringify({ error: { message: wrong.error || 'Overloaded', type: 'overloaded_error' } })}\n\n`); res.end(); return; }
+            if (!closed && call) res.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta: { tool_calls: [{ index: 0, ...call }] }, finish_reason: 'tool_calls' }] })}\n\n`);
             if (!closed) { res.write('data: [DONE]\n\n'); res.end(); }
             return;
         }

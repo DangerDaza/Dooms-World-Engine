@@ -293,3 +293,36 @@ test('titles and what a roll was against read plainly', () => {
     assert.equal(D.againstOf({ dc: '18', against: 'Iris', with: 'Wisdom' }), 'DC 18 (Iris\' Wisdom)');
     assert.equal(D.bonusOf({ mod: '-2', prof: '0' }), '−2');
 });
+
+test('the dice tool: its shape, what a call means, a roll found again, and the words the narrator is told', () => {
+    const def = D.toolDefinition();
+    assert.equal(def.name, D.DICE_TOOL);
+    assert.deepEqual(def.parameters.properties.difficulty.enum, D.DIFFICULTIES.map(d => d.label));
+    const check = D.callOfTool({ who: ' Jack ', stat: 'Dex', skill: 'Stealth', difficulty: 'Hard', edge: 'advantage', why: 'dogs', extra: 'x' });
+    assert.equal(check.kind, 'check');
+    assert.deepEqual([check.fields.who, check.fields.edge, check.fields.extra], ['Jack', 'advantage', undefined]);
+    const save = D.callOfTool({ kind: 'save', who: 'Jack', stat: 'Wisdom', against: 'Mara', with: 'Charisma', skill: 'ignored' });
+    assert.equal(save.kind, 'save');
+    assert.equal(save.fields.skill, undefined, 'a save has no skill');
+    assert.equal(D.callOfTool(null).kind, 'check');
+
+    const attributes = [{ id: 'a', name: 'Dexterity', abbr: 'DEX', skills: [{ id: 's', name: 'Stealth' }] }];
+    assert.equal(D.knowsStat(attributes, { stat: 'dex' }), true);
+    assert.equal(D.knowsStat(attributes, { stat: 'Stealth' }), true, 'a skill named as the stat is found');
+    assert.equal(D.knowsStat(attributes, { stat: 'Charisma' }), false);
+
+    const fields = { who: 'Jack', stat: 'Dexterity', difficulty: 'Medium', d20: '4', mod: '1', prof: '', total: '5', dc: '15', result: 'failure' };
+    const tag = D.writeRoll('check', fields, { sealed: true });
+    const chat = [{ is_user: true, mes: 'Go.' }, { is_system: true, mes: tag }];
+    assert.equal(D.rolledSince(chat, 'check', { who: 'jack', stat: 'Dexterity', difficulty: 'medium' }).fields.d20, '4');
+    assert.equal(D.rolledSince(chat, 'check', { who: 'Jack', stat: 'Dexterity', difficulty: 'Hard' }), null, 'another difficulty is another roll');
+    assert.equal(D.rolledSince([...chat, { is_user: true, mes: 'Again.' }], 'check', fields), null, 'the player wrote since');
+    assert.equal(D.rolledSince([{ is_system: true, mes: D.writeRoll('check', fields) }], 'check', fields), null, 'an unsealed tag was never rolled');
+
+    assert.match(D.toolAnswer('check', fields), /FAIL/);
+    assert.match(D.toolAnswer('check', fields, { again: true }), /already made/);
+    const rules = D.normalizeRules({});
+    assert.match(D.toolRulesText({ rules, attributes, players: [{ name: 'Jack' }] }), /dwe_roll/);
+    assert.equal(D.toolRulesText({ rules: { ...rules, narrator: false }, attributes }), '');
+    assert.equal(D.toolRulesText({ rules, attributes: [] }), '');
+});

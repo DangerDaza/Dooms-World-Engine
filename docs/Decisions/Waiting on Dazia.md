@@ -303,7 +303,8 @@ See [[Dice]] and [[How a roll is kept]].
 - **The notes after a call move in front of it** when it is rolled (the scene block, an items or quests note), so the reply carried on ends on the roll; and a carry-on that comes back empty is asked once more, never a third time. Chosen on 19 Dec 2026 to keep the story going after a roll.
 - **The rules as they start:** practised adds 2; Easy 10, Medium 15, Hard 20, Very hard 25, Nearly impossible 30; a natural 20 and 1 decide; the narrator calls sparingly, and for other characters too.
 - **Resisting another character:** the number to reach is 8, plus the practised bonus, plus their bonus.
-- **Two things DES did were left out:** the model asking for a roll through a separate tool call, and one more call to have the AI rate the difficulty.
+- **The dice tool, chosen by itself:** used whenever the connection can call tools, the tag otherwise, with no switch. A call repeated before the player writes again gets the roll already made. Its roll is kept in the message SillyTavern keeps the call in. Carry on at once and Wait for me don't apply to it, since SillyTavern always goes on after a tool call. Chosen on 19 Dec 2026.
+- **One thing DES did is left out:** one more call to have the AI rate the difficulty.
 - **Your own roll is made when the message is sent,** not when it is picked.
 ## Items
 

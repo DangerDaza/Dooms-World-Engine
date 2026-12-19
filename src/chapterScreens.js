@@ -42,6 +42,8 @@ import { AGAIN_BUTTON } from './replyFailScreens.js';
 
 /** 'own' (the player wrote it), 'note' (never sent to the AI) or 'reply'. */
 export const kindOf = (m) => (m.is_user ? 'own' : m.is_system ? 'note' : 'reply');
+/** Whether a message is the one SillyTavern keeps a tool's calls in (the dice tool's roll): not the story's words, but sent to the model. */
+export const toolCalls = (m) => !!(m && m.is_system && m.extra && Array.isArray(m.extra.tool_invocations));
 
 /** The text a message shows: a translation when SillyTavern has put one beside it. */
 export const shownText = (m) => (m.extra && typeof m.extra.display_text === 'string' ? m.extra.display_text : String(m.mes ?? ''));
@@ -91,7 +93,7 @@ export function partsOf(m, cast, { streaming = false, teller = '', noteTags = NO
     const own = kind === 'own';
     const unwritten = streaming && Array.isArray(m.swipes) && Number.isInteger(m.swipe_id) && m.swipe_id >= m.swipes.length;    // a new version was asked for and hasn't begun
     const text = shownText(m);
-    const read = unwritten ? [] : blocksOf(text, { streaming, speech: kind === 'reply', own, noteTags });
+    const read = unwritten ? [] : blocksOf(text, { streaming, speech: kind === 'reply', own: own || toolCalls(m), noteTags });    // a tool's message is read for the rolls it keeps, as the player's own text is
     const blocks = [];
     for (const b of read) {
         if (b.kind !== 'note') { blocks.push(b); continue; }
@@ -207,7 +209,7 @@ export function messageHtml(m, i, cast, { streaming = false, last = false, open 
         return `<article class="dwe-msg dwe-msg-own" ${at}><div class="dwe-row dwe-own dwe-row-new" style="${esc(`--dwe-char:${look.color}`)}"><div class="dwe-row-main">${pictureHtml(look)}${headHtml(look.name, 'You')}<div class="dwe-row-text dwe-msg-body">${body}</div></div></div>${foot}</article>`;
     }
     const thoughts = thoughtsOf(m);
-    const note = kind === 'note' ? '<span class="dwe-note-tag">Not sent to the AI</span>' : '';
+    const note = kind === 'note' && !toolCalls(m) ? '<span class="dwe-note-tag">Not sent to the AI</span>' : '';    // a tool's calls (a dice roll) are sent, as the call and its answer
     return `<article class="dwe-msg dwe-msg-${kind}" ${at}>${thoughts ? thoughtsHtml(thoughts) : ''}${note}<div class="dwe-msg-body">${body}</div>${foot}</article>`;
 }
 
