@@ -177,6 +177,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | A new story begins with all of the campaign's intros at once, as swipes of its first message. | "Also tell the code session to make all intros spawn in at first as just swipes of the first one like DES does it". Built as **All of them, as swipes**, picked to begin with when a campaign has two or more intros; SillyTavern goes round them without asking the model, and the story keeps the one showing when the first reply is asked for (PR 54). The rest is Claude's choice: see [[Waiting on Dazia]]. | [[Scene Zero intros]] |
 | One intro picked still brings the others, as swipes after it. | Asked on a card, "When you pick one intro, should the others still come as swipes?", with "No, only the one picked" (as PR 54 built it) and "Yes, picked one first", Dazia chose "Yes, picked one first". The chat opens on the one picked and the campaign's other intros follow it, on a story's first chapter (PR 55). | [[Scene Zero intros]] |
 
+## 19 Dec 2026: bigger pictures in Cast Chat
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| The speaker's picture beside a line in Cast Chat is three times its size, in rows and cards. | "We need to triple the size of portraits in cast chat". 40 by 51 pixels became 120 by 153, on a phone too (PR 57). That a speaker carrying on uses the full width on a phone is Claude's choice: see [[Waiting on Dazia]]. | [[Cast Chat]] |
+
 ## 19 Dec 2026: three taps leave only the chat
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |

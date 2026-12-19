@@ -132,6 +132,7 @@ Told to Dazia in the plan on 12 Dec 2026, not answered. See [[Copy from DES]].
 
 See [[Cast Chat]] and [[Speaker marks]].
 
+- **The bigger picture is the same size on a phone,** and there a speaker carrying on is not held in line beside it, so their words use the whole width (PR 57). On a wider screen they stay in line, as in DES.
 - **DWE starts on Both:** the narrator names each speaker and colours the line. You asked for the three-way toggle (14 Dec 2026) and did not say which it starts on. An install where a way was already picked keeps that pick. The toggle is one for the whole app.
 - **The toggle is in Settings as well as in a chapter's ⋯ options.**
 - **Both is written as one tag:** a colour tag that also carries the speaker's name and mood.
