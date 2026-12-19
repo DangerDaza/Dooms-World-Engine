@@ -107,11 +107,12 @@ export function makeOpeningActions(host, { store, readForm = (form) => new FormD
         const { campaignId, campaign } = here();
         if (!campaign) { host.showUi({ error: 'That campaign is no longer in this world.' }); return; }
         const starting = how !== 'only';
-        const pick = chosen(campaign, null, draft, { must: starting });
+        const pick = chosen(campaign, null, draft, { must: starting, swipes: starting });
         if (pick.error) { host.showUi({ ...back, error: pick.error }); return; }
         // Every intro, made without a chapter: nothing is showing yet, so the story keeps none, and its first
-        // chapter's form offers them all again.
-        const opening = pick.rest && !starting ? null : pick.opening;
+        // chapter's form offers them all again. One intro picked is the story's, and its first chapter brings the
+        // others after it.
+        const opening = draft.openingId === PICK.all && !starting ? null : pick.opening;
         const story = { name: draft.name || (opening ? opening.title : ''), opening };
         const keep = draft.keepOpening && draft.openingId === PICK.own && !!pick.opening && !inPool(campaign, pick.opening);
         if (starting) {

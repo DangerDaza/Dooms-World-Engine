@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../src/model.js';
 import { addOpening, setOpening, removeOpening, findOpening, copyOf, setStoryOpening, inPool, poolFull, chosen, fillNames, PICK, offersAll, firstPick, settleOpening } from '../src/openings.js';
-import { renderIntros, renderNewStory, renderStoryIntro, introPick, startOf } from '../src/openingScreens.js';
+import { renderIntros, renderNewStory, renderStoryIntro, introPick, startOf, SWIPES_NOTE } from '../src/openingScreens.js';
 import { makeOpeningActions } from '../src/openingActions.js';
 import { renderScreen } from '../src/screens.js';
 import { makePlay } from '../src/play.js';
@@ -185,6 +185,49 @@ test('every intro at once: picked to begin with when there are two or more, the 
     const picked = chosen(campaign, null, { openingId: PICK.all });
     picked.opening.text = 'changed';
     assert.equal(campaignOf(w, cid).openings[0].text, rain.text, 'a copy: changing it changes nothing in the list');
+});
+
+test('one intro picked at a story\'s start opens first, with the campaign\'s others after it as swipes', () => {
+    const { w, cid, sid, rain, bar } = build();
+    const campaign = campaignOf(w, cid);
+    const copy = (o) => ({ title: o.title, text: o.text, from: o.id });
+
+    // Dazia, on a card, 19 Dec 2026: "Yes, picked one first"
+    assert.deepEqual(chosen(campaign, null, { openingId: bar.id }, { swipes: true }), { opening: copy(bar), rest: [copy(rain)] });
+    assert.deepEqual(chosen(campaign, null, { openingId: rain.id }, { swipes: true }), { opening: copy(rain), rest: [copy(bar)] });
+    const third = addOpening(w, cid, { title: 'The broker', text: 'An empty office.' }, 6, rnd);
+    assert.deepEqual(chosen(campaignOf(third.world, cid), null, { openingId: bar.id }, { swipes: true }).rest.map(o => o.from), [rain.id, third.opening.id], 'the others keep the list\'s order');
+    const twin = addOpening(w, cid, { title: 'Rain again', text: rain.text }, 6, rnd);
+    assert.deepEqual(chosen(campaignOf(twin.world, cid), null, { openingId: rain.id }, { swipes: true }).rest, [copy(bar)], 'the same words are never a swipe of themselves');
+    assert.deepEqual(chosen({ ...campaign, openings: [rain] }, null, { openingId: rain.id }, { swipes: true }), { opening: copy(rain) }, 'a lone intro has no others');
+
+    // not at a story's start (a later chapter, or the story's own intro being chosen): only the one picked
+    assert.deepEqual(chosen(campaign, null, { openingId: bar.id }), { opening: copy(bar) });
+
+    // the story's own copy, taken from the list: the others after it; written for it alone, or not a start: none
+    const taken = storyOf(setStoryOpening(w, cid, sid, copyOf(bar), 6), cid, sid);
+    assert.deepEqual(chosen(campaign, taken, { openingId: PICK.story }, { swipes: true }), { opening: copy(bar), rest: [copy(rain)] });
+    assert.deepEqual(chosen(campaign, taken, { openingId: PICK.story }), { opening: copy(bar) });
+    const edited = storyOf(setStoryOpening(w, cid, sid, { ...copyOf(bar), text: 'Jack wakes on a bench, again.' }, 6), cid, sid);
+    assert.deepEqual(chosen(campaign, edited, { openingId: PICK.story }, { swipes: true }).rest, [copy(rain)], 'changed since: still the story\'s, first, with the others after it');
+    const own = storyOf(setStoryOpening(w, cid, sid, { title: 'Mine', text: 'My own.' }, 6), cid, sid);
+    assert.deepEqual(chosen(campaign, own, { openingId: PICK.story }, { swipes: true }), { opening: { title: 'Mine', text: 'My own.', from: '' } });
+    const gone = storyOf(setStoryOpening(w, cid, sid, { ...copyOf(bar), from: 'op_nothere001' }, 6), cid, sid);
+    assert.equal(chosen(campaign, gone, { openingId: PICK.story }, { swipes: true }).rest, undefined, 'taken from an intro since deleted: only the story\'s');
+
+    // written here, or none: nothing comes after it
+    assert.deepEqual(chosen(campaign, null, { openingId: PICK.own, opening: 'A one-off.' }, { swipes: true }), { opening: { title: '', text: 'A one-off.', from: '' } });
+    assert.deepEqual(chosen(campaign, null, { openingId: PICK.none }, { swipes: true }), { opening: null });
+
+    // the story is settled on whichever shows, and named after it when it was named after the one picked
+    const ids = { campaignId: cid, storyId: sid };
+    let begun = M.rename(setStoryOpening(w, cid, sid, copyOf(bar), 6), [cid, sid], bar.title, 6);
+    begun = M.addChapter(begun, cid, sid, { title: '', players: ['char_jack0001'] }, 7, rnd).world;
+    const chapterId = storyOf(begun, cid, sid).chapters[0].id;
+    const shown = { is_user: false, mes: 'Rain. Jack is late.', swipe_id: 1, swipes: ['Jack wakes on a bench.', 'Rain. Jack is late.'] };
+    const settled = storyOf(settleOpening(begun, { ...ids, chapterId }, shown, 'Jack', 8), cid, sid);
+    assert.deepEqual(settled.opening, copy(rain));
+    assert.equal(settled.name, rain.title);
 });
 
 test('{{user}} in an intro becomes whoever plays', () => {
@@ -365,6 +408,8 @@ test('the new story form: a name, how it begins, who plays, and Start', () => {
     assert.ok(html.indexOf('value="all"') < html.indexOf(`value="${rain.id}"`), 'all of them comes first');
     assert.match(html, /<strong>All of them, as swipes<\/strong>/);
     assert.match(html, /It opens on &quot;Under the overpass&quot;; swipe to the other one\./);
+    assert.ok(html.includes(`<p class="dwe-item-meta dwe-intro-swipes">${SWIPES_NOTE}</p>`), 'says one picked brings the others after it');
+    assert.ok(!renderNewStory(w, { ...campaign, openings: [rain] }, LIBRARY, { storyForm: true }).includes('dwe-intro-swipes'), 'not with one intro');
     assert.match(html, /<strong>Write one just for this story<\/strong>/);
     assert.match(html, /<strong>No intro<\/strong>/);
     assert.match(html, /Write \{\{user\}\} where the player character's name goes/);
@@ -466,6 +511,7 @@ test('a story\'s screen shows its own intro, and the first chapter opens with it
     // a story with no intro of its own, not begun: every intro as swipes is picked to begin with
     const fresh = renderScreen(route, { world: w, library: LIBRARY, ui: { starting: true } });
     assert.match(fresh, /name="openingId" value="all" checked>/);
+    assert.ok(fresh.includes(SWIPES_NOTE) && starting.includes(SWIPES_NOTE), 'a story\'s first chapter says one picked brings the others');
 
     // once the story is under way it is how it began, another can't be chosen, and a new chapter starts from an empty box
     const begun = M.addChapter(withIntro, cid, sid, { title: 'One', players: ['char_jack0001'] }, 9, rnd).world;
@@ -475,6 +521,7 @@ test('a story\'s screen shows its own intro, and the first chapter opens with it
     const next = renderScreen(route, { world: begun, library: LIBRARY, ui: { starting: true } });
     assert.ok(!next.includes('value="story"'));
     assert.ok(!next.includes('value="all"'), 'only a story\'s first chapter opens with every intro');
+    assert.ok(!next.includes(SWIPES_NOTE), 'or with the others after the one picked');
     assert.match(next, /value="new" checked/);
     // a story under way with no intro says nothing about one
     const bare = M.addChapter(w, cid, sid, { title: 'One', players: ['char_jack0001'] }, 9, rnd).world;
@@ -489,6 +536,7 @@ test('a story\'s screen shows its own intro, and the first chapter opens with it
     const pick = renderStoryIntro(campaignOf(withIntro, cid), story, { storyIntro: 'pick' });
     assert.match(pick, /data-action="story-intro-save" data-how="pick"/);
     assert.match(pick, new RegExp(`name="openingId" value="${rain.id}">`));
+    assert.ok(!pick.includes(SWIPES_NOTE), 'choosing the story\'s own intro starts nothing, so nothing comes as swipes');
     assert.match(renderStoryIntro(campaignOf(withIntro, cid), story, { storyIntro: 'ask' }), /Take this intro off the story\? The campaign keeps its own\.[\s\S]*data-action="story-intro-remove-yes"/);
     assert.match(renderStoryIntro(campaignOf(w, cid), { ...story, opening: { title: '', text: 'Only here.', from: '' } }, { storyIntro: 'ask' }), /its text would be gone/);
 });
@@ -600,7 +648,7 @@ test('the buttons: a new story is started with a copy of the intro picked, or on
     assert.equal(t.begun[0].campaignId, w.campaigns[0].id);
     assert.deepEqual(t.begun[0].start, {
         story: { name: 'The long way back', opening: { title: 'The noodle bar', text: '{{user}} wakes on a bench.', from: bar.id } },
-        playerIds: ['char_jack0001', 'char_eli00001'], opening: '{{user}} wakes on a bench.', more: [], keepOpening: false, openingTitle: 'The long way back',
+        playerIds: ['char_jack0001', 'char_eli00001'], opening: '{{user}} wakes on a bench.', more: ['Rain. {{user}} is late.'], keepOpening: false, openingTitle: 'The long way back',
     });
     assert.equal(t.begun[0].form.storyForm, true, 'the form stays up as typed while it starts');
     assert.equal(t.campaign().stories.length, 1, 'the story is made by the start itself, with its chapter');
@@ -619,6 +667,11 @@ test('the buttons: a new story is started with a copy of the intro picked, or on
     await t.settle();
     assert.deepEqual(t.begun[3].start.story, { name: 'Blank', opening: null });
     assert.equal(t.begun[3].start.opening, '');
+
+    // one of the campaign's: picked, it opens first, and the campaign's others come after it as swipes (Dazia's card, 19 Dec 2026)
+    assert.deepEqual(t.begun[2].start.more, ['{{user}} wakes on a bench.'], 'the noodle bar after the overpass');
+    assert.deepEqual(t.begun[1].start.more, [], 'one written here brings none');
+    assert.deepEqual(t.begun[3].start.more, [], 'nor does no intro');
 
     // Only make the story: made at once, with its copy, nothing started; no choice is no intro
     t.actions.submit('story-start', t.form({ name: 'Side jobs', players: [], openingId: rain.id }), only);

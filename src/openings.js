@@ -14,7 +14,9 @@
  * others as swipes of that first message, as SillyTavern does with a
  * card's alternate greetings. The story's copy is the first to begin with
  * and is settled on whichever was showing once the story is played on
- * (`settleOpening`).
+ * (`settleOpening`). One intro picked at a story's start opens first in the
+ * same way, with the campaign's others as swipes after it (Dazia, on a
+ * card, 19 Dec 2026: "Yes, picked one first").
  *
  * Nothing here names a character: an intro is written once and played by
  * whoever is picked when the story starts, so `{{user}}` in its text stands
@@ -97,6 +99,8 @@ export function firstPick(campaign) {
  * The intro a form chose, as a story would keep it: { opening } ({ title, text, from }, or null for none), or
  * { error } with what to say when the choice can't be used. With every intro picked (`PICK.all`) the answer is
  * also `rest`: the other intros, as copies in the list's order, to be swipes of the first message after `opening`.
+ * At a story's start (`swipes`) one intro picked has `rest` too: the campaign's others, in the list's order, after
+ * the one picked; and so does the story's own copy when it was taken from the campaign's list.
  * @param {object} campaign
  * @param {object|null} story     the story a chapter is started in, when there is one
  * @param {object} pick
@@ -106,8 +110,10 @@ export function firstPick(campaign) {
  * @param {object} [opt]
  * @param {boolean} [opt.must]     a choice has to be made while the campaign has intros to choose from, and one
  *                                 that was to be written has to be written; without it, nothing typed is no intro
+ * @param {boolean} [opt.swipes]   the story begins here (its first chapter), so the campaign's other intros come
+ *                                 after one picked from its list as swipes
  */
-export function chosen(campaign, story, { openingId = '', opening = '', title = '' } = {}, { must = false } = {}) {
+export function chosen(campaign, story, { openingId = '', opening = '', title = '' } = {}, { must = false, swipes = false } = {}) {
     const offered = !!campaign && campaign.openings.length > 0;
     if (openingId === PICK.none) return { opening: null };
     if (openingId === PICK.all) {
@@ -115,7 +121,11 @@ export function chosen(campaign, story, { openingId = '', opening = '', title = 
         const [first, ...rest] = campaign.openings.map(copyOf);
         return { opening: first, rest };
     }
-    if (openingId === PICK.story) return story && story.opening ? { opening: story.opening } : { error: 'This story has no intro of its own any more. Pick another way to begin.' };
+    if (openingId === PICK.story) {
+        if (!story || !story.opening) return { error: 'This story has no intro of its own any more. Pick another way to begin.' };
+        const from = swipes ? findOpening(campaign, story.opening.from) : null;
+        return withRest({ opening: story.opening }, from ? othersThan(campaign, from, story.opening) : []);
+    }
     if (openingId === PICK.own || !openingId) {
         const own = normalizeStoryOpening({ title, text: opening });
         if (own) return { opening: own };
@@ -123,8 +133,16 @@ export function chosen(campaign, story, { openingId = '', opening = '', title = 
         return { opening: null };
     }
     const found = findOpening(campaign, openingId);
-    return found ? { opening: copyOf(found) } : { error: 'That intro is no longer in this campaign. Pick another.' };
+    if (!found) return { error: 'That intro is no longer in this campaign. Pick another.' };
+    const picked = copyOf(found);
+    return withRest({ opening: picked }, swipes ? othersThan(campaign, found, picked) : []);
 }
+
+/** A campaign's intros but one, as copies in the list's order, leaving out any with the same text as `shown`. */
+const othersThan = (campaign, one, shown) => campaign.openings.filter(o => o.id !== one.id && o.text !== shown.text).map(copyOf);
+
+/** An answer of `chosen` with `rest` added when there is any. */
+const withRest = (answer, rest) => (rest.length ? { ...answer, rest } : answer);
 
 /**
  * An intro's text with `{{user}}` filled in: the name of whoever plays ("Jack", or "Jack and Eli" for several).
@@ -141,7 +159,7 @@ export const openingTitle = (opening, fallback = 'Untitled intro') => (opening &
 
 /**
  * The world with a story's copy of its intro set to the one its first chapter is showing, for a story that began
- * with every intro as swipes: the first message of the story's first chapter has swipes, and the text showing is
+ * with intros as swipes: the first message of the story's first chapter has swipes, and the text showing is
  * one of the campaign's intros with the names filled in. A story that was named after its intro (its name is the
  * old intro's title) takes the new one's title too. The same world back when there is nothing to settle: another
  * chapter, a first message with one version, the story already holding what shows, or a text that is none of the
