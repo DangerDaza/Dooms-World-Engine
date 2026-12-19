@@ -27,7 +27,7 @@
  * listeners in that order, waiting for each.
  */
 
-import { normalizeRules, settle, newCalls, readRolls, dueRolls, rollCall, ownRoll, fairInt, difficultyTable, DIFFICULTIES, MIN_DC, MAX_DC, MAX_PROFICIENCY, OFTEN, SAVE, ROLL_TAGS } from './dice.js';
+import { normalizeRules, settle, newCalls, readRolls, dueRolls, saysWords, rollCall, ownRoll, fairInt, difficultyTable, DIFFICULTIES, MIN_DC, MAX_DC, MAX_PROFICIENCY, OFTEN, SAVE, ROLL_TAGS } from './dice.js';
 import { makeCast } from './cast.js';
 import { makeNoteReader } from './noteTags.js';
 import { NOTE_TAGS } from './speech.js';
@@ -70,6 +70,8 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
     let stopped = false;   // … or by the player, who then decides what happens next
     let row = 0;           // times in a row a reply was carried on from here
     let mine = false;      // the 'continue' about to start was asked for here
+    let carried = null;    // the reply being carried on from here after its roll, and how long it was then: { m, len }
+    let again = false;     // … it came back with no words once already, and was asked a second time
     let stopWatching = null;
 
     let rulesFrom;         // what the settings held when the rules were last read, and the rules read from it:
@@ -135,7 +137,9 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
         about = kind;
         replaced = (kind === 'regenerate' || kind === 'swipe') && isReply(last) ? list.length - 1 : -1;
         from = kind === 'continue' && last ? readRolls(last.mes).length : 0;
-        if (!(kind === 'continue' && mine)) row = 0;
+        const ours = kind === 'continue' && mine;
+        if (!ours) { row = 0; again = false; }
+        carried = ours && last ? { m: last, len: String(last.mes ?? '').length } : null;
         mine = false;
         cutting = false;
         stopped = false;
@@ -165,18 +169,45 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
         if (!isReply(m) || !current || !r.on || !r.narrator) return;
         const table = tableOf(current, r);
         const done = settle(m.mes, { from: type === 'first_message' ? Infinity : from, notes: OTHER_NOTES, roll: (kind, fields) => rollCall(kind, fields, table, int) });
-        if (!done) return;
+        if (!done) {
+            if (type === 'continue') cameBackEmpty(m, current, r);
+            return;
+        }
         st.chat.rewrite(i, done.text, { save: false }).catch(err => log.warn('[Dooms World Engine] a roll was made but SillyTavern\'s own screen was not updated', err));    // SillyTavern saves the reply itself, right after this
         from = readRolls(done.text).length;
+        again = false;
+        carryOn(m, current, r, () => { row += 1; });
+    }
+
+    /**
+     * Carries the reply on once SillyTavern has finished with it, when
+     * the rules say so and the player didn't stop it. `count` is called
+     * just before it is asked.
+     */
+    function carryOn(m, current, r, count) {
         const byPlayer = stopped;
         idle().then((quiet) => {
             if (!quiet || byPlayer || !r.carryOn || row >= MOST_IN_A_ROW) return null;
             const list = st.chat.messages();
             if (list[list.length - 1] !== m || !play.current() || play.current().chapter.id !== current.chapter.id) return null;    // the chat moved on meanwhile
-            row += 1;
+            count();
             mine = true;
             return st.chat.continueReply();
         }).catch(err => log.warn('[Dooms World Engine] the reply was not carried on after its roll', err));
+    }
+
+    /**
+     * A reply carried on from here after its roll came back without a
+     * word of the story: a model that read it as finished. It is asked
+     * once more, and only once, so the story never sits on a roll with
+     * nothing after it; a second empty answer is left for the player.
+     */
+    function cameBackEmpty(m, current, r) {
+        if (!carried || carried.m !== m || again || stopped) return;
+        const added = String(m.mes ?? '').slice(carried.len);
+        if (saysWords(added, OTHER_NOTES)) return;
+        again = true;
+        carryOn(m, current, r, () => {});
     }
 
     function on(what, ...details) {
@@ -186,7 +217,7 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
             case 'GENERATION_STOPPED': if (!cutting) stopped = true; break;
             case 'MESSAGE_RECEIVED': received(details[0], details[1]); break;
             case 'GENERATION_ENDED': about = ''; replaced = -1; break;
-            case 'CHAT_CHANGED': about = ''; replaced = -1; from = Infinity; row = 0; mine = false; cutting = false; stopped = false; break;
+            case 'CHAT_CHANGED': about = ''; replaced = -1; from = Infinity; row = 0; mine = false; carried = null; again = false; cutting = false; stopped = false; break;
             default: break;
         }
     }
