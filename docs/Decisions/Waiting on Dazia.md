@@ -432,7 +432,6 @@ See [[What you bring and what DWE does]].
 
 See [[Author's Note presets]]. Built on Dazia's ask of 19 Dec 2026. Chosen by Claude and not yet confirmed:
 
-- **Presets marked Always go into every new chapter's note.** Asked on a card; built that way while waiting for the answer.
 - **Chapters only.** Ordinary chats in Cast Chat get no Note button, like every chapter tool.
 - **A preset goes in as a line at the end of the note,** and the note itself is the only record of which presets a chat uses.
 - **One preset to start with,** "Do not parrot the user.", in Dazia's own words.

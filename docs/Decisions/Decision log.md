@@ -200,6 +200,7 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Decision | In Dazia's words, or what was chosen | Where it shows |
 | --- | --- | --- |
 | A quick way to edit a chat's Author's Note, and presets of lines kept for every chat. | "We need a way to quickly be able to edit author's notes and have a bunch of presets that you can build so like I always put do not parrot the user. I want to be able to save that and use it in other chats quickly" | [[Author's Note presets]] |
+| Presets marked Always go into every new chapter's note by themselves. | Asked on a card "Should some presets go into every new chapter by themselves?", Dazia chose "Yes, ones I mark 'always'". | [[Author's Note presets]] |
 
 ## Related
 
