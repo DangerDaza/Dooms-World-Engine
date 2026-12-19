@@ -61,7 +61,7 @@ function addForm(character, staged, free, view) {
             <label class="dwe-field"><span>Campaign</span><select class="dwe-input" name="campaign" required autofocus>${campaignChoice(free)}</select></label>
             <label class="dwe-field"><span>Start as a copy of</span><select class="dwe-input" name="from">${from}</select></label>
         </div>
-        <p class="dwe-item-meta">The new version starts with the same picture, mood pictures, description, personality, quotes, appearance and voice, and is its own from then on. Name, other names, pronouns, colours, stats and lorebooks stay the same in every version.</p>
+        <p class="dwe-item-meta">The new version starts with the same picture, mood pictures, description, personality, quotes, appearance and voice, and is its own from then on. Name, other names, pronouns, colours and stats stay the same in every version. It uses the same lorebooks as Base until it is given its own on its Lorebooks tab.</p>
         <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main">Make the version</button><button type="button" class="dwe-btn" data-action="version-add-cancel">Cancel</button></div>
     </form>`;
 }

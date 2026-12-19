@@ -833,6 +833,18 @@ test('ticking books on a world, campaign or story, and on a character', async ()
     await settle();
     assert.deepEqual((await d.characters.load()).characters[0].lorebooks, ['A']);
     assert.equal(d.state.ui.saved, true);
+
+    // On a campaign's version: its own books, then Base's again.
+    const { addVersion, versionOf } = await import('../src/versions.js');
+    d.state.library = await d.characters.save(addVersion(await d.characters.load(), lib.character.id, { campaign: campaign.id, world: world.id }, 4));
+    d.actions.submit('char-books-save', form({ books: ['B'], 'books-from': 'own' }, { id: lib.character.id, version: campaign.id }));
+    await settle();
+    let mara = (await d.characters.load()).characters[0];
+    assert.deepEqual([mara.lorebooks, versionOf(mara, campaign.id).lorebooks], [['A'], ['B']], 'Base keeps its own; the version has its own');
+    d.actions.submit('char-books-save', form({ books: ['B'], 'books-from': 'base' }, { id: lib.character.id, version: campaign.id }));
+    await settle();
+    mara = (await d.characters.load()).characters[0];
+    assert.deepEqual([mara.lorebooks, versionOf(mara, campaign.id).lorebooks], [['A'], null], 'the same as Base again');
     assert.deepEqual(d.source.writes, [], 'attaching changes only our links, never a book');
 });
 
@@ -1130,4 +1142,78 @@ test('a writer outside the screens (memory, Copy from DES) shares the screen\'s 
     const made = await out.add(B.updateBook(B.addEntry(B.makeBook('Canon - Other'), { content: 'x', always: true }).book, { canonOf: 's_zzzz000000' }));
     assert.deepEqual([made.id, d.inSt('Canon - Other').extensions, d.actions.state().index.map(b => b.id)], ['Canon - Other', { dwe: { canonOf: 's_zzzz000000' } }, ['Canon - Mara', 'Canon - Other']]);
     await assert.rejects(() => out.add(B.makeBook('canon - other')), /already has a lorebook/);
+});
+
+// ─── A campaign version's own books ────────────────────────────────────────
+
+test('a campaign version can have its own books, used in that campaign in place of Base\'s', async () => {
+    const V = await import('../src/versions.js');
+    const { renderCharacterBooks } = await import('../src/lorebookScreens.js');
+    const disk = makeMemoryDisk();
+    let settings = {};
+    const store = makeStore(disk, { get: () => settings, set: (i) => { settings = { ...settings, ...i }; } });
+    const characters = makeLibraryStore(disk);
+    const source = makeMemoryBooks({ World: told('The Eld is old.'), Ottla: told('Ottla is an ox girl.'), 'MR - Ottla': told('Ottla of Miros.'), Jack: told('Jack is a player.') });
+    const lorebooks = makeLorebookStore(source, { log: quiet });
+    const { world, campaign, story } = eldWorld();
+    let lib = addCharacter(emptyLibrary(), { name: 'Ottla', kind: 'npc' }, 1, rnd);
+    const ottla = lib.character.id;
+    lib = addCharacter(lib.library, { name: 'Jack', kind: 'player' }, 1, rnd);
+    const jack = lib.character.id;
+    let library = updateCharacter(lib.library, ottla, { lorebooks: ['Ottla'] }, 2);
+    library = updateCharacter(library, jack, { lorebooks: ['Jack'] }, 2);
+    library = V.addVersion(library, ottla, { campaign: campaign.id, world: world.id }, 3);
+
+    // A new version uses Base's books, and an older file's version (no field) reads the same way.
+    assert.equal(V.versionOf(library.characters.find(c => c.id === ottla), campaign.id).lorebooks, null);
+    assert.deepEqual(V.characterIn(library.characters.find(c => c.id === ottla), campaign.id).lorebooks, ['Ottla']);
+    const older = normalizeLibrary(JSON.parse(JSON.stringify(library, (k, v) => (k === 'lorebooks' && v === null ? undefined : v))));
+    assert.equal(V.versionOf(older.characters.find(c => c.id === ottla), campaign.id).lorebooks, null);
+
+    // Given its own, they stand in for Base's in that campaign only.
+    library = V.setVersionBooks(library, ottla, campaign.id, ['MR - Ottla'], 4);
+    const o = library.characters.find(c => c.id === ottla);
+    assert.equal(V.ownBooks(o, campaign.id), true);
+    assert.deepEqual(V.characterIn(o, campaign.id).lorebooks, ['MR - Ottla']);
+    assert.deepEqual(V.characterIn(o, 'c_other00001').lorebooks, ['Ottla']);
+    assert.deepEqual(o.lorebooks, ['Ottla'], 'Base keeps its own');
+    assert.deepEqual(normalizeLibrary(JSON.parse(JSON.stringify(library))).characters.find(c => c.id === ottla).versions[0].lorebooks, ['MR - Ottla'], 'kept on disk');
+    await characters.save(library);
+
+    // In a chapter of that campaign: the player's books, and the scene's characters as the campaign has them.
+    const ch = addChapter(world, campaign.id, story.id, { title: 'One', players: [jack] }, 5, rnd);
+    await store.save(setLinked(ch.world, [], ['World'], 6));
+    const ref = chapterRef(ch.world.id, campaign.id, story.id, ch.chapter.id);
+    let scene = { chapterId: ch.chapter.id, ids: [ottla] };
+    const feed = makeLoreFeed({ store, characters, lorebooks, st: { currentRef: () => ref }, inScene: () => scene, log: quiet });
+    const lists = { globalLore: [], characterLore: [], chatLore: [], personaLore: [] };
+    assert.deepEqual((await feed.fill(lists)).used, ['World', 'Jack', 'MR - Ottla'], 'her Miros book, and never the other Ottla\'s');
+    scene = { chapterId: 'ch_someother1', ids: [ottla] };
+    assert.deepEqual((await feed.fill({ globalLore: [], characterLore: [], chatLore: [], personaLore: [] })).used, ['World', 'Jack'], 'a scene of another chapter counts for nothing');
+
+    // Where it is attached, renaming and deleting the book reach the version too.
+    const places = placesOf([ch.world], library);
+    const v = places.find(p => p.kind === 'version');
+    assert.deepEqual([v.key, v.name, v.books, v.route.version], [`${ottla}@${campaign.id}`, 'Ottla', ['MR - Ottla'], campaign.id]);
+    const renamed = repointBooks([], library, new Map([['MR - Ottla', 'Miros - Ottla']]), 7);
+    assert.deepEqual(renamed.library.characters.find(c => c.id === ottla).versions[0].lorebooks, ['Miros - Ottla']);
+    const off = detachBooks([], library, ['MR - Ottla'], [v.key], 8);
+    assert.deepEqual(off.library.characters.find(c => c.id === ottla).versions[0].lorebooks, [], 'an own list can be empty: no books in that campaign');
+    assert.deepEqual(V.characterIn(off.library.characters.find(c => c.id === ottla), campaign.id).lorebooks, []);
+
+    // Back to Base's.
+    const back = V.setVersionBooks(library, ottla, campaign.id, null, 9);
+    assert.deepEqual(V.characterIn(back.characters.find(c => c.id === ottla), campaign.id).lorebooks, ['Ottla']);
+    assert.equal(placesOf([ch.world], back).some(p => p.kind === 'version'), false);
+
+    // A version made from one with its own books has them too; one made from Base uses Base's.
+    const copy = V.addVersion(library, ottla, { campaign: 'c_copy000001', from: campaign.id }, 10);
+    assert.deepEqual(V.versionOf(copy.characters.find(c => c.id === ottla), 'c_copy000001').lorebooks, ['MR - Ottla']);
+
+    // The tab on a version says which it uses.
+    const lore = { index: [{ id: 'Ottla', name: 'Ottla', entries: 1 }, { id: 'MR - Ottla', name: 'MR - Ottla', entries: 1 }] };
+    const html = renderCharacterBooks(V.characterIn(o, campaign.id), lore, {}, { campaign: campaign.id, name: 'Miros', own: true, base: ['Ottla'] });
+    assert.match(html, /data-version="c_/);
+    assert.match(html, /value="own" checked/);
+    assert.match(html, /value="MR - Ottla" checked/);
 });

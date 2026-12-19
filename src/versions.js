@@ -9,7 +9,12 @@
  * mood pictures, the description, the personality and quotes, the
  * appearance, the LoRAs a picture of them is made with, and the voice.
  * Everything else (name, other names,
- * pronouns, colours, stats, lorebooks) is the same in every version.
+ * pronouns, colours, stats) is the same in every version.
+ *
+ * Lorebooks are between the two: a version uses Base's books until it is
+ * given books of its own (`lorebooks` on the version, null until then),
+ * and from then on uses those in their place in its campaign, so a book
+ * about the character elsewhere stays out of it (Dazia, 19 Dec 2026).
  *
  * A version starts as a copy, of Base or of another version, and is its
  * own from then on: a later change to Base does not reach it.
@@ -41,7 +46,26 @@ export const versionOf = (character, campaignId) => (character && campaignId ? (
  */
 export function characterIn(character, campaignId) {
     const v = versionOf(character, campaignId);
-    return v ? { ...character, ...ownFields(v) } : character;
+    if (!v) return character;
+    const seen = { ...character, ...ownFields(v) };
+    if (Array.isArray(v.lorebooks)) seen.lorebooks = v.lorebooks;
+    return seen;
+}
+
+/** Whether a campaign's version of a character has lorebooks of its own (false: it uses Base's, or there is no version). */
+export const ownBooks = (character, campaignId) => Array.isArray((versionOf(character, campaignId) || {}).lorebooks);
+
+/**
+ * The library with a version's own lorebooks set: a list to use in place
+ * of Base's in that campaign, or null to use Base's again. The same
+ * library back when there is no such version.
+ */
+export function setVersionBooks(library, characterId, campaignId, books, now = Date.now()) {
+    const c = findCharacter(library, characterId);
+    const v = versionOf(c, campaignId);
+    if (!v) return library;
+    const lorebooks = Array.isArray(books) ? [...new Set(books)] : null;
+    return updateCharacter(library, characterId, { versions: c.versions.map(x => (x === v ? { ...x, lorebooks, updatedAt: now } : x)) }, now);
 }
 
 const views = new WeakMap();    // library → Map(campaign id → that campaign's view of it)
@@ -84,7 +108,8 @@ export function addVersion(library, characterId, { campaign, world = '', from = 
     const c = findCharacter(library, characterId);
     if (!c || !campaign || versionOf(c, campaign) || c.versions.length >= MAX_VERSIONS) return library;
     const source = versionOf(c, from) || c;
-    const version = { campaign, world, ...ownFields(source), createdAt: now, updatedAt: now };
+    const books = source !== c && Array.isArray(source.lorebooks) ? [...source.lorebooks] : null;    // made from a version with books of its own, it has them too
+    const version = { campaign, world, ...ownFields(source), lorebooks: books, createdAt: now, updatedAt: now };
     return updateCharacter(library, characterId, { versions: [...c.versions, version] }, now);
 }
 

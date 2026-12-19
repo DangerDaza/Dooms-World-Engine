@@ -2,7 +2,10 @@
  * Which lorebooks are used where. A world, a campaign, a story and a
  * character each keep a list of books (`lorebooks`); none of them owns
  * a book. A chapter uses its world's, its campaign's and its story's
- * books, and the books of the characters playing in it.
+ * books, and the books of the characters playing in it and of the
+ * Workshop characters in the scene, as its campaign has them: a
+ * campaign's version of a character with books of its own uses those in
+ * place of Base's (src/versions.js).
  *
  * The books are SillyTavern's own, and SillyTavern knows a book only by
  * its name, so a link is the book's name (what the code here calls its
@@ -54,10 +57,12 @@ export function linkedAbove(world, path) {
 
 /**
  * The books a chapter uses, each once, in the order world, campaign,
- * story, then the playing characters: [{ id, from }], where `from` says
- * what linked it first.
+ * story, the playing characters, then the others in the scene (`cast`):
+ * [{ id, from }], where `from` says what linked it first. The characters
+ * are handed in as the campaign sees them (`characterIn`), so a version's
+ * own books are already in Base's place.
  */
-export function booksInPlay({ world = null, campaign = null, story = null, players = [] } = {}) {
+export function booksInPlay({ world = null, campaign = null, story = null, players = [], cast = [] } = {}) {
     const out = [];
     const seen = new Set();
     const take = (ids, from) => {
@@ -71,6 +76,7 @@ export function booksInPlay({ world = null, campaign = null, story = null, playe
     if (campaign) take(campaign.lorebooks, 'campaign');
     if (story) take(story.lorebooks, 'story');
     for (const p of players) if (p) take(p.lorebooks, 'character');
+    for (const c of cast) if (c) take(c.lorebooks, 'character');
     return out;
 }
 
@@ -79,7 +85,10 @@ export function booksInPlay({ world = null, campaign = null, story = null, playe
 /**
  * Every place a lorebook can be attached, top down: each world, its
  * campaigns and their stories, then each character.
- * [{ key, kind: 'world'|'campaign'|'story'|'character', name, inside, books, route, worldId, path, characterId }]
+ * [{ key, kind: 'world'|'campaign'|'story'|'character'|'version', name, inside, books, route, worldId, path, characterId, campaignId }]
+ * A `version` place is a campaign's version of a character that has
+ * books of its own (key `<character id>@<campaign id>`); one that uses
+ * Base's books is not a place of its own.
  * `key` names the place in a form; `inside` says what holds it ("The Eld",
  * "The Eld › Bloodwine"); `route` is the screen where it is looked after.
  */
@@ -97,10 +106,36 @@ export function placesOf(worlds = [], library = null) {
             }
         }
     }
+    const campaignNames = new Map();
+    for (const w of worlds.filter(Boolean)) for (const c of w.campaigns) campaignNames.set(c.id, displayName(c, 'Untitled campaign'));
     for (const c of library ? sortedCharacters(library) : []) {
         out.push({ key: c.id, kind: 'character', name: c.name || 'Unnamed', inside: '', books: c.lorebooks || [], route: { level: 'character', characterId: c.id, tab: 'lorebooks' }, characterId: c.id });
+        for (const v of c.versions || []) {
+            if (!Array.isArray(v.lorebooks)) continue;
+            out.push({ key: versionKey(c.id, v.campaign), kind: 'version', name: c.name || 'Unnamed', inside: campaignNames.get(v.campaign) || 'a campaign not found', books: v.lorebooks, route: { level: 'character', characterId: c.id, tab: 'lorebooks', version: v.campaign }, characterId: c.id, campaignId: v.campaign });
+        }
     }
     return out;
+}
+
+/** The key of a campaign's version of a character as a place. */
+export const versionKey = (characterId, campaignId) => `${characterId}@${campaignId}`;
+
+/**
+ * A character with the lists of their versions that have books of their
+ * own changed by `fn(list, version)` (answering the list, or the same
+ * one for no change). The same character back when nothing changed.
+ */
+function alterVersionBooks(c, fn) {
+    let touched = false;
+    const versions = (c.versions || []).map(v => {
+        if (!Array.isArray(v.lorebooks)) return v;
+        const then = fn(v.lorebooks, v);
+        if (then === v.lorebooks) return v;
+        touched = true;
+        return { ...v, lorebooks: then };
+    });
+    return touched ? versions : null;
 }
 
 /** Where each book is attached: a Map from a book's id to its places, in the order of placesOf. */
@@ -163,10 +198,19 @@ function moveBooks(worlds, library, bookIds, keys, add, now) {
     }
     let lib = library;
     for (const c of library ? library.characters : []) {
-        if (!want.has(c.id)) continue;
-        const had = c.lorebooks || [];
-        const then = after(had);
-        if (then.length !== had.length) lib = updateCharacter(lib, c.id, { lorebooks: then }, now);
+        const fields = {};
+        if (want.has(c.id)) {
+            const had = c.lorebooks || [];
+            const then = after(had);
+            if (then.length !== had.length) fields.lorebooks = then;
+        }
+        const versions = alterVersionBooks(c, (had, v) => {
+            if (!want.has(versionKey(c.id, v.campaign))) return had;
+            const then = after(had);
+            return then.length !== had.length ? then : had;
+        });
+        if (versions) fields.versions = versions;
+        if (Object.keys(fields).length) lib = updateCharacter(lib, c.id, fields, now);
     }
     return { worlds: changed, library: lib !== library ? lib : null };
 }
@@ -210,9 +254,13 @@ export function repointBooks(worlds, library, to, now = Date.now()) {
     }
     let lib = library;
     for (const c of library ? library.characters : []) {
+        const fields = {};
         const had = c.lorebooks || [];
         const then = after(had);
-        if (then !== had) lib = updateCharacter(lib, c.id, { lorebooks: then }, now);
+        if (then !== had) fields.lorebooks = then;
+        const versions = alterVersionBooks(c, after);
+        if (versions) fields.versions = versions;
+        if (Object.keys(fields).length) lib = updateCharacter(lib, c.id, fields, now);
     }
     return { worlds: changed, library: lib !== library ? lib : null, links };
 }

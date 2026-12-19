@@ -177,6 +177,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | A new story begins with all of the campaign's intros at once, as swipes of its first message. | "Also tell the code session to make all intros spawn in at first as just swipes of the first one like DES does it". Built as **All of them, as swipes**, picked to begin with when a campaign has two or more intros; SillyTavern goes round them without asking the model, and the story keeps the one showing when the first reply is asked for (PR 54). The rest is Claude's choice: see [[Waiting on Dazia]]. | [[Scene Zero intros]] |
 | One intro picked still brings the others, as swipes after it. | Asked on a card, "When you pick one intro, should the others still come as swipes?", with "No, only the one picked" (as PR 54 built it) and "Yes, picked one first", Dazia chose "Yes, picked one first". The chat opens on the one picked and the campaign's other intros follow it, on a story's first chapter (PR 55). | [[Scene Zero intros]] |
 
+## 19 Dec 2026: a campaign version's own lorebooks
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| A campaign's version of a character can have lorebooks of its own, used there in place of Base's. | Ottla's Miros version kept getting the other Ottla's book; asked whether a character can use its own lorebook in each campaign, Dazia said "that should already be a thing". Built on the version's Lorebooks tab (PR 56). | [[Campaign versions]], [[Lorebook layers]] |
+
 ## 19 Dec 2026: bigger pictures in Cast Chat
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |

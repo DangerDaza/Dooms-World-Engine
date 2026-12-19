@@ -39,7 +39,7 @@ These are faults, not missing features.
 - **"Appearance" is stored and not used.** See [[Character library]].
 - **A character's scores are not told to the narrator.** The dice read them when a roll is made; the narrator is given only the names of the stats and skills. See [[Stats]] and [[Dice]].
 - **What a character remembers is told only while they are in the scene,** and only for the campaign being played. See [[Canon memory]].
-- **An NPC's lorebook links are stored and not used.** Only the player characters' books go into a chapter, because chapters have no cast of NPCs yet. See [[Lorebook layers]].
+- **A character only named in passing brings no lorebook.** The books of the players and of the Workshop characters Cast View has as here are used; a stranger has none. See [[Lorebook layers]].
 - **Books switched on in SillyTavern itself still apply** in a chapter, on top of DWE's. See [[How lore reaches a reply]].
 - **SillyTavern's persona description, or a persona locked to a chat, may still feed into a chapter** or override the name. See [[Stage card]].
 - **Cast Chat depends on the model following the marking instructions.** A model that ignores them gives narration only. See [[Speaker marks]].

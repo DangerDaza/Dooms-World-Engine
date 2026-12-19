@@ -59,7 +59,8 @@ test('a version starts as a copy of Base, is its own from then on, and shares ev
     const base = L.findCharacter(lib, mara);
     assert.deepEqual([made.campaign, made.world, made.createdAt], [WINE, ELD, 5]);
     for (const field of L.VERSIONED) assert.deepEqual(made[field], base[field], `${field} is copied`);
-    assert.deepEqual(Object.keys(made).sort(), ['campaign', 'world', 'imported', 'createdAt', 'updatedAt', ...L.VERSIONED].sort(), 'a version holds the per-version fields and nothing shared');
+    assert.deepEqual(Object.keys(made).sort(), ['campaign', 'world', 'imported', 'createdAt', 'updatedAt', 'lorebooks', ...L.VERSIONED].sort(), 'a version holds the per-version fields and nothing shared');
+    assert.equal(made.lorebooks, null, 'and uses Base\'s lorebooks until it is given its own');
 
     // A change on the version stays on the version; a shared field changed there changes the character
     next = V.updateIn(next, mara, WINE, { description: 'A court vampire.', portrait: `dwe-portrait-${mara}-9.png`, name: 'Mara Vale', color: '#112233' }, 6);

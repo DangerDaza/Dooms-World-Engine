@@ -179,7 +179,7 @@ export function picturesOf(character) {
     return [...out];
 }
 
-/** Every lorebook name the world, its campaigns and stories, and these characters link, each once, in that order. */
+/** Every lorebook name the world, its campaigns and stories, and these characters (and their campaign versions) link, each once, in that order. */
 export function linkedBooks(world, characters = []) {
     const out = [];
     const add = (names) => { for (const n of Array.isArray(names) ? names : []) if (isBookName(n) && !out.some(x => sameBookName(x, n))) out.push(n); };
@@ -188,7 +188,10 @@ export function linkedBooks(world, characters = []) {
         add(c.lorebooks);
         for (const s of c.stories) add(s.lorebooks);
     }
-    for (const c of characters) add(c.lorebooks);
+    for (const c of characters) {
+        add(c.lorebooks);
+        for (const v of Array.isArray(c.versions) ? c.versions : []) add(v && v.lorebooks);    // a campaign version's own books
+    }
     return out;
 }
 
@@ -640,7 +643,7 @@ export function planImport(found, here, choices = {}, { now = Date.now(), random
         if (mine && !differs) characters.same++;
         if (differs) characters.differ.push({ id: c.id, name: c.name });
         const inFile = (name) => { const p = found.pictures.get(name); return !!p && p.of === c.id; };
-        const base = taken ? { ...c, stats: pruneSheet(normalizeSheet(rekey(c.stats, stats.map)), stats.attributes), lorebooks: linksHere(c.lorebooks) } : c;
+        const base = taken ? { ...c, stats: pruneSheet(normalizeSheet(rekey(c.stats, stats.map)), stats.attributes), lorebooks: linksHere(c.lorebooks), versions: versionsOf(c).map(v => (Array.isArray(v.lorebooks) ? { ...v, lorebooks: linksHere(v.lorebooks) } : v)) } : c;
         let merged = mergeCharacter(mine, base, mine && taken ? 'theirs' : 'mine', idMap);
         if (merged === mine) continue;
         const kept = new Set(mine ? picturesOf(mine) : []);
