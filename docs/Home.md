@@ -1,7 +1,7 @@
 ---
 tags:
   - dwe/home
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Dooms World Engine
 
