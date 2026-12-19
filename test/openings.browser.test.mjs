@@ -2,7 +2,8 @@
  * Scene Zero intros in a real browser, over the stand-in SillyTavern with
  * a working chat (test/support/standIn.mjs): a campaign's list of intros,
  * the new story form that drops into Cast Chat with the intro picked, a
- * story's own copy, and a story that is only made and started later.
+ * story's own copy, a story that is only made and started later, and a
+ * story that begins with every intro as swipes of its first message.
  * Skipped when Playwright isn't installed.
  * test/openings.realSillyTavern.test.mjs does the same walk in a real one.
  */
@@ -22,7 +23,7 @@ const OLD = { id: ids.old, title: 'Under the overpass', text: 'The rain has not 
  * a campaign's: two campaigns, no stories, one opening saved on the world.
  * `players` is how many player characters the library has.
  */
-async function open({ phone = false, players = 1 } = {}) {
+async function open({ phone = false, players = 1, intros = null } = {}) {
     const server = await serveStandIn();
     const browser = await chromium.launch();
     const page = await browser.newPage(phone ? { viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true } : { viewport: { width: 1100, height: 900 } });
@@ -31,11 +32,11 @@ async function open({ phone = false, players = 1 } = {}) {
     await page.goto(server.url);
     await page.waitForSelector('#dwe-menu-open');
     if (phone) await page.evaluate(() => document.body.classList.add('phone'));
-    await page.evaluate(({ ids, OLD, players }) => {
+    await page.evaluate(({ ids, OLD, players, intros }) => {
         const now = 1;
         files[`dwe-world-${ids.world}.json`] = JSON.stringify({
-            v: 1, id: ids.world, name: 'Night City', about: 'Rain, neon and debt.', createdAt: now, updatedAt: now, openings: [OLD],
-            campaigns: [{ id: ids.campaign, name: 'Escrow', about: '', createdAt: now, stories: [] }, { id: ids.other, name: 'Paper Crown', about: '', createdAt: now, stories: [] }],
+            v: 1, id: ids.world, name: 'Night City', about: 'Rain, neon and debt.', createdAt: now, updatedAt: now, openings: intros ? [] : [OLD],
+            campaigns: [{ id: ids.campaign, name: 'Escrow', about: '', createdAt: now, stories: [], openings: intros || [] }, { id: ids.other, name: 'Paper Crown', about: '', createdAt: now, stories: [] }],
         });
         files['dwe-characters.json'] = JSON.stringify({
             version: 1,
@@ -46,7 +47,7 @@ async function open({ phone = false, players = 1 } = {}) {
             ],
         });
         settings.doomsWorldEngine = { worlds: [{ id: ids.world, name: 'Night City', campaigns: 2, updated: now }] };
-    }, { ids, OLD, players });
+    }, { ids, OLD, players, intros });
     await page.click('#dwe-menu-open');
     await page.click('.dwe-item-open:has-text("Night City")');
     await page.click('.dwe-item-open:has-text("Escrow")');
@@ -92,10 +93,8 @@ test('intros: a campaign\'s list, and a new story that begins with one and opens
         assert.equal(await page.isVisible(`${NEW} textarea[name=opening]`), false, 'the box to write in waits until writing one is the choice');
         assert.equal(await page.isChecked(`${NEW} input[name=players]`), true, 'a lone player character is ticked already');
 
-        // Start asks for a choice first; what was typed stays
-        await page.click(`${NEW} button[value=start]`);
-        await page.waitForSelector('text=Pick how the story begins');
-        assert.equal(await page.inputValue(`${NEW} input[name=name]`), 'The long way back');
+        // with two intros, every intro as swipes is picked to begin with; another can be chosen
+        assert.equal(await page.isChecked(`${NEW} input[name=openingId][value=all]`), true);
         await page.check(`${NEW} input[name=openingId][value=new]`);
         assert.equal(await page.isVisible(`${NEW} textarea[name=opening]`), true);
         await page.check(`${NEW} input[name=openingId][value="${bar.id}"]`);
@@ -221,6 +220,65 @@ test('intros: a story that is only made keeps its intro for its first chapter; o
         assert.equal(w.campaigns[0].stories[0].opening, null);
         assert.equal(w.campaigns[0].openings.length, 2);
         assert.equal(await count(page, 'text=Scene Zero'), 0, 'a story under way with no intro says nothing about one');
+        assert.deepEqual(t.errors, []);
+    } finally {
+        await t.close();
+    }
+});
+
+test('intros: every intro at once, as swipes of the first message, and the story keeps the one showing when it is played on', { skip }, async () => {
+    const BAR = { id: 'op_bar0000001', title: 'The noodle bar', text: '{{user}} wakes on a bench in the back of Lucky Tan\'s.' };
+    const t = await open({ intros: [OLD, BAR] });
+    const { page } = t;
+    try {
+        await page.click('text=+ New story');
+        await page.waitForSelector(NEW);
+        assert.equal(await page.isChecked(`${NEW} input[name=openingId][value=all]`), true, 'picked to begin with');
+        assert.match(await page.textContent(`${NEW} .dwe-opening:has(input[value=all])`), /All of them, as swipes.*It opens on "Under the overpass"; swipe to the other one\./s);
+        assert.equal(await page.isVisible(`${NEW} textarea[name=opening]`), false);
+        await page.click(`${NEW} button[value=start]`);
+        await page.waitForSelector('.dwe-chapter');
+
+        // the chat opens on the first, the other is a swipe of it, with the name filled in both
+        assert.match(await page.textContent('.dwe-ch-messages'), /The rain has not stopped in nine days\..*Jack is late\./s);
+        assert.equal(await page.textContent('.dwe-versions'), '1/2');
+        const first = await page.evaluate(() => ({ n: stctx.chat.length, m: stctx.chat[0], file: chats[Object.keys(chats)[0]][1] }));
+        assert.equal(first.n, 1);
+        assert.deepEqual(first.m.swipes, ['The rain has not stopped in nine days.\n\nJack is late.', 'Jack wakes on a bench in the back of Lucky Tan\'s.']);
+        assert.equal(first.m.swipe_id, 0);
+        assert.deepEqual(first.file.swipes, first.m.swipes, 'written so in the chat\'s file');
+        let w = await world(page);
+        assert.deepEqual([w.campaigns[0].stories[0].name, w.campaigns[0].stories[0].opening.from], ['Under the overpass', ids.old], 'the first one, for now');
+
+        // a swipe shows the other; past the last it goes back to the first, and nothing is asked of the model
+        await page.click('[data-action="chapter-swipe"][data-way="right"]');
+        await page.waitForFunction(() => document.querySelector('.dwe-versions').textContent === '2/2');
+        assert.match(await page.textContent('.dwe-ch-messages'), /Jack wakes on a bench in the back of Lucky Tan's\./);
+        assert.ok(!(await page.textContent('.dwe-ch-messages')).includes('nine days'));
+        await page.click('[data-action="chapter-swipe"][data-way="right"]');
+        await page.waitForFunction(() => document.querySelector('.dwe-versions').textContent === '1/2');
+        assert.match(await page.textContent('.dwe-ch-messages'), /nine days/);
+        await page.click('[data-action="chapter-swipe"][data-way="right"]');
+        await page.waitForFunction(() => document.querySelector('.dwe-versions').textContent === '2/2');
+        assert.deepEqual(await page.evaluate(() => log.filter(l => l.startsWith('generate'))), [], 'no reply was asked for');
+        assert.equal(await count(page, '.dwe-ch-failed:not(:empty)'), 0, 'and no failure is said');
+
+        // played on: the narrator gets the one showing, and the story keeps it, its name following the intro's
+        await page.evaluate(() => { replies.push('Mara looks up.'); });
+        await page.fill('.dwe-ch-box', 'I sit up.');
+        await page.click('.dwe-ch-send');
+        await page.waitForSelector('.dwe-ch-messages:has-text("Mara looks up.")');
+        const asked = await page.evaluate(() => JSON.stringify(sent.at(-1)));
+        assert.match(asked, /Lucky Tan's/);
+        assert.ok(!asked.includes('nine days'), 'the other intro is not sent');
+        await page.waitForFunction((file) => JSON.parse(files[file]).campaigns[0].stories[0].opening.from === 'op_bar0000001', `dwe-world-${ids.world}.json`);
+        w = await world(page);
+        assert.deepEqual(w.campaigns[0].stories[0].opening, { title: BAR.title, text: BAR.text, from: BAR.id });
+        assert.equal(w.campaigns[0].stories[0].name, 'The noodle bar');
+        // and the story's screen says so
+        await page.click('.dwe-ch-back');
+        await page.waitForSelector('.dwe-intro-own-story');
+        assert.match(await page.textContent('.dwe-intro-own-story'), /The noodle bar.*How this story began\./s);
         assert.deepEqual(t.errors, []);
     } finally {
         await t.close();

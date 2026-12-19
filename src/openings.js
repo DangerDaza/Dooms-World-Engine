@@ -8,6 +8,14 @@
  * story's own, so changing it never changes the campaign's list, and
  * changing the list never changes a story.
  *
+ * A story can also begin with every intro at once (`PICK.all`, Dazia,
+ * 19 Dec 2026: "make all intros spawn in at first as just swipes of the
+ * first one like DES does it"): its chat opens on the first, with the
+ * others as swipes of that first message, as SillyTavern does with a
+ * card's alternate greetings. The story's copy is the first to begin with
+ * and is settled on whichever was showing once the story is played on
+ * (`settleOpening`).
+ *
  * Nothing here names a character: an intro is written once and played by
  * whoever is picked when the story starts, so `{{user}}` in its text stands
  * for them until then (`fillNames`).
@@ -16,7 +24,7 @@
  * (`normalizeOpening`, `normalizeStoryOpening`).
  */
 
-import { newId, normalizeOpening, normalizeStoryOpening, findCampaign, findStory, touch, MAX_OPENINGS } from './model.js';
+import { newId, normalizeOpening, normalizeStoryOpening, findCampaign, findStory, touch, rename, MAX_OPENINGS } from './model.js';
 
 /** One of a campaign's intros by its id, or null. */
 export const findOpening = (campaign, id) => (campaign && id ? campaign.openings.find(o => o.id === id) || null : null);
@@ -71,15 +79,28 @@ export function setStoryOpening(world, campaignId, storyId, opening, now = Date.
 export const inPool = (campaign, opening) => !!campaign && !!opening && campaign.openings.some(o => o.text === opening.text);
 
 /** What a form's choice of intro is called there: one written in the form, the story's own, none, or (anything else) the id of one of the campaign's. */
-export const PICK = Object.freeze({ own: 'new', story: 'story', none: 'none' });
+export const PICK = Object.freeze({ own: 'new', story: 'story', none: 'none', all: 'all' });
+
+/** Whether a campaign has enough intros for "All of them, as swipes" to mean anything: two or more. */
+export const offersAll = (campaign) => !!campaign && campaign.openings.length >= 2;
+
+/**
+ * What a form that begins a story has picked before anyone touches it: every intro as swipes when there are
+ * several, the one intro when there is one, and writing one when there are none.
+ */
+export function firstPick(campaign) {
+    if (offersAll(campaign)) return PICK.all;
+    return campaign && campaign.openings.length === 1 ? campaign.openings[0].id : PICK.own;
+}
 
 /**
  * The intro a form chose, as a story would keep it: { opening } ({ title, text, from }, or null for none), or
- * { error } with what to say when the choice can't be used.
+ * { error } with what to say when the choice can't be used. With every intro picked (`PICK.all`) the answer is
+ * also `rest`: the other intros, as copies in the list's order, to be swipes of the first message after `opening`.
  * @param {object} campaign
  * @param {object|null} story     the story a chapter is started in, when there is one
  * @param {object} pick
- * @param {string} pick.openingId  PICK.own, PICK.story, PICK.none, an intro's id, or '' when nothing was picked
+ * @param {string} pick.openingId  PICK.own, PICK.story, PICK.none, PICK.all, an intro's id, or '' when nothing was picked
  * @param {string} [pick.opening]  what was typed, for PICK.own
  * @param {string} [pick.title]    its title, where the form asks for one
  * @param {object} [opt]
@@ -89,6 +110,11 @@ export const PICK = Object.freeze({ own: 'new', story: 'story', none: 'none' });
 export function chosen(campaign, story, { openingId = '', opening = '', title = '' } = {}, { must = false } = {}) {
     const offered = !!campaign && campaign.openings.length > 0;
     if (openingId === PICK.none) return { opening: null };
+    if (openingId === PICK.all) {
+        if (!offered) return { error: 'This campaign has no intros any more. Pick another way to begin.' };
+        const [first, ...rest] = campaign.openings.map(copyOf);
+        return { opening: first, rest };
+    }
     if (openingId === PICK.story) return story && story.opening ? { opening: story.opening } : { error: 'This story has no intro of its own any more. Pick another way to begin.' };
     if (openingId === PICK.own || !openingId) {
         const own = normalizeStoryOpening({ title, text: opening });
@@ -112,3 +138,31 @@ export function fillNames(text, name) {
 
 /** What an intro is called where it has no title. */
 export const openingTitle = (opening, fallback = 'Untitled intro') => (opening && opening.title) || fallback;
+
+/**
+ * The world with a story's copy of its intro set to the one its first chapter is showing, for a story that began
+ * with every intro as swipes: the first message of the story's first chapter has swipes, and the text showing is
+ * one of the campaign's intros with the names filled in. A story that was named after its intro (its name is the
+ * old intro's title) takes the new one's title too. The same world back when there is nothing to settle: another
+ * chapter, a first message with one version, the story already holding what shows, or a text that is none of the
+ * intros (edited, or an intro changed since).
+ * @param {object} world
+ * @param {object} ids              { campaignId, storyId, chapterId }
+ * @param {object|null} first       the first message of the chapter's chat, as SillyTavern keeps it
+ * @param {string} userName         who plays, as their names went into the chat
+ */
+export function settleOpening(world, { campaignId, storyId, chapterId }, first, userName, now = Date.now()) {
+    const campaign = findCampaign(world, campaignId);
+    const story = findStory(campaign, storyId);
+    if (!story || !story.chapters.length || story.chapters[0].id !== chapterId) return world;
+    if (!first || first.is_user || !Array.isArray(first.swipes) || first.swipes.length < 2) return world;
+    const shown = String(first.mes || '').trim();
+    const as = (o) => fillNames(o.text, userName).trim();
+    if (!shown || (story.opening && as(story.opening) === shown)) return world;
+    const found = campaign.openings.find(o => as(o) === shown);
+    if (!found) return world;
+    const was = story.opening;
+    let next = setStoryOpening(world, campaignId, storyId, copyOf(found), now);
+    if (was && was.title && story.name === was.title && found.title) next = rename(next, [campaignId, storyId], found.title, now);
+    return next;
+}

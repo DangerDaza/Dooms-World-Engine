@@ -178,8 +178,10 @@ export function footHtml({ i, kind, last = false, open = false, confirming = fal
         ? `<button type="button" class="dwe-tool" data-action="chapter-edit" ${at}>Edit</button><button type="button" class="dwe-tool" data-action="chapter-delete-ask" ${at}>Delete</button>${toolMore}` : ''}`;
     if (!last || kind !== 'reply') return `${last && kind === 'own' && again ? AGAIN_BUTTON : ''}${more}`;
     const count = versions && versions.of > 0 ? `<span class="dwe-versions" aria-label="Version ${versions.at} of ${versions.of}">${versions.at}/${versions.of}</span>` : '';
+    // The first message, while nothing has been played on, goes round its versions (a card's greetings, a story's intros) instead of asking for a new one.
+    const next = Number(i) === 0 ? 'Next version. After the last one, back to the first.' : 'Next version. After the last one, a new reply is written.';
     const swipes = canSwipe
-        ? `<span class="dwe-swipes"><button type="button" class="dwe-tool" data-action="chapter-swipe" data-way="left" aria-label="Earlier version" title="Earlier version">‹</button>${count}<button type="button" class="dwe-tool" data-action="chapter-swipe" data-way="right" aria-label="Next version" title="Next version. After the last one, a new reply is written.">›</button></span>`
+        ? `<span class="dwe-swipes"><button type="button" class="dwe-tool" data-action="chapter-swipe" data-way="left" aria-label="Earlier version" title="Earlier version">‹</button>${count}<button type="button" class="dwe-tool" data-action="chapter-swipe" data-way="right" aria-label="Next version" title="${next}">›</button></span>`
         : '';
     return `${swipes}<button type="button" class="dwe-tool" data-action="chapter-regenerate" title="Throw this reply away and ask again">Regenerate</button><button type="button" class="dwe-tool" data-action="chapter-continue" title="Ask the narrator to carry on from here">Continue</button>${more}`;
 }

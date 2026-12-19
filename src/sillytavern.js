@@ -83,9 +83,9 @@ export function makeSillyTavern(ctx, { loadScript = () => import('/script.js'), 
          * chat's, src/adoptChat.js). SillyTavern writes over a file of the same name without a word, so the name
          * must be a free one: a new chapter's id makes it so, and src/worldFileImport.js asks `stageChats` first.
          */
-        async createChat({ fileName, userName, opening, messages = null, ref, metadata = null, created = '' }) {
+        async createChat({ fileName, userName, opening, more = [], messages = null, ref, metadata = null, created = '' }) {
             await ensureStage();
-            await post('/api/chats/save', { ch_name: STAGE_NAME, file_name: fileName, chat: chatLines({ userName, opening, messages, ref, metadata, created }), avatar_url: STAGE_AVATAR, force: false });
+            await post('/api/chats/save', { ch_name: STAGE_NAME, file_name: fileName, chat: chatLines({ userName, opening, more, messages, ref, metadata, created }), avatar_url: STAGE_AVATAR, force: false });
         },
 
         /**

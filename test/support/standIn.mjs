@@ -190,6 +190,7 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
     return finished ? m.mes : undefined;
   }
 
+  let tainted = false;    // the open chat has been played on (a message sent): see swipe.to
   async function generate(type) {
     log.push('generate ' + type);
     if (generating) return;
@@ -208,6 +209,7 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
     if (type === 'normal' && text) {
       box.value = '';
       if (text.startsWith('/')) { log.push('slash ' + text); busy(false); await emit(T.GENERATION_ENDED, chat.length); return; }
+      tainted = true;    // played on: the first message no longer goes round its versions (SillyTavern keeps this as chat_metadata.tainted)
       chat.push({ name: stctx.name1, is_user: true, is_system: false, mes: text, extra: {} });
       await stctx.saveChat();
       await emit(T.MESSAGE_SENT, chat.length - 1);
@@ -279,6 +281,7 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
       stctx.chatId = file;    // what SillyTavern's getCurrentChatId answers: the open chat's file name
       stctx.chatMetadata = structuredClone(lines[0].chat_metadata || {});
       chat.length = 0;
+      tainted = false;
       chat.push(...structuredClone(lines.slice(1)));
       draw();
       await emit(T.CHAT_CHANGED, file);
@@ -324,6 +327,7 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
       stctx.chatId = undefined;
       stctx.chatMetadata = {};
       chat.length = 0;
+      tainted = false;
       draw();
       await emit(T.CHAT_CHANGED, undefined);
       return true;
@@ -349,6 +353,8 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
           m.swipe_id--;
         } else if (m.swipe_id < m.swipes.length - 1) {
           m.swipe_id++;
+        } else if (chat.length === 1 && !tainted) {
+          m.swipe_id = 0;    // the first message of a chat not played on yet goes back to its first version (SillyTavern's "pristine greeting")
         } else {
           m.swipe_id = m.swipes.length;    // past the last version: a new one is written
           await emit(T.MESSAGE_SWIPED, chat.length - 1);

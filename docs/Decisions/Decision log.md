@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Decision log
 
@@ -169,6 +169,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Decision | In Dazia's words, or what was chosen | Where it shows |
 | --- | --- | --- |
 | Cast Chat draws a reply's HTML the way SillyTavern does, through SillyTavern's own safety cleaner. | Shown a name plate printed as code: "I take it this is cast chats attempt at showing html?" Offered to draw it as SillyTavern does, with the same cleanup that strips scripts, Dazia said "Yes" (PR 53). HTML comments are hidden. | [[Cast Chat]] |
+
+## 19 Dec 2026: every intro as swipes of the first message
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| A new story begins with all of the campaign's intros at once, as swipes of its first message. | "Also tell the code session to make all intros spawn in at first as just swipes of the first one like DES does it". Built as **All of them, as swipes**, picked to begin with when a campaign has two or more intros; SillyTavern goes round them without asking the model, and the story keeps the one showing when the first reply is asked for (PR 54). The rest is Claude's choice: see [[Waiting on Dazia]]. | [[Scene Zero intros]] |
 
 ## Related
 

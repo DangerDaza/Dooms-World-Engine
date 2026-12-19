@@ -34,9 +34,10 @@ export function refOfMetadata(metadata) {
  * anything else the header's chat_metadata should hold (a chat brought in
  * from a world's file keeps its author's note: src/worldFileImport.js);
  * the chapter's own line always wins. `created` is when the chat was made,
- * when that is not now.
+ * when that is not now. `more` are further openings, written as swipes of
+ * the first message (a story begun with every intro: src/openings.js).
  */
-export function chatLines({ userName, opening, ref, messages = null, metadata = null, created = '', now = new Date() }) {
+export function chatLines({ userName, opening, more = [], ref, messages = null, metadata = null, created = '', now = new Date() }) {
     const stamp = now.toISOString();
     const lines = [{
         user_name: userName,
@@ -45,7 +46,12 @@ export function chatLines({ userName, opening, ref, messages = null, metadata = 
         chat_metadata: { ...(metadata && typeof metadata === 'object' && !Array.isArray(metadata) ? metadata : {}), [META_KEY]: ref },
     }];
     if (Array.isArray(messages)) return lines.concat(messages);
-    const text = String(opening || '').trim();
-    if (text) lines.push({ name: STAGE_NAME, is_user: false, is_system: false, send_date: stamp, mes: text, extra: {} });
+    const texts = [opening, ...(Array.isArray(more) ? more : [])].map(t => String(t || '').trim()).filter(Boolean);
+    if (!texts.length) return lines;
+    const first = { name: STAGE_NAME, is_user: false, is_system: false, send_date: stamp, mes: texts[0], extra: {} };
+    // Several intros: the others are swipes of the first message, as SillyTavern writes a card's alternate greetings.
+    // While the chat has not been played on, SillyTavern loops through them instead of asking for a new reply.
+    if (texts.length > 1) Object.assign(first, { swipe_id: 0, swipes: texts, swipe_info: texts.map(() => ({ send_date: stamp, extra: {} })) });
+    lines.push(first);
     return lines;
 }

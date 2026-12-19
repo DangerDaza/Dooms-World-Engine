@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Pull requests
 
@@ -65,6 +65,7 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | 51 | 18 Dec 2026 | Characters with no picture get one by themselves. Dazia: "There should be an option to generate pics for characters that don't have them as they enter chat", "Des does tgis", and on a card, "Workshop characters only". **Draw missing portraits by themselves**, a switch in the Portraits part of the Image generation section, off to start with. Once on, a few seconds after each reply every Workshop character Cast View has in the scene with no picture (players too) is drawn, one at a time, from their Appearance and LoRAs, and the picture is theirs at once, on their version for the campaign when they have one. An empty Appearance is written by the model first and saved in the box. A line over the message box says who is being drawn, with Stop. A picture someone set is never replaced; two failures in a row stop it until the chapter is opened again. A copy from DES never switches it on. | [[Missing portraits]], [[Image generation]] |
 | 52 | 18 Dec 2026 | Back on a phone stays inside SillyTavern. Dazia asked whether SillyTavern could be stopped from closing on Back, and said "Yes" to DWE catching it. Back closes whatever is open (the D menu, a side page, a drawer, a form, SillyTavern's popup or drawer), otherwise goes up one screen as the crumbs do, from a chapter to its story and on up to Worlds, and on Worlds asks you to press Back again to leave. A switch in Settings, on to start. A desk's Back is left alone. | [[Back button]] |
 | 53 | 18 Dec 2026 | The model's own HTML drawn in Cast Chat. Dazia, shown a name plate printed as code: "I take it this is cast chats attempt at showing html?", then "Yes" to drawing it as SillyTavern does. A block of HTML in a reply (a styled box, a table, a picture) is drawn as HTML in a row of its own, after SillyTavern's own safety cleaner has taken out scripts and anything unsafe; a style block is left out, and HTML comments never show. Speaker marks, dice, items, quests and live streaming are read as before. | [[Cast Chat]] |
+| 54 | 19 Dec 2026 | Every intro at once, as swipes. Dazia: "make all intros spawn in at first as just swipes of the first one like DES does it". A new story in a campaign with two or more intros begins, unless you pick otherwise, on the first intro with the others as versions of that first message, the way SillyTavern brings in a character card's greetings: swipe to look through them without the model being asked, and the one showing when you send your first message is the one the story keeps (its name follows when it was named after the intro). Offered on a story's first chapter too. | [[Scene Zero intros]] |
 
 The numbers are in the order the pull requests were opened, which is not always the order they merged: 15 merged a few minutes after 16, 21 after 22, 26 after 30, 17 after 26, and 27 after 17, which it is built on.
 
