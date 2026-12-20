@@ -29,7 +29,7 @@ On a phone the panel fills the screen, like every tool's drawer:
 ### Presets
 
 - A preset has a **name** and **what it says**. One with no name takes the start of its words.
-- **Put it in every new chapter** marks it **Always**: a chapter started from then on begins with it in its note. If SillyTavern has a default Author's Note for new chats, that comes first and the Always presets after it.
+- **Put it in every new chapter** (Dazia's choice on a card, 19 Dec 2026: "Yes, ones I mark 'always'") marks it **Always**: a chapter started from then on begins with it in its note. If SillyTavern has a default Author's Note for new chats, that comes first and the Always presets after it.
 - **Edit** and **✕** are on every preset. Deleting asks first. A note it is already in keeps its copy of the words.
 - New libraries start with one preset, "Do not parrot", which says "Do not parrot the user."
 
@@ -63,7 +63,6 @@ SillyTavern's own Author's Note sits in a panel behind its chat screen, which Ca
 
 ## Waiting on Dazia
 
-- Whether an Always switch is wanted (asked on a card; built with it).
 - Chapters only, not ordinary chats.
 
 ## Known gaps
