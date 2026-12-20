@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 3
 changed: PR 48
-updated: 2026-12-16
+updated: 2026-12-20
 ---
 # Chapter view
 
@@ -30,7 +30,7 @@ DWE's own place where a chapter is played. It stands where SillyTavern's chat ar
 
 **Thoughts.** When the model sent its own thinking, a folded "Thoughts" line sits above the reply.
 
-**Long chats.** Only the latest messages are drawn when you enter. **Show earlier messages** adds more. **↓ Latest** appears when you have scrolled up, and jumps to the newest. The view follows new text only while you are at the bottom, and never moves the page while a finger is on it.
+**Long chats.** Only the latest messages are drawn when you enter. **Show earlier messages** adds more. A small round **↓** button (Latest) appears at the bottom right when you have scrolled up, and jumps to the newest. The view follows new text only while you are at the bottom, and never moves the page while a finger is on it.
 
 **The ⋯ options:**
 

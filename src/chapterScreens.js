@@ -363,7 +363,7 @@ export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = fals
                     ${reading ? '<p class="dwe-item-meta dwe-ch-shown" hidden></p><button type="button" class="dwe-add dwe-ch-later" data-action="chapter-later" hidden>Show more of this chapter</button>' : ''}
                 </div>
             </div>
-            <button type="button" class="dwe-btn dwe-ch-latest" data-action="chapter-latest" hidden>↓ Latest</button>
+            <button type="button" class="dwe-btn dwe-ch-latest" data-action="chapter-latest" aria-label="Latest" title="Latest" hidden>↓</button>
             ${DRAWER}
         </div>
         <p class="dwe-error dwe-ch-error" role="alert" hidden></p>
