@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 # Decision log
 
@@ -221,6 +221,13 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | A quick way to edit a chat's Author's Note, and presets of lines kept for every chat. | "We need a way to quickly be able to edit author's notes and have a bunch of presets that you can build so like I always put do not parrot the user. I want to be able to save that and use it in other chats quickly" | [[Author's Note presets]] |
 | Presets marked Always go into every new chapter's note by themselves. | Asked on a card "Should some presets go into every new chapter by themselves?", Dazia chose "Yes, ones I mark 'always'". | [[Author's Note presets]] |
+
+## 22 Dec 2026: ending a chapter hands the story on
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| Ending a chapter keeps the characters and story consistent in a fresh chat, and saves tokens. | "The whole point of this is to keep the characters consistent and the story consistent and also save on tokens by starting a new chat" (21 Dec), after asking for real research first. | [[Ending a chapter]] |
+| Build it from the research. | "I want you to take what DWE has and build it and change it into a functioning system using the info above. we need think this through at every step and really make a functional and easy to use system here". This is a note for the narrator, not the "previously on" recap declined on 12 Dec. | [[Ending a chapter]] |
 
 ## Related
 

@@ -254,8 +254,9 @@ export const lookChoicesHtml = (action, chosen) => choicesHtml('look', action, L
  * @param {string} [look]   'rows' or 'cards'
  * @param {boolean} [reading]  a finished chapter, only read: no replies to come, so only the look is offered
  * @param {boolean} [plain]    an ordinary SillyTavern chat (src/plainChat.js): the look, and what showing it here does and doesn't do
+ * @param {boolean} [carried]  the chapter began with a note from the one before (src/handoffNote.js): its panel is offered
  */
-export function optionsHtml(marking, look = LOOKS[0], reading = false, plain = false) {
+export function optionsHtml(marking, look = LOOKS[0], reading = false, plain = false, carried = false) {
     const looks = `<fieldset class="dwe-fieldset"><legend>How Cast Chat looks</legend><div class="dwe-checks dwe-openings">${choicesHtml('look', 'chapter-look', LOOK_CHOICES, normalizeLook(look))}</div></fieldset>`;
     if (reading) return looks;
     if (plain) {
@@ -267,6 +268,8 @@ export function optionsHtml(marking, look = LOOKS[0], reading = false, plain = f
     return `${looks}
         <fieldset class="dwe-fieldset"><legend>How replies mark who is speaking</legend><div class="dwe-checks dwe-openings">${markingChoicesHtml('chapter-marking', marking)}</div>
         <p class="dwe-item-meta">Used from the next reply on. Messages already written keep their marks and still show. The same choice is in Settings.</p></fieldset>
+        <div class="dwe-ch-more"><button type="button" class="dwe-btn dwe-btn-main" data-action="handoff-open">End chapter</button><span class="dwe-item-meta">Writes a note of where everything stands, for you to check, and the next chapter carries on from it in a fresh chat.</span></div>
+        ${carried ? '<div class="dwe-ch-more"><button type="button" class="dwe-btn" data-action="handoff-carried">Notes from last chapter</button><span class="dwe-item-meta">What the narrator is told from the end of the last chapter. Take out a plan once it has happened.</span></div>' : ''}
         <div class="dwe-ch-more"><button type="button" class="dwe-btn" data-action="prompt-open">Prompt viewer</button><span class="dwe-item-meta">What Dooms World Engine added to the last prompt, and what it left out.</span></div>`;
 }
 
@@ -350,7 +353,7 @@ export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = fals
             </div>
             ${tools}<button type="button" class="dwe-ch-menu" data-action="chapter-options" aria-expanded="false" aria-label="${plain ? 'Chat options' : 'Chapter options'}" title="${plain ? 'Chat options' : 'Chapter options'}">⋯</button>
         </header>
-        <div class="dwe-ch-options" hidden>${optionsHtml(play.marking, look, reading, !!plain)}</div>
+        <div class="dwe-ch-options" hidden>${optionsHtml(play.marking, look, reading, !!plain, !!(play.chapter && play.chapter.carried))}</div>
         <div class="dwe-ch-main">
             <div class="dwe-ch-scroll" tabindex="-1">
                 <div class="dwe-ch-list" role="log" aria-label="${reading ? 'The finished chapter, as Cast Chat' : `The ${what} so far, as Cast Chat`}" aria-live="off">

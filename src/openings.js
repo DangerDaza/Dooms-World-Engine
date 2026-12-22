@@ -80,8 +80,8 @@ export function setStoryOpening(world, campaignId, storyId, opening, now = Date.
 /** Whether a campaign's list already holds an intro with this very text, so a story's own need not be added again. */
 export const inPool = (campaign, opening) => !!campaign && !!opening && campaign.openings.some(o => o.text === opening.text);
 
-/** What a form's choice of intro is called there: one written in the form, the story's own, none, or (anything else) the id of one of the campaign's. */
-export const PICK = Object.freeze({ own: 'new', story: 'story', none: 'none', all: 'all' });
+/** What a form's choice of intro is called there: one written in the form, the story's own, none, every intro, carrying on from the last chapter's note (src/handoffNote.js), or (anything else) the id of one of the campaign's. */
+export const PICK = Object.freeze({ own: 'new', story: 'story', none: 'none', all: 'all', carry: 'carry' });
 
 /** Whether a campaign has enough intros for "All of them, as swipes" to mean anything: two or more. */
 export const offersAll = (campaign) => !!campaign && campaign.openings.length >= 2;
@@ -104,7 +104,7 @@ export function firstPick(campaign) {
  * @param {object} campaign
  * @param {object|null} story     the story a chapter is started in, when there is one
  * @param {object} pick
- * @param {string} pick.openingId  PICK.own, PICK.story, PICK.none, PICK.all, an intro's id, or '' when nothing was picked
+ * @param {string} pick.openingId  PICK.own, PICK.story, PICK.none, PICK.all, PICK.carry, an intro's id, or '' when nothing was picked
  * @param {string} [pick.opening]  what was typed, for PICK.own
  * @param {string} [pick.title]    its title, where the form asks for one
  * @param {object} [opt]
@@ -116,6 +116,11 @@ export function firstPick(campaign) {
 export function chosen(campaign, story, { openingId = '', opening = '', title = '' } = {}, { must = false, swipes = false } = {}) {
     const offered = !!campaign && campaign.openings.length > 0;
     if (openingId === PICK.none) return { opening: null };
+    if (openingId === PICK.carry) {
+        // Carrying on from the last chapter's note: what is in the box is the first message, written for it (src/handoff.js `bridgeRequest`) or typed.
+        const own = normalizeStoryOpening({ title, text: opening });
+        return own ? { opening: own, carry: true } : { error: 'Press "Write one for me" to write the first message from where the last chapter stopped, or type one.' };
+    }
     if (openingId === PICK.all) {
         if (!offered) return { error: 'This campaign has no intros any more. Pick another way to begin.' };
         const [first, ...rest] = campaign.openings.map(copyOf);

@@ -242,7 +242,7 @@ test('in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
             assert.match(await page.textContent(`${R}.dwe-toc-here`), /The deal[\s\S]*Last played today · as Jack[\s\S]*Continue/);
             await page.click(`${R}.dwe-toc-here >> text=Finish`);
             await page.fill('form[data-action=toc-finish-save] input[name=summary]', 'Jack meets the buyer.');
-            await page.click(`${R}>> text=Finish chapter`);
+            await page.click(`${R}>> text=Finish without a note`);
             await page.waitForSelector(`${R}.dwe-toc-done`);
             assert.deepEqual(await rowsOf(), [['finished', 'The deal', 'Edit Reopen']]);
             assert.match(await page.textContent(`${R}.dwe-toc-done`), /Finished[\s\S]*Jack meets the buyer\./);

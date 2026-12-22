@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 # File map
 
@@ -251,6 +251,12 @@ The way to SillyTavern's own Image Generation extension is `images` in `src/sill
 | `src/memoryScreens.js` | Memory's markup: the panel in a chapter, a character's Memory tab, and the Memory section of Settings. Plain. | [[Memory panel]] |
 | `src/memoryActions.js` | What the Memory tab's and the Settings section's buttons do. | [[Memory tab]] |
 | `src/memoryTool.js` | The quill at the top of a chapter and the panel it opens. The only memory file that touches the page. | [[Memory panel]] |
+| `src/handoffNote.js` | The note a finished chapter hands to the next: plans in motion, open threads, where each character stands now, where it stopped, lines in their own voices. How it is kept, and how it is told to the narrator. Plain. | [[Ending a chapter]] |
+| `src/handoff.js` | What the model is asked for that note and for the next chapter's opening, and reading both answers; a voice line is kept only if it is in the chapter word for word. Plain. | [[Ending a chapter]] |
+| `src/handoffRun.js` | Ending a chapter in play: a last memory pass, the note asked for, the chapter finished with it, and the next chapter started from it. | [[Ending a chapter]] |
+| `src/handoffScreens.js` | The End chapter sheet, the next chapter's form, and the notes the chapter in play carries. Plain. | [[Ending a chapter]] |
+| `src/handoffTool.js` | The End chapter sheet in the chapter's drawer. The only file of these that touches the page. | [[Ending a chapter]] |
+| `handoff.css` | The End chapter sheet's look. | [[Ending a chapter]] |
 | `memory.css` | Memory's sheet: the panel, the tab and the Settings section. | [[Memory panel]] |
 
 ## Author's Note presets

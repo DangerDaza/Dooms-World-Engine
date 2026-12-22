@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 8
 changed: PR 24
-updated: 2026-12-12
+updated: 2026-12-22
 ---
 # Chapter list
 
@@ -27,7 +27,7 @@ The screen shows the story's description, then its chapters, then its [[Quests]]
 
 **Every other chapter is finished.** Its row carries a lock and a **Finished** tag, and says **Read**. Pressing it opens the chapter to read, never to play. See [[Finished chapters]]. It has **Edit**, and **Reopen** while no chapter is open.
 
-**Finish** asks first, and lets you type the summary as you finish:
+**Finish** asks first. **End it with a note** opens the chapter and starts [[Ending a chapter]]: a last memory pass and a note for the next chapter. **Finish without a note** finishes it as before, with the summary you type:
 
 ![[chapter-finish-desktop.webp]]
 
@@ -64,8 +64,7 @@ One open chapter keeps the question "where was I?" to a single answer, which is 
 ## Known gaps
 
 - A chapter cannot be deleted.
-- There is no written recap when a chapter is finished. A "previously on" recap at the start of a chapter was offered and declined (12 Dec 2026). See [[Decision log]].
-- There is no Finish button inside the chapter view itself.
+- A "previously on" recap at the start of a chapter was offered and declined (12 Dec 2026). What a finished chapter hands on now is a note for the narrator: see [[Ending a chapter]].
 
 ## Where it lives
 

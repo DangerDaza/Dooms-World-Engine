@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-18
+updated: 2026-12-22
 ---
 # Coming next
 
@@ -51,7 +51,7 @@ Mentioned, not decided.
 
 ## Decided against
 
-- **A "previously on" recap at the start of a chapter.** Offered, and declined by Dazia on 12 Dec 2026.
+- **A "previously on" recap at the start of a chapter.** Offered, and declined by Dazia on 12 Dec 2026. What was built instead on 22 Dec is a note for the narrator, not shown to you: see [[Ending a chapter]].
 - **A gear button beside the D.** Dazia chose the D button only (11 Dec 2026).
 - **A standalone page outside SillyTavern,** for now (10 Dec 2026).
 - **Bringing DES's knives into the Workshop** (10 Dec 2026). LoRAs were decided against the same day and came back on 14 Dec 2026, with [[Image generation]]. See [[Left behind from DES]].
