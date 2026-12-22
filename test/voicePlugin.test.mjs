@@ -104,7 +104,7 @@ test('the sound is found in either of Google\'s answers', () => {
 test('the status says the voice route is here', async () => {
     const p = await plugin();
     const got = await p.call('GET /status', { query: { inside: '1' } });
-    assert.deepEqual(got.json(), { ok: true, name: 'Dooms World Engine', protocol: 1, voices: VOICES });
+    assert.deepEqual(got.json(), { ok: true, name: 'Dooms World Engine', protocol: 1, voices: VOICES, pictures: 1 });
 });
 
 test('a voice made with Google is asked of Google with its own id and SillyTavern\'s key, and comes back as a WAV', async () => {

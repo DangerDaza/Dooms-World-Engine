@@ -86,7 +86,7 @@ function steps(setup) {
 </details>`;
 }
 
-function keepBlock({ on, state }, checking, setup) {
+function keepBlock({ on, state, pictures = true }, checking, setup) {
     const again = `<button type="button" class="dwe-btn" data-action="keep-check"${checking ? ' disabled' : ''}>${checking ? 'Checking…' : 'Check again'}</button>`;
     let status = '';
     let more = '';
@@ -94,7 +94,10 @@ function keepBlock({ on, state }, checking, setup) {
     if (!on) {
         status = 'Switched off. Replies are sent the way SillyTavern always sends them, and stop if the phone locks.';
     } else if (state === 'ready') {
-        status = 'Working. A reply now carries on being written on the SillyTavern computer when this page goes away, such as when the phone locks, and is waiting when you come back.';
+        status = pictures
+            ? 'Working. A reply, and a picture from ComfyUI, now carries on being made on the SillyTavern computer when this page goes away, such as when the phone locks or a tunnel gives up waiting, and is waiting when you come back.'
+            : 'Working for replies. Pictures from ComfyUI are not kept going yet, so a tunnel still gives up on one after 100 seconds: run the setup again (step 2), then close SillyTavern, start it again and reload this page.';
+        if (!pictures) more = steps(setup);
     } else if (state === 'missing') {
         status = 'Not set up yet. Until it is, SillyTavern drops a reply when the phone locks. It needs a small server part added to SillyTavern, once.';
         more = steps(setup);

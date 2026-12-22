@@ -485,3 +485,44 @@ test('Stop pressed just as a waiting reply is picked up stops it', async () => {
         assert.equal(keeper.following(), 0);
     } finally { await st.close(); }
 });
+
+const COMFY = '/api/sd/comfy/generate';
+
+test('a ComfyUI picture is kept going like a reply: cut connections, and it still arrives whole, asked for once', async () => {
+    const st = await startStandIn();
+    try {
+        let tags = 0;
+        const { keeper } = keeperFor(st, { tag: () => { tags += 1; return { chat: 'c:card|chat' }; } });
+        const picture = { words: ['{"format":"png",', '"data":"AAAA"}'], gap: 120 };
+        const asking = keeper.fetch(COMFY, { method: 'POST', headers: { ...HEADERS }, body: JSON.stringify(picture) });
+        await until(() => st.calls.length === 1);
+        await sleep(60);
+        st.cut();
+        await sleep(60);
+        st.cut();
+        const res = await asking;
+        assert.equal(res.ok, true);
+        assert.deepEqual(await res.json(), { choices: [{ message: { content: '{"format":"png","data":"AAAA"}' } }] });
+        assert.equal(st.calls.length, 1, 'ComfyUI is asked once');
+        assert.equal(st.calls[0].viaPlugin, true);
+        assert.equal(st.calls[0].aborted, false);
+        assert.equal(tags, 0, 'a picture belongs to no chat, and takes nothing meant for the next reply');
+        assert.equal(keeper.pictures(), true);
+        assert.equal(targetOf(COMFY, { method: 'POST', body: '{}' }), '', 'not a reply: the failure watch and pickup never count it');
+        assert.equal(targetOf(COMFY, { method: 'POST', body: '{}' }, '', { pictures: true }), 'comfy');
+    } finally { await st.close(); }
+});
+
+test('a plugin from before pictures leaves them to go the usual way', async () => {
+    const seen = [];
+    const fetchFn = async (url, init = {}) => {
+        seen.push(`${init.method || 'GET'} ${url}`);
+        if (url.endsWith('/status')) return fromPlugin({ ok: true, protocol: 1, voices: 1, inside: true });
+        return new Response('{"format":"png","data":"AAAA"}', { headers: { 'Content-Type': 'application/json' } });
+    };
+    const keeper = makeKeeper({ fetchFn, headers: () => ({ ...HEADERS }), log: quiet });
+    const res = await keeper.fetch(COMFY, { method: 'POST', headers: { ...HEADERS }, body: '{}' });
+    assert.deepEqual(await res.json(), { format: 'png', data: 'AAAA' });
+    assert.deepEqual(seen.filter(s => !s.endsWith('/status')), [`POST ${COMFY}`]);
+    assert.equal(keeper.pictures(), false);
+});
