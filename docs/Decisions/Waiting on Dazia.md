@@ -446,6 +446,12 @@ See [[Author's Note presets]]. Built on Dazia's ask of 19 Dec 2026. Chosen by Cl
 - **One preset to start with,** "Do not parrot the user.", in Dazia's own words.
 - **The Settings block sits in What the narrator is told.**
 
+## Tracker data on the last 10 messages
+
+- Read as what is sent to the narrator. The saved chat keeps every hidden tag, since Cast Chat, the items and the dice read them there.
+- The scene block still goes out on the newest reply only, not on all 10, because that was already tighter.
+- Ten is fixed, not a setting.
+
 ## Ending a chapter
 
 See [[Ending a chapter]]. Built on Dazia's ask of 22 Dec 2026. Chosen by Claude and not yet confirmed:

@@ -20,6 +20,7 @@ import { makeCastKeeper } from './src/castKeeper.js';
 import { makeHandoff } from './src/handoffRun.js';
 import { makeHandoffTool } from './src/handoffTool.js';
 import { trimScenes } from './src/sceneTracker.js';
+import { trimOldTrackers } from './src/oldTrackers.js';
 import { keepWritten } from './src/carriedOn.js';
 import { makeCastView } from './src/castView.js';
 import { findDes, readDes } from './src/desImport.js';
@@ -357,6 +358,7 @@ jQuery(() => {
     play.addPart((record) => castKeeper.part(record));    // that list and what the scene tracker asks for, for the prompts
     beforePrompt.push((chat) => { if (play.current()) trimScenes(chat, { keepNewest: castKeeper.from() === 'tracker' }); });    // only the newest scene block is sent, and none while the tracker is off
     beforePrompt.push((chat) => { if (play.current()) trimPics(chat); });    // nothing of a scene picture is sent to the narrator: its tag is only for Cast Chat (src/scenePicMarks.js)
+    beforePrompt.push((chat) => { if (play.current()) trimOldTrackers(chat); });    // tracker data (note tags, DES's leftovers) goes out only on the last 10 messages (src/oldTrackers.js)
     lastBeforePrompt.push((chat, type) => { if (play.current()) keepWritten(chat, st.chat.messages(), type, st.thoughtsWrap()); });    // Continue writes its copy back as the reply: it gets the reply as written, marks and all
     // The two pages a sideways swipe brings in over a chapter's chat on a narrow screen (src/sidePages.js): Cast View from the left, the Atlas from the right.
     const sidePages = makeSidePages({ win: window });

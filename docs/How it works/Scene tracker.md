@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 29
-updated: 2026-12-14
+updated: 2026-12-22
 ---
 # Scene tracker
 
@@ -64,6 +64,7 @@ DES had a tracker too, and it broke often. It was one large structured block, so
 - The request for the block is one entry in the [[Prompt registry]], "Scene tracker". It sits with the narrator's setup, before the chat. It is marked as a rule the reply depends on, so that the limit on prompt room that is being built leaves it whole. See [[Coming next]].
 - The block is a note tag, the same kind of hidden tag the inventory and the dice use. See [[Parts inside a chapter]]. That is what keeps it out of the words on the page.
 - Old blocks are cut at the last moment before SillyTavern builds what it sends, through the hook SillyTavern gives extensions for that. It works on a copy of the messages. The chat is never changed. While the tracker is off, every block is cut, so an old one cannot teach the narrator to keep writing them.
+- Further back, every hidden tag goes. Anything older than the last 10 messages is sent with none of DWE's hidden tags at all (the scene block, items, quests, rolls, pictures) and none of what DES left in a chat that came from it (Dazia, 22 Dec 2026). Inside those 10, the scene block still goes out on the newest reply only.
 - When you bring someone in from the Cast View, a second entry, "Someone brought into the scene", tells the narrator at the very end of the chat to write their arrival. It is gone as soon as a reply has answered it.
 - When a reply is asked for again or swiped, the reply being replaced does not count: the scene is the one before it.
 - The list of who is here that comes out of all this is the one list the rest of DWE uses. See [[Who is in the scene]].
@@ -73,6 +74,7 @@ DES had a tracker too, and it broke often. It was one large structured block, so
 - **Lines, not a structure.** Do not turn the block into JSON or anything else where one slip loses everything.
 - **Read from the chat every time.** Nothing the block says is saved anywhere else.
 - **Reading never fails.** Whatever a model wrote, the reader answers something and never stops the chapter.
+- **Tracker data rides only on the last 10 messages.** Older messages go out with every hidden tag taken off (`src/oldTrackers.js`). A new hidden tag needs nothing for this: it is a note tag, and every note tag is cut there.
 - **Only the newest block is sent.** A new hidden block from another part of DWE that repeats every reply should be cut the same way, through the same list of things done before a prompt (`beforePrompt` in `index.js`).
 - **The reply being carried on keeps its block.** SillyTavern's Continue writes its copy of the reply back as the reply, so the copy of that one reply is put back whole after the cutting. See [[Carrying a reply on]].
 - A fact asked for is a line in the block. A new thing to track is a field on the scene's sheet, not a second block.
@@ -95,7 +97,7 @@ DES had a tracker too, and it broke often. It was one large structured block, so
 
 ## Where it lives
 
-`src/sceneTracker.js` (the block: what is asked, how it is read, cutting old ones), `src/castHere.js` (who is here from the blocks and the chat), `src/castKeeper.js` (the choices, kept in the settings), `src/prompts.js` (the two entries), `src/speech.js` (the tag that hides it), `index.js` and `manifest.json` (the hook that cuts old blocks before a prompt is built).
+`src/sceneTracker.js` (the block: what is asked, how it is read, cutting old ones), `src/oldTrackers.js` (every hidden tag cut from messages older than the last 10), `src/castHere.js` (who is here from the blocks and the chat), `src/castKeeper.js` (the choices, kept in the settings), `src/prompts.js` (the two entries), `src/speech.js` (the tag that hides it), `index.js` and `manifest.json` (the hook that cuts old blocks before a prompt is built).
 
 ## Related
 
