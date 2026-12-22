@@ -339,10 +339,14 @@ test('a character\'s page: a picture is drawn from the sheet as typed, shown fir
         const request = await page.evaluate(() => asked.at(-1));
         assert.match(request.prompt, /The character: Mara \(she\/her\)/);
         assert.match(request.prompt, /fill in what it leaves out:\nBlue coat, silver hair/);
+        await page.waitForSelector(`${R}.dwe-look-says:has-text("Written and saved")`);
+        assert.equal((await library(page)).characters[0].appearance, 'late twenties, lean build, blue coat, silver hair', 'what was written is saved at once');
+        assert.equal(await same(page, A), true, 'with no redraw');
         assert.equal(await page.isVisible(`${R}[data-action=look-undo]`), true);
         await page.click(`${R}[data-action=look-undo]`);
         assert.equal(await page.inputValue(A), 'Blue coat, silver hair');
-        assert.equal((await library(page)).characters[0].appearance, 'Blue coat, silver hair', 'nothing was saved by it');
+        await page.waitForSelector(`${R}.dwe-look-says:has-text("What you had is back, and saved")`);
+        assert.equal((await library(page)).characters[0].appearance, 'Blue coat, silver hair', 'putting it back is saved too');
 
         // Nothing in the Appearance box: said under the picture, and nothing is asked
         const before = await page.evaluate(() => comfy.asked.length);
