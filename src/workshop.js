@@ -137,6 +137,17 @@ export function makeWorkshop(host, { characters, readPicture, campaigns = null, 
         if (ok && old) removeFiles([old]);
     }
 
+    /** A campaign's version takes Base's picture (the same file, shared until one of them changes its own); the one it had goes when nothing else uses it. */
+    async function baseToVersion(id) {
+        const v = staged(id);
+        const base = (find(id, '') || {}).portrait || '';
+        if (!v || !base) return;
+        const old = (find(id, v) || {}).portrait || '';
+        if (old === base) return;
+        const ok = await host.change(async () => { await save(put(id, v, { portrait: base })); });
+        if (ok && old) removeFiles([old]);
+    }
+
     async function deleteCharacter(id) {
         const c = findCharacter(host.library(), id);
         const ok = await host.change(async () => { await save(removeCharacter(host.library(), id)); });
@@ -328,6 +339,7 @@ export function makeWorkshop(host, { characters, readPicture, campaigns = null, 
             switch (action) {
                 case 'char-delete-yes': deleteCharacter(id); return true;
                 case 'char-portrait-remove': clearPortrait(id); return true;
+                case 'char-portrait-base': baseToVersion(id); return true;
                 case 'expr-remove': removeExpression(id, btn.dataset.label || ''); return true;
                 case 'quote-add': changeQuoteBoxes(id, btn, (quotes) => (quotes.length < MAX_QUOTES ? { quotes: [...quotes, ''], focus: quotes.length } : { quotes, focus: null })); return true;
                 case 'quote-remove': changeQuoteBoxes(id, btn, (quotes) => ({ quotes: quotes.filter((_, i) => i !== Number(btn.dataset.index)), focus: null })); return true;

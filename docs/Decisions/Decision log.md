@@ -241,6 +241,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | What Write it for me writes in the Appearance box is saved at once. | "When you hit [Write it for me] on appearance it doesn't save it so if you go out of that screen and come back it's gone". | [[Image generation]] |
 
+## 22 Dec 2026: a version can take Base's picture
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| A campaign's version has a button that gives it Base's picture. | "in character appearance we should add a button that just says use picture from base that uses the picture of the character from the base". Saved at once, like a picked picture: Claude's choice. | [[Campaign versions]] |
+
 ## Related
 
 - [[Waiting on Dazia]]

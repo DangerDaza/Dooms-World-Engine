@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 17
 changed: PR 56
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 # Campaign versions
 
@@ -29,6 +29,8 @@ A character can be a different person in each campaign. The Workshop keeps a **B
 **Lorebooks.** A new version uses Base's lorebooks. On the version's **Lorebooks** tab you can choose **Its own, in place of Base's** and tick the books for that campaign: from then on only those are used in that campaign, and Base's stay out of it. **The same as Base** goes back. This is for a character who is someone else in another campaign, like two different Ottlas: Ottla's Miros version gets "MR - Ottla", and the other Ottla's book never reaches Miros. Dazia said a character should be able to do this ("that should already be a thing", 19 Dec 2026).
 
 **Editing.** Every tab edits the version whose tile is lit. Moving to another tile keeps you on the same tab.
+
+**Use picture from Base.** On a campaign's version whose picture is not Base's, the Identity tab has a **Use picture from Base** button by the picture. It gives that version Base's picture at once, with no Save to press. The picture the version had before is deleted if nothing else shows it. Dazia asked for it (22 Dec 2026: "a button that just says use picture from base").
 
 **Removing a version.** **Remove this version**, under the tiles, asks first. That campaign goes back to Base. Base itself is never removed this way. Pictures only that version used are deleted. A picture that Base or another version still shows is kept.
 

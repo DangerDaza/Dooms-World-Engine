@@ -711,3 +711,37 @@ test('the import copies each version\'s picture, shares the file when it is Base
     assert.deepEqual([finished.added, finished.versions, finished.pictures], [0, 0, 1]);
     assert.match(V.versionOf(finished.library.characters.find(c => c.id === mara.id), CITY).portrait, /^dwe-portrait-/);
 });
+
+test('"Use picture from Base" is offered on a version whose picture is not Base\'s, and only there', async () => {
+    const { portraitBlock } = await import('../src/characterScreens.js');
+    const c = { id: 'char_a', name: 'Mara', portrait: 'dwe-portrait-char_a-2.png' };
+    const has = (html) => html.includes('data-action="char-portrait-base"');
+    assert.ok(has(portraitBlock(c, {}, null, WINE, 'dwe-portrait-char_a-1.png')), 'a version with its own picture');
+    assert.ok(has(portraitBlock({ ...c, portrait: '' }, {}, null, WINE, 'dwe-portrait-char_a-1.png')), 'a version with none');
+    assert.ok(!has(portraitBlock(c, {}, null, WINE, c.portrait)), 'already Base\'s');
+    assert.ok(!has(portraitBlock(c, {}, null, WINE, '')), 'Base has none');
+    assert.ok(!has(portraitBlock(c, {}, null, '', 'dwe-portrait-char_a-1.png')), 'on Base itself');
+});
+
+test('"Use picture from Base" gives the version Base\'s file, and the picture only the version had goes', async () => withForms(async () => {
+    const { lib, mara } = library();
+    const x = await workshop(V.addVersion(lib, mara, { campaign: WINE, world: ELD }, 5));
+    const base = L.findCharacter(x.lib(), mara);
+    await x.characters.savePortrait(base.portrait, 'base');
+    const wine = () => V.versionOf(L.findCharacter(x.lib(), mara), WINE);
+    x.at({ level: 'character', characterId: mara, version: WINE });
+    x.shop.change({ files: [{ name: 'court.png' }], dataset: { action: 'char-portrait', id: mara } });
+    await settle();
+    const own = wine().portrait;
+    assert.notEqual(own, base.portrait);
+    assert.equal(x.shop.click('char-portrait-base', { dataset: { id: mara } }), true);
+    await settle();
+    assert.deepEqual([wine().portrait, L.findCharacter(x.lib(), mara).portrait], [base.portrait, base.portrait]);
+    assert.equal(V.versionOf(L.findCharacter(await x.characters.load(), mara), WINE).portrait, base.portrait, 'and it is saved');
+    assert.ok(!x.disk.files.has(own), 'the version\'s own picture is deleted');
+    assert.ok(x.disk.files.has(base.portrait), 'Base\'s is kept: both use it now');
+    x.at({ level: 'character', characterId: mara });
+    x.shop.click('char-portrait-base', { dataset: { id: mara } });
+    await settle();
+    assert.equal(L.findCharacter(x.lib(), mara).portrait, base.portrait, 'on Base it does nothing');
+}));
