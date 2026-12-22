@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import * as G from '../src/imageGen.js';
 import * as C from '../src/comfyGraph.js';
 import { makeImageSources, workflowFileName, seenAs } from '../src/imageSources.js';
+import * as S from '../src/imageSources.js';
 import * as D from '../src/imagesFromDes.js';
 
 // ─── The choices ────────────────────────────────────────────────────────────
@@ -374,6 +375,28 @@ test('ComfyUI is never sent a workflow that is not ready', async () => {
 
     err = await failure(h.sources.start(COMFY, G.portraitRequest(COMFY, { appearance: '' })).done);
     assert.match(err.message, /nothing to draw from/);
+});
+
+test('a tunnel answering in SillyTavern\'s place is said in words, never shown as its page', async () => {
+    const page = '<!DOCTYPE html><html><head><title>example.com | 524: A timeout occurred</title></head><body>…</body></html>';
+    let h = home({ generate: () => new Response(page, { status: 524, headers: { 'Content-Type': 'text/html' } }) });
+    let err = await failure(h.sources.start(COMFY, G.sampleRequest(COMFY)).done);
+    assert.equal(err.said, true);
+    assert.match(err.message, /gave up waiting before the picture was done \(status 524/);
+    assert.doesNotMatch(err.message, /<|DOCTYPE/);
+    h = home({ generate: () => new Response(page, { status: 502 }) });
+    err = await failure(h.sources.start(COMFY, G.sampleRequest(COMFY)).done);
+    assert.match(err.message, /answered in SillyTavern's place \(status 502\)/);
+    assert.doesNotMatch(err.message, /</);
+    assert.equal(S.notSillyTavern(500, 'ComfyUI returned an error.'), '', 'SillyTavern\'s own words are its own');
+});
+
+test('a connection lost while ComfyUI draws says what cut it off', async () => {
+    const h = home({ generate: () => { throw new TypeError('Failed to fetch'); } });
+    const err = await failure(h.sources.start(COMFY, G.sampleRequest(COMFY)).done);
+    assert.equal(err.said, true);
+    assert.match(err.message, /connection to SillyTavern was lost while the picture was being made/);
+    assert.match(err.message, /screen locks/);
 });
 
 test('a refusal from ComfyUI is said in words, with its reason when SillyTavern gave one', async () => {
