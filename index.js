@@ -507,15 +507,24 @@ jQuery(() => {
     const gestures = makeGestures({ doc: document, win: window, prefs: settingsPart('gestures'), on: { knock: (point) => clearView.knock(point), swipe: (dir, target) => sidePages.swipe(dir, target) } });
     // The phone's Back (src/phoneBack.js): closes what is open (the D menu, SillyTavern's popup or drawer, then the app's own), else goes up a screen; at the top it asks once.
     const touchScreen = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);    // a phone or tablet: a laptop with a touch screen still has a mouse first, and keeps the browser's own Back
+    // Back with nothing left to close: on SillyTavern's own screen it brings Cast Chat up again, and in Cast Chat it stays unless set to leave (`gestures.inChat`).
+    const backToChat = () => {
+        if (!shell.isOpen()) {
+            if (!showable()) return false;
+            app.showOpenChat().catch(err => console.warn('[Dooms World Engine] Back could not bring the chat up', err));
+            return true;
+        }
+        return shell.covers() === 'chat' && gestures.view().inChat !== 'leave';
+    };
     const phoneBack = makePhoneBack({
         win: window,
         enabled: () => gestures.view().back && touchScreen(),
         on: {
-            back: () => clearView.back() || dButton.back() || sillyTavernBack(document, { drawers: !shell.isOpen() || shell.covers() === 'chat' }) || app.back(),
+            back: () => clearView.back() || dButton.back() || sillyTavernBack(document, { drawers: !shell.isOpen() || shell.covers() === 'chat' }) || app.back() || backToChat(),
             top: () => say('Press Back again to leave SillyTavern.'),
         },
     });
-    const gestureSwitches = { view: () => gestures.view(), set(which, on) { gestures.set(which, on); if (which === 'back' && !on) phoneBack.off(); } };
+    const gestureSwitches = { view: () => gestures.view(), setInChat: (way) => gestures.setInChat(way), set(which, on) { gestures.set(which, on); if (which === 'back' && !on) phoneBack.off(); } };
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: desSource,
         lorebooks, loreMove: lorebookMove, loreFeeds: () => st.takesLoreEntries(),

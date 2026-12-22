@@ -470,7 +470,7 @@ test('gestures: Settings switches the triple tap and the swipes off and on, each
         await page.click('[data-action="gesture-knock"]');
         assert.match(await page.textContent('.dwe-setting-knock .dwe-setting-status'), /^Switched off/);
         assert.equal(await page.textContent('[data-action="gesture-knock"]'), 'Switch on');
-        assert.deepEqual(await kept(), { knock: false, swipes: true, back: true });
+        assert.deepEqual(await kept(), { knock: false, swipes: true, back: true, inChat: 'stay' });
         await t.knock(200, 120);
         await page.waitForTimeout(150);
         assert.equal(await menuUp(page), false, 'switched off, three taps do nothing');
@@ -486,7 +486,7 @@ test('gestures: Settings switches the triple tap and the swipes off and on, each
         await page.click('[data-action="gesture-swipes"]');
         await page.click('[data-action="gesture-knock"]');
         assert.match(await page.textContent('.dwe-setting-swipes .dwe-setting-status'), /^Switched off/);
-        assert.deepEqual(await kept(), { knock: true, swipes: false, back: true });
+        assert.deepEqual(await kept(), { knock: true, swipes: false, back: true, inChat: 'stay' });
         await toChapter();
         await t.drag(60, 300, 300, 300);
         await t.drag(330, 300, 100, 300);

@@ -39,10 +39,14 @@ export const SWIPE = Object.freeze({
     speedOver: 100,   // the speed is that of the last stretch, this long
 });
 
-/** The setting: the gestures, and the phone's Back staying in the app (src/phoneBack.js), are on until switched off. */
+/**
+ * The setting: the gestures, and the phone's Back staying in the app (src/phoneBack.js), are on until switched off.
+ * `inChat` is what Back does in Cast Chat once nothing is left to close: 'stay' (nothing, the start: Dazia, 22 Dec 2026,
+ * "I would make both and make it an option", "But default to do nothing") or 'leave' (say so once, and the next Back leaves).
+ */
 export function normalizeGesturePrefs(value) {
     const v = value && typeof value === 'object' ? value : {};
-    return { knock: v.knock !== false, swipes: v.swipes !== false, back: v.back !== false };
+    return { knock: v.knock !== false, swipes: v.swipes !== false, back: v.back !== false, inChat: v.inChat === 'leave' ? 'leave' : 'stay' };
 }
 
 const num = (n) => (typeof n === 'number' && Number.isFinite(n) ? n : 0);
@@ -296,6 +300,11 @@ export function makeGestures({ doc, win, prefs = null, on = {}, now = null, log 
             if (!prefs || !['knock', 'swipes', 'back'].includes(which)) return;
             prefs.set({ ...chosen(), [which]: !!isOn });
             if (!isOn) { if (which === 'swipes') drop(); else knocks.reset(); }
+        },
+        /** What Back does in Cast Chat with nothing left to close: 'stay' or 'leave'. */
+        setInChat(way) {
+            if (!prefs) return;
+            prefs.set({ ...chosen(), inChat: way === 'leave' ? 'leave' : 'stay' });
         },
     };
 }
