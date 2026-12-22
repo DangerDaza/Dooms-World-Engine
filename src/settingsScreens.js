@@ -233,6 +233,15 @@ export function oldBooksBlock(old, now = Date.now()) {
 const to = (route) => esc(JSON.stringify(route));
 
 /** Copy from DES (src/desCopyScreens.js) has a screen of its own; this says what it is and leads there. */
+/** The notification log (src/noticeLogScreens.js): SillyTavern's pop-ups, kept. The D button's menu has a line for it too. */
+function noticesBlock() {
+    return `<section class="dwe-setting">
+        <h2 class="dwe-h2">Notifications</h2>
+        <p class="dwe-setting-about">Every pop-up SillyTavern shows (errors, warnings and the rest) is kept here after it is gone, newest at the top, so an error can be read again or copied.</p>
+        <div class="dwe-actions"><button type="button" class="dwe-btn" data-action="notices-open">Open notifications</button></div>
+    </section>`;
+}
+
 function desCopyBlock() {
     return `<section class="dwe-setting">
         <h2 class="dwe-h2">Copy from DES</h2>
@@ -283,7 +292,7 @@ function paneOf(id, view, { memory, now }) {
         case 'phone': return (v.replies ? keepBlock(v.replies.keep, Boolean(v.checking), v.setup || null) + awakeBlock(v.replies.awake) : ONLY_INSIDE)
             + (v.dButton ? dButtonBlock(v.dButton) : '')
             + (v.gestures ? gesturesSetting(v.gestures) : '');    // beside the D button: the triple tap opens its menu
-        case 'data': return (v.update ? updateBlock(v.update) : '') + (v.kept ? keptBlock(v.kept, now) : '') + desCopyBlock() + worldFileBlock() + (v.oldBooks ? oldBooksBlock(v.oldBooks, now) : '');    // Update first: it is what is looked for here most
+        case 'data': return (v.update ? updateBlock(v.update) : '') + (v.kept ? keptBlock(v.kept, now) : '') + noticesBlock() + desCopyBlock() + worldFileBlock() + (v.oldBooks ? oldBooksBlock(v.oldBooks, now) : '');    // Update first: it is what is looked for here most
         default: return '';
     }
 }

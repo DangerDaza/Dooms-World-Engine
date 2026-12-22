@@ -116,6 +116,7 @@ const SCREENS = [
     ['Import a world', { level: 'world-import' }, 'Import a world'],
     ['an ordinary chat in Cast Chat', { level: 'chat' }, 'Seraphina', (page) => ordinaryChat(page)],
     ['the prompt viewer', { level: 'prompt' }, 'Prompt viewer'],
+    ['the notification log', { level: 'notices' }, 'Notifications'],
 ];
 
 const SIZES = {
@@ -413,7 +414,7 @@ test('away and back: the app opens where it was left, "Worlds" opens it at the t
     const { page } = t;
     try {
         // never opened: "open" is Worlds already, so "Worlds" is not offered beside it
-        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Workshop', 'Settings']);
+        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Workshop', 'Settings', 'Notifications']);
 
         // left deep in a world
         await page.click('#dwe-menu-open');
@@ -421,7 +422,7 @@ test('away and back: the app opens where it was left, "Worlds" opens it at the t
         await arrive(page, 'The long run');
         await page.click(`${R}.dwe-close`);
         await arrive(page, 'SillyTavern');
-        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Workshop', 'Settings']);
+        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Workshop', 'Settings', 'Notifications']);
         await pick(page, 'Open Dooms World Engine');
         await arrive(page, 'The long run');
 
@@ -435,7 +436,7 @@ test('away and back: the app opens where it was left, "Worlds" opens it at the t
         assert.ok(Math.abs(middle - 195) < 12, `the middle sphere is in the middle of the screen (${middle})`);
         assert.equal(await page.locator(`${R}.dwe-slide-here [data-rest]`).count(), 0, 'and it is drawn, not a plain ball');
         await page.click(`${R}.dwe-close`);
-        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Workshop', 'Settings'], 'left on Worlds now');
+        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Workshop', 'Settings', 'Notifications'], 'left on Worlds now');
 
         // left in the open chapter, for SillyTavern's own screen: back to it, by "open" and by the Chapter button over SillyTavern's chat
         await pick(page, 'Open Dooms World Engine');
@@ -501,7 +502,7 @@ test('"Make this chat a chapter" is a visit: Cancel goes back to where it was op
         await page.waitForSelector(`${R}form[data-action="adopt-save"]`);
         await page.click(`${R}[data-action="adopt-cancel"]`);
         await arrive(page, 'SillyTavern');
-        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Workshop', 'Settings']);
+        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Workshop', 'Settings', 'Notifications']);
         await page.evaluate(() => stctx.eventSource.emit(stctx.eventTypes.CHAT_CHANGED, 'Tavern night'));    // SillyTavern reads the chat again
         await page.waitForTimeout(150);
         assert.equal((await where(page)).title, 'SillyTavern', 'SillyTavern\'s own screen is still kept after the visit');
@@ -526,7 +527,7 @@ test('"Make this chat a chapter" is a visit: Cancel goes back to where it was op
         await arrive(page, 'The long run');
         await pick(page, 'Make this chat a chapter');
         await page.waitForSelector(`${R}form[data-action="adopt-save"]`);
-        assert.deepEqual(await offered(page), ['Worlds', 'Back to the chat', 'Workshop', 'Settings', OWN]);
+        assert.deepEqual(await offered(page), ['Worlds', 'Back to the chat', 'Workshop', 'Settings', 'Notifications', OWN]);
         await page.click(`${R}[data-action="adopt-cancel"]`);
         await arrive(page, 'The long run');
         assert.equal(await page.locator(item('What is owed')).count(), 1, 'with its chapters');
@@ -536,7 +537,7 @@ test('"Make this chat a chapter" is a visit: Cancel goes back to where it was op
         await page.waitForSelector(`${R}form[data-action="adopt-save"]`);
         await pick(page, OWN);
         await arrive(page, 'SillyTavern');
-        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Workshop', 'Settings']);
+        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Workshop', 'Settings', 'Notifications']);
         await page.click('#dwe-menu-open');    // SillyTavern's own menu entry opens it the same way
         await arrive(page, 'The long run');
         assert.equal(await page.locator(item('What is owed')).count(), 1);
@@ -557,7 +558,7 @@ test('"Make this chat a chapter" is a visit: Cancel goes back to where it was op
         await page.waitForSelector(`${R}form[data-action="adopt-save"]`);
         await pick(page, 'Workshop');
         await arrive(page, 'Characters');
-        assert.deepEqual(await offered(page), ['Worlds', 'Back to the chat', 'Make this chat a chapter', 'Settings', OWN]);
+        assert.deepEqual(await offered(page), ['Worlds', 'Back to the chat', 'Make this chat a chapter', 'Settings', 'Notifications', OWN]);
 
         // with no chat to make a chapter of, its one button says where it leads
         await page.evaluate(() => stctx.closeChat());

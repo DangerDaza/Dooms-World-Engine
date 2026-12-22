@@ -845,6 +845,14 @@ const SCREENS = [
         await p.waitForSelector(`${R}[data-image-part="tested"] .dwe-images-result`);
         await p.waitForFunction(() => /names its own model/.test((document.querySelector('#dwe-root [data-image-part="needs"]') || {}).textContent || ''));
     }, { full: true }],
+    ['notices', async (p) => {    // the notification log: SillyTavern's pop-ups, newest at the top (the stand-in's toastr has only error and info)
+        await p.evaluate(() => {
+            toastr.info('Chat saved.', 'Dooms World Engine');
+            toastr.error('Request failed: 401 Unauthorized. Check your API key.', 'Chat Completion API');
+            toastr.info('Branch switched to main. Reloading…', 'Update');
+        });
+        await p.click('#dwe-d .dwe-d-button'); await p.click('#dwe-d [data-do="notices"]'); await p.waitForSelector(`${R}.dwe-nl-row`);
+    }],
 ];
 
 /**

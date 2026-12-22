@@ -57,6 +57,7 @@ export function upOf(route) {
         case 'settings': return r.section ? { level: 'settings' } : { level: 'worlds' };
         case 'world-export': return r.worldId ? { level: 'world', worldId: r.worldId } : { level: 'worlds' };
         case 'prompt': return 'chat';
+        case 'notices': return 'chat';
         case 'adopt-chat': return 'aside';
         default: return { level: 'worlds' };    // the tabs (Characters, Lorebooks), Import a world, Copy from DES
     }

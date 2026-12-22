@@ -164,10 +164,10 @@ test('our other screens still cover SillyTavern whole; ✕ and Escape on them le
         // the D button's menu: "Back to the chat" from a screen of ours, and Escape does the same
         await pick(page, 'Settings');
         await page.waitForSelector('.dwe-setting');
-        assert.deepEqual(await offered(page), ['Worlds', 'Back to the chapter', 'Workshop', 'Prompt viewer', OWN]);
+        assert.deepEqual(await offered(page), ['Worlds', 'Back to the chapter', 'Workshop', 'Prompt viewer', 'Notifications', OWN]);
         await pick(page, 'Worlds');
         await page.waitForSelector('#dwe-root .dwe-worlds');
-        assert.deepEqual(await offered(page), ['Back to the chat', 'Workshop', 'Settings', 'Prompt viewer', OWN]);
+        assert.deepEqual(await offered(page), ['Back to the chat', 'Workshop', 'Settings', 'Prompt viewer', 'Notifications', OWN]);
         await page.keyboard.press('Escape');
         await page.waitForSelector('#dwe-root .dwe-chapter .dwe-ch-box');
         assert.equal(await page.textContent('.dwe-ch-title'), 'The deal');
@@ -249,7 +249,7 @@ test('SillyTavern\'s own screen, from the D button: it stays whatever chat is op
     try {
         await stOpensChapter(page);
         await page.waitForSelector('#dwe-root .dwe-chapter .dwe-ch-box');
-        assert.deepEqual(await offered(page), ['Worlds', 'Workshop', 'Settings', 'Prompt viewer', OWN]);
+        assert.deepEqual(await offered(page), ['Worlds', 'Workshop', 'Settings', 'Prompt viewer', 'Notifications', OWN]);
 
         await pick(page, OWN);
         assert.equal(await appUp(page), false);
@@ -262,11 +262,11 @@ test('SillyTavern\'s own screen, from the D button: it stays whatever chat is op
         await stOpens(page, 'Seraphina - forest');
         await settle(page);
         assert.equal(await appUp(page), false);
-        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Workshop', 'Settings']);
+        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Workshop', 'Settings', 'Notifications']);
         await stOpensChapter(page);
         await settle(page);
         assert.equal(await appUp(page), false);
-        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Workshop', 'Settings', 'Prompt viewer'], 'a chapter is offered in Cast Chat as well');
+        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Workshop', 'Settings', 'Prompt viewer', 'Notifications'], 'a chapter is offered in Cast Chat as well');
 
         // "Make this chat a chapter" from there is a visit: Cancel puts SillyTavern's own screen back, and it still stays
         await stOpens(page, 'Seraphina - forest');
@@ -349,7 +349,7 @@ test('an ordinary chat comes up in Cast Chat as it is, can be written in, and st
         assert.equal(world.campaigns[0].stories[0].chapters.length, 1, 'no chapter was made of it');
 
         // the D button's menu on it, and to Settings and back
-        assert.deepEqual(await offered(page), ['Worlds', 'Make this chat a chapter', 'Workshop', 'Settings', OWN], 'Cast Chat is not offered where it is already up');
+        assert.deepEqual(await offered(page), ['Worlds', 'Make this chat a chapter', 'Workshop', 'Settings', 'Notifications', OWN], 'Cast Chat is not offered where it is already up');
         await pick(page, 'Settings');
         await page.waitForSelector('.dwe-setting');
         await pick(page, 'Back to the chat');

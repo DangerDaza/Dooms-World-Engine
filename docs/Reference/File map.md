@@ -104,6 +104,10 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `src/promptRecord.js` | The record of one reply's prompt: every piece, what became of it, and who took the room. Plain. | [[Prompt viewer]] |
 | `src/promptViewScreens.js` | The prompt viewer's markup, and the record as plain text for copying. Plain. | [[Prompt viewer]] |
 | `src/promptViewActions.js` | What the prompt viewer's buttons do. | [[Prompt viewer]] |
+| `src/noticeLog.js` | The notification log: listens to SillyTavern's pop-ups, keeps the list newest first, and the list as text. Plain. | [[Notification log]] |
+| `src/noticeLogScreens.js` | The notification log's markup. Plain. | [[Notification log]] |
+| `src/noticeLogActions.js` | What the notification log's buttons do. | [[Notification log]] |
+| `notices.css` | The notification log's sheet. | [[Notification log]] |
 | `src/promptLimitScreens.js` | The Space in the prompt section of Settings. Plain. | [[Settings]] |
 | `src/promptLimits.js` | What that section's boxes and buttons do. | [[Settings]] |
 | `prompt-view.css` | The sheet of the prompt viewer and of that Settings section. | [[Prompt viewer]] |

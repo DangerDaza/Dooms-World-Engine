@@ -397,18 +397,18 @@ test('in an ordinary chat, unmarked text goes under the name on the message; mar
 const labels = (state) => menuFor(state).map(item => `${item.do}: ${item.label}`);
 
 test('the D button offers the open chat in Cast Chat from SillyTavern\'s own screen, and the way back to it from a screen of ours', () => {
-    assert.deepEqual(labels({ open: false, cast: true, chat: true }), ['open: Open Dooms World Engine', 'cast: Show this chat in Cast Chat', 'adopt: Make this chat a chapter', 'workshop: Workshop', 'settings: Settings']);
-    assert.deepEqual(labels({ open: false, cast: true }), ['open: Open Dooms World Engine', 'cast: Show this chat in Cast Chat', 'workshop: Workshop', 'settings: Settings'], 'a chapter, or an empty chat: shown, though not made a chapter');
-    assert.deepEqual(labels({ open: true, level: 'worlds', cast: true }), ['cast: Back to the chat', 'workshop: Workshop', 'settings: Settings', 'own: Show SillyTavern\'s own screen']);
-    assert.deepEqual(labels({ open: true, level: 'chat', cast: true, chat: true }), ['worlds: Worlds', 'adopt: Make this chat a chapter', 'workshop: Workshop', 'settings: Settings', 'own: Show SillyTavern\'s own screen'], 'not offered where it is already up');
-    assert.deepEqual(labels({ open: true, level: 'chapter', cast: true }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'own: Show SillyTavern\'s own screen'], 'nor on a chapter in Cast Chat');
+    assert.deepEqual(labels({ open: false, cast: true, chat: true }), ['open: Open Dooms World Engine', 'cast: Show this chat in Cast Chat', 'adopt: Make this chat a chapter', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications']);
+    assert.deepEqual(labels({ open: false, cast: true }), ['open: Open Dooms World Engine', 'cast: Show this chat in Cast Chat', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications'], 'a chapter, or an empty chat: shown, though not made a chapter');
+    assert.deepEqual(labels({ open: true, level: 'worlds', cast: true }), ['cast: Back to the chat', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications', 'own: Show SillyTavern\'s own screen']);
+    assert.deepEqual(labels({ open: true, level: 'chat', cast: true, chat: true }), ['worlds: Worlds', 'adopt: Make this chat a chapter', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications', 'own: Show SillyTavern\'s own screen'], 'not offered where it is already up');
+    assert.deepEqual(labels({ open: true, level: 'chapter', cast: true }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications', 'own: Show SillyTavern\'s own screen'], 'nor on a chapter in Cast Chat');
     assert.deepEqual(labels({ open: false, level: 'story', cast: true, chat: true }).slice(0, 3), ['open: Open Dooms World Engine', 'worlds: Worlds', 'cast: Show this chat in Cast Chat'], 'after the ways into the app, before what can be done with the chat');
-    assert.deepEqual(labels({ open: false }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings'], 'nor with no chat open');
+    assert.deepEqual(labels({ open: false }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications'], 'nor with no chat open');
 
     // from the chat to Settings and back
     for (const from of [{ level: 'chat' }, { level: 'chapter', chapterId: 'ch_1' }]) {
         assert.equal(backAfter(from, null), from);
-        assert.deepEqual(labels({ open: true, level: 'settings', cameFrom: from, cast: true }), ['worlds: Worlds', `back: Back to the ${from.level}`, 'workshop: Workshop', 'own: Show SillyTavern\'s own screen'], 'one way back, not two lines that do the same');
+        assert.deepEqual(labels({ open: true, level: 'settings', cameFrom: from, cast: true }), ['worlds: Worlds', `back: Back to the ${from.level}`, 'workshop: Workshop', 'notices: Notifications', 'own: Show SillyTavern\'s own screen'], 'one way back, not two lines that do the same');
     }
 });
 

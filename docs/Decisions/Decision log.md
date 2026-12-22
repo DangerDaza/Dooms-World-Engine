@@ -241,6 +241,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | What Write it for me writes in the Appearance box is saved at once. | "When you hit [Write it for me] on appearance it doesn't save it so if you go out of that screen and come back it's gone". | [[Image generation]] |
 
+## 22 Dec 2026: the notification log
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| DES's notification log comes to DWE, with the newest at the top. | "We also need to bring over the notification log from Des and we needed to be the most recent at the top". Written fresh from what DES's did. | [[Notification log]] |
+
 ## 22 Dec 2026: Back leads to the chat
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |
