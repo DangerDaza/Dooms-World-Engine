@@ -71,8 +71,13 @@ test('ending a chapter: the sheet, then End and start the next chapter, which ca
         const noteAsk = await page.evaluate(() => asked[0]);
         assert.ok(noteAsk.prompt.includes('Tomorrow night'), 'the chapter\'s words are sent for the note');
 
-        // a change made on the sheet is what is kept
+        // a change made on the summary is what is kept
+        assert.equal(await page.locator('.dwe-ho-page').count(), 1, 'End chapter is a page of its own');
+        await page.click('.dwe-ho-more > summary');
         await page.fill('form[data-action="handoff-sheet"] [name="threads"]', 'Jack owes Mara money\nWho followed Jack?');
+        await page.click('[data-action="handoff-to-canon"]');
+        await page.waitForSelector('form[data-action="handoff-canon"]');
+        assert.match(await page.textContent('form[data-action="handoff-canon"]'), /switched off/, 'memory is off here, and the Canon screen says so');
         await page.click('[data-action="handoff-next"]');
         await page.waitForSelector('form[data-action="handoff-next-form"]');
         await page.waitForFunction(() => {
@@ -125,6 +130,7 @@ test('ending a chapter: End chapter alone finishes it with the note, and the nex
         await page.click('.dwe-chapter [data-action="chapter-options"]');
         await page.click('[data-action="handoff-open"]');
         await page.waitForSelector('form[data-action="handoff-sheet"]');
+        await page.click('[data-action="handoff-to-canon"]');
         await page.click('[data-action="handoff-end"]');
         await page.waitForSelector('.dwe-toc-row');
         const saved = await chapters(page, ids);
@@ -165,6 +171,81 @@ test('ending a chapter: Finish on the list offers End it with a note, which open
         assert.match(await page.inputValue('form[data-action="handoff-sheet"] [name="plans"]'), /club on Ninth/);
         await page.click('[data-action="handoff-cancel"]');
         await page.waitForSelector('form[data-action="handoff-sheet"]', { state: 'detached' });
+        assert.deepEqual(t.errors, []);
+    } finally { await t.close(); }
+});
+
+const MEMORY = JSON.stringify({
+    history: ['Jack was late and Mara set a meeting at the club on Ninth.'],
+    canon: [{ name: 'The club on Ninth', kind: 'place', keys: ['club'], text: 'A club on Ninth Street.' }],
+    characters: [{ name: 'Mara', facts: ['Mara runs a noodle stall.'] }],
+    relationships: [],
+});
+
+test('ending a chapter: Canon reads first with its bars, its lines can be fixed or deleted, and End and continue here goes straight on', { skip }, async () => {
+    const t = await open();
+    const { page, ids } = t;
+    try {
+        await page.evaluate(() => { settings.doomsWorldEngine.memory = { on: true }; });
+        await enterSeeded(page);
+        await page.waitForSelector('.dwe-chapter .dwe-ch-box');
+        await page.evaluate(({ mem, note, opening }) => { answers.push(mem, note, opening); }, { mem: MEMORY, note: NOTE, opening: OPENING_TEXT });
+        await page.click('.dwe-chapter [data-action="chapter-options"]');
+        await page.click('[data-action="handoff-open"]');
+        await page.waitForSelector('form[data-action="handoff-sheet"]');
+        await page.click('[data-action="handoff-to-canon"]');
+        await page.waitForSelector('form[data-action="handoff-canon"] .dwe-ho-item');
+        const text = await page.textContent('form[data-action="handoff-canon"]');
+        assert.match(text, /History/);
+        assert.match(text, /Canon entries/);
+        assert.match(text, /About people/);
+        const items = page.locator('form[data-action="handoff-canon"] .dwe-ho-item');
+        const count = await items.count();
+        assert.ok(count >= 3, `${count} lines`);
+
+        // fix the history line
+        const history = items.first();
+        await history.locator('textarea').fill('Jack was late; Mara set a meeting at the club on Ninth, tomorrow night.');
+        await history.locator('[data-action="handoff-canon-save"]').click();
+        await page.waitForSelector('form[data-action="handoff-canon"] [role="status"]:has-text("Saved")');
+        assert.ok(await page.evaluate(() => Object.values(worldInfo).some(b => JSON.stringify(b).includes('tomorrow night.'))), 'the Canon lorebook changed');
+
+        // delete the fact about Mara
+        const fact = page.locator('form[data-action="handoff-canon"] .dwe-ho-item:has-text("noodle stall")');
+        await fact.locator('[data-action="handoff-canon-drop"]').click();
+        await page.waitForSelector('form[data-action="handoff-canon"] [role="status"]:has-text("Deleted")');
+        assert.equal(await page.locator('form[data-action="handoff-canon"] .dwe-ho-item:has-text("noodle stall")').count(), 0);
+
+        await page.click('[data-action="handoff-continue"]');
+        await page.waitForFunction((first) => {
+            const saved = JSON.parse(files[`dwe-world-${first}.json`]).campaigns[0].stories[0].chapters;
+            return saved.length === 2 && saved[1].status === 'open';
+        }, ids.world);
+        const saved = await chapters(page, ids);
+        assert.equal(saved[0].status, 'ended');
+        assert.deepEqual(saved[1].players, saved[0].players, 'the same players');
+        await page.waitForFunction(() => chat.length && chat[0].mes.includes('club on Ninth hums'));
+        assert.equal(await page.locator('.dwe-ho-page').count(), 0, 'the page is put away');
+        assert.deepEqual(t.errors, []);
+    } finally { await t.close(); }
+});
+
+test('ending a chapter: a summary that could not be written says so and offers Try again', { skip }, async () => {
+    const t = await open();
+    const { page } = t;
+    try {
+        await enterSeeded(page);
+        await page.waitForSelector('.dwe-chapter .dwe-ch-box');
+        await page.evaluate((note) => { answers.push('   ', note); }, NOTE);
+        await page.click('.dwe-chapter [data-action="chapter-options"]');
+        await page.click('[data-action="handoff-open"]');
+        await page.waitForSelector('.dwe-ho-failed');
+        assert.match(await page.textContent('.dwe-ho-failed'), /could not be written/);
+        await page.click('.dwe-ho-failed [data-action="handoff-again"]');
+        await page.waitForFunction(() => (document.querySelector('form[data-action="handoff-sheet"] [name="plans"]')?.value || '').includes('club on Ninth'));
+        assert.equal(await page.locator('.dwe-ho-failed').count(), 0);
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('.dwe-ho-page', { state: 'detached' });
         assert.deepEqual(t.errors, []);
     } finally { await t.close(); }
 });

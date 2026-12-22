@@ -23,7 +23,7 @@ import {
     memoryScopeOf, partOf, withPart, emptyPart, addFacts, setStanding, addBetween, relationWith, standingWith, editFact, removeFact,
     clip, MAX_FACT, MAX_NOW,
 } from './memory.js';
-import { MARK_KEY, ANSWER_TOKENS, normalizeSettings, normalizeMark, rangeDue, rangeToEnd, settledCount, linesOf, makeNameFinder, buildRequest, readAnswer } from './memoryPass.js';
+import { MARK_KEY, ANSWER_TOKENS, normalizeSettings, normalizeMark, rangeDue, rangeToEnd, pageRanges, settledCount, linesOf, makeNameFinder, buildRequest, readAnswer } from './memoryPass.js';
 import { makeCanonBook, canonBookName, knownOf, applyCanon, changeHistoryLine, changeCanon, undoCanon } from './canonBook.js';
 import { freeBookName } from './lorebooks.js';
 import { makePass, withPass, findItem, withItem, countsOf } from './memoryReview.js';
@@ -414,12 +414,49 @@ export function makeMemory({
          * `runNow` does (`why` 'nothing' when every message was read already, 'off' while memory is switched off,
          * which leaves the person's choice alone).
          */
-        async catchUp() {
-            if (!read().on) return { ran: false, why: 'off' };
+        async catchUp({ onStep = () => {} } = {}) {
+            if (!read().on) return { ran: false, why: 'off', pages: 0 };
             for (let i = 0; running && i < 120; i++) await wait(500);    // the pass already running reads its part first
-            const done = await pass(true, true);
-            return done.why === 'not-due' ? { ran: false, why: 'nothing' } : done;
+            if (running) return { ran: false, why: 'running', pages: 0 };
+            const ref = st.currentRef();
+            if (!ref) return { ran: false, why: 'no-chapter', pages: 0 };
+            const messages = st.chat.messages();
+            const range = rangeToEnd(mark(), messages, read());
+            if (!range) return { ran: false, why: 'nothing', pages: 0 };
+            const pages = pageRanges(messages, range.from, range.to);
+            const states = pages.map(() => 'wait');
+            const tell = () => { try { onStep(states.slice()); } catch { /* the screen is gone */ } };
+            running = true;
+            changed();
+            let why = '';
+            try {
+                for (let i = 0; i < pages.length; i++) {
+                    states[i] = 'run';
+                    tell();
+                    try {
+                        const done = await run(ref, pages[i], true);
+                        if (!done) { why = 'no-chapter'; states[i] = 'failed'; break; }
+                        states[i] = 'done';
+                    } catch (err) {
+                        why = err instanceof PassError ? err.reason : 'failed';
+                        if (!(err instanceof PassError)) log.error('[Dooms World Engine] the memory pass stopped', err);
+                        states[i] = 'failed';
+                        break;
+                    }
+                }
+                for (let i = 0; i < states.length; i++) if (states[i] === 'wait') states[i] = 'skipped';
+                tell();
+                fails = 0;
+                last = { at: now(), ok: !why, byHand: true, counts: countsOf([]), skipped: 0, why: why ? (WHY[why] || WHY.failed) : '' };
+                return { ran: !why, why, pages: pages.length };
+            } finally {
+                running = false;
+                changed();
+            }
         },
+
+        /** Why a pass could not be done, in words. */
+        why: (reason) => WHY[reason] || WHY.failed,
 
         /** What the Settings screen shows: the settings, whether a pass is running, how the last one went, and how many messages until the next. */
         view() {
