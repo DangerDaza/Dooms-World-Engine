@@ -587,3 +587,28 @@ test('what a pass noted is said in a few words', () => {
     assert.equal(summaryOf({ history: 1, canon: 2, facts: 0, relationships: 0 }), '1 history line and 2 canon entries');
     assert.equal(summaryOf({ history: 1, canon: 1, facts: 3, relationships: 1 }), '1 history line, 1 canon entry, 3 character facts and 1 relationship change');
 });
+
+test('reading to the end of a chapter goes a page at a time, with a state for each page', async () => {
+    const t = await setup({ messages: 4 });
+    t.state.chat = talk(40).map(m => ({ ...m, mes: `${m.mes} ${'z'.repeat(2000)}` }));
+    const steps = [];
+    const got = await t.memory.catchUp({ onStep: (s) => steps.push(s) });
+    assert.equal(got.ran, true);
+    assert.ok(got.pages >= 3, `${got.pages} pages`);
+    assert.equal(t.state.asked.length, got.pages, 'one request a page');
+    assert.deepEqual(steps.at(-1), Array(got.pages).fill('done'));
+    assert.ok(steps.some(s => s.includes('run')));
+    assert.match(t.state.asked.at(-1).prompt, /Fine, 38\./, 'the last page reads to the end');
+    assert.equal(mark(t).upTo, 40, 'memory has read the whole chapter');
+});
+
+test('a page that fails stops the reading and says which', async () => {
+    const t = await setup({ messages: 4 });
+    t.state.chat = talk(40).map(m => ({ ...m, mes: `${m.mes} ${'z'.repeat(2000)}` }));
+    let n = 0;
+    t.state.answer = () => { n++; if (n === 2) throw new Error('lost'); return ANSWER; };
+    const steps = [];
+    const got = await t.memory.catchUp({ onStep: (s) => steps.push(s) });
+    assert.equal(got.ran, false);
+    assert.deepEqual(steps.at(-1).slice(0, 3), ['done', 'failed', 'skipped']);
+});

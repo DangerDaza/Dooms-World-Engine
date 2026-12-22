@@ -235,6 +235,13 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Ending a chapter keeps the characters and story consistent in a fresh chat, and saves tokens. | "The whole point of this is to keep the characters consistent and the story consistent and also save on tokens by starting a new chat" (21 Dec), after asking for real research first. | [[Ending a chapter]] |
 | Build it from the research. | "I want you to take what DWE has and build it and change it into a functioning system using the info above. we need think this through at every step and really make a functional and easy to use system here". This is a note for the narrator, not the "previously on" recap declined on 12 Dec. | [[Ending a chapter]] |
 
+## 22 Dec 2026: End chapter rebuilt like DES's End scene
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| End chapter works the way DES's End scene does, with a summary screen and a Canon screen, both to correct, and progress bars. | "I want you to copy over the one from Des and give a screen where the user can look through the summary to correct anything and another screen where the user can look through cannon and correct it as well. I want the loading bars and everything". Written fresh, by the fresh-code rule. | [[Ending a chapter]] |
+| It is a quick step: everything comes up filled in. Plans in motion stays. | "it's supposed to be a quick step to keep the chat going not an essay. I do want to keep the bit about "what plans are in motion?"" | [[Ending a chapter]] |
+
 ## 22 Dec 2026: a written Appearance is kept
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |

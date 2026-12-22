@@ -18,7 +18,7 @@ import { libraryIn } from './versions.js';
 import { findCharacter } from './library.js';
 import { makeCast, makeNameScanner } from './cast.js';
 import { normalizeHandoff, carriedFrom } from './handoffNote.js';
-import { noteRequest, readNote, chapterLines, leftOffOf, sceneBlockOf, tailOf, bridgeRequest, readBridge } from './handoff.js';
+import { noteRequest, readNote, chapterLines, pagesOf, leftOffOf, sceneBlockOf, tailOf, bridgeRequest, readBridge } from './handoff.js';
 
 /** Why a note could not be written, in words for the person. */
 export const WHY = Object.freeze({
@@ -58,25 +58,33 @@ export function makeHandoff({ store, characters, st, play, memory = null, keeper
     }
 
     /**
-     * Gets the note ready for the person to look over. `step(name)` is told 'memory' and then 'note' as each
-     * starts. Answers { note, summary, memory, why }: `memory` how the last memory pass went ({ ran, why }),
-     * `why` '' or the reason the model's note could not be had, in which case `note` holds only what the
-     * tracker said and the person can fill the rest in. Throws only when the chapter is not there to end.
+     * Reads the chapter for the person to look over, as DES's End scene does: first memory reads whatever it has
+     * not read yet, to the last message, a page at a time, so the story's Canon is up to date; then the note is
+     * written a page at a time, oldest first, each request handed the note so far. `onStep({ canon, note })` is
+     * told the state of every request as it goes ('wait', 'run', 'done', 'failed', 'skipped'), for the bars.
+     * Answers { note, summary, memory, why, failedAt }: `memory` how memory's reading went ({ ran, why, pages }),
+     * `why` '' or the reason the note could not be read (the person is offered Try again, never blank boxes:
+     * `note` then holds what the earlier pages gave, or only what the tracker said). Throws only when the
+     * chapter is not there to end.
      */
-    async function prepare(step = () => {}) {
+    async function prepare(onStep = () => {}) {
         const here = inPlay();
         if (!here) throw new HandoffError('gone');
         if (st.chat.busy()) throw new HandoffError('busy');
         const { ref } = here;
+        const bars = { canon: memory && memory.settings && memory.settings().on === false ? [] : ['run'], note: ['wait'] };
+        const tell = () => { try { onStep({ canon: bars.canon.slice(), note: bars.note.slice() }); } catch { /* the screen is gone */ } };
+        tell();
 
-        step('memory');
-        let mem = { ran: false, why: 'off' };
+        let mem = { ran: false, why: 'off', pages: 0 };
         if (memory) {
-            try { mem = await memory.catchUp(); } catch (err) { log.warn('[Dooms World Engine] the last memory pass failed', err); mem = { ran: false, why: 'failed' }; }
+            try {
+                mem = await memory.catchUp({ onStep: (states) => { bars.canon = states; tell(); } });
+            } catch (err) { log.warn('[Dooms World Engine] the last memory pass failed', err); mem = { ran: false, why: 'failed', pages: 0 }; }
         }
+        if (!mem.pages) bars.canon = [];
         if (!same(st.currentRef(), ref)) throw new HandoffError('gone');
 
-        step('note');
         const current = play.current() || here.current;
         const messages = st.chat.messages();
         const list = keeper ? keeper.list() : null;
@@ -85,6 +93,7 @@ export function makeHandoff({ store, characters, st, play, memory = null, keeper
         const leftOff = leftOffOf(list, fields);
         const scene = tracked ? sceneBlockOf(list, fields) : '';
         const lines = chapterLines(messages);
+        const pages = pagesOf(lines);
         const source = lines.map(l => l.text).join('\n');
         const library = current.library;
         const named = makeNameScanner(library, { sameCase: true })(source);
@@ -92,22 +101,40 @@ export function makeHandoff({ store, characters, st, play, memory = null, keeper
         const people = library.characters.filter(c => named.has(c.id) && !current.players.some(p => p.id === c.id)).map(c => c.name).filter(Boolean).slice(0, 24);
         const cast = makeCast(library, current.players);
         const number = current.story.chapters.findIndex(ch => ch.id === current.chapter.id) + 1;
-        const fallback = { note: normalizeHandoff({ leftOff, scene, at: now() }), summary: '' };
+        const find = (name) => cast.find(name);
 
-        let answer = '';
+        bars.note = (pages.length ? pages : [[]]).map((x, i) => (i === 0 ? 'run' : 'wait'));
+        tell();
+        let note = null;
+        let summary = '';
         let why = '';
-        try {
-            answer = await ask(noteRequest({ story: displayName(current.story, 'Untitled story'), chapter: chapterName(current.chapter, number), players, people, leftOff, carried: current.chapter.carried, lines }));
-            if (!String(answer || '').trim()) why = 'silent';
-        } catch (err) {
-            log.warn('[Dooms World Engine] the handoff note was not written', err);
-            why = 'failed';
+        let failedAt = 0;
+        for (let i = 0; i < bars.note.length; i++) {
+            bars.note[i] = 'run';
+            tell();
+            let answer = '';
+            try {
+                answer = await ask(noteRequest({
+                    story: displayName(current.story, 'Untitled story'), chapter: chapterName(current.chapter, number), players, people,
+                    leftOff, carried: current.chapter.carried, lines: pages[i] || [], soFar: note, summary, page: i + 1, pages: bars.note.length,
+                }));
+                if (!String(answer || '').trim()) why = 'silent';
+            } catch (err) {
+                log.warn('[Dooms World Engine] the handoff note was not written', err);
+                why = 'failed';
+            }
+            if (!same(st.currentRef(), ref)) throw new HandoffError('moved');
+            const read = why ? null : readNote(answer, { source, find, players });
+            if (!why && !read.note) why = 'unreadable';
+            if (why) { bars.note[i] = 'failed'; failedAt = i + 1; break; }
+            note = read.note;
+            summary = read.summary || summary;
+            bars.note[i] = 'done';
         }
-        if (!same(st.currentRef(), ref)) throw new HandoffError('moved');
-        let read = why ? fallback : readNote(answer, { source, find: (name) => cast.find(name), players });
-        if (!why && !read.note) { why = 'unreadable'; read = fallback; }
-        const note = read.note ? normalizeHandoff({ ...read.note, leftOff: read.note.leftOff || leftOff, scene, at: now() }) : fallback.note;
-        return { note, summary: read.summary, memory: mem, why: why ? WHY[why] : '' };
+        for (let i = 0; i < bars.note.length; i++) if (bars.note[i] === 'wait') bars.note[i] = 'skipped';
+        tell();
+        const kept = normalizeHandoff({ ...(note || {}), leftOff: (note && note.leftOff) || leftOff, scene, at: now() });
+        return { note: kept, summary, memory: mem, why: why ? WHY[why] : '', failedAt, pages: bars.note.length };
     }
 
     /** Saves the note and summary on the chapter and finishes it, in one change. Answers the saved world. */
@@ -206,6 +233,25 @@ export function makeHandoff({ store, characters, st, play, memory = null, keeper
                 throw err;
             }
         },
+
+        /**
+         * What Canon took from the chapter in play: every item the latest memory passes filed and that is still
+         * there, oldest first, for the Canon screen ([{ id, kind, text, who, whom, name, state }]).
+         */
+        canonItems() {
+            const passes = memory && memory.passes ? memory.passes() : null;
+            if (!passes) return [];
+            return passes.slice().reverse().flatMap(p => p.items).filter(i => i.state !== 'removed');
+        },
+
+        /** Rewords one thing Canon took, where it was filed. */
+        fixCanon: (itemId, text) => (memory ? memory.fix(itemId, text) : Promise.resolve(false)),
+
+        /** Takes one thing Canon took back out. */
+        dropCanon: (itemId) => (memory ? memory.drop(itemId) : Promise.resolve(false)),
+
+        /** Why memory could not read, in words. */
+        memoryWhy: (reason) => (memory && memory.why ? memory.why(reason) : WHY.failed),
 
         /** The note the chapter in play began with, changed; the prompts are written again with it. Answers the saved world. */
         async setCarried(ref, note) {

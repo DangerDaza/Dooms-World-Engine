@@ -1,5 +1,5 @@
-/* End chapter: the panel in the chapter view's drawer that gets the
-   handoff note ready, the sheet it is checked on, the next chapter's part,
+/* End chapter: its own page over the chat (reading with a bar for every
+   request, the summary, Canon, the ending), the next chapter's part,
    and the note a chapter began with. Every rule starts with .dwe-ho (or
    .dwe-toc-end, the line on a story's chapter list), because this sheet is
    brought in before style.css's own rules and loses ties. No colour is
@@ -16,12 +16,46 @@
 .dwe-ho .dwe-ho-size { color: var(--dwe-muted); }
 .dwe-ho .dwe-ho-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 4px; border-top: 1px solid var(--dwe-line); }
 
-/* The steps while the note is got ready. */
-.dwe-ho .dwe-ho-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.dwe-ho .dwe-ho-step { display: flex; gap: 10px; align-items: baseline; color: var(--dwe-muted); }
-.dwe-ho .dwe-ho-now { color: var(--dwe-text); font-weight: 600; }
-.dwe-ho .dwe-ho-done { color: var(--dwe-text); }
-.dwe-ho .dwe-ho-mark { flex: 0 0 1.2em; text-align: center; color: var(--dwe-accent); }
+/* End chapter's own page, over the chat and under SillyTavern's bar (placed from --dwe-top, like the side pages). */
+.dwe-chapter .dwe-ho-page { position: fixed; top: var(--dwe-top, 0px); left: 0; right: 0; z-index: 8; height: calc(100vh - var(--dwe-top, 0px) - var(--dwe-keyboard, 0px)); height: calc(100dvh - var(--dwe-top, 0px) - var(--dwe-keyboard, 0px)); overflow-y: auto; overscroll-behavior: contain; background: var(--dwe-bg); color: var(--dwe-text); }
+.dwe-chapter .dwe-ho-page-in { box-sizing: border-box; width: 100%; max-width: 760px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.dwe-ho .dwe-ho-title { margin: 0; font-size: 1.15em; color: var(--dwe-text); }
+.dwe-ho .dwe-ho-group { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius); background: var(--dwe-surface); }
+.dwe-ho .dwe-ho-group-head { margin: 0; font-size: 0.95em; color: var(--dwe-text); }
+.dwe-ho .dwe-ho-failed { display: grid; gap: 8px; justify-items: start; padding: 10px 12px; border: 1px solid var(--dwe-danger-line); border-radius: var(--dwe-radius-small); background: var(--dwe-danger-soft); }
+.dwe-ho .dwe-ho-failed p { margin: 0; }
+.dwe-ho .dwe-ho-more { display: grid; gap: 12px; }
+.dwe-ho .dwe-ho-more > summary { cursor: pointer; color: var(--dwe-muted); padding: 4px 0; }
+.dwe-ho .dwe-ho-more[open] > summary { margin-bottom: 8px; }
+.dwe-ho .dwe-ho-more > .dwe-field { margin-bottom: 12px; }
+
+/* A bar for every request. Done is full; the one being asked for moves, since a request does not say how far it is. */
+.dwe-ho .dwe-ho-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dwe-ho .dwe-ho-bar-row { display: grid; grid-template-columns: minmax(5em, auto) 1fr 5.5em; gap: 10px; align-items: center; color: var(--dwe-muted); }
+.dwe-ho .dwe-ho-parts .dwe-ho-bar-row { grid-template-columns: minmax(0, 1.4fr) 1fr 5.5em; }
+.dwe-ho .dwe-ho-bar { position: relative; display: block; height: 8px; overflow: hidden; border-radius: 4px; background: var(--dwe-field); border: 1px solid var(--dwe-line); }
+.dwe-ho .dwe-ho-bar > span { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--dwe-accent-fill); }
+.dwe-ho .dwe-ho-is-done .dwe-ho-bar > span { width: 100%; background: var(--dwe-good); }
+.dwe-ho .dwe-ho-is-run { color: var(--dwe-text); }
+.dwe-ho .dwe-ho-is-run .dwe-ho-bar > span { width: 35%; animation: dwe-ho-move 1.3s ease-in-out infinite; }
+.dwe-ho .dwe-ho-is-failed { color: var(--dwe-danger); }
+.dwe-ho .dwe-ho-is-failed .dwe-ho-bar > span { width: 100%; background: var(--dwe-danger-fill); }
+.dwe-ho .dwe-ho-is-skipped { opacity: 0.6; }
+.dwe-ho .dwe-ho-bar-word { text-align: right; font-size: 0.9em; }
+@keyframes dwe-ho-move { 0% { left: -35%; } 100% { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .dwe-ho .dwe-ho-is-run .dwe-ho-bar > span { animation: none; left: 0; width: 50%; } }
+
+/* What Canon took: a box for each, its buttons beside it (under it on a phone). */
+.dwe-ho .dwe-ho-item { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: start; }
+.dwe-ho .dwe-ho-item-who { grid-column: 1 / -1; font-size: 0.9em; font-weight: 600; color: var(--dwe-muted); }
+.dwe-ho .dwe-ho-item .dwe-textarea { min-height: 3em; }
+.dwe-ho .dwe-ho-item-acts { display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 600px) {
+    .dwe-ho .dwe-ho-item { grid-template-columns: 1fr; }
+    .dwe-ho .dwe-ho-item-acts { flex-direction: row; }
+    .dwe-ho .dwe-ho-bar-row, .dwe-ho .dwe-ho-parts .dwe-ho-bar-row { grid-template-columns: 1fr 5.5em; }
+    .dwe-ho .dwe-ho-bar { grid-column: 1 / -1; grid-row: 2; }
+}
 
 /* Finish on a story's chapter list: the way to End chapter, first. */
 .dwe-toc-end { display: grid; gap: 4px; margin: 4px 0 10px; }

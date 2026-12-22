@@ -16,6 +16,7 @@
  *   plans     what anyone, the player characters too, has said or set up to do next
  *   threads   promises, debts, questions and dangers still open
  *   people    each character's state right now: [{ name, id, now }] (`id` when the Workshop knows them)
+ *   happened  what happened in the chapter, in a few short lines (the record DES's End scene kept as "What happened")
  *   leftOff   where and when the chapter stopped, and who was there
  *   lines     a few of each character's own lines from the chapter, word for word: [{ name, id, text }]
  *   next      what the player wants to happen next: only for the next chapter's opening, never told in play
@@ -31,6 +32,7 @@ export const NOTE_LIMITS = Object.freeze({
     item: 260,       // one plan or thread
     now: 320,        // one character's state
     leftOff: 700,
+    happened: 1500,
     line: 300,       // one line someone said
     name: 80,
     next: 1500,
@@ -99,13 +101,14 @@ export function normalizeHandoff(raw) {
         plans: texts(raw.plans, NOTE_LIMITS.plans, NOTE_LIMITS.item),
         threads: texts(raw.threads, NOTE_LIMITS.threads, NOTE_LIMITS.item),
         people: named(raw.people, NOTE_LIMITS.people, 'now', NOTE_LIMITS.now),
+        happened: block(raw.happened, NOTE_LIMITS.happened),
         leftOff: block(raw.leftOff, NOTE_LIMITS.leftOff),
         lines: named(raw.lines, NOTE_LIMITS.lines, 'text', NOTE_LIMITS.line),
         next: String(typeof raw.next === 'string' ? raw.next : '').replace(/\r\n?/g, '\n').trim().slice(0, NOTE_LIMITS.next),
         scene: typeof raw.scene === 'string' && /^<scene>[\s\S]*<\/scene>$/i.test(raw.scene.trim()) ? raw.scene.trim().slice(0, NOTE_LIMITS.scene) : '',
         at: Number.isFinite(raw.at) && raw.at > 0 ? Math.round(raw.at) : 0,
     };
-    const empty = !note.plans.length && !note.threads.length && !note.people.length && !note.leftOff && !note.lines.length;
+    const empty = !note.plans.length && !note.threads.length && !note.people.length && !note.happened && !note.leftOff && !note.lines.length;
     return empty ? null : note;
 }
 
@@ -171,6 +174,7 @@ export function carriedPieces(note) {
     if (n.leftOff) pieces.push({ section: 'trackers', label: 'Where we left off', text: `Where it stopped:\n${n.leftOff}` });
     if (n.plans.length) pieces.push({ section: 'trackers', label: 'Plans in motion', text: `Plans in motion (each still to happen until the story shows it):\n${n.plans.map(p => `- ${p}`).join('\n')}` });
     if (n.threads.length) pieces.push({ section: 'trackers', label: 'Open threads', text: `Open threads and promises:\n${n.threads.map(t => `- ${t}`).join('\n')}` });
+    if (n.happened) pieces.push({ section: 'trackers', label: 'What happened', text: `What happened in the last chapter:\n${n.happened}` });
     if (n.people.length) {
         pieces.push({ section: 'relationships', group: 'now', head: true, label: 'Each person right now', text: 'Each person right now:' });
         n.people.forEach((p, i) => pieces.push({ section: 'relationships', group: 'now', rank: i, label: p.name, text: `- ${p.name}: ${p.now}` }));
@@ -186,6 +190,6 @@ export function carriedPieces(note) {
 export const noteWords = (note) => {
     const n = normalizeHandoff(note);
     if (!n) return 0;
-    const all = [...n.plans, ...n.threads, n.leftOff, ...n.people.map(p => `${p.name} ${p.now}`), ...n.lines.map(l => `${l.name} ${l.text}`)].join(' ');
+    const all = [...n.plans, ...n.threads, n.happened, n.leftOff, ...n.people.map(p => `${p.name} ${p.now}`), ...n.lines.map(l => `${l.name} ${l.text}`)].join(' ');
     return all.split(/\s+/).filter(Boolean).length;
 };
