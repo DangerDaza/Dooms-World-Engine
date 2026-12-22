@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 # Pull requests
 
@@ -75,6 +75,7 @@ Every one was merged under the alpha rule: finished work goes to main at once. S
 | 61 | 19 Dec 2026 | Author's Note presets. Dazia: "We need a way to quickly be able to edit author's notes and have a bunch of presets that you can build so like I always put do not parrot the user". A Note button at the top of a chapter opens the chat's own Author's Note, saved as you type, with saved presets put in or taken out with a tap; one marked Always starts every new chapter's note. See [[Author's Note presets]]. |
 | 63 | 19 Dec 2026 | Rolls asked for as DES does. Dazia: "We need the rolling feature to be functionally the same as DES, tool call in the story when it demands it then continuing the story based on the roll". With Enable function calling on, the narrator calls a dice tool mid-story, the roll is made on the sheet and handed back, its box shows between the two parts, and SillyTavern carries the story on from the result. Connections that can't call tools keep the tag. | [[How a roll is kept]], [[Dice]] |
 | 64 | 20 Dec 2026 | A small Latest button. Dazia, of the "↓ Latest" button over the chat: "get this out of the middle of the screen. Move it to the side and make it a small button". It is now a small round ↓ at the bottom right of the chat. | [[Chapter view]] |
+| 65 | 22 Dec 2026 | Tracker data only on the last 10 messages. Dazia: "make sure all tracker data is getting cleared from the message history, it should only be on the last 10 messages at any one time". Before each reply, every message older than the last 10 is sent without any hidden tag (scene block, items, quests, rolls, pictures, DES's leftovers). The saved chat is not changed. | [[Scene tracker]] |
 
 The numbers are in the order the pull requests were opened, which is not always the order they merged: 15 merged a few minutes after 16, 21 after 22, 26 after 30, 17 after 26, and 27 after 17, which it is built on.
 

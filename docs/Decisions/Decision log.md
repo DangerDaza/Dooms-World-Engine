@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 # Decision log
 
@@ -221,6 +221,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | A quick way to edit a chat's Author's Note, and presets of lines kept for every chat. | "We need a way to quickly be able to edit author's notes and have a bunch of presets that you can build so like I always put do not parrot the user. I want to be able to save that and use it in other chats quickly" | [[Author's Note presets]] |
 | Presets marked Always go into every new chapter's note by themselves. | Asked on a card "Should some presets go into every new chapter by themselves?", Dazia chose "Yes, ones I mark 'always'". | [[Author's Note presets]] |
+
+## 22 Dec 2026: tracker data only on the last 10 messages
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| What is sent to the narrator carries tracker data on the last 10 messages only. | "we need to make sure all tracker data is getting cleared from the message history, it should only be on the last 10 messages at any one time". Read as what is sent, not the saved chat; the scene block stays on the newest reply only, as before. Both are Claude's readings: see [[Waiting on Dazia]]. | [[Scene tracker]] |
 
 ## Related
 

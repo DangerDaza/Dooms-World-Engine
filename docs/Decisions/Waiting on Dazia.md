@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 # Waiting on Dazia
 
@@ -445,6 +445,12 @@ See [[Author's Note presets]]. Built on Dazia's ask of 19 Dec 2026. Chosen by Cl
 - **A preset goes in as a line at the end of the note,** and the note itself is the only record of which presets a chat uses.
 - **One preset to start with,** "Do not parrot the user.", in Dazia's own words.
 - **The Settings block sits in What the narrator is told.**
+
+## Tracker data on the last 10 messages
+
+- Read as what is sent to the narrator. The saved chat keeps every hidden tag, since Cast Chat, the items and the dice read them there.
+- The scene block still goes out on the newest reply only, not on all 10, because that was already tighter.
+- Ten is fixed, not a setting.
 
 ## Related
 

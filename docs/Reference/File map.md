@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 # File map
 
@@ -146,6 +146,7 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | File | What it holds | Page |
 | --- | --- | --- |
 | `src/sceneTracker.js` | The scene tracker's hidden block: what is asked for, the words that ask, reading it however a model wrote it, and cutting old blocks from what is sent. Plain. | [[Scene tracker]] |
+| `src/oldTrackers.js` | Every hidden tag (the scene block, items, quests, rolls, pictures, and what DES left in a chat) taken out of what is sent for messages older than the last 10. Plain. | [[Scene tracker]] |
 | `src/castHere.js` | Who is in the scene and what the scene is like, read from the blocks and, when there are none, from the chat. Plain. | [[Scene tracker]] |
 | `src/castKeeper.js` | The Cast View's list for the chapter in play, the tracker's choices, and bring in, hide, show again and add to the Workshop. Where other parts ask who is here. | [[Who is in the scene]] |
 | `src/castViewScreens.js` | The Cast View's markup: the scene, the cards, and the sheets. Plain. | [[Cast View]] |
