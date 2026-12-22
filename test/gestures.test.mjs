@@ -134,10 +134,10 @@ test('a swipe let go carries through when it went far enough or was flicked, and
 });
 
 test('both gestures are on until they are switched off', () => {
-    assert.deepEqual(normalizeGesturePrefs(undefined), { knock: true, swipes: true, back: true });
-    assert.deepEqual(normalizeGesturePrefs('no'), { knock: true, swipes: true, back: true });
-    assert.deepEqual(normalizeGesturePrefs({ knock: false }), { knock: false, swipes: true, back: true });
-    assert.deepEqual(normalizeGesturePrefs({ knock: 0, swipes: false, more: 1 }), { knock: true, swipes: false, back: true }, 'only a plain false switches one off');
+    assert.deepEqual(normalizeGesturePrefs(undefined), { knock: true, swipes: true, back: true, inChat: 'stay' });
+    assert.deepEqual(normalizeGesturePrefs('no'), { knock: true, swipes: true, back: true, inChat: 'stay' });
+    assert.deepEqual(normalizeGesturePrefs({ knock: false }), { knock: false, swipes: true, back: true, inChat: 'stay' });
+    assert.deepEqual(normalizeGesturePrefs({ knock: 0, swipes: false, more: 1 }), { knock: true, swipes: false, back: true, inChat: 'stay' }, 'only a plain false switches one off');
 });
 
 // ─── The listener, against a made-up page ────────────────────────────────────
@@ -229,13 +229,13 @@ test('the listener: three taps on one spot are a triple tap, and nothing pressed
     // switched off, and on again
     p.wait(2000);
     g.set('knock', false);
-    assert.deepEqual(p.kept(), { knock: false, swipes: true, back: true });
-    assert.deepEqual(g.view(), { knock: false, swipes: true, back: true });
+    assert.deepEqual(p.kept(), { knock: false, swipes: true, back: true, inChat: 'stay' });
+    assert.deepEqual(g.view(), { knock: false, swipes: true, back: true, inChat: 'stay' });
     for (let i = 0; i < 3; i++) p.finger.tap(chat, 200, 300);
     assert.equal(knocks.length, 1);
     g.set('knock', true);
     g.set('something', false);
-    assert.deepEqual(p.kept(), { knock: true, swipes: true, back: true }, 'only the three it knows');
+    assert.deepEqual(p.kept(), { knock: true, swipes: true, back: true, inChat: 'stay' }, 'only the three it knows');
     p.wait(2000);
     for (let i = 0; i < 3; i++) p.finger.tap(chat, 200, 300);
     assert.equal(knocks.length, 2);
@@ -344,7 +344,7 @@ test('the listener: a sideways swipe is offered to whoever wants it, followed, a
     p.finger.move(chat, 260, 300);
     p.finger.up(chat, 260, 300);
     assert.deepEqual(told, []);
-    assert.deepEqual(p.kept(), { knock: true, swipes: false, back: true });
+    assert.deepEqual(p.kept(), { knock: true, swipes: false, back: true, inChat: 'stay' });
 });
 
 test('the listener: whatever a gesture opens may fail without the page hearing of it', () => {
@@ -361,9 +361,9 @@ test('the listener: whatever a gesture opens may fail without the page hearing o
     p.finger.move(chat, 130, 300);
     p.finger.up(chat, 260, 300);
     assert.equal(said.length, 3, 'each is said once and nothing is thrown at the page');
-    assert.deepEqual(g.view(), { knock: true, swipes: true, back: true }, 'with no settings handed in, all are on');
+    assert.deepEqual(g.view(), { knock: true, swipes: true, back: true, inChat: 'stay' }, 'with no settings handed in, all are on');
     g.set('knock', false);
-    assert.deepEqual(g.view(), { knock: true, swipes: true, back: true }, 'and there is nowhere to keep a change');
+    assert.deepEqual(g.view(), { knock: true, swipes: true, back: true, inChat: 'stay' }, 'and there is nowhere to keep a change');
 });
 
 test('what a tap counts on and where a swipe starts, asked of an element', () => {
@@ -677,7 +677,7 @@ test('Settings: the triple tap, the swipes and the Back button each have a secti
     // the buttons switch each on and off, and the screen is drawn again
     let kept = { knock: true, swipes: true, back: true };
     let draws = 0;
-    const gestures = { view: () => kept, set: (which, isOn) => { kept = { ...kept, [which]: isOn }; } };
+    const gestures = { view: () => kept, set: (which, isOn) => { kept = { ...kept, [which]: isOn }; }, setInChat: (way) => { kept = { ...kept, inChat: way }; } };
     const settings = makeSettings({ gestures });
     assert.deepEqual(settings.view().gestures, { knock: true, swipes: true, back: true });
     const press = (action) => settings.click(action, () => { draws += 1; });
@@ -688,6 +688,10 @@ test('Settings: the triple tap, the swipes and the Back button each have a secti
     assert.deepEqual(kept, { knock: true, swipes: false, back: true });
     assert.equal(press('gesture-back'), true);
     assert.equal(kept.back, false);
-    assert.equal(draws, 4);
+    assert.equal(press('gesture-inchat-leave'), true);
+    assert.equal(kept.inChat, 'leave');
+    assert.equal(press('gesture-inchat-stay'), true);
+    assert.equal(kept.inChat, 'stay');
+    assert.equal(draws, 6);
     assert.equal('gestures' in makeSettings({}).view(), false);
 });

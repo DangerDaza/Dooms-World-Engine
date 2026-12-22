@@ -3,7 +3,7 @@ tags:
   - dwe/screen
 status: on main
 since: PR 4
-changed: PR 69
+changed: PR 70
 updated: 2026-12-22
 ---
 # Settings
@@ -89,7 +89,7 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 
 **Swipes in a chapter.** On: in a chapter on a phone, a swipe from left to right brings the Cast View in as the whole screen, and a swipe from right to left brings in the Atlas's page. **Switch off** and a sideways swipe does nothing. See [[Phone gestures]].
 
-**Back button.** On: on a phone, Back closes whatever is open, or goes up one screen, and on Worlds asks you to press Back again to leave. **Switch off** and Back leaves SillyTavern, as the browser does by itself. See [[Back button]].
+**Back button.** On: on a phone, Back closes whatever is open, or takes you to the chat you are playing in Cast Chat (with no chat open, it goes up one screen, and on Worlds asks you to press Back again to leave). **In the chat** chooses what Back does there once nothing is left to close: **Do nothing** (the start) or **Warn, then leave**. **Switch off** and Back leaves SillyTavern, as the browser does by itself. See [[Back button]].
 
 ### Your data
 
@@ -115,7 +115,7 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 
 ## How it works
 
-The list and a section's page are one screen. Which section is open is part of where you are in the app, so the D button's "Settings" always opens the list, a button elsewhere can lead straight to a section (as the Workshop's picture buttons lead to Image generation), and Back in a section leads to the list.
+The list and a section's page are one screen. Which section is open is part of where you are in the app, so the D button's "Settings" always opens the list, a button elsewhere can lead straight to a section (as the Workshop's picture buttons lead to Image generation), and Back in a section leads to the list when no chat is open (with one open, Back leads to the chat).
 
 Each block inside a section asks its own part of DWE for what to show and tells it what was pressed, exactly as before the sections. The line under a section's name is worked out from the same choices the section shows.
 

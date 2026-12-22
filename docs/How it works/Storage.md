@@ -3,7 +3,7 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 1
-changed: PR 69
+changed: PR 70
 updated: 2026-12-22
 ---
 # Storage

@@ -104,6 +104,7 @@ export function makeSettings({ replies = null, setup = null, accent = null, dBut
             if (action === 'd-side' && dButton) { dButton.setSide(dButton.view().side === 'left' ? 'right' : 'left'); draw(); return true; }
             if (gestures && action === 'gesture-knock') { gestures.set('knock', !gestures.view().knock); draw(); return true; }
             if (gestures && action === 'gesture-swipes') { gestures.set('swipes', !gestures.view().swipes); draw(); return true; }
+            if (gestures && (action === 'gesture-inchat-stay' || action === 'gesture-inchat-leave')) { gestures.setInChat(action.slice('gesture-inchat-'.length)); draw(); return true; }
             if (gestures && action === 'gesture-back') { gestures.set('back', !gestures.view().back); draw(); return true; }
             if (personality && action === 'personality-toggle') { personality.setOn(!personality.view().on); draw(); return true; }
             if (tracker && action === 'tracker-toggle') { tracker.setOn(!tracker.view().on); draw(); return true; }
