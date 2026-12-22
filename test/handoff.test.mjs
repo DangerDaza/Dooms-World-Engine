@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { normalizeHandoff, carriedFrom, carriedPieces, textNamed, textLines, namedText, linesText, cut, NOTE_LIMITS } from '../src/handoffNote.js';
-import { readNote, noteRequest, bridgeRequest, readBridge, leftOffOf, sceneBlockOf, tailOf, plainForm } from '../src/handoff.js';
+import { readNote, noteRequest, bridgeRequest, readBridge, leftOffOf, sceneBlockOf, tailOf, plainForm, pagesOf, chapterLines } from '../src/handoff.js';
 import { makeHandoff, WHY } from '../src/handoffRun.js';
-import { rangeToEnd } from '../src/memoryPass.js';
+import { rangeToEnd, pageRanges } from '../src/memoryPass.js';
 import { chosen, PICK } from '../src/openings.js';
 import { makeWorld, addCampaign, addStory, addChapter, locateChapter, normalizeWorld } from '../src/model.js';
 import { normalizeLibrary, addCharacter } from '../src/library.js';
@@ -235,7 +235,8 @@ test('handoff run: prepare runs the last memory pass, then asks for the note and
     const h = home();
     const steps = [];
     const got = await h.handoff.prepare((s) => steps.push(s));
-    assert.deepEqual(steps, ['memory', 'note']);
+    assert.deepEqual(steps[0], { canon: ['run'], note: ['wait'] }, 'Canon reads first');
+    assert.deepEqual(steps.at(-1), { canon: [], note: ['done'] }, 'memory read nothing in pages here, so it has no bars');
     assert.equal(h.memory.calls, 1);
     assert.equal(h.asked.length, 1);
     assert.deepEqual(got.note.plans, ['Mira and Jack go to the club']);
@@ -301,4 +302,71 @@ test('handoff run: the opening for a story is written from its last note and old
 
     const saved = await h.handoff.setCarried(h.ref, { plans: ['Changed'] });
     assert.deepEqual(locateChapter(saved, h.ref.chapterId).chapter.carried.plans, ['Changed']);
+});
+
+// ─── Read in pages, as DES's End scene does (Dazia, 22 Dec 2026) ────────────
+
+test('handoff: headings written without a colon are read, so the sheet comes up filled in', () => {
+    const forms = [
+        '## PLANS\n- Go to the club\n## WHAT HAPPENED\n- They met\n## SUMMARY\nThey met.',
+        '**Plans in motion**\n- Go to the club\n**What happened**\n- They met',
+        '<think>hmm</think>\nPLANS\n- Go to the club\nHAPPENED\n- They met',
+    ];
+    for (const text of forms) {
+        const got = readNote(text, { source: '', players: [] });
+        assert.deepEqual(got.note.plans, ['Go to the club'], text);
+        assert.match(got.note.happened, /They met/, text);
+    }
+});
+
+test('handoff: a long chapter is cut into pages, a line never split, and each request carries the note so far', () => {
+    const lines = Array.from({ length: 50 }, (_, i) => ({ name: 'M', text: `${i}`.padEnd(1000, 'x') }));
+    const pages = pagesOf(lines, 24000, 20);
+    assert.deepEqual(pages.map(p => p.length), [23, 23, 4]);
+    assert.equal(pagesOf(lines, 24000, 2).length, 2, 'only the last pages are kept past the most');
+    const soFar = normalizeHandoff({ plans: ['Go to the club'], happened: '- They met' });
+    const first = noteRequest({ story: 'S', chapter: 'C', players: ['Jack'], people: [], leftOff: 'At the bar', lines: pages[0], page: 1, pages: 3 });
+    const last = noteRequest({ story: 'S', chapter: 'C', players: ['Jack'], people: [], leftOff: 'At the bar', lines: pages[2], soFar, page: 3, pages: 3 });
+    assert.doesNotMatch(first.prompt, /THE NOTE SO FAR/);
+    assert.doesNotMatch(first.prompt, /At the bar/, 'where it stopped is only for the last page');
+    assert.match(last.prompt, /THE NOTE SO FAR/);
+    assert.match(last.prompt, /Go to the club/);
+    assert.match(last.prompt, /page 3 of 3/);
+    assert.match(last.prompt, /At the bar/);
+});
+
+test('handoff: the whole chapter is read, not only its end', () => {
+    const messages = Array.from({ length: 40 }, (_, i) => ({ name: i % 2 ? 'Jack' : 'Mira', is_user: !!(i % 2), mes: `line ${i}` }));
+    const text = chapterLines(messages).map(l => l.text).join('\n');
+    assert.match(text, /line 0\b/);
+    assert.match(text, /line 39\b/);
+});
+
+test('memory: the end of a chapter is cut into page ranges with nothing skipped', () => {
+    const messages = Array.from({ length: 30 }, () => ({ mes: 'x'.repeat(1000) }));
+    const r = pageRanges(messages, 2, 30, 10000, 8);
+    assert.deepEqual(r, [{ from: 2, to: 12 }, { from: 12, to: 22 }, { from: 22, to: 30 }]);
+    assert.deepEqual(pageRanges(messages, 0, 30, 1000, 2), [{ from: 28, to: 29 }, { from: 29, to: 30 }]);
+    assert.deepEqual(pageRanges(messages, 5, 5), []);
+});
+
+test('handoff run: a long chapter is read a page at a time, and a page that fails keeps what the earlier pages gave', async () => {
+    const h = home({ answer: 'PLANS:\n- Go to the club\nHAPPENED:\n- They met' });
+    const long = Array.from({ length: 60 }, (_, i) => ({ name: i % 2 ? 'Jack' : 'Mira', is_user: !!(i % 2), mes: `line ${i} `.padEnd(1500, 'y') }));
+    const st = { currentRef: () => h.ref, chat: { messages: () => long, busy: () => false } };
+    let n = 0;
+    const asked = [];
+    const handoff = makeHandoff({
+        store: h.store, characters: { load: async () => ({}) }, st, play: h.play, memory: null, log: { warn() {} }, now: () => 1,
+        ask: async (req) => { asked.push(req); n++; if (n === 3) throw new Error('lost'); return 'PLANS:\n- Go to the club\nHAPPENED:\n- They met'; },
+    });
+    const steps = [];
+    const got = await handoff.prepare((s) => steps.push(s));
+    assert.ok(asked.length === 3 && got.pages > 3, `asked ${asked.length} of ${got.pages}`);
+    assert.match(asked[1].prompt, /THE NOTE SO FAR/);
+    assert.equal(got.why, WHY.failed);
+    assert.equal(got.failedAt, 3);
+    assert.deepEqual(got.note.plans, ['Go to the club'], 'the earlier pages are kept');
+    const bars = steps.at(-1).note;
+    assert.deepEqual(bars.slice(0, 4), ['done', 'done', 'failed', 'skipped']);
 });

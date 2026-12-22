@@ -3,27 +3,34 @@
  * src/chapterView.js says what a tool is) with no header button of its
  * own. It is reached from the chapter's ⋯ options ("End chapter", and
  * "Notes from last chapter" when the chapter began with one) and from
- * Finish on the story's chapter list, which opens the chapter with this
- * panel up (`openSoon`). It is the only file of this part that touches the
- * page, and only inside the drawer.
+ * Finish on the story's chapter list, which opens the chapter with End
+ * chapter up (`openSoon`). It is the only file of this part that touches
+ * the page.
  *
- * The steps: memory reads the end of the chapter and the model writes the
- * note (src/handoffRun.js `prepare`); the person looks it over on one sheet
- * and ends the chapter, or ends it and starts the next; for the next, its
- * title, who plays and its first message, which the model writes from the
- * note and the last messages and the person can change. Nothing is saved
- * until End chapter or Start the next chapter is pressed, and Keep playing
- * leaves everything as it was. The drawer is drawn again only when a step
- * changes, after what was typed has been read, so nothing typed is lost.
+ * End chapter has a page of its own over the chat, laid out after DES's End
+ * scene (Dazia, 22 Dec 2026), written fresh. Its steps: reading, a bar for
+ * every request (memory reads what it has not read yet, then the summary is
+ * written a page at a time: src/handoffRun.js `prepare`); the summary,
+ * filled in, to fix or pass straight on; what Canon took from the chapter,
+ * each to fix or delete (that changes at once, where it was filed); and the
+ * ending, each part with its bar. End and start the next chapter goes
+ * through the next chapter's title, players and first message first; End
+ * and continue here starts it at once with the same players and the first
+ * message the model writes. Nothing of the chapter is ended until one of
+ * the three End buttons is pressed, and Keep playing leaves the summary
+ * unsaved. The page is drawn again only when a step changes, after what was
+ * typed has been read, so nothing typed is lost. The note a chapter began
+ * with is changed in the shared drawer, as before.
  */
 
-import { workingHtml, blockedHtml, sheetHtml, nextHtml, carriedHtml } from './handoffScreens.js';
+import { readingHtml, blockedHtml, summaryHtml, canonHtml, endingHtml, nextHtml, carriedHtml } from './handoffScreens.js';
 import { normalizeHandoff, textLines, textNamed } from './handoffNote.js';
 import { makeCast } from './cast.js';
 
 export const NAME = 'handoff';
 const OPEN_WITHIN = 8000;
-const MINE = ['handoff-open', 'handoff-carried', 'handoff-cancel', 'handoff-end', 'handoff-next', 'handoff-again', 'handoff-write', 'handoff-start', 'handoff-back'];
+const MINE = ['handoff-open', 'handoff-carried', 'handoff-cancel', 'handoff-end', 'handoff-next', 'handoff-continue', 'handoff-again', 'handoff-write',
+    'handoff-start', 'handoff-back', 'handoff-to-canon', 'handoff-back-summary', 'handoff-back-canon', 'handoff-canon-save', 'handoff-canon-drop'];
 
 /**
  * @param {object} deps
@@ -35,65 +42,113 @@ const MINE = ['handoff-open', 'handoff-carried', 'handoff-cancel', 'handoff-end'
 export function makeHandoffTool({ handoff, play, host, readForm = (form) => new FormData(form), now = () => Date.now(), log = console }) {
     let ctx = null;          // what the chapter view handed over, while it is up
     let frame = null;        // the chapter view's element
+    let page = null;         // End chapter's own page, while it is up
     let ui = { step: 'idle' };
-    let job = 0;             // counts the notes asked for: an answer for one that was let go is dropped
+    let job = 0;             // counts the reads asked for: an answer for one that was let go is dropped
     let wanted = { id: '', until: 0 };
 
-    const isOpen = () => !!ctx && ctx.drawer.owner() === NAME;
     const current = () => play.current();
     const finder = () => {
         const c = current();
         const cast = c ? makeCast(c.library, c.players) : null;
         return (name) => (cast ? cast.find(name) : null);
     };
+    const busy = () => ui.step === 'ending' && !ui.error;
 
-    function draw() {
-        const body = isOpen() ? ctx.drawer.body() : null;
-        if (!body) return;
-        let html = '';
-        if (ui.step === 'working') html = workingHtml(ui.at);
-        else if (ui.step === 'blocked') html = blockedHtml(ui.why);
-        else if (ui.step === 'sheet') html = sheetHtml(ui);
-        else if (ui.step === 'next') html = nextHtml(ui.next);
-        else if (ui.step === 'carried') html = carriedHtml(ui.note, ui);
-        body.innerHTML = html;
-        body.scrollTop = 0;
+    function showPage() {
+        if (!frame) return null;
+        if (!page || !page.isConnected) {
+            const doc = frame.ownerDocument;
+            page = doc.createElement('div');
+            page.className = 'dwe-ho-page';
+            page.setAttribute('role', 'dialog');
+            page.setAttribute('aria-label', 'End chapter');
+            page.setAttribute('data-no-swipe', '');
+            page.innerHTML = '<div class="dwe-ho-page-in"></div>';
+            frame.appendChild(page);
+        }
+        return page.firstElementChild;
     }
 
-    /** The note as the sheet's boxes hold it now. */
+    function hidePage() {
+        if (page) page.remove();
+        page = null;
+    }
+
+    function draw() {
+        if (ui.step === 'carried') {
+            const body = ctx && ctx.drawer.owner() === NAME ? ctx.drawer.body() : null;
+            if (body) { body.innerHTML = carriedHtml(ui.note, ui); body.scrollTop = 0; }
+            return;
+        }
+        if (ui.step === 'idle') { hidePage(); return; }
+        const body = showPage();
+        if (!body) return;
+        let html = '';
+        if (ui.step === 'reading') html = readingHtml(ui.bars);
+        else if (ui.step === 'blocked') html = blockedHtml(ui.why);
+        else if (ui.step === 'summary') html = summaryHtml(ui);
+        else if (ui.step === 'canon') html = canonHtml({ items: ui.items, memory: ui.memory, memoryWhy: ui.memoryWhy, wish: ui.wish, said: ui.said, error: ui.error, busyId: ui.busyId });
+        else if (ui.step === 'ending') html = endingHtml(ui.parts, { error: ui.error });
+        else if (ui.step === 'next') html = nextHtml(ui.next);
+        body.innerHTML = html;
+        if (ui.step !== 'reading' && ui.step !== 'ending') page.scrollTop = 0;
+    }
+
+    /** Only the bars, while reading: the rest of the page stays as it is. */
+    function drawBars() {
+        if (ui.step !== 'reading' || !page) return draw();
+        const body = page.firstElementChild;
+        if (body) body.innerHTML = readingHtml(ui.bars);
+    }
+
+    /** The note as the summary's boxes hold it now. */
     function noteFrom(form, base = null) {
         const data = readForm(form);
         const find = finder();
+        const text = (name, fallback) => (data.get(name) == null ? fallback : String(data.get(name) || ''));
         return normalizeHandoff({
-            plans: textLines(data.get('plans')),
-            threads: textLines(data.get('threads')),
-            people: textNamed(data.get('people'), 'now', find),
-            leftOff: String(data.get('leftOff') || ''),
-            lines: textNamed(data.get('lines'), 'text', find),
-            next: data.get('next') == null ? (base && base.next) || '' : String(data.get('next') || ''),
+            plans: data.get('plans') == null ? (base && base.plans) || [] : textLines(data.get('plans')),
+            happened: text('happened', (base && base.happened) || ''),
+            threads: data.get('threads') == null ? (base && base.threads) || [] : textLines(data.get('threads')),
+            people: data.get('people') == null ? (base && base.people) || [] : textNamed(data.get('people'), 'now', find),
+            leftOff: text('leftOff', (base && base.leftOff) || ''),
+            lines: data.get('lines') == null ? (base && base.lines) || [] : textNamed(data.get('lines'), 'text', find),
+            next: (base && base.next) || '',
             scene: base ? base.scene : '',
             at: (base && base.at) || now(),
         });
     }
 
-    /** Reads the sheet into `ui`, so a step away and back keeps what was typed. */
-    function keepSheet(form) {
-        if (!form) return;
+    /** Reads the summary into `ui`, so a step away and back keeps what was typed. */
+    function keepSummary(form) {
+        if (!form || ui.step !== 'summary') return;
         ui.note = noteFrom(form, ui.note);
-        ui.summary = String(readForm(form).get('summary') || '').trim();
-        ui.wish = String(readForm(form).get('next') || '');
+        const s = readForm(form).get('summary');
+        if (s != null) ui.summary = String(s).trim();
     }
 
-    /** Memory reads the end of the chapter and the model writes the note. */
+    /** Reads what happens next and every Canon box still being typed in. */
+    function keepCanon(form) {
+        if (!form || ui.step !== 'canon') return;
+        const data = readForm(form);
+        if (data.get('next') != null) ui.wish = String(data.get('next') || '');
+    }
+
+    /** Memory reads the end of the chapter and the summary is written, with a bar for every request. */
     function begin() {
         const here = handoff.inPlay();
         if (!here) { ui = { step: 'blocked', why: handoff.WHY.gone }; draw(); return; }
         const mine = ++job;
-        ui = { step: 'working', at: 'memory', ref: here.ref };
+        const wish = ui.wish || '';
+        ui = { step: 'reading', ref: here.ref, bars: { canon: ['run'], note: ['wait'] }, wish };
         draw();
-        handoff.prepare((step) => { if (mine === job) { ui.at = step; draw(); } }).then((r) => {
+        handoff.prepare((bars) => { if (mine === job && ui.step === 'reading') { ui.bars = bars; drawBars(); } }).then((r) => {
             if (mine !== job) return;
-            ui = { step: 'sheet', ref: here.ref, note: r.note, summary: r.summary || '', memory: r.memory, why: r.why, wish: '', error: '', busy: false };
+            ui = {
+                step: 'summary', ref: here.ref, note: r.note, summary: r.summary || '', memory: r.memory, why: r.why, failedAt: r.failedAt, pages: r.pages,
+                memoryWhy: r.memory && r.memory.why ? handoff.memoryWhy(r.memory.why) : '', wish, error: '',
+            };
             draw();
         }, (err) => {
             if (mine !== job) return;
@@ -106,20 +161,30 @@ export function makeHandoffTool({ handoff, play, host, readForm = (form) => new 
     function open() {
         if (!ctx || ctx.reading) return;
         wanted = { id: '', until: 0 };
-        ctx.drawer.open(NAME, 'End chapter');
+        if (ctx.drawer.owner() === NAME) ctx.drawer.close();
+        ui = { step: 'idle' };
         begin();
+    }
+
+    function close() {
+        if (busy()) return false;
+        ++job;
+        ui = { step: 'idle' };
+        hidePage();
+        return true;
     }
 
     function openCarried() {
         const c = current();
         if (!ctx || ctx.reading || !c) return;
         ++job;
+        hidePage();
         ctx.drawer.open(NAME, 'From the last chapter');
         ui = { step: 'carried', note: c.chapter.carried, error: '', said: '' };
         draw();
     }
 
-    /** The chapter's ⋯ options are put away when one of their buttons opens this panel. */
+    /** The chapter's ⋯ options are put away when one of their buttons opens this. */
     function shutOptions() {
         const options = frame ? frame.querySelector('.dwe-ch-options') : null;
         if (!options || options.hidden) return;
@@ -129,29 +194,92 @@ export function makeHandoffTool({ handoff, play, host, readForm = (form) => new 
     }
 
     const storyRoute = (ref) => ({ level: 'story', worldId: ref.worldId, campaignId: ref.campaignId, storyId: ref.storyId });
+    const noteToSave = () => (ui.note ? { ...ui.note, next: ui.wish || '' } : null);
+
+    function toCanon(form) {
+        keepSummary(form);
+        ui.step = 'canon';
+        ui.items = handoff.canonItems();
+        ui.said = '';
+        ui.error = '';
+        draw();
+    }
+
+    async function canonSave(btn, form) {
+        const id = btn && btn.getAttribute('data-id');
+        if (!id || !form) return;
+        keepCanon(form);
+        const box = form.querySelector(`[name="item-${id}"]`);
+        const text = box ? String(box.value || '').trim() : '';
+        if (!text) { ui.error = 'That line is empty. Delete it instead, or type what it should say.'; draw(); return; }
+        ui.busyId = id;
+        let ok = false;
+        try { ok = await handoff.fixCanon(id, text); } catch (err) { log.warn('[Dooms World Engine] a Canon line was not changed', err); }
+        if (ui.step !== 'canon') return;
+        ui.busyId = '';
+        ui.items = handoff.canonItems();
+        ui.said = ok ? 'Saved.' : '';
+        ui.error = ok ? '' : 'That line could not be changed. Nothing was lost; try again.';
+        draw();
+    }
+
+    async function canonDrop(btn, form) {
+        const id = btn && btn.getAttribute('data-id');
+        if (!id) return;
+        keepCanon(form);
+        ui.busyId = id;
+        let ok = false;
+        try { ok = await handoff.dropCanon(id); } catch (err) { log.warn('[Dooms World Engine] a Canon line was not taken out', err); }
+        if (ui.step !== 'canon') return;
+        ui.busyId = '';
+        ui.items = handoff.canonItems();
+        ui.said = ok ? 'Deleted.' : '';
+        ui.error = ok ? '' : 'That line could not be taken out. Try again.';
+        draw();
+    }
+
+    function ending(parts) {
+        ui.back = ui.step;
+        ui.step = 'ending';
+        ui.error = '';
+        ui.parts = parts;
+        draw();
+    }
+    const part = (i, state) => { if (ui.parts && ui.parts[i]) { ui.parts[i].state = state; draw(); } };
 
     async function end(form) {
-        keepSheet(form);
+        keepCanon(form);
         const ref = ui.ref;
-        ui = { ...ui, sheet: undefined, busy: true, error: '' };
-        draw();
+        const hadNote = !!ui.note;
+        ending([
+            { label: 'Save the summary', hint: 'for the next chapter', state: 'run' },
+            { label: 'Finish the chapter', hint: 'it stays in the story\'s list to read', state: 'wait' },
+            { label: 'Close its chat', state: 'wait' },
+        ]);
         try {
-            const saved = await handoff.end(ref, { note: ui.note ? { ...ui.note, next: ui.wish || '' } : null, summary: ui.summary });
+            const saved = await handoff.end(ref, { note: noteToSave(), summary: ui.summary });
+            part(0, 'done');
+            part(1, 'done');
             host.setWorld(saved);
-            try { await play.close(ref.chapterId); } catch (err) { log.warn('[Dooms World Engine] the ended chapter\'s chat was not closed', err); }
+            part(2, 'run');
+            try { await play.close(ref.chapterId); part(2, 'done'); } catch (err) { part(2, 'failed'); log.warn('[Dooms World Engine] the ended chapter\'s chat was not closed', err); }
             ++job;
-            host.say(ui.note ? 'Chapter ended. The next chapter in this story can carry on from its note.' : 'Chapter ended.');
+            hidePage();
+            host.say(hadNote ? 'Chapter ended. The next chapter in this story can carry on from its summary.' : 'Chapter ended.');
+            ui = { step: 'idle' };
             host.go(storyRoute(ref));
         } catch (err) {
             log.error('[Dooms World Engine] ending the chapter failed', err);
-            ui = { ...ui, busy: false, error: 'The chapter could not be ended. Nothing was changed; try again.' };
+            if (ui.step !== 'ending') return;
+            ui.parts.forEach(p => { if (p.state !== 'done') p.state = 'skipped'; });
+            ui.error = 'The chapter could not be ended. Nothing was changed; try again.';
             draw();
         }
     }
 
-    /** From the sheet to the next chapter's part, which starts writing its first message at once. */
+    /** From Canon to the next chapter's part, which starts writing its first message at once. */
     function toNext(form) {
-        keepSheet(form);
+        keepCanon(form);
         const c = current();
         if (!c) return;
         const players = c.library.characters.filter(ch => ch.kind === 'player').map(ch => ({ id: ch.id, name: ch.name }));
@@ -164,7 +292,7 @@ export function makeHandoffTool({ handoff, play, host, readForm = (form) => new 
     }
 
     function keepNext(form) {
-        if (!form) return;
+        if (!form || ui.step !== 'next') return;
         const data = readForm(form);
         ui.nextForm = { ...ui.nextForm, title: String(data.get('title') || '').trim(), playerIds: data.getAll('players').map(String), opening: String(data.get('opening') || '') };
         ui.next = { ...ui.next, ...ui.nextForm };
@@ -194,33 +322,81 @@ export function makeHandoffTool({ handoff, play, host, readForm = (form) => new 
         draw();
     }
 
-    async function start(form) {
-        keepNext(form);
-        const f = ui.nextForm;
-        if (!f.playerIds.length) { ui.next = { ...ui.next, error: 'Pick at least one player character.' }; draw(); return; }
-        if (!f.opening.trim()) { ui.next = { ...ui.next, error: 'The next chapter needs a first message. Press Write it, or type one.' }; draw(); return; }
+    /** Ends this chapter and starts the next: `f` is its title, players and first message. */
+    async function startWith(f, first) {
         const ref = ui.ref;
-        ui.next = { ...ui.next, busy: true, error: '' };
-        draw();
+        let made = null;
         try {
-            const made = await handoff.startNext(ref, { note: ui.note ? { ...ui.note, next: ui.wish || '' } : null, summary: ui.summary, title: f.title, playerIds: f.playerIds, opening: f.opening });
-            ++job;
-            host.setWorld(made.world);
-            host.go({ ...storyRoute(ref), level: 'chapter', chapterId: made.chapter.id });
+            made = await handoff.startNext(ref, { note: noteToSave(), summary: ui.summary, title: f.title, playerIds: f.playerIds, opening: f.opening });
         } catch (err) {
             log.error('[Dooms World Engine] starting the next chapter failed', err);
             if (err && err.ended) {
                 ++job;
+                hidePage();
+                ui = { step: 'idle' };
                 host.setWorld(err.ended);
                 host.say(err.made
                     ? 'This chapter ended and the next one was made, but its chat could not be opened. Open it from the story\'s list.'
-                    : 'This chapter ended and its note is saved, but the next one could not start. Start it from the story\'s screen and pick "Carry on from where it stopped".');
+                    : 'This chapter ended and its summary is saved, but the next one could not start. Start it from the story\'s screen and pick "Carry on from where it stopped".');
                 host.go(storyRoute(ref));
                 return;
             }
-            ui.next = { ...ui.next, busy: false, error: 'The chapter could not be ended. Nothing was changed; try again.' };
+            if (ui.step !== 'ending') return;
+            ui.parts.forEach(p => { if (p.state !== 'done') p.state = 'skipped'; });
+            ui.error = 'The chapter could not be ended. Nothing was changed; try again.';
             draw();
+            return;
         }
+        // Starting the next chapter opens it, and the chapter view may already have been drawn again for it.
+        if (ui.step === 'ending' && ui.parts) { ui.parts.forEach((p, i) => { if (i >= first) p.state = 'done'; }); draw(); }
+        ++job;
+        hidePage();
+        ui = { step: 'idle' };
+        host.setWorld(made.world);
+        host.go({ ...storyRoute(ref), level: 'chapter', chapterId: made.chapter.id });
+    }
+
+    function start(form) {
+        keepNext(form);
+        const f = ui.nextForm;
+        if (!f.playerIds.length) { ui.next = { ...ui.next, error: 'Pick at least one player character.' }; draw(); return; }
+        if (!f.opening.trim()) { ui.next = { ...ui.next, error: 'The next chapter needs a first message. Press Write it, or type one.' }; draw(); return; }
+        ending([
+            { label: 'Save the summary and finish this chapter', state: 'run' },
+            { label: 'Start the next chapter', hint: f.title || '', state: 'run' },
+        ]);
+        startWith(f, 0);
+    }
+
+    /** End and continue here: the same players, the first message the model writes, and straight in. */
+    async function continueHere(form) {
+        keepCanon(form);
+        const c = current();
+        if (!c) return;
+        ending([
+            { label: 'Write the next chapter\'s first message', hint: 'from the summary and the last messages', state: 'run' },
+            { label: 'Save the summary and finish this chapter', state: 'wait' },
+            { label: 'Start the next chapter', state: 'wait' },
+        ]);
+        const playerIds = c.chapter.players.slice();
+        let opening = '';
+        try {
+            opening = await handoff.writeBridge({ world: c.world, campaign: c.campaign, story: c.story, playerIds, title: '', note: ui.note, next: ui.wish, messages: handoff.messagesNow() });
+        } catch (err) { log.warn('[Dooms World Engine] the next chapter\'s first message was not written', err); }
+        if (ui.step !== 'ending') return;
+        if (!opening) {
+            part(0, 'failed');
+            ui.parts[1].state = 'skipped';
+            ui.parts[2].state = 'skipped';
+            ui.error = 'The model wrote no first message, so nothing was ended. Try again, or use End and start the next chapter to write it yourself.';
+            draw();
+            return;
+        }
+        ui.parts[0].state = 'done';
+        ui.parts[1].state = 'run';
+        ui.parts[2].state = 'run';
+        draw();
+        startWith({ title: '', playerIds, opening }, 1);
     }
 
     async function saveCarried(form) {
@@ -251,9 +427,16 @@ export function makeHandoffTool({ handoff, play, host, readForm = (form) => new 
             else if (wanted.until < now()) wanted = { id: '', until: 0 };
         },
 
-        unmount() { ++job; ctx = null; frame = null; ui = { step: 'idle' }; },
+        unmount() { ++job; hidePage(); ctx = null; frame = null; ui = { step: 'idle' }; },
 
-        drawerClosed() { if (!(ui.next && ui.next.busy) && !ui.busy) ++job; ui = { step: 'idle' }; },
+        drawerClosed() { if (ui.step === 'carried') ui = { step: 'idle' }; },
+
+        /** Escape and the phone's Back put End chapter's page away, except while the chapter is being ended. */
+        escape() {
+            if (!page) return false;
+            if (busy()) return true;
+            return close();
+        },
 
         /** Opens End chapter for `chapterId` as soon as the chapter view shows it (Finish on the chapter list). */
         openSoon(chapterId) {
@@ -269,13 +452,19 @@ export function makeHandoffTool({ handoff, play, host, readForm = (form) => new 
             switch (action) {
                 case 'handoff-open': open(); break;
                 case 'handoff-carried': openCarried(); break;
-                case 'handoff-cancel': ++job; if (ctx) ctx.drawer.close(); break;
-                case 'handoff-again': keepSheet(form); begin(); break;
+                case 'handoff-cancel': if (ui.step === 'carried') { if (ctx) ctx.drawer.close(); } else close(); break;
+                case 'handoff-again': keepSummary(form); begin(); break;
+                case 'handoff-to-canon': toCanon(form); break;
+                case 'handoff-back-summary': keepCanon(form); ui.step = 'summary'; ui.error = ''; draw(); break;
+                case 'handoff-back-canon': ui.step = 'canon'; ui.error = ''; ui.items = handoff.canonItems(); draw(); break;
+                case 'handoff-canon-save': canonSave(btn, form); break;
+                case 'handoff-canon-drop': canonDrop(btn, form); break;
                 case 'handoff-end': end(form); break;
                 case 'handoff-next': toNext(form); break;
+                case 'handoff-continue': continueHere(form); break;
                 case 'handoff-write': write(form); break;
                 case 'handoff-start': start(form); break;
-                case 'handoff-back': keepNext(form); ui.step = 'sheet'; draw(); break;
+                case 'handoff-back': keepNext(form); ui.step = 'canon'; ui.items = handoff.canonItems(); draw(); break;
                 default: break;
             }
             return true;
@@ -283,7 +472,7 @@ export function makeHandoffTool({ handoff, play, host, readForm = (form) => new 
 
         submit(action, form) {
             if (action === 'handoff-carried-save') { saveCarried(form); return true; }
-            if (action === 'handoff-sheet' || action === 'handoff-next-form') return true;    // Enter in a box: the buttons say what to do
+            if (action === 'handoff-sheet' || action === 'handoff-next-form' || action === 'handoff-canon') return true;    // Enter in a box: the buttons say what to do
             return false;
         },
     };

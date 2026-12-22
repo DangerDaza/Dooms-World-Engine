@@ -470,6 +470,7 @@ See [[Ending a chapter]]. Built on Dazia's ask of 22 Dec 2026. Chosen by Claude 
 - **Ten messages** from the end go into the next opening word for word.
 - **The note rides the whole next chapter** and can be changed there under Notes from last chapter.
 - **Threads do not become quests by themselves** yet.
+- **The rebuilt page (PR 73)**: What happened is carried to the next chapter; End and continue here keeps the same players and starts without showing the first message; Canon lines are changed at once on Save or Delete, not when the chapter ends; DES's Undo is not built (reopen the chapter instead); pages of about 24,000 letters.
 
 ## Saves across devices
 

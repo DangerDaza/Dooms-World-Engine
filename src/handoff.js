@@ -36,8 +36,10 @@ export const BRIDGE_TOKENS = 1000;
 export const TAIL = 10;
 /** The most those messages may hold, in characters; the oldest go first. */
 export const TAIL_CHARS = 14000;
-/** The most of the chapter the note's request carries, in characters; the oldest go first. */
-export const NOTE_TRANSCRIPT = 80000;
+/** How much of the chapter one request carries, in characters: a longer chapter is read a page at a time, oldest first, each request handed the note so far (as DES's End scene reads a long scene). */
+export const PAGE_CHARS = 24000;
+/** The most pages a chapter is read in: a longer one is read from that many pages back (memory and Canon hold what is older). */
+export const MAX_PAGES = 20;
 
 const flat = (text, max) => cut(String(text || ''), max);
 
@@ -87,6 +89,8 @@ const SYSTEM = [
     '',
     'Answer in exactly this form, each heading on its own line, and nothing before or after it:',
     'SUMMARY: one line of at most 160 characters saying what this chapter was about',
+    'HAPPENED:',
+    '- one short line for each thing that happened, oldest first',
     'PLANS:',
     '- one line for each plan in motion',
     'THREADS:',
@@ -99,6 +103,8 @@ const SYSTEM = [
     '',
     `PLANS come first and matter most. List everything anyone has said, agreed or set up to do next and has not done yet, the player characters' own plans too: where they are going, what they are getting ready for, who they will meet, what they promised to do. Write each in the present or future tense, naming who ("Mira and Jack are getting ready to go to the club tonight"). Leave nothing out because it seems small: a plan made in the last few messages is the most important of all. At most ${NOTE_LIMITS.plans}.`,
     '',
+    'HAPPENED: what happened in the chapter, the events that matter later, in at most eight short lines, oldest first. Not a retelling: what the next chapter needs to know happened.',
+    '',
     `THREADS: promises and debts still owed (who owes whom what), questions not yet answered, dangers not dealt with, secrets someone is keeping. At most ${NOTE_LIMITS.threads}.`,
     '',
     `NOW: one line for each person who matters going on, the player characters included: where they are, their condition (hurt, tired, drunk, dressed for…), what they want, how they stand with the others, and what they know that others don't. For a player character, only where they are and their condition: never their feelings, thoughts or wishes. At most ${NOTE_LIMITS.now} characters a line. Spell every name exactly as the messages do.`,
@@ -108,7 +114,24 @@ const SYSTEM = [
     `LINES: for each character other than the player characters who spoke, one or two of their most typical lines from these messages, copied word for word as they appear, so their voice carries on. At most ${NOTE_LIMITS.lines} in all.`,
     '',
     'Record only what the messages show or say: do not invent, and do not carry the story on. A plan the characters made counts as something the messages say. When a heading has nothing under it, write the heading with nothing after it.',
+    '',
+    'A long chapter is sent a page at a time. When THE NOTE SO FAR is given, it covers the earlier pages: write the whole note again so it covers everything up to the end of this page. Keep what is still true, add what this page brings, and drop a plan or thread this page shows done.',
 ].join('\n');
+
+/** A note written back in the form the model is asked for, for the next page's request. */
+export function noteText(note, summary = '') {
+    const n = normalizeHandoff(note) || { plans: [], threads: [], people: [], happened: '', leftOff: '', lines: [] };
+    const list = (items) => items.map(i => `- ${i}`).join('\n');
+    return [
+        `SUMMARY: ${summary || ''}`.trim(),
+        `HAPPENED:\n${list(String(n.happened || '').split('\n').filter(Boolean))}`,
+        `PLANS:\n${list(n.plans)}`,
+        `THREADS:\n${list(n.threads)}`,
+        `NOW:\n${n.people.map(p => `- ${p.name}: ${p.now}`).join('\n')}`,
+        `LEFT OFF: ${n.leftOff.replace(/\n/g, ' ')}`,
+        `LINES:\n${n.lines.map(l => `- ${l.name}: "${l.text}"`).join('\n')}`,
+    ].map(x => x.trim()).join('\n');
+}
 
 /**
  * What the model is asked for the handoff note: { system, prompt, maxTokens }.
@@ -121,7 +144,7 @@ const SYSTEM = [
  * @param {object|null} [what.carried]  the note this chapter began with: to read, not to copy
  * @param {{ name: string, text: string }[]} what.lines  the chapter's messages (`linesOf`)
  */
-export function noteRequest({ story = '', chapter = '', players = [], people = [], leftOff = '', carried = null, lines = [] }) {
+export function noteRequest({ story = '', chapter = '', players = [], people = [], leftOff = '', carried = null, lines = [], soFar = null, summary = '', page = 1, pages = 1 }) {
     const parts = [`STORY: ${story || 'Untitled story'}\nCHAPTER THAT JUST ENDED: ${chapter || 'Untitled chapter'}`];
     if (players.length) parts.push(`PLAYER CHARACTERS (played by the user): ${players.join(', ')}`);
     if (people.length) parts.push(`OTHER CHARACTERS ON RECORD (spell them so): ${people.join(', ')}`);
@@ -132,8 +155,11 @@ export function noteRequest({ story = '', chapter = '', players = [], people = [
         if (before.threads.length) was.push(`Threads then:\n${before.threads.map(t => `- ${t}`).join('\n')}`);
         parts.push(`THE NOTE THIS CHAPTER BEGAN WITH (for reference: keep a plan or thread only if it is still open at the end of these messages; drop what was done)\n${was.join('\n') || 'Nothing listed.'}`);
     }
-    if (leftOff) parts.push(`THE SCENE TRACKER'S LAST NOTES\n${leftOff}`);
-    parts.push(`THE CHAPTER'S MESSAGES${lines.length ? ', oldest first' : ''}\n${lines.map(l => `${l.name}: ${l.text}`).join('\n\n') || '(none)'}`);
+    const sofar = normalizeHandoff(soFar);
+    if (sofar && page > 1) parts.push(`THE NOTE SO FAR (it covers pages 1 to ${page - 1}; write it again to cover this page too)\n${noteText(sofar, summary)}`);
+    if (leftOff && page >= pages) parts.push(`THE SCENE TRACKER'S LAST NOTES\n${leftOff}`);
+    const where = pages > 1 ? ` (page ${page} of ${pages}${page >= pages ? ', the last: the chapter ends here' : ''})` : '';
+    parts.push(`THE CHAPTER'S MESSAGES${where}${lines.length ? ', oldest first' : ''}\n${lines.map(l => `${l.name}: ${l.text}`).join('\n\n') || '(none)'}`);
     parts.push('Write the handoff note now, in the form asked for.');
     return { system: forModel(SYSTEM), prompt: forModel(parts.join('\n\n')), maxTokens: NOTE_TOKENS };
 }
@@ -143,6 +169,7 @@ export function noteRequest({ story = '', chapter = '', players = [], people = [
 /** The headings a model may write, each under the slot it fills. */
 const HEADINGS = [
     ['summary', /^(?:chapter\s+)?summary$/],
+    ['happened', /^(?:what\s+happened|happened|events?|recap|story\s+so\s+far)$/],
     ['plans', /^(?:plans?(?:\s+in\s+motion)?|upcoming\s+plans?|next\s+steps?)$/],
     ['threads', /^(?:(?:open|unresolved)\s+)?threads?(?:\s+and\s+promises)?$|^promises$/],
     ['people', /^(?:now|right\s+now|characters?(?:\s+now)?|people(?:\s+now)?|where\s+everyone\s+(?:is|stands))$/],
@@ -150,6 +177,8 @@ const HEADINGS = [
     ['lines', /^(?:(?:voice\s+)?lines|quotes|voices?)$/],
 ];
 const HEAD = /^\s*(?:#{1,4}\s*)?[*_]{0,2}\s*([A-Za-z][A-Za-z ]{1,40}?)\s*[*_]{0,2}\s*[:：]\s*[*_]{0,2}\s*(.*)$/;
+/** A heading on a line of its own with no colon, as models often write them: "## PLANS", "**Plans in motion**", "PLANS". */
+const BARE_HEAD = /^\s*(?:#{1,4}\s*)?[*_]{0,2}\s*([A-Za-z][A-Za-z ]{1,40}?)\s*[*_]{0,2}\s*$/;
 const BULLET = /^\s*(?:[-*•·–]+|\d{1,2}[.)])\s+/;
 
 /** A text as compared word for word: small letters, one kind of quote mark, single spaces, no marks of ours. */
@@ -177,14 +206,17 @@ const unquote = (s) => s.replace(/^\s*["'“”‘’]+|["'“”‘’]+\s*$/g,
  * @param {string[]} [opt.players]  the player characters' names: no lines are kept for them
  */
 export function readNote(answer, { source = '', find = () => null, players = [] } = {}) {
-    const slots = { summary: [], plans: [], threads: [], people: [], leftOff: [], lines: [] };
+    const slots = { summary: [], happened: [], plans: [], threads: [], people: [], leftOff: [], lines: [] };
     let at = '';
-    const text = String(answer ?? '').replace(/\r\n?/g, '\n').replace(/^```[a-z]*\n|\n```\s*$/gi, '');
+    const text = String(answer ?? '').replace(/\r\n?/g, '\n').replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, '').replace(/^```[a-z]*\n|\n```\s*$/gim, '');
+    const keyOf = (words) => (HEADINGS.find(([, re]) => re.test(words.trim().toLowerCase().replace(/\s+/g, ' '))) || [])[0] || '';
     for (const raw of text.split('\n')) {
         const line = raw.trim();
         if (!line) continue;
+        const bare = !BULLET.test(raw) ? line.match(BARE_HEAD) : null;
+        if (bare && keyOf(bare[1])) { at = keyOf(bare[1]); continue; }
         const head = !BULLET.test(raw) ? line.match(HEAD) : null;
-        const key = head ? (HEADINGS.find(([, re]) => re.test(head[1].trim().toLowerCase())) || [])[0] : '';
+        const key = head ? keyOf(head[1]) : '';
         if (key) {
             at = key;
             const rest = head[2].replace(/[*_]+$/, '').trim();
@@ -219,7 +251,7 @@ export function readNote(answer, { source = '', find = () => null, players = [] 
         if (whole && !whole.includes(plainForm(said))) continue;    // not in the chapter as written: not their real voice
         lines.push({ name, id: who ? who.id : '', text: said });
     }
-    const note = normalizeHandoff({ plans: slots.plans, threads: slots.threads, people, leftOff: slots.leftOff.join('\n'), lines });
+    const note = normalizeHandoff({ plans: slots.plans, threads: slots.threads, people, happened: slots.happened.join('\n'), leftOff: slots.leftOff.join('\n'), lines });
     return { note, summary: cut(slots.summary.join(' '), 200) };
 }
 
@@ -234,14 +266,32 @@ export function tailOf(messages, n = TAIL, max = TAIL_CHARS) {
     return lines;
 }
 
-/** The chapter's words as the note's request carries them. */
-export const chapterLines = (messages) => linesOf(Array.isArray(messages) ? messages : [], 0, Array.isArray(messages) ? messages.length : 0).reduceRight((out, l) => {
-    const size = out.size + l.text.length;
-    if (size > NOTE_TRANSCRIPT && out.list.length) return out;
-    out.list.unshift(l);
-    out.size = size;
+/** Every line of the chapter, oldest first, as the note's requests carry them. */
+export const chapterLines = (messages) => {
+    const list = Array.isArray(messages) ? messages : [];
+    const out = [];
+    // linesOf stops at its own most; read it in stretches so a long chapter comes whole
+    for (let to = list.length; to > 0; to -= 10) out.unshift(...linesOf(list, Math.max(0, to - 10), to));    // ten messages stay under its most
     return out;
-}, { list: [], size: 0 }).list;
+};
+
+/**
+ * The chapter's lines as pages of at most `budget` characters, oldest first: a line is never split, and only the
+ * last `most` pages are kept (a longer chapter is read from that many pages back).
+ */
+export function pagesOf(lines, budget = PAGE_CHARS, most = MAX_PAGES) {
+    const pages = [];
+    let page = [];
+    let size = 0;
+    for (const l of Array.isArray(lines) ? lines : []) {
+        const n = l.name.length + l.text.length + 4;
+        if (page.length && size + n > budget) { pages.push(page); page = []; size = 0; }
+        page.push(l);
+        size += n;
+    }
+    if (page.length) pages.push(page);
+    return pages.slice(-most);
+}
 
 // ─── The next chapter's first message ──────────────────────────────────────
 

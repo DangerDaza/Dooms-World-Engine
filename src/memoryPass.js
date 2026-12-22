@@ -105,6 +105,29 @@ export function rangeToEnd(mark, messages, settings) {
     return { from: Math.max(0, Math.min(upTo, to - settings.read)), to };
 }
 
+/** How much one pass that reads to the end of a chapter carries, in characters, and the most such passes in a row. */
+export const PAGE_CHARS = 24000;
+export const MOST_PAGES = 8;
+
+/**
+ * The messages from `from` to `to` cut into stretches of at most `budget` characters, oldest first, for passes
+ * that read a chapter to its end a page at a time: [{ from, to }]. Only the last `most` are kept, and the first of
+ * those starts where the ones let go ended, so nothing in between is skipped by a later pass.
+ */
+export function pageRanges(messages, from, to, budget = PAGE_CHARS, most = MOST_PAGES) {
+    const list = Array.isArray(messages) ? messages : [];
+    const out = [];
+    let start = from;
+    let size = 0;
+    for (let i = from; i < to; i++) {
+        const n = String((list[i] && list[i].mes) || '').length;
+        if (i > start && size + n > budget) { out.push({ from: start, to: i }); start = i; size = 0; }
+        size += n;
+    }
+    if (to > start) out.push({ from: start, to });
+    return out.slice(-most);
+}
+
 /**
  * A message's words with each spoken line under its speaker's name, and no marks. Note tags (an item gained, a
  * quest pointed out: src/noteTags.js) are left out: they are for another part of the app, not the story's words.
