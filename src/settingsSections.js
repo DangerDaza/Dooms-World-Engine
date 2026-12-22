@@ -28,7 +28,7 @@ export const SETTINGS_SECTIONS = Object.freeze([
     { id: 'images', name: 'Image generation', about: 'Where the pictures Dooms World Engine makes come from, and how they are made.' },
     { id: 'voice', name: 'Reading aloud', about: 'Cast Chat reading the story to you, and the voice services it reads with.' },
     { id: 'phone', name: 'Phone and controls', about: 'Replies that carry on when the phone locks, the D button, and touch gestures.' },
-    { id: 'data', name: 'Your data', about: 'Updating Dooms World Engine, bringing things in from DES, a world as one file, and old files.' },
+    { id: 'data', name: 'Your data', about: 'Updating Dooms World Engine, the notification log, bringing things in from DES, a world as one file, and old files.' },
 ].map(Object.freeze));
 
 /** The section shown beside the list on a wide screen when none was asked for. */

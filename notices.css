@@ -1,0 +1,27 @@
+/* Dooms World Engine: the notification log (.dwe-nl). No colour is named
+   here: each is a --dwe-… variable from theme.css. This sheet is brought in
+   before style.css's own rules, so every rule starts with .dwe-nl. */
+
+.dwe-nl .dwe-nl-sum { margin: 0 0 10px; }
+.dwe-nl > .dwe-actions { margin: 0 0 14px; }
+.dwe-nl .dwe-nl-ask { margin: 0 0 14px; padding: 12px 14px; background: var(--dwe-danger-soft); border: 1px solid var(--dwe-danger-line); border-radius: var(--dwe-radius-small); }
+.dwe-nl .dwe-nl-ask p { margin: 0 0 10px; }
+
+/* The list: newest first, one card a notice, its kind as an edge and a tag */
+.dwe-nl .dwe-nl-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.dwe-nl .dwe-nl-row { padding: 10px 14px; background: var(--dwe-surface); border: 1px solid var(--dwe-line); border-left: 3px solid var(--dwe-line-strong); border-radius: var(--dwe-radius-small); }
+.dwe-nl .dwe-nl-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 4px; }
+.dwe-nl .dwe-nl-badge { padding: 1px 8px; border-radius: 999px; background: var(--dwe-raised); color: var(--dwe-muted); font-size: 0.78em; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.dwe-nl .dwe-nl-time { color: var(--dwe-muted); font-size: 0.88em; font-variant-numeric: tabular-nums; }
+.dwe-nl .dwe-nl-times { color: var(--dwe-muted); font-size: 0.88em; }
+.dwe-nl .dwe-nl-title { margin: 0 0 2px; font-weight: 600; overflow-wrap: anywhere; }
+.dwe-nl .dwe-nl-text { margin: 0; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+
+.dwe-nl .dwe-nl-error { background: var(--dwe-danger-soft); border-color: var(--dwe-danger-line); border-left-color: var(--dwe-danger); }
+.dwe-nl .dwe-nl-error .dwe-nl-badge { background: var(--dwe-danger); color: var(--dwe-on-danger); }
+.dwe-nl .dwe-nl-warning { border-left-color: var(--dwe-warn); }
+.dwe-nl .dwe-nl-warning .dwe-nl-badge { color: var(--dwe-warn); }
+.dwe-nl .dwe-nl-info { border-left-color: var(--dwe-info); }
+.dwe-nl .dwe-nl-info .dwe-nl-badge { color: var(--dwe-info); }
+.dwe-nl .dwe-nl-success { border-left-color: var(--dwe-good); }
+.dwe-nl .dwe-nl-success .dwe-nl-badge { color: var(--dwe-good); }

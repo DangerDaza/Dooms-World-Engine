@@ -16,6 +16,7 @@ import { makeAdoptActions } from './adoptActions.js';
 import { makeMemoryActions } from './memoryActions.js';
 import { makeVersionActions } from './versionActions.js';
 import { makePromptViewActions } from './promptViewActions.js';
+import { makeNoticeLogActions } from './noticeLogActions.js';
 import { makeWorldFileActions } from './worldFileActions.js';
 import { makeDesCopyActions } from './desCopyActions.js';
 import { renderScreen } from './screens.js';
@@ -56,7 +57,7 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {object} [deps.images]      image generation (src/imageActions.js): "Generate picture" and "Write it for me" on a character's sheet
  * @param {object} [deps.handoff]     ending a chapter so the next carries on: { openSoon(chapterId), opening(text, note), bridge(args) } (src/handoffTool.js, src/handoffRun.js)
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreMove = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, quests = null, prompts = null, copy = null, worldFiles = null, desCopy = null, ownScreen = null, intros = null, voices = null, images = null, handoff = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreMove = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, quests = null, prompts = null, copy = null, worldFiles = null, desCopy = null, ownScreen = null, intros = null, voices = null, images = null, handoff = null, notices = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -98,7 +99,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             return;
         }
         if (chapter) chapter.unmount();
-        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, versions: versions.view(), desCopy: fromDes.view(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), memory: memo.state(), quests: quests ? quests.view() : null, prompt: promptView.view(), worldFile: files.view(), roster: workshop.roster(), focus, now: now() });
+        const html = (focus = null) => renderScreen(route, { worlds: store.list(), world, library, ui, versions: versions.view(), desCopy: fromDes.view(), lore: lore.state(), settings: settings ? settings.view() : null, adopt: adopt.view(), memory: memo.state(), quests: quests ? quests.view() : null, prompt: promptView.view(), notices: noticeLog.view(), worldFile: files.view(), roster: workshop.roster(), focus, now: now() });
         if (worlds.draw(el, route.level === 'worlds' ? { list: store.list(), ui, now: now(), html } : null)) return;    // the Worlds screen keeps its row of spheres between draws
         const scroll = el.scrollTop;
         const panels = keepScroll(el);    // panels that scroll on their own (the Lorebooks tab) stay where they were
@@ -146,6 +147,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         }
         if (adopt.owns(route.level)) { await adopt.entered(); return; }
         if (promptView.owns(route.level)) { promptView.entered(); draw(); return; }
+        if (noticeLog.owns(route.level)) { noticeLog.entered(); draw(); return; }
         if (files.owns(route.level)) { await files.entered(route); return; }
         if (fromDes.owns(route.level)) { draw(); await fromDes.entered(); return; }
         lore.ensureIndex();    // the other screens name the books they link to
@@ -284,6 +286,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     }, { store, now, log, ...(intros || {}), carry: handoff ? (args) => handoff.bridge(args) : null });
     const adopt = makeAdoptActions({ draw, go: (next) => go(next), close: () => leaveAdopt() }, { store, characters, play, openChat, log });
     const promptView = makePromptViewActions({ draw, go: (next) => go(next), route: () => route }, { pipe: prompts, copy, now, log });
+    const noticeLog = makeNoticeLogActions({ draw, go: (next) => go(next), route: () => route }, { notices, copy, now, log });    // the notification log (src/noticeLog.js)
     const memo = makeMemoryActions({ draw, route: () => route, isOpen: () => shell.isOpen(), typing: () => typing() }, { memory, memories, store, now, log });
 
     /** Whether something is being typed on the screen right now: a redraw would take the box away. */
@@ -638,7 +641,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             case 'about-cancel': case 'start-cancel': ui = { ...BLANK_UI }; draw(); break;
             case 'start-open': openStart(); break;
             case 'chapter-enter': enterChapter(id); break;
-            default: if (!promptView.click(btn.dataset.action) && !(quests && quests.click(btn.dataset.action, btn)) && !adopt.click(btn.dataset.action) && !files.click(btn.dataset.action, btn) && !fromDes.click(btn.dataset.action) && !campaigns.click(btn.dataset.action, btn) && !openings.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw, btn)) && !versions.click(btn.dataset.action, btn) && !workshop.click(btn.dataset.action, btn) && !memo.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
+            default: if (!promptView.click(btn.dataset.action) && !noticeLog.click(btn.dataset.action) && !(quests && quests.click(btn.dataset.action, btn)) && !adopt.click(btn.dataset.action) && !files.click(btn.dataset.action, btn) && !fromDes.click(btn.dataset.action) && !campaigns.click(btn.dataset.action, btn) && !openings.click(btn.dataset.action, btn) && !chapterList.click(btn.dataset.action, btn) && !(settings && settings.click(btn.dataset.action, draw, btn)) && !versions.click(btn.dataset.action, btn) && !workshop.click(btn.dataset.action, btn) && !memo.click(btn.dataset.action, btn)) lore.click(btn.dataset.action, btn, e); break;
         }
     }
 

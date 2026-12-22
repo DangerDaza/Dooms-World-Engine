@@ -74,6 +74,7 @@ export const LEADS_TO = Object.freeze({
     adopt: Object.freeze({ level: 'adopt-chat' }),
     cast: Object.freeze({ level: 'chat' }),    // the chat SillyTavern has open, in Cast Chat: the chapter in play, or an ordinary chat as it is (src/plainChat.js)
     prompt: Object.freeze({ level: 'prompt' }),    // the prompt viewer (src/promptViewScreens.js)
+    notices: Object.freeze({ level: 'notices' }),    // the notification log (src/noticeLogScreens.js)
 });
 
 /** The screens that are Cast Chat: a chapter's, and an ordinary chat's. */
@@ -100,7 +101,7 @@ const BACK_TO = {
 };
 
 /** Screens the menu has a line of its own for, so "back" never needs to lead to them. */
-const OWN_LINE = [LEADS_TO.worlds.level, LEADS_TO.adopt.level, LEADS_TO.prompt.level];
+const OWN_LINE = [LEADS_TO.worlds.level, LEADS_TO.adopt.level, LEADS_TO.prompt.level, LEADS_TO.notices.level];
 
 /**
  * What the menu offers.
@@ -111,7 +112,7 @@ const OWN_LINE = [LEADS_TO.worlds.level, LEADS_TO.adopt.level, LEADS_TO.prompt.l
  * @param {boolean} [now.chat]        whether SillyTavern has an ordinary chat open that could be made a chapter
  * @param {boolean} [now.cast]        whether SillyTavern has a chat open that Cast Chat can show: a chapter in play, or an ordinary chat as it is
  * @param {boolean} [now.chapter]     whether the open chat is a chapter in play, so there is a prompt to look at
- * @returns {{ do: 'open'|'worlds'|'cast'|'adopt'|'prompt'|'workshop'|'settings'|'back'|'own', label: string }[]}
+ * @returns {{ do: 'open'|'worlds'|'cast'|'adopt'|'prompt'|'notices'|'workshop'|'settings'|'back'|'own', label: string }[]}
  */
 export function menuFor({ open, level = '', cameFrom = null, chat = false, cast = false, chapter = false }) {
     const here = open ? placeOf(level) : '';
@@ -124,6 +125,7 @@ export function menuFor({ open, level = '', cameFrom = null, chat = false, cast 
     if (here !== 'workshop') items.push({ do: 'workshop', label: 'Workshop' });
     if (here !== 'settings') items.push({ do: 'settings', label: 'Settings' });
     if (chapter && !(open && level === LEADS_TO.prompt.level)) items.push({ do: 'prompt', label: 'Prompt viewer' });    // only while a chapter is in play: that is whose prompt it shows
+    if (!(open && level === LEADS_TO.notices.level)) items.push({ do: 'notices', label: 'Notifications' });    // SillyTavern's pop-ups, newest first: from anywhere, since an error is wanted most when something broke
     if (open) items.push({ do: 'own', label: 'Show SillyTavern\'s own screen' });    // the way back when something breaks: it stays up until the app is opened again
     return items;
 }
@@ -247,7 +249,7 @@ export function makeDButton({ doc, win, prefs, place, host, now = () => Date.now
             cameFrom = backAfter(host.isOpen() ? host.route() : null, cameFrom);
             run(host.go({ ...LEADS_TO[what] }));    // before it is shown, so the screen it was left on doesn't flash by
             if (!host.isOpen()) host.open();
-        } else if (what === 'adopt' || what === 'cast' || what === 'prompt') {
+        } else if (what === 'adopt' || what === 'cast' || what === 'prompt' || what === 'notices') {
             cameFrom = null;
             run(host.go({ ...LEADS_TO[what] }));
             if (!host.isOpen()) host.open();

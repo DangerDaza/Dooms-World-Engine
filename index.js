@@ -70,6 +70,7 @@ import { makeSidePages } from './src/sidePages.js';
 import { makePhoneBack, sillyTavernBack } from './src/phoneBack.js';
 import { makeAtlasPage } from './src/atlasPage.js';
 import { useCleaner, sillyTavernCleaner } from './src/richHtml.js';
+import { makeNoticeLog } from './src/noticeLog.js';
 
 const ctx = () => SillyTavern.getContext();
 
@@ -178,6 +179,19 @@ function castPlaceHome() {
         set(open) { try { localStorage.setItem(KEY, open ? '1' : '0'); } catch { /* it stays as it is until the page is left */ } },
     };
 }
+
+/** The notification log's list, kept in this browser so a page that went away and came back (a phone does that) still has it. */
+function noticesHome() {
+    const KEY = 'dwe-notices';
+    return {
+        get() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } },
+        set(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* no room for it: it is there for this visit only */ } },
+    };
+}
+
+// The notification log (src/noticeLog.js) listens from the moment this file is read, so a pop-up SillyTavern shows while the rest starts is kept too.
+const notices = makeNoticeLog({ home: noticesHome() });
+try { notices.listenTo(globalThis.toastr); } catch (err) { console.warn('[Dooms World Engine] the notification log could not listen to SillyTavern\'s pop-ups', err); }
 
 /** What was added to the last prompt, kept in this browser so a page that went away and came back (a phone does that) still has it to show. */
 function lastPromptHome() {
@@ -529,7 +543,7 @@ jQuery(() => {
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: desSource,
         lorebooks, loreMove: lorebookMove, loreFeeds: () => st.takesLoreEntries(),
         settings: makeSettings({ notes: authorNotes, replies, setup, update, accent, dButton, ownScreen, look: { view: () => ({ chosen: lookHome().get() }), set: (look) => lookHome().set(look === 'cards' ? 'cards' : 'rows') }, marking: { view: () => ({ chosen: markingHome().get() }), set: (way) => { play.setMarking(way).catch(err => console.warn('[Dooms World Engine] the new way of marking who is speaking was not taken up', err)); } }, personality, items, dice, voices, lorebookMove, gestures: gestureSwitches, images, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices, images,
-        worldFiles: { disk, st, page: fileSaver() }, ownScreen,
+        worldFiles: { disk, st, page: fileSaver() }, ownScreen, notices,
         // Scene Zero intros: "Write one for me" asks the model outside the chat, and a SillyTavern card's greetings can be copied in (only read).
         intros: { ask: (request) => st.ask(request), marking: () => markingHome().get(), cards: { list: () => st.cards(), read: (avatar) => st.readCard(avatar) } },
         desCopy: { items: itemStore, disk, st, prefs: desCopyPrefs({ play, look: lookHome(), voices, images }) },
