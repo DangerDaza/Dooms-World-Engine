@@ -58,15 +58,19 @@ function importedBlock(c) {
  * A character's picture and the buttons that change it: add or change it from a file, remove it, or have one made
  * ("Generate picture": src/imageScreens.js `portraitMaker`, when `images` is there). `v` is the version on the
  * screen. It is one named part of the page, so src/imageActions.js can put it in again by itself while a picture is
- * made, without the sheet around it being drawn again.
+ * made, without the sheet around it being drawn again. `base` is Base's picture file: on a campaign's version whose
+ * picture is not Base's, "Use picture from Base" gives the version that one (Dazia, 22 Dec 2026).
  */
-export function portraitBlock(c, ui, images = null, v = '') {
+export function portraitBlock(c, ui, images = null, v = '', base = '') {
     const maker = portraitMaker(c, v, images);
+    const fromBase = v && base && base !== c.portrait
+        ? `<button type="button" class="dwe-btn" data-action="char-portrait-base" data-id="${esc(c.id)}">Use picture from Base</button>` : '';
     return `<div class="dwe-portrait-block" data-image-part="portrait">
                 ${portrait(c)}
                 <div class="dwe-portrait-tools">
                     <label class="dwe-btn dwe-file">${c.portrait ? 'Change picture' : 'Add picture'}<input type="file" accept="image/*" data-action="char-portrait" data-id="${esc(c.id)}" hidden></label>
                     ${maker.button}
+                    ${fromBase}
                     ${c.portrait ? `<button type="button" class="dwe-btn" data-action="char-portrait-remove" data-id="${esc(c.id)}">Remove picture</button>` : ''}
                     ${ui.busyPortrait ? '<span class="dwe-item-meta">Saving picture…</span>' : ''}
                 </div>
@@ -74,7 +78,7 @@ export function portraitBlock(c, ui, images = null, v = '') {
             </div>`;
 }
 
-function sheetTab(c, ui, images = null, v = '') {
+function sheetTab(c, ui, images = null, v = '', base = '') {
     const kindOptions = KINDS.map(k => `<option value="${k}"${c.kind === k ? ' selected' : ''}>${KIND_LABEL[k]}</option>`).join('');
     const tools = ui.confirming === c.id
         ? `<span class="dwe-confirm">Delete "${esc(c.name || 'this character')}" and their pictures from the library?</span>
@@ -82,7 +86,7 @@ function sheetTab(c, ui, images = null, v = '') {
            <button type="button" class="dwe-btn" data-action="delete-no">Keep</button>`
         : `<button type="button" class="dwe-btn" data-action="delete-ask" data-id="${esc(c.id)}">Delete character</button>`;
     return `<form class="dwe-sheet" data-action="char-save" data-id="${esc(c.id)}">
-            ${portraitBlock(c, ui, images, v)}
+            ${portraitBlock(c, ui, images, v, base)}
             <label class="dwe-field"><span>Name</span><input class="dwe-input" name="name" maxlength="80" value="${esc(c.name)}" required></label>
             <div class="dwe-field-row">
                 <label class="dwe-field"><span>Kind</span><select class="dwe-input" name="kind">${kindOptions}</select></label>
@@ -178,7 +182,7 @@ export function renderCharacterPage(library, route, ui, { crumbs, header, errorL
     const strip = renderVersionStrip(whole, staged, versions, ui, { fileUrl, tab: tab === 'sheet' ? '' : tab });
     const body = tab === 'expressions' ? expressionsTab(c, ui, images) : tab === 'voice' ? voiceTab(c, library, ui, voices) : tab === 'stats' ? statsTab(c, library, ui)
         : tab === 'lorebooks' ? renderCharacterBooks(c, lore, ui, staged ? { campaign: staged, name: versionName(staged, versions), own: ownBooks(whole, staged), base: whole.lorebooks || [] } : null) : tab === 'personality' ? renderPersonality(c, ui, { sending })
-            : tab === 'memory' ? renderCharacterMemory(c, library, memory, now) : sheetTab(c, ui, images, staged);
+            : tab === 'memory' ? renderCharacterMemory(c, library, memory, now) : sheetTab(c, ui, images, staged, whole.portrait || '');
     return `${header(c.name || 'Unnamed', staged ? `${KIND_LABEL[c.kind]} · ${versionName(staged, versions)} version` : KIND_LABEL[c.kind], crumbs([{ label: 'Characters', to: { level: 'characters' } }, { label: c.name || 'Unnamed' }]))}
     <main class="dwe-body">${strip}${nav}${errorLine(ui)}${body}</main>`;
 }

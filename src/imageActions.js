@@ -118,7 +118,7 @@ export function makeImages({ prefs, sources = null, ask = null, des = null, char
         if (r.level !== 'character') return;
         const v = shop.staged(r.characterId);
         const c = shop.find(r.characterId, v);
-        if (c) page.swap(shop.root(), 'portrait', portraitBlock(c, {}, view(), v));
+        if (c) page.swap(shop.root(), 'portrait', portraitBlock(c, {}, view(), v, (shop.find(r.characterId, '') || {}).portrait || ''));
     }
 
     const refresh = () => { show('sample'); showPortrait(); };
