@@ -33,6 +33,7 @@ import { rulesText, toolRulesText, verdictText } from './dice.js';
 import { playersPastPieces } from './memoryPrompt.js';
 import { itemRulesText, itemsCarriedText } from './itemPrompt.js';
 import { questsPrompt, questRulesPrompt, cutPrompt } from './quests.js';
+import { carriedPieces } from './handoffNote.js';
 
 const lines = (...parts) => parts.filter(p => p && String(p).trim()).join('\n');
 
@@ -190,6 +191,16 @@ export const REGISTRY = Object.freeze([
         depth: 0,
         section: 'setting',
         build: narratorPieces,
+    },
+    {
+        // The note the chapter began with, from the end of the chapter before (src/handoffNote.js): plans, threads, where
+        // it stopped, each person now and how they sound. With the card, where it stays the same all chapter long.
+        key: 'dwe-carried',
+        label: 'From the last chapter',
+        where: 'prompt',
+        depth: 0,
+        section: 'trackers',
+        build: ({ chapter }) => carriedPieces(chapter && chapter.carried),
     },
     {
         key: 'dwe-speech',

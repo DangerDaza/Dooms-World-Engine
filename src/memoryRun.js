@@ -23,7 +23,7 @@ import {
     memoryScopeOf, partOf, withPart, emptyPart, addFacts, setStanding, addBetween, relationWith, standingWith, editFact, removeFact,
     clip, MAX_FACT, MAX_NOW,
 } from './memory.js';
-import { MARK_KEY, ANSWER_TOKENS, normalizeSettings, normalizeMark, rangeDue, settledCount, linesOf, makeNameFinder, buildRequest, readAnswer } from './memoryPass.js';
+import { MARK_KEY, ANSWER_TOKENS, normalizeSettings, normalizeMark, rangeDue, rangeToEnd, settledCount, linesOf, makeNameFinder, buildRequest, readAnswer } from './memoryPass.js';
 import { makeCanonBook, canonBookName, knownOf, applyCanon, changeHistoryLine, changeCanon, undoCanon } from './canonBook.js';
 import { freeBookName } from './lorebooks.js';
 import { makePass, withPass, findItem, withItem, countsOf } from './memoryReview.js';
@@ -303,14 +303,14 @@ export function makeMemory({
      * Runs a pass now if one is due (or, by hand, whenever there is
      * something to read). Answers { ran, why }.
      */
-    async function pass(byHand = false) {
+    async function pass(byHand = false, toEnd = false) {
         if (running) return { ran: false, why: 'running' };
         const ref = st.currentRef();
         if (!ref) return { ran: false, why: 'no-chapter' };
         const settings = read();
         if (!byHand && !settings.on) return { ran: false, why: 'off' };
         const messages = st.chat.messages();
-        const range = rangeDue(mark(), messages, settings, byHand);
+        const range = toEnd ? rangeToEnd(mark(), messages, settings) : rangeDue(mark(), messages, settings, byHand);
         if (!range) return { ran: false, why: 'not-due' };
         if (!byHand && settledCount(messages) < notBefore) return { ran: false, why: 'waiting' };
         running = true;
@@ -407,6 +407,19 @@ export function makeMemory({
 
         /** Runs a pass over the latest messages now, whether one is due or not. */
         runNow: () => pass(true),
+
+        /**
+         * Reads every message no pass has read yet, to the last one, the newest reply included: for a chapter
+         * that is ending (src/handoffRun.js). Waits for a pass already running, then answers { ran, why } as
+         * `runNow` does (`why` 'nothing' when every message was read already, 'off' while memory is switched off,
+         * which leaves the person's choice alone).
+         */
+        async catchUp() {
+            if (!read().on) return { ran: false, why: 'off' };
+            for (let i = 0; running && i < 120; i++) await wait(500);    // the pass already running reads its part first
+            const done = await pass(true, true);
+            return done.why === 'not-due' ? { ran: false, why: 'nothing' } : done;
+        },
 
         /** What the Settings screen shows: the settings, whether a pass is running, how the last one went, and how many messages until the next. */
         view() {

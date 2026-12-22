@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 # Waiting on Dazia
 
@@ -445,6 +445,15 @@ See [[Author's Note presets]]. Built on Dazia's ask of 19 Dec 2026. Chosen by Cl
 - **A preset goes in as a line at the end of the note,** and the note itself is the only record of which presets a chat uses.
 - **One preset to start with,** "Do not parrot the user.", in Dazia's own words.
 - **The Settings block sits in What the narrator is told.**
+
+## Ending a chapter
+
+See [[Ending a chapter]]. Built on Dazia's ask of 22 Dec 2026. Chosen by Claude and not yet confirmed:
+
+- **Both ways are offered**: End chapter alone, and End and start the next chapter in one go (the main button).
+- **Ten messages** from the end go into the next opening word for word.
+- **The note rides the whole next chapter** and can be changed there under Notes from last chapter.
+- **Threads do not become quests by themselves** yet.
 
 ## Related
 

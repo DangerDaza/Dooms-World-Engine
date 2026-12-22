@@ -17,6 +17,8 @@ import { makePlay } from './src/play.js';
 import { normalizeMarking } from './src/speech.js';
 import { makeChapterView } from './src/chapterView.js';
 import { makeCastKeeper } from './src/castKeeper.js';
+import { makeHandoff } from './src/handoffRun.js';
+import { makeHandoffTool } from './src/handoffTool.js';
 import { trimScenes } from './src/sceneTracker.js';
 import { keepWritten } from './src/carriedOn.js';
 import { makeCastView } from './src/castView.js';
@@ -450,7 +452,10 @@ jQuery(() => {
             chapter.renew();    // Cast View and Cast Chat take up the library with the new picture
         },
     });
-    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [makeAtlasPage({ pages: sidePages }), castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice }), memoryTool, makeAuthorNoteTool({ notes: authorNotes, note: st.authorNote }), makeVoiceTool({ voices, say }), makeScenePicsTool({ pics: scenePics }), makeAutoPortraitsTool({ portraits: autoPortraits })] });    // the Atlas first, so Escape puts its page away before anything under it
+    // End chapter (src/handoffRun.js): memory reads the end, the model writes the note the next chapter carries on from, and the person checks it.
+    const handoff = makeHandoff({ store, characters, st, play, memory, keeper: castKeeper, ask: (request) => st.ask(request), marking: () => markingHome().get() });
+    const handoffTool = makeHandoffTool({ handoff, play, host: { go: (to) => app.go(to), setWorld: (world) => app.setWorld(world), say: (text) => say(text) } });
+    const chapter = makeChapterView({ st, play, look: lookHome(), tools: [makeAtlasPage({ pages: sidePages }), castView, quests.tool, makeItemsPanel({ items }), makeDiceTray({ dice }), memoryTool, handoffTool, makeAuthorNoteTool({ notes: authorNotes, note: st.authorNote }), makeVoiceTool({ voices, say }), makeScenePicsTool({ pics: scenePics }), makeAutoPortraitsTool({ portraits: autoPortraits })] });    // the Atlas first, so Escape puts its page away before anything under it
     let replies = null;
     let setup = null;
     let copy = null;
@@ -517,6 +522,7 @@ jQuery(() => {
         // Scene Zero intros: "Write one for me" asks the model outside the chat, and a SillyTavern card's greetings can be copied in (only read).
         intros: { ask: (request) => st.ask(request), marking: () => markingHome().get(), cards: { list: () => st.cards(), read: (avatar) => st.readCard(avatar) } },
         desCopy: { items: itemStore, disk, st, prefs: desCopyPrefs({ play, look: lookHome(), voices, images }) },
+        handoff: { openSoon: (id) => handoffTool.openSoon(id), opening: (text, note) => handoff.withScene(text, note), bridge: (args) => handoff.bridgeFromStory(args) },
     });
     // After the app's own listener: the chat SillyTavern has just opened comes up in Cast Chat, and is remembered as the last one used.
     play.onChange((current, ref) => {

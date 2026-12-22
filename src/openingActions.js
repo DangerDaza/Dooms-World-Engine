@@ -47,7 +47,7 @@ import { DEFAULT_MARKING } from './speech.js';
  *        SillyTavern's own character cards, only read (src/sillytavern.js, `cards` and `readCard`)
  * @param {object} [deps.page]     src/openingPage.js, the one part of this that touches the page
  */
-export function makeOpeningActions(host, { store, readForm = (form) => new FormData(form), now = () => Date.now(), ask = null, marking = () => DEFAULT_MARKING, cards = null, page = openingPage, log = console }) {
+export function makeOpeningActions(host, { store, readForm = (form) => new FormData(form), now = () => Date.now(), ask = null, marking = () => DEFAULT_MARKING, cards = null, carry = null, page = openingPage, log = console }) {
     const field = (data, name) => String(data.get(name) ?? '');
     const oneLine = (v) => v.replace(/\s+/g, ' ').trim();
 
@@ -196,19 +196,24 @@ export function makeOpeningActions(host, { store, readForm = (form) => new FormD
             const characters = host.library ? host.library() : null;
             const library = characters ? libraryIn(characters, campaignId) : null;
             const playerIds = data.getAll('players').map(String);
-            const answer = await ask(writerRequest({
-                world: host.world(),
-                campaign,
-                story: kind === 'story-start' ? { name, about: '', chapters: [] } : story,
-                library,
-                playerIds,
-                title: name,
-                notes: page.textOf(spot),
-                chapter: kind === 'chapter-start' && !!story && story.chapters.length > 0,
-                marking: marking(),
-            }));
-            const played = library ? playerIds.map(id => library.characters.find(c => c.id === id)).filter(Boolean).map(c => c.name) : [];
-            written = readWritten(answer, { players: played });
+            if (kind === 'chapter-start' && carry && story && field(data, 'openingId') === PICK.carry) {
+                // Carrying on from the last chapter's note: written from the note and that chapter's last messages (src/handoffRun.js).
+                written = await carry({ world: host.world(), campaignId, storyId: story.id, playerIds, title: name, notes: page.textOf(spot) });
+            } else {
+                const answer = await ask(writerRequest({
+                    world: host.world(),
+                    campaign,
+                    story: kind === 'story-start' ? { name, about: '', chapters: [] } : story,
+                    library,
+                    playerIds,
+                    title: name,
+                    notes: page.textOf(spot),
+                    chapter: kind === 'chapter-start' && !!story && story.chapters.length > 0,
+                    marking: marking(),
+                }));
+                const played = library ? playerIds.map(id => library.characters.find(c => c.id === id)).filter(Boolean).map(c => c.name) : [];
+                written = readWritten(answer, { players: played });
+            }
         } catch (err) {
             failed = true;
             log.warn('[Dooms World Engine] writing an intro failed', err);

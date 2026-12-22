@@ -248,12 +248,13 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
          * Starts a chapter: records it and writes its chat with the opening
          * as the narrator's first message, `{{user}}` in it filled in with
          * who plays, and any `more` openings as swipes of that message. With `keepOpening`, the opening as it was written is
-         * added to the campaign's intros (src/openings.js). `world` is saved
+         * added to the campaign's intros (src/openings.js). With `carried`, the chapter keeps that handoff note
+         * (src/handoffNote.js) to tell the narrator. `world` is saved
          * as it was handed over with the chapter in it, so a story that was
          * made for this chapter and not saved yet is saved in the same step.
          * Returns the saved world and the chapter.
          */
-        async start(world, campaignId, storyId, { title, playerIds, opening, more = [], keepOpening = false, openingTitle = '' }) {
+        async start(world, campaignId, storyId, { title, playerIds, opening, more = [], keepOpening = false, openingTitle = '', carried = null }) {
             const story = findStory(findCampaign(world, campaignId), storyId);
             if (!story) throw new Error('That story is no longer there');
             const library = await characters.load();
@@ -261,7 +262,7 @@ export function makePlay({ store, characters, st, nameBefore, backButton = { sho
             if (!players.length) throw new Error('Pick at least one player character');
             const made = addChapter(world, campaignId, storyId, { title, players: players.map(p => p.id) }, now());
             const fileName = chatFileName(title || `Chapter ${story.chapters.length + 1}`, made.chapter.id);
-            let next = setChapter(made.world, made.chapter.id, { chat: fileName }, now());
+            let next = setChapter(made.world, made.chapter.id, { chat: fileName, ...(carried ? { carried } : {}) }, now());    // `carried`: the note it begins with, from the chapter before (src/handoffNote.js)
             if (keepOpening && String(opening || '').trim()) next = addOpening(next, campaignId, { title: openingTitle || title, text: opening }, now()).world;
             const userName = joinNames(players.map(p => p.name));
             // The Author's Note presets marked "always" (src/authorNotes.js) start in the new chat's own note.

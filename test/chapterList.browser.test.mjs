@@ -89,7 +89,7 @@ test('chapter list: Continue, a summary, finishing, reading the finished chapter
         // finishing: the row is locked, SillyTavern's chat is closed and the person's own name is back
         await page.click('.dwe-toc-here >> text=Finish');
         await page.fill('form[data-action=toc-finish-save] input[name=summary]', 'Mara takes the case.');
-        await page.click('text=Finish chapter');
+        await page.click('text=Finish without a note');
         await page.waitForSelector('.dwe-toc-done');
         assert.equal(await count(page, '.dwe-toc-here'), 0);
         assert.equal(await rowText(page, '.dwe-toc-done'), '1 The deal in the rain Finished Mara takes the case. Last played today · as Jack Read Edit Reopen');
@@ -198,7 +198,7 @@ test('chapter list: a long finished chapter is read from its start, a page at a 
         assert.equal(await page.evaluate(() => { const go = document.querySelector('.dwe-toc-here .dwe-toc-go').getBoundingClientRect(); return go.right <= innerWidth && go.width > 0; }), true);
 
         await page.click('.dwe-toc-here >> text=Finish');
-        await page.click('text=Finish chapter');
+        await page.click('text=Finish without a note');
         await page.waitForSelector('.dwe-toc-done');
         assert.equal((await saved(page, ids))[0].summary, '', 'a summary is not asked for');
 

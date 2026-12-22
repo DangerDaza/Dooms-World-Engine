@@ -15,6 +15,7 @@ import { setChapter, finishChapter, reopenChapter, locateChapter, openChapterOf,
  * @param {(world: object) => void} host.setWorld
  * @param {(patch: object) => void} host.showUi  clears what the screen was asking, sets `patch`, and draws
  * @param {(fn: () => Promise<void>, failMessage?: string) => Promise<boolean>} host.change  runs a change, saves, redraws
+ * @param {(id: string) => void} [host.endInside]  opens the chapter with End chapter up (src/handoffTool.js)
  * @param {object} deps
  * @param {object} deps.store      worlds (src/store.js)
  * @param {object|null} [deps.play]  src/play.js: closes a finished chapter's chat in SillyTavern
@@ -73,6 +74,7 @@ export function makeChapterListActions(host, { store, play = null, now = () => D
                 case 'toc-finish-ask': host.showUi({ chapterFinishing: id }); return true;
                 case 'toc-cancel': host.showUi({}); return true;
                 case 'toc-reopen': reopen(id); return true;
+                case 'toc-end-inside': if (host.endInside) host.endInside(id); return true;
                 default: return false;
             }
         },
