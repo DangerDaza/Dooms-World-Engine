@@ -1,0 +1,28 @@
+/* End chapter: the panel in the chapter view's drawer that gets the
+   handoff note ready, the sheet it is checked on, the next chapter's part,
+   and the note a chapter began with. Every rule starts with .dwe-ho (or
+   .dwe-toc-end, the line on a story's chapter list), because this sheet is
+   brought in before style.css's own rules and loses ties. No colour is
+   named here: each one is a --dwe-… variable from theme.css. */
+
+.dwe-ho { display: grid; gap: 12px; min-width: 0; margin: 0; }
+.dwe-ho .dwe-ho-lead { margin: 0; color: var(--dwe-text); line-height: 1.5; }
+.dwe-ho .dwe-item-meta, .dwe-ho .dwe-error, .dwe-ho .dwe-actions, .dwe-ho .dwe-field, .dwe-ho .dwe-fieldset { margin: 0; }
+.dwe-ho .dwe-field { display: grid; gap: 4px; min-width: 0; }
+.dwe-ho .dwe-input { width: 100%; min-width: 0; box-sizing: border-box; }
+.dwe-ho .dwe-textarea { resize: vertical; min-height: 4.5em; line-height: 1.45; }
+.dwe-ho .dwe-ho-opening { min-height: 12em; }
+.dwe-ho .dwe-ho-memory { padding: 6px 10px; border-left: 2px solid var(--dwe-accent); background: var(--dwe-field); border-radius: var(--dwe-radius-small); }
+.dwe-ho .dwe-ho-size { color: var(--dwe-muted); }
+.dwe-ho .dwe-ho-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 4px; border-top: 1px solid var(--dwe-line); }
+
+/* The steps while the note is got ready. */
+.dwe-ho .dwe-ho-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dwe-ho .dwe-ho-step { display: flex; gap: 10px; align-items: baseline; color: var(--dwe-muted); }
+.dwe-ho .dwe-ho-now { color: var(--dwe-text); font-weight: 600; }
+.dwe-ho .dwe-ho-done { color: var(--dwe-text); }
+.dwe-ho .dwe-ho-mark { flex: 0 0 1.2em; text-align: center; color: var(--dwe-accent); }
+
+/* Finish on a story's chapter list: the way to End chapter, first. */
+.dwe-toc-end { display: grid; gap: 4px; margin: 4px 0 10px; }
+.dwe-toc-end .dwe-btn { justify-self: start; }

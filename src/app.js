@@ -11,6 +11,7 @@ import { makeCampaignActions } from './campaignActions.js';
 import { makeChapterListActions } from './chapterListActions.js';
 import { makeOpeningActions } from './openingActions.js';
 import { chosen, PICK } from './openings.js';
+import { carriedFrom } from './handoffNote.js';
 import { makeAdoptActions } from './adoptActions.js';
 import { makeMemoryActions } from './memoryActions.js';
 import { makeVersionActions } from './versionActions.js';
@@ -53,8 +54,9 @@ const BLANK_UI = { adding: false, renaming: '', confirming: '', error: '', saved
  * @param {object} [deps.intros]      what the Scene Zero intros need of SillyTavern: { ask, marking, cards } (src/openingActions.js)
  * @param {object} [deps.voices]      reading aloud (src/voicePlay.js): the voices a character's Voice tab offers
  * @param {object} [deps.images]      image generation (src/imageActions.js): "Generate picture" and "Write it for me" on a character's sheet
+ * @param {object} [deps.handoff]     ending a chapter so the next carries on: { openSoon(chapterId), opening(text, note), bridge(args) } (src/handoffTool.js, src/handoffRun.js)
  */
-export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreMove = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, quests = null, prompts = null, copy = null, worldFiles = null, desCopy = null, ownScreen = null, intros = null, voices = null, images = null, now = () => Date.now(), log = console }) {
+export function makeApp({ store, characters, shell, readPortrait, play = null, des = null, chapter = null, lorebooks = null, loreMove = null, loreFeeds = null, settings = null, openChat = null, memory = null, memories = null, quests = null, prompts = null, copy = null, worldFiles = null, desCopy = null, ownScreen = null, intros = null, voices = null, images = null, handoff = null, now = () => Date.now(), log = console }) {
     let route = { level: 'worlds' };
     let ui = { ...BLANK_UI };
     let world = null;
@@ -267,6 +269,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         setWorld(next) { world = next; },
         showUi(patch) { ui = { ...BLANK_UI, ...patch }; draw(); },
         change,
+        endInside(id) { if (handoff) handoff.openSoon(id); enterChapter(id); },    // Finish on the list, with a note: End chapter in the chapter itself
     }, { store, play, now, log });
     // Scene Zero intros: a campaign's list of them, the new story form, a story's own (src/openingScreens.js).
     const openings = makeOpeningActions({
@@ -278,7 +281,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         needLibrary: async () => !!library || loadLibrary(),
         library: () => library,
         begin: (campaignId, start, form) => launch({ level: 'story', worldId: route.worldId, campaignId, storyId: '' }, start, form),
-    }, { store, now, log, ...(intros || {}) });
+    }, { store, now, log, ...(intros || {}), carry: handoff ? (args) => handoff.bridge(args) : null });
     const adopt = makeAdoptActions({ draw, go: (next) => go(next), close: () => leaveAdopt() }, { store, characters, play, openChat, log });
     const promptView = makePromptViewActions({ draw, go: (next) => go(next), route: () => route }, { pipe: prompts, copy, now, log });
     const memo = makeMemoryActions({ draw, route: () => route, isOpen: () => shell.isOpen(), typing: () => typing() }, { memory, memories, store, now, log });
@@ -417,10 +420,14 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         const story = findStory(campaign, route.storyId);
         const pick = chosen(campaign, story, draft, { swipes: !!story && !story.chapters.length });    // one of the campaign's intros, all of them, the story's own, or what was typed (src/openings.js); on a story's first chapter the other intros come as swipes
         if (pick.error) { ui = { ...BLANK_UI, ...back, error: pick.error }; draw(); return; }
+        const from = pick.carry ? carriedFrom(story) : null;    // carrying on from the last chapter's note: the new chapter keeps a copy to tell the narrator (src/handoffNote.js)
+        if (pick.carry && !from) { ui = { ...BLANK_UI, ...back, error: 'The last chapter has no note to carry on from any more. Pick another way to begin.' }; draw(); return; }
+        const text = pick.opening ? pick.opening.text : '';
         await launch(storyOf(route), {
             title: draft.title,
             playerIds: draft.players,
-            opening: pick.opening ? pick.opening.text : '',
+            opening: from && handoff ? handoff.opening(text, from.handoff) : text,
+            carried: from ? { ...from.handoff, scene: '' } : null,
             more: (pick.rest || []).map(o => o.text),
             keepOpening: draft.openingId === PICK.own && draft.keepOpening,
         }, back);
@@ -433,7 +440,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
      * first chapter: a start that fails leaves no story behind. `form` is
      * the screen's state while it starts, so the form stays up as typed.
      */
-    async function launch(from, { title = '', playerIds, opening, more = [], keepOpening = false, openingTitle = '', story = null }, form) {
+    async function launch(from, { title = '', playerIds, opening, more = [], keepOpening = false, openingTitle = '', story = null, carried = null }, form) {
         if (busy) return;
         const stay = (error) => { ui = { ...BLANK_UI, ...form, error }; draw(); };
         if (!play) { stay(story ? 'A story can only be started inside SillyTavern.' : 'Chapters can only be started inside SillyTavern.'); return; }
@@ -453,7 +460,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
                 base = added.world;
                 at = { ...from, storyId: added.story.id };
             }
-            const r = await play.start(base, at.campaignId, at.storyId, { title, playerIds, opening, more, keepOpening, openingTitle });
+            const r = await play.start(base, at.campaignId, at.storyId, { title, playerIds, opening, more, keepOpening, openingTitle, carried });
             its = r.world;
             made = r.chapter;
             await play.enter(its, made.id);

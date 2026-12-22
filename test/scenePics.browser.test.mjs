@@ -331,7 +331,7 @@ test('scene pictures: a memory pass and a description never ask the model at onc
         // Finished: read from its file, with both pictures' rows and nothing to press on them
         await page.click('.dwe-ch-back');
         await page.click('.dwe-toc-here >> text=Finish');
-        await page.click('text=Finish chapter');
+        await page.click('text=Finish without a note');
         await page.click('.dwe-toc-done >> text=Read');
         await page.waitForSelector('.dwe-chapter.dwe-ch-reading');
         await page.waitForSelector('.dwe-scenepic[data-gone]');

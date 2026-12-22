@@ -8,6 +8,7 @@
  */
 
 import { normalizeQuests } from './quests.js';
+import { normalizeHandoff } from './handoffNote.js';
 
 export const MODEL_VERSION = 1;
 export const MAX_NAME = 80;
@@ -134,6 +135,8 @@ export function normalizeChapter(raw) {
         chat: text(raw.chat, 200),
         summary: text(raw.summary, MAX_SUMMARY),    // one line for the chapter list, written by the person
         recap: longText(raw.recap, MAX_ABOUT),
+        handoff: normalizeHandoff(raw.handoff),    // the note written when it ended, for the chapter after it (src/handoffNote.js)
+        carried: normalizeHandoff(raw.carried),    // the note it began with: its own copy of the chapter before's, told to the narrator and crossed off as it goes
         startedAt: time(raw.startedAt),
         endedAt: time(raw.endedAt),
         playedAt: time(raw.playedAt) || time(raw.startedAt),    // when it was last played; a chapter from before this was kept counts from its start

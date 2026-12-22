@@ -12,7 +12,8 @@
 .dwe-intro-own > p { margin: 0; }
 .dwe-intro-pick > .dwe-intro-swipes { margin: 0; }    /* the line under a story's intros that says the others come as swipes */
 .dwe-intro-pick:has(input[type="radio"]) > .dwe-intro-own { display: none; }
-.dwe-intro-pick:has(input[type="radio"][value="new"]:checked) > .dwe-intro-own { display: grid; }
+.dwe-intro-pick:has(input[type="radio"][value="new"]:checked) > .dwe-intro-own,
+.dwe-intro-pick:has(input[type="radio"][value="carry"]:checked) > .dwe-intro-own { display: grid; }
 
 /* "Write one for me", under a box an intro is typed in: the button, the way
    back to what was there, and what it says of itself. The way back is hidden

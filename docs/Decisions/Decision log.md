@@ -228,6 +228,13 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | What is sent to the narrator carries tracker data on the last 10 messages only. | "we need to make sure all tracker data is getting cleared from the message history, it should only be on the last 10 messages at any one time". Read as what is sent, not the saved chat; the scene block stays on the newest reply only, as before. Both are Claude's readings: see [[Waiting on Dazia]]. | [[Scene tracker]] |
 
+## 22 Dec 2026: ending a chapter hands the story on
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| Ending a chapter keeps the characters and story consistent in a fresh chat, and saves tokens. | "The whole point of this is to keep the characters consistent and the story consistent and also save on tokens by starting a new chat" (21 Dec), after asking for real research first. | [[Ending a chapter]] |
+| Build it from the research. | "I want you to take what DWE has and build it and change it into a functioning system using the info above. we need think this through at every step and really make a functional and easy to use system here". This is a note for the narrator, not the "previously on" recap declined on 12 Dec. | [[Ending a chapter]] |
+
 ## Related
 
 - [[Waiting on Dazia]]

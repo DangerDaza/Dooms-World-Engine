@@ -72,11 +72,13 @@ export const WRITE_ROW = `<div class="dwe-intro-write">
  * @param {boolean} [opt.offerStory]      offer that story's own intro
  * @param {boolean} [opt.all]             a story's start: offer every intro at once, as swipes of the first message, and say that one picked brings the others after it
  * @param {boolean} [opt.none]            offer "No intro" as a choice of its own
+ * @param {string} [opt.carry]            the name of the chapter before, when it ended with a note: offer carrying on from it (src/handoffNote.js)
  * @param {string} [opt.own]              what writing one here is called
  * @param {string} [opt.placeholder]      what the box says while empty
  */
-export function introPick(campaign, d, { story = null, offerStory = false, all = false, none = false, own = 'Write a new one', placeholder = 'How it begins. The narrator\'s first message.' } = {}) {
+export function introPick(campaign, d, { story = null, offerStory = false, all = false, none = false, carry = '', own = 'Write a new one', placeholder = 'How it begins. The narrator\'s first message.' } = {}) {
     const choices = [];
+    if (carry) choices.push([PICK.carry, `Carry on from where "${carry}" stopped`, CARRY_NOTE]);
     if (offerStory && story && story.opening) choices.push([PICK.story, `This story's intro${story.opening.title ? `: ${story.opening.title}` : ''}`, startOf(story.opening.text)]);
     if (all && offersAll(campaign)) {
         const others = campaign.openings.length - 1;
@@ -100,6 +102,9 @@ export function introPick(campaign, d, { story = null, offerStory = false, all =
     const swipes = all && offersAll(campaign) ? `<p class="dwe-item-meta dwe-intro-swipes">${SWIPES_NOTE}</p>` : '';
     return `<div class="dwe-intro-pick"><div class="dwe-checks dwe-openings">${rows}</div>${swipes}${box}</div>`;
 }
+
+/** Said beside carrying on from the last chapter. */
+export const CARRY_NOTE = 'Press "Write one for me" below: the first message is written from that chapter\'s note and its last messages, so the story picks up where it stopped. Anything in the box is taken as what should happen next.';
 
 /** Said under the intros where a story begins and there are several: one picked opens first, the rest follow it. */
 export const SWIPES_NOTE = 'Pick one and the story opens on it, with the other intros after it as swipes.';

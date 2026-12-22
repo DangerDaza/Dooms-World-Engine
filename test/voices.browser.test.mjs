@@ -286,7 +286,7 @@ test('voices: on a phone the speakers fit, and a finished chapter can still be r
         await page.click('.dwe-ch-back');
         await page.waitForSelector('.dwe-toc-here');
         await page.click('.dwe-toc-here >> text=Finish');
-        await page.click('text=Finish chapter');
+        await page.click('text=Finish without a note');
         await page.waitForSelector('.dwe-toc-done');
         await page.click('.dwe-toc-done .dwe-toc-main');
         await page.waitForSelector('.dwe-chapter.dwe-ch-reading.dwe-ch-voiced');

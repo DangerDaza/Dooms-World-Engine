@@ -177,8 +177,8 @@ test('chapter list: Edit and Finish open a form in the row, and Reopen shows onc
     const asked = rowsOf(draw({ chapterFinishing: b.chapter.id }))[1];
     assert.match(asked, new RegExp(`data-action="toc-finish-save" data-id="${b.chapter.id}"`));
     assert.match(asked, /Finish "Owed"\? It stays in this list to read, and can no longer be played\./);
-    assert.match(asked, /name="summary"[^>]*autofocus/);
-    assert.match(asked, /Finish chapter<\/button>.*Keep playing</s);
+    assert.match(asked, /data-action="toc-end-inside"[^>]*autofocus/);
+    assert.match(asked, /End it with a note<\/button>.*Finish without a note<\/button>.*Keep playing</s);
     assert.ok(!rowsOf(draw({ chapterFinishing: a.chapter.id }))[0].includes('toc-finish-save'), 'a finished chapter is not asked about again');
 
     const none = M.finishChapter(b.world, b.chapter.id, {}, 25);

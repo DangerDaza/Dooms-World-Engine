@@ -452,6 +452,15 @@ See [[Author's Note presets]]. Built on Dazia's ask of 19 Dec 2026. Chosen by Cl
 - The scene block still goes out on the newest reply only, not on all 10, because that was already tighter.
 - Ten is fixed, not a setting.
 
+## Ending a chapter
+
+See [[Ending a chapter]]. Built on Dazia's ask of 22 Dec 2026. Chosen by Claude and not yet confirmed:
+
+- **Both ways are offered**: End chapter alone, and End and start the next chapter in one go (the main button).
+- **Ten messages** from the end go into the next opening word for word.
+- **The note rides the whole next chapter** and can be changed there under Notes from last chapter.
+- **Threads do not become quests by themselves** yet.
+
 ## Related
 
 - [[Decision log]]

@@ -30,6 +30,7 @@ import { esc } from './html.js';
 import { chapterName, displayName, openChapterOf } from './model.js';
 import { introPick } from './openingScreens.js';
 import { PICK, firstPick } from './openings.js';
+import { carriedFrom } from './handoffNote.js';
 
 const DAY = 86400000;
 
@@ -74,8 +75,10 @@ function editRow(chapter, number) {
 function finishRow(chapter, number) {
     return `<li class="dwe-item dwe-toc-row dwe-toc-row-form"><form class="dwe-add-form dwe-toc-form" data-action="toc-finish-save" data-id="${esc(chapter.id)}">
         <p class="dwe-toc-ask">Finish "${esc(chapterName(chapter, number))}"? It stays in this list to read, and can no longer be played.</p>
-        <label class="dwe-field dwe-toc-field-summary"><span>Summary, in one line (you can leave it empty)</span><input class="dwe-input" name="summary" maxlength="200" value="${esc(chapter.summary)}" placeholder="What happened in this chapter" autofocus></label>
-        <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main">Finish chapter</button><button type="button" class="dwe-btn" data-action="toc-cancel">Keep playing</button></div>
+        <div class="dwe-toc-end"><button type="button" class="dwe-btn dwe-btn-main" data-action="toc-end-inside" data-id="${esc(chapter.id)}" autofocus>End it with a note</button>
+        <span class="dwe-item-meta">Opens the chapter and writes a note of where everything stands, for you to check, so the next chapter carries straight on.</span></div>
+        <label class="dwe-field dwe-toc-field-summary"><span>Or finish it as it is, with a summary in one line (you can leave it empty)</span><input class="dwe-input" name="summary" maxlength="200" value="${esc(chapter.summary)}" placeholder="What happened in this chapter"></label>
+        <div class="dwe-actions"><button type="submit" class="dwe-btn">Finish without a note</button><button type="button" class="dwe-btn" data-action="toc-cancel">Keep playing</button></div>
     </form></li>`;
 }
 
@@ -123,7 +126,8 @@ function startForm(campaign, story, library, ui, opened, errorLine) {
     }
     const begins = !story.chapters.length;    // the story's first chapter: it can open with every intro as swipes, as a new story can
     const first = begins && !!story.opening;    // a story that has not begun opens with its own intro, unless another is picked
-    const usual = first ? PICK.story : begins && firstPick(campaign) === PICK.all ? PICK.all : PICK.own;
+    const from = begins ? null : carriedFrom(story);    // the chapter before ended with a note: the new one can carry on from it, and does unless something else is picked
+    const usual = from ? PICK.carry : first ? PICK.story : begins && firstPick(campaign) === PICK.all ? PICK.all : PICK.own;
     const d = { title: '', players: players.length === 1 ? [players[0].id] : [], openingId: usual, opening: '', keepOpening: false, ...(ui.draft || {}) };
     const on = (yes) => (yes ? ' checked' : '');
     const pick = players.map(c => `<label class="dwe-check"><input type="checkbox" name="players" value="${esc(c.id)}"${on(d.players.includes(c.id))}> ${esc(c.name || 'Unnamed')}</label>`).join('');
@@ -134,7 +138,7 @@ function startForm(campaign, story, library, ui, opened, errorLine) {
         <label class="dwe-field"><span>Chapter title</span><input class="dwe-input" name="title" maxlength="80" placeholder="Chapter ${story.chapters.length + 1}" value="${esc(d.title)}" autofocus></label>
         <fieldset class="dwe-fieldset"><legend>Who is playing</legend><div class="dwe-checks">${pick}</div></fieldset>
         <fieldset class="dwe-fieldset"><legend>Opening</legend>
-            ${introPick(campaign, d, { story, offerStory: first, all: begins, placeholder: 'How the chapter begins. The narrator\'s first message.' })}
+            ${introPick(campaign, d, { story, offerStory: first, all: begins, carry: from ? chapterName(from, story.chapters.indexOf(from) + 1) : '', placeholder: 'How the chapter begins. The narrator\'s first message.' })}
         </fieldset>
         <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main"${ui.busy ? ' disabled' : ''}>Start chapter</button><button type="button" class="dwe-btn" data-action="start-cancel">Cancel</button>
         ${ui.busy ? '<span class="dwe-item-meta" role="status">Starting…</span>' : ''}</div>

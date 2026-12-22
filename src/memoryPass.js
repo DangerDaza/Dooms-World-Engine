@@ -94,6 +94,18 @@ export function rangeDue(mark, messages, settings, byHand = false) {
 }
 
 /**
+ * Everything a pass has not read yet, to the very last message, the newest reply included: for a chapter that is
+ * ending (src/handoffRun.js), whose last messages would otherwise never be read. { from, to } as `rangeDue` gives
+ * it, reaching back at least `read` messages for what led up to them; null when every message has been read.
+ */
+export function rangeToEnd(mark, messages, settings) {
+    const to = messages.length;
+    const upTo = Math.min(mark.upTo, to);
+    if (to <= 0 || upTo >= to) return null;
+    return { from: Math.max(0, Math.min(upTo, to - settings.read)), to };
+}
+
+/**
  * A message's words with each spoken line under its speaker's name, and no marks. Note tags (an item gained, a
  * quest pointed out: src/noteTags.js) are left out: they are for another part of the app, not the story's words.
  * `own`: the player wrote it, so only the tags read in a player's message are taken out.
