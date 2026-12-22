@@ -3,8 +3,8 @@ tags:
   - dwe/how-it-works
 status: on main
 since: PR 1
-changed: PR 40
-updated: 2026-12-13
+changed: PR 69
+updated: 2026-12-22
 ---
 # Storage
 
@@ -20,7 +20,7 @@ DWE keeps its data as plain files in SillyTavern's user files folder, all starti
 - **One picture file** for each portrait and each mood picture.
 - **One file per campaign for what is carried** there, written the first time something is. See [[Items]].
 
-SillyTavern's settings hold only a **short list of worlds** (id, name, counts, last change, and how the sphere is drawn) plus DWE's few switches. See [[Saved files]] and [[Settings keys]].
+SillyTavern's settings hold only a **short list of worlds** (also kept in `dwe-worlds.json`, so every device sees a world another made) (id, name, counts, last change, and how the sphere is drawn) plus DWE's few switches. See [[Saved files]] and [[Settings keys]].
 
 Chat messages are not DWE's to keep: a chapter's chat is an ordinary SillyTavern chat file. See [[Stage card]].
 
@@ -45,7 +45,9 @@ With one file per world:
 **Saves in order.** Two parts of the app can save the same world: the screen you are on, and a chapter being played (which notes when it was last played). All saves and updates of worlds run one after another, in the order they were asked for, so neither undoes the other.
 
 - A screen saves its own copy of the world.
-- Anything that changes a world away from the screen showing it makes its change to the world as the store holds it at that moment, not to an old copy.
+- Anything that changes a world away from the screen showing it makes its change to the world as it is on disk at that moment, not to an old copy.
+
+**Saves across devices.** Every save reads the file again first, and when another device changed it meanwhile, merges the two rather than writing over it. The last few versions of each world and of the character file are kept. See [[Saves across devices]].
 
 **A missing file is not an error; an unreadable one is.** A character library with no file yet is an empty library. A file that exists but cannot be read is an error, so a bad read is never saved over the real thing.
 
@@ -70,6 +72,7 @@ With one file per world:
 ## Related
 
 - [[Saved files]]
+- [[Saves across devices]]
 - [[World file]]
 - [[Worlds model]]
 - [[Character library]]

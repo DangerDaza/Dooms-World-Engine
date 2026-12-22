@@ -2,7 +2,7 @@
 tags:
   - dwe/reference
 status: on main
-updated: 2026-12-14
+updated: 2026-12-22
 ---
 # Saved files
 
@@ -19,6 +19,8 @@ All in one flat folder, all starting `dwe-`. This is everything DWE owns. Copy t
 | `dwe-lorebooks.json`, `dwe-lorebook-<id>.json` | The old lorebook library | **No longer written or read.** These are the copies of lorebooks DWE kept before 13 Dec 2026. They were moved to SillyTavern once, and the files stay as a backup until you remove them in [[Settings]]. Someone who starts with DWE now never has them. See [[Moving the old lorebook copies]]. |
 | `dwe-items-<campaignId>.json` | Campaign | What the player characters carry in that campaign: a pack for each, the party's stash, and the list of changes replies have made. Written the first time something is carried. See [[Items]]. |
 | `dwe-memory-<charId>.json` | Character with any memory | What that character remembers: their past and how they stand with others, in a part for each campaign. A character with no memory has no file. See [[Canon memory]] and [[Memory tab]]. |
+| `dwe-worlds.json` | The whole of DWE | The short list of worlds, as in the settings, kept here too so a world made or deleted on one device shows on another (SillyTavern saves its settings whole, and a device's old copy could drop it). See [[Saves across devices]]. |
+| `dwe-kept.json`, `dwe-kept-<file>-<a number>.json` | The whole of DWE | Kept copies: the last 5 versions of each world's file and of the character file, each as it was just before it was saved over, and their list. Put one back in Settings › Your data › Kept copies. See [[Saves across devices]]. |
 | `dwe-des-kept.json` | The whole of DWE | What [[Copy from DES]] found in DES that has no home here yet, untouched: maps, places, clocks, a world's cast, world news, and DES's own records of its worlds, stories and scenes. Written again on every copy. Nothing reads it yet. |
 | `dwe-portrait-<charId>-<n>.<ext>` | Character, or one of their versions | A character's picture. Two versions share a file until one of them changes its own. |
 | `dwe-expr-<charId>-<label>-<n>.<ext>` | Mood | A character's picture for one mood. Shared between versions the same way. |

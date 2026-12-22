@@ -47,6 +47,7 @@ import { voicesSetting } from './voiceScreens.js';
 import { gesturesSetting } from './gestureScreens.js';
 import { imagesPane } from './imageScreens.js';
 import { updateBlock } from './extensionUpdateScreens.js';
+import { keptBlock } from './keptScreens.js';
 import { markingChoicesHtml, lookChoicesHtml } from './chapterScreens.js';
 import { DES_COPY_LEVEL } from './desCopyScreens.js';
 import { IMPORT_LEVEL } from './worldFileScreens.js';
@@ -282,7 +283,7 @@ function paneOf(id, view, { memory, now }) {
         case 'phone': return (v.replies ? keepBlock(v.replies.keep, Boolean(v.checking), v.setup || null) + awakeBlock(v.replies.awake) : ONLY_INSIDE)
             + (v.dButton ? dButtonBlock(v.dButton) : '')
             + (v.gestures ? gesturesSetting(v.gestures) : '');    // beside the D button: the triple tap opens its menu
-        case 'data': return (v.update ? updateBlock(v.update) : '') + desCopyBlock() + worldFileBlock() + (v.oldBooks ? oldBooksBlock(v.oldBooks, now) : '');    // Update first: it is what is looked for here most
+        case 'data': return (v.update ? updateBlock(v.update) : '') + (v.kept ? keptBlock(v.kept, now) : '') + desCopyBlock() + worldFileBlock() + (v.oldBooks ? oldBooksBlock(v.oldBooks, now) : '');    // Update first: it is what is looked for here most
         default: return '';
     }
 }

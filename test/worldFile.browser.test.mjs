@@ -174,9 +174,10 @@ test('the same file again: beside my world unless I say otherwise, and in its pl
         assert.match(await page.textContent(`${R}.dwe-wfile`), /Done\. "Night City \(imported\)" is in your worlds, beside the one you had\./);
         const after = await state(page);
         assert.deepEqual(after.worlds.map(w => w.name).sort(), ['Night City', 'Night City (imported)']);
-        for (const name of Object.keys(before.files)) assert.equal(after.files[name], before.files[name], `${name} is as it was`);
+        const ours = (files) => Object.keys(files).filter(n => !/^dwe-(worlds|kept)/.test(n));    // the shared list of worlds gains the new one, and copies may be kept (src/keptCopies.js)
+        for (const name of ours(before.files)) assert.equal(after.files[name], before.files[name], `${name} is as it was`);
         for (const name of Object.keys(before.chats)) assert.deepEqual(after.chats[name], before.chats[name], `the chat ${name} is as it was`);
-        assert.equal(Object.keys(after.files).length, Object.keys(before.files).length + 1, 'one new world file');
+        assert.equal(ours(after.files).length, ours(before.files).length + 1, 'one new world file');
         assert.equal(Object.keys(after.chats).length, Object.keys(before.chats).length + 1, 'one new chat file');
         const copy = after.worlds.find(w => w.name === 'Night City (imported)');
         assert.notEqual(copy.id, ids.world);
@@ -213,7 +214,8 @@ test('the same file again: beside my world unless I say otherwise, and in its pl
         await page.waitForSelector(`${R}.dwe-wfile .dwe-btn:has-text("Open the world")`);
         assert.match(await page.textContent(`${R}.dwe-wfile`), /in place of the one you had/);
         const replaced = await state(page);
-        assert.deepEqual(Object.keys(replaced.files).filter(n => replaced.files[n] !== asked.files[n]), [`dwe-world-${ids.world}.json`]);
+        assert.deepEqual(Object.keys(replaced.files).filter(n => !/^dwe-(worlds|kept)/.test(n) && replaced.files[n] !== asked.files[n]), [`dwe-world-${ids.world}.json`]);
+        assert.ok(Object.keys(replaced.files).some(n => n.startsWith(`dwe-kept-world-${ids.world}-`)), 'the world as it was is kept as a copy');
         for (const name of Object.keys(asked.chats)) assert.deepEqual(replaced.chats[name], asked.chats[name], `the chat ${name} is as it was`);
         assert.equal(Object.keys(replaced.chats).length, Object.keys(asked.chats).length + 1, 'the file\'s chat came in under a new name');
         assert.equal(replaced.worlds.length, 2);

@@ -134,7 +134,7 @@ test('full-screen app: open, make a world, campaign and story, rename, delete, c
         await page.fill('.dwe-input', 'The Eld');
         await page.keyboard.press('Enter');
         await page.waitForSelector('text=The Eld');
-        assert.equal(await page.evaluate(() => Object.keys(files).length), 1, 'one file for the world');
+        assert.equal(await page.evaluate(() => Object.keys(files).filter(n => n.startsWith('dwe-world-')).length), 1, 'one file for the world');
 
         await page.click('.dwe-item-open');
         await page.waitForSelector('text=Campaigns');

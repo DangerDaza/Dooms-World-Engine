@@ -135,7 +135,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (!files.owns(route.level)) files.left();    // leaving a world's export or import
         const top = root();
         if (top) { top.scrollTop = 0; top.classList.remove('dwe-opening'); }    // a chapter still being opened no longer holds the screen: this press overtook it
-        if (route.level === 'worlds') { world = null; draw(); return; }
+        if (route.level === 'worlds') { world = null; draw(); if (store.refresh) store.refresh().then((changed) => { if (changed && mine === trip) draw(); }, () => {}); return; }    // a world made or deleted on another device shows
         if (route.level === 'settings') { draw(); if (settings) settings.entered(() => { if (route.level === 'settings') draw(); }, sectionOf(route)); return; }    // a section's page asks only after its own, and an answer that comes once Settings was left draws nothing (src/settings.js)
         if (lore.owns(route.level)) {
             const ready = lore.entered(route);
@@ -305,6 +305,31 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         if (!world || world.id !== id) return;
         world = fresh;
         if (shell.isOpen() && ['world', 'campaign', 'story'].includes(route.level) && JSON.stringify(ui) === JSON.stringify(BLANK_UI) && !typing()) draw();
+    }
+
+    /**
+     * Another device may have saved meanwhile (the page was hidden, or the
+     * app is opened again): the list of worlds, the library and the world
+     * held here are read again, and the screen is drawn again where it shows
+     * them and nothing is half done on it. A save merges anyway
+     * (src/saveMerge.js); this is so the screens show what is there.
+     */
+    async function outsideChanged() {
+        let again = false;
+        const at = route;
+        if (store.refresh) { try { again = (await store.refresh()) && at.level === 'worlds'; } catch { /* the list stays as it was */ } }
+        if (library) {
+            try {
+                const fresh = await characters.load();
+                if (fresh && fresh !== library) { library = fresh; again = again || at.level === 'characters' || at.level === 'story'; }
+            } catch { /* the copy held here stays */ }
+        }
+        if (world) {
+            const held = world;
+            const fresh = await latest(held);
+            if (world === held && fresh && fresh !== held && fresh.id === held.id) { world = fresh; again = again || ['world', 'campaign', 'story'].includes(at.level); }
+        }
+        if (again && route === at && shell.isOpen() && !busy && JSON.stringify(ui) === JSON.stringify(BLANK_UI) && !typing()) draw();
     }
 
     /**
@@ -735,6 +760,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             el.dataset.wired = '1';
         }
         if (stale) go(route); else draw();
+        outsideChanged();    // another device may have saved since the app was last up
     }
 
     return {
@@ -756,6 +782,8 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         /** The lorebooks, for a writer outside the screens (src/lorebookActions.js `outside`). */
         books: lore.outside,
         worldChanged,
+        /** The page was hidden and is shown again: what another device saved meanwhile is read (index.js, on `visibilitychange`). */
+        outsideChanged,
         /** Draws the screen that is up again, after something away from it changed what it shows. */
         redraw: draw,
         /** The world the screens hold, saved anew by another part of the app (src/questActions.js): the screens take the new copy. */

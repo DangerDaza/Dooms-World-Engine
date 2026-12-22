@@ -3,8 +3,8 @@ tags:
   - dwe/screen
 status: on main
 since: PR 4
-changed: PR 60
-updated: 2026-12-19
+changed: PR 69
+updated: 2026-12-22
 ---
 # Settings
 
@@ -95,6 +95,8 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 
 **Update.** Says which branch Dooms World Engine is on, with **Update**, a **Branch** list and **Switch & Reload**, as DES has them. Switching asks first and reloads the page. See [[Update and branches]].
 
+**Kept copies.** The last 5 versions of each world and of the character file, newest first, each with when it was taken and why, and **Put this back**, which asks first and keeps what is there as a copy too. See [[Saves across devices]].
+
 **Copy from DES.** Says what the copy brings and that DES is only read, with **Open Copy from DES**. The screen itself is the same one the Worlds screen and the Workshop lead to. See [[Copy from DES]].
 
 **A world as one file.** Says what a world's file is for, with **Import a world** and **Go to Worlds**, because saving a world starts at the world itself: Export under its sphere. See [[Export and import a world]].
@@ -138,7 +140,7 @@ All of the layout below is Claude's reading of the picture Dazia saw, built on "
 - **Under 900 wide the list and a section are separate pages.**
 - **The words of each row's status line.**
 - **Rows or cards was added to Settings.** It was only in a chapter's ⋯ options before.
-- **Your data holds links,** to Copy from DES and to Import a world, and nothing of its own but the old lorebook copies.
+- **Your data holds links,** to Copy from DES and to Import a world, and of its own the kept copies and the old lorebook copies. Kept copies sit under Update.
 - **The prompt viewer has no row of its own.** Its button stays at the end of Space in the prompt.
 - Gold is the default accent. That was Claude's recommendation, not Dazia's pick. Which stays the default, and whether all three stay, is Dazia's to say after trying them.
 - Replies that keep going cover every SillyTavern chat, not only DWE chapters. Chosen because Dazia did not answer; the switch turns it off.

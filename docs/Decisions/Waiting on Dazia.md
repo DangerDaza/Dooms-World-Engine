@@ -461,6 +461,16 @@ See [[Ending a chapter]]. Built on Dazia's ask of 22 Dec 2026. Chosen by Claude 
 - **The note rides the whole next chapter** and can be changed there under Notes from last chapter.
 - **Threads do not become quests by themselves** yet.
 
+## Saves across devices
+
+See [[Saves across devices]]. Built on Dazia's "Sure do it", 22 Dec 2026. Chosen by Claude and not yet confirmed:
+
+- **Where both devices changed the very same thing, the save being made wins,** without asking.
+- **A record one side deleted and the other changed is kept.**
+- **5 copies of each file, at most one every 15 minutes** for ordinary saves (always before a merge, a put back or a delete).
+- **Items and memory get no kept copies,** only worlds and the character file, as asked.
+- **Kept copies sit in Settings › Your data, under Update.**
+
 ## Related
 
 - [[Decision log]]
