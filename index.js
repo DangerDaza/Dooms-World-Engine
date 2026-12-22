@@ -5,6 +5,8 @@
  */
 
 import { makeStore, makeLibraryStore, makeSillyTavernDisk, SETTINGS_KEY } from './src/store.js';
+import { makeKeptCopies } from './src/keptCopies.js';
+import { makeKeptActions } from './src/keptActions.js';
 import { makeLorebookStore } from './src/lorebookStore.js';
 import { makeOldLorebooks } from './src/lorebookOld.js';
 import { makeLorebookMove } from './src/lorebookMove.js';
@@ -346,8 +348,10 @@ function addMenuEntry(open) {
 
 jQuery(() => {
     const disk = makeSillyTavernDisk(() => ctx().getRequestHeaders());
-    const store = makeStore(disk, settingsHome());
-    const characters = makeLibraryStore(disk);
+    // A save merges in what another device saved meanwhile, and the last few versions of each world and the character file are kept (src/saveMerge.js, src/keptCopies.js).
+    const kept = makeKeptCopies(disk);
+    const store = makeStore(disk, settingsHome(), { kept, shared: true });
+    const characters = makeLibraryStore(disk, { kept });
     const shell = makeShell(document);
     const fails = makeFailWatch({ notices: makeNoticeReader({ doc: document, win: window }) });    // why a reply failed, for the note in Cast Chat (src/replyFails.js)
     const st = makeSillyTavern(ctx, { fails });
@@ -539,10 +543,16 @@ jQuery(() => {
         },
     });
     const gestureSwitches = { view: () => gestures.view(), setInChat: (way) => gestures.setInChat(way), set(which, on) { gestures.set(which, on); if (which === 'back' && !on) phoneBack.off(); } };
+    // Settings › Your data › Kept copies: a copy put back is taken up by the screens and the chapter in play, as a library saved elsewhere is.
+    const keptActions = makeKeptActions({
+        kept, store, characters,
+        worldBack: (world) => { app.setWorld(world); if (play.current()) play.refresh().catch(() => {}); },
+        libraryBack: (library) => { app.setLibrary(library); if (play.current()) play.refresh().catch(() => {}); },
+    });
     app = makeApp({
         store, characters, shell, readPortrait: fileToPortrait, play, chapter, des: desSource,
         lorebooks, loreMove: lorebookMove, loreFeeds: () => st.takesLoreEntries(),
-        settings: makeSettings({ notes: authorNotes, replies, setup, update, accent, dButton, ownScreen, look: { view: () => ({ chosen: lookHome().get() }), set: (look) => lookHome().set(look === 'cards' ? 'cards' : 'rows') }, marking: { view: () => ({ chosen: markingHome().get() }), set: (way) => { play.setMarking(way).catch(err => console.warn('[Dooms World Engine] the new way of marking who is speaking was not taken up', err)); } }, personality, items, dice, voices, lorebookMove, gestures: gestureSwitches, images, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices, images,
+        settings: makeSettings({ notes: authorNotes, kept: keptActions, replies, setup, update, accent, dButton, ownScreen, look: { view: () => ({ chosen: lookHome().get() }), set: (look) => lookHome().set(look === 'cards' ? 'cards' : 'rows') }, marking: { view: () => ({ chosen: markingHome().get() }), set: (way) => { play.setMarking(way).catch(err => console.warn('[Dooms World Engine] the new way of marking who is speaking was not taken up', err)); } }, personality, items, dice, voices, lorebookMove, gestures: gestureSwitches, images, tracker: { view: () => ({ on: castKeeper.from() === 'tracker', fields: castKeeper.fields() }), setOn: (on) => { castKeeper.setFrom(on ? 'tracker' : 'chat'); } }, limits: makePromptLimits({ prefs: limits, pipe: prompts }) }), openChat, quests, prompts, copy, memory, memories, voices, images,
         worldFiles: { disk, st, page: fileSaver() }, ownScreen, notices,
         // Scene Zero intros: "Write one for me" asks the model outside the chat, and a SillyTavern card's greetings can be copied in (only read).
         intros: { ask: (request) => st.ask(request), marking: () => markingHome().get(), cards: { list: () => st.cards(), read: (avatar) => st.readCard(avatar) } },
@@ -562,6 +572,8 @@ jQuery(() => {
     st.onGeneration('started', (type, _options, dryRun) => prompts.started(type, dryRun));
     st.onGeneration('afterData', (request, dryRun) => { prompts.sent(request, dryRun); });
     addMenuEntry(() => app.open());
+    // Back on this page after using another device: what was saved there is read, so the screens show it (a save would merge it in anyway).
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') app.outsideChanged().catch(() => {}); });
     dButton.mount();
     clearView.start();
     gestures.start();

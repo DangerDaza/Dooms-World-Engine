@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 # Known gaps
 
@@ -256,7 +256,8 @@ See [[Phone gestures]].
 
 - **No theme picker, and only the one theme.** See [[Theme and accent]].
 - **Settings cannot be searched,** and opening it does not remember the section used last. See [[Settings]].
-- **No backup of everything at once.** A world is saved as one file with its characters and lorebooks ([[Export and import a world]]). Settings, and characters and lorebooks no world uses, are not in any world's file; those files can be copied by hand. See [[Saved files]].
+- **No backup of everything at once.** A world is saved as one file with its characters and lorebooks ([[Export and import a world]]). Settings, and characters and lorebooks no world uses, are not in any world's file; those files can be copied by hand. See [[Saved files]]. The last 5 versions of each world and of the character file are kept by themselves, to undo a bad save; see [[Saves across devices]].
+- **Two devices saving in the very same moment can still cross.** Moving between devices is covered: each save reads the file first and merges. Items and memory have no kept copies. See [[Saves across devices]].
 - **One stat list for everything.** A different list for each world is not possible.
 - **The lists of Google's standard voices and of the ElevenLabs and Google speech models are written into the code.** If a service changes them, the lists have to be updated by hand.
 

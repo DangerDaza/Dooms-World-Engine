@@ -191,6 +191,7 @@ test('versions: make one for a campaign, give it its own text and picture, go ba
         await page.waitForSelector('#dwe-root .dwe-vtile-here:has-text("Bloodwine")');
         await page.click('#dwe-root [data-action="version-remove-ask"]');
         await page.click('#dwe-root [data-action="version-remove-yes"]');
+        await page.waitForSelector('#dwe-root .dwe-vtile-here:has-text("Base")');
         await page.waitForSelector('#dwe-root [data-action="version-add-open"]');
         assert.deepEqual(await t.tiles(), ['Base']);
         assert.equal(await page.evaluate((f) => f in files, shared), false, 'the last version to use it is gone, and so is the file');

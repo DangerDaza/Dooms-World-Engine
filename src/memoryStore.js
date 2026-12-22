@@ -16,16 +16,18 @@ import { normalizeMemory, emptyMemory, memoryFileName, isCharacterId, isEmptyMem
  */
 export function makeMemoryStore(disk) {
     const cache = new Map();    // character id → their memory as last read or written
+    const texts = new Map();    // character id → their file's text as last read or written here (null: no file)
 
     // One write at a time, in the order asked.
     let last = Promise.resolve();
     const inTurn = (fn) => { const run = last.then(fn, fn); last = run.catch(() => {}); return run; };
 
     /** A missing file is an empty memory; an unreadable one is an error, so a bad read is never saved over what is there. */
-    async function load(id) {
+    async function load(id, fresh = false) {
         if (!isCharacterId(id)) throw new Error('Not a character');
-        if (cache.has(id)) return cache.get(id);
+        if (!fresh && cache.has(id)) return cache.get(id);
         const raw = await disk.read(memoryFileName(id));
+        if (cache.has(id) && texts.has(id) && texts.get(id) === raw) return cache.get(id);    // unchanged since: the same record
         let memory = emptyMemory(id);
         if (raw != null) {
             let parsed;
@@ -33,6 +35,7 @@ export function makeMemoryStore(disk) {
             memory = normalizeMemory(parsed, id);
         }
         cache.set(id, memory);
+        texts.set(id, raw);
         return memory;
     }
 
@@ -44,17 +47,21 @@ export function makeMemoryStore(disk) {
          * Changes a memory as it stands when its turn comes: `change(memory)`
          * answers the memory to save, or the same one for nothing to do.
          * Answers the memory as it stands after. A memory left with nothing
-         * in it has its file removed.
+         * in it has its file removed. The file is read again first, so a
+         * change another device made is not written over.
          */
         update: (id, change) => inTurn(async () => {
-            const memory = await load(id);
+            const memory = await load(id, true);
             const next = change(memory);
             if (!next || next === memory) return memory;
             const clean = normalizeMemory(next, id);
             if (isEmptyMemory(clean)) {
                 if (!isEmptyMemory(memory)) await disk.remove(memoryFileName(id));
+                texts.set(id, null);
             } else {
-                await disk.write(memoryFileName(id), JSON.stringify(clean, null, 2));
+                const text = JSON.stringify(clean, null, 2);
+                await disk.write(memoryFileName(id), text);
+                texts.set(id, text);
             }
             cache.set(id, clean);
             return clean;
@@ -65,6 +72,7 @@ export function makeMemoryStore(disk) {
             if (!isCharacterId(id)) return;
             const had = cache.has(id) ? !isEmptyMemory(cache.get(id)) : (await disk.read(memoryFileName(id))) != null;
             cache.set(id, emptyMemory(id));
+            texts.set(id, null);
             if (had) await disk.remove(memoryFileName(id));    // SillyTavern refuses to remove a file that isn't there
         }),
     };

@@ -260,6 +260,13 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | A campaign's version has a button that gives it Base's picture. | "in character appearance we should add a button that just says use picture from base that uses the picture of the character from the base". Saved at once, like a picked picture: Claude's choice. | [[Campaign versions]] |
 
+## 22 Dec 2026: saves across devices, and kept copies
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| A save takes in what another device saved, instead of writing over it. | Dazia first thought it was SillyTavern's ("It's a silly tavern issue and I think it's out of scope"); told it was DWE's own, they said "Sure do it". | [[Saves across devices]] |
+| Keep the last few copies of each world and the character file, nothing bigger. | "again, not sure this is what n scope but if you really think we need it then maybe", then "Sure do it" to the small version. SillyTavern's chats and settings stay out of scope. | [[Saves across devices]] |
+
 ## Related
 
 - [[Waiting on Dazia]]

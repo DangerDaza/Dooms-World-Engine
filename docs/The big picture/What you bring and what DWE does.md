@@ -6,7 +6,7 @@ aliases:
   - What a player needs
   - Expectations
   - Requirements
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 # What you bring and what DWE does
 
@@ -200,7 +200,7 @@ DWE changes none of these. They are yours, and this is what each one does to DWE
 
 ### Looking after your own things
 
-- **Backups are yours.** Everything DWE keeps is inside SillyTavern's data folder, so a backup of that folder is a backup of DWE. A single world can also be saved as one file. See [[Saved files]] and [[Export and import a world]].
+- **Backups are yours.** Everything DWE keeps is inside SillyTavern's data folder, so a backup of that folder is a backup of DWE. A single world can also be saved as one file. DWE keeps the last few versions of each world and of the characters by itself, to undo a bad save, and a save on one device no longer undoes another's. See [[Saved files]], [[Export and import a world]] and [[Saves across devices]].
 - **Leave the hidden "Narrator" card alone.** Every chapter's chat sits on it. It can be seen in SillyTavern's character list; do not edit or delete it. See [[Stage card]].
 - **Do not type in a finished chapter's chat** from SillyTavern's own chat list. DWE keeps a finished chapter locked on its own screens, and cannot lock SillyTavern's. See [[Finished chapters]].
 

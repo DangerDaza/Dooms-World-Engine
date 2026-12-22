@@ -18,6 +18,7 @@ export const itemsFileOf = (campaignId) => `dwe-items-${campaignId}.json`;
  */
 export function makeItemStore(disk) {
     const cache = new Map();
+    const texts = new Map();    // campaign id → the file's text as last read or written here
     let last = Promise.resolve();
     const inTurn = (fn) => { const run = last.then(fn, fn); last = run.catch(() => {}); return run; };
 
@@ -25,6 +26,7 @@ export function makeItemStore(disk) {
     async function read(campaignId, fresh) {
         if (!fresh && cache.has(campaignId)) return cache.get(campaignId);
         const raw = await disk.read(itemsFileOf(campaignId));
+        if (cache.has(campaignId) && texts.has(campaignId) && texts.get(campaignId) === raw) return cache.get(campaignId);    // unchanged since: the same record
         let state = null;
         if (raw == null) {
             state = emptyItems(campaignId);
@@ -35,6 +37,7 @@ export function makeItemStore(disk) {
             if (!state) throw new Error('The items file is not this campaign\'s');
         }
         cache.set(campaignId, state);
+        texts.set(campaignId, raw);
         return state;
     }
 
@@ -53,22 +56,26 @@ export function makeItemStore(disk) {
          * Changes a campaign's items as they stand when its turn comes:
          * `change(state)` answers the record to save, or the same one for
          * nothing to do. Answers the record as it stands after. The copy
-         * kept here changes only once the file is written.
+         * kept here changes only once the file is written. The file is read
+         * again first, so a change another device made is not written over.
          */
         update: (campaignId, change) => inTurn(async () => {
-            const state = await read(campaignId, false);
+            const state = await read(campaignId, true);
             const next = await change(state);
             if (!next || next === state) return state;
             const clean = normalizeItems(next, campaignId);
             if (!clean) throw new Error('Not a campaign\'s items');
-            await disk.write(itemsFileOf(campaignId), JSON.stringify(clean));
+            const text = JSON.stringify(clean);
+            await disk.write(itemsFileOf(campaignId), text);
             cache.set(campaignId, clean);
+            texts.set(campaignId, text);
             return clean;
         }),
 
         /** Removes a campaign's items for good: for a campaign that was deleted. */
         remove: (campaignId) => inTurn(async () => {
             cache.delete(campaignId);
+            texts.delete(campaignId);
             await disk.remove(itemsFileOf(campaignId));
         }),
     };

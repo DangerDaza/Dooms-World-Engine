@@ -31,7 +31,9 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | File | What it holds | Page |
 | --- | --- | --- |
 | `src/model.js` | Worlds: World > Campaign > Story > Chapter, a campaign's intros and a story's own, ids. Plain. | [[Worlds model]] |
-| `src/store.js` | Files: worlds and their short list, the character library, and the disks they are written to. | [[Storage]] |
+| `src/store.js` | Files: worlds and their short list (also shared between devices in a file of its own), the character library, and the disks they are written to. Each save reads the file first and merges in what another device saved. | [[Storage]], [[Saves across devices]] |
+| `src/saveMerge.js` | Merging a copy being saved with the file as another device left it, record by record, and finding which version a copy was made from. Plain. | [[Saves across devices]] |
+| `src/keptCopies.js` | Kept copies: the last few versions of each world and the character file, taken before they are saved over, and their list. | [[Saves across devices]] |
 | `src/worldScreens.js` | The Worlds screen's markup: the row, the panel under it, the form. Plain. | [[Worlds screen]] |
 | `src/worldsView.js` | The only file that touches the row of spheres: which is in the middle, arrows, keys, the wheel. | [[Worlds screen]] |
 | `worlds.css` | The Worlds screen's sheet, and how a sphere's layers move. | [[World spheres]] |
@@ -297,6 +299,7 @@ The way to SillyTavern's own Image Generation extension is `images` in `src/sill
 | `src/settingsSections.js` | The eight sections of Settings: their names and order, which section a route means, and the short line each row says about how it stands. Plain. | [[Settings]] |
 | `src/settingsScreens.js`, `src/settings.js` | The Settings tab: the list of sections, a section's page and which setting sits in which section; and what its buttons do and what each section asks when it opens. | [[Settings]] |
 | `src/extensionUpdate.js`, `src/extensionUpdateScreens.js` | Update and the branch list in Settings › Your data: asking SillyTavern for the branch in use and the list, updating and switching through SillyTavern's own requests, and the block. Plain. | [[Update and branches]] |
+| `src/keptScreens.js`, `src/keptActions.js` | The Kept copies block in Settings › Your data: the list, and Put this back, which asks first. The screens file is plain. | [[Saves across devices]], [[Settings]] |
 | `settings.css` | Settings' sheet: the list beside the open section on a wide screen, and the two as separate pages under 900 wide. | [[Settings]] |
 | `src/accent.js` | The accent colours and the saved choice. Plain. | [[Theme and accent]] |
 | `theme.css` | The theme: every colour, the fonts and the corner sizes, as named variables. | [[Theme and accent]] |

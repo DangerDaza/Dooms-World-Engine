@@ -39,6 +39,14 @@
 .dwe-settings .dwe-update-bad { color: var(--dwe-danger); }
 .dwe-settings .dwe-update .dwe-actions + .dwe-setting-about { margin-top: 12px; }
 
+/* ── Kept copies (src/keptScreens.js): each file's versions, newest first ── */
+.dwe-settings .dwe-kept-file { margin: 0 0 14px; }
+.dwe-settings .dwe-kept-name { margin: 0 0 6px; color: var(--dwe-text); font-family: inherit; font-size: 1em; font-weight: 600; }
+.dwe-settings .dwe-kept-list { margin: 0; padding: 0; list-style: none; }
+.dwe-settings .dwe-kept-copy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 6px 0; border-top: 1px solid var(--dwe-line); }
+.dwe-settings .dwe-kept-when { color: var(--dwe-muted); font-size: 0.92em; min-width: 0; }
+.dwe-settings .dwe-kept-copy .dwe-actions { margin: 0; }
+
 /* ── The top bar: tabs on a wide screen, the crumb back to the list on a narrow one ── */
 .dwe-head-row > .dwe-tabs + .dwe-crumbs { display: none; }
 

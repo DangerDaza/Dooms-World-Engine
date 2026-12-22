@@ -11,6 +11,7 @@
 
 import { normalizeWorld, normalizeLook, indexEntryOf } from './model.js';
 import { normalizeLibrary, emptyLibrary, LIBRARY_FILE } from './library.js';
+import { mergeThree, makeLineage } from './saveMerge.js';
 
 export const SETTINGS_KEY = 'doomsWorldEngine';
 export const fileNameOf = (worldId) => `dwe-world-${worldId}.json`;
@@ -38,38 +39,127 @@ export function normalizeIndex(raw) {
     return { v: 1, worlds };
 }
 
+/** Where the short list of worlds is shared between devices (the settings are saved whole by SillyTavern, so a device's old copy of them can drop a world another device made). */
+export const WORLDS_FILE = 'dwe-worlds.json';
+
+/** How long a file read from disk is taken as it is before it is read again. Saves always read it again first. */
+export const FRESH_MS = 3000;
+
 /**
- * @param {{ read(name: string): Promise<string|null>, write(name: string, text: string): Promise<void>, remove(name: string): Promise<void> }} disk
- * @param {{ get(): object, set(index: object): void }} settings  the index's home
+ * What this page last saw of each file and which version a copy came from,
+ * so a save can tell when the file changed since and merge rather than write
+ * over it (src/saveMerge.js).
  */
-export function makeStore(disk, settings) {
+function makeSeen(now) {
+    const seen = new Map();    // file → { text, value, at }
+    const lineage = makeLineage();
+    return {
+        get: (file) => seen.get(file),
+        set(file, text, value) {
+            const entry = { text, value, at: now() };
+            seen.set(file, entry);
+            if (value) lineage.mark(value);
+            return entry;
+        },
+        drop: (file) => seen.delete(file),
+        originOf: (copy) => lineage.originOf(copy),
+    };
+}
+
+/** `mine` merged with the file as it is on disk (`now`), against what `mine` was made from. */
+function mergedWith(mine, base, now, normalize) {
+    if (!now || !base || base === now) return normalize(mine);
+    return normalize(mergeThree(base, normalize(mine), now));
+}
+
+/**
+ * @param {{ read(name: string): Promise<string|null>, write(name: string, text: string): Promise<void>, remove(name: string): Promise<void>, existing?(names: string[]): Promise<Set<string>> }} disk
+ * @param {{ get(): object, set(index: object): void }} settings  the index's home
+ * @param {object} [opts]
+ * @param {object|null} [opts.kept]  src/keptCopies.js: a copy of a world's file is kept before it is written over
+ * @param {boolean} [opts.shared]  the list of worlds is also kept in `WORLDS_FILE`, where every device finds it
+ * @param {() => number} [opts.now]
+ * @param {object} [opts.log]
+ */
+export function makeStore(disk, settings, { kept = null, shared = false, now = () => Date.now(), log = console } = {}) {
     const index = () => normalizeIndex(settings.get());
     const putIndex = (worlds) => settings.set({ v: 1, worlds });
-    const cache = new Map();
+    const seen = makeSeen(now);
+    let indexSeen = null;    // WORLDS_FILE's text as last read or written here
 
     // One write at a time, in the order asked: two parts of the app can save a world (the screens, and a chapter being played).
     let last = Promise.resolve();
     const inTurn = (fn) => { const run = last.then(fn, fn); last = run.catch(() => {}); return run; };
 
-    async function load(id) {
-        if (cache.has(id)) return cache.get(id);
-        const raw = await disk.read(fileNameOf(id));
-        if (raw == null) return null;
+    function parse(id, raw) {
         let parsed;
         try { parsed = JSON.parse(raw); } catch { return null; }
         const world = normalizeWorld(parsed);
-        if (!world || world.id !== id) return null;
-        cache.set(id, world);
-        return world;
+        return world && world.id === id ? world : null;
     }
 
-    async function write(world) {
-        const clean = normalizeWorld(world);
+    /** The world's file as it is on disk now: { text, value } (value null when it is missing or unreadable). */
+    async function fresh(id) {
+        const file = fileNameOf(id);
+        const had = seen.get(file);
+        const raw = await disk.read(file);
+        const now2 = seen.get(file);
+        if (now2 !== had && now2 && now2.text === raw) return now2;    // a save here landed while this was read
+        if (raw == null) return { text: null, value: null };
+        if (had && had.text === raw) { had.at = now(); return had; }
+        const world = parse(id, raw);
+        return world ? seen.set(file, raw, world) : { text: raw, value: null };
+    }
+
+    async function load(id) {
+        const had = seen.get(fileNameOf(id));
+        if (had && had.value && now() - had.at < FRESH_MS) return had.value;
+        try { return (await fresh(id)).value; } catch (err) {
+            if (had && had.value) return had.value;    // SillyTavern can't be reached: the copy held here is the best there is
+            throw err;
+        }
+    }
+
+    /** The shared list changed as `change(list)` says, as it stands on disk now. Answers the new list, or null when the file could not be had. */
+    async function changeShared(change) {
+        if (!shared) return null;
+        try {
+            const raw = await disk.read(WORLDS_FILE);
+            let list = [];
+            if (raw != null) { try { list = normalizeIndex(JSON.parse(raw)).worlds; } catch { list = index().worlds; } }
+            else list = index().worlds;
+            const next = change(list);
+            const text = JSON.stringify({ v: 1, worlds: next });
+            await disk.write(WORLDS_FILE, text);
+            indexSeen = text;
+            return next;
+        } catch (err) {
+            log.warn('[Dooms World Engine] the shared list of worlds could not be written', err);
+            return null;
+        }
+    }
+
+    /**
+     * Writes a world. When its file changed since this page saw the version
+     * `mine` was made from, the two are merged first; `restore` writes `mine`
+     * as it is. Answers the world as written.
+     */
+    async function write(mine, { got = null, restore = false } = {}) {
+        if (!mine || typeof mine.id !== 'string') throw new Error('Not a world');
+        const file = fileNameOf(mine.id);
+        const before = seen.get(file);
+        const base = seen.originOf(mine) || (before && before.value) || null;    // what `mine` was made from
+        const disk2 = got || await fresh(mine.id);
+        const changed = disk2.text != null && !!before && before.text !== disk2.text;
+        const clean = restore ? normalizeWorld(mine) : mergedWith(mine, base, disk2.value, normalizeWorld);
         if (!clean) throw new Error('Not a world');
-        await disk.write(fileNameOf(clean.id), JSON.stringify(clean, null, 2));
-        cache.set(clean.id, clean);
-        const others = index().worlds.filter(w => w.id !== clean.id);
-        putIndex([...others, indexEntryOf(clean)]);
+        if (kept && disk2.text != null) await kept.keep(file, disk2.text, restore ? 'restore' : changed ? 'changed' : 'before', clean.name);
+        const text = JSON.stringify(clean, null, 2);
+        await disk.write(file, text);
+        seen.set(file, text, clean);
+        const entry = indexEntryOf(clean);
+        const list = await changeShared((worlds) => [...worlds.filter(w => w.id !== clean.id), entry]);
+        putIndex(list || [...index().worlds.filter(w => w.id !== clean.id), entry]);
         return clean;
     }
 
@@ -79,10 +169,14 @@ export function makeStore(disk, settings) {
             return index().worlds.slice().sort((a, b) => (b.updatedAt - a.updatedAt) || a.name.localeCompare(b.name));
         },
 
-        /** A world, or null when its file is missing or unreadable. */
+        /**
+         * A world, or null when its file is missing or unreadable. Read from
+         * disk again once the copy held here is `FRESH_MS` old, so a change
+         * made on another device is seen when a screen opens.
+         */
         load,
 
-        /** Writes the world's file first, then its index entry, so the index never names a world with no file. */
+        /** Writes the world's file first, then its index entry, so the index never names a world with no file. Merged first with any change made to the file meanwhile. */
         save: (world) => inTurn(() => write(world)),
 
         /**
@@ -90,48 +184,137 @@ export function makeStore(disk, settings) {
          * answers the world to save, or the same one for nothing to do.
          * For a change made away from the screens, which may hold an older
          * copy. Answers the world as it stands after, or null when it
-         * can't be read.
+         * can't be read. The file is read again first, so the change is
+         * made to the world as another device may have left it.
          */
         update: (id, change) => inTurn(async () => {
-            const world = await load(id);
+            const got = await fresh(id);
+            const world = got.value;
             if (!world) return null;
             const next = change(world);
-            return next && next !== world ? write(next) : world;
+            return next && next !== world ? write(next, { got }) : world;
         }),
 
-        /** Takes the world out of the index first, then removes its file. */
-        async remove(id) {
+        /** Puts a kept copy back (src/keptCopies.js): the world is written as the copy has it, and what was there is kept as a copy first. */
+        restore: (id, text) => inTurn(async () => {
+            const world = parse(id, text);
+            if (!world) throw new Error('That copy could not be read');
+            return write(world, { restore: true });
+        }),
+
+        /** Takes the world out of the index first, then removes its file. A copy is kept first, so a deleted world can be put back. */
+        remove: (id) => inTurn(async () => {
+            const file = fileNameOf(id);
+            if (kept) {
+                try {
+                    const text = await disk.read(file);
+                    const had = seen.get(file);
+                    if (text != null) await kept.keep(file, text, 'removed', (had && had.value && had.value.name) || (index().worlds.find(w => w.id === id) || {}).name || '');
+                } catch (err) { log.warn('[Dooms World Engine] a copy could not be kept before deleting a world', err); }
+            }
             putIndex(index().worlds.filter(w => w.id !== id));
-            cache.delete(id);
-            await disk.remove(fileNameOf(id));
-        },
+            const list = await changeShared((worlds) => worlds.filter(w => w.id !== id));
+            if (list) putIndex(list);
+            seen.drop(file);
+            await disk.remove(file);
+        }),
+
+        /**
+         * Reads the shared list of worlds, so a world made or deleted on
+         * another device shows here. A world only this page's list names is
+         * kept while its file is there. Answers whether the list changed.
+         */
+        refresh: () => inTurn(async () => {
+            if (!shared) return false;
+            const mine = index().worlds;
+            let raw;
+            try { raw = await disk.read(WORLDS_FILE); } catch { return false; }
+            if (raw != null && raw === indexSeen) return false;
+            if (raw == null) {    // no shared list yet (the first look after the update): it starts as this page's list
+                if (mine.length) {
+                    const text = JSON.stringify({ v: 1, worlds: mine });
+                    try { await disk.write(WORLDS_FILE, text); indexSeen = text; } catch (err) { log.warn('[Dooms World Engine] the shared list of worlds could not be written', err); }
+                }
+                return false;
+            }
+            let theirs = [];
+            if (raw != null) { try { theirs = normalizeIndex(JSON.parse(raw)).worlds; } catch { theirs = []; } }
+            const byId = new Map(theirs.map(w => [w.id, w]));
+            const onlyMine = mine.filter(w => !byId.has(w.id));
+            let there = new Set(onlyMine.map(w => fileNameOf(w.id)));
+            if (onlyMine.length && disk.existing) { try { there = await disk.existing(onlyMine.map(w => fileNameOf(w.id))); } catch { /* keep them all */ } }
+            const list = theirs.map(w => { const m = mine.find(x => x.id === w.id); return m && m.updatedAt > w.updatedAt ? m : w; });
+            for (const w of onlyMine) if (there.has(fileNameOf(w.id))) list.push(w);
+            const text = JSON.stringify({ v: 1, worlds: list });
+            if (text !== raw) { try { await disk.write(WORLDS_FILE, text); } catch (err) { log.warn('[Dooms World Engine] the shared list of worlds could not be written', err); } }
+            indexSeen = text;
+            const changed = JSON.stringify(list) !== JSON.stringify(mine);
+            if (changed) putIndex(list);
+            return changed;
+        }),
     };
 }
 
 /**
  * The character library: one file. A missing file is an empty library; an
  * unreadable one is an error, so a bad read never gets saved over the
- * real library.
+ * real library. A save reads the file again first and merges in what
+ * another device changed meanwhile (src/saveMerge.js).
  */
-export function makeLibraryStore(disk) {
-    let cached = null;
+export function makeLibraryStore(disk, { kept = null, now = () => Date.now() } = {}) {
+    const seen = makeSeen(now);
+    let last = Promise.resolve();
+    const inTurn = (fn) => { const run = last.then(fn, fn); last = run.catch(() => {}); return run; };
+
+    function parse(raw) {
+        let parsed;
+        try { parsed = JSON.parse(raw); } catch { throw new Error('The character library file could not be read'); }
+        return normalizeLibrary(parsed);
+    }
+
+    /** The file as it is on disk now: { text, value }. */
+    async function fresh() {
+        const had = seen.get(LIBRARY_FILE);
+        const raw = await disk.read(LIBRARY_FILE);
+        const now2 = seen.get(LIBRARY_FILE);
+        if (now2 !== had && now2 && now2.text === raw) return now2;
+        if (raw == null) return had && had.text == null ? had : seen.set(LIBRARY_FILE, null, emptyLibrary());
+        if (had && had.text === raw) { had.at = now(); return had; }
+        return seen.set(LIBRARY_FILE, raw, parse(raw));
+    }
+
+    async function write(mine, { restore = false } = {}) {
+        if (mine && mine.view) throw new Error('A campaign\'s view of the library is for reading; save the library itself');    // src/versions.js libraryIn
+        const before = seen.get(LIBRARY_FILE);
+        const base = seen.originOf(mine) || (before && before.value) || null;
+        let got;
+        try { got = await fresh(); } catch { got = { text: null, value: null, unreadable: true }; }    // an unreadable file is written over, after it is kept below
+        const changed = got.text != null && !!before && before.text !== got.text;
+        const clean = restore ? normalizeLibrary(mine) : mergedWith(mine, base, got.text == null ? null : got.value, normalizeLibrary);    // a file that is gone or unreadable has nothing to merge with
+        if (kept) {
+            const text = got.unreadable ? await disk.read(LIBRARY_FILE).catch(() => null) : got.text;
+            if (text != null) await kept.keep(LIBRARY_FILE, text, restore ? 'restore' : changed || got.unreadable ? 'changed' : 'before', 'Characters');
+        }
+        const text = JSON.stringify(clean, null, 2);
+        await disk.write(LIBRARY_FILE, text);
+        seen.set(LIBRARY_FILE, text, clean);
+        return clean;
+    }
+
     return {
+        /** The library. Read from disk again once the copy held here is `FRESH_MS` old. */
         async load() {
-            if (cached) return cached;
-            const raw = await disk.read(LIBRARY_FILE);
-            if (raw == null) { cached = emptyLibrary(); return cached; }
-            let parsed;
-            try { parsed = JSON.parse(raw); } catch { throw new Error('The character library file could not be read'); }
-            cached = normalizeLibrary(parsed);
-            return cached;
+            const had = seen.get(LIBRARY_FILE);
+            if (had && had.value && now() - had.at < FRESH_MS) return had.value;
+            try { return (await fresh()).value; } catch (err) {
+                if (had && had.value && !/could not be read/.test(err.message)) return had.value;    // SillyTavern can't be reached
+                throw err;
+            }
         },
-        async save(library) {
-            if (library && library.view) throw new Error('A campaign\'s view of the library is for reading; save the library itself');    // src/versions.js libraryIn
-            const clean = normalizeLibrary(library);
-            await disk.write(LIBRARY_FILE, JSON.stringify(clean, null, 2));
-            cached = clean;
-            return clean;
-        },
+        /** Saves the library, merged first with any change made to the file meanwhile. Answers the library as written: take it up in place of the copy saved. */
+        save: (library) => inTurn(() => write(library)),
+        /** Puts a kept copy back: written as the copy has it, and what was there kept as a copy first. */
+        restore: (text) => inTurn(() => write(parse(text), { restore: true })),
         async savePortrait(name, base64) { await disk.writeBase64(name, base64); },
         async removeFile(name) { if (name) await disk.remove(name); },
     };
