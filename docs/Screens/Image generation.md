@@ -4,7 +4,7 @@ tags:
 status: partly built
 since: PR 46
 changed: PR 51
-updated: 2026-12-18
+updated: 2026-12-22
 ---
 # Image generation
 
@@ -89,7 +89,7 @@ On a character's Identity tab:
 - **Generate picture,** beside the button that picks a picture file. It draws the character from what their **Appearance** box says, as the box stands at that moment, saved or not.
 - While it is drawn, a line counts the seconds and **Stop** gives it up. The rest of the page can be used meanwhile.
 - **The new picture is shown first.** Under it: **Use this picture**, **Try again** and **Discard**. The picture the character already has stays until you press Use this picture.
-- **Write it for me,** under the Appearance box. The model writes how the character looks, from their description, as a line a picture can be drawn from. What is in the box already is kept to. **Put back what I had** undoes it.
+- **Write it for me,** under the Appearance box. The model writes how the character looks, from their description, as a line a picture can be drawn from. What is in the box already is kept to. What it writes is saved straight away, to the version on the screen (Base or a campaign's), so it is still there after leaving the page; nothing else typed on the sheet is saved with it. **Put back what I had** undoes it, and saves that too. Dazia asked for this on 22 Dec 2026, when a written Appearance was gone after leaving the page.
 - **LoRAs for pictures of them.** A box on the character's sheet, saved with it. A LoRA is a small file on the ComfyUI computer that holds a face or a style, and it is what keeps a character looking the same from one picture to the next.
 - **A line that says where pictures come from,** with a button to the Image generation section. When nothing is set up yet, the line says what is missing and the button says **Set up image generation**.
 

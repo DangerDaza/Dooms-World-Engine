@@ -7,7 +7,7 @@ aliases:
   - Characters tab
   - Character Workshop
 changed: PR 46
-updated: 2026-12-14
+updated: 2026-12-22
 ---
 # Workshop
 
@@ -50,7 +50,7 @@ One campaign chosen:
 
 - Name, kind (player character or NPC), pronouns, and "also known as" (other names they go by, which Cast Chat also recognises).
 - **Description:** who they are. For a player character, the AI is told this.
-- **Appearance:** how they look, for pictures of them. **Write it for me** under the box has the model write it from the description.
+- **Appearance:** how they look, for pictures of them. **Write it for me** under the box has the model write it from the description, and saves what it wrote at once.
 - **LoRAs for pictures of them:** the small files that keep their face the same from one picture to the next, one to a line. Used when pictures come from ComfyUI.
 - **Colours:** their dialogue colour, and whether their lines in [[Cast Chat]] are filled, with which fill and ink colour.
 - **Portrait:** pick a picture file, or press **Generate picture** to have one drawn from the Appearance box. A picture file is shrunk to at most 1,024 pixels on its long side. A drawn picture is shown first, with **Use this picture**, **Try again** and **Discard**, and a line under it says where pictures come from and leads to the page that sets it. See [[Image generation]].

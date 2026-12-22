@@ -110,7 +110,8 @@ function fakePage() {
         say(spot, words, bad = false) { spot.said = [words, bad]; },
         setWriting(spot, yes) { spot.writing = yes; },
         put(spot, written) { spot.before = spot.text; spot.text = written; },
-        swapBack(spot) { [spot.text, spot.before] = [spot.before, spot.text]; },
+        swapBack(spot) { if (!('before' in spot)) return false; [spot.text, spot.before] = [spot.before, spot.text]; spot.back = !spot.back; return true; },
+        said(spot, saved, swapped = false) { spot.saved = [saved, swapped]; },
     };
     return p;
 }
@@ -873,7 +874,7 @@ test('with SillyTavern\'s extension as the source a character\'s LoRAs are left 
     assert.match(off.im.view().flaw.words, /Image Generation extension is switched off or not loaded\. Pictures are set up on the Image generation page in Settings\./);
 });
 
-test('"Write it for me" has the model write the Appearance box from the sheet as it stands, and saves nothing', async () => {
+test('"Write it for me" has the model write the Appearance box from the sheet as it stands, and saves the Appearance alone at once', async () => {
     const { lib, mara } = library();
     const asked = [];
     let answer = 'Here is the description:\n\nlate twenties, lean build, red coat, grey eyes';
@@ -899,14 +900,22 @@ test('"Write it for me" has the model write the Appearance box from the sheet as
     await settle();
     assert.equal(spot.writing, false);
     assert.equal(spot.text, 'late twenties, lean build, red coat, grey eyes');
-    assert.equal(L.findCharacter(x.lib(), mara).appearance, 'Red coat, grey eyes.', 'nothing is saved until Save');
-    assert.equal(x.draws(), 0);
+    assert.equal(L.findCharacter(x.lib(), mara).appearance, 'late twenties, lean build, red coat, grey eyes', 'what was written is saved at once');
+    assert.equal(L.findCharacter(x.lib(), mara).description, 'A fixer in the rain.', 'and nothing else typed on the sheet');
+    assert.deepEqual(spot.saved, [true, false]);
+    assert.equal(x.draws(), 0, 'with no redraw');
 
-    // "Put back what I had"
+    // "Put back what I had" puts it back and saves that too, and back again
     assert.equal(x.shop.click('look-undo', btn), true);
+    await settle();
     assert.equal(spot.text, 'red coat');
+    assert.equal(L.findCharacter(x.lib(), mara).appearance, 'red coat');
+    assert.deepEqual(spot.saved, [true, true]);
     x.shop.click('look-undo', btn);
+    await settle();
     assert.equal(spot.text, 'late twenties, lean build, red coat, grey eyes');
+    assert.equal(L.findCharacter(x.lib(), mara).appearance, 'late twenties, lean build, red coat, grey eyes');
+    assert.equal(x.draws(), 0);
 
     // The model says nothing, or can't be asked: the box is left alone and the row says so
     answer = '  ';
@@ -920,13 +929,14 @@ test('"Write it for me" has the model write the Appearance box from the sheet as
     assert.match(spot.said[0], /The model could not be asked\./);
     assert.equal(spot.said[1], true);
 
-    // A page left while the model wrote: the answer is dropped
+    // A page left while the model wrote: the box is gone, but what was written is still saved
     answer = 'something else entirely';
     const leftBehind = { text: 'mine' };
     x.shop.click('look-write', { dataset: { id: mara }, spot: leftBehind });
     leftBehind.gone = true;
     await settle();
     assert.equal(leftBehind.text, 'mine');
+    assert.equal(L.findCharacter(x.lib(), mara).appearance, 'something else entirely');
     assert.match(asked.at(-1).prompt, /The character: Mara Vale|The character: Mara/, 'with no sheet, the saved character');
 
     // A button that is not in a row does nothing; with no model to ask, the row says so
@@ -939,6 +949,35 @@ test('"Write it for me" has the model write the Appearance box from the sheet as
 
     assert.equal(x.shop.click('some-other-button', { dataset: {} }), false, 'a button that is nobody\'s is still nobody\'s');
 });
+
+test('"Write it for me" on a campaign\'s version saves to that version, and Base keeps its own', async () => withForms(async () => {
+    const { lib, mara } = library();
+    let hold = null;
+    const ask = async () => { if (hold) await hold; return 'tall, black lace, pale skin'; };
+    const x = await workshop(lib, { ask });
+    x.at({ level: 'character', characterId: mara, version: WINE });
+    const spot = { text: 'Black lace, pale.' };
+    let open;
+    hold = new Promise(r => { open = r; });
+    x.shop.click('look-write', { dataset: { id: mara }, spot });
+    x.at({ level: 'character', characterId: mara });    // moved to Base while the model wrote
+    open();
+    await settle();
+    const c = L.findCharacter(x.lib(), mara);
+    assert.equal(V.versionOf(c, WINE).appearance, 'tall, black lace, pale skin', 'lands on the version it was asked on');
+    assert.equal(c.appearance, 'Red coat, grey eyes.', 'Base is untouched');
+
+    // A page left meanwhile, and the Appearance saved some other way since: what was saved stands
+    hold = new Promise(r => { open = r; });
+    const gone = { text: '' };
+    x.shop.click('look-write', { dataset: { id: mara }, spot: gone });
+    gone.gone = true;
+    x.shop.submit('char-save', { dataset: { id: mara }, __fields: { name: 'Mara', kind: 'npc', appearance: 'Typed and saved.', bubbleFillAuto: 'on', bubbleInkAuto: 'on' } });
+    await settle();
+    open();
+    await settle();
+    assert.equal(L.findCharacter(x.lib(), mara).appearance, 'Typed and saved.');
+}));
 
 // ─── Copy from DES ─────────────────────────────────────────────────────────
 

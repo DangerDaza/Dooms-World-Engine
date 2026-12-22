@@ -13,7 +13,7 @@
  *     picture" draws from the Appearance and LoRAs boxes as they stand,
  *     saved or not; the new picture is shown first and becomes the
  *     character's only when "Use this picture" is pressed; "Write it for
- *     me" has the model write the Appearance box.
+ *     me" has the model write the Appearance box, and saves it at once.
  *
  * One picture is made at a time, whoever asked. A picture that is done
  * is kept here, in memory, until it is used, discarded or replaced, so
@@ -213,13 +213,20 @@ export function makeImages({ prefs, sources = null, ask = null, des = null, char
         showPortrait();
     }
 
-    /** "Write it for me": the model writes the Appearance box, from the sheet as it stands. Nothing is saved. */
+    /**
+     * "Write it for me": the model writes the Appearance box, from the sheet as it stands, and what it wrote is saved
+     * at once to the version it was asked on (Dazia, 22 Dec 2026: it was lost on leaving the page). Only the Appearance
+     * is saved; anything else typed on the sheet waits for Save, and the page is not drawn again.
+     */
     async function writeLook(btn) {
         const spot = page.spotOf(btn);
         if (!spot || writing) return;
         if (!ask) { page.say(spot, 'Writing one needs SillyTavern, connected to a model.', true); return; }
         const id = btn.dataset.id || '';
-        const c = shop.find(id, shop.staged(id)) || {};
+        const v = shop.staged(id);
+        const c = shop.find(id, v) || {};
+        const was = c.appearance || '';
+        const bag = shop;
         const sheet = page.sheetOf(btn) || {};
         writing = true;
         page.setWriting(spot, true);
@@ -237,11 +244,30 @@ export function makeImages({ prefs, sources = null, ask = null, des = null, char
             log.warn('[Dooms World Engine] writing a character\'s look failed', err);
         }
         writing = false;
-        if (!page.isThere(spot)) return;
-        page.setWriting(spot, false);
-        if (failed) page.say(spot, 'The model could not be asked. Check that SillyTavern is connected to one, then try again. Nothing in the box was changed.', true);
-        else if (!written) page.say(spot, 'The model wrote nothing. Try again. Nothing in the box was changed.', true);
-        else page.put(spot, written);
+        const there = page.isThere(spot);
+        if (there) page.setWriting(spot, false);
+        if (failed || !written) {
+            if (!there) return;
+            if (failed) page.say(spot, 'The model could not be asked. Check that SillyTavern is connected to one, then try again. Nothing in the box was changed.', true);
+            else page.say(spot, 'The model wrote nothing. Try again. Nothing in the box was changed.', true);
+            return;
+        }
+        if (there) page.put(spot, written);
+        // A page left while the model wrote still gets what it wrote, unless the Appearance was saved otherwise meanwhile.
+        else if (((bag.find(id, v) || {}).appearance || '') !== was) return;
+        const saved = bag.saveLook ? await bag.saveLook(id, v, written) : false;
+        if (there && page.isThere(spot)) page.said(spot, saved);
+    }
+
+    /** "Put back what I had" (or what was written): the box swaps back, and what it now holds is saved, as writing it was. */
+    async function swapLook(btn) {
+        const spot = page.spotOf(btn);
+        if (!spot || writing) return;
+        if (!page.swapBack(spot)) return;
+        const id = btn.dataset.id || (spot.write && spot.write.dataset ? spot.write.dataset.id : '') || '';    // the undo button carries no id: its row's "Write it for me" does
+        const bag = shop;
+        const saved = bag.saveLook ? await bag.saveLook(id, bag.staged(id), page.textOf(spot)) : false;
+        if (page.isThere(spot)) page.said(spot, saved, true);
     }
 
     // ─── The Image generation page ─────────────────────────────────────────
@@ -470,7 +496,7 @@ export function makeImages({ prefs, sources = null, ask = null, des = null, char
                 case 'portrait-discard': discardPortrait(btn); break;
                 case 'portrait-stop': stop(); break;
                 case 'look-write': writeLook(btn); break;
-                default: { const spot = page.spotOf(btn); if (spot) page.swapBack(spot); }
+                default: swapLook(btn);
             }
             return true;
         },

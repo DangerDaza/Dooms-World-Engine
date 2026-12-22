@@ -111,8 +111,24 @@ export function makeWorkshop(host, { characters, readPicture, campaigns = null, 
         await keepPortrait(id, v, file);
     }
 
-    /** What image generation is lent for a character's page (src/imageActions.js `portrait`): which version is up, the character as it has them, and keeping a picture it made. */
-    const lent = { root: () => (host.root ? host.root() : null), route: () => host.route(), staged, find, keep: keepPortrait };
+    /**
+     * Saves a character's Appearance on version `v` without drawing the page again, for "Write it for me": a redraw would
+     * replace the box (and drop a phone's keyboard), and anything else typed on the sheet stays as it is until Save.
+     * Answers whether it was saved.
+     */
+    async function saveLook(id, v, appearance) {
+        if (!findCharacter(host.library(), id)) return false;
+        try {
+            host.setLibrary(await characters.save(put(id, v, { appearance })));
+            return true;
+        } catch (err) {
+            log.warn('[Dooms World Engine] a written Appearance could not be saved', err);
+            return false;
+        }
+    }
+
+    /** What image generation is lent for a character's page (src/imageActions.js `portrait`): which version is up, the character as it has them, keeping a picture it made, and saving a written Appearance. */
+    const lent = { root: () => (host.root ? host.root() : null), route: () => host.route(), staged, find, keep: keepPortrait, saveLook };
 
     async function clearPortrait(id) {
         const v = staged(id);
