@@ -21,7 +21,7 @@ async function back(page) {
     await page.waitForTimeout(400);
 }
 
-test('the phone\'s Back in a real SillyTavern: its drawer, its popup, up to Worlds, the question, then leaving', { skip, timeout: 300000 }, async () => {
+test('the phone\'s Back in a real SillyTavern: its drawer, its popup, up to Worlds with no chat open, the question, then leaving', { skip, timeout: 300000 }, async () => {
     const model = await makeMockModel({ delayMs: 5, chunk: 12 });
     const st = await startSillyTavern({ modelUrl: model.url });
     const browser = await chromium.launch();

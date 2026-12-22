@@ -46,6 +46,12 @@ test('the switch is on until switched off', () => {
     assert.equal(normalizeGesturePrefs({ back: false }).back, false);
 });
 
+test('in the chat Back does nothing until set to leave (Dazia: "default to do nothing")', () => {
+    assert.equal(normalizeGesturePrefs(null).inChat, 'stay');
+    assert.equal(normalizeGesturePrefs({ inChat: 'leave' }).inChat, 'leave');
+    assert.equal(normalizeGesturePrefs({ inChat: 'go' }).inChat, 'stay');
+});
+
 /** A window with a history that behaves as a browser's does, popstate after each traversal. */
 function fakeWindow({ active = true } = {}) {
     const listeners = {};

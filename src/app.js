@@ -713,13 +713,15 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             draw();
             return true;
         }
+        // The chat is where Back leads (Dazia, 22 Dec 2026: "we actually need that to go back to the main chat", "Like our chat not st chat"):
+        // from Cast Chat itself there is nowhere further in the app, and from any other screen it is the one step back while a chat is open.
+        const live = inPlay() || chatOpen();
+        if (inCastChat() && !reading) return false;
         const up = upOf(route);
-        if (!up) return false;
         if (up === 'aside') { leaveAdopt(); return true; }
-        if (up === 'chat') {
-            if (inPlay() || chatOpen()) showCurrent(); else go({ level: 'worlds' });
-            return true;
-        }
+        if (live) { showCurrent(); return true; }
+        if (!up) return false;
+        if (up === 'chat') { go({ level: 'worlds' }); return true; }
         go(up);
         return true;
     }
