@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 4
 changed: PR 41
-updated: 2026-12-13
+updated: 2026-12-22
 ---
 # Server plugin
 
@@ -12,9 +12,11 @@ The small part of DWE that runs inside SillyTavern's server, on the computer Sil
 
 ## What it does
 
-It has two jobs.
+It has three jobs.
 
 **It keeps a reply going when the page that asked for it goes away.** The page asks the plugin for the reply; the plugin asks SillyTavern on the page's behalf, over a connection of its own that stays open; it keeps every byte that comes back; and it hands them to the page whenever the page connects, from whichever byte the page had reached. See [[Replies when the phone locks]] for the whole picture.
+
+**It keeps a ComfyUI picture going the same way.** A picture asked for through SillyTavern's own ComfyUI route, by SillyTavern's Image Generation extension or by DWE's own ComfyUI choice, is started by the plugin and kept until the page collects it. Dazia's phone, through a Cloudflare tunnel, showed the tunnel's own "524: A timeout occurred" page in place of a picture (22 Dec 2026): the tunnel gives up on any request that waits more than 100 seconds, and SillyTavern tells ComfyUI to stop the moment the page's connection closes. Through the plugin no request of the page's waits that long, and nothing tells ComfyUI to stop.
 
 **It reads a line aloud where SillyTavern can't.** For [[Reading aloud]], it asks OpenRouter, or Google for a voice that was designed or cloned in DES, for one piece of text as sound, and hands the sound back to the page. It reads the key for that service from SillyTavern's own store of API keys, there on the server, so the page never holds one. See [[Voices]].
 
@@ -28,7 +30,7 @@ The second job is there because Dazia asked for OpenRouter and for the voices ma
 
 - **One file, no dependencies.** It can be copied into SillyTavern's `plugins` folder by itself. It is also the package's main file, so SillyTavern can load the whole repository from its `plugins` folder.
 - **Behind SillyTavern's own sign-in.** All its addresses are under SillyTavern's plugin path, so they pass through SillyTavern's own sign-in and request checks.
-- **Only SillyTavern's four reply routes.** It will ask for a reply nowhere else: chat completions, text completions, Kobold and NovelAI.
+- **Only SillyTavern's four reply routes, and its ComfyUI picture route.** It will ask nowhere else: chat completions, text completions, Kobold, NovelAI, and ComfyUI's picture. A finished picture waits 15 minutes to be collected (a reply 12 hours), since a picture is large.
 - **Only two voice services, at addresses written into it:** Google's and OpenRouter's. Nothing the page sends can change where a request, or the key with it, goes. The page names the service, the voice, the model, the text and a note on how to speak, and each is checked before anything is asked.
 - **The key is read on the server, for each request,** from the signed-in user's own SillyTavern keys: the Google slot for a voice made with Google, the OpenRouter slot for OpenRouter. It is never sent to the page, never written anywhere, and taken out of any error text before the page is answered.
 - **Per user.** Each user's kept replies are their own.
@@ -67,13 +69,15 @@ The second job is there because Dazia asked for OpenRouter and for the voices ma
 ## Known gaps
 
 - Kept replies do not survive a restart of SillyTavern.
+- A server part set up before 22 Dec 2026 does not keep pictures going. Settings, under Phone and controls, says so; running the setup file again and restarting SillyTavern brings it up to date.
+- Only ComfyUI pictures are kept going. SillyTavern's Image Generation extension set to another service (Stable Diffusion WebUI, NovelAI and so on) still asks the usual way, and a tunnel can still give up on it; DWE then says so in a sentence instead of the tunnel's page.
 - A server part set up before reading aloud arrived has no voice route. Settings, under Reading aloud, says so; running the setup file again and restarting SillyTavern brings it up to date. See [[Server plugin setup]].
 - The voice route has not asked a real Google or OpenRouter. Both were stood in for on the test computer.
 - Not tried with SillyTavern set up with SSL, basic sign-in, accounts or a whitelist; with text-completion, Kobold or NovelAI connections; or installed with SillyTavern's own plugin installer. See [[Not tried for real yet]].
 
 ## Where it lives
 
-`server-plugin/dooms-world-engine.mjs`. Tests: `test/serverPlugin.test.mjs`, `test/voicePlugin.test.mjs`, and `test/sillytavern.test.mjs` in a real SillyTavern.
+`server-plugin/dooms-world-engine.mjs`. Tests: `test/serverPlugin.test.mjs`, `test/voicePlugin.test.mjs`, and `test/sillytavern.test.mjs` in a real SillyTavern (a picture through a stand-in tunnel that gives up after 1.5 seconds and a ComfyUI that takes 4).
 
 ## Related
 

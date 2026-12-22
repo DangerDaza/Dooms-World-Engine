@@ -313,7 +313,8 @@ The way to SillyTavern's own Image Generation extension is `images` in `src/sill
 | `server-plugin/dooms-world-engine.mjs` | The part that runs inside SillyTavern's server: keeps a reply going when the page goes away, and reads a line aloud through OpenRouter, or through Google for a voice made in DES, with the key SillyTavern keeps. | [[Server plugin]] |
 | `server-plugin/setup.mjs`, `server-plugin/setup-windows.bat` | The one-time setup, run on the SillyTavern computer. | [[Server plugin setup]] |
 | `src/setupHelp.js` | Works out where the setup file is, so Settings can name the folder and the command. Plain. | [[Server plugin setup]] |
-| `src/keptReplies.js` | The page's half: sends replies through the plugin and reconnects after a lost connection, and says why a reply it was keeping going was lost. Plain. | [[Replies when the phone locks]] |
+| `src/keptReplies.js` | The page's half: sends replies, and ComfyUI pictures, through the plugin and reconnects after a lost connection, and says why a reply it was keeping going was lost. Plain. | [[Replies when the phone locks]] |
+| `src/pictureAnswers.js` | A tunnel's or proxy's page in answer to a picture's request, put into words before SillyTavern's Image Generation shows it. Plain. | [[How a picture is made]] |
 | `src/pickup.js` | Picks up a reply that outlived its page, when its chat is opened again. Plain. | [[Reply pickup]] |
 | `src/awake.js` | Keeps the screen awake while a reply is written. Plain. | [[Screen awake]] |
 | `src/replies.js` | Puts those three together and wires them to SillyTavern and the page. | [[Replies when the phone locks]] |

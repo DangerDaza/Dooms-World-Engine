@@ -482,6 +482,14 @@ See [[Saves across devices]]. Built on Dazia's "Sure do it", 22 Dec 2026. Chosen
 - **Items and memory get no kept copies,** only worlds and the character file, as asked.
 - **Kept copies sit in Settings › Your data, under Update.**
 
+## Pictures past the tunnel
+
+See [[Server plugin]]. Built 22 Dec 2026 after Dazia's screenshot of Cloudflare's 524 page in place of a picture. Chosen by Claude and not yet confirmed:
+
+- **Only ComfyUI pictures are kept going,** since that is what Dazia's setup uses; other services behind SillyTavern's Image Generation are not.
+- **A finished picture waits 15 minutes on the server** to be collected, against a reply's 12 hours.
+- **It rides on the phone-lock fix's switch:** with that switched off, pictures go the usual way too.
+
 ## Related
 
 - [[Decision log]]

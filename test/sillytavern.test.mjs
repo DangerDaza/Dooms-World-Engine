@@ -24,6 +24,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -340,7 +341,7 @@ test('in a real SillyTavern: replies keep going when the page goes away', { skip
             await page.click('#dwe-d [data-do="settings"]');
             await page.waitForSelector('#dwe-root .dwe-tab-here:has-text("Settings")');
             await page.click('#dwe-root .dwe-set-row[data-section="phone"]');    // Settings is a list of sections: this is in "Phone and controls", whose first status line it is
-            await page.waitForFunction(() => /Working\. A reply now carries on/.test(document.querySelector('.dwe-setting-status')?.textContent || ''), null, { timeout: 15000 });
+            await page.waitForFunction(() => /Working\. A reply, and a picture from ComfyUI, now carries on/.test(document.querySelector('.dwe-setting-status')?.textContent || ''), null, { timeout: 15000 });
             await page.click('[data-action="keep-toggle"]');
             assert.match(await page.textContent('.dwe-setting-status'), /Switched off/);
             assert.deepEqual(await page.evaluate(() => SillyTavern.getContext().extensionSettings.doomsWorldEngine.replies), { keep: false, awake: true });
@@ -455,7 +456,7 @@ test('in a real SillyTavern: the setup file takes Settings from "Not set up yet"
         errors.length = 0;      // while SillyTavern was closed, its own page's requests failed, as they do without this extension
         await page.reload();
         await settings();
-        await page.waitForFunction(() => /Working\. A reply now carries on/.test(document.querySelector('.dwe-setting-status')?.textContent || ''), null, { timeout: 15000 });
+        await page.waitForFunction(() => /Working\. A reply, and a picture from ComfyUI, now carries on/.test(document.querySelector('.dwe-setting-status')?.textContent || ''), null, { timeout: 15000 });
         assert.equal(await page.locator('.dwe-steps').count(), 0, 'the steps are gone once it works');
         assert.deepEqual(errors, [], 'no page errors');
 
@@ -568,5 +569,95 @@ test('in a real SillyTavern: the server part reads a line with the key SillyTave
         await browser.close();
         await st.stop();
         await new Promise(resolve => { outside.closeAllConnections(); outside.close(resolve); });
+    }
+});
+
+/** A ComfyUI that takes `ms` to draw: /prompt, /history, /view, /interrupt, as SillyTavern's route asks them. */
+async function startSlowComfy(ms) {
+    const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+    const jobs = new Map();
+    const seen = { prompts: 0, interrupts: 0 };
+    const server = http.createServer((req, res) => {
+        const url = new URL(req.url, 'http://comfy');
+        if (req.method === 'POST' && url.pathname === '/prompt') {
+            req.resume();
+            seen.prompts += 1;
+            const id = `job-${seen.prompts}`;
+            jobs.set(id, Date.now());
+            res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ prompt_id: id }));
+            return;
+        }
+        if (req.method === 'POST' && url.pathname === '/interrupt') { req.resume(); seen.interrupts += 1; res.end('{}'); return; }
+        const job = url.pathname.match(/^\/history\/(.+)$/);
+        if (job) {
+            const id = job[1];
+            const done = jobs.has(id) && Date.now() - jobs.get(id) >= ms;
+            res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(done ? { [id]: { status: { status_str: 'success' }, outputs: { 9: { images: [{ filename: 'made.png', subfolder: '', type: 'output' }] } } } } : {}));
+            return;
+        }
+        if (url.pathname === '/view') { res.writeHead(200, { 'Content-Type': 'image/png' }).end(PNG); return; }
+        res.writeHead(404).end();
+    });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    return { url: `http://127.0.0.1:${server.address().port}`, seen, png: PNG.toString('base64'), close: () => new Promise(resolve => server.close(resolve)) };
+}
+
+/**
+ * A tunnel as Cloudflare's behaves: a request SillyTavern has not begun to
+ * answer within `patience` ms is answered with the tunnel's own 524 page,
+ * and its connection to SillyTavern is closed.
+ */
+async function startTunnel(toPort, patience) {
+    const PAGE = '<!DOCTYPE html><html><head><title>trycloudflare.com | 524: A timeout occurred</title></head><body>A timeout occurred</body></html>';
+    const server = http.createServer((req, res) => {
+        const up = http.request({ host: '127.0.0.1', port: toPort, path: req.url, method: req.method, headers: req.headers, agent: false }, (answer) => {
+            clearTimeout(timer);
+            res.writeHead(answer.statusCode, answer.headers);
+            answer.pipe(res);
+        });
+        const timer = setTimeout(() => { up.destroy(); if (!res.headersSent) res.writeHead(524, { 'Content-Type': 'text/html' }).end(PAGE); }, patience);
+        up.on('error', () => { clearTimeout(timer); if (!res.headersSent) res.writeHead(502).end(); });
+        res.on('close', () => { clearTimeout(timer); up.destroy(); });
+        req.pipe(up);
+    });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    return { port: server.address().port, close: () => new Promise(resolve => { server.closeAllConnections(); server.close(resolve); }) };
+}
+
+test('in a real SillyTavern: a ComfyUI picture that outlasts the tunnel\'s patience still arrives, and without the server part the tunnel\'s page is put into words', { skip: !ST_DIR ? 'DWE_SILLYTAVERN is not set' : !chromium && 'Playwright not installed', timeout: 300000 }, async () => {
+    const comfy = await startSlowComfy(4000);
+    const st = await startSillyTavern();
+    const tunnel = await startTunnel(st.port, 1500);
+    const browser = await chromium.launch();
+    try {
+        const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+        await page.goto(`http://127.0.0.1:${tunnel.port}`);
+        await page.waitForFunction(() => window.SillyTavern && document.getElementById('dwe-menu-open'), null, { timeout: 120000 });
+        // SillyTavern's own ComfyUI route, asked as its Image Generation extension asks it: through the page's fetch, which is ours.
+        const draw = (url) => page.evaluate(async (url) => {
+            const res = await fetch('/api/sd/comfy/generate', { method: 'POST', headers: SillyTavern.getContext().getRequestHeaders(), body: JSON.stringify({ url, prompt: JSON.stringify({ 1: { class_type: 'KSampler', inputs: {} } }) }) });
+            return { status: res.status, text: await res.text() };
+        }, url);
+        await page.waitForFunction(async () => (await (await fetch('/api/plugins/dooms-world-engine/status', { headers: SillyTavern.getContext().getRequestHeaders() })).json()).pictures >= 1, null, { timeout: 30000 });
+
+        const kept = await draw(comfy.url);
+        assert.equal(kept.status, 200, kept.text.slice(0, 300));
+        assert.deepEqual(JSON.parse(kept.text), { format: 'png', data: comfy.png }, 'the picture, whole, though it took longer than the tunnel waits');
+        assert.equal(comfy.seen.prompts, 1, 'ComfyUI was asked once');
+        assert.equal(comfy.seen.interrupts, 0, 'and never told to stop');
+
+        // The person switches the phone-lock fix off: the picture goes the usual way, and the tunnel gives up on it.
+        await page.evaluate(() => { const all = SillyTavern.getContext().extensionSettings; const s = (all.doomsWorldEngine ||= {}); s.replies = { ...(s.replies || {}), keep: false }; });
+        const cut = await draw(comfy.url);
+        assert.equal(cut.status, 524);
+        assert.match(cut.text, /gave up waiting before the picture was done \(status 524; a Cloudflare tunnel gives up after 100 seconds\)/);
+        assert.doesNotMatch(cut.text, /<|DOCTYPE/, 'never the tunnel\'s page');
+        await sleep(500);
+        assert.equal(comfy.seen.interrupts, 1, 'SillyTavern stopped ComfyUI when the tunnel let go, which is why the server part is needed');
+    } finally {
+        await browser.close();
+        await tunnel.close();
+        await st.stop();
+        await comfy.close();
     }
 });

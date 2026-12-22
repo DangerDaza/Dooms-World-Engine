@@ -16,6 +16,7 @@ import { makeKeeper } from './keptReplies.js';
 import { makePickup } from './pickup.js';
 import { makeAwake } from './awake.js';
 import { watchAnswers } from './replyAnswers.js';
+import { plainPictureErrors } from './pictureAnswers.js';
 
 /** The person's two switches; both on unless switched off. */
 export const normalizePrefs = (raw) => ({ keep: !(raw && raw.keep === false), awake: !(raw && raw.awake === false) });
@@ -96,7 +97,8 @@ export function makeReplies({ st, page, prefs, say = () => {}, log = console, fa
     const awake = makeAwake({ wakeLock: page.wakeLock, visible: page.visible, on: () => read().awake, log });
 
     // What answers a reply's request is noted on its way back to SillyTavern, for when the reply fails (src/replyAnswers.js).
-    page.setFetch(fails ? watchAnswers(keeper.fetch, { fails, origin: page.origin }) : keeper.fetch);
+    // A tunnel's page in answer to a picture's request is put into words before SillyTavern shows it (src/pictureAnswers.js).
+    page.setFetch(plainPictureErrors(fails ? watchAnswers(keeper.fetch, { fails, origin: page.origin }) : keeper.fetch, { origin: page.origin }));
     // From when the request leaves, not from when the reply is first asked for: SillyTavern says a reply
     // has ended only once its request has left, and the screen must not be held awake for one that never did.
     st.onGeneration('afterData', (data, dryRun) => { if (!dryRun) awake.hold(); });
@@ -110,7 +112,7 @@ export function makeReplies({ st, page, prefs, say = () => {}, log = console, fa
         /** What the Settings screen shows. */
         view() {
             const p = read();
-            return { keep: { on: p.keep, state: keeper.state() }, awake: { on: p.awake, supported: awake.supported() } };
+            return { keep: { on: p.keep, state: keeper.state(), pictures: keeper.pictures() }, awake: { on: p.awake, supported: awake.supported() } };
         },
         setKeep(on) { prefs.set({ ...read(), keep: Boolean(on) }); },
         setAwake(on) { prefs.set({ ...read(), awake: Boolean(on) }); if (!on) awake.letGo(); },

@@ -25,15 +25,36 @@ export const KEPT = Object.freeze({
     '/api/novelai/generate': 'novelai',
 });
 
-/** Which kind of reply a request asks for, or '' when it isn't one to keep. */
-export function targetOf(input, init, origin = '') {
+/**
+ * Not a reply, but kept going the same way: a ComfyUI picture asked for
+ * through SillyTavern's own route (by its Image Generation extension, or by
+ * Dooms World Engine's own ComfyUI source). Such a picture takes longer
+ * than a tunnel waits for an answer (Cloudflare gives up after 100 seconds),
+ * and SillyTavern tells ComfyUI to stop the moment the page's connection
+ * closes. Through the plugin, no request of the page's waits on it.
+ */
+export const PICTURES = Object.freeze({
+    '/api/sd/comfy/generate': 'comfy',
+});
+
+/** The plugin's picture route this page needs (its /status answers `pictures`). */
+export const PICTURE_ROUTE = 1;
+
+/**
+ * Which kind of reply a request asks for, or '' when it isn't one to keep.
+ * With `pictures`, a picture to keep going counts too.
+ */
+export function targetOf(input, init, origin = '', { pictures = false } = {}) {
     if (!init || String(init.method || 'GET').toUpperCase() !== 'POST' || typeof init.body !== 'string') return '';
     let path = typeof input === 'string' ? input : (input && typeof input.href === 'string' ? input.href : '');
     if (origin && path.startsWith(`${origin}/`)) path = path.slice(origin.length);
     const query = path.indexOf('?');
     if (query >= 0) path = path.slice(0, query);
-    return Object.prototype.hasOwnProperty.call(KEPT, path) ? KEPT[path] : '';
+    if (Object.prototype.hasOwnProperty.call(KEPT, path)) return KEPT[path];
+    return pictures && Object.prototype.hasOwnProperty.call(PICTURES, path) ? PICTURES[path] : '';
 }
+
+const isPicture = (target) => Object.values(PICTURES).includes(target);
 
 /** What `fetch` itself throws when its signal fires. */
 const abortReason = (signal) => (signal.reason !== undefined ? signal.reason : new DOMException('The operation was aborted.', 'AbortError'));
@@ -76,6 +97,7 @@ export function makeKeeper({
     let plugin = null;      // Promise of 'ready' | 'missing' | 'old' | 'unknown' | 'broken'
     let known = 'unknown';
     let grumbled = false;   // the person has been told the plugin can't be used
+    let pictures = false;   // the plugin keeps pictures going too
     let armed = null;       // a waiting reply the next request should pick up: { id, target, chat, until }
     const active = new Map();   // replies being followed by this page, by id
 
@@ -86,6 +108,7 @@ export function makeKeeper({
             if (!res.ok) return 'unknown';
             const body = await res.json();
             if (!body || body.protocol !== PROTOCOL) return 'old';
+            pictures = Number(body.pictures) >= PICTURE_ROUTE;
             // Installed, but it can't reach SillyTavern from the inside, so it can't ask for replies.
             return body.inside === false ? 'broken' : 'ready';
         } catch { return 'unknown'; }
@@ -313,11 +336,13 @@ export function makeKeeper({
      */
     async function keptFetch(input, init, heard = null) {
         const lost = heard && typeof heard.lost === 'function' ? heard.lost : null;
-        const target = targetOf(input, init, origin);
+        const target = targetOf(input, init, origin, { pictures: true });
         if (!target || !on()) return fetchFn(input, init);
         const signal = init.signal || null;
         if (signal && signal.aborted) return fetchFn(input, init);
-        const note = tag(target);   // asked for once: the asking uses it up
+        const picture = isPicture(target);
+        if (picture && ((await check()) !== 'ready' || !pictures)) return fetchFn(input, init);
+        const note = picture ? null : tag(target);   // asked for once: the asking uses it up; a picture belongs to no chat
 
         let id = '';
         // A waiting reply answers only the request it was meant for: the same kind of reply, for the same chat.
@@ -356,6 +381,9 @@ export function makeKeeper({
 
         /** 'ready' | 'missing' | 'old' | 'unknown' | 'broken', as last found out. */
         state: () => known,
+
+        /** Whether the plugin keeps ComfyUI pictures going too, as last found out. */
+        pictures: () => known === 'ready' && pictures,
 
         /** Replies this page is following right now. */
         following: () => active.size,

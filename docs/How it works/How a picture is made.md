@@ -115,13 +115,13 @@ A scene picture is described by the model first because of what DES found: a sto
 - **Where the model comes from is found by following the sampler back.** A workflow with no sampler, or one whose model comes from somewhere a loader cannot follow, gets no LoRAs. The note under the picture says so.
 - **Stop reaches ComfyUI only when SillyTavern notices the request was dropped.** SillyTavern then tells ComfyUI to stop drawing. Through a tunnel that may come late, and ComfyUI may finish a picture nobody is waiting for.
 - **With SillyTavern's Image Generation, that extension's own prompt prefix and its own style still apply,** on top of DWE's style words.
-- **A picture is not kept going by the server part.** See [[Server plugin]]. So a ComfyUI picture asked for from a phone is lost if the screen locks or the app is left before it arrives, and through a Cloudflare tunnel one that takes over 100 seconds is cut off. Both now say so in plain words (Dazia saw an error about it, 22 Dec 2026) instead of showing the tunnel's own page.
+- **A picture from a service other than ComfyUI is not kept going.** A ComfyUI picture is, by the [[Server plugin]], once it is set up (22 Dec 2026, after Dazia's phone showed Cloudflare's 524 page in place of a picture). Anything else asked through SillyTavern's Image Generation can still be cut off by a tunnel after 100 seconds, or by a locked screen; DWE then says so in a sentence, never with the tunnel's own page.
 - **A scene picture's description is not kept.** Once the picture is drawn, what the model wrote for it is gone.
 - **A reply carried on after it got its picture** is sent to the narrator with the picture's tag in it, that once. See [[Carrying a reply on]] and [[Scene pictures]].
 
 ## Where it lives
 
-`src/imageGen.js`, `src/comfyGraph.js`, `src/imageSources.js`, `src/imagesFromDes.js`, `src/imageWriter.js`, `src/imageActions.js`, `src/imagePage.js`, `src/imageScreens.js`, `image-gen.css`, and `images` in `src/sillytavern.js`. For scene pictures: `src/scenePics.js`, `src/scenePicMarks.js`, `src/scenePicsRun.js`, `src/scenePicScreens.js`, `src/scenePicsTool.js`. For missing portraits: `src/autoPortraits.js`, `src/autoPortraitsRun.js`, `src/autoPortraitScreens.js`, `src/autoPortraitsTool.js`.
+`src/imageGen.js`, `src/comfyGraph.js`, `src/imageSources.js`, `src/imagesFromDes.js`, `src/imageWriter.js`, `src/imageActions.js`, `src/imagePage.js`, `src/imageScreens.js`, `image-gen.css`, and `images` in `src/sillytavern.js`. A tunnel's page put into words: `src/pictureAnswers.js`; a ComfyUI picture kept going: `src/keptReplies.js` and the [[Server plugin]]. For scene pictures: `src/scenePics.js`, `src/scenePicMarks.js`, `src/scenePicsRun.js`, `src/scenePicScreens.js`, `src/scenePicsTool.js`. For missing portraits: `src/autoPortraits.js`, `src/autoPortraitsRun.js`, `src/autoPortraitScreens.js`, `src/autoPortraitsTool.js`.
 
 ## Related
 

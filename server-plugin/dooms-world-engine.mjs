@@ -42,7 +42,7 @@ import path from 'node:path';
 export const info = {
     id: 'dooms-world-engine',
     name: 'Dooms World Engine',
-    description: 'Keeps replies going when the page that asked for them goes away, such as a locked phone, and reads lines aloud in voices SillyTavern\'s own routes can\'t play.',
+    description: 'Keeps replies and ComfyUI pictures going when the page that asked for them goes away, such as a locked phone or a tunnel that gives up after 100 seconds, and reads lines aloud in voices SillyTavern\'s own routes can\'t play.',
 };
 
 /** Raised when the page and the plugin must change together. */
@@ -50,6 +50,9 @@ export const PROTOCOL = 1;
 
 /** What the voice route can do. The page reads it from /status; raised when the route changes in a way a page must know of. */
 export const VOICES = 1;
+
+/** What the picture route can do: a ComfyUI picture asked for through SillyTavern is kept going like a reply. Raised when a page must know of a change. */
+export const PICTURES = 1;
 
 /**
  * The only services a voice is asked of here: where each lives, and the
@@ -67,11 +70,14 @@ export const TARGETS = Object.freeze({
     'text-completions': '/api/backends/text-completions/generate',
     'kobold': '/api/backends/kobold/generate',
     'novelai': '/api/novelai/generate',
+    // Not a reply, but just as long: a ComfyUI picture, asked for through SillyTavern's own route, outlasts a tunnel's patience.
+    'comfy': '/api/sd/comfy/generate',
 });
 
 const DEFAULTS = Object.freeze({
     keepMs: 12 * 60 * 60 * 1000,   // a finished reply waits this long to be collected (it is only text)
     endedKeepMs: 10 * 60 * 1000,   // one that failed or was stopped waits this long
+    pictureKeepMs: 15 * 60 * 1000, // a finished picture waits this long: it is large, and only the page that asked for it wants it
     takenMs: 60 * 1000,            // a reply a page picked up is that page's until it has been gone this long
     maxRunMs: 60 * 60 * 1000,      // a reply still running after this is stopped
     maxBytes: 32 * 1024 * 1024,    // per reply
@@ -454,7 +460,7 @@ export async function init(router, options = {}) {
     }
 
     router.get('/status', async (req, res) => {
-        const here = { ok: true, name: info.name, protocol: PROTOCOL, voices: VOICES };
+        const here = { ok: true, name: info.name, protocol: PROTOCOL, voices: VOICES, pictures: PICTURES };
         // Asked from the inside, while finding the way in: only that it is here.
         if (req.query && req.query.inside !== undefined) { send(res, 200, here); return; }
         let inside = false;
@@ -615,7 +621,7 @@ export async function init(router, options = {}) {
         for (const r of [...replies.values()]) {
             if (r.state === 'running') { if (now - r.started > limits.maxRunMs) end(r, 'failed', 'too-long'); continue; }
             if (r.watchers.size) continue;
-            if (now - r.ended > (r.state === 'done' ? limits.keepMs : limits.endedKeepMs)) replies.delete(r.id);
+            if (now - r.ended > (r.state !== 'done' ? limits.endedKeepMs : r.target === 'comfy' ? limits.pictureKeepMs : limits.keepMs)) replies.delete(r.id);
         }
     }, limits.sweepMs);
     if (typeof sweep.unref === 'function') sweep.unref();
@@ -624,7 +630,7 @@ export async function init(router, options = {}) {
         clearInterval(sweep);
         for (const r of [...replies.values()]) drop(r);
     };
-    log.log(`[Dooms World Engine] server plugin ready: replies keep going when the page goes away (protocol ${PROTOCOL}), and voices can be asked for (${VOICES})`);
+    log.log(`[Dooms World Engine] server plugin ready: replies and pictures keep going when the page goes away (protocol ${PROTOCOL}, pictures ${PICTURES}), and voices can be asked for (${VOICES})`);
 }
 
 export async function exit() {

@@ -11,10 +11,14 @@ const PHONE = { route: { level: 'settings', section: 'phone' } };    // the sect
 
 test('the Settings screen says where replies stand, and what to do about it', () => {
     const ready = renderSettings(view('ready'), parts, PHONE);
-    assert.match(ready, /Working\. A reply now carries on/);
+    assert.match(ready, /Working\. A reply, and a picture from ComfyUI, now carries on/);
     assert.match(ready, /data-action="keep-toggle">Switch off/);
     assert.ok(!ready.includes('config.yaml'), 'no setup steps once it works');
     assert.ok(!ready.includes('keep-check'));
+
+    const before = renderSettings({ replies: { keep: { on: true, state: 'ready', pictures: false }, awake: { on: true, supported: true } }, checking: false }, parts, PHONE);
+    assert.match(before, /Working for replies\. Pictures from ComfyUI are not kept going yet[\s\S]*run the setup again/);
+    assert.match(before, /setup-windows\.bat/, 'with the steps to do it');
 
     const missing = renderSettings(view('missing'), parts, PHONE);
     assert.match(missing, /Not set up yet/);
@@ -190,7 +194,7 @@ test('put together: the page\'s fetch is replaced, events are wired, and the swi
     assert.equal(typeof installed, 'function');
     await new Promise(r => setTimeout(r, 5));
     assert.ok(asked.some(a => a.endsWith('/api/plugins/dooms-world-engine/status')), 'the plugin is looked for at startup');
-    assert.deepEqual(replies.view(), { keep: { on: true, state: 'missing' }, awake: { on: true, supported: true } });
+    assert.deepEqual(replies.view(), { keep: { on: true, state: 'missing', pictures: false }, awake: { on: true, supported: true } });
 
     for (const fn of handlers.started) fn('normal', {}, false);
     await new Promise(r => setTimeout(r, 0));
