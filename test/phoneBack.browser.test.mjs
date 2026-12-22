@@ -2,8 +2,9 @@
  * The phone's Back button (src/phoneBack.js) in a real browser, pressed
  * as the browser's own Back (Playwright's goBack, which is the browser
  * walking its history, not the page calling history.back()): it closes
- * what is open, goes up a screen at a time, asks once at the top, and
- * then leaves. A desk keeps the browser's own Back. Over the stand-in
+ * what is open, leads back to the chat in play, stays there (or asks once
+ * and then leaves, when set to), and brings Cast Chat back over
+ * SillyTavern's own screen. A desk keeps the browser's own Back. Over the stand-in
  * SillyTavern (test/support/standIn.mjs). Skipped when Playwright isn't
  * installed. The parts that need no page are in test/phoneBack.test.mjs.
  */
@@ -52,7 +53,7 @@ async function back(page) {
     await page.waitForTimeout(150);
 }
 
-test('phone Back: closes the D menu, then goes up a screen at a time to Worlds, asks once, and then leaves', { skip }, async () => {
+test('phone Back: closes the D menu, stays in the chat, and leads back to the chat from Worlds', { skip }, async () => {
     const t = await open();
     const { page } = t;
     try {
@@ -66,23 +67,46 @@ test('phone Back: closes the D menu, then goes up a screen at a time to Worlds, 
         assert.equal(await menuUp(page), false, 'Back puts the D menu away');
         assert.equal(await onChapter(page), true, 'and only that');
 
+        // with nothing left to close, Back in the chat does nothing (Dazia: "default to do nothing")
         await back(page);
-        assert.equal(await title(page), 'Jack', 'chapter to its story');
-        await back(page);
-        assert.equal(await title(page), 'Escrow', 'story to campaign');
-        await back(page);
-        assert.equal(await title(page), 'Night City', 'campaign to world');
-        await back(page);
-        assert.equal(await page.locator('#dwe-root .dwe-worlds-stage').count(), 1, 'world to Worlds');
+        assert.equal(await onChapter(page), true, 'still in the chat');
+        assert.deepEqual(await toasts(page), [], 'and nothing is said');
         assert.notEqual(page.url(), t.before, 'still on SillyTavern');
 
+        // from Worlds, with the chapter still in play, Back leads straight back to the chat
+        await page.tap('#dwe-d .dwe-d-button');
+        await page.waitForTimeout(450);
+        await page.tap('#dwe-d .dwe-d-item:has-text("Worlds")');
+        await page.waitForSelector('#dwe-root .dwe-worlds-stage');
         await back(page);
-        assert.deepEqual(await toasts(page), ['Press Back again to leave SillyTavern.'], 'at the top it asks once');
+        await page.waitForFunction(() => !!document.querySelector('#dwe-root .dwe-chapter'));
+        assert.equal(await onChapter(page), true, 'Worlds to the chat');
+
+        // and from SillyTavern's own screen too
+        await page.tap('#dwe-d .dwe-d-button');
+        await page.waitForTimeout(450);
+        await page.tap('#dwe-d [data-do="own"]');
+        await page.waitForFunction(() => !document.body.classList.contains('dwe-open'));
+        await back(page);
+        await page.waitForFunction(() => document.body.classList.contains('dwe-open'));
+        assert.equal(await onChapter(page), true, 'SillyTavern\'s own screen to Cast Chat');
+        assert.notEqual(page.url(), t.before);
+        assert.deepEqual(t.errors, []);
+    } finally { await t.close(); }
+});
+
+test('phone Back: set to leave, Back in the chat asks once, and then leaves', { skip }, async () => {
+    const t = await open({ settings: { gestures: { inChat: 'leave' } } });
+    const { page } = t;
+    try {
+        assert.equal(await onChapter(page), true);
+        await back(page);
+        assert.deepEqual(await toasts(page), ['Press Back again to leave SillyTavern.'], 'it asks once');
         assert.equal(await step(page), 0, 'and the steps are walked back over');
-        assert.equal(await page.evaluate(() => document.body.classList.contains('dwe-open')), true, 'nothing else changed');
+        assert.equal(await onChapter(page), true, 'nothing else changed');
 
         // a tap meanwhile puts the steps back on: Back asks again rather than leaving
-        await page.tap('#dwe-root .dwe-title');
+        await page.tap('#dwe-root .dwe-ch-messages');
         assert.equal(await step(page), DEPTH);
         await back(page);
         assert.equal((await toasts(page)).length, 2, 'it asks again');
@@ -117,7 +141,7 @@ test('phone Back: in a chapter, Back closes a side page and the options before l
     } finally { await t.close(); }
 });
 
-test('phone Back: Settings goes from a section to the list, then to Worlds; switched off, Back leaves at once', { skip }, async () => {
+test('phone Back: from a Settings section Back leads to the chat; switched off, Back leaves at once', { skip }, async () => {
     const t = await open();
     const { page } = t;
     try {
@@ -127,8 +151,17 @@ test('phone Back: Settings goes from a section to the list, then to Worlds; swit
         await page.tap('.dwe-set-row[data-section="phone"]');
         await page.waitForSelector('.dwe-setting-back');
         assert.ok((await page.textContent('.dwe-setting-back .dwe-setting-status')).startsWith('On.'));
+        assert.match(await page.textContent('.dwe-setting-inchat'), /does nothing/, 'in the chat it starts on doing nothing');
+        await page.tap('.dwe-setting-back [data-action="gesture-inchat-leave"]');
+        assert.match(await page.textContent('.dwe-setting-inchat'), /next press leaves/);
+        assert.equal(await page.evaluate(() => window.settings.doomsWorldEngine.gestures.inChat), 'leave');
+        await page.tap('.dwe-setting-back [data-action="gesture-inchat-stay"]');
         await back(page);
-        assert.equal(await page.evaluate(() => !!document.querySelector('main[data-chosen]')), false, 'a section to the list');
+        await page.waitForFunction(() => !!document.querySelector('#dwe-root .dwe-chapter'));
+        assert.equal(await onChapter(page), true, 'a section to the chat');
+        await page.tap('#dwe-d .dwe-d-button');
+        await page.waitForTimeout(450);
+        await page.tap('#dwe-d .dwe-d-item:has-text("Settings")');
         await page.tap('.dwe-set-row[data-section="phone"]');
         await page.tap('.dwe-setting-back [data-action="gesture-back"]');
         assert.ok((await page.textContent('.dwe-setting-back .dwe-setting-status')).startsWith('Switched off.'));
