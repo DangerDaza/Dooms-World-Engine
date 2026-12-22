@@ -453,6 +453,15 @@ See [[Author's Note presets]]. Built on Dazia's ask of 19 Dec 2026. Chosen by Cl
 - The scene block still goes out on the newest reply only, not on all 10, because that was already tighter.
 - Ten is fixed, not a setting.
 
+## Notification log
+
+See [[Notification log]]. Built on Dazia's ask of 22 Dec 2026. Chosen by Claude and not yet confirmed:
+
+- **A screen of its own**, from a "Notifications" line in the D button's menu on every screen and from Settings > Your data.
+- **Kept across a reload**, the last 200, in the browser.
+- **The same pop-up within ten seconds is counted on one card.**
+- **No red dot on the D button** for a new error; asked, not answered.
+
 ## Ending a chapter
 
 See [[Ending a chapter]]. Built on Dazia's ask of 22 Dec 2026. Chosen by Claude and not yet confirmed:

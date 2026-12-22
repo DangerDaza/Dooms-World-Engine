@@ -21,6 +21,7 @@
 @import url("settings.css");        /* Settings: the list of sections, and the page of one */
 @import url("clear-view.css");      /* Cast Chat with everything but the chat slid away (three taps) */
 @import url("handoff.css");         /* End chapter: the note the next chapter carries on from, and the panel for it */
+@import url("notices.css");         /* The notification log: SillyTavern's pop-ups, newest first */
 
 /* Dooms World Engine. Every class starts with dwe-. No colour is named in
    this file: each one is a --dwe-… variable from theme.css. The size of the

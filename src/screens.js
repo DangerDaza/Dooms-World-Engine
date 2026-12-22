@@ -12,6 +12,7 @@
  *      | the Characters routes (src/characterListScreens.js, src/characterScreens.js) and the Lorebooks routes (src/lorebookScreens.js)
  *      | { level: 'settings' } for the list of Settings' sections, and { level: 'settings', section } for one section's page (src/settingsSections.js)
  *      | { level: 'prompt' }                      (the prompt viewer: src/promptViewScreens.js)
+ *      | { level: 'notices' }                     (the notification log: src/noticeLogScreens.js)
  *      | { level: 'world-export', worldId } and { level: 'world-import' }   (src/worldFileScreens.js)
  * ui:    { adding: boolean, renaming: id|'', confirming: id|'', error: '' }
  */
@@ -30,6 +31,7 @@ import { renderCampaignCards, campaignFormOpen } from './campaignScreens.js';
 import { renderChapters, continueStrip } from './chapterListScreens.js';
 import { renderAdopt, ADOPT_LEVEL } from './adoptScreens.js';
 import { renderPromptView, PROMPT_LEVEL } from './promptViewScreens.js';
+import { renderNoticeLog, NOTICES_LEVEL } from './noticeLogScreens.js';
 import { renderQuests } from './questScreens.js';
 import { renderIntros, renderNewStory, renderStoryIntro, introFormOpen } from './openingScreens.js';
 import { renderWorldFile, WORLD_FILE_LEVELS } from './worldFileScreens.js';
@@ -149,13 +151,14 @@ export function renderStory(world, campaign, story, ui, library = null, lore = n
  * The whole screen for a route. `world` is the loaded world for any level
  * below Worlds (null while it loads or when it can't be read).
  */
-export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, desCopy = null, lore = null, settings = null, adopt = null, memory = null, quests = null, prompt = null, worldFile = null, versions = null, roster = null, focus = null, now = Date.now() } = {}) {
+export function renderScreen(route, { worlds = [], world = null, library = null, ui = {}, desCopy = null, lore = null, settings = null, adopt = null, memory = null, quests = null, prompt = null, notices = null, worldFile = null, versions = null, roster = null, focus = null, now = Date.now() } = {}) {
     const u = { adding: false, renaming: '', confirming: '', error: '', ...ui };
     if (route.level === 'worlds') return renderWorlds(worlds, u, { tabs, header }, { focus, now });
     if (LORE_LEVELS.includes(route.level)) return renderLoreScreen(route, lore, u, { tabs, header, errorLine, crumbs: crumbList });
     if (route.level === 'settings') return renderSettings(settings, { tabs, header, crumbs: crumbList }, { route, memory, now });    // the list of sections, and the page of the one the route names
     if (route.level === ADOPT_LEVEL) return renderAdopt(adopt, { header, errorLine });
     if (route.level === PROMPT_LEVEL) return renderPromptView(prompt, { header, crumbs: crumbList });
+    if (route.level === NOTICES_LEVEL) return renderNoticeLog(notices, { header, crumbs: crumbList });
     if (WORLD_FILE_LEVELS.includes(route.level)) return renderWorldFile(route, worldFile, { header, errorLine, crumbs: crumbList });
     if (route.level === DES_COPY_LEVEL) return renderDesCopy(desCopy, u, { header, errorLine, crumbs: crumbList });
     if (['characters', 'character', 'stats'].includes(route.level)) {

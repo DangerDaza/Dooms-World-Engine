@@ -63,6 +63,7 @@ What you see and press, in the order you meet them.
 | [[Finished chapters]] | A finished chapter opens to read, and nothing can change it. |
 | [[Quests]] | What a story's characters are working toward: on the story's screen and beside the chat, pointed out by the narrator, decided by you. |
 | [[Prompt viewer]] | What DWE added to the last prompt, kind by kind, and what it left out. |
+| [[Notification log]] | Every pop-up SillyTavern shows, kept after it is gone, newest at the top, to read again or copy. |
 | [[Make this chat a chapter]] | Copies the chat open in SillyTavern into a new chapter. |
 | [[How chats open]] | Every chat opens in Cast Chat, under SillyTavern's top bar, and the last one used opens by itself. |
 | [[Ordinary chats in Cast Chat]] | A SillyTavern chat that is not a chapter, shown in Cast Chat as it is. |

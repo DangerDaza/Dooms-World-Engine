@@ -14,21 +14,21 @@ import { makeSettings } from '../src/settings.js';
 const labels = (state) => menuFor(state).map(item => `${item.do}: ${item.label}`);
 
 test('the D button\'s menu: the way in from SillyTavern, Worlds, the Workshop and Settings from anywhere, and the way back', () => {
-    assert.deepEqual(labels({ open: false }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings']);
-    assert.deepEqual(labels({ open: false, level: 'worlds' }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings'], 'left on Worlds: "open" leads there already');
-    assert.deepEqual(labels({ open: false, level: 'settings', cameFrom: { level: 'chapter' } }), ['open: Open Dooms World Engine', 'worlds: Worlds', 'workshop: Workshop', 'settings: Settings'], 'closed is closed, wherever it was left');
+    assert.deepEqual(labels({ open: false }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications']);
+    assert.deepEqual(labels({ open: false, level: 'worlds' }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications'], 'left on Worlds: "open" leads there already');
+    assert.deepEqual(labels({ open: false, level: 'settings', cameFrom: { level: 'chapter' } }), ['open: Open Dooms World Engine', 'worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications'], 'closed is closed, wherever it was left');
 
-    assert.deepEqual(labels({ open: true, level: 'worlds' }), ['workshop: Workshop', 'settings: Settings', 'own: Show SillyTavern\'s own screen']);
-    assert.deepEqual(labels({ open: true, level: 'chapter' }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'own: Show SillyTavern\'s own screen']);
-    assert.deepEqual(labels({ open: true, level: 'lorebook' }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'own: Show SillyTavern\'s own screen']);
-    assert.deepEqual(labels({ open: true, level: 'chapter', cameFrom: { level: 'story' } }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'own: Show SillyTavern\'s own screen'], 'no way back is offered from a screen the button did not lead to');
+    assert.deepEqual(labels({ open: true, level: 'worlds' }), ['workshop: Workshop', 'settings: Settings', 'notices: Notifications', 'own: Show SillyTavern\'s own screen']);
+    assert.deepEqual(labels({ open: true, level: 'chapter' }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications', 'own: Show SillyTavern\'s own screen']);
+    assert.deepEqual(labels({ open: true, level: 'lorebook' }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications', 'own: Show SillyTavern\'s own screen']);
+    assert.deepEqual(labels({ open: true, level: 'chapter', cameFrom: { level: 'story' } }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications', 'own: Show SillyTavern\'s own screen'], 'no way back is offered from a screen the button did not lead to');
 
     // where they already are is not offered; the way back is, when the button brought them here
-    assert.deepEqual(labels({ open: true, level: 'settings' }), ['worlds: Worlds', 'workshop: Workshop', 'own: Show SillyTavern\'s own screen']);
-    assert.deepEqual(labels({ open: true, level: 'settings', cameFrom: { level: 'chapter', chapterId: 'ch_1' } }), ['worlds: Worlds', 'back: Back to the chapter', 'workshop: Workshop', 'own: Show SillyTavern\'s own screen']);
+    assert.deepEqual(labels({ open: true, level: 'settings' }), ['worlds: Worlds', 'workshop: Workshop', 'notices: Notifications', 'own: Show SillyTavern\'s own screen']);
+    assert.deepEqual(labels({ open: true, level: 'settings', cameFrom: { level: 'chapter', chapterId: 'ch_1' } }), ['worlds: Worlds', 'back: Back to the chapter', 'workshop: Workshop', 'notices: Notifications', 'own: Show SillyTavern\'s own screen']);
     for (const level of ['characters', 'character', 'stats']) {
-        assert.deepEqual(labels({ open: true, level }), ['worlds: Worlds', 'settings: Settings', 'own: Show SillyTavern\'s own screen'], `${level} is a Workshop screen`);
-        assert.deepEqual(labels({ open: true, level, cameFrom: { level: 'chapter' } }), ['worlds: Worlds', 'back: Back to the chapter', 'settings: Settings', 'own: Show SillyTavern\'s own screen']);
+        assert.deepEqual(labels({ open: true, level }), ['worlds: Worlds', 'settings: Settings', 'notices: Notifications', 'own: Show SillyTavern\'s own screen'], `${level} is a Workshop screen`);
+        assert.deepEqual(labels({ open: true, level, cameFrom: { level: 'chapter' } }), ['worlds: Worlds', 'back: Back to the chapter', 'settings: Settings', 'notices: Notifications', 'own: Show SillyTavern\'s own screen']);
     }
     for (const [level, label] of [['story', 'Back to the story'], ['campaign', 'Back to the campaign'], ['world', 'Back to the world'], ['character', 'Back to the character'], ['lorebooks', 'Back to Lorebooks'], ['lorebook', 'Back to the lorebook'], ['lore-entry', 'Back to the lorebook entry'], ['lore-import', 'Back to where you were']]) {
         assert.equal(menuFor({ open: true, level: 'settings', cameFrom: { level } }).find(item => item.do === 'back').label, label);
@@ -36,12 +36,19 @@ test('the D button\'s menu: the way in from SillyTavern, Worlds, the Workshop an
 });
 
 test('the D button\'s menu: the prompt viewer while a chapter is in play, from SillyTavern\'s screen and from the app', () => {
-    assert.deepEqual(labels({ open: false, chapter: true }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings', 'prompt: Prompt viewer']);
-    assert.deepEqual(labels({ open: true, level: 'chapter', chapter: true }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'prompt: Prompt viewer', 'own: Show SillyTavern\'s own screen']);
-    assert.deepEqual(labels({ open: true, level: 'settings', chapter: true }), ['worlds: Worlds', 'workshop: Workshop', 'prompt: Prompt viewer', 'own: Show SillyTavern\'s own screen']);
-    assert.deepEqual(labels({ open: true, level: 'prompt', chapter: true }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'own: Show SillyTavern\'s own screen'], 'not offered on the viewer itself');
-    assert.deepEqual(labels({ open: true, level: 'chapter', chapter: false }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'own: Show SillyTavern\'s own screen'], 'no chapter in play: there is no prompt of ours to show');
+    assert.deepEqual(labels({ open: false, chapter: true }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings', 'prompt: Prompt viewer', 'notices: Notifications']);
+    assert.deepEqual(labels({ open: true, level: 'chapter', chapter: true }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'prompt: Prompt viewer', 'notices: Notifications', 'own: Show SillyTavern\'s own screen']);
+    assert.deepEqual(labels({ open: true, level: 'settings', chapter: true }), ['worlds: Worlds', 'workshop: Workshop', 'prompt: Prompt viewer', 'notices: Notifications', 'own: Show SillyTavern\'s own screen']);
+    assert.deepEqual(labels({ open: true, level: 'prompt', chapter: true }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications', 'own: Show SillyTavern\'s own screen'], 'not offered on the viewer itself');
+    assert.deepEqual(labels({ open: true, level: 'chapter', chapter: false }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications', 'own: Show SillyTavern\'s own screen'], 'no chapter in play: there is no prompt of ours to show');
     assert.equal(backAfter({ level: 'prompt' }, null), null, 'from the viewer to the Workshop or Settings: the menu has its own line for the viewer, so no "back"');
+});
+
+test('the D button\'s menu: the notification log from anywhere, but not on itself', () => {
+    assert.equal(menuFor({ open: false }).some(item => item.do === 'notices'), true, 'from SillyTavern\'s own screen too');
+    assert.equal(menuFor({ open: true, level: 'chapter' }).some(item => item.do === 'notices'), true);
+    assert.deepEqual(labels({ open: true, level: 'notices' }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'own: Show SillyTavern\'s own screen'], 'not offered on the log itself');
+    assert.equal(backAfter({ level: 'notices' }, null), null, 'it has its own line, so no "back" to it');
 });
 
 test('Worlds, the top of the app, is in the D button\'s menu on every screen but Worlds itself', () => {
@@ -58,7 +65,7 @@ test('Worlds, the top of the app, is in the D button\'s menu on every screen but
 });
 
 test('the D button leads to the Workshop\'s front page and to Settings, and knows which screens are which', () => {
-    assert.deepEqual(LEADS_TO, { worlds: { level: 'worlds' }, workshop: { level: 'characters' }, settings: { level: 'settings' }, adopt: { level: 'adopt-chat' }, cast: { level: 'chat' }, prompt: { level: 'prompt' } });
+    assert.deepEqual(LEADS_TO, { worlds: { level: 'worlds' }, workshop: { level: 'characters' }, settings: { level: 'settings' }, adopt: { level: 'adopt-chat' }, cast: { level: 'chat' }, prompt: { level: 'prompt' }, notices: { level: 'notices' } });
     assert.deepEqual(['settings', 'characters', 'character', 'stats'].map(placeOf), ['settings', 'workshop', 'workshop', 'workshop']);
     assert.deepEqual(['worlds', 'world', 'campaign', 'story', 'chapter', 'lorebooks', 'lorebook', 'des-copy', '', undefined].map(placeOf), ['', '', '', '', '', '', '', '', '', ''], 'the copy from DES brings worlds as well as characters, so it is no Workshop screen');
 });
