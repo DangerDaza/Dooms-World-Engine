@@ -119,12 +119,20 @@ export function put(spot, written) {
     spot.box.dataset.dweSwapped = '';
     spot.box.value = written;
     if (spot.undo) { spot.undo.hidden = false; spot.undo.textContent = 'Put back what I had'; }
-    say(spot, 'Written, and not saved yet: change anything you like, then press Save. Press "Write it for me" again for another.');
+    say(spot, 'Written. Saving it…');
+}
+
+/** Says whether what the box holds now was saved, once "Write it for me" (or putting back, `swapped`) has saved it. */
+export function said(spot, saved, swapped = false) {
+    if (!saved) { say(spot, 'It is in the box but could not be saved. Press Save to keep it.', true); return; }
+    say(spot, swapped
+        ? (spot.box.dataset.dweSwapped === 'yes' ? 'What you had is back, and saved.' : 'What was written is back, and saved.')
+        : 'Written and saved. Change anything you like and press Save, or press "Write it for me" again for another.');
 }
 
 /** Swaps the box's words with the ones kept: back to what was there, or forward again to what was written. */
 export function swapBack(spot) {
-    if (spot.box.dataset.dweBefore === undefined) return;
+    if (spot.box.dataset.dweBefore === undefined) return false;
     const before = spot.box.dataset.dweBefore;
     const back = spot.box.dataset.dweSwapped !== 'yes';
     spot.box.dataset.dweBefore = spot.box.value;
@@ -132,7 +140,8 @@ export function swapBack(spot) {
     spot.box.value = before;
     if (spot.undo) spot.undo.textContent = back ? 'Put back what was written' : 'Put back what I had';
     say(spot, back ? 'What you had is back.' : 'What was written is back.');
+    return true;
 }
 
 /** Everything src/imageActions.js asks of the page, as one object. */
-export const imagePage = Object.freeze({ swap, clock, setBox, sheetOf, pasteOf, typed, putTyped, spotOf, textOf, isThere, say, setWriting, put, swapBack });
+export const imagePage = Object.freeze({ swap, clock, setBox, sheetOf, pasteOf, typed, putTyped, spotOf, textOf, isThere, say, setWriting, put, said, swapBack });

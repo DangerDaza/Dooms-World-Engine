@@ -229,6 +229,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Ending a chapter keeps the characters and story consistent in a fresh chat, and saves tokens. | "The whole point of this is to keep the characters consistent and the story consistent and also save on tokens by starting a new chat" (21 Dec), after asking for real research first. | [[Ending a chapter]] |
 | Build it from the research. | "I want you to take what DWE has and build it and change it into a functioning system using the info above. we need think this through at every step and really make a functional and easy to use system here". This is a note for the narrator, not the "previously on" recap declined on 12 Dec. | [[Ending a chapter]] |
 
+## 22 Dec 2026: a written Appearance is kept
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| What Write it for me writes in the Appearance box is saved at once. | "When you hit [Write it for me] on appearance it doesn't save it so if you go out of that screen and come back it's gone". | [[Image generation]] |
+
 ## Related
 
 - [[Waiting on Dazia]]
