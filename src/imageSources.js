@@ -50,6 +50,24 @@ export const seenAs = (name, kept) => ({ name, kind: kindOfWorkflow(kept), asks:
 
 const NO_PROMPT = 'has no %prompt% in it, so what is to be drawn would reach nothing and every picture would come out the same. Put %prompt% where the workflow\'s own prompt text is, in ComfyUI or in the file';
 
+/** The connection went while ComfyUI was drawing: SillyTavern then stops ComfyUI too. */
+const CUT_OFF = 'The connection to SillyTavern was lost while the picture was being made, so SillyTavern stopped it. On a phone this happens when the screen locks or the app is left before the picture is done: keep the screen on until it arrives, then try again.';
+
+/**
+ * Words for an answer that came from something between the page and
+ * SillyTavern (a tunnel or a proxy) rather than from SillyTavern itself;
+ * '' when it is SillyTavern's own. SillyTavern answers a ComfyUI failure as
+ * plain words, never as a web page, so a page, or a status only a gateway
+ * gives, is the tunnel's. Its page is never shown as it is.
+ */
+export function notSillyTavern(status, text) {
+    const page = /^\s*</.test(String(text || ''));
+    const gateway = [502, 503, 504].includes(status) || (status >= 520 && status <= 530);
+    if (!page && !gateway) return '';
+    if (status === 524 || status === 504) return `The connection to SillyTavern gave up waiting before the picture was done (status ${status}, from the tunnel or proxy between this screen and SillyTavern; a Cloudflare tunnel gives up after 100 seconds), and SillyTavern stopped ComfyUI with it. A smaller picture, or fewer steps on the Image generation page, may finish in time.`;
+    return `Something between this screen and SillyTavern, such as a tunnel or proxy, answered in SillyTavern's place (status ${status}), so the picture was not made. Check that SillyTavern and the tunnel are running, then try again.`;
+}
+
 function blobOf({ format, base64 }) {
     const bytes = Uint8Array.from(atob(base64), ch => ch.charCodeAt(0));
     return new Blob([bytes], { type: TYPES[format] || 'image/png' });
@@ -69,10 +87,12 @@ export function makeImageSources({ fetchFn, headers, sd, timers = { set: (fn, ms
             res = await fetchFn(`/api/sd/comfy/${kind}`, { method: 'POST', headers: headers(), body: JSON.stringify(body || {}), ...(signal ? { signal } : {}) });
         } catch (err) {
             if (signal && signal.aborted) throw err;
-            throw said('SillyTavern could not be reached. Check the connection and try again.');
+            throw said(kind === 'generate' ? CUT_OFF : 'SillyTavern could not be reached. Check the connection and try again.');
         }
         if (!res.ok) {
             const words = (await res.text().catch(() => '')).trim();
+            const between = notSillyTavern(res.status, words);
+            if (between) throw said(between, { status: res.status });
             throw Object.assign(new Error(words || `SillyTavern answered ${res.status}`), { status: res.status, words });
         }
         return res;

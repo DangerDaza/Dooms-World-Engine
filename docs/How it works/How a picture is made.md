@@ -4,7 +4,7 @@ tags:
 status: on main
 since: PR 46
 changed: PR 51
-updated: 2026-12-18
+updated: 2026-12-22
 ---
 # How a picture is made
 
@@ -115,7 +115,7 @@ A scene picture is described by the model first because of what DES found: a sto
 - **Where the model comes from is found by following the sampler back.** A workflow with no sampler, or one whose model comes from somewhere a loader cannot follow, gets no LoRAs. The note under the picture says so.
 - **Stop reaches ComfyUI only when SillyTavern notices the request was dropped.** SillyTavern then tells ComfyUI to stop drawing. Through a tunnel that may come late, and ComfyUI may finish a picture nobody is waiting for.
 - **With SillyTavern's Image Generation, that extension's own prompt prefix and its own style still apply,** on top of DWE's style words.
-- **A picture is not kept going by the server part.** See [[Server plugin]].
+- **A picture is not kept going by the server part.** See [[Server plugin]]. So a ComfyUI picture asked for from a phone is lost if the screen locks or the app is left before it arrives, and through a Cloudflare tunnel one that takes over 100 seconds is cut off. Both now say so in plain words (Dazia saw an error about it, 22 Dec 2026) instead of showing the tunnel's own page.
 - **A scene picture's description is not kept.** Once the picture is drawn, what the model wrote for it is gone.
 - **A reply carried on after it got its picture** is sent to the narrator with the picture's tag in it, that once. See [[Carrying a reply on]] and [[Scene pictures]].
 
