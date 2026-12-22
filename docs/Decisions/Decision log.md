@@ -254,6 +254,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Back leads to the chat being played, in Cast Chat, not up to Worlds. | "the back button fix that we made that goes back to the worlds we actually need that to go back to the main chat", "Like our chat not st chat" (PR 69). | [[Back button]] |
 | In the chat, what Back does is a choice: do nothing, or warn and then leave. It starts on doing nothing. | "I would make both and make it an option", "But default to do nothing". | [[Back button]], [[Settings]] |
 
+## 22 Dec 2026: a version can take Base's picture
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| A campaign's version has a button that gives it Base's picture. | "in character appearance we should add a button that just says use picture from base that uses the picture of the character from the base". Saved at once, like a picked picture: Claude's choice. | [[Campaign versions]] |
+
 ## Related
 
 - [[Waiting on Dazia]]
