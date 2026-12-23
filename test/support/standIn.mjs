@@ -45,7 +45,7 @@ const PAGE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=de
   .drawer-content { display: none; position: absolute; top: var(--topBarBlockSize); left: 0; right: 0; margin: 0 auto; padding: 12px; background: #2a2d35; color: #ddd; }
   .drawer-content.openDrawer { display: block; }
   #sheld { position: absolute; top: var(--topBarBlockSize); left: 0; right: 0; margin: 0 auto; width: var(--sheldWidth); z-index: 30; }
-  /* SillyTavern's wand menu is a popup; here it stays open at the side, over its chat and under Cast Chat, so a test can press it from SillyTavern's own screen */
+  /* SillyTavern's wand menu is a popup; here it stays open at the side, over its chat and under Doom Scroll, so a test can press it from SillyTavern's own screen */
   #extensionsMenu { position: absolute; top: calc(var(--topBarBlockSize) + 48px); left: 0; z-index: 31; }
 </style></head><body>
 <div id="top-bar"></div>

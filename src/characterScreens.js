@@ -99,7 +99,7 @@ function sheetTab(c, ui, images = null, v = '', base = '') {
             ${lorasField(c, images)}
             <fieldset class="dwe-fieldset"><legend>Colours</legend>
                 ${colourField('Dialogue colour', 'color', c.color, '#c9a227', 'colorNone', 'No colour of their own')}
-                <label class="dwe-check"><input type="checkbox" name="bubbleFill"${on(c.bubble.fill)}> Fill their lines in Cast Chat with colour</label>
+                <label class="dwe-check"><input type="checkbox" name="bubbleFill"${on(c.bubble.fill)}> Fill their lines in Doom Scroll with colour</label>
                 ${colourField('Fill colour', 'bubbleFillColor', c.bubble.fillColor, c.color || '#c9a227', 'bubbleFillAuto', 'Use the dialogue colour')}
                 ${colourField('Text colour on the fill', 'bubbleInkColor', c.bubble.inkColor, '#ffffff', 'bubbleInkAuto', 'Pick one that reads well')}
             </fieldset>

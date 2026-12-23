@@ -340,7 +340,7 @@ test('chapters: start one with a player and an opening, play it, come back, ente
         assert.equal(world.campaigns[0].openings[0].text, 'The rain has not stopped in nine days.', 'the opening was kept among the campaign\'s intros');
 
         // SillyTavern's own screen, asked for from the D button, is on the chapter's chat, with a way back
-        assert.equal(await page.locator('.dwe-chapter .dwe-close').count(), 0, 'Cast Chat itself has nothing that closes it');
+        assert.equal(await page.locator('.dwe-chapter .dwe-close').count(), 0, 'Doom Scroll itself has nothing that closes it');
         await page.click('#dwe-d .dwe-d-button');
         await page.click('#dwe-d .dwe-d-item:has-text("Show SillyTavern\'s own screen")');
         await page.waitForSelector('#dwe-root', { state: 'detached' });

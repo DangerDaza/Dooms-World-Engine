@@ -12,14 +12,14 @@ How you move between DWE's screens: the top bar, the tabs, the breadcrumb, and t
 
 ## What it does
 
-**Opening DWE.** Tap the [[D button]] at the edge of the screen, or pick **Dooms World Engine** in SillyTavern's Extensions menu (the magic wand). DWE covers the whole page, except in Cast Chat, which stands under SillyTavern's top bar. A chat opens in Cast Chat by itself. See [[How chats open]].
+**Opening DWE.** Tap the [[D button]] at the edge of the screen, or pick **Dooms World Engine** in SillyTavern's Extensions menu (the magic wand). DWE covers the whole page, except in Doom Scroll, which stands under SillyTavern's top bar. A chat opens in Doom Scroll by itself. See [[How chats open]].
 
 **The top bar.** On every screen except the chapter view:
 
 - At the left, a small world and the name **Dooms World Engine**, with the **Alpha** tag. Pressing it goes to the Worlds screen from anywhere.
 - On the four top screens, the **tabs**: Worlds, Characters, Lorebooks, Settings.
 - On deeper screens, a **breadcrumb** in their place: Worlds › the world › the campaign › the story. Each part is a button that goes there; the last part is where you are and can't be pressed.
-- At the right, **✕**: back to the chat, in Cast Chat. With no chat open, back to SillyTavern. Escape does the same.
+- At the right, **✕**: back to the chat, in Doom Scroll. With no chat open, back to SillyTavern. Escape does the same.
 
 On a wide screen the top bar stays in place while the screen scrolls. On a phone the name is hidden when a breadcrumb follows, to leave room for it.
 
@@ -27,7 +27,7 @@ On a wide screen the top bar stays in place while the screen scrolls. On a phone
 
 **To the top from anywhere.** The [[D button]]'s menu has a **Worlds** line on every screen but Worlds itself.
 
-**On a phone, with a finger.** Three quick taps on one spot open the D button's menu from any screen but Cast Chat, where they slide everything but the chat away (three more bring it back). In a chapter, a swipe from the left brings the Cast View in as the whole screen and a swipe from the right brings in the Atlas's page; Escape, ✕ or the swipe back puts either away. See [[Phone gestures]].
+**On a phone, with a finger.** Three quick taps on one spot open the D button's menu from any screen but Doom Scroll, where they slide everything but the chat away (three more bring it back). In a chapter, a swipe from the left brings the Cast View in as the whole screen and a swipe from the right brings in the Atlas's page; Escape, ✕ or the swipe back puts either away. See [[Phone gestures]].
 
 **The last button pressed wins.** If a screen is slow to arrive (a chat SillyTavern is still opening, a world's file still loading) and you press something else meanwhile, the slow screen never lands on top of the one you asked for last.
 
@@ -35,8 +35,8 @@ On a wide screen the top bar stays in place while the screen scrolls. On a phone
 
 1. If a SillyTavern popup is up, Escape is for it.
 2. In a form, Escape cancels the form.
-3. In the chapter view, Escape closes a page that a swipe brought in, an edit, a question, the options or the drawer (a form in the drawer first), or stops a reply being written. It never leads away from Cast Chat. While one of SillyTavern's drawers is open over Cast Chat, Escape is SillyTavern's.
-4. On any other screen it leads back to the chat in Cast Chat, or shows SillyTavern when no chat is open.
+3. In the chapter view, Escape closes a page that a swipe brought in, an edit, a question, the options or the drawer (a form in the drawer first), or stops a reply being written. It never leads away from Doom Scroll. While one of SillyTavern's drawers is open over Doom Scroll, Escape is SillyTavern's.
+4. On any other screen it leads back to the chat in Doom Scroll, or shows SillyTavern when no chat is open.
 
 **Coming back.** DWE opens where you left it. Opening DWE never opens a chat in SillyTavern by itself: if the chapter you left is no longer SillyTavern's open chat, you land on its story. (The one time DWE opens a chat by itself is when the page loads: the last chat you used. See [[How chats open]].) While a chapter's chat is open in SillyTavern's own screen, a small **Chapter** button there leads back to the chapter view.
 
@@ -56,7 +56,7 @@ Every screen has an address called a route, such as "the story with this id". A 
 
 ## Rules to keep
 
-- Every screen below Worlds offers a way up on the screen itself: a breadcrumb part that can be pressed, a tab, or the name in the top bar. An ordinary chat in Cast Chat has no world to name, so its way up is the back arrow, which leads to Worlds.
+- Every screen below Worlds offers a way up on the screen itself: a breadcrumb part that can be pressed, a tab, or the name in the top bar. An ordinary chat in Doom Scroll has no world to name, so its way up is the back arrow, which leads to Worlds.
 - A breadcrumb of one part is a dead end on a phone, because the phone hides the name in the top bar beside a breadcrumb. An error or loading screen names where it is as a second part.
 - Anything that waits and then lands on a screen checks it is still the latest press before it changes the screen.
 - A new screen gets a line in the button test's list of screens. See [[Tests]].

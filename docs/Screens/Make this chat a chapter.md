@@ -28,13 +28,13 @@ Pressing **Make it a chapter**:
 
 - copies every message, swipes included, into a new chat for the chapter;
 - makes the chapter the campaign's open one, at the end of the story;
-- opens it in [[Cast Chat]].
+- opens it in [[Doom Scroll]].
 
 **Your chat in SillyTavern is left exactly as it is.** It is only read, never written.
 
 If there is no story yet, or no player character, the screen says what to make first.
 
-**Cancel** goes back to where the screen was opened from: the screen you were on if DWE was up (usually the chat itself, in Cast Chat), SillyTavern's own screen if that was asked for and is where you were. The screen is a visit, not a place DWE comes back to. If DWE is closed while it is up, DWE opens next on the screen before it.
+**Cancel** goes back to where the screen was opened from: the screen you were on if DWE was up (usually the chat itself, in Doom Scroll), SillyTavern's own screen if that was asked for and is where you were. The screen is a visit, not a place DWE comes back to. If DWE is closed while it is up, DWE opens next on the screen before it.
 
 ## Why it's there
 

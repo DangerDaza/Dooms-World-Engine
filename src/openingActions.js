@@ -34,7 +34,7 @@ import { DEFAULT_MARKING } from './speech.js';
  * @param {() => Promise<boolean>} host.needLibrary   reads the characters when they are not read yet; whether they are there
  * @param {() => object|null} [host.library]    the characters, once read
  * @param {(campaignId: string, start: object, form: object) => Promise<void>} host.begin
- *        starts a new story's first chapter and opens it in Cast Chat: `start` is { story: { name, opening },
+ *        starts a new story's first chapter and opens it in Doom Scroll: `start` is { story: { name, opening },
  *        playerIds, opening, more, keepOpening, openingTitle }, `more` being the other intros' texts when every
  *        intro was picked (they become swipes of the first message), `form` the screen's state while it does (so the form stays as typed)
  * @param {object} deps

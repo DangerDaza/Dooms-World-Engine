@@ -20,7 +20,7 @@ node test/support/shots.mjs
 
 It can also show another accent, try one changed colour without editing the theme, put a "before" set beside an "after" set, add hundreds of made-up characters to see the [[Workshop]] as full as a real library, or take the pictures inside a real SillyTavern so SillyTavern's own styles are on the page too.
 
-**The vault's pictures** (`test/support/vaultPictures.mjs`). Runs the tool above, takes four more pictures it does not reach (the D button's menu, the Make this chat a chapter screen, and a reply that failed in Cast Chat at a desk and on a phone), and saves each as a small picture in this vault's `Pictures` folder.
+**The vault's pictures** (`test/support/vaultPictures.mjs`). Runs the tool above, takes four more pictures it does not reach (the D button's menu, the Make this chat a chapter screen, and a reply that failed in Doom Scroll at a desk and on a phone), and saves each as a small picture in this vault's `Pictures` folder.
 
 ```
 node test/support/vaultPictures.mjs
@@ -31,7 +31,7 @@ With names, only those pictures are retaken.
 
 Some pictures only a phone has: the Cast View as the whole screen, the Atlas's page, and the menu opened by three taps. For those the tool swipes and taps with a finger sent through the browser itself. See [[Phone gestures]].
 
-Three pictures are taken inside a real SillyTavern, because SillyTavern's own top bar or chat screen is what they show: the two on [[How chats open]] of Cast Chat under the bar, and the one of SillyTavern's own screen. They need a SillyTavern folder named in `DWE_ST_DIR`. Without one they are left as they are when every picture is retaken, and asking for one of them by name says what is missing.
+Three pictures are taken inside a real SillyTavern, because SillyTavern's own top bar or chat screen is what they show: the two on [[How chats open]] of Doom Scroll under the bar, and the one of SillyTavern's own screen. They need a SillyTavern folder named in `DWE_ST_DIR`. Without one they are left as they are when every picture is retaken, and asking for one of them by name says what is missing.
 
 ## Why it's there
 
@@ -45,7 +45,7 @@ Three pictures are taken inside a real SillyTavern, because SillyTavern's own to
 - The vault tool's list says which of the first tool's pictures each vault picture is made from. A new picture for the vault is a line in that list.
 - The Workshop's front screen is taken with 60 more made-up characters, so its tiles show as they do in a full library. The vault tool keeps a short list of the pictures taken that way.
 - The reply written for the chapter's pictures is made on a small context (1,000 tokens), so the [[Prompt viewer]]'s picture has something cut short and something left out to show.
-- The stand-in page has a plain strip labelled "SillyTavern's top bar" where SillyTavern has its row of buttons. Pictures of a chapter taken on the stand-in show that strip above Cast Chat. The vault tool keeps a second short list for the pictures that must show the real bar.
+- The stand-in page has a plain strip labelled "SillyTavern's top bar" where SillyTavern has its row of buttons. Pictures of a chapter taken on the stand-in show that strip above Doom Scroll. The vault tool keeps a second short list for the pictures that must show the real bar.
 
 ## Rules to keep
 

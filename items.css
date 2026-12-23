@@ -1,5 +1,5 @@
 /* Items: the panel in the chapter view's drawer, the small row a reply's
-   items tag becomes in Cast Chat, and the Items section of Settings.
+   items tag becomes in Doom Scroll, and the Items section of Settings.
    Every rule starts with a dwe-items class. No colour is named here: each
    one is a --dwe-… variable from theme.css. The drawer itself and the
    button in the chapter's header are chapter.css's; the symbol picker is
@@ -60,7 +60,7 @@
 .dwe-items .dwe-items-remove { display: grid; gap: 8px; justify-items: start; padding-top: 14px; border-top: 1px solid var(--dwe-line); }
 .dwe-items .dwe-items-remove .dwe-confirm { margin: 0; }
 
-/* ── In Cast Chat: what a reply said changed ───────────────────────────── */
+/* ── In Doom Scroll: what a reply said changed ───────────────────────────── */
 .dwe-items-said { display: inline-flex; align-items: flex-start; gap: 7px; max-width: 100%; padding: 4px 10px 4px 8px; background: var(--dwe-field); border: 1px solid var(--dwe-line); border-radius: var(--dwe-radius-small); color: var(--dwe-muted); line-height: 1.45; }
 .dwe-items-said .dwe-items-said-symbol { flex: none; width: 16px; height: 16px; margin-top: 0.18em; color: var(--dwe-accent); }
 .dwe-items-said .dwe-items-said-list { min-width: 0; overflow-wrap: anywhere; }

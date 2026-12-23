@@ -1,5 +1,5 @@
 /* The chapter view (src/chapterView.js, src/chapterScreens.js): a chapter's
-   chat as Cast Chat (narration and each speaker's lines), and the message
+   chat as Doom Scroll (narration and each speaker's lines), and the message
    box. Loaded from the top of style.css. Every class starts with dwe-. No
    colour is named here: each one is a --dwe-… variable from theme.css. */
 
@@ -71,7 +71,7 @@ body.dwe-under .dwe-ch-head { padding-top: 8px; }
     body:has(.dwe-chapter.dwe-ch-drawer-open) #dwe-d[data-side="right"]:not([data-dragging]) { right: calc(384px + max(var(--dwe-d-gap), env(safe-area-inset-right))); }
 }
 @media (max-width: 699px) {
-    /* Sized to the screen itself, as #dwe-root is (style.css says why), less the keyboard when it is up, and less SillyTavern's top bar while Cast Chat stands under it (--dwe-top, style.css) */
+    /* Sized to the screen itself, as #dwe-root is (style.css says why), less the keyboard when it is up, and less SillyTavern's top bar while Doom Scroll stands under it (--dwe-top, style.css) */
     .dwe-ch-drawer { position: fixed; top: var(--dwe-top, 0px); left: 0; right: auto; bottom: auto; z-index: 6; width: 100vw; max-width: none; height: calc(100vh - var(--dwe-top, 0px) - var(--dwe-keyboard, 0px)); height: calc(100dvh - var(--dwe-top, 0px) - var(--dwe-keyboard, 0px)); border-left: 0; box-shadow: none; }
     .dwe-ch-drawer-head { padding-top: max(5px, env(safe-area-inset-top)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
     body.dwe-under .dwe-ch-drawer-head { padding-top: 5px; }
@@ -91,7 +91,7 @@ body.dwe-under .dwe-ch-head { padding-top: 8px; }
 .dwe-code { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--dwe-code); overflow-x: auto; white-space: pre; }
 .dwe-note-tag { display: inline-block; margin: 0 16px 6px 19px; padding: 2px 8px; border: 1px dashed var(--dwe-line-strong); border-radius: 999px; color: var(--dwe-muted); font-size: 0.8em; }
 
-/* ── Cast Chat: how the lines of a message look ──────────────────────────
+/* ── Doom Scroll: how the lines of a message look ──────────────────────────
    The look is the one Dazia made for DES's chat, brought over at their word:
    its Classic setup, as rows ("Discord" there) and as cards. The sizes are
    DES's defaults and are set just below; the colours are DES's defaults

@@ -1,7 +1,7 @@
 /**
  * Scene Zero intros inside a real SillyTavern, with a stand-in model: an
  * intro is added to a campaign, a new story is started with it from the
- * campaign's own form, and it lands in Cast Chat with the intro as the
+ * campaign's own form, and it lands in Doom Scroll with the intro as the
  * narrator's first message, the player's name in it, in a chat on the
  * stage card that SillyTavern itself reads back; and the narrator is told
  * it on the first reply. Then the two ways an intro arrives without being
@@ -102,7 +102,7 @@ test('Scene Zero intros in a real SillyTavern', { skip, timeout: 600000 }, async
             assert.equal((await onDisk()).openings[0].text, INTRO);
         });
 
-        await t.test('a new story: pick the intro, pick who plays, and it opens in Cast Chat with the intro as the first message', async () => {
+        await t.test('a new story: pick the intro, pick who plays, and it opens in Doom Scroll with the intro as the first message', async () => {
             await page.click(`${R}>> text=+ New story`);
             await page.waitForSelector(`${NEW} input[name=name]:focus`);
             await page.fill(`${NEW} input[name=name]`, 'The long way back');

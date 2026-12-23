@@ -1,7 +1,7 @@
-/* The cleared view (src/clearView.js): in Cast Chat, three quick taps slide
+/* The cleared view (src/clearView.js): in Doom Scroll, three quick taps slide
    everything but the chat away, and three more bring it back. The state is
-   the body's `dwe-clear`, which src/shell.js takes off whenever Cast Chat
-   is left; these rules answer to it only while Cast Chat is up
+   the body's `dwe-clear`, which src/shell.js takes off whenever Doom Scroll
+   is left; these rules answer to it only while Doom Scroll is up
    (body.dwe-under). Brought in by style.css. No colour is named here.
 
    Each part goes back into the edge it stands by, by its own size, while
@@ -29,7 +29,7 @@ body.dwe-under.dwe-clear .dwe-cv:not(.dwe-side) { margin-bottom: calc(-1 * var(-
 }
 
 /* The slide, only while `dwe-clearing` is on the body (src/clearView.js puts it there for the length of one slide), so
-   nothing slides when Cast Chat first comes up or is redrawn. Going, a part fades as it moves and is hidden once it is gone; coming back, it is there at once and fades in as it moves. */
+   nothing slides when Doom Scroll first comes up or is redrawn. Going, a part fades as it moves and is hidden once it is gone; coming back, it is there at once and fades in as it moves. */
 @media (prefers-reduced-motion: no-preference) {
     body.dwe-under.dwe-clearing #dwe-root { transition: padding-top 0.3s ease; }
     body.dwe-under.dwe-clearing .dwe-ch-main { overflow: hidden; }    /* Cast View's row slides down behind the message box, not over it */

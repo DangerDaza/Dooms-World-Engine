@@ -100,7 +100,7 @@ test('items in a real SillyTavern: what the model is sent, and what its replies 
         assert.ok(String(asked.messages[last].content).includes('"Traffic."'), 'the player\'s message is still the last thing read');
         assert.equal(asked.messages.filter(m => String(m.content).includes(CARRIED)).length, 1, 'listed once');
 
-        // 2. that reply's tag is never shown; Cast Chat draws a row in its place, and the pack and the stash have what it gave
+        // 2. that reply's tag is never shown; Doom Scroll draws a row in its place, and the pack and the stash have what it gave
         await page.waitForSelector(`${R}.dwe-items-button .dwe-ch-tool-count`);
         const reply = page.locator(`${R}.dwe-ch-messages > .dwe-msg`).last();
         assert.ok(!(await reply.innerText()).includes('<items>'), 'the tag is not text');

@@ -92,7 +92,7 @@ test('what is said is the words alone: no markup, no marks, no code', () => {
     assert.equal(spoken(''), '');
 });
 
-test('a message is read the way Cast Chat draws it: each line knows its row and whose it is', () => {
+test('a message is read the way Doom Scroll draws it: each line knows its row and whose it is', () => {
     const lines = linesOf(REPLY, cast);
     assert.deepEqual(lines.map(l => [l.row, l.kind, l.who, l.name, l.text]), [
         [0, 'narration', '', '', 'The rain has not stopped.'],
@@ -683,7 +683,7 @@ test('the Settings section says how things stand, and the box a key is typed in 
     assert.equal(off.includes('voice-key'), false, 'nothing else is drawn while it is off');
 
     const on = voicesSetting(VIEW());
-    assert.match(on, /dwe-setting-good" role="status">On\. Cast Chat reads the story aloud/);
+    assert.match(on, /dwe-setting-good" role="status">On\. Doom Scroll reads the story aloud/);
     assert.match(on, /Connected\. Your account has 1 voice,/);
     assert.match(on, /<form class="dwe-add-form dwe-voice-key" data-action="voice-key" data-service="elevenlabs">\s*<input class="dwe-input" type="password" name="key" autocomplete="off"/);
     assert.equal(/name="key"[^>]*value=/.test(on), false, 'a key is never drawn');
@@ -752,7 +752,7 @@ test('a character\'s Voice tab offers the account\'s voices, the ones made in DE
     assert.deepEqual(custom.map(V.voiceKey), ['elevenlabs:EXAVITQu4vr4xnSDxMaL', 'elevenlabs:OtherVoice0000000001', 'designed:voice_abc123']);
 });
 
-test('Cast Chat\'s two buttons: the header\'s says what a press does, a message\'s reads it or stops it', () => {
+test('Doom Scroll\'s two buttons: the header\'s says what a press does, a message\'s reads it or stops it', () => {
     assert.equal(voiceHead({ on: false, auto: true }), '');
     assert.match(voiceHead({ on: true, auto: true }), /class="dwe-ch-tool dwe-voice-button dwe-voice-auto" data-action="voice-auto" aria-pressed="true" aria-label="New replies are read aloud\. Press to switch that off"/);
     assert.match(voiceHead({ on: true, auto: false }), /data-action="voice-auto" aria-pressed="false"/);

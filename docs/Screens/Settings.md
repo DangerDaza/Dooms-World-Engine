@@ -14,13 +14,13 @@ The last tab. A list of eight sections, each with a page of its own.
 
 ## What it does
 
-**The list.** Eight rows: Look, Cast Chat, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data. Under each name is one short line that says how that section stands right now, such as "Scene tracker on, items on, dice on" or "The phone-lock fix is not set up yet". So the whole of Settings can be read without opening anything.
+**The list.** Eight rows: Look, Doom Scroll, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data. Under each name is one short line that says how that section stands right now, such as "Scene tracker on, items on, dice on" or "The phone-lock fix is not set up yet". So the whole of Settings can be read without opening anything.
 
 **On a wide screen** the list stays down the left side and the section you picked is beside it. Opening Settings shows the first section, Look, beside the list. The list stays where it is while a long section scrolls.
 
 ![[settings-section-desktop.webp]]
 
-**On a phone** (and any screen under 900 wide) the list is the whole screen. Pressing a row opens that section as a page of its own, and the line at the top, "Settings › Cast Chat", leads back to the list.
+**On a phone** (and any screen under 900 wide) the list is the whole screen. Pressing a row opens that section as a page of its own, and the line at the top, "Settings › Doom Scroll", leads back to the list.
 
 ![[settings-phone.webp]]
 
@@ -32,13 +32,13 @@ Every setting that was on the old, long screen is still here and still does the 
 
 **Accent colour.** Gold, crimson or violet-blue: the colour of the main buttons and highlights. Each choice shows the colour it would give. It changes as soon as you pick one and is remembered. See [[Theme and accent]].
 
-### Cast Chat
+### Doom Scroll
 
-**Who is speaking.** How the narrator is asked to mark each line a character says, so Cast Chat can give the line to its speaker and colour it. Three choices: **By name** (the narrator names the speaker and their mood, and Cast Chat colours the line itself), **By colour** (the narrator colours the line with the speaker's Workshop colour, as in DES) and **Both**, which is where it starts. Used from the next reply on; messages already written still show, whichever is picked. A chapter's ⋯ options have the same toggle. See [[Speaker marks]].
+**Who is speaking.** How the narrator is asked to mark each line a character says, so Doom Scroll can give the line to its speaker and colour it. Three choices: **By name** (the narrator names the speaker and their mood, and Doom Scroll colours the line itself), **By colour** (the narrator colours the line with the speaker's Workshop colour, as in DES) and **Both**, which is where it starts. Used from the next reply on; messages already written still show, whichever is picked. A chapter's ⋯ options have the same toggle. See [[Speaker marks]].
 
-**Rows or cards.** How Cast Chat sets out each line, in every chat: as rows, or as cards. Only the look differs. A chapter's ⋯ options have the same choice, and the two are one setting. See [[Cast Chat]].
+**Rows or cards.** How Doom Scroll sets out each line, in every chat: as rows, or as cards. Only the look differs. A chapter's ⋯ options have the same choice, and the two are one setting. See [[Doom Scroll]].
 
-**SillyTavern's own chat screen.** Says that every chat opens in Cast Chat and that the last chat you used opens by itself when the page loads, and has one button, **Show SillyTavern's own screen**, for when something looks wrong in Cast Chat. It is the same as the last line of the D button's menu, here for when the D button is switched off. See [[How chats open]].
+**SillyTavern's own chat screen.** Says that every chat opens in Doom Scroll and that the last chat you used opens by itself when the page loads, and has one button, **Show SillyTavern's own screen**, for when something looks wrong in Doom Scroll. It is the same as the last line of the D button's menu, here for when the D button is switched off. See [[How chats open]].
 
 ### Playing a chapter
 
@@ -89,7 +89,7 @@ With **Check again** and **Switch off / Switch on**. See [[Replies when the phon
 
 **Swipes in a chapter.** On: in a chapter on a phone, a swipe from left to right brings the Cast View in as the whole screen, and a swipe from right to left brings in the Atlas's page. **Switch off** and a sideways swipe does nothing. See [[Phone gestures]].
 
-**Back button.** On: on a phone, Back closes whatever is open, or takes you to the chat you are playing in Cast Chat (with no chat open, it goes up one screen, and on Worlds asks you to press Back again to leave). **In the chat** chooses what Back does there once nothing is left to close: **Do nothing** (the start) or **Warn, then leave**. **Switch off** and Back leaves SillyTavern, as the browser does by itself. See [[Back button]].
+**Back button.** On: on a phone, Back closes whatever is open, or takes you to the chat you are playing in Doom Scroll (with no chat open, it goes up one screen, and on Worlds asks you to press Back again to leave). **In the chat** chooses what Back does there once nothing is left to close: **Do nothing** (the start) or **Warn, then leave**. **Switch off** and Back leaves SillyTavern, as the browser does by itself. See [[Back button]].
 
 ### Your data
 
@@ -137,7 +137,7 @@ All of these choices are kept with SillyTavern's settings, under DWE's own key, 
 
 All of the layout below is Claude's reading of the picture Dazia saw, built on "Just go ahead and build it I doubt it will be the last version". None of it was confirmed.
 
-- **Which setting sits in which section.** Above all: Who is speaking and Rows or cards under Cast Chat; the scene tracker, items and dice under Playing a chapter; personalities, Author's Note presets, memory and the space limits under What the narrator is told; the phone-lock fix, screen awake, the D button and the gestures under Phone and controls.
+- **Which setting sits in which section.** Above all: Who is speaking and Rows or cards under Doom Scroll; the scene tracker, items and dice under Playing a chapter; personalities, Author's Note presets, memory and the space limits under What the narrator is told; the phone-lock fix, screen awake, the D button and the gestures under Phone and controls.
 - **Opening Settings on a wide screen shows Look beside the list.** It could instead open on the section used last.
 - **Under 900 wide the list and a section are separate pages.**
 - **The words of each row's status line.**
@@ -164,7 +164,7 @@ All of the layout below is Claude's reading of the picture Dazia saw, built on "
 
 - [[Settings keys]]
 - [[Theme and accent]]
-- [[Cast Chat]]
+- [[Doom Scroll]]
 - [[Personality tab]]
 - [[Scene tracker]]
 - [[Speaker marks]]

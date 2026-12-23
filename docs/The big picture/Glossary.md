@@ -2,7 +2,7 @@
 tags:
   - dwe/big-picture
 status: on main
-updated: 2026-12-19
+updated: 2026-12-23
 ---
 # Glossary
 
@@ -19,7 +19,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Campaign** | One run of play inside a world. | [[World, Campaign, Story, Chapter]] |
 | **Canon** | What a story has established: lasting facts about its world and the people, places and things in it. | [[Canon memory]] |
 | **Canon lorebook** | The lorebook memory keeps for one story: its history, chapter by chapter, and its canon. A real SillyTavern lorebook, named "Canon - " and the story's name. | [[Canon memory]] |
-| **Cast Chat** | The chat drawn with each speaker's picture, name and colours. DES called it bubble chat. | [[Cast Chat]] |
+| **Doom Scroll** | The chat drawn with each speaker's picture, name and colours. DES called it bubble chat; it was called Cast Chat here until 23 Dec 2026. | [[Doom Scroll]] |
 | **Cast View** | The panel beside the chat that shows the scene and a card for everyone in it. DES called it the Present Characters Panel. | [[Cast View]] |
 | **Scene tracker** | The short hidden block the narrator ends each reply with: time, weather, place, and who is in the scene. DES called its own the tracker. | [[Scene tracker]] |
 | **Chapter** | One stretch of play; one chat. DES called it a scene. | [[Chapter list]] |
@@ -52,7 +52,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **NPC** | A character the narrator plays. | [[Character library]] |
 | **Open chapter** | The one chapter in a campaign that is being played. | [[Chapter list]] |
 | **Opening** | The narrator's first message of a chapter. One you write can be kept in the campaign's intros. | [[Starting a chapter]] |
-| **Ordinary chat** | A SillyTavern chat that is not a chapter. It can be shown in Cast Chat as it is. | [[Ordinary chats in Cast Chat]] |
+| **Ordinary chat** | A SillyTavern chat that is not a chapter. It can be shown in Doom Scroll as it is. | [[Ordinary chats in Doom Scroll]] |
 | **Pack** | One player character's items, as a grid of boxes. Kept for the whole campaign. | [[Items]] |
 | **Party stash** | The items the party shares. | [[Items]] |
 | **Personality** | A short description of how a character is. | [[Personality tab]] |
@@ -64,7 +64,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Quest** | Something the player characters are working toward in a story. | [[Quests]] |
 | **Quill** | The button at the top of a chapter that opens the Memory panel. | [[Memory panel]] |
 | **Quote** | Something a character would say, kept to show the narrator their voice. | [[Personality tab]] |
-| **Reading aloud** | Cast Chat reading the story to you, each character in their own voice. Off until you switch it on. DES called it voices. | [[Reading aloud]] |
+| **Reading aloud** | Doom Scroll reading the story to you, each character in their own voice. Off until you switch it on. DES called it voices. | [[Reading aloud]] |
 | **Relationship** | How one character stands with another now, and what has happened between them. Kept with the first, for each campaign. | [[Memory tab]] |
 | **Saving throw** | A roll to resist something done to a character. | [[Dice]] |
 | **Scene Zero** | How a story begins, before its first reply. On a story's screen, the story's own copy of the intro it began with. | [[Scene Zero intros]] |
@@ -79,7 +79,7 @@ The words DWE uses. Where DES had another word for the same thing, it is given.
 | **Symbol** | The drawing on a campaign's card. | [[Campaign symbols]] |
 | **Token** | The unit a model measures text in. A word is one or two. A prompt has room for so many. | [[Space limits]] |
 | **Tool** | A part of the app with a button in the chapter's header and a panel in its one drawer. | [[Parts inside a chapter]] |
-| **Triple tap** | Three quick taps on one spot of a touch screen. In Cast Chat it slides everything but the chat away, and back; elsewhere it opens the D button's menu. DES's Long Shot called its own the knock. | [[Phone gestures]] |
+| **Triple tap** | Three quick taps on one spot of a touch screen. In Doom Scroll it slides everything but the chat away, and back; elsewhere it opens the D button's menu. DES's Long Shot called its own the knock. | [[Phone gestures]] |
 | **Version** | A character as one campaign has them: their own picture, description, personality and voice there. Not the versions of a reply, which are SillyTavern's swipes. | [[Campaign versions]] |
 | **Voice** | The sound a character is read aloud in: one of your ElevenLabs voices, one of Google's thirty standard voices, or a voice you designed or cloned with Google in DES. Picked on a character's Voice tab. | [[Voices]] |
 | **Voice service** | The outside service that turns a line into sound, on your own account with it: ElevenLabs, Google or OpenRouter. | [[Reading aloud]] |

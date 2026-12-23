@@ -4,7 +4,7 @@
  *   - Image generation's section of Settings (`imagesPane`, route
  *     `IMAGES_ROUTE`): where pictures come from, ComfyUI's connection, and
  *     how each kind of picture is made (portraits, and scene pictures in
- *     Cast Chat: `sceneSection`). The one place any of it is set.
+ *     Doom Scroll: `sceneSection`). The one place any of it is set.
  *     The frame round it (the list of sections, the section's name) is
  *     src/settingsScreens.js, which marks the section's page `dwe-images`.
  *   - what the Workshop adds to a character's page: "Generate picture"
@@ -292,7 +292,7 @@ function sceneSection(view) {
         : 'LoRAs are only put into a picture when pictures come from ComfyUI. With SillyTavern\'s Image Generation these are kept, but not used.';
     return `<section class="dwe-setting dwe-images-kind dwe-images-scene">
         <h2 class="dwe-h2">Scene pictures</h2>
-        <p class="dwe-setting-about">A picture of the story as it stands, in Cast Chat under the reply it was drawn after. The model first describes the moment from the latest messages and how the characters in the scene look, and that description is drawn. Nothing of a picture is sent to the narrator.</p>
+        <p class="dwe-setting-about">A picture of the story as it stands, in Doom Scroll under the reply it was drawn after. The model first describes the moment from the latest messages and how the characters in the scene look, and that description is drawn. Nothing of a picture is sent to the narrator.</p>
         <label class="dwe-check"><input type="checkbox" ${choice('scene.on')}${p.on ? ' checked' : ''}><span><strong>Draw scene pictures by themselves</strong><span class="dwe-item-meta">Off, a picture is only drawn when you ask: a reply's ⋯ in a chapter, then "Picture this scene". On, one is also drawn after every so many replies, while the chapter is on the screen.</span></span></label>
         <div class="dwe-field-row">
             <label class="dwe-field dwe-images-count"><span>A picture every this many replies</span><input class="dwe-input" type="number" inputmode="numeric" min="${SCENE_EVERY.min}" max="${SCENE_EVERY.max}" ${choice('scene.every')} value="${esc(p.every)}"></label>

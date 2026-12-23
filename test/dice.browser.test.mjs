@@ -138,7 +138,7 @@ test('dice: a call the narrator makes is rolled where it stands, what ran past i
         assert.match(told[1], /At stake: The guard turns round\./);
         assert.match(told[1], /Carry on your reply from exactly where it stopped/);
 
-        // In Cast Chat: the roll's box where the call stood, then the story after it.
+        // In Doom Scroll: the roll's box where the call stood, then the story after it.
         assert.deepEqual(await rollsOn(page), [{ cls: 'dwe-roll-fail', who: 'Jack', what: 'Dexterity (Stealth) check', sum: 'd20 14 +5 = 19 vs DC 20 (Hard)', out: 'Failed', colour: '#7fb4ff' }]);
         const order = await page.evaluate(() => [...document.querySelectorAll('.dwe-ch-messages > .dwe-msg:last-child .dwe-msg-body > *')].map(e => (e.querySelector('.dwe-roll') ? 'roll' : e.classList.contains('dwe-say') ? 'says' : 'narration')));
         assert.deepEqual(order, ['narration', 'roll', 'narration', 'says']);

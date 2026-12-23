@@ -21,7 +21,7 @@ The data behind the [[Workshop]]: every character, in one file.
 | quotes | Things they would say, up to 40. An older file's example lines (`dialogue`) are read as these. |
 | appearance | How they look, for pictures of them. A generated portrait is drawn from it. See [[Image generation]]. |
 | loras | The LoRAs a picture of them is made with: a name and a strength each, up to 12. They keep a face the same from one picture to the next. |
-| color | Their dialogue colour in [[Cast Chat]]. |
+| color | Their dialogue colour in [[Doom Scroll]]. |
 | bubble | Whether their lines are filled, and with which fill and ink colour. (The old word is still the field's name. See [[Glossary]].) |
 | portrait | The file name of their picture. |
 | expressions | Mood pictures: a file name for each mood. |

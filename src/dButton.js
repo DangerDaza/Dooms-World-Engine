@@ -72,12 +72,12 @@ export const LEADS_TO = Object.freeze({
     workshop: Object.freeze({ level: 'characters' }),
     settings: Object.freeze({ level: 'settings' }),
     adopt: Object.freeze({ level: 'adopt-chat' }),
-    cast: Object.freeze({ level: 'chat' }),    // the chat SillyTavern has open, in Cast Chat: the chapter in play, or an ordinary chat as it is (src/plainChat.js)
+    cast: Object.freeze({ level: 'chat' }),    // the chat SillyTavern has open, in Doom Scroll: the chapter in play, or an ordinary chat as it is (src/plainChat.js)
     prompt: Object.freeze({ level: 'prompt' }),    // the prompt viewer (src/promptViewScreens.js)
     notices: Object.freeze({ level: 'notices' }),    // the notification log (src/noticeLogScreens.js)
 });
 
-/** The screens that are Cast Chat: a chapter's, and an ordinary chat's. */
+/** The screens that are Doom Scroll: a chapter's, and an ordinary chat's. */
 const CAST_LEVELS = ['chapter', LEADS_TO.cast.level];
 
 const WORKSHOP_LEVELS = ['characters', 'character', 'stats'];
@@ -110,7 +110,7 @@ const OWN_LINE = [LEADS_TO.worlds.level, LEADS_TO.adopt.level, LEADS_TO.prompt.l
  * @param {string} now.level          the screen it is on, or was left on (a route's level)
  * @param {object|null} now.cameFrom  the route the button led away from, when it took them to the Workshop or Settings from inside the app
  * @param {boolean} [now.chat]        whether SillyTavern has an ordinary chat open that could be made a chapter
- * @param {boolean} [now.cast]        whether SillyTavern has a chat open that Cast Chat can show: a chapter in play, or an ordinary chat as it is
+ * @param {boolean} [now.cast]        whether SillyTavern has a chat open that Doom Scroll can show: a chapter in play, or an ordinary chat as it is
  * @param {boolean} [now.chapter]     whether the open chat is a chapter in play, so there is a prompt to look at
  * @returns {{ do: 'open'|'worlds'|'cast'|'adopt'|'prompt'|'notices'|'workshop'|'settings'|'back'|'own', label: string }[]}
  */
@@ -119,7 +119,7 @@ export function menuFor({ open, level = '', cameFrom = null, chat = false, cast 
     const items = [];
     if (!open) items.push({ do: 'open', label: 'Open Dooms World Engine' });    // where it was left
     if (level && level !== LEADS_TO.worlds.level) items.push({ do: 'worlds', label: 'Worlds' });    // the top, from any screen; left out where "open" or the screen itself is Worlds already
-    if (cast && !(open && CAST_LEVELS.includes(level)) && !(cameFrom && CAST_LEVELS.includes(cameFrom.level))) items.push({ do: 'cast', label: open ? 'Back to the chat' : 'Show this chat in Cast Chat' });    // left out in Cast Chat itself, and where "back" leads to it already
+    if (cast && !(open && CAST_LEVELS.includes(level)) && !(cameFrom && CAST_LEVELS.includes(cameFrom.level))) items.push({ do: 'cast', label: open ? 'Back to the chat' : 'Show this chat in Doom Scroll' });    // left out in Doom Scroll itself, and where "back" leads to it already
     if (chat && !(open && level === LEADS_TO.adopt.level)) items.push({ do: 'adopt', label: 'Make this chat a chapter' });
     if (here && cameFrom) items.push({ do: 'back', label: BACK_TO[cameFrom.level] || 'Back to where you were' });
     if (here !== 'workshop') items.push({ do: 'workshop', label: 'Workshop' });
@@ -163,7 +163,7 @@ const BUTTON = '<button type="button" class="dwe-d-button" aria-haspopup="menu" 
  * @param {(route: object) => any} deps.host.go     takes it to a screen
  * @param {() => void} deps.host.own         puts it away for SillyTavern's own screen, and keeps that screen up
  * @param {() => boolean} [deps.host.chat]   whether SillyTavern has an ordinary chat open that could be made a chapter
- * @param {() => boolean} [deps.host.cast]   whether SillyTavern has a chat open that Cast Chat can show
+ * @param {() => boolean} [deps.host.cast]   whether SillyTavern has a chat open that Doom Scroll can show
  * @param {() => boolean} [deps.host.chapter]   whether the open chat is a chapter in play
  * @param {() => number} [deps.now]   the clock, in milliseconds
  */

@@ -6,9 +6,9 @@
  * DES had the narrator end a reply with things written for DES itself and
  * hid them on its own screen: a tracker block (a `<trackers>` tag, a JSON
  * code block, or JSON by itself), and tags for items and dice
- * (`[ITEM: …]`, `[CHECK: …]`, `[SAVE: …]`). Left in, Cast Chat would show
+ * (`[ITEM: …]`, `[CHECK: …]`, `[SAVE: …]`). Left in, Doom Scroll would show
  * them as words, so the copy goes without them. What the story said is
- * kept as it was written, colour marks and all: Cast Chat reads those.
+ * kept as it was written, colour marks and all: Doom Scroll reads those.
  */
 
 import { STAGE_NAME } from './chapters.js';

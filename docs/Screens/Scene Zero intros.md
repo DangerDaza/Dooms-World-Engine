@@ -8,7 +8,7 @@ updated: 2026-12-19
 ---
 # Scene Zero intros
 
-A campaign keeps a list of ways a story can begin. You press **+ New story**, pick an intro, pick who plays, and you are in [[Cast Chat]] with that intro as the narrator's first message. They stand in place of a character card's intros. When the campaign has two or more, the story can begin with all of them at once, as swipes of the first message, the way a character card's greetings come in SillyTavern.
+A campaign keeps a list of ways a story can begin. You press **+ New story**, pick an intro, pick who plays, and you are in [[Doom Scroll]] with that intro as the narrator's first message. They stand in place of a character card's intros. When the campaign has two or more, the story can begin with all of them at once, as swipes of the first message, the way a character card's greetings come in SillyTavern.
 
 ![[scene-zero-new-story-desktop.webp]]
 
@@ -32,7 +32,7 @@ A campaign keeps a list of ways a story can begin. You press **+ New story**, pi
 
 Then:
 
-- **Start the story** makes the story and its first chapter, and opens it in Cast Chat. The intro is there as the narrator's first message, and the message box is ready for you.
+- **Start the story** makes the story and its first chapter, and opens it in Doom Scroll. The intro is there as the narrator's first message, and the message box is ready for you.
 - **Only make the story** makes the story and stays on the campaign's screen. The intro you picked is kept with the story, and its first chapter opens with it when you start that. With **All of them, as swipes** the story keeps no intro yet, and the form that starts its first chapter offers all of them again.
 
 If the campaign has a chapter open, a note says which one starting the story will finish. See [[Chapter list]].
@@ -41,7 +41,7 @@ On a phone the form is the same, one thing under another:
 
 ![[scene-zero-new-story-phone.webp]]
 
-**All of them, as swipes.** The story opens on the campaign's first intro, and the others are versions of that same first message. Swipe right in [[Cast Chat]] to see the next one, left for the one before; the count beside the arrows says which one is showing ("2/5"). Past the last one it goes back to the first. No reply is asked for while you look through them: they are all written already, as a character card's greetings are in SillyTavern. When you send your first message, the one showing is the one the story begins with:
+**All of them, as swipes.** The story opens on the campaign's first intro, and the others are versions of that same first message. Swipe right in [[Doom Scroll]] to see the next one, left for the one before; the count beside the arrows says which one is showing ("2/5"). Past the last one it goes back to the first. No reply is asked for while you look through them: they are all written already, as a character card's greetings are in SillyTavern. When you send your first message, the one showing is the one the story begins with:
 
 - The story keeps a copy of that intro, the same as if you had picked it. Its screen says so under **Scene Zero**.
 - A story you left without a name was named after the first intro, so its name changes to the one showing.
@@ -119,7 +119,7 @@ In SillyTavern a character card carries its first message and alternate greeting
 - **The names are filled in as the chat is written,** not before. So the story's copy and the campaign's list always keep `{{user}}`.
 - **This replaced the saved openings a world used to keep.** Before, an opening could be saved "to reuse in this world", and there was no screen to rename or delete one. A world file from before is read with its saved openings handed to every campaign in that world, so none is lost and each is still offered wherever it was before.
 - **A world's file carries them.** The intros are part of the campaign and the story's copy is part of the story, so [[Export and import a world]] takes both with no extra step.
-- **Write one for me asks the model outside the chat.** It goes the same way a memory pass does (see [[Canon memory]]): nothing is added to any chat, and the [[Server plugin]] keeps it going if the page goes away. The model is asked for two to four paragraphs, the scene only, and never the player character's words or thoughts. It is asked to mark who speaks the way replies do, so the intro is drawn in [[Cast Chat]] like any other narration. See [[Speaker marks]].
+- **Write one for me asks the model outside the chat.** It goes the same way a memory pass does (see [[Canon memory]]): nothing is added to any chat, and the [[Server plugin]] keeps it going if the page goes away. The model is asked for two to four paragraphs, the scene only, and never the player character's words or thoughts. It is asked to mark who speaks the way replies do, so the intro is drawn in [[Doom Scroll]] like any other narration. See [[Speaker marks]].
 - **The player's name is left open on the way out and on the way back.** SillyTavern puts the name it has for you in place of `{{user}}` in everything it sends to a model. So the request never says `{{user}}`: it says `{user}`, with one pair of braces, which SillyTavern leaves alone. That covers your own notes and descriptions too. When the answer comes back, `{user}` becomes `{{user}}` again. When exactly one character is playing and the model wrote their whole name out anyway, that is turned into `{{user}}` too.
 - **The answer is tidied.** A line of the model's own before the scene ("Here is the opening scene:") and a code fence round it are taken off. An answer longer than an intro can be is cut at the end of a sentence.
 - **The screen is not redrawn for it.** Only the box and the line beside the button change. So whatever you typed in the rest of the form while it wrote is still there, and a phone keeps its keyboard up.

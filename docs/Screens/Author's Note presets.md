@@ -44,7 +44,7 @@ On a phone the panel fills the screen, like every tool's drawer:
 > [!quote] Dazia, 19 Dec 2026
 > "We need a way to quickly be able to edit author's notes and have a bunch of presets that you can build so like I always put do not parrot the user. I want to be able to save that and use it in other chats quickly"
 
-SillyTavern's own Author's Note sits in a panel behind its chat screen, which Cast Chat hides, and it keeps no list of lines to reuse. Typing the same line into every chapter is what this saves.
+SillyTavern's own Author's Note sits in a panel behind its chat screen, which Doom Scroll hides, and it keeps no list of lines to reuse. Typing the same line into every chapter is what this saves.
 
 ## How it works
 
@@ -59,7 +59,7 @@ SillyTavern's own Author's Note sits in a panel behind its chat screen, which Ca
 - Never send the note from DWE's own prompts: it stays SillyTavern's Author's Note.
 - Never keep a second record of which presets a chat uses. The note is the record.
 - Don't redraw the note box while it has the focus (a phone would drop its keyboard).
-- Ordinary chats get no Note button, like every chapter tool. See [[Ordinary chats in Cast Chat]].
+- Ordinary chats get no Note button, like every chapter tool. See [[Ordinary chats in Doom Scroll]].
 
 ## Waiting on Dazia
 

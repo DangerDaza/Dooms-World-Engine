@@ -112,7 +112,7 @@ test('voices: Settings switches reading aloud on, hands the key to SillyTavern a
 
         // the Narrator's voice, from the account or from Google's own
         await page.selectOption('[data-action="voice-narrator"]', `elevenlabs:${SARAH}`);
-        await page.waitForFunction(() => /On\. Cast Chat reads the story aloud/.test(document.querySelector('.dwe-voice-setting .dwe-setting-status').textContent));
+        await page.waitForFunction(() => /On\. Doom Scroll reads the story aloud/.test(document.querySelector('.dwe-voice-setting .dwe-setting-status').textContent));
         assert.deepEqual(await page.evaluate(() => settings.doomsWorldEngine.voice.narrator), { source: 'elevenlabs', id: SARAH, label: 'Sarah', provider: 'elevenlabs', note: '' });
         assert.equal(await page.locator('[data-action="voice-narrator-note"]').count(), 0, 'an ElevenLabs voice takes no direction');
         await page.selectOption('[data-action="voice-narrator"]', 'stock:Kore');
@@ -242,7 +242,7 @@ test('voices: a new reply is read by itself once it is finished, and the header 
     } finally { await t.close(); }
 });
 
-test('voices: switched off there is nothing of it in Cast Chat; a refusal is said once and the reading ends', { skip }, async () => {
+test('voices: switched off there is nothing of it in Doom Scroll; a refusal is said once and the reading ends', { skip }, async () => {
     const off = await open({});
     try {
         await enterSeeded(off.page);

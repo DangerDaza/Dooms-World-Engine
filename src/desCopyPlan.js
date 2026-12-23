@@ -286,7 +286,7 @@ export function planCopy({ des, found = null, worlds = [], library = null, stBoo
     const parts = [];
     if (values.items) parts.push('Items');
     if (values.dice) parts.push('Dice');
-    if (values.look) parts.push('how Cast Chat looks');
+    if (values.look) parts.push('how Doom Scroll looks');
     if (values.voice) parts.push('Reading aloud');
     if (values.images) parts.push('Image generation');
     const copiedAt = (settings && settings.copiedAt) || 0;

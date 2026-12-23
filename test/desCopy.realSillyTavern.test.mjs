@@ -132,7 +132,7 @@ test('everything is copied from DES in a real SillyTavern, and nothing of DES\'s
         assert.match(JSON.stringify(await json(`dwe-memory-${mara.id}.json`)), /Owes Raeth a favour\./);
         assert.deepEqual(Object.keys((await json('dwe-des-kept.json')).hub.maps), ['hask']);
 
-        // The open chapter plays: it is on the Worlds screen, opens in Cast Chat, and shows the copied words without DES's blocks.
+        // The open chapter plays: it is on the Worlds screen, opens in Doom Scroll, and shows the copied words without DES's blocks.
         await page.click(`${R}.dwe-btn:has-text("See your worlds")`);
         await page.waitForSelector(`${R}.dwe-slide:has-text("Bloodwine")`);
         await page.evaluate((route) => { const b = document.createElement('button'); b.dataset.action = 'go'; b.dataset.route = JSON.stringify(route); document.getElementById('dwe-root').append(b); b.click(); }, { level: 'story', worldId: wine.id, campaignId: camp.id, storyId: story.id });

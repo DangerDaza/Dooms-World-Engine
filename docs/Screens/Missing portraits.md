@@ -29,7 +29,7 @@ A character who comes into a chapter with no picture gets one drawn by themselve
 
 - **When their Appearance box is empty,** the model writes how they look first, from their description and from what the [[Scene tracker]] says they are wearing. The line says "The model is writing how they look" while it does. What it wrote is put in their empty Appearance box, so the next picture of them matches, and you can change it there.
 - **The picture is theirs straight away.** There is no "Use this picture" step. It goes on their version for the campaign being played when they have one, and on their Base when they don't. See [[Campaign versions]].
-- **The line says when it is done:** "Odo has a picture now", whether the model wrote their Appearance, and how many LoRAs went in. It goes by itself after a few seconds. Cast View's card and their lines in [[Cast Chat]] show the picture as soon as the reply being written is finished.
+- **The line says when it is done:** "Odo has a picture now", whether the model wrote their Appearance, and how many LoRAs went in. It goes by itself after a few seconds. Cast View's card and their lines in [[Doom Scroll]] show the picture as soon as the reply being written is finished.
 - **When one can't be made,** the line says why in plain words, with a button to the settings when that is where the fix is. The others are tried after the next reply. After two failures in a row, none is drawn by itself until the chapter is opened again. A character whose picture failed is not tried again until then either.
 - **Stop** gives up the one being drawn, and they are not drawn by themselves again until the chapter is opened again. The others wait for the next reply.
 
@@ -61,7 +61,7 @@ Asked whether made-up characters who are not in the Workshop should get pictures
 - **The picture is drawn like any portrait:** the Portraits part's style words in front of the character's Appearance, their own LoRAs, then the LoRAs for every portrait, through the same one gate as every picture. See [[How a picture is made]].
 - **It waits its turn.** While another picture is being made (a scene picture, a portrait by hand) or a [[Canon memory|memory pass]] is asking the model, it waits.
 - **It looks again before it keeps the picture.** The library is read again just before the picture is put on. If the character was given a picture meanwhile, that one wins, and the new file is removed. An Appearance typed meanwhile also wins over what the model wrote.
-- **The library is handed back** to the rest of the app once the reply being written is finished, so Cast View, Cast Chat and the Workshop all have the new picture, and a later save in the Workshop can't take it away again.
+- **The library is handed back** to the rest of the app once the reply being written is finished, so Cast View, Doom Scroll and the Workshop all have the new picture, and a later save in the Workshop can't take it away again.
 - **The Appearance is written the way Write it for me writes it,** outside the chat, so nothing is added to it and the narrator never sees it.
 
 ## Rules to keep
@@ -96,7 +96,7 @@ Choices Claude made that Dazia has not confirmed:
 - **A character's page open in the Workshop** while their picture is drawn shows it once the page is opened again.
 - **Closing the tab while a picture is drawn loses it,** as with every picture.
 - **A save in the Workshop at the very moment a picture is put on** could leave one of the two out.
-- **Not in an ordinary chat.** It is a part of a chapter. See [[Ordinary chats in Cast Chat]].
+- **Not in an ordinary chat.** It is a part of a chapter. See [[Ordinary chats in Doom Scroll]].
 
 ## Where it lives
 

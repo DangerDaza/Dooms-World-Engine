@@ -118,10 +118,10 @@ test('the edit box holds the text as written; the message being sent and the opt
     assert.match(optionsHtml('both'), /value="both" data-action="chapter-marking" checked>/);
     assert.match(optionsHtml(''), /value="both" data-action="chapter-marking" checked>/, 'nothing chosen yet: both, where it starts');
     assert.match(markingChoicesHtml('setting-marking', 'names'), /value="names" data-action="setting-marking" checked>/, 'the same three choices are handed to Settings, under its own action');
-    assert.match(options, /How Cast Chat looks/);
+    assert.match(options, /How Doom Scroll looks/);
     assert.match(options, /value="rows" data-action="chapter-look" checked>/, 'rows unless told otherwise');
     assert.match(optionsHtml('names', 'cards'), /value="cards" data-action="chapter-look" checked>/);
-    assert.ok(!/bubble/i.test(options), 'it is Cast Chat here, not bubble chat');
+    assert.ok(!/bubble/i.test(options), 'it is Doom Scroll here, not bubble chat');
     assert.deepEqual([LOOKS, normalizeLook('cards'), normalizeLook('nope'), normalizeLook()], [['rows', 'cards'], 'cards', 'rows', 'rows']);
 });
 
@@ -141,7 +141,7 @@ test('the frame: where you are, the options, the message list and the message bo
     assert.match(html, /<div class="dwe-ch-messages"><\/div>\s*<div class="dwe-ch-failed"><\/div>/, 'a failed reply\'s note has its place right under the messages');
     assert.match(html, /data-action="chapter-stop" hidden>Stop</);
     assert.match(html, /class="dwe-ch-options" hidden>/);
-    assert.ok(!html.includes('data-action="close"'), 'Cast Chat stands where SillyTavern\'s chat was: it has no ✕ of its own');
+    assert.ok(!html.includes('data-action="close"'), 'Doom Scroll stands where SillyTavern\'s chat was: it has no ✕ of its own');
 });
 
 test('the message SillyTavern keeps a dice tool call in shows the roll, and is not marked as kept from the AI', () => {

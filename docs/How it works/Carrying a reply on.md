@@ -13,9 +13,9 @@ When a reply is carried on, it keeps everything it was written with: who speaks 
 
 A reply is carried on in two ways. You press **Continue** on it. Or the [[Dice]] do: when the narrator calls for a roll, the roll is made and the narrator is asked to carry on in the same reply.
 
-Either way the reply now comes out the other side as it went in, with the new words added at its end. In [[Cast Chat]] every line stays with its speaker, in their colour and with their picture. The roll's box stays. The scene, quest and item notes stay.
+Either way the reply now comes out the other side as it went in, with the new words added at its end. In [[Doom Scroll]] every line stays with its speaker, in their colour and with their picture. The roll's box stays. The scene, quest and item notes stay.
 
-Before this, a reply could come back from a Continue as bare text. Cast Chat then drew all of it as narration, in grey, with no speakers at all.
+Before this, a reply could come back from a Continue as bare text. Doom Scroll then drew all of it as narration, in grey, with no speakers at all.
 
 ## Why it's there
 
@@ -48,7 +48,7 @@ There is now a last step at that moment, after everything else of DWE's: for a C
 ## Rules to keep
 
 - This step runs last. Anything that takes something out of the copies goes before it, never after.
-- Only a Continue, and only a chapter in play. An ordinary chat gets nothing of DWE's. See [[Ordinary chats in Cast Chat]].
+- Only a Continue, and only a chapter in play. An ordinary chat gets nothing of DWE's. See [[Ordinary chats in Doom Scroll]].
 - The front of the copy that SillyTavern added is kept to the letter. When it cannot be told, the copy is left alone.
 - Never write to a message itself.
 - After a change to this step, to how the dice carry a reply on, or to the Continue button, run its test inside a real SillyTavern. The stand-in page used by the other browser tests carries a reply on from the chat itself and cannot show this fault. See [[Tests]].
@@ -73,7 +73,7 @@ There is now a last step at that moment, after everything else of DWE's: for a C
 ## Related
 
 - [[Speaker marks]]
-- [[Cast Chat]]
+- [[Doom Scroll]]
 - [[Dice]]
 - [[How a roll is kept]]
 - [[Scene tracker]]

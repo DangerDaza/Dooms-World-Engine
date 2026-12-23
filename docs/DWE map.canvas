@@ -97,7 +97,7 @@
 		{
 			"id": "how-chats-open",
 			"type": "text",
-			"text": "**[[How chats open]]**\nAlways in Cast Chat, under SillyTavern's bar.",
+			"text": "**[[How chats open]]**\nAlways in Doom Scroll, under SillyTavern's bar.",
 			"x": 420,
 			"y": 450,
 			"width": 270,
@@ -151,7 +151,7 @@
 		{
 			"id": "cast-chat",
 			"type": "text",
-			"text": "**[[Cast Chat]]**\nHow the chat looks, drawn live.",
+			"text": "**[[Doom Scroll]]**\nHow the chat looks, drawn live.",
 			"x": 0,
 			"y": 1050,
 			"width": 270,

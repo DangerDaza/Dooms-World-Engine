@@ -26,7 +26,7 @@ sequenceDiagram
     DWE->>ST: generate, as its own Send does
     ST-->>DWE: about to reply
     DWE->>ST: prompts again, fresh; lorebook entries
-    ST-->>You: the reply, drawn live as Cast Chat
+    ST-->>You: the reply, drawn live as Doom Scroll
 ```
 
 **Whenever SillyTavern opens a chat**, DWE reads the note in its header (see [[Stage card]]):
@@ -56,7 +56,7 @@ It is also what guarantees an ordinary SillyTavern chat is left alone: when the 
 ## How it works
 
 - "The chapter in play" is one record: the world, campaign, story, chapter, the players, the character library and how speakers are marked. The [[Prompt registry]] builds text from it; the [[Chapter view]] draws from it.
-- **Everyone is as the chapter's campaign has them.** The players and the character library in that record carry the campaign's own version of each character where it has one, and Base where it has not. So the prompts, Cast Chat and every part that plays inside a chapter get the right version without asking. Nothing is swapped on disk. See [[Campaign versions]].
+- **Everyone is as the chapter's campaign has them.** The players and the character library in that record carry the campaign's own version of each character where it has one, and Base where it has not. So the prompts, Doom Scroll and every part that plays inside a chapter get the right version without asking. Nothing is swapped on disk. See [[Campaign versions]].
 - Your own name is kept in the settings while a chapter has replaced it, and restored afterwards.
 - When the narrator colours speakers' lines (by colour, or by name and colour both), DWE also works out which library characters the chapter's text has named, so their colours can be listed for the narrator. With both, it also reads from the chat the colours the narrator has given to anyone the Workshop does not know, so they can be listed too. See [[Speaker marks]].
 - The "last played" save goes through the store's update, which changes the world as it stands at that moment. See [[Storage]].

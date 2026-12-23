@@ -68,7 +68,7 @@ export function renderAdopt(state, { header, errorLine }) {
     const pick = players.map(c => `<label class="dwe-check"><input type="checkbox" name="players" value="${esc(c.id)}"${on(d.players.includes(c.id))}> ${esc(c.name || 'Unnamed')}</label>`).join('');
     return `${top(sub)}<main class="dwe-body">
         <form class="dwe-start dwe-sheet dwe-adopt" data-action="adopt-save">${errorLine(ui)}
-            <p class="dwe-item-meta">The chapter gets a copy of all ${esc(plural(s.source.count, 'message'))}, swipes included, and opens in Cast Chat. Your chat in SillyTavern is left exactly as it is.</p>
+            <p class="dwe-item-meta">The chapter gets a copy of all ${esc(plural(s.source.count, 'message'))}, swipes included, and opens in Doom Scroll. Your chat in SillyTavern is left exactly as it is.</p>
             ${placePicker(s.groups, picked)}
             ${closesLine(found)}
             <label class="dwe-field"><span>Chapter title</span><input class="dwe-input" name="title" maxlength="80" placeholder="Chapter ${found.story.chapters + 1}" value="${esc(d.title)}"></label>

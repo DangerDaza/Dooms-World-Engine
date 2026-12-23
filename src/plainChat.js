@@ -1,5 +1,5 @@
 /**
- * An ordinary SillyTavern chat in Cast Chat: a chat that is not a chapter,
+ * An ordinary SillyTavern chat in Doom Scroll: a chat that is not a chapter,
  * shown as it is (route `chat`). Pure.
  *
  * The chapter view draws SillyTavern's open chat whatever it is. What it
@@ -21,7 +21,7 @@
 export const CHAT_LEVEL = 'chat';
 
 /**
- * The open chat, when Cast Chat can show it this way: any chat that isn't
+ * The open chat, when Doom Scroll can show it this way: any chat that isn't
  * a chapter. One with no messages yet counts; it can be written in.
  * @param {{ key: string, name?: string, who?: string, group?: boolean }|null} chat  from st.chatNow()
  * @param {object|null} ref  the chapter the open chat belongs to (st.currentRef()), or null

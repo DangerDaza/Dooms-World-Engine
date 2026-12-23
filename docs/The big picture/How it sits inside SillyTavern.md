@@ -24,7 +24,7 @@ flowchart TD
 | Finding and entering a chat (worlds, campaigns, stories, chapters) | DWE |
 | Keeping worlds and characters | DWE, in its own files. See [[Storage]]. |
 | Keeping lorebooks | SillyTavern. They are its own World Info books; DWE lists them, edits them when you ask, and keeps only which places use which. See [[Lorebook library]]. |
-| Drawing the chat while you play | DWE. See [[Chapter view]] and [[Cast Chat]]. |
+| Drawing the chat while you play | DWE. See [[Chapter view]] and [[Doom Scroll]]. |
 | Keeping the chat's messages and saving them | SillyTavern. A chapter is one of its chat files. See [[Stage card]]. |
 | Building the prompt and talking to the model | SillyTavern. DWE adds its pieces of text through one list. See [[Prompt registry]]. |
 | Choosing which lorebook entries matter for a reply | SillyTavern's lorebook engine, handed the books attached to the chapter. See [[How lore reaches a reply]]. |
@@ -39,7 +39,7 @@ flowchart TD
 
 ## What you see of SillyTavern
 
-- **In Cast Chat, its top bar.** Every chat opens in Cast Chat, which stands where SillyTavern's chat area was. The bar above it is SillyTavern's own and keeps working: the model connection, presets, extensions and the rest open over Cast Chat. See [[How chats open]].
+- **In Doom Scroll, its top bar.** Every chat opens in Doom Scroll, which stands where SillyTavern's chat area was. The bar above it is SillyTavern's own and keeps working: the model connection, presets, extensions and the rest open over Doom Scroll. See [[How chats open]].
 - **On DWE's other screens, nothing.** Worlds, the Workshop, Lorebooks and Settings cover the whole page. SillyTavern's popups and notices still show on top. See [[Full-screen shell]].
 - ✕ or Escape on those screens leads back to the chat. With no chat open it shows SillyTavern, exactly as it was.
 - SillyTavern's own chat screen is still there when asked for: the last line of the [[D button]]'s menu. While a chapter's chat is open on it, a small **Chapter** button there leads back to the chapter view.

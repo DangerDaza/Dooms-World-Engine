@@ -147,7 +147,7 @@ const CROWD = 60;
 
 /**
  * The ones taken here, over the stand-in page: the D button's menu, the screen it leads to from an ordinary chat,
- * a reply that failed in Cast Chat (the note under the message, at a desk and on a phone with its Details open),
+ * a reply that failed in Doom Scroll (the note under the message, at a desk and on a phone with its Details open),
  * and a missing portrait drawn by itself (while it is drawn, once it is on the card, and the switch in Settings).
  */
 export const TAKEN_HERE = Object.freeze([

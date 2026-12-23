@@ -28,7 +28,7 @@
  *     and none is drawn by itself until then. A reply the player stopped
  *     starts nothing.
  *   - The library saved here is handed back (`landed`), so the app's own
- *     copy, Cast View and Cast Chat show the new picture and a later save
+ *     copy, Cast View and Doom Scroll show the new picture and a later save
  *     in the Workshop can't take it away again.
  *
  * Touches neither the page nor SillyTavern itself: it is handed what it
@@ -188,7 +188,7 @@ export function makeAutoPortraits({
         return { done: true, wrote: !!written, loras: result.loras, used };
     }
 
-    /** The library as saved goes back to the app once no reply is being written, so Cast View and Cast Chat show the picture. */
+    /** The library as saved goes back to the app once no reply is being written, so Cast View and Doom Scroll show the picture. */
     async function handBack(saved) {
         for (let k = 0; k < LOOKS && chat.busy(); k++) await pause(LOOK_EVERY);
         try { await landed(saved); } catch (err) { log.warn('[Dooms World Engine] the chapter was not told of a new portrait', err); }

@@ -186,7 +186,7 @@ test('a world exported and brought back in, in a real SillyTavern', { skip, time
         assert.deepEqual(newChat[0].chat_metadata.dwe, { worldId: copy.id, campaignId: copy.campaigns[0].id, storyId: copy.campaigns[0].stories[0].id, chapterId: copied.id });
         assert.deepEqual(newChat.slice(1).map(m => m.mes), first.texts);
 
-        // the imported chapter opens in Cast Chat and plays on
+        // the imported chapter opens in Doom Scroll and plays on
         await page.click(`${R}.dwe-wfile >> text=Open the world`);
         await page.click(`${R}.dwe-item-open:has-text("Bloodwine")`);
         await page.click(`${R}.dwe-item-open:has-text("Vael")`);

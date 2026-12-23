@@ -1,6 +1,6 @@
 /**
  * When a reply fails, on the page: the note that stands under the newest
- * message of Cast Chat, and the words over the message box for a message
+ * message of Doom Scroll, and the words over the message box for a message
  * that was never sent. Pure markup: a failure in (src/replyFails.js), HTML
  * out.
  *

@@ -7,14 +7,14 @@ updated: 2026-12-22
 ---
 # Back button
 
-On a phone, the Back button stays inside SillyTavern. It closes whatever is open, or takes you back to the chat you are playing, in Cast Chat. In the chat it does nothing more, unless you set it to ask once and then leave.
+On a phone, the Back button stays inside SillyTavern. It closes whatever is open, or takes you back to the chat you are playing, in Doom Scroll. In the chat it does nothing more, unless you set it to ask once and then leave.
 
 ## What it does
 
 Press Back on an Android phone and DWE does the first of these that fits:
 
 1. **Something is open: Back closes it.** The D button's menu. One of SillyTavern's popups, or one of its drawers (the connection, the presets, the extensions), unless it is pinned open. In a chapter: the Cast View or the Atlas brought in by a swipe, a card's sheet, the drawer of Items, Quests or Memory, the dice picker, a message being edited, a question such as "Delete this message?", and the chapter's ⋯ options. On the other screens: a form being filled in, or a question being asked.
-2. **A chat is open: Back takes you to it**, in Cast Chat (DWE's own chat, not SillyTavern's screen), from any other screen of DWE's: Worlds, a story, the Workshop, a section of Settings, the prompt viewer. From SillyTavern's own screen too, once its drawer or popup is closed. A finished chapter being read goes back to the chat in play, or to its story when none is.
+2. **A chat is open: Back takes you to it**, in Doom Scroll (DWE's own chat, not SillyTavern's screen), from any other screen of DWE's: Worlds, a story, the Workshop, a section of Settings, the prompt viewer. From SillyTavern's own screen too, once its drawer or popup is closed. A finished chapter being read goes back to the chat in play, or to its story when none is.
 3. **In the chat, with nothing left to close: what you chose.** It starts on **Do nothing**: you stay in the chat. Set to **Warn, then leave**, a small notice says "Press Back again to leave SillyTavern.", and one more Back leaves. Tap the screen instead and you stay.
 4. **No chat open: Back goes up one screen**, the same way the crumbs at the top do. A story goes to its campaign, a campaign to its world, a world to Worlds. A character goes to the Characters list, a lorebook's entry to its book and a book to the Lorebooks tab. A section of Settings goes to the list of sections. The other top tabs (Characters, Lorebooks, Settings) go to Worlds. On Worlds it asks first, as above, and the next Back leaves.
 
@@ -60,7 +60,7 @@ At first Back climbed up the screens to Worlds. On 22 Dec 2026 Dazia asked for i
 
 - **The notice** in place of a "Leave? Yes / No" question, when set to Warn, then leave. A second Back to leave is how many phone apps do it; it was Claude's choice.
 - **Every screen goes straight to the chat**, not a step at a time towards it (a Settings section goes to the chat, not to the list).
-- **On SillyTavern's own screen** Back closes its drawer or popup, then brings Cast Chat back up.
+- **On SillyTavern's own screen** Back closes its drawer or popup, then brings Doom Scroll back up.
 - **With no chat open,** Back still climbs to Worlds and asks there, as before.
 - **On a touch screen only,** and on from the start.
 - **Eight Backs in a row** stay in the app without a tap between them.
@@ -73,7 +73,7 @@ At first Back climbed up the screens to Worlds. On 22 Dec 2026 Dazia asked for i
 
 ## Where it lives
 
-`src/phoneBack.js` (where Back goes up to from each screen, the steps on the history, and SillyTavern's popups and drawers), `src/app.js` (`back`: what is open on a screen of DWE's, and going up), `src/chapterView.js` (`back`: what is open in a chapter), `src/dButton.js` (`back`: the menu), `src/gestures.js` (the switch and the In the chat choice, `inChat`, with the gestures'), `src/gestureScreens.js` (its section in Settings), `index.js` (wires them together, in that order, and `backToChat`: Cast Chat over SillyTavern's own screen, and staying in the chat).
+`src/phoneBack.js` (where Back goes up to from each screen, the steps on the history, and SillyTavern's popups and drawers), `src/app.js` (`back`: what is open on a screen of DWE's, and going up), `src/chapterView.js` (`back`: what is open in a chapter), `src/dButton.js` (`back`: the menu), `src/gestures.js` (the switch and the In the chat choice, `inChat`, with the gestures'), `src/gestureScreens.js` (its section in Settings), `index.js` (wires them together, in that order, and `backToChat`: Doom Scroll over SillyTavern's own screen, and staying in the chat).
 
 ## Related
 

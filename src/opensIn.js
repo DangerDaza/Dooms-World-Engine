@@ -1,13 +1,13 @@
 /**
- * How chats open: in Cast Chat, always. Dooms World Engine draws every
+ * How chats open: in Doom Scroll, always. Dooms World Engine draws every
  * message and SillyTavern's own chat screen would only be a second copy
- * of it, so that screen is hidden and Cast Chat stands in its place, under
+ * of it, so that screen is hidden and Doom Scroll stands in its place, under
  * SillyTavern's top bar (src/shell.js, cover 'chat'). There is no setting
  * for it (Dazia, 12 Dec 2026).
  *
  * Three things are decided here:
  *
- * - A chat SillyTavern has open comes up in Cast Chat whenever Dooms World
+ * - A chat SillyTavern has open comes up in Doom Scroll whenever Dooms World
  *   Engine is not up: a chapter in play, or an ordinary chat as it is
  *   (src/plainChat.js). Nobody is taken off the Workshop or Settings by a
  *   chat opening underneath; those screens lead back to it themselves.
@@ -54,9 +54,9 @@ export function reopenable(value) {
 }
 
 /**
- * Whether a chat SillyTavern has open should be brought up in Cast Chat now.
+ * Whether a chat SillyTavern has open should be brought up in Doom Scroll now.
  * @param {object} now
- * @param {boolean} now.showable  it is a chapter in play, or an ordinary chat Cast Chat can show
+ * @param {boolean} now.showable  it is a chapter in play, or an ordinary chat Doom Scroll can show
  * @param {boolean} now.appOpen   Dooms World Engine is up (on that chat already, or on a screen it must not be taken off)
  * @param {boolean} now.held      SillyTavern's own screen was asked for
  */
@@ -81,7 +81,7 @@ export function makeOpensIn({ prefs, host, log = console }) {
     let quiet = false;    // the last chat is being opened at the start: SillyTavern gets there in steps, and only the chat it ends on is shown
     let open = { key: '', showable: false };    // the chat SillyTavern has open, as last told
 
-    const failed = (err) => log.error('[Dooms World Engine] the chat could not be opened in Cast Chat', err);
+    const failed = (err) => log.error('[Dooms World Engine] the chat could not be opened in Doom Scroll', err);
     /** Runs a step of the host's; whatever goes wrong in it is logged, never thrown at SillyTavern, which is in the middle of opening a chat. */
     const run = (step) => { try { Promise.resolve(step()).catch(failed); } catch (err) { failed(err); } };
 
@@ -109,10 +109,10 @@ export function makeOpensIn({ prefs, host, log = console }) {
          * @param {object} chat
          * @param {string} chat.key           what names the open chat ('' with none open)
          * @param {object|null} chat.chapter  the ids of the chapter in play there, or null
-         * @param {boolean} chat.ordinary     whether it is an ordinary chat Cast Chat can show
+         * @param {boolean} chat.ordinary     whether it is an ordinary chat Doom Scroll can show
          * @param {string} [chat.card]        the file of the card it is with
          * @param {string} [chat.group]       or the id of its group
-         * @returns {boolean} whether it asked for the chat to be shown in Cast Chat
+         * @returns {boolean} whether it asked for the chat to be shown in Doom Scroll
          */
         opened(chat) {
             const c = chat || {};
@@ -123,13 +123,13 @@ export function makeOpensIn({ prefs, host, log = console }) {
 
         /** SillyTavern's own screen was asked for: chats stay on it from now on. */
         hold() { held = true; },
-        /** Dooms World Engine was put up again: chats come up in Cast Chat as before. */
+        /** Dooms World Engine was put up again: chats come up in Doom Scroll as before. */
         release() { held = false; },
         held: () => held,
 
         /**
          * The page has loaded: opens the last chat used, so it comes up
-         * in Cast Chat. Does nothing when SillyTavern is opening its own
+         * in Doom Scroll. Does nothing when SillyTavern is opening its own
          * last chat (that one comes up by the rule above), when a chat is
          * open already, or when the last chat is gone: a finished chapter
          * or a deleted card is not opened, and nothing is said about it.

@@ -26,7 +26,7 @@ A voice is one of three kinds:
 
 **A line becomes sound like this:**
 
-1. The message is split into lines exactly as Cast Chat draws it: each spoken line with its speaker, the rest as narration.
+1. The message is split into lines exactly as Doom Scroll draws it: each spoken line with its speaker, the rest as narration.
 2. Each line gets a voice: its speaker's own when they have one that can be played here, otherwise the Narrator's. With neither, the line is left out and counted.
 3. Neighbouring lines in the same voice are joined, up to 600 letters, and a longer one is cut between sentences. So the first sound comes quickly and a service that counts requests is asked less often.
 4. The player asks the service for each piece and plays them in order, fetching the next while one plays.

@@ -1,7 +1,7 @@
 /**
  * Making the open SillyTavern chat a chapter, in a real browser over the
  * stand-in SillyTavern (test/support/standIn.mjs): the D button's line,
- * the screen, the copy, and the chapter opening in Cast Chat. Skipped
+ * the screen, the copy, and the chapter opening in Doom Scroll. Skipped
  * when Playwright isn't installed. test/realSillyTavern.test.mjs does it in
  * a real SillyTavern.
  */
@@ -21,7 +21,7 @@ const CHAT = [
 
 const count = (page, sel) => page.locator(sel).count();
 
-test('the open chat becomes a chapter: the D button, the screen, the copy, Cast Chat', { skip }, async () => {
+test('the open chat becomes a chapter: the D button, the screen, the copy, Doom Scroll', { skip }, async () => {
     const server = await serveStandIn();
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
@@ -61,7 +61,7 @@ test('the open chat becomes a chapter: the D button, the screen, the copy, Cast 
         await page.check(`input[name=players][value=${ids.jack}]`);
         await page.click('text=Make it a chapter');
 
-        // it opens in Cast Chat, with every message
+        // it opens in Doom Scroll, with every message
         await page.waitForSelector('.dwe-chapter .dwe-ch-box');
         assert.equal(await count(page, '.dwe-chapter .dwe-msg'), 3);
         assert.match(await page.textContent('.dwe-chapter'), /Put that out\./);

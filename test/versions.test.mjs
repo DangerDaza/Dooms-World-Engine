@@ -176,7 +176,7 @@ test('the places a version can be for: every campaign of every world, worlds by 
 
 // ─── In play ───────────────────────────────────────────────────────────────
 
-test('a chapter is handed everyone as its campaign has them: prompts and Cast Chat follow the version', async () => {
+test('a chapter is handed everyone as its campaign has them: prompts and Doom Scroll follow the version', async () => {
     const disk = makeMemoryDisk();
     let index = {};
     const store = makeStore(disk, { get: () => index, set: (i) => { index = { ...index, ...i }; } });

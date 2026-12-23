@@ -19,14 +19,14 @@ One exception, by Dazia's word:
 > [!quote] Dazia, 10 Dec 2026
 > "The presentation of the bubble chat was solely mine in DES you can copy that part over. like the styling"
 
-So the look of DES's chat came across, and only that. See [[Cast Chat]].
+So the look of DES's chat came across, and only that. See [[Doom Scroll]].
 
 ## 2. To leave DES's problems behind
 
 Dazia did not want DES's old issues carried into the new build. Two were named as the worst:
 
 - **Replies stopped when the phone screen locked or closed.** Answered by [[Replies when the phone locks]].
-- **The chat only showed a message after the reply had finished.** Answered by [[Cast Chat]], which draws while the reply streams.
+- **The chat only showed a message after the reply had finished.** Answered by [[Doom Scroll]], which draws while the reply streams.
 
 And the ones that made DES hard to work on:
 

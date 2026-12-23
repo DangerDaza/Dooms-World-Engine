@@ -12,7 +12,7 @@ For why DWE was started again at all, see [[Why it was rebuilt]].
 
 ## Left behind on purpose
 
-**The code itself.** Every line of DWE is written fresh. DES may be read to learn what a feature should do; nothing is copied. The one exception is the look of DES's chat, which is Dazia's own work. See [[Ground rules]] and [[Cast Chat]].
+**The code itself.** Every line of DWE is written fresh. DES may be read to learn what a feature should do; nothing is copied. The one exception is the look of DES's chat, which is Dazia's own work. See [[Ground rules]] and [[Doom Scroll]].
 
 **DES's old issues.** Dazia did not want them carried over. DWE's faults are its own, on [[Known gaps]].
 

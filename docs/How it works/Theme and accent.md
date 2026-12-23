@@ -28,7 +28,7 @@ Not following SillyTavern's theme is deliberate: DWE should look like itself wha
 
 ## How it works
 
-**One file holds every colour.** `theme.css` has one block of named variables: the page from back to front (background, bars, cards, buttons, boxes, lines), the words (text, muted, faint), the signals (danger, good, info), reading (code, emphasis), Cast Chat's own colours, and the fonts and corner sizes. Every other style sheet only refers to those names. A test fails if a colour is written anywhere else, or if a variable is used that nothing sets.
+**One file holds every colour.** `theme.css` has one block of named variables: the page from back to front (background, bars, cards, buttons, boxes, lines), the words (text, muted, faint), the signals (danger, good, info), reading (code, emphasis), Doom Scroll's own colours, and the fonts and corner sizes. Every other style sheet only refers to those names. A test fails if a colour is written anywhere else, or if a variable is used that nothing sets.
 
 **The accent** is a word written on the page (gold, crimson or violet). Each accent is a small block in `theme.css` that sets the same eight variables. The choice is saved with the settings, and written on the page at the start and on every change.
 
@@ -37,7 +37,7 @@ Not following SillyTavern's theme is deliberate: DWE should look like itself wha
 **Three things are not the theme's:**
 
 - A character's own colours come from the [[Workshop]].
-- Cast Chat's colours hold DES's values, so its look stays as Dazia made it. See [[Cast Chat]].
+- Doom Scroll's colours hold DES's values, so its look stays as Dazia made it. See [[Doom Scroll]].
 - A world's sphere has its picture's own colours. See [[World spheres]].
 
 **SillyTavern's styles leak in.** Its page-wide styles still reach DWE's screens: a shadow on every word, its own tick boxes, hidden file inputs, and more. DWE undoes each one. Tick boxes and radio buttons are drawn by DWE's own rules.

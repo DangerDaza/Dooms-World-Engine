@@ -8,7 +8,7 @@ updated: 2026-12-20
 ---
 # Chapter view
 
-DWE's own place where a chapter is played. It stands where SillyTavern's chat area was, under SillyTavern's top bar, and the chat in it is drawn as [[Cast Chat]].
+DWE's own place where a chapter is played. It stands where SillyTavern's chat area was, under SillyTavern's top bar, and the chat in it is drawn as [[Doom Scroll]].
 
 ![[cast-chat-rows-desktop.webp]]
 
@@ -36,8 +36,8 @@ DWE's own place where a chapter is played. It stands where SillyTavern's chat ar
 
 ![[chapter-options-desktop.webp]]
 
-- **How Cast Chat looks:** Rows or Cards. The same choice is in [[Settings]], under Cast Chat. See [[Cast Chat]].
-- **How replies mark who is speaking:** by name, by colour, or both. Used from the next reply on. The same toggle is in [[Settings]], under Cast Chat. See [[Speaker marks]].
+- **How Doom Scroll looks:** Rows or Cards. The same choice is in [[Settings]], under Doom Scroll. See [[Doom Scroll]].
+- **How replies mark who is speaking:** by name, by colour, or both. Used from the next reply on. The same toggle is in [[Settings]], under Doom Scroll. See [[Speaker marks]].
 - **Prompt viewer:** opens the [[Prompt viewer]], which shows what DWE added to the last prompt and what it left out.
 
 The two choices are for the whole app, not one chapter.
@@ -48,7 +48,7 @@ While a reply streams on a phone:
 
 ## Why it's there
 
-Dazia chose on 11 Dec 2026 to show chats in DWE's own full-screen view with live Cast Chat, not in SillyTavern's chat screen. One of their two worst complaints about DES was that the chat only showed a message after the reply had finished. Here it is drawn live.
+Dazia chose on 11 Dec 2026 to show chats in DWE's own full-screen view with live Doom Scroll, not in SillyTavern's chat screen. One of their two worst complaints about DES was that the chat only showed a message after the reply had finished. Here it is drawn live.
 
 Having its own view also means DWE decides what surrounds the chat: the header and options, the [[Cast View]] beside the chat, and later the rest. See [[Coming next]]. On a phone, two pages slide in over the chat from the sides: the Cast View from the left and the Atlas's page from the right. See [[Phone gestures]].
 
@@ -66,7 +66,7 @@ It was timed against SillyTavern's own chat screen on a 1,500-message chat and c
 ## Rules to keep
 
 - No second message store, and no redrawing the list on a token.
-- No hover or transition styles on Cast Chat's rows: they made scrolling slower. Run the timing script after changing how the chat looks.
+- No hover or transition styles on Doom Scroll's rows: they made scrolling slower. Run the timing script after changing how the chat looks.
 - Anything done to the chat goes through SillyTavern's own functions.
 
 ## Known gaps
@@ -83,7 +83,7 @@ It was timed against SillyTavern's own chat screen on a 1,500-message chat and c
 
 ## Related
 
-- [[Cast Chat]]
+- [[Doom Scroll]]
 - [[When a reply fails]]
 - [[Finished chapters]]
 - [[Playing a chapter]]
@@ -94,5 +94,5 @@ It was timed against SillyTavern's own chat screen on a 1,500-message chat and c
 - [[Reading aloud]]
 - [[Memory panel]]
 - [[How chats open]]
-- [[Ordinary chats in Cast Chat]]
+- [[Ordinary chats in Doom Scroll]]
 - [[Dice]]

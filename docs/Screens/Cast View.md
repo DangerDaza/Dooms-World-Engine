@@ -72,7 +72,7 @@ It is also where "who is in the scene" is decided for the rest of DWE. Personali
 - A card and its sheet show each character as the chapter's campaign has them: their own version for that campaign where they have one, Base where they do not. Cast View does nothing for this itself. It is handed the characters that way with the chapter. See [[Campaign versions]].
 - It joins the chapter the way every part inside a chapter does. See [[Parts inside a chapter]]. It is a column of its own, not the shared drawer, so the inventory or the quests can be open beside it.
 - The whole-screen page on a phone is the same panel, not a second one: it is marked as a page and its sheet lays it out large. The same cards are changed in place, and each one's lines come from the same place as its sheet's. See [[Phone gestures]].
-- It was written fresh. DES's panel was read for what it did, and none of its code was brought over. The one exception to fresh code covers how Cast Chat looks, not this panel. See [[Ground rules]].
+- It was written fresh. DES's panel was read for what it did, and none of its code was brought over. The one exception to fresh code covers how Doom Scroll looks, not this panel. See [[Ground rules]].
 
 ## Rules to keep
 
@@ -80,7 +80,7 @@ It is also where "who is in the scene" is decided for the rest of DWE. Personali
 - Nothing a reply said is stored outside the chat. Only what the person asked for (brought in, hidden) is saved.
 - Hide takes a card off the Cast View. It never changes what the narrator is told.
 - A name the Workshop does not know gets a card of its own. Nobody is matched to a Workshop character by a guess.
-- No hover or moving styles on the cards while the chat scrolls, for the same reason as [[Cast Chat]]: they slow scrolling.
+- No hover or moving styles on the cards while the chat scrolls, for the same reason as [[Doom Scroll]]: they slow scrolling.
 - The page never scrolls sideways. The phone's row scrolls inside itself.
 
 ## Waiting on Dazia
@@ -101,7 +101,7 @@ It is also where "who is in the scene" is decided for the rest of DWE. Personali
 - A character's card cannot be dragged to another place in the row.
 - Nothing can be typed over what the tracker says. To correct the scene, edit the block in the reply, or say it in the story.
 - A character added from a card gets a name and a colour only. The rest is filled in at the Workshop.
-- It is not shown on an ordinary chat in Cast Chat, only in chapters. See [[Ordinary chats in Cast Chat]].
+- It is not shown on an ordinary chat in Doom Scroll, only in chapters. See [[Ordinary chats in Doom Scroll]].
 
 ## Where it lives
 
@@ -113,6 +113,6 @@ It is also where "who is in the scene" is decided for the rest of DWE. Personali
 - [[Who is in the scene]]
 - [[Phone gestures]]
 - [[Chapter view]]
-- [[Cast Chat]]
+- [[Doom Scroll]]
 - [[Parts inside a chapter]]
 - [[Workshop]]

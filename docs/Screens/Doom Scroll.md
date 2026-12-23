@@ -6,11 +6,12 @@ since: PR 3
 changed: PR 57
 aliases:
   - bubble chat
-updated: 2026-12-19
+  - Cast Chat
+updated: 2026-12-23
 ---
-# Cast Chat
+# Doom Scroll
 
-How a chapter's chat is drawn: narration under the narrator's name, and each spoken line with its speaker's picture, name and colours. DES called this bubble chat.
+How a chapter's chat is drawn: narration under the narrator's name, and each spoken line with its speaker's picture, name and colours. DES called this bubble chat. Until 23 Dec 2026 it was called Cast Chat here; Dazia renamed it Doom Scroll.
 
 ## What it does
 
@@ -31,7 +32,7 @@ A speaker the Workshop does not know still gets a line of their own, with a stea
 
 **On a phone** the picture is just as big. Long words run beside it and then under it at full width, and a speaker carrying on uses the full width too, instead of being held in line beside the picture.
 
-**Two looks**, switched in the chapter's ⋯ options or in [[Settings]], under Cast Chat:
+**Two looks**, switched in the chapter's ⋯ options or in [[Settings]], under Doom Scroll:
 
 Rows (the default): each line in a row with the speaker's colour down its left edge.
 
@@ -53,7 +54,7 @@ A character can also have their lines **filled** with a colour (set in the Works
 
 It is what DWE is for: a chat that reads like a scene with a cast, not a wall of text. And it answers one of Dazia's two worst complaints about DES: there, the bubbles only appeared after the reply had finished. Here they are drawn while it streams.
 
-**The name.** Dazia named it on 10 Dec 2026: DES's "bubble chat" is **Cast Chat** in DWE. Nothing on screen says "bubble".
+**The name.** Dazia named it on 10 Dec 2026: DES's "bubble chat" is **Doom Scroll** in DWE. Nothing on screen says "bubble".
 
 **The look is DES's, and that is allowed.**
 
@@ -78,11 +79,11 @@ This is the one exception to "fresh code only" (see [[Ground rules]]). What came
 
 ## Rules to keep
 
-- Cast Chat's colours hold DES's values, so its look stays as Dazia made it. They are the `--dwe-cc-…` variables in `theme.css`.
+- Doom Scroll's colours hold DES's values, so its look stays as Dazia made it. They are the `--dwe-cc-…` variables in `theme.css`.
 - A character's own colours come from the Workshop, not from the theme.
 - No hover or transition styles on the rows. They made scrolling slower.
 - Before bringing over anything more from DES under the exception, check in DES's history that the lines are Dazia's.
-- The model's HTML reaches the page only through the cleaner `index.js` hands `src/richHtml.js`. Without one it is shown as text. A `<style>` block is always left out: in Cast Chat it would restyle the whole app.
+- The model's HTML reaches the page only through the cleaner `index.js` hands `src/richHtml.js`. Without one it is shown as text. A `<style>` block is always left out: in Doom Scroll it would restyle the whole app.
 
 ## Waiting on Dazia
 
@@ -114,5 +115,5 @@ This is the one exception to "fresh code only" (see [[Ground rules]]). What came
 - [[Carrying a reply on]]
 - [[Workshop]]
 - [[Who is in the scene]]
-- [[Ordinary chats in Cast Chat]]
+- [[Ordinary chats in Doom Scroll]]
 - [[Reading aloud]]

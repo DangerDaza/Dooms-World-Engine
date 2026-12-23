@@ -1,5 +1,5 @@
 /**
- * The cleared view: in Cast Chat, three quick taps slide away everything
+ * The cleared view: in Doom Scroll, three quick taps slide away everything
  * but the chat (SillyTavern's top bar, the chapter's own bar, Cast View
  * and the D button; an open drawer or ⋯ options are shut), and three more bring it all back
  * (Dazia, 19 Dec 2026: "change the triple tap to hide all UI elements
@@ -10,14 +10,14 @@
  *
  * The state is one class on the body, `dwe-clear`, and nothing else: no
  * setting, nothing kept. `src/shell.js` takes it off whenever what it
- * covers changes or the app is put away, so leaving Cast Chat always
+ * covers changes or the app is put away, so leaving Doom Scroll always
  * brings everything back, and `clear-view.css` only answers to it while
- * Cast Chat is up (`body.dwe-under.dwe-clear`). The slide is the sheet's:
+ * Doom Scroll is up (`body.dwe-under.dwe-clear`). The slide is the sheet's:
  * here the bar's and Cast View's sizes are measured as they are at that
  * moment and written as variables, so each can be drawn back into the
  * edge by exactly its own size while the chat grows into the room.
  *
- * Away from Cast Chat there is no chat to clear, and three taps open the
+ * Away from Doom Scroll there is no chat to clear, and three taps open the
  * D button's menu as they always did (`menu`, handed in). The D menu
  * stays one triple tap away while the view is cleared: the first brings
  * the D button back.
@@ -26,7 +26,7 @@
  */
 
 export const CLEAR = 'dwe-clear';
-/** On the body for the length of one slide, so the sheet's transitions run then and at no other time (Cast Chat coming up must not slide). */
+/** On the body for the length of one slide, so the sheet's transitions run then and at no other time (Doom Scroll coming up must not slide). */
 export const SLIDING = 'dwe-clearing';
 export const SLIDE_MS = 400;
 
@@ -34,8 +34,8 @@ export const SLIDE_MS = 400;
  * What three taps do, from how things stand:
  *   'show'  the view is cleared: everything comes back
  *   'menu'  the D menu is open or was just put away by the first of these taps
- *           (its own knock deals with that), or this is not Cast Chat
- *   'clear' Cast Chat is up: everything but the chat goes
+ *           (its own knock deals with that), or this is not Doom Scroll
+ *   'clear' Doom Scroll is up: everything but the chat goes
  */
 export function knockMeans({ castChat = false, cleared = false, menuBusy = false } = {}) {
     if (cleared) return 'show';
@@ -47,7 +47,7 @@ export function knockMeans({ castChat = false, cleared = false, menuBusy = false
  * @param {object} o
  * @param {Document} o.doc
  * @param {Window} o.win
- * @param {() => boolean} o.castChat   whether Cast Chat is what is up (the app shown, covering SillyTavern's chat only)
+ * @param {() => boolean} o.castChat   whether Doom Scroll is what is up (the app shown, covering SillyTavern's chat only)
  * @param {{ knock(point): boolean, busy(): boolean, back(): boolean }} o.menu   the D button's (src/dButton.js)
  */
 export function makeClearView({ doc, win, castChat, menu }) {

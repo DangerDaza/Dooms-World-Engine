@@ -42,7 +42,7 @@ These are faults, not missing features.
 - **A character only named in passing brings no lorebook.** The books of the players and of the Workshop characters Cast View has as here are used; a stranger has none. See [[Lorebook layers]].
 - **Books switched on in SillyTavern itself still apply** in a chapter, on top of DWE's. See [[How lore reaches a reply]].
 - **SillyTavern's persona description, or a persona locked to a chat, may still feed into a chapter** or override the name. See [[Stage card]].
-- **Cast Chat depends on the model following the marking instructions.** A model that ignores them gives narration only. See [[Speaker marks]].
+- **Doom Scroll depends on the model following the marking instructions.** A model that ignores them gives narration only. See [[Speaker marks]].
 - **Canon and Relationships have a share of the prompt and nothing to fill it** until Canon memory is on main. See [[Space limits]].
 - **The prompt viewer shows the last prompt only, and only what DWE added.** No history; background requests are not shown; lorebook entries from books switched on in SillyTavern itself are not listed. It is kept in one browser, so a reply made on the phone is not in the viewer on the desk. See [[Prompt viewer]].
 - **A world's, campaign's or story's description is at most 2,000 characters,** so on a model with a large context the Setting share is rarely reached. See [[Space limits]].
@@ -79,16 +79,16 @@ See [[Quests]].
 - **No quest ideas on request.** See [[Coming next]].
 - **Quests kept in DES are not brought over.**
 
-## Cast Chat
+## Doom Scroll
 
-- **Small HTML inside a line** (`<sup>`, `<small>`, a link) still shows as text in Cast Chat. Blocks of HTML are drawn. See [[Cast Chat]].
-- **Two characters who share a first name** get no picture from the first name alone. See [[Cast Chat]].
+- **Small HTML inside a line** (`<sup>`, `<small>`, a link) still shows as text in Doom Scroll. Blocks of HTML are drawn. See [[Doom Scroll]].
+- **Two characters who share a first name** get no picture from the first name alone. See [[Doom Scroll]].
 - **Marking by colour alone has no mood pictures,** and someone the Workshop does not know has no name there. Both has both. See [[Speaker marks]].
 - **A reply that lost its marks before 13 Dec 2026 stays grey.** A reply carried on while a Regex script was removing tags from the prompt was saved without them, and they cannot be put back from the chat file. Swipe or regenerate it. New replies keep theirs. See [[Carrying a reply on]].
 - **A Regex script that removes tags from the prompt hides DWE's marks from the narrator** in every earlier reply: speakers, rolls, where a scene block began. Play works, since the narrator is told the rules and the results each time, but old scene blocks are then sent as loose lines and take up room.
-- **Pictures attached to messages are not drawn** in Cast Chat, nor anything another extension draws into SillyTavern's chat. This shows most in an ordinary chat. See [[Ordinary chats in Cast Chat]].
+- **Pictures attached to messages are not drawn** in Doom Scroll, nor anything another extension draws into SillyTavern's chat. This shows most in an ordinary chat. See [[Ordinary chats in Doom Scroll]].
 - **In an ordinary chat, DES tracker blocks show as they were written,** and a coloured line is matched only to characters the chat's text names.
-- **Other extensions' floating buttons and panels show over Cast Chat.** Only SillyTavern's chat area is hidden under it, so anything another extension floats over the page (DES's own D, for one) is no longer hidden. See [[How chats open]].
+- **Other extensions' floating buttons and panels show over Doom Scroll.** Only SillyTavern's chat area is hidden under it, so anything another extension floats over the page (DES's own D, for one) is no longer hidden. See [[How chats open]].
 - **At the start, a finished chapter or a deleted character opens nothing,** and nothing says why. SillyTavern starts on its welcome screen. See [[How chats open]].
 
 ## Reading aloud
@@ -101,7 +101,7 @@ See [[Reading aloud]] and [[Voices]].
 - **An ElevenLabs voice takes no note on how to speak.**
 - **When ElevenLabs refuses a line, SillyTavern does not pass on why.** The notice lists what to check, and the reason is in SillyTavern's console.
 - **At most 80 lines of one message are read.**
-- **An ordinary SillyTavern chat in Cast Chat is not read.** Only chapters are.
+- **An ordinary SillyTavern chat in Doom Scroll is not read.** Only chapters are.
 - **On a phone, the chapter's name in the header is cut short** by the sixth round button while reading aloud is on, and on a screen narrower than about 380 points the newest message's buttons take two rows.
 - **The list of voices made in DES is kept with the settings,** so it is not in a world's file. A character's own voice travels with the character.
 - **Sound with the screen locked depends on the phone's browser.** DWE asks for it the way a music page does; how long a browser allows it is the browser's to say.
@@ -224,7 +224,7 @@ See [[When a reply fails]].
 - **A new version that fails part way leaves its broken version among the versions.** Try another version adds one after it.
 - **A model service that goes quiet in the middle of a reply without closing the connection** leaves SillyTavern waiting for ever. That is SillyTavern's own. Press Stop; a stopped reply gets no note.
 - **The plain-word reasons were worked out with a chat completion model.** Text completion, KoboldAI and NovelAI word their errors differently. They still get a note; more of them may read "answered with an error", with the words shown as they came.
-- **A reply asked for from SillyTavern's own screen gets no note.** Only one asked for in Cast Chat.
+- **A reply asked for from SillyTavern's own screen gets no note.** Only one asked for in Doom Scroll.
 - **The reason does not survive a reload.** The message still offers Send again.
 - **Group chats were not tried.**
 
@@ -265,7 +265,7 @@ See [[Phone gestures]].
 
 See [[Author's Note presets]].
 
-- **Where the note goes and how often** can only be changed in SillyTavern's own Author's Note panel, which sits behind Cast Chat.
+- **Where the note goes and how often** can only be changed in SillyTavern's own Author's Note panel, which sits behind Doom Scroll.
 - **The note isn't in the prompt viewer,** because SillyTavern sends it, not DWE.
 - **"Make this chat a chapter" and Copy from DES** don't add the Always presets to the chapters they make.
 

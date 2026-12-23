@@ -3,7 +3,7 @@
  * as the browser's own Back (Playwright's goBack, which is the browser
  * walking its history, not the page calling history.back()): it closes
  * what is open, leads back to the chat in play, stays there (or asks once
- * and then leaves, when set to), and brings Cast Chat back over
+ * and then leaves, when set to), and brings Doom Scroll back over
  * SillyTavern's own screen. A desk keeps the browser's own Back. Over the stand-in
  * SillyTavern (test/support/standIn.mjs). Skipped when Playwright isn't
  * installed. The parts that need no page are in test/phoneBack.test.mjs.
@@ -89,7 +89,7 @@ test('phone Back: closes the D menu, stays in the chat, and leads back to the ch
         await page.waitForFunction(() => !document.body.classList.contains('dwe-open'));
         await back(page);
         await page.waitForFunction(() => document.body.classList.contains('dwe-open'));
-        assert.equal(await onChapter(page), true, 'SillyTavern\'s own screen to Cast Chat');
+        assert.equal(await onChapter(page), true, 'SillyTavern\'s own screen to Doom Scroll');
         assert.notEqual(page.url(), t.before);
         assert.deepEqual(t.errors, []);
     } finally { await t.close(); }

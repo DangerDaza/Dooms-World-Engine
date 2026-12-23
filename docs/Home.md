@@ -45,11 +45,11 @@ What you see and press, in the order you meet them.
 | [[Export and import a world]] | A whole world saved as one file, and a file brought back in. |
 | [[Campaign cards]] | Inside a world: its campaigns as tall cards with symbols. |
 | [[Campaign screen]] | Inside a campaign: its stories, and where you left off. |
-| [[Scene Zero intros]] | A campaign's list of ways a story can begin: pick one, pick who plays, and you are in Cast Chat. |
+| [[Scene Zero intros]] | A campaign's list of ways a story can begin: pick one, pick who plays, and you are in Doom Scroll. |
 | [[Chapter list]] | Inside a story: its chapters like a table of contents. |
 | [[Starting a chapter]] | Who plays, and how it opens. |
 | [[Chapter view]] | Where a chapter is played. |
-| [[Cast Chat]] | How the chat looks there: each speaker's lines with their picture and colours, drawn live. |
+| [[Doom Scroll]] | How the chat looks there: each speaker's lines with their picture and colours, drawn live. |
 | [[When a reply fails]] | A note under your message that says why no reply came, with the raw error behind it, and Send again, which never adds your message twice. |
 | [[Cast View]] | Beside the chat: the scene as it stands, and a card for everyone in it. |
 | [[Back button]] | On a phone, Back closes whatever is open, or goes up one screen, and asks before it leaves SillyTavern. |
@@ -58,15 +58,15 @@ What you see and press, in the order you meet them.
 | [[Items]] | What the characters you play carry: a pack each and a shared stash, kept up to date by the narrator. |
 | [[Memory panel]] | The quill at the top of a chapter: what memory just noted, to fix or delete. |
 | [[Author's Note presets]] | The Note button at the top of a chapter: the chat's own Author's Note to edit, and saved lines like "Do not parrot the user." to put in with a tap. |
-| [[Reading aloud]] | Cast Chat reads the story to you: each character in their own voice, a Narrator for the rest, with voices from ElevenLabs, Google or OpenRouter. |
+| [[Reading aloud]] | Doom Scroll reads the story to you: each character in their own voice, a Narrator for the rest, with voices from ElevenLabs, Google or OpenRouter. |
 | [[Ending a chapter]] | End chapter: a last memory pass, a short note for the next chapter to look over, and the next chapter started from it in a fresh chat. |
 | [[Finished chapters]] | A finished chapter opens to read, and nothing can change it. |
 | [[Quests]] | What a story's characters are working toward: on the story's screen and beside the chat, pointed out by the narrator, decided by you. |
 | [[Prompt viewer]] | What DWE added to the last prompt, kind by kind, and what it left out. |
 | [[Notification log]] | Every pop-up SillyTavern shows, kept after it is gone, newest at the top, to read again or copy. |
 | [[Make this chat a chapter]] | Copies the chat open in SillyTavern into a new chapter. |
-| [[How chats open]] | Every chat opens in Cast Chat, under SillyTavern's top bar, and the last one used opens by itself. |
-| [[Ordinary chats in Cast Chat]] | A SillyTavern chat that is not a chapter, shown in Cast Chat as it is. |
+| [[How chats open]] | Every chat opens in Doom Scroll, under SillyTavern's top bar, and the last one used opens by itself. |
+| [[Ordinary chats in Doom Scroll]] | A SillyTavern chat that is not a chapter, shown in Doom Scroll as it is. |
 | [[Workshop]] | The Characters tab: every character, shared by every world. |
 | [[Personality tab]] | How a character is and how they talk, kept in front of the narrator. |
 | [[Campaign versions]] | A character's own version for a campaign, and how a character belongs to one. |
@@ -77,7 +77,7 @@ What you see and press, in the order you meet them.
 | [[Copy from DES]] | Copies what you have in DES over, with a preview first: characters with their LoRAs, campaigns, stories and their chats, lorebooks, items, quests, the voices you made and settings. |
 | [[Lorebooks tab]] | Every lorebook SillyTavern has on one screen, in folders by where it is attached. They are SillyTavern's own books; nothing is copied. |
 | [[Update and branches]] | Update gets the newest Dooms World Engine, and Switch & Reload moves it to another branch, from Settings › Your data, as in DES. |
-| [[Settings]] | A list of eight sections, each saying in a line how it stands: Look, Cast Chat, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data. Every switch and choice DWE has is in one of them. |
+| [[Settings]] | A list of eight sections, each saying in a line how it stands: Look, Doom Scroll, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data. Every switch and choice DWE has is in one of them. |
 
 ## How it works
 

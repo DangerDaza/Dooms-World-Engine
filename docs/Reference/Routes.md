@@ -24,7 +24,7 @@ This page lists every route. For how they are used, see [[How screens are built]
 | Route | Also names | Screen | Page |
 | --- | --- | --- | --- |
 | `settings` | nothing | The list of the eight sections. On a wide screen the first section, Look, is shown beside it. | [[Settings]] |
-| `settings` | `section`: `look`, `cast-chat`, `play`, `narrator`, `images`, `voice`, `phone` or `data` | That section's page: Look, Cast Chat, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data. On a wide screen the list stays beside it; on a narrow one it is the whole screen and its crumb leads back to the list. | [[Settings]] |
+| `settings` | `section`: `look`, `cast-chat`, `play`, `narrator`, `images`, `voice`, `phone` or `data` | That section's page: Look, Doom Scroll, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data. On a wide screen the list stays beside it; on a narrow one it is the whole screen and its crumb leads back to the list. | [[Settings]] |
 
 A button on another screen that needs a setting changed leads to the section, not to the list: the line under a character's picture and on the Expressions tab in the Workshop lead to `images` ([[Image generation]]), and the prompt viewer's "Change the shares" leads to `narrator`. A section name that is not on the list is read as the list itself.
 
@@ -57,7 +57,7 @@ The three Lorebooks routes are one screen. The route says how deep you are, and 
 
 | Route | Screen | Page |
 | --- | --- | --- |
-| `chat` | The ordinary chat SillyTavern has open, in Cast Chat, as it is. It names nothing: it is always the chat that is open now. With no ordinary chat open, it leads to Worlds. | [[Ordinary chats in Cast Chat]] |
+| `chat` | The ordinary chat SillyTavern has open, in Doom Scroll, as it is. It names nothing: it is always the chat that is open now. With no ordinary chat open, it leads to Worlds. | [[Ordinary chats in Doom Scroll]] |
 
 ## Copying from DES
 
@@ -91,10 +91,10 @@ This one is a visit, not a place. DWE never reopens on it, and its Cancel goes b
 - **Going somewhere.** A button carries a route. The app reads what that screen needs (a world's file, the character library) and then shows it.
 - **The last press wins.** If the reading is slow and another button is pressed meanwhile, the slow screen is dropped.
 - **Coming back.** DWE remembers the route it was on when it was closed, and opens there. A chapter that is no longer SillyTavern's open chat falls back to its story, because opening DWE never opens a chat by itself.
-- **The D button** leads to six routes by name: `worlds`, `characters` (as "Workshop"), `settings`, `adopt-chat`, the open chat in Cast Chat (the chapter in play or `chat`, as "Show this chat in Cast Chat" or "Back to the chat") and `prompt` (as "Prompt viewer", while a chapter is in play). See [[D button]].
+- **The D button** leads to six routes by name: `worlds`, `characters` (as "Workshop"), `settings`, `adopt-chat`, the open chat in Doom Scroll (the chapter in play or `chat`, as "Show this chat in Doom Scroll" or "Back to the chat") and `prompt` (as "Prompt viewer", while a chapter is in play). See [[D button]].
 - **A chat opening in SillyTavern** brings a route up by itself: the chapter in play, or `chat`. Only when DWE is down and SillyTavern's own screen was not asked for. See [[How chats open]].
 - **Two routes stand under SillyTavern's top bar,** with only its chat area hidden: `chapter` and `chat`. Every other route covers the whole page. See [[Full-screen shell]].
-- **✕ and Escape** on a route that covers the whole page lead to the open chat's route when SillyTavern has a chat that Cast Chat can show.
+- **✕ and Escape** on a route that covers the whole page lead to the open chat's route when SillyTavern has a chat that Doom Scroll can show.
 
 ## Rules to keep
 

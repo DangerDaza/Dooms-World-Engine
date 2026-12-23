@@ -39,7 +39,7 @@ This happens whether the chapter is showing in the [[Chapter view]] or on SillyT
 
 1. **The narrator calls the tool** in the middle of the story, naming who rolls, on what, and how hard. What it wrote before the call stays as a message of its own.
 2. **The dice roll it** on that character's Workshop sheet, and hand the result back to the model as the tool's answer, saying it is final.
-3. **The roll is kept** in the message SillyTavern keeps the call in, as the same sealed tag, so Cast Chat draws the roll's box there, between the words that led up to it and what follows.
+3. **The roll is kept** in the message SillyTavern keeps the call in, as the same sealed tag, so Doom Scroll draws the roll's box there, between the words that led up to it and what follows.
 4. **SillyTavern asks the model again by itself,** with the result in front of it, and the story goes on in a new reply. The dice carry nothing on themselves, so **Carry on at once** and **Wait for me** don't apply here: SillyTavern always goes on after a tool call, as it did in DES.
 
 If the narrator calls the same roll twice before you write again (a repeated call, or another version of the reply), it is given the result the dice already gave, never a second throw. A stat that isn't on the sheet is answered in words and nothing is rolled. When your connection can't call tools, everything above this paragraph is how a roll goes, as before.

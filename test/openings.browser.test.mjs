@@ -1,7 +1,7 @@
 /**
  * Scene Zero intros in a real browser, over the stand-in SillyTavern with
  * a working chat (test/support/standIn.mjs): a campaign's list of intros,
- * the new story form that drops into Cast Chat with the intro picked, a
+ * the new story form that drops into Doom Scroll with the intro picked, a
  * story's own copy, a story that is only made and started later, and a
  * story that begins with every intro as swipes of its first message.
  * Skipped when Playwright isn't installed.
@@ -60,7 +60,7 @@ const world = (page) => page.evaluate((file) => JSON.parse(files[file]), `dwe-wo
 const count = (page, sel) => page.locator(sel).count();
 const NEW = 'form[data-action=story-start]';
 
-test('intros: a campaign\'s list, and a new story that begins with one and opens in Cast Chat', { skip }, async () => {
+test('intros: a campaign\'s list, and a new story that begins with one and opens in Doom Scroll', { skip }, async () => {
     const t = await open();
     const { page } = t;
     try {
@@ -100,7 +100,7 @@ test('intros: a campaign\'s list, and a new story that begins with one and opens
         await page.check(`${NEW} input[name=openingId][value="${bar.id}"]`);
         assert.equal(await page.isVisible(`${NEW} textarea[name=opening]`), false);
 
-        // picked, and started: straight into Cast Chat, the intro the narrator's first message, the player's name in it
+        // picked, and started: straight into Doom Scroll, the intro the narrator's first message, the player's name in it
         await page.click(`${NEW} button[value=start]`);
         await page.waitForSelector('.dwe-chapter');
         const said = await page.textContent('.dwe-ch-messages');
@@ -344,7 +344,7 @@ test('intros: one picked opens first, with the others after it as swipes, from t
     }
 });
 
-test('intros on a phone: the new story form fits the screen, and starting from it lands in Cast Chat', { skip }, async () => {
+test('intros on a phone: the new story form fits the screen, and starting from it lands in Doom Scroll', { skip }, async () => {
     const t = await open({ phone: true });
     const { page } = t;
     try {

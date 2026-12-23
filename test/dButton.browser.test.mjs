@@ -298,7 +298,7 @@ test('the D button: dragged to where it is wanted it stays there, and Settings s
         assert.equal(Math.round(1100 - (await box(page, D)).right), 18);
         await page.click('#dwe-root [data-action="d-toggle"]');
         assert.equal(await page.isVisible(D), false);
-        assert.match(await page.textContent('#dwe-root'), /Switched off\. From Cast Chat, the ‹ at the top left leads to the story or to Worlds/);
+        assert.match(await page.textContent('#dwe-root'), /Switched off\. From Doom Scroll, the ‹ at the top left leads to the story or to Worlds/);
         assert.deepEqual(await page.evaluate(() => settings.doomsWorldEngine.dButton), { hidden: true });
         await page.click('#dwe-root .dwe-close');
         assert.equal(await page.isVisible(D), false, 'nor over SillyTavern');

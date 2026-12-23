@@ -69,7 +69,7 @@
     --dwe-code: rgba(232, 234, 240, 0.08);     /* behind code and file names */
     --dwe-em: currentColor;             /* *leaning words* in a message: the colour of the words round them */
 
-    /* Cast Chat. These are the colours of the look Dazia made for DES's chat, as they were there. */
+    /* Doom Scroll. These are the colours of the look Dazia made for DES's chat, as they were there. */
     --dwe-cc-narrator: #999999;         /* narration */
     --dwe-cc-unknown: #aaaaaa;          /* a speaker nobody could name */
     --dwe-cc-accent: #e94560;           /* the player's edge and name, the tint on narration */
@@ -133,7 +133,7 @@
     --dwe-quote: #e6b450;
 }
 
-/* Crimson: the red of Cast Chat's own edge */
+/* Crimson: the red of Doom Scroll's own edge */
 [data-dwe-accent="crimson"] #dwe-root, [data-dwe-accent="crimson"] #dwe-back, [data-dwe-accent="crimson"] #dwe-d, #dwe-root [data-dwe-accent="crimson"] {
     --dwe-accent: #f0607a;
     --dwe-accent-fill: #e94560;

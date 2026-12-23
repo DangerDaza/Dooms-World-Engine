@@ -72,7 +72,7 @@ const box = (page, sel) => page.evaluate((s) => { const r = document.querySelect
 const underBar = (page) => page.evaluate(() => Math.round(document.getElementById('top-bar').getBoundingClientRect().bottom));
 const wide = (page) => page.evaluate(() => window.innerWidth);
 const menuUp = (page) => page.evaluate(() => { const m = document.querySelector('#dwe-d .dwe-d-menu'); return !!m && !m.hidden; });
-const cleared = (page) => page.evaluate(() => document.body.classList.contains('dwe-clear'));    // Cast Chat with everything but the chat slid away (src/clearView.js)
+const cleared = (page) => page.evaluate(() => document.body.classList.contains('dwe-clear'));    // Doom Scroll with everything but the chat slid away (src/clearView.js)
 const menuLines = (page) => page.evaluate(() => [...document.querySelectorAll('#dwe-d .dwe-d-item')].map(b => b.textContent));
 const onChapter = (page) => page.evaluate(() => !!document.querySelector('#dwe-root .dwe-chapter') && document.body.classList.contains('dwe-open'));
 const told = (page, name) => page.evaluate((n) => { const c = document.querySelector(`.dwe-cv-here .dwe-cv-card[title="${n}"] .dwe-cv-told`); return c ? [...c.querySelectorAll('.dwe-cv-told-row')].map(r => `${r.querySelector('.dwe-cv-told-label').textContent}: ${r.querySelector('.dwe-cv-told-value').textContent}`) : null; }, name);
@@ -312,11 +312,11 @@ test('gestures: a scroll, a swipe on the message box, a drawer or the D button b
     } finally { await t.close(); }
 });
 
-test('gestures: away from Cast Chat three quick taps open the D button\'s menu, the last tap\'s own click presses nothing, and three more put it away', { skip }, async () => {
+test('gestures: away from Doom Scroll three quick taps open the D button\'s menu, the last tap\'s own click presses nothing, and three more put it away', { skip }, async () => {
     const t = await open();
     const { page } = t;
     try {
-        // in Cast Chat three taps clear the screen (test/clearView.browser.test.mjs), so this is over SillyTavern's own screen
+        // in Doom Scroll three taps clear the screen (test/clearView.browser.test.mjs), so this is over SillyTavern's own screen
         await page.click('#dwe-d .dwe-d-button');
         await page.click('#dwe-d .dwe-d-item[data-do="own"]');
         await page.waitForFunction(() => !document.body.classList.contains('dwe-open'));
@@ -355,7 +355,7 @@ test('gestures: away from Cast Chat three quick taps open the D button\'s menu, 
         // on any screen of ours, and three more put it away
         await t.knock(200, 500);
         assert.equal(await menuUp(page), true);
-        assert.equal(await cleared(page), false, 'nothing is cleared away from Cast Chat');
+        assert.equal(await cleared(page), false, 'nothing is cleared away from Doom Scroll');
         await page.waitForTimeout(500);
         await t.knock(200, 500);
         await page.waitForTimeout(100);
@@ -465,7 +465,7 @@ test('gestures: Settings switches the triple tap and the swipes off and on, each
     const kept = () => page.evaluate(() => settings.doomsWorldEngine.gestures);
     try {
         await toSettings();
-        assert.match(await page.textContent('.dwe-setting-knock .dwe-setting-status'), /^On\. In Cast Chat, three quick taps on one spot slide everything but the chat away/);
+        assert.match(await page.textContent('.dwe-setting-knock .dwe-setting-status'), /^On\. In Doom Scroll, three quick taps on one spot slide everything but the chat away/);
         assert.match(await page.textContent('.dwe-setting-swipes .dwe-setting-status'), /^On\. In a chapter on a phone/);
         await page.click('[data-action="gesture-knock"]');
         assert.match(await page.textContent('.dwe-setting-knock .dwe-setting-status'), /^Switched off/);
@@ -493,7 +493,7 @@ test('gestures: Settings switches the triple tap and the swipes off and on, each
         await settled(page);
         assert.equal(await count(page, '.dwe-side[data-slide]'), 0, 'switched off, a swipe brings nothing in');
         await t.knock(200, 300);
-        await page.waitForFunction(() => document.body.classList.contains('dwe-clear'));    // and the triple tap is back: in Cast Chat it clears the screen
+        await page.waitForFunction(() => document.body.classList.contains('dwe-clear'));    // and the triple tap is back: in Doom Scroll it clears the screen
         assert.deepEqual(t.errors, []);
     } finally { await t.close(); }
 });
@@ -531,7 +531,7 @@ test('gestures: on a wide screen a swipe brings nothing in, and a finished chapt
     } finally { await read.close(); }
 });
 
-test('gestures: an ordinary SillyTavern chat in Cast Chat has no side pages, and keeps the triple tap', { skip }, async () => {
+test('gestures: an ordinary SillyTavern chat in Doom Scroll has no side pages, and keeps the triple tap', { skip }, async () => {
     const t = await open({ enter: false });
     const { page } = t;
     try {
@@ -547,7 +547,7 @@ test('gestures: an ordinary SillyTavern chat in Cast Chat has no side pages, and
         await settled(page);
         assert.equal(await count(page, '.dwe-side'), 0);
         await t.knock(200, 400);
-        assert.equal(await cleared(page), true, 'it is Cast Chat, and three taps clear it as they clear a chapter');
+        assert.equal(await cleared(page), true, 'it is Doom Scroll, and three taps clear it as they clear a chapter');
         assert.deepEqual(t.errors, []);
     } finally { await t.close(); }
 });

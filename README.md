@@ -81,9 +81,9 @@ Dooms World Engine decides how you find and enter a chat.
   What the narrator is told** switches it off or changes the pace. The newest reply is not
   read until you have answered it, so a reply you swipe away leaves
   nothing behind. Each update is one extra request to your AI.
-- Step 2c: the chapter view and **Cast Chat**. A chapter is played in Dooms
+- Step 2c: the chapter view and **Doom Scroll**. A chapter is played in Dooms
   World Engine's own view, which stands where SillyTavern's chat was, under
-  SillyTavern's top bar, as Cast Chat: narration under the
+  SillyTavern's top bar, as Doom Scroll: narration under the
   narrator's name, each spoken line with its speaker's picture, name and
   colours, drawn live while the reply streams. It looks as DES's chat did
   (rows with the speaker's colour down the edge, or cards; the chapter's ⋯
@@ -180,7 +180,7 @@ Dooms World Engine decides how you find and enter a chat.
   computer when the page goes away, and is waiting when you come back.
   Settings (the last tab) shows whether it is working.
 - Settings: a list of eight sections, each with one line that says how it
-  stands now, so the whole of it can be read at a glance: Look, Cast Chat,
+  stands now, so the whole of it can be read at a glance: Look, Doom Scroll,
   Playing a chapter, What the narrator is told, Image generation, Reading
   aloud, Phone and controls, Your data. On a wide screen the list stays
   beside the section that is open; on a phone the list is the screen and
@@ -199,13 +199,13 @@ Dooms World Engine decides how you find and enter a chat.
   slim tab on the edge, so it covers the margin and not the words. Drag it
   up, down or to the other side and it stays there on that device. Settings
   can switch it off, or move it to the other edge without a drag.
-- How chats open: every chat SillyTavern opens comes up in Cast Chat, a
+- How chats open: every chat SillyTavern opens comes up in Doom Scroll, a
   chapter or an ordinary chat, group chats included. Only SillyTavern's
-  chat area is hidden: its top bar stays above Cast Chat, and its
+  chat area is hidden: its top bar stays above Doom Scroll, and its
   connection, presets, extensions and character list open over it as they
   always did. The last chat you used opens by itself when the page loads;
   SillyTavern's own **Auto-load Last Chat** is not needed for that. If
-  something looks wrong in Cast Chat, the last line of the D button's menu,
+  something looks wrong in Doom Scroll, the last line of the D button's menu,
   **Show SillyTavern's own screen** (also a button in Settings), shows
   SillyTavern's chat screen, and it stays up until Dooms World Engine is
   opened again. An ordinary chat is shown as it is and can be written in,
@@ -213,7 +213,7 @@ Dooms World Engine decides how you find and enter a chat.
   added to what is sent to the model. Lines coloured the way Doom's
   Enhancement Suite writes them show as their speakers when the Workshop
   knows the character; everything else shows under the name of whoever
-  wrote the message. Not drawn in Cast Chat yet: pictures SillyTavern or
+  wrote the message. Not drawn in Doom Scroll yet: pictures SillyTavern or
   another extension attached to messages, and anything another extension draws on SillyTavern's own chat
   screen.
 - Campaign cards: inside a world, its campaigns are a row of tall cards,
@@ -236,7 +236,7 @@ Dooms World Engine decides how you find and enter a chat.
   player character or anyone else in the scene with a sheet: its reply
   stops at the call, the die is rolled at once, and the reply carries on
   with the result (or waits for you, if you'd rather). Every roll shows in
-  Cast Chat as a small box where it happened: who, what, the die, the
+  Doom Scroll as a small box where it happened: who, what, the die, the
   total, what it was against, passed or failed. The dice decide and the
   narrator only plays the result out; a result the narrator writes by
   itself is thrown away and rolled for real. Rolls are kept in the
@@ -280,7 +280,7 @@ Dooms World Engine decides how you find and enter a chat.
   the clipboard. It is in the D button's menu and in the chapter's ⋯
   options while a chapter is in play. It shows what Dooms World Engine
   added, not SillyTavern's own parts of the prompt.
-- Reading aloud: Cast Chat can read the story to you, each character in
+- Reading aloud: Doom Scroll can read the story to you, each character in
   the voice picked on their **Voice** tab and everything else in a
   Narrator's voice. The voices are ElevenLabs's (the voices of your own
   account), Google's thirty standard voices, the same through OpenRouter,
@@ -313,7 +313,7 @@ Dooms World Engine decides how you find and enter a chat.
   **Use these here** sets them and runs the Test. The section says which
   model a workflow names for itself, and which it asks the Model, CLIP and
   VAE boxes for. A generator for a character's mood pictures comes later.
-- Scene pictures: a picture of the story as it stands, in Cast Chat under
+- Scene pictures: a picture of the story as it stands, in Doom Scroll under
   the reply it was drawn after. Under any reply, **⋯** then **Picture this
   scene** draws one of the story as it stood at that reply; with **Draw
   scene pictures by themselves** switched on in **Settings > Image

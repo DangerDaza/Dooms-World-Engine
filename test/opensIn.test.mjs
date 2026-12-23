@@ -1,7 +1,7 @@
 /**
- * How chats open (src/opensIn.js): always in Cast Chat, SillyTavern's own
+ * How chats open (src/opensIn.js): always in Doom Scroll, SillyTavern's own
  * screen only when asked for, and the last chat opened again at the
- * start. Also an ordinary chat for Cast Chat (src/plainChat.js), and what
+ * start. Also an ordinary chat for Doom Scroll (src/plainChat.js), and what
  * the screens say about both. What they do on a page is in
  * test/opensIn.browser.test.mjs.
  */
@@ -27,7 +27,7 @@ const CHAPTER = { key: 'c:stage.png|The deal - ch_1', chapter: REF, card: 'stage
 const ORDINARY = { key: 'c:mara.png|Tavern night', ordinary: true, card: 'mara.png' };
 const GROUP = { key: 'g:17|Group night', ordinary: true, group: '17' };
 
-test('when a chat comes up in Cast Chat: whenever one that can be shown is open, the app is down, and SillyTavern\'s own screen was not asked for', () => {
+test('when a chat comes up in Doom Scroll: whenever one that can be shown is open, the app is down, and SillyTavern\'s own screen was not asked for', () => {
     assert.equal(comesUp({ showable: true, appOpen: false, held: false }), true);
     assert.equal(comesUp({ showable: false, appOpen: false, held: false }), false, 'a finished chapter\'s chat, or one whose world is gone, stays on SillyTavern\'s screen');
     assert.equal(comesUp({ showable: true, appOpen: true, held: false }), false, 'with the app up, nobody is taken off the screen they are on');
@@ -58,7 +58,7 @@ function harness({ last = undefined, appOpen = false, host = {} } = {}) {
     return { opens, prefs, state };
 }
 
-test('every chat comes up in Cast Chat: a chapter, an ordinary chat, and the same chat read again', () => {
+test('every chat comes up in Doom Scroll: a chapter, an ordinary chat, and the same chat read again', () => {
     const { opens, state } = harness();
     assert.equal(opens.opened({ key: '' }), false, 'no chat open');
     assert.equal(opens.opened(ORDINARY), true);
@@ -105,7 +105,7 @@ test('the last chat used is kept with the settings: written once for a chat, and
     assert.deepEqual(prefs.kept.value, { key: ORDINARY.key, ref: null, card: 'mara.png', group: '' });
     opens.opened({ key: '' });
     opens.opened({ key: 'c:stage.png|Old - ch_0' });
-    assert.deepEqual(prefs.kept.value.key, ORDINARY.key, 'no chat, or one Cast Chat can\'t show, is not the last chat used');
+    assert.deepEqual(prefs.kept.value.key, ORDINARY.key, 'no chat, or one Doom Scroll can\'t show, is not the last chat used');
 
     state.appOpen = true;
     opens.opened(GROUP);
@@ -155,7 +155,7 @@ function starting({ last, steps = [], chatKey = '', loadsItself = false, ok = tr
     return h;
 }
 
-test('at the start the last chapter is opened, and comes up in Cast Chat once, on the chat SillyTavern ends on', async () => {
+test('at the start the last chapter is opened, and comes up in Doom Scroll once, on the chat SillyTavern ends on', async () => {
     const stageLatest = { key: 'c:stage.png|Another - ch_2', chapter: { ...REF, chapterId: 'ch_2' }, card: 'stage.png' };
     const { opens, state, prefs } = starting({ last: { key: CHAPTER.key, ref: REF }, steps: [stageLatest, CHAPTER] });
     assert.equal(await opens.start(), 'chapter');
@@ -350,9 +350,9 @@ test('an ordinary chat\'s frame: its own names, a way to the worlds, and no talk
     assert.match(html, /<h1 class="dwe-ch-title">Mara &amp; Co<\/h1>/);
     assert.match(html, /<span class="dwe-ch-kind">SillyTavern chat<\/span><span class="dwe-ch-file">Tavern &lt;night&gt;<\/span>/);
     assert.match(html, /class="dwe-ch-back" data-action="go" data-route="\{&quot;level&quot;:&quot;worlds&quot;\}" aria-label="To your worlds"/);
-    assert.ok(!html.includes('data-action="close"'), 'Cast Chat is where the chat is: it has no ✕');
+    assert.ok(!html.includes('data-action="close"'), 'Doom Scroll is where the chat is: it has no ✕');
     assert.match(html, /aria-label="Chat options"/);
-    assert.match(html, /aria-label="The chat so far, as Cast Chat"/);
+    assert.match(html, /aria-label="The chat so far, as Doom Scroll"/);
     assert.match(html, /placeholder="Write your message">half a line<\/textarea>/);
     assert.match(html, /send an empty one to ask for a reply/);
     assert.ok(!html.includes('dwe-crumb'), 'no world, campaign or story to name');
@@ -396,13 +396,13 @@ test('in an ordinary chat, unmarked text goes under the name on the message; mar
 
 const labels = (state) => menuFor(state).map(item => `${item.do}: ${item.label}`);
 
-test('the D button offers the open chat in Cast Chat from SillyTavern\'s own screen, and the way back to it from a screen of ours', () => {
-    assert.deepEqual(labels({ open: false, cast: true, chat: true }), ['open: Open Dooms World Engine', 'cast: Show this chat in Cast Chat', 'adopt: Make this chat a chapter', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications']);
-    assert.deepEqual(labels({ open: false, cast: true }), ['open: Open Dooms World Engine', 'cast: Show this chat in Cast Chat', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications'], 'a chapter, or an empty chat: shown, though not made a chapter');
+test('the D button offers the open chat in Doom Scroll from SillyTavern\'s own screen, and the way back to it from a screen of ours', () => {
+    assert.deepEqual(labels({ open: false, cast: true, chat: true }), ['open: Open Dooms World Engine', 'cast: Show this chat in Doom Scroll', 'adopt: Make this chat a chapter', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications']);
+    assert.deepEqual(labels({ open: false, cast: true }), ['open: Open Dooms World Engine', 'cast: Show this chat in Doom Scroll', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications'], 'a chapter, or an empty chat: shown, though not made a chapter');
     assert.deepEqual(labels({ open: true, level: 'worlds', cast: true }), ['cast: Back to the chat', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications', 'own: Show SillyTavern\'s own screen']);
     assert.deepEqual(labels({ open: true, level: 'chat', cast: true, chat: true }), ['worlds: Worlds', 'adopt: Make this chat a chapter', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications', 'own: Show SillyTavern\'s own screen'], 'not offered where it is already up');
-    assert.deepEqual(labels({ open: true, level: 'chapter', cast: true }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications', 'own: Show SillyTavern\'s own screen'], 'nor on a chapter in Cast Chat');
-    assert.deepEqual(labels({ open: false, level: 'story', cast: true, chat: true }).slice(0, 3), ['open: Open Dooms World Engine', 'worlds: Worlds', 'cast: Show this chat in Cast Chat'], 'after the ways into the app, before what can be done with the chat');
+    assert.deepEqual(labels({ open: true, level: 'chapter', cast: true }), ['worlds: Worlds', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications', 'own: Show SillyTavern\'s own screen'], 'nor on a chapter in Doom Scroll');
+    assert.deepEqual(labels({ open: false, level: 'story', cast: true, chat: true }).slice(0, 3), ['open: Open Dooms World Engine', 'worlds: Worlds', 'cast: Show this chat in Doom Scroll'], 'after the ways into the app, before what can be done with the chat');
     assert.deepEqual(labels({ open: false }), ['open: Open Dooms World Engine', 'workshop: Workshop', 'settings: Settings', 'notices: Notifications'], 'nor with no chat open');
 
     // from the chat to Settings and back
@@ -429,7 +429,7 @@ test('Settings: no choice of how chats open any more; it says where they open, a
 
     const html = renderSettings(settings.view(), parts, IN_CAST_CHAT);
     assert.match(html, /<h2 class="dwe-h2">SillyTavern's own chat screen<\/h2>/);
-    assert.match(html, /Every chat opens in Cast Chat/);
+    assert.match(html, /Every chat opens in Doom Scroll/);
     assert.match(html, /the last chat you used opens by itself/);
     assert.match(html, /data-action="own-screen">Show SillyTavern's own screen<\/button>/);
     assert.ok(!html.includes('How chats open'));

@@ -163,7 +163,7 @@ test('reading aloud in a real SillyTavern', { skip, timeout: 600000 }, async (t)
             await shot(page, 'voice-tab');
         });
 
-        await t.test('Cast Chat reads a message aloud when its speaker is pressed, each line in its voice', async () => {
+        await t.test('Doom Scroll reads a message aloud when its speaker is pressed, each line in its voice', async () => {
             await page.click(`${R}.dwe-crumb:has-text("Characters")`);
             await page.click(`${R}.dwe-tab:has-text("Worlds")`);
             await page.click(`${R}.dwe-item-open:has-text("Night City")`);

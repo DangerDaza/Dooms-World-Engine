@@ -94,7 +94,7 @@ export function authorNotesSetting({ presets, ui }) {
         : 'No presets yet.';
     return `<section class="dwe-setting dwe-an dwe-an-settings">
         <h2 class="dwe-h2">Author’s Note presets</h2>
-        <p class="dwe-setting-about">Lines you put in SillyTavern’s Author’s Note often, such as “Do not parrot the user.”, saved once and used in any chapter from the Note button at the top of Cast Chat. One marked Always is put in every new chapter’s note.</p>
+        <p class="dwe-setting-about">Lines you put in SillyTavern’s Author’s Note often, such as “Do not parrot the user.”, saved once and used in any chapter from the Note button at the top of Doom Scroll. One marked Always is put in every new chapter’s note.</p>
         <p class="dwe-setting-status" role="status">${esc(status)}</p>
         ${presetsHtml(presets, ui, null)}
     </section>`;

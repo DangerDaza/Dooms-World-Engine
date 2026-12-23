@@ -5,7 +5,7 @@
 @import url("worlds.css");     /* the Worlds screen's row of spheres */
 @import url("lore.css");            /* the Lorebooks tab */
 @import url("cast-view.css");       /* Cast View, in the chapter view */
-@import url("dice.css");            /* a roll in Cast Chat, the picker by the message box, the Dice settings */
+@import url("dice.css");            /* a roll in Doom Scroll, the picker by the message box, the Dice settings */
 @import url("quests.css");          /* a story's quests, on its screen and in the chapter view */
 @import url("character-list.css");  /* the Workshop's front screen: every character as a tile */
 @import url("world-file.css");      /* a world's Export and Import screens */
@@ -15,11 +15,11 @@
 @import url("prompt-view.css");     /* the prompt viewer, and the space limits in Settings */
 @import url("versions.css");        /* a character's versions: Base and one for a campaign */
 @import url("openings.css");        /* Scene Zero intros: a campaign's list, a new story, a story's own */
-@import url("voice.css");           /* reading aloud: the speakers in Cast Chat, the line being read, its Settings */
+@import url("voice.css");           /* reading aloud: the speakers in Doom Scroll, the line being read, its Settings */
 @import url("side-pages.css");      /* the pages a swipe brings in over a chapter's chat: their shell, and the Atlas until it is built */
 @import url("image-gen.css");       /* image generation: its page in Settings, and Generate picture in the Workshop */
 @import url("settings.css");        /* Settings: the list of sections, and the page of one */
-@import url("clear-view.css");      /* Cast Chat with everything but the chat slid away (three taps) */
+@import url("clear-view.css");      /* Doom Scroll with everything but the chat slid away (three taps) */
 @import url("handoff.css");         /* End chapter: the note the next chapter carries on from, and the panel for it */
 @import url("notices.css");         /* The notification log: SillyTavern's pop-ups, newest first */
 
@@ -291,7 +291,7 @@ select.dwe-input { appearance: none; padding-right: 34px; background-image: line
 @media (pointer: coarse) {
     .dwe-input { font-size: max(16px, 1em); }
 }
-/* Cast Chat stands where SillyTavern's chat was (src/shell.js, cover 'chat'). SillyTavern's top bar stays up, and its
+/* Doom Scroll stands where SillyTavern's chat was (src/shell.js, cover 'chat'). SillyTavern's top bar stays up, and its
    drawers, menus and popups (2000 and up) come over the view as they do over its own chat. The view starts at the top
    of the screen and keeps the bar's height clear, so the strip either side of the bar on a wide screen is its own and
    no wallpaper shows through. A side panel pinned open keeps the room it has beside SillyTavern's chat. */
@@ -354,7 +354,7 @@ body.dwe-under #dwe-root { --dwe-top: var(--topBarBlockSize, 0px); z-index: 999;
     text-shadow: none;
 }
 body.dwe-open #dwe-d { z-index: 3010; }    /* over the app */
-body.dwe-under #dwe-d { z-index: 1000; }    /* Cast Chat is under SillyTavern's bar and drawers, and so is the button over it */
+body.dwe-under #dwe-d { z-index: 1000; }    /* Doom Scroll is under SillyTavern's bar and drawers, and so is the button over it */
 #dwe-d[hidden] { display: none; }
 #dwe-d[data-side="left"] { left: max(var(--dwe-d-gap), env(safe-area-inset-left)); }
 #dwe-d[data-side="right"] { right: max(var(--dwe-d-gap), env(safe-area-inset-right)); }

@@ -199,7 +199,7 @@ export const storyFormOpen = (ui = {}) => !!ui.storyForm;
 
 /**
  * "+ New story" on a campaign's screen, or its form: the story's name, how it begins, who plays, and Start, which
- * makes the story and opens its first chapter in Cast Chat. "Only make the story" makes it and stays here.
+ * makes the story and opens its first chapter in Doom Scroll. "Only make the story" makes it and stays here.
  * @param {object} world
  * @param {object} campaign
  * @param {object|null} library   the characters, or null when they could not be read

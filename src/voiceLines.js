@@ -2,7 +2,7 @@
  * Reading aloud: a message as the lines to be said, and the voice for
  * each. Pure.
  *
- * A message is read the way Cast Chat draws it: the same blocks, in the
+ * A message is read the way Doom Scroll draws it: the same blocks, in the
  * same order (src/chapterScreens.js `partsOf`), so the voice always
  * matches the name printed over the line, and a line knows which row of
  * the message it is. A spoken line is its speaker's, everything else is

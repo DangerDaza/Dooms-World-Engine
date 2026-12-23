@@ -183,7 +183,7 @@ test('in a real SillyTavern', { skip, timeout: 600000 }, async (t) => {
 
         let saved = null;
         await t.test('SillyTavern\'s own screen, asked for from the D button, shows the same chat without the speaker marks; its button comes back', async () => {
-            assert.equal(await page.locator('.dwe-chapter .dwe-close').count(), 0, 'Cast Chat has no ✕ of its own');
+            assert.equal(await page.locator('.dwe-chapter .dwe-close').count(), 0, 'Doom Scroll has no ✕ of its own');
             await page.click('#dwe-d .dwe-d-button');
             await page.click('#dwe-d .dwe-d-item[data-do="own"]');
             await page.waitForSelector('#dwe-root', { state: 'detached' });

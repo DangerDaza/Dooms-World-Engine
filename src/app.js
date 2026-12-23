@@ -64,7 +64,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     let library = null;
     let busy = false;
     let reading = null;    // { chapterId, source } while a finished chapter is up to be read (src/play.js `read`)
-    let plain = null;      // { key, library, source } once an ordinary SillyTavern chat has been up in Cast Chat (src/plainChat.js)
+    let plain = null;      // { key, library, source } once an ordinary SillyTavern chat has been up in Doom Scroll (src/plainChat.js)
     let fetchingChat = false;    // the characters are being read for one
     let trip = 0;          // counts the journeys between screens, so one that a later press overtook never lands on top of it
     let aside = null;      // where "Make this chat a chapter" was opened from: { route, open }, open being whether the app was up
@@ -74,7 +74,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
 
     const storyOf = (r) => ({ level: 'story', worldId: r.worldId, campaignId: r.campaignId, storyId: r.storyId });
 
-    /** Cast Chat stands where SillyTavern's chat was, under its top bar; every other screen of ours covers SillyTavern whole (src/shell.js). */
+    /** Doom Scroll stands where SillyTavern's chat was, under its top bar; every other screen of ours covers SillyTavern whole (src/shell.js). */
     const inCastChat = () => route.level === 'chapter' || route.level === CHAT_LEVEL;
 
     function draw() {
@@ -346,8 +346,8 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     }
 
     /**
-     * ✕ and Escape on a screen of ours: back to the chat SillyTavern has open, in Cast Chat. With none open (or
-     * one Cast Chat can't show), the app is put away: SillyTavern's own screen is where the next chat is picked.
+     * ✕ and Escape on a screen of ours: back to the chat SillyTavern has open, in Doom Scroll. With none open (or
+     * one Doom Scroll can't show), the app is put away: SillyTavern's own screen is where the next chat is picked.
      */
     function leave() {
         if (inPlay() || chatOpen()) showCurrent();
@@ -462,7 +462,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     }
 
     /**
-     * Starts a chapter and opens it in Cast Chat. `from` is the story's
+     * Starts a chapter and opens it in Doom Scroll. `from` is the story's
      * route. With `story` given ({ name, opening }), the story is made too,
      * in the campaign `from` names, and is saved in the same step as its
      * first chapter: a start that fails leaves no story behind. `form` is
@@ -565,7 +565,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     }
 
     /**
-     * Shows the ordinary chat SillyTavern has open in Cast Chat, as it is:
+     * Shows the ordinary chat SillyTavern has open in Doom Scroll, as it is:
      * not made a chapter, and nothing of ours written to it. With no such
      * chat open, the Worlds screen.
      */
@@ -588,7 +588,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
     }
 
     /**
-     * Shows the chat SillyTavern has open now in Cast Chat: the chapter in
+     * Shows the chat SillyTavern has open now in Doom Scroll: the chapter in
      * play, or (unless `ordinary` is false) an ordinary chat as it is.
      * Unlike `showChapter` it never opens a chat: SillyTavern may be in the
      * middle of opening the next one (a pick in its recent chats opens the
@@ -613,7 +613,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         return route.level === CHAT_LEVEL;
     }
 
-    /** SillyTavern opened a chat while an ordinary one was up in Cast Chat: the same one read again, another, a chapter, or none. */
+    /** SillyTavern opened a chat while an ordinary one was up in Doom Scroll: the same one read again, another, a chapter, or none. */
     function chatChanged(current) {
         if (current) { showCurrent(); return; }
         if (chatOpen()) { draw(); chapter.renew(); return; }    // the same chat stays up as it is; another ordinary one takes its place
@@ -627,14 +627,14 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             if (route.level === CHAT_LEVEL) { chatChanged(current); return; }
             if (route.level !== 'chapter' || reading) return;    // a chapter being read is not SillyTavern's chat: what it opens changes nothing here
             if (current && current.chapter.id === route.chapterId) chapter.renew();
-            else if (current || chatOpen()) showCurrent();    // another chat is the one SillyTavern has open now, a chapter's or an ordinary one (picked in its own list, over Cast Chat): that is the one to show
+            else if (current || chatOpen()) showCurrent();    // another chat is the one SillyTavern has open now, a chapter's or an ordinary one (picked in its own list, over Doom Scroll): that is the one to show
             else go(storyOf(route));
         });
     }
     shell.onClose(onClosed);
     if (shell.onEscape) {
         shell.onEscape(() => {
-            if (inCastChat()) { if (chapter) chapter.escape(); return true; }    // Cast Chat is where the chat is: Escape undoes the nearest thing in it and never puts it away
+            if (inCastChat()) { if (chapter) chapter.escape(); return true; }    // Doom Scroll is where the chat is: Escape undoes the nearest thing in it and never puts it away
             leave();
             return true;
         });
@@ -742,7 +742,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
             return true;
         }
         // The chat is where Back leads (Dazia, 22 Dec 2026: "we actually need that to go back to the main chat", "Like our chat not st chat"):
-        // from Cast Chat itself there is nowhere further in the app, and from any other screen it is the one step back while a chat is open.
+        // from Doom Scroll itself there is nowhere further in the app, and from any other screen it is the one step back while a chat is open.
         const live = inPlay() || chatOpen();
         if (inCastChat() && !reading) return false;
         const up = upOf(route);
@@ -773,7 +773,7 @@ export function makeApp({ store, characters, shell, readPortrait, play = null, d
         go,
         /**
          * Brings the app up on the chat SillyTavern has open (a chat opening
-         * straight in Cast Chat: src/opensIn.js): the chapter in play, or,
+         * straight in Doom Scroll: src/opensIn.js): the chapter in play, or,
          * where `ordinary` allows, an ordinary chat as it is. The view is
          * got ready first, so the screen the app was left on doesn't flash
          * by. The app stays down when there is no such chat, and which chat

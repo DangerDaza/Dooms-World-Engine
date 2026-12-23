@@ -7,7 +7,7 @@ updated: 2026-12-13
 ---
 # Reading aloud
 
-Cast Chat can read the story to you. Each character speaks in the voice picked for them in the Workshop, and a Narrator voice reads everything else. The voices come from ElevenLabs, from Google, or through OpenRouter, on your own account with them.
+Doom Scroll can read the story to you. Each character speaks in the voice picked for them in the Workshop, and a Narrator voice reads everything else. The voices come from ElevenLabs, from Google, or through OpenRouter, on your own account with them.
 
 ![[reading-aloud-cast-chat-desktop.webp]]
 
@@ -88,7 +88,7 @@ Asked four things before it was built, Dazia answered: "1 yes all 3 / 2 sure, bu
 
 The short version. The longer one is on [[Voices]].
 
-- **A message is read the way Cast Chat draws it:** the same lines in the same order, so the voice always matches the name over the line.
+- **A message is read the way Doom Scroll draws it:** the same lines in the same order, so the voice always matches the name over the line.
 - **The page never holds a key.** A key lives in SillyTavern's own store of API keys, on the computer SillyTavern runs on. The page asks SillyTavern's server for the sound, and the server adds the key on the way out. So it works the same through a tunnel, and a key is never in DWE's settings, in a world's file or in an export.
 - **ElevenLabs and Google's standard voices** are asked through routes SillyTavern already has. **OpenRouter and the voices made in DES** are asked through DWE's [[Server plugin|server part]], because SillyTavern has no route that can.
 - **One request at a time.** While one line plays, the next one's sound is fetched, so there is no gap. A sound already fetched is kept while the page is open, so hearing a line again costs nothing.
@@ -101,7 +101,7 @@ The short version. The longer one is on [[Voices]].
 - **Off until switched on.** Reading aloud spends the player's money, so nothing is read until they ask.
 - **Nothing is asked for twice in a loop.** A line that fails is left out and the reading goes on; two failures in a row, or a problem that cannot mend itself, end the reading with a plain notice.
 - **No listener of its own on the chat.** Like every chapter tool it hears whole changes, and a reply being written is looked at by the clock, never on each word.
-- **Only what Cast Chat shows as words is read.** Another part's note in a message is never said.
+- **Only what Doom Scroll shows as words is read.** Another part's note in a message is never said.
 - **Written fresh.** DES's voice files are not Dazia's alone, so nothing was copied from them.
 
 ## Waiting on Dazia
@@ -116,7 +116,7 @@ Choices Claude made that Dazia has not confirmed:
 - **OpenRouter and the voices made in DES go through the server part,** so they need its setup. ElevenLabs and Google's standard voices need nothing but a key.
 - **"Use the Google key DES kept" makes that key SillyTavern's Google key in use,** for Google's models in chat as well. Keys SillyTavern already had stay in its key manager.
 - **Keys are taken away in SillyTavern's own key manager,** not from DWE.
-- **Chapters only.** An ordinary SillyTavern chat shown in Cast Chat is not read by DWE.
+- **Chapters only.** An ordinary SillyTavern chat shown in Doom Scroll is not read by DWE.
 
 ## Known gaps
 
@@ -139,7 +139,7 @@ Choices Claude made that Dazia has not confirmed:
 - [[Voices]]
 - [[Settings]]
 - [[Workshop]]
-- [[Cast Chat]]
+- [[Doom Scroll]]
 - [[Server plugin]]
 - [[Copy from DES]]
 - [[What you bring and what DWE does]]
