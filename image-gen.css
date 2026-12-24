@@ -1,5 +1,5 @@
 /* Image generation: its page in Settings, what it adds to a character's page in the Workshop ("Generate picture",
-   the new picture, "Write it for me", the LoRAs box), and scene pictures in Cast Chat. Every rule starts with a class
+   the new picture, "Write it for me", the LoRAs box), and scene pictures in Doom Scroll. Every rule starts with a class
    of its own (dwe-images…, dwe-image-…, dwe-look-…, dwe-scenepic…), and every colour is one of the theme's. */
 
 /* The page. A section's parts are set apart by the section itself, so a part put in again by itself keeps its place. */
@@ -59,7 +59,7 @@
 .dwe-look-says { flex: 1 1 22em; min-width: 0; }    /* on a phone the words go under the button, the width of the box */
 .dwe-look-write .dwe-look-bad { color: var(--dwe-danger); }
 
-/* Scene pictures in Cast Chat (src/scenePicMarks.js draws one where its tag stands in a reply). The picture keeps
+/* Scene pictures in Doom Scroll (src/scenePicMarks.js draws one where its tag stands in a reply). The picture keeps
    its shape from the size written on it, so the chat does not jump when the file arrives. Nothing here moves or fades. */
 .dwe-chapter .dwe-row.dwe-tagnote-pic { padding-top: 8px; padding-bottom: 8px; }
 .dwe-chapter .dwe-tagnote-pic .dwe-row-text { font-size: 1em; }

@@ -4,7 +4,7 @@
  * once it is theirs, and when one went wrong. Pure: data in, markup out.
  *
  * The picture itself is not drawn here: it is the character's, so Cast
- * View's cards and Cast Chat show it as they show any. What is chosen
+ * View's cards and Doom Scroll show it as they show any. What is chosen
  * about portraits is a part of the Image generation section of Settings
  * (src/imageScreens.js `portraitSection`).
  */

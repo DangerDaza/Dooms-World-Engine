@@ -37,7 +37,7 @@ const chatOf = (page) => page.evaluate(() => stctx.chat.map(m => m.mes));
 const drawn = (page) => page.evaluate(() => [...document.querySelectorAll('.dwe-ch-messages > .dwe-msg')].map(a => Number(a.dataset.i)));
 const lines = (page, sel = '.dwe-ch-messages > .dwe-msg:last-child') => page.evaluate((s) => [...document.querySelectorAll(`${s} .dwe-say`)].map(e => [e.querySelector('.dwe-row-name')?.textContent || '', e.querySelector('.dwe-row-text').textContent, e.style.getPropertyValue('--dwe-char')]), sel);
 
-test('chapter view: the chat as Cast Chat, drawn live while a reply streams', { skip }, async () => {
+test('chapter view: the chat as Doom Scroll, drawn live while a reply streams', { skip }, async () => {
     const t = await open();
     const { page } = t;
     try {
@@ -306,7 +306,7 @@ test('chapter view: reading earlier text is never pulled down; Latest goes back 
     }
 });
 
-test('Cast Chat: the look brought over from DES, as rows and as cards, swapped from the options', { skip }, async () => {
+test('Doom Scroll: the look brought over from DES, as rows and as cards, swapped from the options', { skip }, async () => {
     const characters = [
         { id: 'char_jack0001', name: 'Jack', kind: 'player', color: '#7fb4ff', created: 1, updated: 1 },
         { id: 'char_mara0001', name: 'Mara', kind: 'npc', color: '#e0707c', portrait: 'dwe-portrait-char_mara0001-1.png', created: 1, updated: 1 },
@@ -504,7 +504,7 @@ test('chapter view: leaving and coming back, on a phone-sized screen', { skip },
         assert.equal(await page.locator('.dwe-chapter').count(), 0);
         assert.equal(await watching(), 0);
 
-        // and when it moves to a chat that is no chapter, that chat takes the chapter's place in Cast Chat, as it is
+        // and when it moves to a chat that is no chapter, that chat takes the chapter's place in Doom Scroll, as it is
         await page.click('.dwe-item-open:has-text("The deal")');
         await page.waitForSelector('.dwe-chapter .dwe-ch-box');
         await page.evaluate(async () => { stctx.chatMetadata = {}; await stctx.eventSource.emit('chat_id_changed'); });

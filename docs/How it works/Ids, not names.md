@@ -47,7 +47,7 @@ With ids, you can have two things with the same name, rename anything at any tim
 
 **Two places names still matter.**
 
-One is reading a reply: the narrator writes a speaker's name, and Cast Chat has to find the character with that name. That match is done carefully and never guesses. See [[Speaker marks]] and [[Cast Chat]].
+One is reading a reply: the narrator writes a speaker's name, and Doom Scroll has to find the character with that name. That match is done carefully and never guesses. See [[Speaker marks]] and [[Doom Scroll]].
 
 The other is lorebooks. They are SillyTavern's own books since 13 Dec 2026 (Dazia chose links to SillyTavern's books over copies), and SillyTavern knows a book only by its file name. So a world, campaign, story or character keeps the **names** of the books it uses. Renaming a book on the [[Lorebooks tab]] moves every link with it. Renaming it in SillyTavern's own editor does not, and the link shows "Not found" until it is pointed at the new name. A link is never guessed at and never dropped silently. A story's Canon book is still found by an id: the story's, kept inside the book. See [[Lorebook library]].
 

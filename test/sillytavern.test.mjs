@@ -158,7 +158,7 @@ test('in a real SillyTavern: replies keep going when the page goes away', { skip
         await sleep(1500);
     }
     /**
-     * The chat with the stock character, on SillyTavern's own screen. A chat that opens comes up in Cast Chat (and
+     * The chat with the stock character, on SillyTavern's own screen. A chat that opens comes up in Doom Scroll (and
      * after the page is loaded anew the last chat is opened by itself), and these tests are of SillyTavern's own
      * way of sending, so its screen is asked for from the D button's menu, where it then stays.
      */
@@ -349,7 +349,7 @@ test('in a real SillyTavern: replies keep going when the page goes away', { skip
             assert.deepEqual(page.errors, [], 'no page errors');
         });
 
-        await t.test('inside a chapter, in Cast Chat: the page frozen and the connection lost mid-reply, and the chapter view shows the whole reply', async () => {
+        await t.test('inside a chapter, in Doom Scroll: the page frozen and the connection lost mid-reply, and the chapter view shows the whole reply', async () => {
             // Through the app's own screens: a player character, a world, a campaign, a story, and a started chapter.
             const R = '#dwe-root ';
             await page.click(`${R}.dwe-tab:has-text("Characters")`);

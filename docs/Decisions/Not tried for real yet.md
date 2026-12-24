@@ -41,11 +41,11 @@ This page is the list of what has only been tried in the workshop. When somethin
 - The find box with a phone's on-screen keyboard.
 - The Where choice with your real worlds and campaigns. Your characters were copied over by hand and may have no campaign versions yet, so every campaign may say nobody is in it until versions are made or brought over with [[Copy from DES]].
 
-**[[Chapter view]] and [[Cast Chat]]**
+**[[Chapter view]] and [[Doom Scroll]]**
 
 - The iPhone keyboard: whether the message box stays above it and the chat stays in place.
 - A real model's stream, at its real pace, with its real habits about the [[Speaker marks]].
-- The model's own HTML in Cast Chat with the HTML a real model writes, and with SillyTavern's "forbid outside media" setting on. It was tried in a real SillyTavern 1.19.1 with a stand-in model. See [[Cast Chat]].
+- The model's own HTML in Doom Scroll with the HTML a real model writes, and with SillyTavern's "forbid outside media" setting on. It was tried in a real SillyTavern 1.19.1 with a stand-in model. See [[Doom Scroll]].
 - The three ways of marking who is speaking with a real model: how reliably it writes the one tag that Both asks for, whether it keeps to the colours it is told, and whether the one-line reminder near the end of the chat helps.
 
 **[[When a reply fails]]**
@@ -56,14 +56,14 @@ This page is the list of what has only been tried in the workshop. When somethin
 - Text completion, KoboldAI and NovelAI, whose errors are worded differently, and group chats.
 - The note and its buttons on a real phone.
 
-**[[How chats open]] and [[Ordinary chats in Cast Chat]]**
+**[[How chats open]] and [[Ordinary chats in Doom Scroll]]**
 
-- Your own chats coming up in Cast Chat: long ones, ones written with DES, ones with pictures.
-- Cast Chat under SillyTavern's top bar with your own SillyTavern theme, your own chat width, and SillyTavern's panels pinned or moved about.
-- SillyTavern's drawers opened over Cast Chat with a finger, on a real phone.
+- Your own chats coming up in Doom Scroll: long ones, ones written with DES, ones with pictures.
+- Doom Scroll under SillyTavern's top bar with your own SillyTavern theme, your own chat width, and SillyTavern's panels pinned or moved about.
+- SillyTavern's drawers opened over Doom Scroll with a finger, on a real phone.
 - The last chat opening by itself on your own setup, on a phone and through the tunnel, with SillyTavern's Auto-load Last Chat off and with it on.
 - A group chat with more than one member.
-- DES installed beside DWE: its own floating button is no longer hidden while Cast Chat is up.
+- DES installed beside DWE: its own floating button is no longer hidden while Doom Scroll is up.
 
 **[[Phone gestures]]**
 

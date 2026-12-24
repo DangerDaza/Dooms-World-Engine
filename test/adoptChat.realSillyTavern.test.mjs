@@ -3,7 +3,7 @@
  * stand-in model: SillyTavern's own Seraphina chat, a reply from the model,
  * then the D button's "Make this chat a chapter". Checks the chapter's file
  * on disk, that the chat it came from is byte for byte as it was, and that
- * the chapter plays on in Cast Chat. Skipped unless a SillyTavern is at
+ * the chapter plays on in Doom Scroll. Skipped unless a SillyTavern is at
  * hand: set DWE_ST_DIR (test/support/realSt.mjs says how to get one).
  */
 import test from 'node:test';
@@ -63,7 +63,7 @@ test('an ordinary chat made a chapter, in a real SillyTavern', { skip, timeout: 
             await c.selectCharacterById(i);
         });
         await until(() => page.evaluate(() => SillyTavern.getContext().chat.length >= 1), 'Seraphina\'s greeting');
-        // her chat comes up in Cast Chat; this exchange is written on SillyTavern's own screen, asked for from the D button
+        // her chat comes up in Doom Scroll; this exchange is written on SillyTavern's own screen, asked for from the D button
         await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box', { timeout: 30000 });
         await page.click(D);
         await page.click('#dwe-d [data-do=own]');
@@ -77,7 +77,7 @@ test('an ordinary chat made a chapter, in a real SillyTavern', { skip, timeout: 
         const seraphinaDir = path.join(st.dataRoot, 'default-user', 'chats', before.folder);
         const original = await readFile(path.join(seraphinaDir, `${before.id}.jsonl`), 'utf8');
 
-        // Cancel first: back to SillyTavern's own screen on the same chat, and the app opens next where it was left (the chat, in Cast Chat), not on the form
+        // Cancel first: back to SillyTavern's own screen on the same chat, and the app opens next where it was left (the chat, in Doom Scroll), not on the form
         await page.click(D);
         await page.click('#dwe-d [data-do=adopt]');
         await page.waitForSelector('form[data-action=adopt-save]');
@@ -85,7 +85,7 @@ test('an ordinary chat made a chapter, in a real SillyTavern', { skip, timeout: 
         await page.waitForFunction(() => !document.body.classList.contains('dwe-open'));
         assert.equal(await page.evaluate(() => SillyTavern.getContext().getCurrentChatId()), before.id);
         await page.click(D);
-        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#dwe-d .dwe-d-item')].map(b => b.textContent)), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Workshop', 'Settings']);
+        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#dwe-d .dwe-d-item')].map(b => b.textContent)), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Doom Scroll', 'Make this chat a chapter', 'Workshop', 'Settings']);
         await page.click('#dwe-d [data-do=open]');
         await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box');
         assert.equal(await page.locator('.dwe-chapter .dwe-msg').count(), 3);

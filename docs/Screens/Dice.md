@@ -14,7 +14,7 @@ Checks and saving throws inside a chapter. A roll is a d20 plus what the charact
 
 ## What it does
 
-**A roll in Cast Chat.** A roll shows as a small box in the message it belongs to: who rolled and on what, the face the die showed, what was added, the total, the number it had to reach, and **Passed** or **Failed**. Under that, where the bonus came from and what was at stake. A natural 20 and a natural 1 are named as such.
+**A roll in Doom Scroll.** A roll shows as a small box in the message it belongs to: who rolled and on what, the face the die showed, what was added, the total, the number it had to reach, and **Passed** or **Failed**. Under that, where the bonus came from and what was at stake. A natural 20 and a natural 1 are named as such.
 
 **Your own roll.** A die button sits beside the message box in a chapter.
 
@@ -85,7 +85,7 @@ The short version: a roll is written into the message it belongs to, and nothing
 - The result of a roll is only ever the dice's own. A number the model writes into a roll is thrown away and the roll is made properly.
 - Your own roll is made when the message is sent, never before. A roll you could see first and then decide not to send would not be a roll.
 - No store for rolls. A roll lives in its message. See [[How a roll is kept]].
-- The roll's box has no hover or moving styles, like everything else in [[Cast Chat]]'s rows.
+- The roll's box has no hover or moving styles, like everything else in [[Doom Scroll]]'s rows.
 
 ## Waiting on Dazia
 
@@ -115,6 +115,6 @@ The short version: a roll is written into the message it belongs to, and nothing
 - [[Carrying a reply on]]
 - [[Stats]]
 - [[Chapter view]]
-- [[Cast Chat]]
+- [[Doom Scroll]]
 - [[Parts inside a chapter]]
 - [[Settings]]

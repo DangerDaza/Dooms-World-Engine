@@ -69,7 +69,7 @@ test('a note tag inside the words still comes out as its note, and the player\'s
     assert.deepEqual(blocksOf('I write <div>a sign</div>', { speech: false, own: true }).map(b => b.kind), ['narration', 'html']);
 });
 
-test('Cast Chat draws the block in a row of its own with no name over it; a message of comments alone shows nothing', (t) => {
+test('Doom Scroll draws the block in a row of its own with no name over it; a message of comments alone shows nothing', (t) => {
     useCleaner(marking);
     t.after(() => useCleaner(null));
     const cast = makeCast({ characters: [] });

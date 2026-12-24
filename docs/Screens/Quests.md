@@ -107,7 +107,7 @@ The rebuild was also the chance to leave DES's quest troubles behind (see [[Why 
 - Every change goes through the store's "change the world as it is now", never through a screen's own copy of the world.
 - Nothing about an offer is stored on a message. Offers are read from the chat as it stands.
 - The cut is ended before SillyTavern builds the next prompt. The quests hear "a reply is starting" before the part that writes the prompts does: keep that order.
-- An ordinary chat gets none of this. See [[Ordinary chats in Cast Chat]].
+- An ordinary chat gets none of this. See [[Ordinary chats in Doom Scroll]].
 
 ## Waiting on Dazia
 

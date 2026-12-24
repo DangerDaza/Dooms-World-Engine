@@ -48,24 +48,24 @@ One campaign chosen:
 
 ![[workshop-identity-desktop.webp]]
 
-- Name, kind (player character or NPC), pronouns, and "also known as" (other names they go by, which Cast Chat also recognises).
+- Name, kind (player character or NPC), pronouns, and "also known as" (other names they go by, which Doom Scroll also recognises).
 - **Description:** who they are. For a player character, the AI is told this.
 - **Appearance:** how they look, for pictures of them. **Write it for me** under the box has the model write it from the description, and saves what it wrote at once.
 - **LoRAs for pictures of them:** the small files that keep their face the same from one picture to the next, one to a line. Used when pictures come from ComfyUI.
-- **Colours:** their dialogue colour, and whether their lines in [[Cast Chat]] are filled, with which fill and ink colour.
+- **Colours:** their dialogue colour, and whether their lines in [[Doom Scroll]] are filled, with which fill and ink colour.
 - **Portrait:** pick a picture file, or press **Generate picture** to have one drawn from the Appearance box. A picture file is shrunk to at most 1,024 pixels on its long side. A drawn picture is shown first, with **Use this picture**, **Try again** and **Discard**, and a line under it says where pictures come from and leads to the page that sets it. See [[Image generation]].
 - **Delete character**, which asks first and removes their pictures too.
 - For a character brought over from DES, a section **Brought over from DES** shows the relationship text and lorebook link that came with them.
 
 **Personality:** a short description of how they are, and quotes, things they would say. The narrator is reminded of both while the character is in the scene. It has its own page: [[Personality tab]].
 
-**Expressions:** a picture for each mood. Cast Chat shows the picture that fits the mood of each line.
+**Expressions:** a picture for each mood. Doom Scroll shows the picture that fits the mood of each line.
 
 ![[workshop-expressions-desktop.webp]]
 
 There are 28 moods to start with (the same labels SillyTavern's expression pictures use, so pictures made for it fit), and you can add others. Pick several files named after their moods (`joy.png`, `anger.webp`) and each goes to its place. Mood pictures are added by hand for now: a generator for a character's whole set is planned, and a line on the tab says so.
 
-**Voice:** which voice reads their lines in Cast Chat, and a note on how they speak (pace, accent, mood). The list offers the voices of your ElevenLabs account, the voices you made with Google in DES, and Google's thirty standard voices. **Hear it** tries a voice before you save. See [[Reading aloud]].
+**Voice:** which voice reads their lines in Doom Scroll, and a note on how they speak (pace, accent, mood). The list offers the voices of your ElevenLabs account, the voices you made with Google in DES, and Google's thirty standard voices. **Hear it** tries a voice before you save. See [[Reading aloud]].
 
 ![[workshop-voice-desktop.webp]]
 
@@ -146,4 +146,4 @@ There are 28 moods to start with (the same labels SillyTavern's expression pictu
 - [[Image generation]]
 - [[Copy from DES]]
 - [[Character library]]
-- [[Cast Chat]]
+- [[Doom Scroll]]

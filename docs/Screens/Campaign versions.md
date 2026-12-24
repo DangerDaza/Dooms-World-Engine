@@ -34,7 +34,7 @@ A character can be a different person in each campaign. The Workshop keeps a **B
 
 **Removing a version.** **Remove this version**, under the tiles, asks first. That campaign goes back to Base. Base itself is never removed this way. Pictures only that version used are deleted. A picture that Base or another version still shows is kept.
 
-**While you play.** A chapter uses every character as its campaign has them: the campaign's own version where there is one, Base where there is not. That covers what the narrator is told about your player characters, the lorebooks they bring, the note on [[Who is in the scene]], the pictures and mood pictures in [[Cast Chat]], and the cards and sheets of the [[Cast View]]. There is nothing to switch on. It follows the chapter.
+**While you play.** A chapter uses every character as its campaign has them: the campaign's own version where there is one, Base where there is not. That covers what the narrator is told about your player characters, the lorebooks they bring, the note on [[Who is in the scene]], the pictures and mood pictures in [[Doom Scroll]], and the cards and sheets of the [[Cast View]]. There is nothing to switch on. It follows the chapter.
 
 **Belonging.** A character with a version for a campaign belongs to that campaign and to its world. A character with only Base belongs to none, and can still be played anywhere.
 
@@ -88,7 +88,7 @@ All of these are Claude's choices, told to Dazia and not confirmed.
 - When a campaign or a world is deleted, a character's version for it stays on the character. Its tile says "A campaign that was deleted", and it can be removed from there.
 - A version cannot be moved to another campaign. It can be made again there as a copy.
 - The form that starts a chapter does not say which version each player will be played as.
-- An ordinary SillyTavern chat shown in Cast Chat has no campaign, so it shows everyone's Base.
+- An ordinary SillyTavern chat shown in Doom Scroll has no campaign, so it shows everyone's Base.
 
 ## Where it lives
 

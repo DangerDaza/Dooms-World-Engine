@@ -8,23 +8,23 @@ updated: 2026-12-12
 ---
 # Full-screen shell
 
-How DWE takes over the page, and gives it back. It does so in two ways: the whole page for most screens, and only SillyTavern's chat area for Cast Chat.
+How DWE takes over the page, and gives it back. It does so in two ways: the whole page for most screens, and only SillyTavern's chat area for Doom Scroll.
 
 ## What it does
 
-**For Worlds, the Workshop, Lorebooks, Settings and every screen but Cast Chat:**
+**For Worlds, the Workshop, Lorebooks, Settings and every screen but Doom Scroll:**
 
 - SillyTavern's own screen is hidden. Hidden completely, so the browser does not lay it out or draw it, and the Tab key and screen readers skip it.
 - DWE's screen takes its place.
 - Things SillyTavern adds to the page while DWE is open, such as its popups and its notices, are left alone and show on top.
 - The [[D button]] stays.
 
-**For Cast Chat** (a chapter, or an ordinary chat):
+**For Doom Scroll** (a chapter, or an ordinary chat):
 
 - Only SillyTavern's chat area is hidden, as completely.
-- Cast Chat stands in its place, under SillyTavern's top bar, across the width of the screen.
-- SillyTavern's top bar, its drawers, its wand menu, its popups and its notices are all left as they are, and open over Cast Chat. The D button sits under them too, as it does over SillyTavern's own chat.
-- A side panel of SillyTavern's that is pinned open keeps its room, and Cast Chat starts beside it.
+- Doom Scroll stands in its place, under SillyTavern's top bar, across the width of the screen.
+- SillyTavern's top bar, its drawers, its wand menu, its popups and its notices are all left as they are, and open over Doom Scroll. The D button sits under them too, as it does over SillyTavern's own chat.
+- A side panel of SillyTavern's that is pinned open keeps its room, and Doom Scroll starts beside it.
 
 Going from one kind of screen to the other switches between the two. When DWE closes, everything is put back exactly as it was.
 
@@ -43,16 +43,16 @@ The second way came with Dazia's ask of 12 Dec 2026 to hide SillyTavern's chat e
 - Each thing on the page that DWE hides is marked, so closing can restore exactly those and nothing else.
 - SillyTavern's notices and the D button are kept by name. Popups are kept because SillyTavern shows them in the browser's top layer.
 - DWE's own screen is placed just before the D button on the page, so the Tab key reaches the screen first.
-- Escape asks the screen that is up first; only if that screen has nothing to undo does it lead away: back to the chat in Cast Chat, or to SillyTavern's screen when no chat is open. In Cast Chat itself Escape never leads away.
-- Escape is left to SillyTavern while one of its popups is open, and in Cast Chat also while one of its drawers is open.
+- Escape asks the screen that is up first; only if that screen has nothing to undo does it lead away: back to the chat in Doom Scroll, or to SillyTavern's screen when no chat is open. In Doom Scroll itself Escape never leads away.
+- Escape is left to SillyTavern while one of its popups is open, and in Doom Scroll also while one of its drawers is open.
 - Under the bar, DWE sits just below SillyTavern's own drawers and menus in the page's layers and above its chat. Its top edge is kept clear by the height SillyTavern gives its bar.
 
 ## Rules to keep
 
 - The D button is kept by its id when SillyTavern is hidden.
 - Escape inside a form is the form's, never a lost draft.
-- For Cast Chat, hide SillyTavern's chat area and nothing else. Its bar and drawers are how the model is connected and set up.
-- Cast Chat and the D button stay under SillyTavern's drawers, menus and popups. Something SillyTavern opened on purpose is never covered.
+- For Doom Scroll, hide SillyTavern's chat area and nothing else. Its bar and drawers are how the model is connected and set up.
+- Doom Scroll and the D button stay under SillyTavern's drawers, menus and popups. Something SillyTavern opened on purpose is never covered.
 
 ## Where it lives
 

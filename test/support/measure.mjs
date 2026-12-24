@@ -100,7 +100,7 @@ async function main() {
         await sleep(1500);
         if (SLOWDOWN > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: SLOWDOWN });
 
-        /** SillyTavern's own chat screen, by the D button's last line: Cast Chat has no ✕, and that screen stays until the chapter is asked for again. */
+        /** SillyTavern's own chat screen, by the D button's last line: Doom Scroll has no ✕, and that screen stays until the chapter is asked for again. */
         const ownScreen = async () => { await page.click('#dwe-d .dwe-d-button'); await page.click('#dwe-d [data-do="own"]'); await page.waitForSelector('#dwe-root', { state: 'detached' }); };
         const modes = {
             sillytavern: {

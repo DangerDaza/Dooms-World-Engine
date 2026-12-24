@@ -235,13 +235,13 @@ function autoBlock(v) {
 /** The "Reading aloud" section of Settings. */
 export function voicesSetting(v) {
     const any = Object.values(v.ready || {}).some(Boolean);
-    const status = !v.on ? 'Switched off. Nothing is read aloud, and Cast Chat shows no speaker buttons.'
+    const status = !v.on ? 'Switched off. Nothing is read aloud, and Doom Scroll shows no speaker buttons.'
         : !v.checked ? 'On. Asking SillyTavern which voice services it holds a key for…'
             : !v.reachable ? 'On, but SillyTavern could not be asked which voice services it holds a key for. Check the connection, then check again.'
                 : !any ? 'On, but no voice service is connected yet, so nothing can be read. Connect ElevenLabs, Google or OpenRouter below.'
                     : !v.narrator ? 'On. A character with a voice is read in it. The Narrator has no voice yet, so narration and anyone without a voice are not read: pick one below.'
                         : !playable(v.narrator, v.ready) ? 'On. A character with a voice is read in it, but the Narrator\'s voice can\'t be played yet, so narration is not read. See below.'
-                            : 'On. Cast Chat reads the story aloud: each character in their own voice whenever they speak, and the Narrator for everything else.';
+                            : 'On. Doom Scroll reads the story aloud: each character in their own voice whenever they speak, and the Narrator for everything else.';
     const good = v.on && v.checked && v.reachable && any && !!v.narrator && playable(v.narrator, v.ready);
     const again = v.on ? `<button type="button" class="dwe-btn" data-action="voice-check"${v.checking ? ' disabled' : ''}>${v.checking ? 'Checking…' : 'Check again'}</button>` : '';
     const twice = v.on && v.auto && v.stReads
@@ -250,7 +250,7 @@ export function voicesSetting(v) {
     const rest = v.on ? `${twice}${elevenBlock(v)}${googleBlock(v)}${openRouterBlock(v)}${narratorBlock(v)}${autoBlock(v)}` : '';
     return `<section class="dwe-setting dwe-voice-setting">
         <h2 class="dwe-h2">Reading aloud</h2>
-        <p class="dwe-setting-about">Cast Chat can read the story to you. Each character speaks in the voice picked on their Voice tab in the Workshop, and the Narrator reads the rest. The voices come from ElevenLabs, from Google or through OpenRouter, on your own account with them.</p>
+        <p class="dwe-setting-about">Doom Scroll can read the story to you. Each character speaks in the voice picked on their Voice tab in the Workshop, and the Narrator reads the rest. The voices come from ElevenLabs, from Google or through OpenRouter, on your own account with them.</p>
         <p class="dwe-setting-status${good ? ' dwe-setting-good' : ''}" role="status">${esc(status)}</p>
         <div class="dwe-actions">${toggle('voice-toggle', v.on)}${again}</div>
         ${rest}
@@ -283,11 +283,11 @@ export function voiceTab(c, library, ui, view = null) {
         <p class="dwe-item-meta">Google's voices are told how to speak with every line. An ElevenLabs voice already has its own way of speaking, so this is not sent to it.</p>
         ${state}${why ? `<p class="dwe-voice-note" role="status">${esc(why)}</p>` : ''}
         <div class="dwe-actions"><button type="submit" class="dwe-btn dwe-btn-main">Save</button><button type="button" class="dwe-btn" data-action="voice-hear" title="Press again to stop">Hear it</button>${ui.saved ? '<span class="dwe-saved" role="status">Saved</span>' : ''}</div>
-        <p class="dwe-item-meta">${esc(c.name || 'This character')} is read in this voice whenever they speak in Cast Chat. Hearing an ElevenLabs voice here plays its own sample and costs nothing; a Google voice says one short line.</p>
+        <p class="dwe-item-meta">${esc(c.name || 'This character')} is read in this voice whenever they speak in Doom Scroll. Hearing an ElevenLabs voice here plays its own sample and costs nothing; a Google voice says one short line.</p>
     </form>`;
 }
 
-// ─── Cast Chat ─────────────────────────────────────────────────────────────
+// ─── Doom Scroll ─────────────────────────────────────────────────────────────
 
 /**
  * The button in a chapter's header: Stop while something is read;

@@ -1,5 +1,5 @@
 /*
- * Dice: a roll's box in Cast Chat, the die button, picker and waiting roll
+ * Dice: a roll's box in Doom Scroll, the die button, picker and waiting roll
  * by the message box, and the Dice section of Settings
  * (src/diceScreens.js). No colour is named here: each one is a --dwe-…
  * variable from theme.css. Rules start with .dwe-chapter or
@@ -8,7 +8,7 @@
  */
 
 /* ── A roll's box ─────────────────────────────────────────────────────────
-   No hover and no transition: it sits among Cast Chat's rows, where those
+   No hover and no transition: it sits among Doom Scroll's rows, where those
    made scrolling slower. */
 .dwe-chapter .dwe-roll { display: flex; align-items: center; gap: 12px; margin: 3px 0; padding: 8px 12px 8px 10px; border: 1px solid var(--dwe-cc-divide); border-left: 3px solid var(--dwe-line-strong); border-radius: var(--dwe-radius-small); background: var(--dwe-cc-card); color: var(--dwe-text); font-size: 0.92em; font-style: normal; line-height: 1.45; text-align: left; }
 /* The row a roll stands in is a note tag's (chapter.css makes those small and grey): a roll is read at the size of the words round it. */

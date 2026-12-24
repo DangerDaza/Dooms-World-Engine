@@ -22,7 +22,7 @@
  * @param {object|null} [deps.update]  src/extensionUpdate.js: updating Dooms World Engine, and switching its branch
  * @param {object|null} [deps.notes]  src/authorNotes.js makeAuthorNotes: the Author's Note presets
  * @param {object|null} [deps.kept]  src/keptActions.js: the kept copies of worlds and the character file, in Your data
- * @param {{ view(): { chosen: string }, set(look: string): void }|null} [deps.look]  how Cast Chat sets a line out: 'rows' or 'cards' (src/chapterScreens.js)
+ * @param {{ view(): { chosen: string }, set(look: string): void }|null} [deps.look]  how Doom Scroll sets a line out: 'rows' or 'cards' (src/chapterScreens.js)
  */
 export function makeSettings({ replies = null, setup = null, accent = null, dButton = null, ownScreen = null, marking = null, personality = null, tracker = null, items = null, dice = null, limits = null, voices = null, lorebookMove = null, gestures = null, images = null, look = null, update = null, notes = null, kept = null, readForm = (form) => new FormData(form) }) {
     let checking = false;

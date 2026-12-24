@@ -81,7 +81,7 @@ test('blocks: a note tag is a block of its own, where it stood, between the spee
     assert.deepEqual(blocksOf('```\n<items>+1</items>\n```', { noteTags: TAGS }).map(b => b.kind), ['code']);
 });
 
-test('Cast Chat: a note tag is drawn by its part as a small row, and one that draws nothing leaves no row and no words', () => {
+test('Doom Scroll: a note tag is drawn by its part as a small row, and one that draws nothing leaves no row and no words', () => {
     const parts = partsOf(reply('It opens.\n\n<items>+1 iron <key></items>\n\n<here>Mara</here>'), cast, { noteTags: TAGS });
     assert.equal(parts.length, 2);
     assert.equal(parts[1].key, 'dwe-row dwe-tagnote dwe-tagnote-items');

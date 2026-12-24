@@ -6,20 +6,20 @@ since: PR 20
 changed: PR 35
 updated: 2026-12-16
 ---
-# Ordinary chats in Cast Chat
+# Ordinary chats in Doom Scroll
 
-An ordinary SillyTavern chat, one that is not a chapter, shown in [[Cast Chat]] as it is.
+An ordinary SillyTavern chat, one that is not a chapter, shown in [[Doom Scroll]] as it is.
 
 ![[ordinary-chat-desktop.webp]]
 
 ## What it does
 
-Any SillyTavern chat with a character or a group can be shown in Cast Chat and written in from there: send, stop, regenerate, swipe, continue, edit and delete all work as they do in a chapter. A reply that fails gets its note and **Send again** here too, since they add nothing to the chat. See [[When a reply fails]].
+Any SillyTavern chat with a character or a group can be shown in Doom Scroll and written in from there: send, stop, regenerate, swipe, continue, edit and delete all work as they do in a chapter. A reply that fails gets its note and **Send again** here too, since they add nothing to the chat. See [[When a reply fails]].
 
 **How it comes up:**
 
-- By itself, whenever SillyTavern opens the chat. Every chat opens in Cast Chat now. See [[How chats open]].
-- By the [[D button]]'s **Show this chat in Cast Chat**, after SillyTavern's own screen was asked for.
+- By itself, whenever SillyTavern opens the chat. Every chat opens in Doom Scroll now. See [[How chats open]].
+- By the [[D button]]'s **Show this chat in Doom Scroll**, after SillyTavern's own screen was asked for.
 
 **What the screen shows:**
 
@@ -38,7 +38,7 @@ Any SillyTavern chat with a character or a group can be shown in Cast Chat and w
 
 ## Why it's there
 
-Dazia asked for "every chat" as one of the choices for how chats open (12 Dec 2026), and for the behaviour of a chat outside DWE to be decided and said plainly. This is that decision: an ordinary chat **can** show Cast Chat, so "every chat" means every chat.
+Dazia asked for "every chat" as one of the choices for how chats open (12 Dec 2026), and for the behaviour of a chat outside DWE to be decided and said plainly. This is that decision: an ordinary chat **can** show Doom Scroll, so "every chat" means every chat.
 
 Later the same day Dazia asked for SillyTavern's chat to be hidden entirely ("If we are taking full control of messaging then we should just hide ST's chat entirely right?"). So this is no longer one choice among three: it is how every chat that is not a chapter is shown.
 
@@ -73,7 +73,7 @@ It also gives a chat from before DWE a way to be read in DWE's look without maki
 ## Related
 
 - [[How chats open]]
-- [[Cast Chat]]
+- [[Doom Scroll]]
 - [[Chapter view]]
 - [[Make this chat a chapter]]
 - [[Routes]]

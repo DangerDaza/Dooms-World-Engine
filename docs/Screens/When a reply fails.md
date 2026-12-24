@@ -7,13 +7,13 @@ updated: 2026-12-16
 ---
 # When a reply fails
 
-When a reply does not come, Cast Chat says so under your message, says why in plain words, and offers to send again without adding your message a second time.
+When a reply does not come, Doom Scroll says so under your message, says why in plain words, and offers to send again without adding your message a second time.
 
 ![[reply-failed-desktop.webp]]
 
 ## What it does
 
-**The note.** When a reply fails, a note appears right under the newest message in [[Cast Chat]]. It has four parts:
+**The note.** When a reply fails, a note appears right under the newest message in [[Doom Scroll]]. It has four parts:
 
 - **What became of the reply**, in bold: "No reply came", "The reply broke off part way", "The reply came back empty", "This reply may be cut short", "The reply was not carried on" or "No new version was written".
 - **Why**, in one or two plain sentences. For example: the model's service says too many requests were sent; it did not accept the API key; the request was too big for the model; something between your device and SillyTavern, such as a tunnel, answered with an error page; the connection to SillyTavern dropped.
@@ -42,14 +42,14 @@ The note stays until you ask again, send something else or press **Dismiss**. Si
 
 **What gets no note.** A reply you stopped yourself. A reply the [[Dice]] stopped to make a roll. A slash command. Looking at an earlier version of a reply. None of those failed.
 
-It works the same in an [[Ordinary chats in Cast Chat|ordinary chat]] shown in Cast Chat.
+It works the same in an [[Ordinary chats in Doom Scroll|ordinary chat]] shown in Doom Scroll.
 
 ## Why it's there
 
 > [!quote] Dazia, 16 Dec 2026
 > "There's no way to send a failed message again and it also doesn't tell you why it failed"
 
-Before this, a failed reply in Cast Chat looked like nothing happening. SillyTavern says why in a small notice at the top of the screen that is gone in about four seconds, and Cast Chat said nothing of its own. To ask again you had to know that sending an empty message does it.
+Before this, a failed reply in Doom Scroll looked like nothing happening. SillyTavern says why in a small notice at the top of the screen that is gone in about four seconds, and Doom Scroll said nothing of its own. To ask again you had to know that sending an empty message does it.
 
 Trying each kind of failure in a real SillyTavern showed it was worse than a short notice. For several kinds SillyTavern shows nothing at all:
 
@@ -106,7 +106,7 @@ All of these are Claude's choices, made while building and not confirmed.
 - **A new version that fails part way leaves its broken version among the versions.** Try another version adds one after it; the broken one can be swiped back to.
 - **A model service that stops answering in the middle of a reply without closing the connection** makes SillyTavern wait for ever. That is SillyTavern's own; press Stop. A stopped reply gets no note.
 - **A failure found by reading, not telling.** The reasons were worked out from SillyTavern 1.19.1 with a chat completion model. Text completion, KoboldAI and NovelAI word their errors differently; they still get a note, but more of them may fall to "answered with an error" with the words shown as they came.
-- **A reply asked for from SillyTavern's own screen gets no note,** only one asked for in Cast Chat.
+- **A reply asked for from SillyTavern's own screen gets no note,** only one asked for in Doom Scroll.
 - **Group chats** were not tried.
 - **Not tried in your own SillyTavern, on a real phone or through the tunnel.** See [[Not tried for real yet]].
 
@@ -122,9 +122,9 @@ All of these are Claude's choices, made while building and not confirmed.
 
 ## Related
 
-- [[Cast Chat]]
+- [[Doom Scroll]]
 - [[Chapter view]]
 - [[Replies when the phone locks]]
 - [[Server plugin]]
 - [[SillyTavern bridge]]
-- [[Ordinary chats in Cast Chat]]
+- [[Ordinary chats in Doom Scroll]]

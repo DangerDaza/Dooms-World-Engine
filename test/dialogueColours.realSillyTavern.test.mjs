@@ -104,7 +104,7 @@ async function startChapter(page) {
 async function pickInSettings(page, way) {
     await page.click('#dwe-d .dwe-d-button');
     await page.click('#dwe-d .dwe-d-item[data-do="settings"]');
-    await page.click(`${R}.dwe-set-row[data-section="cast-chat"]`);    // Settings is a list of sections: this is in "Cast Chat"
+    await page.click(`${R}.dwe-set-row[data-section="cast-chat"]`);    // Settings is a list of sections: this is in "Doom Scroll"
     await page.waitForSelector(`${R}.dwe-setting:has-text("Who is speaking")`);
     await page.check(`${R}input[data-action=setting-marking][value=${way}]`);
     await page.waitForFunction((w) => (SillyTavern.getContext().extensionSettings.doomsWorldEngine || {}).marking === w, way);
@@ -185,7 +185,7 @@ test('who is speaking, three ways: the narrator is told the colours with every r
             assert.deepEqual(await spoken(page), [['Mara', MARA]], 'a line in a colour alone is found by the colour');
         });
 
-        await t.test('By name, picked in a chapter\'s options: nothing about colours is said, and Cast Chat colours the lines itself', async () => {
+        await t.test('By name, picked in a chapter\'s options: nothing about colours is said, and Doom Scroll colours the lines itself', async () => {
             await page.click('.dwe-ch-menu');
             await page.check('input[name=marking][value=names]');
             await page.waitForFunction(() => (SillyTavern.getContext().extensionSettings.doomsWorldEngine || {}).marking === 'names');

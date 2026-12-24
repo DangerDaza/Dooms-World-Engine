@@ -103,7 +103,7 @@ Tags: `dwe/screen`, `dwe/how-it-works`, `dwe/big-picture`, `dwe/decisions`, `dwe
 
 - Plain words, short sentences, as if said aloud. Dazia often listens rather than reads.
 - Say who decided. "Dazia decided" and "Claude's choice, not confirmed" are different things, and the page must say which.
-- Use DWE's names: Cast Chat, Cast View, Workshop (see [[Glossary]]).
+- Use DWE's names: Doom Scroll, Cast View, Workshop (see [[Glossary]]).
 - Page names must be unique in the vault, and must not use `: ? * " < > | # ^ [ ]`, so they work on Windows and as links.
 - Nothing private goes in: no real names, addresses, device names or folder paths from anyone's computer.
 - Pictures are WebP, at most 1280 pixels wide, in `Pictures`. See [[Picture tool]].

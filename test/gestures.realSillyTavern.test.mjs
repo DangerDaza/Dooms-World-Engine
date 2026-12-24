@@ -3,8 +3,8 @@
  * stand-in model: that the two side pages stand under SillyTavern's top
  * bar and under its drawers, that a page waiting off the edge never makes
  * the screen wider, that SillyTavern's own swipe gesture (a new version
- * of the last reply) is not set off by a swipe on Cast Chat, and that
- * three quick taps open the D button's menu over Cast Chat and over
+ * of the last reply) is not set off by a swipe on Doom Scroll, and that
+ * three quick taps open the D button's menu over Doom Scroll and over
  * SillyTavern's own screen, but not inside one of its drawers. Skipped
  * unless a SillyTavern is at hand: set DWE_ST_DIR (test/support/realSt.mjs
  * says how to get one). Pictures are saved as test/out-gestures-….png.
@@ -172,7 +172,7 @@ test('touch gestures in a real SillyTavern, at a phone\'s size', { skip, timeout
         assert.equal(model.state.requests.length, asked, 'and nothing was asked of the model');
         assert.equal(await page.evaluate(() => SillyTavern.getContext().powerUserSettings.gestures), true, 'with SillyTavern\'s own gestures switched on');
 
-        // ── three quick taps in Cast Chat: SillyTavern's top bar, the chapter's bar, Cast View and the D button slide away ──
+        // ── three quick taps in Doom Scroll: SillyTavern's top bar, the chapter's bar, Cast View and the D button slide away ──
         const chatTop = await page.evaluate(() => Math.round(document.querySelector('.dwe-ch-scroll').getBoundingClientRect().top));
         await finger.knock(150, 330);
         await page.waitForFunction(() => document.body.classList.contains('dwe-clear'));

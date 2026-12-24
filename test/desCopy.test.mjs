@@ -56,7 +56,7 @@ test('the settings DES has a counterpart for are read as the values they would b
     assert.deepEqual(s.items, { on: true, narrator: true, notices: false, packSlots: 20, stashSlots: 8 });
     assert.deepEqual(s.dice, { on: true, narrator: true, others: false, often: 'freely', crits: false, proficiency: 3, dc: { easy: 8, medium: 12, hard: 16, 'very-hard': 21, 'nearly-impossible': 26 }, usual: 'very-hard' });
     assert.equal(s.look, 'cards');
-    assert.deepEqual(settingsFromDes({ chatBubbleMode: 'off' }), {}, 'Cast Chat is always on here: "off" has no counterpart');
+    assert.deepEqual(settingsFromDes({ chatBubbleMode: 'off' }), {}, 'Doom Scroll is always on here: "off" has no counterpart');
     assert.deepEqual(settingsFromDes({ inventory: { enabled: false, packSlots: 30 }, attributes: { criticals: false }, chatBubbleMode: 'discord' }), { look: 'rows' }, 'a part DES had switched off is left alone: a copy never switches anything off here');
 });
 
@@ -112,7 +112,7 @@ test('with nothing here yet, a DES world becomes a world and each campaign in us
     assert.deepEqual(plan.characters, { total: 3, fresh: 3, pending: 0, colours: 0, loras: 0, versions: 1, already: 0, players: 1, npcs: 2, waiting: 1 });
     assert.deepEqual(plan.lore.wanted.slice().sort(), ['BW Houses', 'BW Lore', 'Eld Lore', 'House Rules', 'Mara Book', 'Old Tam', 'Scenes Continuity BW'], 'the books DES uses for what is being copied; "Unrelated" is not one');
     assert.deepEqual([plan.lore.here, plan.lore.missing, plan.lore.attach], [7, [], 0], 'all of them are in SillyTavern, which is where they stay');
-    assert.deepEqual(plan.settings.parts, ['Items', 'Dice', 'how Cast Chat looks']);
+    assert.deepEqual(plan.settings.parts, ['Items', 'Dice', 'how Doom Scroll looks']);
     assert.equal(plan.settings.on, true);
     assert.deepEqual(plan.kept, { worlds: 1, maps: 1, news: 1, savedAt: 0, due: true });
     assert.deepEqual(plan.counts, { campaigns: 2, worlds: 2, stories: 2, chapters: 4, chaptersHere: 0, states: 2, attach: 0, characters: 3, versions: 1, colours: 0, loras: 0, voices: 0 });
@@ -388,7 +388,7 @@ test('a copy lists the voices made in DES here once, and a second run finds them
     const html = renderDesCopy({ status: 'ready', plan }, {}, { header: () => '', errorLine: () => '', crumbs: () => '' });
     assert.match(html, /<h2 class="dwe-h2">Voices<\/h2>[\s\S]*2 voices you designed or cloned with Google in DES will be listed here, so any character can be given one on their Voice tab: The old storyteller, My own voice\./);
     assert.match(html, /Only each voice&#39;s name and its id with Google are copied\.|Only each voice's name and its id with Google are copied\./);
-    assert.match(html, /Set Items, Dice, how Cast Chat looks and Reading aloud here the way DES had them/);
+    assert.match(html, /Set Items, Dice, how Doom Scroll looks and Reading aloud here the way DES had them/);
 
     const result = await runDesCopy(s.deps, {}, s.opt);
     assert.equal(result.voices, 2);

@@ -115,7 +115,7 @@ What DWE does with a book once it is attached is in part two.
 All optional. All yours to supply.
 
 - **Pictures.** DWE draws worlds and campaign symbols itself. A character's portrait and mood pictures are yours to add. Any size will do: DWE makes a large portrait smaller. See [[Workshop]]. A portrait can also be drawn for you, once you have brought something that draws (13).
-- **Other characters.** The narrator can voice anyone. The ones you add to the Workshop get a face and colours in [[Cast Chat]], and a [[Personality tab|personality and quotes]] that keep them in voice.
+- **Other characters.** The narrator can voice anyone. The ones you add to the Workshop get a face and colours in [[Doom Scroll]], and a [[Personality tab|personality and quotes]] that keep them in voice.
 - **Stats.** If you want the dice to tell characters apart, give them scores on their Stats tab. Without them everyone rolls from the same starting score. See [[Stats]].
 
 ### 9. The server part
@@ -185,7 +185,7 @@ DWE changes none of these. They are yours, and this is what each one does to DWE
 
 | SillyTavern setting | What it does to DWE | What to do |
 | --- | --- | --- |
-| **Streaming** | With it on, Cast Chat draws a reply while it is being written, and a reply stops at the moment the narrator calls for a roll. With it off, each reply arrives whole. | Switch it on. |
+| **Streaming** | With it on, Doom Scroll draws a reply while it is being written, and a reply stops at the moment the narrator calls for a roll. With it off, each reply arrives whole. | Switch it on. |
 | **Context size and response length** | DWE's shares of the prompt are percentages of the room these two leave. | Set them for your model, as you would anyway. |
 | **Auto-load Last Chat** (User Settings) | Nothing you need to set. DWE opens the last chat you used by itself when the page loads; where this setting is on, DWE leaves the opening to SillyTavern, and you land in the same chat. See [[How chats open]]. | As you like. |
 | **World Info settings** (budget, scan depth) | DWE hands the attached books to SillyTavern's own lorebook engine, so these apply to them. See [[How lore reaches a reply]]. | Leave them as you like them. |
@@ -214,7 +214,7 @@ None of this needs anything from you.
 - Makes its one hidden character card, and puts every chapter's chat on it. No card per character, no card per scene. See [[Stage card]].
 - Makes and names each chapter's chat, and marks it so the chat always knows which chapter it is.
 - Puts your player characters' names in place of yours while a chapter is in play, and puts yours back when you leave. See [[Playing a chapter]].
-- Opens the right chat when you press Continue, and shows it in Cast Chat. See [[How chats open]].
+- Opens the right chat when you press Continue, and shows it in Doom Scroll. See [[How chats open]].
 
 **It tells the narrator what it needs to know,** with every reply:
 
@@ -226,7 +226,7 @@ None of this needs anything from you.
 
 It keeps all of that within its share of the prompt, so the chat is never crowded out, and the [[Prompt viewer]] shows exactly what was added and what was left out. See [[Prompt registry]] and [[Space limits]].
 
-**It draws the chat.** Each spoken line with its speaker's picture, name and colours, the picture changing with the mood, while the reply is still being written. Beside it, the scene and everyone in it. See [[Cast Chat]] and [[Cast View]].
+**It draws the chat.** Each spoken line with its speaker's picture, name and colours, the picture changing with the mood, while the reply is still being written. Beside it, the scene and everyone in it. See [[Doom Scroll]] and [[Cast View]].
 
 **It keeps track.**
 

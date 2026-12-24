@@ -1,6 +1,6 @@
 /**
  * A scene picture in a reply: its tag, its file's name, and the row that
- * shows it in Cast Chat. Pure.
+ * shows it in Doom Scroll. Pure.
  *
  * A scene picture is kept the way a roll is: as a tag in the reply it was
  * drawn after, and nowhere else.
@@ -141,7 +141,7 @@ export function trimPics(messages) {
 }
 
 /**
- * The row that stands where a pic tag stood, in Cast Chat: the picture, as
+ * The row that stands where a pic tag stood, in Doom Scroll: the picture, as
  * a link that opens it by itself. '' for a tag that names no scene picture
  * (the tag is still taken out of the words).
  */

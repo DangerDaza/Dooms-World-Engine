@@ -2,7 +2,7 @@
 tags:
   - dwe/decisions
 status: on main
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 # Decision log
 
@@ -30,8 +30,8 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | A proper character library first. | Not SillyTavern's personas. | [[Character library]], [[Workshop]] |
 | DWE's own chapter view. | Chats show in DWE's own full-screen view, drawn live, not SillyTavern's chat screen. | [[Chapter view]] |
 | The Workshop, and what comes over from DES. | Basics, expressions, voice, relationships, stats. Not knives, not LoRAs. A one-time import that can be run again and never writes back. Relationships to be fully overhauled later. (LoRAs came back on 14 Dec 2026, with image generation: see below.) | [[Workshop]], [[Copy from DES]] |
-| Two names. | DES's bubble chat is **Cast Chat**. DES's present characters panel is the **Cast View**. | [[Glossary]] |
-| The one exception to fresh code. | "The presentation of the bubble chat was solely mine in DES you can copy that part over. like the styling" | [[Cast Chat]] |
+| Two names. | DES's bubble chat is **Doom Scroll**. DES's present characters panel is the **Cast View**. | [[Glossary]] |
+| The one exception to fresh code. | "The presentation of the bubble chat was solely mine in DES you can copy that part over. like the styling" | [[Doom Scroll]] |
 | Work in parallel. | Split the build into several threads at once. | [[How the work is done]] |
 
 ## 11 Dec 2026: the screens
@@ -64,8 +64,8 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | This vault. | "I'd like to build a obsidian vault that has every aspect of dwe in it and it is explained what it does and why it's there". Kept in the repository's `docs` folder, not in a separate vault. | [[Keeping this vault current]] |
 | What a player brings. | By voice: "We need to make a list of expectations that we expect the user to do. Like things that they need to bring to the system to make it work. And then we need to cover everything outside of that." The user is a player setting up their own SillyTavern. The list is written down and kept in this vault. | [[What you bring and what DWE does]] |
 | Lorebooks are the player's to bring. | "Lore books are also on the player". Said when the list of what a player brings was read back with lorebooks among the optional extras. DWE keeps and attaches lorebooks and gets them to the narrator. The only book it writes itself is a story's Canon, the record of play; the lore of the world is the player's. | [[What you bring and what DWE does]] |
-| Open chats in Cast Chat. | Asked for through their assistant: a setting so chats open in the Cast Chat view by default, with the normal chat view hidden, instead of only through the button. As an option: off, DWE chapters only, or every chat. For a chat outside DWE, the behaviour was left to be decided and said plainly. On main the same day. Replaced later that day by the next line. | [[How chats open]], [[Ordinary chats in Cast Chat]] |
-| Hide SillyTavern's chat entirely, and load into the last chat. | "If we are taking full control of messaging then we should just hide ST's chat entirely right? And when loading in it should load into the last chat they used in DWE". Their assistant put it back as: hide only the chat area and keep SillyTavern's top bar (the model connection, presets and extensions panels still live there), a line in the D menu to show SillyTavern's screen for when something breaks, no more need for SillyTavern's "Auto-load Last Chat", and "How chats open" replaced by always using Cast Chat. Dazia: "Send it". | [[How chats open]], [[Full-screen shell]], [[D button]] |
+| Open chats in Doom Scroll. | Asked for through their assistant: a setting so chats open in the Doom Scroll view by default, with the normal chat view hidden, instead of only through the button. As an option: off, DWE chapters only, or every chat. For a chat outside DWE, the behaviour was left to be decided and said plainly. On main the same day. Replaced later that day by the next line. | [[How chats open]], [[Ordinary chats in Doom Scroll]] |
+| Hide SillyTavern's chat entirely, and load into the last chat. | "If we are taking full control of messaging then we should just hide ST's chat entirely right? And when loading in it should load into the last chat they used in DWE". Their assistant put it back as: hide only the chat area and keep SillyTavern's top bar (the model connection, presets and extensions panels still live there), a line in the D menu to show SillyTavern's screen for when something breaks, no more need for SillyTavern's "Auto-load Last Chat", and "How chats open" replaced by always using Doom Scroll. Dazia: "Send it". | [[How chats open]], [[Full-screen shell]], [[D button]] |
 | Workshop characters as picture tiles. | "I also want to change the character view to be tiles with the characters picture and their name under it", then "Sorry not character view but the workshop character workshop". The Workshop's front screen, not the Cast View. On main the same day. | [[Workshop]] |
 | Ways to narrow the Workshop. | "I'd like ways to sort them like sort from campaigns sort by world sort by characters with pictures". All three are on the Workshop's tiles as choices that narrow them. By world and by campaign reads a character's version per campaign: asked how a character should count as belonging to a world or campaign, Dazia answered with the version per campaign system, below. | [[Workshop]], [[Campaign versions]] |
 | Canon memory with relationships. | "We need to rebuild the rolling memory from des. It would fire every x messages and take the last y messages and pull important info out of them and add them to the "cannon"." And: "I want the facts of the relationships to be stored with the characters and loaded when they're in the scene". The design that followed got "Send it". On main the same day. | [[Canon memory]] |
@@ -107,7 +107,7 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |
 | --- | --- | --- |
-| SillyTavern's top bar above Cast Chat only. | Asked on a card, "Keep SillyTavern's top bar above which Dooms World Engine screens?", with two choices: only above Cast Chat, or above every DWE screen. Dazia chose "Only above Cast Chat". That is how it was built on 12 Dec: Worlds, the Workshop, Lorebooks and Settings still cover the whole page. | [[How chats open]], [[Full-screen shell]] |
+| SillyTavern's top bar above Doom Scroll only. | Asked on a card, "Keep SillyTavern's top bar above which Dooms World Engine screens?", with two choices: only above Doom Scroll, or above every DWE screen. Dazia chose "Only above Doom Scroll". That is how it was built on 12 Dec: Worlds, the Workshop, Lorebooks and Settings still cover the whole page. | [[How chats open]], [[Full-screen shell]] |
 
 ## 13 Dec 2026: phone gestures
 
@@ -135,7 +135,7 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Two sources and no others. | "no image sources beyond SillyTavern's Image Generation and ComfyUI". | [[Image generation]], [[How a picture is made]] |
 | Redo the Settings menu, in sections. | "We need to redo the settings menu and make it actually useful and have sections". Asked whether that meant World Engine's: "Yes that's world engine". The layout was to be shown before building. | [[Settings]] |
 | Scene pictures, built as Dazia described them in DES. | Built on "Yes to Workshop first with scene pictures next" (above), and on Dazia's description of them in DES: "every 5 turns or so an AI comes in and reads the last 10-15 messages and makes a picture of it, with my current pipeline and my LoRAs". So: every 5 replies, 12 messages read, the same two sources, the characters' LoRAs in. Off until switched on. Where a picture shows was asked the same day and is not answered yet; it is built in the chat, under its reply (PR 48). | [[Scene pictures]], [[Image generation]] |
-| Build the Settings layout that was shown. | Shown eight sections, each a line that says how things stand (Look, Cast Chat, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data): "Just go ahead and build it I doubt it will be the last version". Built as shown (PR 47), and expected to change again. | [[Settings]] |
+| Build the Settings layout that was shown. | Shown eight sections, each a line that says how things stand (Look, Doom Scroll, Playing a chapter, What the narrator is told, Image generation, Reading aloud, Phone and controls, Your data): "Just go ahead and build it I doubt it will be the last version". Built as shown (PR 47), and expected to change again. | [[Settings]] |
 
 ## 15 Dec 2026: DES's image settings, with one button
 
@@ -149,7 +149,7 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | Decision | In Dazia's words, or what was chosen | Where it shows |
 | --- | --- | --- |
 | A way to send a failed message again, and the reason it failed. | "There's no way to send a failed message again and it also doesn't tell you why it failed". Asked whether this was about DWE: "for my fucking app for fucking dwe". | [[When a reply fails]] |
-| The reason comes from the API or SillyTavern, and is shown where the message failed. | Read back to Dazia as: "Add a way to resend a failed message in DWE's chat, and show why it failed, using the error from the API or SillyTavern, right where the message failed." Dazia: "Send it". Built as a note under the newest message in Cast Chat with **Send again** (PR 50). Everything else about it is Claude's choice: see [[Waiting on Dazia]]. | [[When a reply fails]], [[Cast Chat]] |
+| The reason comes from the API or SillyTavern, and is shown where the message failed. | Read back to Dazia as: "Add a way to resend a failed message in DWE's chat, and show why it failed, using the error from the API or SillyTavern, right where the message failed." Dazia: "Send it". Built as a note under the newest message in Doom Scroll with **Send again** (PR 50). Everything else about it is Claude's choice: see [[Waiting on Dazia]]. | [[When a reply fails]], [[Doom Scroll]] |
 
 ## 18 Dec 2026: characters with no picture get one by themselves
 
@@ -164,11 +164,11 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | The phone's Back no longer leaves SillyTavern. | Asked "It's there a way to stop silly tavern from closing when you hit the back button on Android?", and offered that DWE catch Back itself: close whatever panel or menu is open, otherwise go up one level (chapter to story, and so on up to Worlds), and at the top ask before leaving. Dazia: "Yes". Built with a switch in Settings, on to start (PR 52). The rest is Claude's choice: see [[Waiting on Dazia]]. | [[Back button]] |
 
-## 18 Dec 2026: the model's HTML drawn in Cast Chat
+## 18 Dec 2026: the model's HTML drawn in Doom Scroll
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |
 | --- | --- | --- |
-| Cast Chat draws a reply's HTML the way SillyTavern does, through SillyTavern's own safety cleaner. | Shown a name plate printed as code: "I take it this is cast chats attempt at showing html?" Offered to draw it as SillyTavern does, with the same cleanup that strips scripts, Dazia said "Yes" (PR 53). HTML comments are hidden. | [[Cast Chat]] |
+| Doom Scroll draws a reply's HTML the way SillyTavern does, through SillyTavern's own safety cleaner. | Shown a name plate printed as code: "I take it this is cast chats attempt at showing html?" Offered to draw it as SillyTavern does, with the same cleanup that strips scripts, Dazia said "Yes" (PR 53). HTML comments are hidden. | [[Doom Scroll]] |
 
 ## 19 Dec 2026: every intro as swipes of the first message
 
@@ -183,17 +183,17 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | A campaign's version of a character can have lorebooks of its own, used there in place of Base's. | Ottla's Miros version kept getting the other Ottla's book; asked whether a character can use its own lorebook in each campaign, Dazia said "that should already be a thing". Built on the version's Lorebooks tab (PR 56). | [[Campaign versions]], [[Lorebook layers]] |
 
-## 19 Dec 2026: bigger pictures in Cast Chat
+## 19 Dec 2026: bigger pictures in Doom Scroll
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |
 | --- | --- | --- |
-| The speaker's picture beside a line in Cast Chat is three times its size, in rows and cards. | "We need to triple the size of portraits in cast chat". 40 by 51 pixels became 120 by 153, on a phone too (PR 57). That a speaker carrying on uses the full width on a phone is Claude's choice: see [[Waiting on Dazia]]. | [[Cast Chat]] |
+| The speaker's picture beside a line in Doom Scroll is three times its size, in rows and cards. | "We need to triple the size of portraits in cast chat". 40 by 51 pixels became 120 by 153, on a phone too (PR 57). That a speaker carrying on uses the full width on a phone is Claude's choice: see [[Waiting on Dazia]]. | [[Doom Scroll]] |
 
 ## 19 Dec 2026: three taps leave only the chat
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |
 | --- | --- | --- |
-| In Cast Chat the triple tap hides everything but the chat, and the next one shows it all again. | "Also let's change the triple tap to hide all UI elements minus the chat and then to show all UI elements. That includes the D button and the two bars at the top including the silly tavern bar". The rest is Claude's choice: see [[Waiting on Dazia]]. | [[Phone gestures]] |
+| In Doom Scroll the triple tap hides everything but the chat, and the next one shows it all again. | "Also let's change the triple tap to hide all UI elements minus the chat and then to show all UI elements. That includes the D button and the two bars at the top including the silly tavern bar". The rest is Claude's choice: see [[Waiting on Dazia]]. | [[Phone gestures]] |
 | The message box stays when the rest is hidden. | Asked on a card, "Keep the message box showing while everything else is hidden?", Dazia chose "Keep the message box". | [[Phone gestures]] |
 | It moves smoothly. | "I'd like there to be a nice animation between the transition instead of just like a glitchy appearing out of nowhere". Each part slides back into its edge as the chat grows. | [[Phone gestures]] |
 
@@ -258,7 +258,7 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 
 | Decision | In Dazia's words, or what was chosen | Where it shows |
 | --- | --- | --- |
-| Back leads to the chat being played, in Cast Chat, not up to Worlds. | "the back button fix that we made that goes back to the worlds we actually need that to go back to the main chat", "Like our chat not st chat" (PR 69). | [[Back button]] |
+| Back leads to the chat being played, in Doom Scroll, not up to Worlds. | "the back button fix that we made that goes back to the worlds we actually need that to go back to the main chat", "Like our chat not st chat" (PR 69). | [[Back button]] |
 | In the chat, what Back does is a choice: do nothing, or warn and then leave. It starts on doing nothing. | "I would make both and make it an option", "But default to do nothing". | [[Back button]], [[Settings]] |
 
 ## 22 Dec 2026: a version can take Base's picture
@@ -273,6 +273,12 @@ Only decisions Dazia made are here. Choices Claude made that Dazia has not confi
 | --- | --- | --- |
 | A save takes in what another device saved, instead of writing over it. | Dazia first thought it was SillyTavern's ("It's a silly tavern issue and I think it's out of scope"); told it was DWE's own, they said "Sure do it". | [[Saves across devices]] |
 | Keep the last few copies of each world and the character file, nothing bigger. | "again, not sure this is what n scope but if you really think we need it then maybe", then "Sure do it" to the small version. SillyTavern's chats and settings stay out of scope. | [[Saves across devices]] |
+
+## 23 Dec 2026: Cast Chat is now Doom Scroll
+
+| Decision | In Dazia's words, or what was chosen | Where it shows |
+| --- | --- | --- |
+| The chat drawn with each speaker's picture, name and colours is called Doom Scroll, here and in DES. | "change it to Doom scroll", and "yes both" when asked whether Dooms World Engine takes the name too. Only the words people see changed; names inside the code and saved settings keep the old one, so nothing saved stops working: Claude's choice. | [[Doom Scroll]] |
 
 ## Related
 

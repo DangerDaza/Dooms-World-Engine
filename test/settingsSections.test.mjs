@@ -49,7 +49,7 @@ const memory = { view: { on: true, every: 6, read: 12, running: false, last: nul
 
 test('Settings has eight sections, and a route names one of them or the list', () => {
     assert.deepEqual(SETTINGS_SECTIONS.map(s => s.id), IDS);
-    assert.deepEqual(SETTINGS_SECTIONS.map(s => s.name), ['Look', 'Cast Chat', 'Playing a chapter', 'What the narrator is told', 'Image generation', 'Reading aloud', 'Phone and controls', 'Your data']);
+    assert.deepEqual(SETTINGS_SECTIONS.map(s => s.name), ['Look', 'Doom Scroll', 'Playing a chapter', 'What the narrator is told', 'Image generation', 'Reading aloud', 'Phone and controls', 'Your data']);
     assert.ok(SETTINGS_SECTIONS.every(s => s.about && /\.$/.test(s.about)), 'each says what it is, in a sentence');
     assert.equal(FIRST_SECTION, 'look');
     assert.equal(sectionById('voice').name, 'Reading aloud');

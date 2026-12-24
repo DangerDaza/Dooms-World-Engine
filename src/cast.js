@@ -1,6 +1,6 @@
 /**
  * The cast of a chapter, for drawing it: who a spoken line belongs to and
- * how it looks in Cast Chat (name, picture, colours). Pure.
+ * how it looks in Doom Scroll (name, picture, colours). Pure.
  *
  * A speaker marked by name is found by that name: a character's name or
  * one of their aliases, the chapter's player characters first. When no one

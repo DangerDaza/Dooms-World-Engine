@@ -9,7 +9,7 @@
  *     <div style="background: #2b2b2b; padding: 12px">MOURNE</div>
  *     <!-- GFX_END -->
  *
- * SillyTavern draws those. Cast Chat does too: this file finds them in a
+ * SillyTavern draws those. Doom Scroll does too: this file finds them in a
  * message's words (`htmlPieces`), takes the comments out
  * (`withoutComments`), and hands each block to the one cleaner it was
  * given (`useCleaner`): in SillyTavern that is SillyTavern's own

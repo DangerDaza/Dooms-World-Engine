@@ -1,9 +1,9 @@
 /**
- * The model's own HTML in Cast Chat, inside a real SillyTavern with a
+ * The model's own HTML in Doom Scroll, inside a real SillyTavern with a
  * stand-in model. Skipped unless a SillyTavern is at hand (set DWE_ST_DIR;
  * test/support/realSt.mjs says how to get one).
  *
- * What only a real SillyTavern can show: that the cleaner Cast Chat is
+ * What only a real SillyTavern can show: that the cleaner Doom Scroll is
  * handed is SillyTavern's own DOMPurify with its hooks, so a block is drawn
  * styled while a script, an event handler and a style block are gone, and a
  * class the model wrote gets SillyTavern's `custom-` in front.
@@ -31,7 +31,7 @@ const PLATE = 'Rannveig rubs the plate clean with her thumb and holds it up to t
     + 'MOURNE\nPROPERTY OF BAM<script>window.hacked=2</script>\n</div>\n<style>#dwe-root { display: none !important; }</style>\n<!-- GFX_END -->\n\n'
     + '<font color=#e0707c name="Rannveig" mood="amusement">"There you are."</font>';
 
-test('the model\'s HTML is drawn in Cast Chat through SillyTavern\'s own cleaner', { skip, timeout: 300000 }, async () => {
+test('the model\'s HTML is drawn in Doom Scroll through SillyTavern\'s own cleaner', { skip, timeout: 300000 }, async () => {
     const model = await makeMockModel({ delayMs: 10, chunk: 12 });
     const st = await startSillyTavern({ modelUrl: model.url });
     const files = path.join(st.dataRoot, 'default-user', 'user', 'files');

@@ -22,7 +22,7 @@
  *         <div class="dwe-cv-sheet">…</div>
  *     </aside>
  *
- * A card's colour arrives as --dwe-char, as a line's does in Cast Chat.
+ * A card's colour arrives as --dwe-char, as a line's does in Doom Scroll.
  */
 
 import { esc } from './html.js';

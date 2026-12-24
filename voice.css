@@ -1,6 +1,6 @@
 /* Reading aloud: the speaker in a chapter's header, the speaker on a message, the line being read,
    and the "Reading aloud" section of Settings. Every rule starts with a class of its own (dwe-voice-…),
-   and every colour is one of the theme's. Nothing on a Cast Chat row moves or fades: the mark on the
+   and every colour is one of the theme's. Nothing on a Doom Scroll row moves or fades: the mark on the
    line being read is put on and taken off whole. */
 
 /* The header button sits in a slot that takes no room of its own, so it can be swapped without the header being drawn again. */

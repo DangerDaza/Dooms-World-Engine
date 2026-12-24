@@ -41,7 +41,7 @@ export const SWIPE = Object.freeze({
 
 /**
  * The setting: the gestures, and the phone's Back staying in the app (src/phoneBack.js), are on until switched off.
- * `inChat` is what Back does in Cast Chat once nothing is left to close: 'stay' (nothing, the start: Dazia, 22 Dec 2026,
+ * `inChat` is what Back does in Doom Scroll once nothing is left to close: 'stay' (nothing, the start: Dazia, 22 Dec 2026,
  * "I would make both and make it an option", "But default to do nothing") or 'leave' (say so once, and the next Back leaves).
  */
 export function normalizeGesturePrefs(value) {
@@ -301,7 +301,7 @@ export function makeGestures({ doc, win, prefs = null, on = {}, now = null, log 
             prefs.set({ ...chosen(), [which]: !!isOn });
             if (!isOn) { if (which === 'swipes') drop(); else knocks.reset(); }
         },
-        /** What Back does in Cast Chat with nothing left to close: 'stay' or 'leave'. */
+        /** What Back does in Doom Scroll with nothing left to close: 'stay' or 'leave'. */
         setInChat(way) {
             if (!prefs) return;
             prefs.set({ ...chosen(), inChat: way === 'leave' ? 'leave' : 'stay' });

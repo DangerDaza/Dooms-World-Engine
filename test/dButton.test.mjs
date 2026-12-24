@@ -146,7 +146,7 @@ test('the Settings screen has the D button\'s switch, and says how to get in wit
     assert.ok(on.indexOf('The D button') > on.indexOf('Screen awake'), 'after the settings that were there');
 
     const off = renderSettings({ replies: repliesView, checking: false, setup: null, dButton: { on: false, side: 'right' } }, parts, IN_PHONE);
-    assert.match(off, /Switched off\. From Cast Chat, the ‹ at the top left leads to the story or to Worlds, and Settings is the last tab on the top screens\. On SillyTavern&#39;s own screen, Dooms World Engine opens from the wand menu beside the message box\./);
+    assert.match(off, /Switched off\. From Doom Scroll, the ‹ at the top left leads to the story or to Worlds, and Settings is the last tab on the top screens\. On SillyTavern&#39;s own screen, Dooms World Engine opens from the wand menu beside the message box\./);
     assert.match(off, /data-action="d-toggle">Switch on</);
     assert.ok(!off.includes('d-side'), 'nothing to move while it is off');
 

@@ -7,7 +7,7 @@ updated: 2026-12-14
 ---
 # Scene pictures
 
-A picture of the story as it stands, drawn in the middle of play and shown in [[Cast Chat]] under the reply it was drawn after. One can be asked for on any reply, and when the switch is on one is also drawn by itself after every so many replies.
+A picture of the story as it stands, drawn in the middle of play and shown in [[Doom Scroll]] under the reply it was drawn after. One can be asked for on any reply, and when the switch is on one is also drawn by itself after every so many replies.
 
 ![[scene-picture-desktop.webp]]
 
@@ -69,7 +69,7 @@ The short version. The longer one is on [[How a picture is made]].
 
 - **Two steps.** The model is first asked, outside the chat, to describe the one moment the story is at, from the latest messages, how each character in the scene looks (their Appearance in the [[Workshop]]) and what the [[Scene tracker]] says of the time, the place and what each is wearing. It is told never to write a name, because an image generator knows nobody by name. That description is then drawn like any picture, with the style words in front.
 - **Who is in the picture** is whoever [[Cast View]] has as in the scene at that reply, and the players.
-- **The picture is kept on its reply.** A small hidden tag at the end of the reply names the picture's file, and Cast Chat draws the picture where the tag stands. The file is in SillyTavern's user files, beside the portraits. See [[Saved files]].
+- **The picture is kept on its reply.** A small hidden tag at the end of the reply names the picture's file, and Doom Scroll draws the picture where the tag stands. The file is in SillyTavern's user files, beside the portraits. See [[Saved files]].
 - **The narrator never sees a picture.** The tag is taken out of every message before a prompt is built, like the older scene blocks are.
 - **When the next one is due is counted from the chat itself:** the replies since the last one that carries a picture. Nothing is counted anywhere else, so a deleted reply, a chapter copied or opened on another device all come out right.
 - **One picture at a time,** shared with portraits. A picture due by itself while another is being made is simply skipped.
@@ -116,7 +116,7 @@ Choices Claude made that Dazia has not confirmed:
 - **No picture by itself when the reply was written with the chapter off the screen.**
 - **Closing the tab while a picture is drawn loses it,** as with portraits.
 - **Only a count of the seconds,** no progress bar.
-- **Not in an ordinary chat.** Scene pictures are a part of a chapter. See [[Ordinary chats in Cast Chat]].
+- **Not in an ordinary chat.** Scene pictures are a part of a chapter. See [[Ordinary chats in Doom Scroll]].
 
 ## Where it lives
 
@@ -126,7 +126,7 @@ Choices Claude made that Dazia has not confirmed:
 
 - [[Image generation]]
 - [[How a picture is made]]
-- [[Cast Chat]]
+- [[Doom Scroll]]
 - [[Chapter view]]
 - [[Parts inside a chapter]]
 - [[Scene tracker]]

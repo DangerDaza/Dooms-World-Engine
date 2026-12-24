@@ -61,7 +61,7 @@ test('items: the narrator\'s tag fills the pack, shows as a small row, and the n
         assert.deepEqual(await page.evaluate(() => [prompts['dwe-items'].where, prompts['dwe-items'].depth]), [1, 1], 'inside the chat, one message from its end');
         assert.match(await page.evaluate(() => prompts['dwe-item-rules'].text), /end your reply with one items tag[\s\S]*<items>Jack \+1 iron key/);
 
-        // in Cast Chat the tag is a row of its own and never words
+        // in Doom Scroll the tag is a row of its own and never words
         const row = page.locator('.dwe-msg .dwe-tagnote-items');
         assert.equal(await row.count(), 1);
         assert.equal((await row.innerText()).replace(/\s+/g, ' ').trim(), 'Jack +1 Burner phone');

@@ -76,7 +76,7 @@ import { makeNoticeLog } from './src/noticeLog.js';
 
 const ctx = () => SillyTavern.getContext();
 
-// The model's own HTML in Cast Chat goes through SillyTavern's own DOMPurify, as SillyTavern's chat does (src/richHtml.js).
+// The model's own HTML in Doom Scroll goes through SillyTavern's own DOMPurify, as SillyTavern's chat does (src/richHtml.js).
 {
     const purify = SillyTavern.libs?.DOMPurify || globalThis.DOMPurify;
     if (purify && typeof purify.sanitize === 'function') useCleaner(sillyTavernCleaner(purify));
@@ -117,7 +117,7 @@ function markingHome() {
     };
 }
 
-/** How Cast Chat looks ('rows' or 'cards'; src/chapterScreens.js), one choice for the whole app. */
+/** How Doom Scroll looks ('rows' or 'cards'; src/chapterScreens.js), one choice for the whole app. */
 function lookHome() {
     return {
         get() { return (ctx().extensionSettings[SETTINGS_KEY] || {}).look || 'rows'; },
@@ -353,7 +353,7 @@ jQuery(() => {
     const store = makeStore(disk, settingsHome(), { kept, shared: true });
     const characters = makeLibraryStore(disk, { kept });
     const shell = makeShell(document);
-    const fails = makeFailWatch({ notices: makeNoticeReader({ doc: document, win: window }) });    // why a reply failed, for the note in Cast Chat (src/replyFails.js)
+    const fails = makeFailWatch({ notices: makeNoticeReader({ doc: document, win: window }) });    // why a reply failed, for the note in Doom Scroll (src/replyFails.js)
     const st = makeSillyTavern(ctx, { fails });
     const lorebooks = makeLorebookStore(st.books);    // the lorebooks are SillyTavern's own; nothing of them is kept here
     // The lorebooks Dooms World Engine kept for itself before that are moved to SillyTavern once (src/lorebookMove.js).
@@ -375,7 +375,7 @@ jQuery(() => {
     play.sceneFrom((record, messages) => castKeeper.scene(record, messages));    // Cast View keeps the one list of who is in the scene
     play.addPart((record) => castKeeper.part(record));    // that list and what the scene tracker asks for, for the prompts
     beforePrompt.push((chat) => { if (play.current()) trimScenes(chat, { keepNewest: castKeeper.from() === 'tracker' }); });    // only the newest scene block is sent, and none while the tracker is off
-    beforePrompt.push((chat) => { if (play.current()) trimPics(chat); });    // nothing of a scene picture is sent to the narrator: its tag is only for Cast Chat (src/scenePicMarks.js)
+    beforePrompt.push((chat) => { if (play.current()) trimPics(chat); });    // nothing of a scene picture is sent to the narrator: its tag is only for Doom Scroll (src/scenePicMarks.js)
     beforePrompt.push((chat) => { if (play.current()) trimOldTrackers(chat); });    // tracker data (note tags, DES's leftovers) goes out only on the last 10 messages (src/oldTrackers.js)
     lastBeforePrompt.push((chat, type) => { if (play.current()) keepWritten(chat, st.chat.messages(), type, st.thoughtsWrap()); });    // Continue writes its copy back as the reply: it gets the reply as written, marks and all
     // The two pages a sideways swipe brings in over a chapter's chat on a narrow screen (src/sidePages.js): Cast View from the left, the Atlas from the right.
@@ -469,7 +469,7 @@ jQuery(() => {
         landed: async (library) => {
             if (app) app.setLibrary(library);
             if (play.current()) await play.refresh();
-            chapter.renew();    // Cast View and Cast Chat take up the library with the new picture
+            chapter.renew();    // Cast View and Doom Scroll take up the library with the new picture
         },
     });
     // End chapter (src/handoffRun.js): memory reads the end, the model writes the note the next chapter carries on from, and the person checks it.
@@ -492,7 +492,7 @@ jQuery(() => {
     }
     const openChat = { now: () => st.chatNow(), ref: () => st.currentRef(), busy: () => st.chat.busy() };
     const accent = makeAccent({ prefs: settingsPart('accent'), wear: (id) => { document.documentElement.dataset.dweAccent = id; } });
-    // Chats open in Cast Chat (src/opensIn.js): the one SillyTavern has open comes up by itself, the last one used is opened at the start.
+    // Chats open in Doom Scroll (src/opensIn.js): the one SillyTavern has open comes up by itself, the last one used is opened at the start.
     const opensIn = makeOpensIn({
         prefs: settingsPart('lastChat'),
         host: {
@@ -514,18 +514,18 @@ jQuery(() => {
     shell.onShow(() => opensIn.release());    // Dooms World Engine was put up again: SillyTavern's own screen is no longer asked for
     /** Puts the app away for SillyTavern's own screen, and keeps that screen up until the app is opened again. */
     const ownScreen = () => { opensIn.hold(); shell.hide(); };
-    const showable = () => !!play.current() || !!castable(openChat.now(), openChat.ref());    // a chat is open that Cast Chat can show
+    const showable = () => !!play.current() || !!castable(openChat.now(), openChat.ref());    // a chat is open that Doom Scroll can show
     const dButton = makeDButton({
         doc: document, win: window, prefs: settingsPart('dButton'), place: dPlaceHome(),
         host: { isOpen: () => shell.isOpen(), route: () => app.state().route, open: () => app.open(), go: (to) => app.go(to), own: ownScreen, chat: () => !!adoptable(openChat.now(), openChat.ref()), cast: showable, chapter: () => !!play.current() },
     });
-    // The cleared view (src/clearView.js): in Cast Chat three quick taps slide everything but the chat away, and three more bring it back; elsewhere they open the D button's menu.
+    // The cleared view (src/clearView.js): in Doom Scroll three quick taps slide everything but the chat away, and three more bring it back; elsewhere they open the D button's menu.
     const clearView = makeClearView({ doc: document, win: window, castChat: () => shell.isOpen() && shell.covers() === 'chat', menu: dButton });
-    // Touch gestures (src/gestures.js): three quick taps clear Cast Chat or open the D button's menu, a sideways swipe in a chapter brings a side page in.
+    // Touch gestures (src/gestures.js): three quick taps clear Doom Scroll or open the D button's menu, a sideways swipe in a chapter brings a side page in.
     const gestures = makeGestures({ doc: document, win: window, prefs: settingsPart('gestures'), on: { knock: (point) => clearView.knock(point), swipe: (dir, target) => sidePages.swipe(dir, target) } });
     // The phone's Back (src/phoneBack.js): closes what is open (the D menu, SillyTavern's popup or drawer, then the app's own), else goes up a screen; at the top it asks once.
     const touchScreen = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);    // a phone or tablet: a laptop with a touch screen still has a mouse first, and keeps the browser's own Back
-    // Back with nothing left to close: on SillyTavern's own screen it brings Cast Chat up again, and in Cast Chat it stays unless set to leave (`gestures.inChat`).
+    // Back with nothing left to close: on SillyTavern's own screen it brings Doom Scroll up again, and in Doom Scroll it stays unless set to leave (`gestures.inChat`).
     const backToChat = () => {
         if (!shell.isOpen()) {
             if (!showable()) return false;
@@ -559,7 +559,7 @@ jQuery(() => {
         desCopy: { items: itemStore, disk, st, prefs: desCopyPrefs({ play, look: lookHome(), voices, images }) },
         handoff: { openSoon: (id) => handoffTool.openSoon(id), opening: (text, note) => handoff.withScene(text, note), bridge: (args) => handoff.bridgeFromStory(args) },
     });
-    // After the app's own listener: the chat SillyTavern has just opened comes up in Cast Chat, and is remembered as the last one used.
+    // After the app's own listener: the chat SillyTavern has just opened comes up in Doom Scroll, and is remembered as the last one used.
     play.onChange((current, ref) => {
         const chat = openChat.now();
         opensIn.opened({ key: chat.key, chapter: current ? ref : null, ordinary: !!castable(chat, ref), card: chat.card, group: chat.groupId });
@@ -589,6 +589,6 @@ jQuery(() => {
     st.onGeneration('ended', () => { memory.afterReply(); });    // not waited for: a memory pass must never hold a reply up
     play.sync();
     st.onReady(() => { lorebookMove.settled(); });    // SillyTavern has its lorebook list: books kept here before are moved to it, once
-    st.onReady(() => opensIn.start());    // SillyTavern has read its characters: the last chat used is opened, and comes up in Cast Chat
+    st.onReady(() => opensIn.start());    // SillyTavern has read its characters: the last chat used is opened, and comes up in Doom Scroll
     console.log('[Dooms World Engine] ready');
 });

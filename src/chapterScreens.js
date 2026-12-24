@@ -1,6 +1,6 @@
 /**
  * The chapter view's markup: the frame (header, options, message list,
- * message box) and the parts of one message, drawn as Cast Chat. Pure:
+ * message box) and the parts of one message, drawn as Doom Scroll. Pure:
  * data in, HTML out. src/chapterView.js puts it on the page and keeps it
  * in step with SillyTavern's chat.
  *
@@ -53,7 +53,7 @@ export const thoughtsOf = (m) => (m.extra && typeof m.extra.reasoning === 'strin
 
 const TYPING = '<div class="dwe-typing" role="status" aria-label="Writing"><i></i><i></i><i></i></div>';
 
-/** The two looks of Cast Chat: rows with the speaker's colour down the edge, or a card for each line. */
+/** The two looks of Doom Scroll: rows with the speaker's colour down the edge, or a card for each line. */
 export const LOOKS = Object.freeze(['rows', 'cards']);
 export const normalizeLook = (v) => (LOOKS.includes(v) ? v : LOOKS[0]);
 
@@ -229,7 +229,7 @@ export function sendingHtml(text, name, cast) {
 
 /** The three ways the narrator can be asked to mark who is speaking (src/speech.js `MARKINGS`), in the words the options and Settings share. */
 export const MARKING_CHOICES = [
-    ['names', 'By name', 'The narrator names each speaker and their mood. Cast Chat colours the line itself, from the Workshop. Speakers are exact, and mood pictures show.'],
+    ['names', 'By name', 'The narrator names each speaker and their mood. Doom Scroll colours the line itself, from the Workshop. Speakers are exact, and mood pictures show.'],
     ['colours', 'By colour', 'The narrator colours each speaker\'s lines with their Workshop dialogue colour, as in DES. A speaker is found by that colour; someone new shows as Unknown until the Workshop knows them, and there are no mood pictures.'],
     ['both', 'Both', 'The narrator names each speaker and their mood, and colours the line with their Workshop dialogue colour. Speakers are exact, mood pictures show, and the colours are in the text itself.'],
 ];
@@ -249,7 +249,7 @@ const choicesHtml = (name, action, choices, chosen) => choices.map(([value, labe
 export const lookChoicesHtml = (action, chosen) => choicesHtml('look', action, LOOK_CHOICES, normalizeLook(chosen));
 
 /**
- * The chapter's options: how Cast Chat looks, and how replies mark who is speaking.
+ * The chapter's options: how Doom Scroll looks, and how replies mark who is speaking.
  * @param {string} marking  'names', 'colours' or 'both' (src/speech.js)
  * @param {string} [look]   'rows' or 'cards'
  * @param {boolean} [reading]  a finished chapter, only read: no replies to come, so only the look is offered
@@ -257,7 +257,7 @@ export const lookChoicesHtml = (action, chosen) => choicesHtml('look', action, L
  * @param {boolean} [carried]  the chapter began with a note from the one before (src/handoffNote.js): its panel is offered
  */
 export function optionsHtml(marking, look = LOOKS[0], reading = false, plain = false, carried = false) {
-    const looks = `<fieldset class="dwe-fieldset"><legend>How Cast Chat looks</legend><div class="dwe-checks dwe-openings">${choicesHtml('look', 'chapter-look', LOOK_CHOICES, normalizeLook(look))}</div></fieldset>`;
+    const looks = `<fieldset class="dwe-fieldset"><legend>How Doom Scroll looks</legend><div class="dwe-checks dwe-openings">${choicesHtml('look', 'chapter-look', LOOK_CHOICES, normalizeLook(look))}</div></fieldset>`;
     if (reading) return looks;
     if (plain) {
         return `${looks}
@@ -356,7 +356,7 @@ export function chapterFrame(play, { draft = '', look = LOOKS[0], reading = fals
         <div class="dwe-ch-options" hidden>${optionsHtml(play.marking, look, reading, !!plain, !!(play.chapter && play.chapter.carried))}</div>
         <div class="dwe-ch-main">
             <div class="dwe-ch-scroll" tabindex="-1">
-                <div class="dwe-ch-list" role="log" aria-label="${reading ? 'The finished chapter, as Cast Chat' : `The ${what} so far, as Cast Chat`}" aria-live="off">
+                <div class="dwe-ch-list" role="log" aria-label="${reading ? 'The finished chapter, as Doom Scroll' : `The ${what} so far, as Doom Scroll`}" aria-live="off">
                     <button type="button" class="dwe-add dwe-ch-earlier" data-action="chapter-earlier" hidden>Show earlier messages</button>
                     <p class="dwe-empty dwe-ch-none" hidden>${none}</p>
                     <div class="dwe-ch-messages"></div>

@@ -128,7 +128,7 @@ test('a reader that remembers answers the same and reads a text once', () => {
     assert.deepEqual(read(text), first);
 });
 
-test('in Cast Chat the tag is a small row, never words', () => {
+test('in Doom Scroll the tag is a small row, never words', () => {
     assert.ok(NOTE_TAGS.items, 'the items tag is on the list');
     const text = 'The lock clicks.\n\n<items>Jack +1 iron key (opens the cellar); Jack -2 arrows; party +30 silver coins; ???</items>';
     const blocks = blocksOf(text, { streaming: false });

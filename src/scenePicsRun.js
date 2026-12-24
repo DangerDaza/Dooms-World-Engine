@@ -10,7 +10,7 @@
  * through (src/imageActions.js `make`: one picture at a time, whoever
  * asked); the picture is kept as a file of ours; and its tag is written
  * at the end of the reply it was drawn for (src/scenePicMarks.js), which
- * is all that is kept of it. Cast Chat draws it from there.
+ * is all that is kept of it. Doom Scroll draws it from there.
  *
  * What it is careful about:
  *   - A picture takes a minute, and the story goes on meanwhile. The reply

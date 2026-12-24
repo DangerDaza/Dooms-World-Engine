@@ -88,7 +88,7 @@ export function makeDicePlay({ st, play, prefs, int = fairInt, later = (fn, ms) 
     // ─── The dice tool (the way DES asks for a roll) ────────────────────
     // The tool's answer goes back to the model; the roll itself is written
     // into the message SillyTavern keeps the tool's call in, as a sealed
-    // roll tag, so it is in the chat like every other roll and Cast Chat
+    // roll tag, so it is in the chat like every other roll and Doom Scroll
     // draws its box there. Between the two (a moment, while SillyTavern
     // asks the tool and then saves the call) the tag waits here, under the
     // arguments the model passed.

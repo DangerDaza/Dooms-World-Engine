@@ -597,7 +597,7 @@ const SCREENS = [
         await p.evaluate(() => { const s = document.querySelector('.dwe-ch-scroll'); s.scrollTop = s.scrollHeight; });
     }],
     ['chapter-quests', async (p) => { await p.click(`${R}.dwe-quest-button`); await p.waitForSelector(`${R}.dwe-quest-drawer .dwe-quest`); }],    // the story's quests, in the chapter view's drawer
-    ['chapter-dice', async (p) => {    // rolls in Cast Chat (src/dice.js): the player's own, and one the narrator called on someone else
+    ['chapter-dice', async (p) => {    // rolls in Doom Scroll (src/dice.js): the player's own, and one the narrator called on someone else
         await p.click(`${R}[data-action="chapter-drawer-close"]`);    // the quests' drawer, open for the picture before this one
         await p.evaluate(async (more) => {
             const c = SillyTavern.getContext();
@@ -701,18 +701,18 @@ const SCREENS = [
         await p.click(`${R}[data-action="world-import-no"]`); await p.check(`${R}input[name="world"][value="copy"]`); await p.check(`${R}input[name="characters"][value="mine"]`);
         await p.click(`${R}form[data-action="world-import-run"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-wfile [data-action="go"]:has-text("Open the world")`, { timeout: 30000 });
     }, { full: true }],
-    ['chat-ordinary', async (p, w) => {    // an ordinary SillyTavern chat in Cast Chat: it comes up by itself when the app is away, and from the D button's menu when a screen of ours is up
+    ['chat-ordinary', async (p, w) => {    // an ordinary SillyTavern chat in Doom Scroll: it comes up by itself when the app is away, and from the D button's menu when a screen of ours is up
         await w.openOrdinary(p, ORDINARY);
         await p.waitForTimeout(300);
         if (!await p.locator('#dwe-root .dwe-ch-ordinary').count()) { await p.click('#dwe-d .dwe-d-button'); await p.click('#dwe-d [data-do="cast"]'); }
         await p.waitForFunction((n) => document.querySelectorAll('#dwe-root .dwe-ch-ordinary .dwe-ch-messages > .dwe-msg').length === n, ORDINARY.length);
     }],
     ['chat-ordinary-options', async (p) => { await p.click(`${R}.dwe-ch-menu`); }],
-    ['chat-ordinary-d-menu', async (p) => {    // the D button's menu over Cast Chat: its last line is the way to SillyTavern's own screen
+    ['chat-ordinary-d-menu', async (p) => {    // the D button's menu over Doom Scroll: its last line is the way to SillyTavern's own screen
         await p.click(`${R}.dwe-ch-menu`);
         await p.click('#dwe-d .dwe-d-button'); await p.waitForSelector('#dwe-d [data-do="own"]');
     }],
-    ['chat-own-screen', async (p) => {    // SillyTavern's own screen, asked for from that line, where the D button offers the way back into Cast Chat
+    ['chat-own-screen', async (p) => {    // SillyTavern's own screen, asked for from that line, where the D button offers the way back into Doom Scroll
         await p.click('#dwe-d [data-do="own"]');
         await p.click('#dwe-d .dwe-d-button'); await p.waitForSelector('#dwe-d [data-do="cast"]');
     }],
@@ -812,7 +812,7 @@ const SCREENS = [
         await p.click(`${R}[data-action="voice-toggle"]`);
         await p.waitForSelector(`${R}.dwe-voice-status:has-text("Your account has 4 voices")`);
         await p.selectOption(`${R}select[data-action="voice-narrator"]`, 'stock:Charon');
-        await p.waitForSelector(`${R}.dwe-voice-setting .dwe-setting-status:has-text("Cast Chat reads the story aloud")`);
+        await p.waitForSelector(`${R}.dwe-voice-setting .dwe-setting-status:has-text("Doom Scroll reads the story aloud")`);
     }, { only: `${R}.dwe-voice-setting` }],
     ['character-voice-on', async (p) => {    // a character's Voice tab with reading aloud on: the account's voices, the ones made in DES, Google's
         await outOfSection(p);
@@ -821,7 +821,7 @@ const SCREENS = [
         await p.selectOption(`${R}select[name="voice"]`, 'elevenlabs:Qm7vexampleVoice0002');
         await p.click(`${R}form[data-action="voice-save"] button[type="submit"]`); await p.waitForSelector(`${R}.dwe-saved`);
     }],
-    ['chapter-voice', async (p) => {    // Cast Chat with reading aloud on: the speaker in the header, and one on each message
+    ['chapter-voice', async (p) => {    // Doom Scroll with reading aloud on: the speaker in the header, and one on each message
         await p.evaluate(() => document.querySelector('#dwe-root .dwe-brand').click());
         await p.waitForSelector(`${R}.dwe-slide-here`);
         if (!await p.locator(`${R}.dwe-slide-here:has-text("Night City")`).count()) { await p.click(item('Night City')); await p.waitForSelector(`${R}.dwe-slide-here:has-text("Night City")`); }
@@ -858,7 +858,7 @@ const SCREENS = [
 /**
  * An ordinary SillyTavern chat, not a chapter, written the way Doom's
  * Enhancement Suite has the model write: each speaker's lines in their
- * colour. For the pictures of such a chat in Cast Chat (src/plainChat.js).
+ * colour. For the pictures of such a chat in Doom Scroll (src/plainChat.js).
  */
 const ORDINARY = [
     { name: 'Seraphina', is_user: false, mes: 'The glade is quiet tonight. Seraphina kneels by the fire and turns a strip of bark over in her fingers, listening to something you can\'t hear.\n\n"You are safe here," she says. "Rest."' },

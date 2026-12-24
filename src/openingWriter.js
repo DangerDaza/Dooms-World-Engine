@@ -15,7 +15,7 @@
  * open, so what it writes can sit in a campaign's list and be played by
  * anyone (`fillNames` in src/openings.js puts the names in when a story
  * starts), and to mark who speaks the way replies do, so the intro is
- * drawn in Cast Chat like any other narration.
+ * drawn in Doom Scroll like any other narration.
  *
  * The open name is `{{user}}` in an intro, but never in what the model is
  * sent: SillyTavern puts the name it has for the person in place of

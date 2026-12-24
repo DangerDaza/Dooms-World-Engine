@@ -26,7 +26,7 @@ const SHEETS = ['style.css', 'chapter.css', 'chapter-list.css', 'campaigns.css',
  * (written on the element by the screens), how much of the screen the
  * phone keyboard covers (written by the chapter view), and SillyTavern's
  * text size, top bar height and chat width (the room a pinned side panel of
- * its has, beside Cast Chat), and the sizes the cleared view slides each part
+ * its has, beside Doom Scroll), and the sizes the cleared view slides each part
  * away by (measured and written by src/clearView.js).
  */
 const FROM_ELSEWHERE = new Set(['--dwe-char', '--dwe-fill', '--dwe-ink', '--dwe-keyboard', '--dwe-clear-head', '--dwe-clear-cv-w', '--dwe-clear-cv-h', '--mainFontSize', '--topBarBlockSize', '--sheldWidth']);

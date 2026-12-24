@@ -40,7 +40,7 @@ What the characters you play are carrying. Each one has a pack, the party shares
 **While you play.**
 
 - With each reply, the narrator is given the list of what everyone carries, and told to keep to it: nobody uses or hands over what they do not have.
-- When the story puts an item in a pack or takes one out (found, bought, given, stolen, used up, lost, broken), the narrator says so in a small tag at the end of its reply. You never see the tag. In its place Cast Chat shows a small row, such as "Jack −1 Flick knife, +1 Brass tag".
+- When the story puts an item in a pack or takes one out (found, bought, given, stolen, used up, lost, broken), the narrator says so in a small tag at the end of its reply. You never see the tag. In its place Doom Scroll shows a small row, such as "Jack −1 Flick knife, +1 Brass tag".
 - The pack changes as soon as the reply is finished, and a short notice says what changed.
 - **Swipe, regenerate, edit or delete a reply, and the items follow.** If a reply gave you a key and you swipe to another version, the key goes back. If the new version gives you a lantern instead, you get the lantern.
 - Taking a reply back only gives up that reply's share. If a reply added two torches and you have used one by hand since, undoing the reply takes the other one, not more.
@@ -112,13 +112,13 @@ Three things are different from DES on purpose, each to leave one of its problem
 
 ## Where it lives
 
-`src/items.js` (the model: packs, the stash, making a change and taking it back, holding the list against the chat), `src/itemMarks.js` (reading the tag, and the small row in Cast Chat), `src/itemSymbols.js` (the 69 symbols and picking one from a name), `src/itemStore.js` (the file for each campaign), `src/itemPrompt.js` (what the narrator is told), `src/itemsPlay.js` (keeps the items in step with the open chapter, and the changes made by hand), `src/itemScreens.js` (the panel's markup and the Settings section), `src/itemsPanel.js` (the tool in the chapter's drawer), `items.css` (its sheet). Its lines in shared files: `src/speech.js` (the tag's name), `src/prompts.js` (the two entries), `index.js`.
+`src/items.js` (the model: packs, the stash, making a change and taking it back, holding the list against the chat), `src/itemMarks.js` (reading the tag, and the small row in Doom Scroll), `src/itemSymbols.js` (the 69 symbols and picking one from a name), `src/itemStore.js` (the file for each campaign), `src/itemPrompt.js` (what the narrator is told), `src/itemsPlay.js` (keeps the items in step with the open chapter, and the changes made by hand), `src/itemScreens.js` (the panel's markup and the Settings section), `src/itemsPanel.js` (the tool in the chapter's drawer), `items.css` (its sheet). Its lines in shared files: `src/speech.js` (the tag's name), `src/prompts.js` (the two entries), `index.js`.
 
 ## Related
 
 - [[Parts inside a chapter]]
 - [[Chapter view]]
-- [[Cast Chat]]
+- [[Doom Scroll]]
 - [[Prompt registry]]
 - [[Settings]]
 - [[Campaign symbols]]

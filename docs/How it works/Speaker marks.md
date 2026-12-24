@@ -12,7 +12,7 @@ How a reply says who is speaking, and how DWE reads it.
 
 ## What it does
 
-For [[Cast Chat]] to give each line to its speaker, the reply has to say who speaks. There are three ways, and one toggle between them. The toggle is in [[Settings]], under Cast Chat, in "Who is speaking", and the same one is in a chapter's ⋯ options.
+For [[Doom Scroll]] to give each line to its speaker, the reply has to say who speaks. There are three ways, and one toggle between them. The toggle is in [[Settings]], under Doom Scroll, in "Who is speaking", and the same one is in a chapter's ⋯ options.
 
 **By name.** The narrator wraps each spoken line in a tag that names the speaker and their mood:
 
@@ -20,7 +20,7 @@ For [[Cast Chat]] to give each line to its speaker, the reply has to say who spe
 <say name="Mara" mood="amusement">"You're late."</say>
 ```
 
-The narrator is told nothing about colours. Cast Chat colours the line itself, from the speaker's Workshop colour. Speakers are exact, and the mood picks the mood picture.
+The narrator is told nothing about colours. Doom Scroll colours the line itself, from the speaker's Workshop colour. Speakers are exact, and the mood picks the mood picture.
 
 **By colour.** The narrator wraps each spoken line in the speaker's Workshop dialogue colour, as DES does:
 
@@ -44,7 +44,7 @@ Speakers are exact, mood pictures show, and the colours are in the text itself, 
 
 - the Workshop colour of each character you play;
 - the Workshop colour of every Workshop character the story has named so far;
-- for a character with no colour saved, a steady stand-in colour worked out from their name, the same one Cast Chat draws them in;
+- for a character with no colour saved, a steady stand-in colour worked out from their name, the same one Doom Scroll draws them in;
 - with Both, the colour the narrator has already given to anyone the Workshop does not know, such as a guard or an innkeeper, so they keep it.
 
 The list goes out with every reply. The narrator does not have to see its own earlier replies to keep the colours straight.
@@ -70,7 +70,7 @@ Reading a message is done in two steps, by two small modules:
 
 **While a reply streams**, the same reading runs on the text so far. A half-written tag at the end is held back, and a mark that has not closed yet runs to the end, so text streams in already styled.
 
-**Finding the speaker.** A name is matched to a character's name or alias, the chapter's players first. A colour with no name is matched among the characters present. Two possible matches and nobody is picked. See [[Cast Chat]].
+**Finding the speaker.** A name is matched to a character's name or alias, the chapter's players first. A colour with no name is matched among the characters present. Two possible matches and nobody is picked. See [[Doom Scroll]].
 
 **A name and a colour together.** The name says who is speaking. A character the Workshop knows is drawn in their own Workshop colour, whatever colour the line was written in, because the Workshop is where a colour is chosen. Someone the Workshop does not know is drawn in the colour they were written in.
 
@@ -112,7 +112,7 @@ Reading a message is done in two steps, by two small modules:
 
 ## Related
 
-- [[Cast Chat]]
+- [[Doom Scroll]]
 - [[Settings]]
 - [[Carrying a reply on]]
 - [[Prompt registry]]

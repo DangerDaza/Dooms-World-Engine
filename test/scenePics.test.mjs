@@ -1,5 +1,5 @@
 // Scene pictures, the pure half: a picture's tag and file (src/scenePicMarks.js), when one is due and what the
-// model is asked (src/scenePics.js), and how Cast Chat reads a reply that carries one.
+// model is asked (src/scenePics.js), and how Doom Scroll reads a reply that carries one.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -93,7 +93,7 @@ test('nothing of a picture is sent to the narrator, and the chat itself is never
     assert.match(both[1].mes, /Time: dusk/);
 });
 
-test('Cast Chat draws the picture where its tag stands, and nothing else reads the tag as words', () => {
+test('Doom Scroll draws the picture where its tag stands, and nothing else reads the tag as words', () => {
     assert.ok(NOTE_TAGS.pic && NOTE_TAGS.pic.single === true && !NOTE_TAGS.pic.own, 'a note tag of replies only');
     const cast = makeCast({ characters: [] }, [], []);
     const parts = partsOf(reply(`The rain eased.\n\n${TAG}`), cast);

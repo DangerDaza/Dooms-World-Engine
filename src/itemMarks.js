@@ -13,7 +13,7 @@
  * new sign.
  *
  * This file reads the tag and draws the small row that stands in its place
- * in Cast Chat. It never changes anything: src/items.js does that, from
+ * in Doom Scroll. It never changes anything: src/items.js does that, from
  * what `changesOf` answers.
  */
 
@@ -177,7 +177,7 @@ export function makeChangeReader(limit = 400) {
 const MINUS_SIGN = '−';
 
 /**
- * The row that stands where an items tag was, in Cast Chat: what the reply
+ * The row that stands where an items tag was, in Doom Scroll: what the reply
  * says changed, grouped by who. '' when it says nothing. It shows what was
  * said; whether a pack could take it is in the Items panel.
  */

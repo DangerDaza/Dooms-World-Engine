@@ -54,7 +54,7 @@ test('the preview: characters, a place for each campaign and story, each chapter
     assert.match(html, /<li>Before the scenes <span class="dwe-item-meta">will be copied as a finished chapter<\/span><\/li><li>The Belt Parcel <span class="dwe-item-meta">will be copied, and stays open to play<\/span><\/li>/);
     assert.match(html, /It also carries 3 items, 3 quests, 3 canon entries and 1 scene record\. They are copied once, into the new story\./);
     assert.match(html, /<h2 class="dwe-h2">Lorebooks<\/h2><ul class="dwe-plain"><li>The 7 lorebooks DES uses are SillyTavern's own, and Dooms World Engine uses SillyTavern's books as they are, so nothing is copied\. They are attached where DES had them: a campaign's to the campaign, a character's to the character, and the ones DES had on everywhere to the world\.<\/li><\/ul>/);
-    assert.match(html, /<input type="checkbox" name="settings" data-action="des-copy-option" checked><span>Set Items, Dice and how Cast Chat looks here the way DES had them<\/span>/);
+    assert.match(html, /<input type="checkbox" name="settings" data-action="des-copy-option" checked><span>Set Items, Dice and how Doom Scroll looks here the way DES had them<\/span>/);
     assert.match(html, /Kept for later[\s\S]*Maps, places, clocks, a world's cast and its news have no home in Dooms World Engine yet/);
     assert.match(html, /<button type="submit" class="dwe-btn dwe-btn-main">Copy from DES<\/button><span class="dwe-item-meta">3 characters, 1 campaign version, 2 new worlds, 2 new campaigns and 4 chapters<\/span>/);
     assert.equal(html.includes('<script'), false);

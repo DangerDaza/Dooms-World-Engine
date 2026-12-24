@@ -273,7 +273,7 @@ test('chapter tools: the drawer sits beside the chat on a wide screen, over its 
     } finally { await phone.close(); }
 });
 
-test('chapter tools take no part in an ordinary SillyTavern chat shown in Cast Chat: no buttons, and what is sent is what was typed', { skip }, async () => {
+test('chapter tools take no part in an ordinary SillyTavern chat shown in Doom Scroll: no buttons, and what is sent is what was typed', { skip }, async () => {
     const t = await open();
     const { page } = t;
     try {

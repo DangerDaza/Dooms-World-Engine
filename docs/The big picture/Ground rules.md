@@ -13,7 +13,7 @@ The rules every part of the build follows, each with the reason it exists. The w
 | Rule | Why |
 | --- | --- |
 | **Fresh code only.** Never copy files or code from DES or RPG Companion. DES may be read to learn what a feature should do. | So the whole project is Dazia's own, under one closed licence. See [[Why it was rebuilt]]. |
-| **One exception: how Cast Chat looks.** DES's chat styling and its colour choices may be brought over. Before bringing anything more, check in DES's history that the lines are Dazia's. | Dazia made that look themselves. See [[Cast Chat]]. |
+| **One exception: how Doom Scroll looks.** DES's chat styling and its colour choices may be brought over. Before bringing anything more, check in DES's history that the lines are Dazia's. | Dazia made that look themselves. See [[Doom Scroll]]. |
 | **Symbols and spheres are drawn for this project.** None comes from an icon set or a picture file. | Same reason: nothing here may come under someone else's licence. See [[Campaign symbols]], [[World spheres]]. |
 | **SillyTavern's field names, never its code.** | SillyTavern is AGPL. A file format can be used; code cannot be copied into a closed project. |
 
@@ -61,7 +61,7 @@ The rules every part of the build follows, each with the reason it exists. The w
 | **No colour is written anywhere but `theme.css`.** | So a new theme is one block of variables. See [[Theme and accent]]. |
 | **The page never scrolls sideways.** A row that needs to scrolls inside itself. | Phones. See [[Campaign cards]]. |
 | **The D button is the one floating thing.** A new way into a screen is a line in its menu. | One button, not a crowd of them. See [[D button]]. |
-| **DWE's names:** Cast Chat, Cast View, Workshop. Nothing says "bubble". | Dazia's names. See [[Glossary]]. |
+| **DWE's names:** Doom Scroll, Cast View, Workshop. Nothing says "bubble". | Dazia's names. See [[Glossary]]. |
 
 ## About this vault
 

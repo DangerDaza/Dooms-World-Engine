@@ -65,7 +65,7 @@ Told in the plan, not answered. See [[Scene Zero intros]].
 - **The word on screen is "intro".** Dazia said "scene zero intro"; main said "opening". Asked which, not answered.
 - **A world's older saved openings were handed to every campaign in that world.** That replaced the saved openings a world kept.
 - **What the new story form picks to begin with.** With two or more intros, **All of them, as swipes** (Dazia's ask, 19 Dec 2026); with one, that intro; with none, the box to write one.
-- **"Only make the story"** makes a story without playing it yet. Dazia described only the way straight into Cast Chat.
+- **"Only make the story"** makes a story without playing it yet. Dazia described only the way straight into Doom Scroll.
 - **A story with no name takes its intro's title.**
 - **`{{user}}` is the one placeholder,** and with two players it becomes both names.
 - **A campaign keeps up to 40 intros.**
@@ -128,9 +128,9 @@ Told to Dazia in the plan on 12 Dec 2026, not answered. See [[Copy from DES]].
 - **Maps, places, clocks and world news are saved in one holding file** until they have a home here.
 - **The button is on both the Worlds screen and the Workshop's list,** and the screen's way up is Worlds.
 
-## Cast Chat
+## Doom Scroll
 
-See [[Cast Chat]] and [[Speaker marks]].
+See [[Doom Scroll]] and [[Speaker marks]].
 
 - **The bigger picture is the same size on a phone,** and there a speaker carrying on is not held in line beside it, so their words use the whole width (PR 57). On a wider screen they stay in line, as in DES.
 - **DWE starts on Both:** the narrator names each speaker and colours the line. You asked for the three-way toggle (14 Dec 2026) and did not say which it starts on. An install where a way was already picked keeps that pick. The toggle is one for the whole app.
@@ -144,7 +144,7 @@ See [[Cast Chat]] and [[Speaker marks]].
 - **DES's five other chat setups and its size and spacing sliders were not brought over.**
 - **A reply being carried on is sent to the model as it was written,** tags and all, for that one request, even when a Regex script of yours takes tags out of what is sent. It is the only way SillyTavern writes the reply back whole. See [[Carrying a reply on]].
 - **Ordinary chats are not protected the same way.** In a chat that is not a chapter, a Continue with such a script still strips the reply, as on SillyTavern's own screen.
-- **A style block the model writes is left out of Cast Chat,** where SillyTavern keeps it inside that one message. Here it could restyle the whole app. Told to Dazia with the plan on 18 Dec 2026.
+- **A style block the model writes is left out of Doom Scroll,** where SillyTavern keeps it inside that one message. Here it could restyle the whole app. Told to Dazia with the plan on 18 Dec 2026.
 - **The model's HTML stands in a row of its own with no name over it,** and only blocks are drawn (a box, a table, a picture), not small tags inside a line.
 - **Should a chapter send every earlier reply as written?** A script that removes tags also hides DWE's own marks from the narrator in every earlier reply. DWE could set such scripts aside for chapters. Not done: it is your script.
 
@@ -165,7 +165,7 @@ Told to Dazia in the plan on 13 Dec 2026. Four questions were answered (see the 
 - **Read as it is written means line by line:** every 900 thousandths of a second the lines that are finished are read, and the last line waits until the next one begins.
 - **Hearing an ElevenLabs voice in the Workshop plays its own sample,** which costs nothing; a Google voice says one short line, which is a request.
 - **DES's one "delivery note" for every voice was not brought.** Each character's own note on how they speak, and the Narrator's, are.
-- **Chapters only.** An ordinary SillyTavern chat in Cast Chat is not read by DWE; SillyTavern's own TTS still can.
+- **Chapters only.** An ordinary SillyTavern chat in Doom Scroll is not read by DWE; SillyTavern's own TTS still can.
 - **A warning, not a switch,** when SillyTavern's own TTS is also set to read new messages: DWE says so in Settings and changes nothing of SillyTavern's.
 - **Copy from DES lists the voices made in DES whether or not the settings box is ticked,** and never replaces a Narrator's voice already picked here.
 
@@ -378,18 +378,18 @@ See [[When a reply fails]]. Dazia asked for a way to send a failed message again
 - **Nothing is asked again by itself.** An automatic retry was not built: a reply that fails for lack of credit would fail again and again.
 - **After a failed Continue or a failed new version, Regenerate is not offered in the note,** because it would throw away a whole reply or every earlier version.
 
-## Three taps in Cast Chat
+## Three taps in Doom Scroll
 
-- **Only in Cast Chat.** On every other screen, and over SillyTavern's own, three taps still open the D menu.
+- **Only in Doom Scroll.** On every other screen, and over SillyTavern's own, three taps still open the D menu.
 - **Back and Escape** bring everything back too, as three more taps do.
-- **With the D button switched off,** three taps in Cast Chat no longer open the D menu; it is reached from SillyTavern's extensions menu or another screen.
+- **With the D button switched off,** three taps in Doom Scroll no longer open the D menu; it is reached from SillyTavern's extensions menu or another screen.
 
 ## Back button
 
 See [[Back button]]. Dazia said "Yes" to Back closing what is open and asking before leaving (18 Dec 2026), then asked for Back to lead to the chat, with "Do nothing" or "Warn, then leave" there as an option, starting on doing nothing (22 Dec 2026). The rest is Claude's choice.
 
 - **Every screen goes straight to the open chat,** a Settings section included, not a step at a time.
-- **On SillyTavern's own screen** Back closes its drawer or popup, then brings Cast Chat back up.
+- **On SillyTavern's own screen** Back closes its drawer or popup, then brings Doom Scroll back up.
 - **With no chat open,** Back still climbs to Worlds and asks there.
 - **A notice and a second Back** ("Press Back again to leave SillyTavern.") in place of a Yes / No question, when set to leave.
 - **On a touch screen only, on from the start,** with a switch in Settings.
@@ -398,7 +398,7 @@ See [[Back button]]. Dazia said "Yes" to Back closing what is open and asking be
 ## Settings, theme and replies
 
 - **The Settings menu in eight sections is built on "Just go ahead and build it I doubt it will be the last version"** (14 Dec 2026). The picture Dazia saw showed the eight names and a line under each. Everything else about it is Claude's choice. See [[Settings]].
-- **Which setting sits in which section:** who is speaking, rows or cards and SillyTavern's own screen under Cast Chat; the scene tracker, items and dice under Playing a chapter; personalities, memory and the space limits under What the narrator is told; the phone-lock fix, screen awake, the D button and the gestures under Phone and controls.
+- **Which setting sits in which section:** who is speaking, rows or cards and SillyTavern's own screen under Doom Scroll; the scene tracker, items and dice under Playing a chapter; personalities, memory and the space limits under What the narrator is told; the phone-lock fix, screen awake, the D button and the gestures under Phone and controls.
 - **Opening Settings on a wide screen shows the first section, Look, beside the list.** It does not remember the section used last.
 - **Under 900 wide the list and a section are separate pages,** with a line at the top that leads back to the list.
 - **The words of the line under each section's name.**
@@ -408,11 +408,11 @@ See [[Back button]]. Dazia said "Yes" to Back closing what is open and asking be
 - **Gold is the default accent.** That was a recommendation. Which stays the default, and whether all three accents stay, is Dazia's to say after trying them. See [[Theme and accent]].
 - **Lists drawn as cards, and DWE's own tick boxes and radio buttons.**
 - **Replies that keep going cover every SillyTavern chat,** not only DWE chapters, with a switch to turn it off. Chosen because the question was not answered. See [[Replies when the phone locks]].
-- **Cast Chat runs the full width of the screen under SillyTavern's bar,** wider than SillyTavern's own chat column. See [[How chats open]].
+- **Doom Scroll runs the full width of the screen under SillyTavern's bar,** wider than SillyTavern's own chat column. See [[How chats open]].
 - **SillyTavern's own screen, once asked for, stays up until DWE is opened again or the page is loaded again,** whatever chat is opened meanwhile. See [[How chats open]].
-- **✕ and Escape on DWE's other screens lead back to the chat in Cast Chat,** not to SillyTavern's screen. See [[Getting around]].
+- **✕ and Escape on DWE's other screens lead back to the chat in Doom Scroll,** not to SillyTavern's screen. See [[Getting around]].
 - **At the start, an ordinary chat comes back as its character's latest chat; a finished chapter or a deleted character opens nothing, and nothing is said about it.** See [[How chats open]].
-- **An ordinary chat is shown as it is:** usable from Cast Chat, not made a chapter, with nothing of DWE's sent to the model. Dazia left this to be decided; the result is not confirmed. See [[Ordinary chats in Cast Chat]].
+- **An ordinary chat is shown as it is:** usable from Doom Scroll, not made a chapter, with nothing of DWE's sent to the model. Dazia left this to be decided; the result is not confirmed. See [[Ordinary chats in Doom Scroll]].
 
 ## Update and branches
 
@@ -442,14 +442,14 @@ See [[What you bring and what DWE does]].
 
 See [[Author's Note presets]]. Built on Dazia's ask of 19 Dec 2026. Chosen by Claude and not yet confirmed:
 
-- **Chapters only.** Ordinary chats in Cast Chat get no Note button, like every chapter tool.
+- **Chapters only.** Ordinary chats in Doom Scroll get no Note button, like every chapter tool.
 - **A preset goes in as a line at the end of the note,** and the note itself is the only record of which presets a chat uses.
 - **One preset to start with,** "Do not parrot the user.", in Dazia's own words.
 - **The Settings block sits in What the narrator is told.**
 
 ## Tracker data on the last 10 messages
 
-- Read as what is sent to the narrator. The saved chat keeps every hidden tag, since Cast Chat, the items and the dice read them there.
+- Read as what is sent to the narrator. The saved chat keeps every hidden tag, since Doom Scroll, the items and the dice read them there.
 - The scene block still goes out on the newest reply only, not on all 10, because that was already tighter.
 - Ten is fixed, not a setting.
 

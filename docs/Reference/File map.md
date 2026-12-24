@@ -20,7 +20,7 @@ A file marked **plain** has no SillyTavern and no page in it: it is logic that c
 | `manifest.json` | Tells SillyTavern this folder is an extension, and which script and sheet to load. | [[How it sits inside SillyTavern]] |
 | `index.js` | The only file that touches SillyTavern directly. Builds every part and wires them together. | [[SillyTavern bridge]] |
 | `src/sillytavern.js` | Everything asked of SillyTavern (the stage card, chats, the name, prompts, pictures), behind one object. | [[SillyTavern bridge]] |
-| `src/shell.js` | The full-screen view: hides SillyTavern while DWE is open and puts it back. All of it for most screens; only its chat area for Cast Chat, which stands under its top bar. | [[Full-screen shell]] |
+| `src/shell.js` | The full-screen view: hides SillyTavern while DWE is open and puts it back. All of it for most screens; only its chat area for Doom Scroll, which stands under its top bar. | [[Full-screen shell]] |
 | `src/app.js` | Which screen is up, and what the world screens' buttons do. Hands every click to the part it belongs to. | [[How screens are built]] |
 | `src/screens.js` | The top bar, the tabs, the breadcrumb, and picking the right screen for a route. Plain. | [[Getting around]] |
 | `src/html.js` | Makes text safe to put on the page. The only way text reaches it. Plain. | [[How screens are built]] |
@@ -90,8 +90,8 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `src/quests.js` | A story's quests: the list, the one main quest, ending and reopening, the cut to a quest, what the narrator is told, and reading what it pointed out. Plain. | [[Quests]] |
 | `src/questScreens.js`, `src/questActions.js` | Quests on the page: the list on a story's screen and in the chapter view's drawer, the header button, what the narrator pointed out, and what the buttons do. | [[Quests]] |
 | `quests.css` | The quests' sheet. | [[Quests]] |
-| `src/opensIn.js` | How chats open: the one rule for when a chat comes up in Cast Chat by itself, the last chat used and opening it again at the start, and asking for SillyTavern's own screen. The first half is plain. | [[How chats open]] |
-| `src/plainChat.js` | An ordinary SillyTavern chat in Cast Chat: what counts as one, what the chapter view is handed for it, and whose name goes over its unmarked text. Plain. | [[Ordinary chats in Cast Chat]] |
+| `src/opensIn.js` | How chats open: the one rule for when a chat comes up in Doom Scroll by itself, the last chat used and opening it again at the start, and asking for SillyTavern's own screen. The first half is plain. | [[How chats open]] |
+| `src/plainChat.js` | An ordinary SillyTavern chat in Doom Scroll: what counts as one, what the chapter view is handed for it, and whose name goes over its unmarked text. Plain. | [[Ordinary chats in Doom Scroll]] |
 
 ## What is sent, and how much
 
@@ -112,13 +112,13 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `src/promptLimits.js` | What that section's boxes and buttons do. | [[Settings]] |
 | `prompt-view.css` | The sheet of the prompt viewer and of that Settings section. | [[Prompt viewer]] |
 
-## The chapter view and Cast Chat
+## The chapter view and Doom Scroll
 
 | File | What it holds | Page |
 | --- | --- | --- |
 | `src/chapterView.js` | The only file that touches the chapter view's page: keeps it in step with the chat while a reply streams. | [[Chapter view]] |
-| `src/chapterScreens.js` | The chapter view's markup: the header, the options, a message as rows or cards, the message box. Plain. | [[Cast Chat]] |
-| `chapter.css` | The chapter view's sheet, holding the look brought over from DES. | [[Cast Chat]] |
+| `src/chapterScreens.js` | The chapter view's markup: the header, the options, a message as rows or cards, the message box. Plain. | [[Doom Scroll]] |
+| `chapter.css` | The chapter view's sheet, holding the look brought over from DES. | [[Doom Scroll]] |
 | `src/stChat.js` | SillyTavern's open chat for the chapter view: its messages, its events, and send, stop, regenerate, swipe, continue, edit, delete, and putting a reply's text right before it is saved. It also tells the failure watch when a reply is asked for and how it ended. | [[Chapter view]] |
 | `src/replyFails.js` | When a reply fails: what was learned about it while it was asked for, how it failed, and the plain words for why. Plain. | [[When a reply fails]] |
 | `src/replyAnswers.js` | Notes what a reply's request was answered, read from a copy so SillyTavern gets the answer untouched. Plain. | [[When a reply fails]] |
@@ -126,9 +126,9 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `src/replyFailScreens.js` | The note under a failed reply, the ways to ask again, the line over the message box and the Send again button. Plain. | [[When a reply fails]] |
 | `src/readChat.js` | A finished chapter's messages, a page at a time, for reading only. Plain. | [[Finished chapters]] |
 | `src/speech.js` | Reads a message: who speaks each line, in what mood and in which colour, and the three ways a speaker can be marked. Plain. | [[Speaker marks]] |
-| `src/richHtml.js` | The model's own HTML in a reply (a styled box, a table, a picture): found among the words, comments taken out, and put through SillyTavern's own safety cleaner before it is drawn. Plain. | [[Cast Chat]] |
+| `src/richHtml.js` | The model's own HTML in a reply (a styled box, a table, a picture): found among the words, comments taken out, and put through SillyTavern's own safety cleaner before it is drawn. Plain. | [[Doom Scroll]] |
 | `src/inline.js` | Bold, italics, quotes and the like inside a line, to safe markup. Plain. | [[Speaker marks]] |
-| `src/cast.js` | Who a spoken line belongs to, how it looks, and which characters a chapter's text has named. Plain. | [[Cast Chat]] |
+| `src/cast.js` | Who a spoken line belongs to, how it looks, and which characters a chapter's text has named. Plain. | [[Doom Scroll]] |
 | `src/speakerColours.js` | The colours the narrator has given to speakers the Workshop does not know, read from the chat so the narrator can be told them again. Plain. | [[Speaker marks]] |
 | `src/noteTags.js` | Finds the small tags a message may carry for another part of the app (items changing hands, a roll called for). Plain. | [[Parts inside a chapter]] |
 | `src/carriedOn.js` | Keeps a reply whole when it is carried on: for SillyTavern's Continue, the copy SillyTavern starts from is put back to the reply as the chat holds it, marks and all. Plain. | [[Carrying a reply on]] |
@@ -138,14 +138,14 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | File | What it holds | Page |
 | --- | --- | --- |
 | `src/items.js` | What the player characters of a campaign carry: packs, the stash, making a change and taking it back, and holding the list of changes against the chat. Plain. | [[Items]] |
-| `src/itemMarks.js` | Reads the tag in which the narrator says items changed, and draws its small row in Cast Chat. Plain. | [[Items]] |
+| `src/itemMarks.js` | Reads the tag in which the narrator says items changed, and draws its small row in Doom Scroll. Plain. | [[Items]] |
 | `src/itemSymbols.js` | The 69 symbols an item can carry, drawn for this project, and picking one from an item's name. Plain. | [[Items]] |
 | `src/itemStore.js` | Item files: one for each campaign. | [[Items]] |
 | `src/itemPrompt.js` | What the narrator is told: how to record a change, and what is carried now. Plain. | [[Items]] |
 | `src/itemsPlay.js` | Keeps a campaign's items in step with the open chapter's chat, and makes the changes asked for by hand. | [[Items]] |
 | `src/itemScreens.js` | The Items panel's markup, its header button, and the Items section of Settings. Plain. | [[Items]] |
 | `src/itemsPanel.js` | The Items panel as a tool in the chapter's drawer: what its buttons and forms do. | [[Items]] |
-| `items.css` | The Items panel's sheet, and its row in Cast Chat. | [[Items]] |
+| `items.css` | The Items panel's sheet, and its row in Doom Scroll. | [[Items]] |
 
 ## Cast View and the scene tracker
 
@@ -168,7 +168,7 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | `side-pages.css` | The side pages' sheet: where a page stands, how it slides, the frame that keeps a page from the right from widening the screen, and the Atlas page's look. | [[Phone gestures]] |
 | `src/atlasScreens.js` | The Atlas's page as far as it is built: it names the world and says the Atlas is not built yet. Plain. | [[Phone gestures]] |
 | `src/atlasPage.js` | Puts the Atlas's page in a chapter, as a tool of the chapter view, and hands it to the side pages as the one from the right. | [[Phone gestures]] |
-| `src/clearView.js` | Three quick taps in Cast Chat: everything but the chat slides away, and three more, Back or Escape bring it back; anywhere else they open the D button's menu. Measures what slides, and marks the page. | [[Phone gestures]] |
+| `src/clearView.js` | Three quick taps in Doom Scroll: everything but the chat slides away, and three more, Back or Escape bring it back; anywhere else they open the D button's menu. Measures what slides, and marks the page. | [[Phone gestures]] |
 | `clear-view.css` | The cleared view's sheet: where each part goes and the slide that takes it there. | [[Phone gestures]] |
 | `src/gestureScreens.js` | The three Settings sections: the triple tap, the swipes and the Back button. Plain. | [[Phone gestures]] |
 | `src/phoneBack.js` | The phone's Back button: where Back goes up to from each screen, the steps of DWE's own on the browser's history (added only right after a tap), and closing SillyTavern's popup or drawer. The first half is plain. | [[Back button]] |
@@ -177,7 +177,7 @@ The characters' part is `src/desImport.js` and `src/desImportRun.js`, under Char
 | File | What it holds | Page |
 | --- | --- | --- |
 | `src/dice.js` | The dice: the rules and their numbers, a d20 with what a Workshop sheet adds, saving throws, the tag a roll is written as and its seal, which rolls a reply must play out, and the words the narrator is told. Plain. | [[How a roll is kept]] |
-| `src/diceScreens.js` | A roll's box in Cast Chat, the picker and the waiting roll by the message box, and the Dice section of Settings, as markup. Plain. | [[Dice]] |
+| `src/diceScreens.js` | A roll's box in Doom Scroll, the picker and the waiting roll by the message box, and the Dice section of Settings, as markup. Plain. | [[Dice]] |
 | `src/dicePlay.js` | Dice in play: stops a reply at the roll it calls for, rolls it, and carries the reply on. Also what the Dice settings' buttons change. | [[How a roll is kept]] |
 | `src/diceTray.js` | The only dice file that touches the page: the die button, the picker, and the roll that waits for your next message. | [[Dice]] |
 | `dice.css` | The sheet for the roll's box, the picker and the Dice settings. | [[Dice]] |
@@ -231,8 +231,8 @@ A character's own voice is `src/voices.js`, under Characters above. The voice ro
 | `src/imageScreens.js` | Image generation's markup: what its section of Settings holds, and what a character's page gains (Generate picture and the new picture, Write it for me, the LoRAs box, the line on the Expressions tab). Plain. | [[Image generation]] |
 | `src/imageActions.js` | What those buttons and boxes do: a box saved as it is left, the Test, the test picture, pasting a workflow, looking at DES's image settings and bringing them, and a portrait drawn, shown, used or discarded. Holds the one picture being made. | [[Image generation]] |
 | `src/imagePage.js` | The only image file that touches the page: puts one named part in again without a redraw, keeps the seconds counting, and holds what is typed across the one redraw there is. | [[Image generation]] |
-| `image-gen.css` | Image generation's sheet: its section of Settings, the new picture on a character's page, the rows under the Appearance box, and a scene picture in Cast Chat with the line over the message box. | [[Image generation]] |
-| `src/scenePicMarks.js` | A scene picture's tag in a reply and its file's name: reading and writing the tag, putting it on a reply, swapping it and taking it out, taking every picture out of what a prompt is built from, and its row in Cast Chat. Plain. | [[Scene pictures]] |
+| `image-gen.css` | Image generation's sheet: its section of Settings, the new picture on a character's page, the rows under the Appearance box, and a scene picture in Doom Scroll with the line over the message box. | [[Image generation]] |
+| `src/scenePicMarks.js` | A scene picture's tag in a reply and its file's name: reading and writing the tag, putting it on a reply, swapping it and taking it out, taking every picture out of what a prompt is built from, and its row in Doom Scroll. Plain. | [[Scene pictures]] |
 | `src/scenePics.js` | Scene pictures, the plain half: when one is due (counted from the chat), who is in the picture and their LoRAs, the story as lines, and what the model is asked for a description. Plain. | [[Scene pictures]] |
 | `src/scenePicsRun.js` | The run of a scene picture: waits a moment after a reply, asks the model to describe the scene, asks for the picture, keeps the file and puts its tag on the reply. Also by hand, Draw again, Remove and Stop. Handed everything it uses. | [[How a picture is made]] |
 | `src/scenePicScreens.js` | Scene pictures' markup: the buttons behind a reply's ⋯, and the line over the message box. Plain. | [[Scene pictures]] |

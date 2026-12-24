@@ -1,5 +1,5 @@
 /**
- * Every chat in Cast Chat, in place of SillyTavern's chat area and under
+ * Every chat in Doom Scroll, in place of SillyTavern's chat area and under
  * its top bar (src/opensIn.js, src/shell.js); SillyTavern's own screen
  * when asked for; the last chat opened again at the start; and an
  * ordinary SillyTavern chat shown as it is (src/plainChat.js). On a page,
@@ -51,13 +51,13 @@ async function open({ context = { viewport: { width: 1100, height: 800 } }, last
     return { page, errors, ids, close };
 }
 
-/** SillyTavern opens a chat by itself: because one was picked in its own list, over Cast Chat or on its own screen. */
+/** SillyTavern opens a chat by itself: because one was picked in its own list, over Doom Scroll or on its own screen. */
 const stOpens = (page, file, card = '0') => page.evaluate(async ({ file, card }) => { stctx.characterId = card; await stctx.openCharacterChat(file); }, { file, card });
 const stOpensChapter = (page) => page.evaluate(async (file) => { stctx.characterId = String(stctx.characters.findIndex(c => c.avatar === 'dooms-world-engine-stage.png')); await stctx.openCharacterChat(file); }, CHAPTER_FILE);
 
 const count = (page, sel) => page.locator(sel).count();
 const appUp = (page) => page.evaluate(() => document.body.classList.contains('dwe-open') && !!document.getElementById('dwe-root')?.isConnected);
-/** What of SillyTavern is covered: 'chat' (its chat area only, Cast Chat under its bar), 'all', or '' with the app away. */
+/** What of SillyTavern is covered: 'chat' (its chat area only, Doom Scroll under its bar), 'all', or '' with the app away. */
 const covered = (page) => page.evaluate(() => (!document.body.classList.contains('dwe-open') ? '' : document.body.classList.contains('dwe-under') ? 'chat' : 'all'));
 const hidden = (page, id) => page.evaluate((id) => { const el = document.getElementById(id); return el.inert && getComputedStyle(el).display === 'none'; }, id);
 const settle = (page) => page.waitForTimeout(150);
@@ -71,7 +71,7 @@ const OWN = 'Show SillyTavern\'s own screen';
 const STAGE_KEY = `c:dooms-world-engine-stage.png|${CHAPTER_FILE}`;
 const refOf = (ids) => ({ worldId: ids.world, campaignId: ids.campaign, storyId: ids.story, chapterId: ids.chapter });
 
-test('a chapter SillyTavern opens comes up in Cast Chat where its chat was: only the chat area is hidden, and its top bar and drawers stay in use over it', { skip }, async () => {
+test('a chapter SillyTavern opens comes up in Doom Scroll where its chat was: only the chat area is hidden, and its top bar and drawers stay in use over it', { skip }, async () => {
     const t = await open();
     const { page } = t;
     try {
@@ -84,9 +84,9 @@ test('a chapter SillyTavern opens comes up in Cast Chat where its chat was: only
         assert.equal(await count(page, '.dwe-chapter .dwe-msg'), CHAPTER.length);
         assert.equal(await atBottom(page), true, 'at the newest message');
         assert.equal(await page.evaluate(() => stctx.name1), 'Jack', 'the chapter is in play');
-        assert.equal(await count(page, '.dwe-ch-head .dwe-close'), 0, 'Cast Chat is where the chat is: nothing closes it');
+        assert.equal(await count(page, '.dwe-ch-head .dwe-close'), 0, 'Doom Scroll is where the chat is: nothing closes it');
 
-        // SillyTavern's bar is up, above Cast Chat, and nothing of it is switched off
+        // SillyTavern's bar is up, above Doom Scroll, and nothing of it is switched off
         const bar = await page.evaluate(() => {
             const box = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), width: Math.round(r.width) }; };
             const z = (sel) => getComputedStyle(document.querySelector(sel)).zIndex;
@@ -94,11 +94,11 @@ test('a chapter SillyTavern opens comes up in Cast Chat where its chat was: only
         });
         assert.deepEqual(bar.inert, ['sheld'], 'only the chat area');
         assert.equal(await page.isVisible('#st-button'), true);
-        assert.equal(bar.head.top, bar.topBar.bottom, 'Cast Chat\'s own header starts right under SillyTavern\'s bar');
+        assert.equal(bar.head.top, bar.topBar.bottom, 'Doom Scroll\'s own header starts right under SillyTavern\'s bar');
         assert.deepEqual([bar.root.top, bar.root.left, bar.root.width], [0, 0, 1100], 'the view is the screen\'s width, and the strip either side of the bar is its own');
-        assert.ok(Number(bar.zRoot) < Number(bar.zD) && Number(bar.zD) < 2000, 'under SillyTavern\'s drawers and menus, the D button just over Cast Chat');
+        assert.ok(Number(bar.zRoot) < Number(bar.zD) && Number(bar.zD) < 2000, 'under SillyTavern\'s drawers and menus, the D button just over Doom Scroll');
 
-        // a drawer of SillyTavern's opens over Cast Chat and can be used; Escape is the drawer's while it is open
+        // a drawer of SillyTavern's opens over Doom Scroll and can be used; Escape is the drawer's while it is open
         await page.click('.dwe-ch-menu');
         assert.equal(await page.isVisible('.dwe-ch-options'), true);
         await page.click('#st-button');
@@ -106,24 +106,24 @@ test('a chapter SillyTavern opens comes up in Cast Chat where its chat was: only
         assert.equal(await page.evaluate(() => { const b = document.getElementById('st-in-drawer'); const r = b.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b; }), true, 'what is in the drawer is on top and can be pressed');
         await page.click('#st-in-drawer');
         await page.keyboard.press('Escape');
-        assert.equal(await page.isVisible('.dwe-ch-options'), true, 'Escape was for SillyTavern\'s drawer, not for Cast Chat under it');
+        assert.equal(await page.isVisible('.dwe-ch-options'), true, 'Escape was for SillyTavern\'s drawer, not for Doom Scroll under it');
         await page.click('#st-button');
         await page.waitForSelector('#st-drawer:not(.openDrawer)', { state: 'attached' });
         await page.keyboard.press('Escape');
-        assert.equal(await page.isHidden('.dwe-ch-options'), true, 'and Cast Chat\'s again once the drawer is shut');
+        assert.equal(await page.isHidden('.dwe-ch-options'), true, 'and Doom Scroll\'s again once the drawer is shut');
 
-        // Escape with nothing left to undo never puts Cast Chat away
+        // Escape with nothing left to undo never puts Doom Scroll away
         await page.keyboard.press('Escape');
         await page.keyboard.press('Escape');
         assert.equal(await covered(page), 'chat');
 
-        // the same chat read again (after a delete, or a setting of SillyTavern's own) stays in Cast Chat
+        // the same chat read again (after a delete, or a setting of SillyTavern's own) stays in Doom Scroll
         await page.evaluate(() => stctx.reloadCurrentChat());
         await settle(page);
         assert.equal(await covered(page), 'chat');
         assert.equal(await count(page, '.dwe-chapter .dwe-msg'), CHAPTER.length);
 
-        // an ordinary chat picked in SillyTavern's own list, over Cast Chat, takes the chapter's place
+        // an ordinary chat picked in SillyTavern's own list, over Doom Scroll, takes the chapter's place
         await stOpens(page, 'Seraphina - forest');
         await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box');
         assert.equal(await covered(page), 'chat');
@@ -138,7 +138,7 @@ test('a chapter SillyTavern opens comes up in Cast Chat where its chat was: only
     } finally { await t.close(); }
 });
 
-test('our other screens still cover SillyTavern whole; ✕ and Escape on them lead back to the chat in Cast Chat', { skip }, async () => {
+test('our other screens still cover SillyTavern whole; ✕ and Escape on them lead back to the chat in Doom Scroll', { skip }, async () => {
     const t = await open();
     const { page } = t;
     try {
@@ -154,7 +154,7 @@ test('our other screens still cover SillyTavern whole; ✕ and Escape on them le
         assert.equal(await page.evaluate(() => Math.round(document.querySelector('#dwe-root .dwe-head-row').getBoundingClientRect().top)), 0, 'the screen starts at the top again');
         assert.equal(await page.getAttribute('.dwe-head .dwe-close', 'aria-label'), 'Back to the chat');
 
-        // ✕: the chapter again, in Cast Chat, under the bar
+        // ✕: the chapter again, in Doom Scroll, under the bar
         await page.click('.dwe-head .dwe-close');
         await page.waitForSelector('#dwe-root .dwe-chapter .dwe-ch-box');
         assert.equal(await covered(page), 'chat');
@@ -202,7 +202,7 @@ test('our other screens still cover SillyTavern whole; ✕ and Escape on them le
     } finally { await t.close(); }
 });
 
-test('SillyTavern opens one chat and at once another (a pick in its recent chats): Cast Chat ends on the one picked, and never switches the chat itself', { skip }, async () => {
+test('SillyTavern opens one chat and at once another (a pick in its recent chats): Doom Scroll ends on the one picked, and never switches the chat itself', { skip }, async () => {
     const t = await open();
     const { page } = t;
     try {
@@ -231,7 +231,7 @@ test('SillyTavern opens one chat and at once another (a pick in its recent chats
         assert.equal(await count(page, '.dwe-chapter .dwe-msg'), 1);
         assert.equal((await lastChat(page)).ref.chapterId, 'ch_test00002', 'and the one remembered as the last');
 
-        // two ordinary chats, one after the other, picked over Cast Chat
+        // two ordinary chats, one after the other, picked over Doom Scroll
         await page.evaluate(async () => { stctx.characterId = '0'; await stctx.openCharacterChat('Seraphina - forest'); await stctx.openCharacterChat('Seraphina - river'); });
         await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-row:has-text("by the river")');
         await settle(page);
@@ -262,11 +262,11 @@ test('SillyTavern\'s own screen, from the D button: it stays whatever chat is op
         await stOpens(page, 'Seraphina - forest');
         await settle(page);
         assert.equal(await appUp(page), false);
-        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Make this chat a chapter', 'Workshop', 'Settings', 'Notifications']);
+        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Doom Scroll', 'Make this chat a chapter', 'Workshop', 'Settings', 'Notifications']);
         await stOpensChapter(page);
         await settle(page);
         assert.equal(await appUp(page), false);
-        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Cast Chat', 'Workshop', 'Settings', 'Prompt viewer', 'Notifications'], 'a chapter is offered in Cast Chat as well');
+        assert.deepEqual(await offered(page), ['Open Dooms World Engine', 'Worlds', 'Show this chat in Doom Scroll', 'Workshop', 'Settings', 'Prompt viewer', 'Notifications'], 'a chapter is offered in Doom Scroll as well');
 
         // "Make this chat a chapter" from there is a visit: Cancel puts SillyTavern's own screen back, and it still stays
         await stOpens(page, 'Seraphina - forest');
@@ -278,8 +278,8 @@ test('SillyTavern\'s own screen, from the D button: it stays whatever chat is op
         await settle(page);
         assert.equal(await appUp(page), false, 'still SillyTavern\'s own screen after the visit');
 
-        // the D button brings Cast Chat back, and from then chats come up in it again
-        await pick(page, 'Show this chat in Cast Chat');
+        // the D button brings Doom Scroll back, and from then chats come up in it again
+        await pick(page, 'Show this chat in Doom Scroll');
         await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-row:has-text("by the river")');
         assert.equal(await covered(page), 'chat');
         await stOpensChapter(page);
@@ -296,10 +296,10 @@ test('SillyTavern\'s own screen, from the D button: it stays whatever chat is op
 
         // Settings has the same way out, for when the D button is switched off
         await pick(page, 'Settings');
-        await page.click('.dwe-set-row[data-section="cast-chat"]');    // Settings is a list of sections: this is in "Cast Chat"
+        await page.click('.dwe-set-row[data-section="cast-chat"]');    // Settings is a list of sections: this is in "Doom Scroll"
         await page.waitForSelector('[data-action=own-screen]');
         assert.equal(await count(page, 'input[name=opensIn]'), 0, 'there is no choice of how chats open any more');
-        assert.match(await page.textContent('#dwe-root'), /Every chat opens in Cast Chat/);
+        assert.match(await page.textContent('#dwe-root'), /Every chat opens in Doom Scroll/);
         await page.click('[data-action=own-screen]');
         assert.equal(await appUp(page), false);
         await stOpens(page, 'Seraphina - river');
@@ -312,7 +312,7 @@ test('SillyTavern\'s own screen, from the D button: it stays whatever chat is op
     } finally { await t.close(); }
 });
 
-test('an ordinary chat comes up in Cast Chat as it is, can be written in, and stays an ordinary chat', { skip }, async () => {
+test('an ordinary chat comes up in Doom Scroll as it is, can be written in, and stays an ordinary chat', { skip }, async () => {
     const t = await open();
     const { page } = t;
     try {
@@ -333,7 +333,7 @@ test('an ordinary chat comes up in Cast Chat as it is, can be written in, and st
         assert.deepEqual(sent.filter(Boolean), [], 'and every one of them is empty, however many parts of the app have one');
         assert.equal(await page.evaluate(() => stctx.name1), 'Dazia');
 
-        // written in from Cast Chat: SillyTavern sends it and saves it to the same file
+        // written in from Doom Scroll: SillyTavern sends it and saves it to the same file
         await page.evaluate(() => { replies.push('She watches the flames.\n\n<say name="Mara">"Fine. Keep it small."</say>'); });
         await page.fill('.dwe-ch-box', 'I feed the fire.');
         await page.click('.dwe-ch-send');
@@ -349,7 +349,7 @@ test('an ordinary chat comes up in Cast Chat as it is, can be written in, and st
         assert.equal(world.campaigns[0].stories[0].chapters.length, 1, 'no chapter was made of it');
 
         // the D button's menu on it, and to Settings and back
-        assert.deepEqual(await offered(page), ['Worlds', 'Make this chat a chapter', 'Workshop', 'Settings', 'Notifications', OWN], 'Cast Chat is not offered where it is already up');
+        assert.deepEqual(await offered(page), ['Worlds', 'Make this chat a chapter', 'Workshop', 'Settings', 'Notifications', OWN], 'Doom Scroll is not offered where it is already up');
         await pick(page, 'Settings');
         await page.waitForSelector('.dwe-setting');
         await pick(page, 'Back to the chat');
@@ -378,7 +378,7 @@ test('an ordinary chat comes up in Cast Chat as it is, can be written in, and st
     } finally { await t.close(); }
 });
 
-test('an ordinary chat in Cast Chat: its options lead to making it a chapter, and ‹ to the worlds', { skip }, async () => {
+test('an ordinary chat in Doom Scroll: its options lead to making it a chapter, and ‹ to the worlds', { skip }, async () => {
     const t = await open();
     const { page } = t;
     try {
@@ -405,7 +405,7 @@ test('an ordinary chat in Cast Chat: its options lead to making it a chapter, an
         await page.fill('.dwe-ch-box', '');
         await page.click('.dwe-ch-menu');
 
-        // to the chat-to-chapter screen and back: Cancel, its ✕, and the D button all lead to the chat in Cast Chat
+        // to the chat-to-chapter screen and back: Cancel, its ✕, and the D button all lead to the chat in Doom Scroll
         await page.click('.dwe-ch-options button:has-text("Make this chat a chapter")');
         await page.waitForSelector('form[data-action=adopt-save]');
         assert.equal(await covered(page), 'all');
@@ -428,7 +428,7 @@ test('an ordinary chat in Cast Chat: its options lead to making it a chapter, an
     } finally { await t.close(); }
 });
 
-test('on a phone: Cast Chat fits under SillyTavern\'s bar, a long file name is cut short, and a chapter\'s panel opens under the bar too', { skip }, async () => {
+test('on a phone: Doom Scroll fits under SillyTavern\'s bar, a long file name is cut short, and a chapter\'s panel opens under the bar too', { skip }, async () => {
     const t = await open({ context: PHONE });
     const { page } = t;
     try {
@@ -492,7 +492,7 @@ test('the last chat used is remembered with the settings as chats open', { skip 
     } finally { await t.close(); }
 });
 
-test('when the page loads, the last chapter used is opened and comes up in Cast Chat, without SillyTavern\'s own Auto-load Last Chat', { skip }, async () => {
+test('when the page loads, the last chapter used is opened and comes up in Doom Scroll, without SillyTavern\'s own Auto-load Last Chat', { skip }, async () => {
     const t = await open({ last: (ids) => ({ key: `c:dooms-world-engine-stage.png|The deal - ${ids.chapter}`, ref: { worldId: ids.world, campaignId: ids.campaign, storyId: ids.story, chapterId: ids.chapter }, card: '', group: '' }) });
     const { page } = t;
     try {
@@ -550,7 +550,7 @@ test('when the page loads, a last chapter that was finished since, or a card tha
     } finally { await gone.close(); }
 });
 
-test('where SillyTavern\'s own Auto-load Last Chat is on, the loading is left to it, and the chat it opens comes up in Cast Chat', { skip }, async () => {
+test('where SillyTavern\'s own Auto-load Last Chat is on, the loading is left to it, and the chat it opens comes up in Doom Scroll', { skip }, async () => {
     const t = await open({ last: (ids) => ({ key: `c:dooms-world-engine-stage.png|The deal - ${ids.chapter}`, ref: { worldId: ids.world, campaignId: ids.campaign, storyId: ids.story, chapterId: ids.chapter } }) });
     const { page } = t;
     try {

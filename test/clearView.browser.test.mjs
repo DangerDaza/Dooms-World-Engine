@@ -1,6 +1,6 @@
 /**
  * The cleared view in a real browser (src/clearView.js, clear-view.css):
- * in Cast Chat three quick taps slide SillyTavern's top bar, the chapter's
+ * in Doom Scroll three quick taps slide SillyTavern's top bar, the chapter's
  * bar, Cast View and the D button away, and the chat grows into the room;
  * three more, Escape or the phone's Back bring it all back, sliding again.
  * With a real finger (test/support/touch.mjs), over the stand-in
@@ -47,7 +47,7 @@ const seen = (page, sel) => page.evaluate((s) => { const el = document.querySele
 const settle = (page) => page.waitForTimeout(450);    // longer than the slide
 const PARTS = ['#top-bar', '#top-settings-holder', '#dwe-d', '.dwe-ch-head', '.dwe-cv'];
 
-test('clear view: three taps in Cast Chat slide everything but the chat away, smoothly, and three more bring it back', { skip }, async () => {
+test('clear view: three taps in Doom Scroll slide everything but the chat away, smoothly, and three more bring it back', { skip }, async () => {
     const t = await open();
     const { page } = t;
     try {
@@ -131,7 +131,7 @@ test('clear view: with the D menu open, three taps only put the menu away', { sk
     } finally { await t.close(); }
 });
 
-test('clear view: on a wide screen Cast View slides into its side, and leaving Cast Chat brings everything back', { skip }, async () => {
+test('clear view: on a wide screen Cast View slides into its side, and leaving Doom Scroll brings everything back', { skip }, async () => {
     const t = await open(DESK);
     const { page } = t;
     try {
@@ -143,7 +143,7 @@ test('clear view: on a wide screen Cast View slides into its side, and leaving C
         assert.equal(await page.evaluate(() => Math.round(document.querySelector('.dwe-ch-scroll').getBoundingClientRect().left) || 0), 0, 'the chat takes the column\'s room');
         assert.equal(await top(page, '.dwe-ch-scroll'), 0);
 
-        // something else takes Cast Chat's place: everything is back when it returns
+        // something else takes Doom Scroll's place: everything is back when it returns
         await page.evaluate(() => { document.body.classList.add('dwe-clear'); });
         await page.keyboard.press('Escape');
         await page.click('#dwe-d .dwe-d-button');

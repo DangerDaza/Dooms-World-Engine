@@ -20,7 +20,7 @@
  * and view.accent: { chosen, choices: [{ id, name }] }, when there is an accent to choose
  * and view.dButton: { on, side }, when there is a D button
  * and view.marking: { chosen }, how the narrator marks who is speaking: 'names', 'colours' or 'both' (src/speech.js)
- * and view.look: { chosen }, how Cast Chat sets a line out: 'rows' or 'cards' (src/chapterScreens.js)
+ * and view.look: { chosen }, how Doom Scroll sets a line out: 'rows' or 'cards' (src/chapterScreens.js)
  * and view.ownScreen: true, when SillyTavern's own chat screen can be asked for (src/opensIn.js)
  * and view.personality: { on, quotes, least, most }, when personalities can be sent (src/personalityScreens.js draws it)
  * and view.tracker: { on, fields }, when the scene tracker can be kept (src/castViewScreens.js draws it)
@@ -142,7 +142,7 @@ function awakeBlock({ on, supported }) {
 function dButtonBlock({ on, side }) {
     const status = on
         ? 'On. A small D floats at the edge of the screen, here and over SillyTavern. Tap it to open Dooms World Engine, the Workshop or these settings. Drag it up or down to move it. It stays where you leave it on this device.'
-        : 'Switched off. From Cast Chat, the ‹ at the top left leads to the story or to Worlds, and Settings is the last tab on the top screens. On SillyTavern\'s own screen, Dooms World Engine opens from the wand menu beside the message box.';
+        : 'Switched off. From Doom Scroll, the ‹ at the top left leads to the story or to Worlds, and Settings is the last tab on the top screens. On SillyTavern\'s own screen, Dooms World Engine opens from the wand menu beside the message box.';
     const across = on ? `<button type="button" class="dwe-btn" data-action="d-side">Move it to the ${side === 'left' ? 'right' : 'left'} edge</button>` : '';
     return `<section class="dwe-setting">
         <h2 class="dwe-h2">The D button</h2>
@@ -158,20 +158,20 @@ function dButtonBlock({ on, side }) {
 function markingBlock({ chosen }) {
     return `<section class="dwe-setting">
         <h2 class="dwe-h2">Who is speaking</h2>
-        <p class="dwe-setting-about">How the narrator is asked to mark each line a character says, so Cast Chat can give the line to its speaker and colour it. Used from the next reply on. Messages already written keep their marks and still show, whichever is picked. A chapter's options have the same choice.</p>
+        <p class="dwe-setting-about">How the narrator is asked to mark each line a character says, so Doom Scroll can give the line to its speaker and colour it. Used from the next reply on. Messages already written keep their marks and still show, whichever is picked. A chapter's options have the same choice.</p>
         <div class="dwe-checks dwe-openings" role="radiogroup" aria-label="How replies mark who is speaking">${markingChoicesHtml('setting-marking', chosen)}</div>
     </section>`;
 }
 
 /**
- * How Cast Chat sets each line out: rows or cards (src/chapterScreens.js). One choice for every chat, and the same
+ * How Doom Scroll sets each line out: rows or cards (src/chapterScreens.js). One choice for every chat, and the same
  * one a chapter's options offer; there it changes the chat on the spot, here it is what the next chat opened wears.
  */
 function lookBlock({ chosen }) {
     return `<section class="dwe-setting">
         <h2 class="dwe-h2">Rows or cards</h2>
-        <p class="dwe-setting-about">How Cast Chat sets out each line, in every chat. Only the look differs: nothing about the story or what the narrator is told changes. A chapter's options have the same choice.</p>
-        <div class="dwe-checks dwe-openings" role="radiogroup" aria-label="How Cast Chat looks">${lookChoicesHtml('setting-look', chosen)}</div>
+        <p class="dwe-setting-about">How Doom Scroll sets out each line, in every chat. Only the look differs: nothing about the story or what the narrator is told changes. A chapter's options have the same choice.</p>
+        <div class="dwe-checks dwe-openings" role="radiogroup" aria-label="How Doom Scroll looks">${lookChoicesHtml('setting-look', chosen)}</div>
     </section>`;
 }
 
@@ -189,15 +189,15 @@ function accentBlock({ chosen, choices }) {
 }
 
 /**
- * SillyTavern's own chat screen (src/opensIn.js): chats open in Cast Chat and that screen stays hidden behind it,
+ * SillyTavern's own chat screen (src/opensIn.js): chats open in Doom Scroll and that screen stays hidden behind it,
  * so this is the way to it when something looks wrong. The D button's menu has the same line; this one is here
  * for when the D button is switched off.
  */
 function ownScreenBlock() {
     return `<section class="dwe-setting">
         <h2 class="dwe-h2">SillyTavern's own chat screen</h2>
-        <p class="dwe-setting-about">Every chat opens in Cast Chat, under SillyTavern's top bar, and SillyTavern's own chat screen stays hidden behind it. When this page loads, the last chat you used opens by itself.</p>
-        <p class="dwe-setting-about">If something looks wrong in Cast Chat, you can still have SillyTavern's own screen. It stays up, whatever chat you open, until you open Dooms World Engine again or load the page again. The D button's menu has the same line.</p>
+        <p class="dwe-setting-about">Every chat opens in Doom Scroll, under SillyTavern's top bar, and SillyTavern's own chat screen stays hidden behind it. When this page loads, the last chat you used opens by itself.</p>
+        <p class="dwe-setting-about">If something looks wrong in Doom Scroll, you can still have SillyTavern's own screen. It stays up, whatever chat you open, until you open Dooms World Engine again or load the page again. The D button's menu has the same line.</p>
         <div class="dwe-actions"><button type="button" class="dwe-btn" data-action="own-screen">Show SillyTavern's own screen</button></div>
     </section>`;
 }

@@ -1,6 +1,6 @@
 /**
- * Every chat in Cast Chat, inside a real SillyTavern with a stand-in model:
- * Cast Chat stands under SillyTavern's own top bar with only its chat area
+ * Every chat in Doom Scroll, inside a real SillyTavern with a stand-in model:
+ * Doom Scroll stands under SillyTavern's own top bar with only its chat area
  * hidden, so its drawers still open over it; the last chat used comes back
  * by itself when the page loads, with SillyTavern's "Auto-load Last Chat"
  * off (as it starts out) and with it on; SillyTavern's own Seraphina chat
@@ -29,7 +29,7 @@ const until = async (check, what, ms = 30000) => {
 };
 const idle = (page) => page.waitForFunction(() => document.body.dataset.generating !== 'true', null, { timeout: 60000 });
 const appUp = (page) => page.evaluate(() => document.body.classList.contains('dwe-open') && !!document.getElementById('dwe-root')?.isConnected);
-/** Where things stand on the page: Cast Chat under SillyTavern's bar, and SillyTavern's chat area behind it. */
+/** Where things stand on the page: Doom Scroll under SillyTavern's bar, and SillyTavern's chat area behind it. */
 const layout = (page) => page.evaluate(() => {
     const box = (sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom), width: Math.round(r.width), height: Math.round(r.height) }; };
     const sheld = document.getElementById('sheld');
@@ -87,7 +87,7 @@ const stPicks = (page, find) => page.evaluate((find) => {
     card.click();
 }, find);
 
-test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Chat off', { skip, timeout: 600000 }, async (t) => {
+test('every chat in Doom Scroll, in a real SillyTavern with its Auto-load Last Chat off', { skip, timeout: 600000 }, async (t) => {
     const model = await makeMockModel({ delayMs: 10, chunk: 8 });
     const st = await startSillyTavern({ modelUrl: model.url });    // "Auto-load Last Chat" is off, as SillyTavern starts out
     const browser = await chromium.launch();
@@ -105,7 +105,7 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
             const at = await layout(page);
             assert.equal(at.under, true);
             assert.ok(at.bar.height > 20, 'SillyTavern\'s bar is on the screen');
-            assert.equal(at.chapter.top, at.bar.bottom, 'Cast Chat starts where the bar ends');
+            assert.equal(at.chapter.top, at.bar.bottom, 'Doom Scroll starts where the bar ends');
             assert.deepEqual([at.chapter.left, at.chapter.right, at.chapter.bottom], [0, at.wide, at.tall], 'and has the rest of the screen');
             assert.equal(at.sheldInert, true);
             assert.equal(at.sheld.width, 0, 'SillyTavern\'s chat area is not drawn');
@@ -113,7 +113,7 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
             assert.equal(await page.isVisible('#top-settings-holder #sys-settings-button .drawer-toggle'), true);
         });
 
-        await t.test('SillyTavern\'s drawers open over Cast Chat and can be used; a press on Cast Chat shuts them', async () => {
+        await t.test('SillyTavern\'s drawers open over Doom Scroll and can be used; a press on Doom Scroll shuts them', async () => {
             await page.click('#sys-settings-button .drawer-toggle');
             await page.waitForSelector('#rm_api_block.openDrawer');
             await page.waitForTimeout(400);    // SillyTavern slides it open
@@ -135,14 +135,14 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
             await page.waitForSelector('#right-nav-panel:not(.openDrawer)', { state: 'attached' });
         });
 
-        await t.test('a side panel pinned open keeps its room beside Cast Chat', async () => {
+        await t.test('a side panel pinned open keeps its room beside Doom Scroll', async () => {
             await page.click('#ai-config-button .drawer-toggle');
             await page.waitForSelector('#left-nav-panel.openDrawer');
             await page.evaluate(() => document.getElementById('lm_button_panel_pin').click());
             await page.waitForSelector('#left-nav-panel.pinnedOpen.openDrawer');
             await page.waitForTimeout(400);
             const beside = await page.evaluate(() => { const p = document.getElementById('left-nav-panel').getBoundingClientRect(); const c = document.querySelector('.dwe-chapter').getBoundingClientRect(); return { panel: Math.round(p.right), chapter: Math.round(c.left), right: Math.round(c.right) }; });
-            assert.ok(beside.panel > 100 && beside.chapter >= beside.panel, `Cast Chat starts at ${beside.chapter}, the panel ends at ${beside.panel}`);
+            assert.ok(beside.panel > 100 && beside.chapter >= beside.panel, `Doom Scroll starts at ${beside.chapter}, the panel ends at ${beside.panel}`);
             assert.equal(beside.right, 1100);
             await page.click('.dwe-ch-box');
             await page.waitForTimeout(300);
@@ -153,7 +153,7 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
             assert.equal((await layout(page)).chapter.left, 0);
         });
 
-        await t.test('the page is loaded again: the last chapter comes back by itself, in Cast Chat', async () => {
+        await t.test('the page is loaded again: the last chapter comes back by itself, in Doom Scroll', async () => {
             await settingsSaved(page);
             await page.reload();
             await page.waitForSelector('#dwe-root .dwe-chapter .dwe-ch-box', { timeout: 120000 });
@@ -166,7 +166,7 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
             assert.equal((await layout(page)).under, true);
         });
 
-        await t.test('a character picked in SillyTavern\'s own list: the chat takes the chapter\'s place in Cast Chat, as it is', async () => {
+        await t.test('a character picked in SillyTavern\'s own list: the chat takes the chapter\'s place in Doom Scroll, as it is', async () => {
             await stPicks(page, { name: 'Seraphina' });
             await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box', { timeout: 30000 });
             assert.equal(await page.textContent('.dwe-ch-title'), 'Seraphina');
@@ -179,7 +179,7 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
             assert.equal((await layout(page)).under, true);
         });
 
-        await t.test('it is written in from Cast Chat, with nothing of ours sent to the model, and stays an ordinary chat on disk', async () => {
+        await t.test('it is written in from Doom Scroll, with nothing of ours sent to the model, and stays an ordinary chat on disk', async () => {
             const before = await stState(page);
             const asked = model.state.requests.length;
             model.state.replies.push('Mara steps out from between the trees.\n\n<font color=#e0707c>"You took your time."</font>');
@@ -213,7 +213,7 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
             assert.equal(file[file.length - 1].mes, 'The trees are silent.');
         });
 
-        await t.test('"Show SillyTavern\'s own screen" in the D button\'s menu: its screen stays up, whatever chat is opened, until Cast Chat is asked for', async () => {
+        await t.test('"Show SillyTavern\'s own screen" in the D button\'s menu: its screen stays up, whatever chat is opened, until Doom Scroll is asked for', async () => {
             const count = (await stState(page)).count;
             await pick(page, OWN);
             assert.equal(await appUp(page), false);
@@ -231,12 +231,12 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
             assert.equal(await appUp(page), false, 'another chat opened: still its own screen');
             assert.equal(await page.locator('#chat .mes').count(), 1);
 
-            await pick(page, 'Show this chat in Cast Chat');
+            await pick(page, 'Show this chat in Doom Scroll');
             await page.waitForSelector('#dwe-root .dwe-chapter:not(.dwe-ch-ordinary) .dwe-ch-box');
             assert.equal(await page.textContent('.dwe-ch-title'), 'The deal');
             assert.equal((await stState(page)).name1, 'Jack');
 
-            // and from then on chats come up in Cast Chat again
+            // and from then on chats come up in Doom Scroll again
             await stPicks(page, { name: 'Seraphina' });
             await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box', { timeout: 30000 });
             assert.equal(await page.locator('.dwe-chapter .dwe-msg').count(), count);
@@ -252,14 +252,14 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
             await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box');
             assert.equal((await layout(page)).under, true);
             await pick(page, 'Settings');
-            await page.click(`${R}.dwe-set-row[data-section="cast-chat"]`);    // Settings is a list of sections: this is in "Cast Chat"
+            await page.click(`${R}.dwe-set-row[data-section="cast-chat"]`);    // Settings is a list of sections: this is in "Doom Scroll"
             await page.waitForSelector(`${R}[data-action="own-screen"]`);
             assert.equal(await page.locator('input[name=opensIn]').count(), 0, 'no choice of how chats open any more');
             await page.keyboard.press('Escape');
             await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box');
         });
 
-        await t.test('the page is loaded again: the last chat, an ordinary one this time, comes up in Cast Chat by itself', async () => {
+        await t.test('the page is loaded again: the last chat, an ordinary one this time, comes up in Doom Scroll by itself', async () => {
             const before = await stState(page);
             await settingsSaved(page);
             await page.reload();
@@ -311,7 +311,7 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
             await page.waitForSelector('.dwe-chapter .dwe-row:has-text("pokes at the embers")');
         });
 
-        await t.test('on a phone: Cast Chat fits under the bar, a drawer covers it, and the D button\'s menu is in reach', async () => {
+        await t.test('on a phone: Doom Scroll fits under the bar, a drawer covers it, and the D button\'s menu is in reach', async () => {
             await stPicks(page, { avatar: 'dooms-world-engine-stage.png' });
             await page.waitForSelector('#dwe-root .dwe-chapter:not(.dwe-ch-ordinary) .dwe-ch-box', { timeout: 30000 });
             await settingsSaved(page);
@@ -334,7 +334,7 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
                 await phone.tap('#sys-settings-button .drawer-toggle');
                 await phone.waitForSelector('#rm_api_block.openDrawer');
                 await phone.waitForTimeout(400);
-                assert.equal(await phone.evaluate(() => !!document.elementFromPoint(195, 300)?.closest('#rm_api_block')), true, 'the drawer covers Cast Chat');
+                assert.equal(await phone.evaluate(() => !!document.elementFromPoint(195, 300)?.closest('#rm_api_block')), true, 'the drawer covers Doom Scroll');
                 await phone.tap('#sys-settings-button .drawer-toggle');
                 await phone.waitForSelector('#rm_api_block:not(.openDrawer)', { state: 'attached' });    // a shut drawer is hidden, so it is only ever "visible" while it slides
 
@@ -358,7 +358,7 @@ test('every chat in Cast Chat, in a real SillyTavern with its Auto-load Last Cha
     }
 });
 
-test('with SillyTavern\'s own Auto-load Last Chat on, it opens the last chat and Cast Chat comes up over it', { skip, timeout: 600000 }, async (t) => {
+test('with SillyTavern\'s own Auto-load Last Chat on, it opens the last chat and Doom Scroll comes up over it', { skip, timeout: 600000 }, async (t) => {
     const model = await makeMockModel({ delayMs: 10, chunk: 8 });
     const st = await startSillyTavern({ modelUrl: model.url, settings: (s) => { s.power_user.auto_load_chat = true; } });
     const browser = await chromium.launch();
@@ -370,7 +370,7 @@ test('with SillyTavern\'s own Auto-load Last Chat on, it opens the last chat and
         const user = (await stState(page)).name1;
         await startChapter(page);
 
-        await t.test('a chapter opened in the app counts as SillyTavern\'s last chat: the page loaded again brings it back, in Cast Chat', async () => {
+        await t.test('a chapter opened in the app counts as SillyTavern\'s last chat: the page loaded again brings it back, in Doom Scroll', async () => {
             await settingsSaved(page);
             await page.reload();
             await page.waitForSelector('#dwe-root .dwe-chapter .dwe-ch-box', { timeout: 120000 });
@@ -381,7 +381,7 @@ test('with SillyTavern\'s own Auto-load Last Chat on, it opens the last chat and
             assert.equal(await page.evaluate(() => { const box = document.querySelector('.dwe-ch-scroll'); return box.scrollHeight - box.scrollTop - box.clientHeight <= 8; }), true);
         });
 
-        await t.test('an ordinary chat picked in SillyTavern\'s list, and the page loaded again: it comes up in Cast Chat by itself', async () => {
+        await t.test('an ordinary chat picked in SillyTavern\'s list, and the page loaded again: it comes up in Doom Scroll by itself', async () => {
             await stPicks(page, { name: 'Seraphina' });
             await page.waitForSelector('#dwe-root .dwe-chapter.dwe-ch-ordinary .dwe-ch-box', { timeout: 30000 });
             const before = await stState(page);

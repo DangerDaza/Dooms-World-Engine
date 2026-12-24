@@ -1,5 +1,5 @@
 /**
- * Dice on the page: a roll's box in Cast Chat, the picker and the waiting
+ * Dice on the page: a roll's box in Doom Scroll, the picker and the waiting
  * roll by the message box, and the Dice section of Settings. Pure: data
  * in, markup out. dice.css draws them.
  *
@@ -178,7 +178,7 @@ const rule = (title, about, tools) => `<div class="dwe-dice-rule"><div class="dw
  */
 export function diceBlock({ rules, stats = null }) {
     const status = rules.on
-        ? 'On. A chapter has a die button by its message box, and rolls show in Cast Chat. A roll is a d20 plus what the character\'s Workshop sheet adds, against a difficulty. The dice decide; the narrator only plays the result out.'
+        ? 'On. A chapter has a die button by its message box, and rolls show in Doom Scroll. A roll is a d20 plus what the character\'s Workshop sheet adds, against a difficulty. The dice decide; the narrator only plays the result out.'
         : 'Switched off. Nothing is rolled, and the narrator is told nothing about dice. Rolls already in a chapter still show.';
     const none = rules.on && stats === 0
         ? '<p class="dwe-setting-status">There are no stats to roll on yet. Add some under Characters, then Stats.</p>'

@@ -13,7 +13,7 @@
  * So, in the list of messages a prompt is about to be built from (index.js
  * `beforePrompt`), every message older than the last `TRACKER_WINDOW` gets
  * a copy without any of them. The chat itself is never touched: the notes
- * stay where they are for Cast Chat, the items and the dice, which read the
+ * stay where they are for Doom Scroll, the items and the dice, which read the
  * chat, not the prompt. Inside the window the other lines of `beforePrompt`
  * still apply (only the newest scene block, no picture tags).
  */

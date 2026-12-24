@@ -1,5 +1,5 @@
 /**
- * The chapter view on the page: SillyTavern's chat drawn as Cast Chat
+ * The chapter view on the page: SillyTavern's chat drawn as Doom Scroll
  * (narration and each speaker's lines) and kept in step with it, and the
  * message box.
  *
@@ -99,7 +99,7 @@ const blankUi = () => ({ editing: -1, confirming: -1, open: -1 });
  * @param {object} deps
  * @param {object} deps.st    src/sillytavern.js (its `chat` is the open chat)
  * @param {object} deps.play  src/play.js: the chapter in play
- * @param {{ get(): string, set(look: string): void }} [deps.look]  where the chosen look of Cast Chat is kept ('rows' or 'cards'); kept here when left out
+ * @param {{ get(): string, set(look: string): void }} [deps.look]  where the chosen look of Doom Scroll is kept ('rows' or 'cards'); kept here when left out
  * @param {object[]} [deps.tools]  the parts of the app that live in this view (see the top of this file)
  * @param {Window} [deps.win]
  */

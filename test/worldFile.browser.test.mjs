@@ -137,7 +137,7 @@ test('a world is saved as one file from the Worlds screen, and comes into anothe
         assert.deepEqual(there.chats[chatNames[0]].slice(1), MESSAGES);
         assert.deepEqual(there.chats[chatNames[0]][0].chat_metadata, { dwe: { worldId: ids.world, campaignId: ids.campaign, storyId: ids.story, chapterId: ids.chapter } });
 
-        // and it plays: the chapter opens in Cast Chat with its messages
+        // and it plays: the chapter opens in Doom Scroll with its messages
         await b.page.click(`${R}.dwe-wfile .dwe-btn:has-text("Open the world")`);
         await b.page.click(`${R}.dwe-item-open:has-text("Escrow")`);
         await b.page.click(`${R}.dwe-item-open:has-text("Jack")`);
